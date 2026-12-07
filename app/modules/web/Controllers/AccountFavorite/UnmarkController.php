@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -27,6 +27,7 @@ namespace SP\Modules\Web\Controllers\AccountFavorite;
 use SP\Domain\Common\Attributes\Action;
 use SP\Domain\Common\Dtos\ActionResponse;
 use SP\Domain\Common\Enums\ResponseType;
+use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Exceptions\SPException;
 
 use function SP\__u;
@@ -47,6 +48,7 @@ final class UnmarkController extends AccountFavoriteBase
     #[Action(ResponseType::JSON)]
     public function unmarkAction(int $accountId): ActionResponse
     {
+        $this->checkFavoriteAccess(AclActionsInterface::ACCOUNT_FAVORITE_DELETE, $accountId);
         $this->accountToFavoriteService->delete($accountId, $this->session->getUserData()->id);
 
         return ActionResponse::ok(__u('Favorite deleted'));

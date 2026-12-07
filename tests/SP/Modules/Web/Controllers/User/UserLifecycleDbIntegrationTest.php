@@ -995,6 +995,8 @@ final class UserLifecycleDbIntegrationTest extends DatabaseIntegrationTestCase
     public function userSettingsGeneralPersistsArbitraryUnvalidatedThemeLangAndNegativeResultsPerPage(): void
     {
         $context = $this->getContext();
+        $before = $this->readUserRows();
+        self::assertArrayHasKey(1, $before);
 
         $result = $this->dispatch(
             'post',
@@ -1013,12 +1015,53 @@ final class UserLifecycleDbIntegrationTest extends DatabaseIntegrationTestCase
 
         $this->assertJsonOk($result, 'Preferences updated');
 
-        $blob = (string)$this->fetchValue('SELECT preferences FROM User WHERE id = 1');
+        $after = $this->readUserRows();
+        self::assertArrayHasKey(1, $after);
+        $blob = (string)$after[1]['preferences'];
+        self::assertTrue($before[1]['preferences'] !== $blob, 'The fixture preferences must change');
         $prefs = json_decode($blob, true, 512, JSON_THROW_ON_ERROR);
 
         self::assertSame('../../nonexistent-theme', $prefs['theme']);
         self::assertSame('xx_INVALID', $prefs['lang']);
         self::assertSame(-5, $prefs['resultsPerPage']);
+
+        $before[1]['preferences'] = $blob;
+        self::assertTrue($before === $after, 'Only the current user’s preferences may change');
+    }
+
+    #[Test]
+    public function userSettingsGeneralRejectsIncompleteSessionAndPreservesUserRows(): void
+    {
+        $before = $this->readUserRows();
+        self::assertArrayHasKey(1, $before);
+
+        $context = self::createStub(SessionContext::class);
+        $context->method('isLoggedIn')->willReturn(true);
+        $context->method('getAuthCompleted')->willReturn(false);
+        $context->method('getUserData')->willReturn($this->getUserDataDto());
+
+        $result = $this->dispatch(
+            'post',
+            'userSettingsGeneral/save',
+            [],
+            ['resultsperpage' => 37, 'account_link' => 'on'],
+            [Context::class => $context, SessionContext::class => $context],
+            ['HTTP_ACCEPT' => 'application/json']
+        );
+
+        self::assertSame(200, $result['code']);
+        self::assertSame(
+            ['status' => 10, 'description' => 'Session not started or timed out', 'data' => [], 'messages' => []],
+            json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR)
+        );
+        self::assertTrue($before === $this->readUserRows(), 'A rejected save must preserve all user rows');
+    }
+
+    private function readUserRows(): array
+    {
+        return getDbHandler()->getConnection()
+            ->query('SELECT id, User.* FROM User ORDER BY id')
+            ->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC);
     }
 
     #[Test]

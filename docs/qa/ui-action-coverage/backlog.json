@@ -189,63 +189,10 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-POST-USERSETTINGSGENERAL-SAVE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST",
-    "category": "add_database_integration_test",
-    "title": "Preservation for userSettingsGeneral/save",
-    "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for userSettingsGeneral/save. No independent database read verifies the required preservation for this action in the identified cases.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ADM-USER-SETTINGS-SAVE"
-    ],
-    "binding_ids": [
-      "UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-USERSETTINGSGENERAL-SAVE"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-POST-USERSETTINGSGENERAL-SAVE-PRESERVATION"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-PRESERVATION-PHP-DB"
-    ],
-    "gap_ids": [
-      "GAP-ACT-POST-USERSETTINGSGENERAL-SAVE-PRESERVATION-PHP-DB"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-PRESERVATION-PHP-DB-1",
-      "EV-AUDIT-REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-PRESERVATION-PHP-DB-2",
-      "EV-AUDIT-REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-PRESERVATION-PHP-DB-3",
-      "EV-AUDIT-REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-PRESERVATION-PHP-DB-4",
-      "EV-AUDIT-REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-PRESERVATION-PHP-DB-5"
-    ],
-    "missing": "Reviewed Web fixture integrations and the corresponding repository and event assertions for userSettingsGeneral/save. No independent database read verifies the required preservation for this action in the identified cases.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_db",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/UserSettingsGeneral/SaveController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Reviewed Web fixture integrations and the corresponding repository and event assertions for userSettingsGeneral/save. No independent database read verifies the required preservation for this action in the identified cases.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-POST-USERSETTINGSGENERAL-SAVE-PHP-DB-RESOLVE-UNDEFINED-CONTRACT",
     "category": "resolve_undefined_contract",
     "title": "Audit for userSettingsGeneral/save",
-    "description": "The audited action and directly invoked use cases do not define an action-specific persisted event for this scenario. A generic exception event or unrelated notification does not establish the required audit contract.",
+    "description": "The action defines no action-specific persisted event. A maintainer decision is pending on whether an audit event is required and, if so, its trigger and scope. The controller emits a generic exception event on failure.",
     "priority": "P1",
     "remediation_priority": "security_review",
     "interaction_ids": [
@@ -272,9 +219,10 @@
       "EV-AUDIT-REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-AUDIT-PHP-DB-3",
       "EV-AUDIT-REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-AUDIT-PHP-DB-4",
       "EV-AUDIT-REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-AUDIT-PHP-DB-5",
-      "EV-AUDIT-REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-AUDIT-PHP-DB-6"
+      "EV-AUDIT-REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-AUDIT-PHP-DB-6",
+      "EV-USERSETTINGS-GENERAL-SAVE-AUDIT-DB-SOURCE"
     ],
-    "missing": "The audited action and directly invoked use cases do not define an action-specific persisted event for this scenario. A generic exception event or unrelated notification does not establish the required audit contract.",
+    "missing": "The action defines no action-specific persisted event. A maintainer decision is pending on whether an audit event is required and, if so, its trigger and scope. The controller emits a generic exception event on failure.",
     "approach": "Confirm intended feedback and resulting state with a maintainer before writing a test.",
     "testing_layer": "php_db",
     "module": "administration",
@@ -289,7 +237,7 @@
     "dependencies": [],
     "blockers": [],
     "acceptance_criteria": [
-      "The audited action and directly invoked use cases do not define an action-specific persisted event for this scenario. A generic exception event or unrelated notification does not establish the required audit contract.",
+      "The action defines no action-specific persisted event. A maintainer decision is pending on whether an audit event is required and, if so, its trigger and scope. The controller emits a generic exception event on failure.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
@@ -538,98 +486,56 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-POST-ACCOUNTFAVORITE-MARK-PHP-HTTP-ADD-PHP-INTEGRATION-TEST",
+    "id": "TASK-ACT-GET-ACCOUNT-CREATE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST",
     "category": "add_php_integration_test",
-    "title": "Authorization for accountFavorite/mark",
-    "description": "No adequate applicable authorization assertion was identified for the exact POST route accountFavorite/mark. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
+    "title": "Authorization for account/create",
+    "description": "No adequate applicable authorization assertion was identified for the exact GET route account/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
     "priority": "P1",
     "remediation_priority": "security_review",
     "interaction_ids": [
-      "UI-ACC-FAVORITE"
+      "UI-ACC-SEARCH-CREATE",
+      "UI-NAV-NEW-ACCOUNT"
     ],
     "binding_ids": [
-      "UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK"
+      "UI-ACC-SEARCH-CREATE-B-TOOLBAR",
+      "UI-NAV-NEW-ACCOUNT-B-DRAWER",
+      "UI-NAV-NEW-ACCOUNT-B-HEADER"
     ],
     "backend_action_ids": [
-      "ACT-POST-ACCOUNTFAVORITE-MARK"
+      "ACT-GET-ACCOUNT-CREATE"
     ],
     "scenario_ids": [
-      "SCN-ACT-POST-ACCOUNTFAVORITE-MARK-AUTHORIZATION"
+      "SCN-ACT-GET-ACCOUNT-CREATE-AUTHORIZATION"
     ],
     "requirement_ids": [
-      "REQ-ACT-POST-ACCOUNTFAVORITE-MARK-AUTHORIZATION-PHP-HTTP"
+      "REQ-ACT-GET-ACCOUNT-CREATE-AUTHORIZATION-PHP-HTTP"
     ],
     "gap_ids": [
-      "GAP-ACT-POST-ACCOUNTFAVORITE-MARK-AUTHORIZATION-PHP-HTTP"
+      "GAP-ACT-GET-ACCOUNT-CREATE-AUTHORIZATION-PHP-HTTP"
     ],
     "existing_evidence": [
-      "EV-AUDIT-REQ-ACT-POST-ACCOUNTFAVORITE-MARK-AUTHORIZATION-PHP-HTTP-1",
-      "EV-AUDIT-REQ-ACT-POST-ACCOUNTFAVORITE-MARK-AUTHORIZATION-PHP-HTTP-2"
+      "EV-AUDIT-REQ-ACT-GET-ACCOUNT-CREATE-AUTHORIZATION-PHP-HTTP-1",
+      "EV-AUDIT-REQ-ACT-GET-ACCOUNT-CREATE-AUTHORIZATION-PHP-HTTP-2",
+      "EV-AUDIT-REQ-ACT-GET-ACCOUNT-CREATE-AUTHORIZATION-PHP-HTTP-3",
+      "EV-AUDIT-REQ-ACT-GET-ACCOUNT-CREATE-AUTHORIZATION-PHP-HTTP-4"
     ],
-    "missing": "No adequate applicable authorization assertion was identified for the exact POST route accountFavorite/mark. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
+    "missing": "No adequate applicable authorization assertion was identified for the exact GET route account/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
     "approach": "Resolve the exact missing evidence described for this scenario.",
     "testing_layer": "php_http",
-    "module": "accounts",
+    "module": "accounts/shell",
     "production_files": [
-      "app/modules/web/Controllers/AccountFavorite/MarkController.php",
+      "app/modules/web/Controllers/Account/CreateController.php",
       "app/modules/web/themes/material-blue/js/app-theme.js",
-      "public/js/app-actions.js"
+      "app/modules/web/themes/material-blue/views/_partials/fixed-header.inc",
+      "app/modules/web/themes/material-blue/views/account/search-searchbox.inc",
+      "public/js/app-triggers.js"
     ],
     "existing_test_files": [],
     "fixtures": [],
     "dependencies": [],
     "blockers": [],
     "acceptance_criteria": [
-      "No adequate applicable authorization assertion was identified for the exact POST route accountFavorite/mark. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-ACT-POST-ACCOUNTFAVORITE-UNMARK-PHP-HTTP-ADD-PHP-INTEGRATION-TEST",
-    "category": "add_php_integration_test",
-    "title": "Authorization for accountFavorite/unmark",
-    "description": "No adequate applicable authorization assertion was identified for the exact POST route accountFavorite/unmark. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ACC-FAVORITE"
-    ],
-    "binding_ids": [
-      "UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-ACCOUNTFAVORITE-UNMARK"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-POST-ACCOUNTFAVORITE-UNMARK-AUTHORIZATION"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-POST-ACCOUNTFAVORITE-UNMARK-AUTHORIZATION-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-POST-ACCOUNTFAVORITE-UNMARK-AUTHORIZATION-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-ACT-POST-ACCOUNTFAVORITE-UNMARK-AUTHORIZATION-PHP-HTTP-1",
-      "EV-AUDIT-REQ-ACT-POST-ACCOUNTFAVORITE-UNMARK-AUTHORIZATION-PHP-HTTP-2"
-    ],
-    "missing": "No adequate applicable authorization assertion was identified for the exact POST route accountFavorite/unmark. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "accounts",
-    "production_files": [
-      "app/modules/web/Controllers/AccountFavorite/UnmarkController.php",
-      "app/modules/web/themes/material-blue/js/app-theme.js",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "No adequate applicable authorization assertion was identified for the exact POST route accountFavorite/unmark. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
+      "No adequate applicable authorization assertion was identified for the exact GET route account/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
@@ -1542,58 +1448,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-GET-ACCOUNT-CREATE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST",
-    "category": "add_php_integration_test",
-    "title": "Authorization for account/create",
-    "description": "No adequate applicable authorization assertion was identified for the exact GET route account/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-NAV-NEW-ACCOUNT"
-    ],
-    "binding_ids": [
-      "UI-NAV-NEW-ACCOUNT-B-DRAWER",
-      "UI-NAV-NEW-ACCOUNT-B-HEADER"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-ACCOUNT-CREATE"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-ACCOUNT-CREATE-AUTHORIZATION"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-ACCOUNT-CREATE-AUTHORIZATION-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-ACCOUNT-CREATE-AUTHORIZATION-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNT-CREATE-AUTHORIZATION-PHP-HTTP-1",
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNT-CREATE-AUTHORIZATION-PHP-HTTP-2",
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNT-CREATE-AUTHORIZATION-PHP-HTTP-3",
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNT-CREATE-AUTHORIZATION-PHP-HTTP-4"
-    ],
-    "missing": "No adequate applicable authorization assertion was identified for the exact GET route account/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "shell",
-    "production_files": [
-      "app/modules/web/Controllers/Account/CreateController.php",
-      "app/modules/web/themes/material-blue/views/_partials/fixed-header.inc",
-      "public/js/app-triggers.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "No adequate applicable authorization assertion was identified for the exact GET route account/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-GET-LOGIN-LOGOUT-PHP-HTTP-ADD-PHP-INTEGRATION-TEST",
     "category": "add_php_integration_test",
     "title": "Authorization for login/logout",
@@ -1739,210 +1593,6 @@
     "blockers": [],
     "acceptance_criteria": [
       "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-BROWSER-WIRING-ADD-UI-FAILURE-TEST",
-    "category": "add_ui_failure_test",
-    "title": "Rejection for accountFavorite/mark",
-    "description": "Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/mark in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ACC-FAVORITE"
-    ],
-    "binding_ids": [
-      "UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-ACCOUNTFAVORITE-MARK"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-REJECTION"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-REJECTION-BROWSER-WIRING"
-    ],
-    "gap_ids": [
-      "GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-REJECTION-BROWSER-WIRING"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-REJECTION-BROWSER-WIRING-1",
-      "EV-AUDIT-REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-REJECTION-BROWSER-WIRING-2"
-    ],
-    "missing": "Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/mark in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_wiring",
-    "module": "accounts",
-    "production_files": [
-      "app/modules/web/Controllers/AccountFavorite/MarkController.php",
-      "app/modules/web/themes/material-blue/js/app-theme.js",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/mark in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-BROWSER-WIRING-ADD-UI-WIRING-TEST",
-    "category": "add_ui_wiring_test",
-    "title": "Success for accountFavorite/mark",
-    "description": "Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/mark in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ACC-FAVORITE"
-    ],
-    "binding_ids": [
-      "UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-ACCOUNTFAVORITE-MARK"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-SUCCESS-BROWSER-WIRING"
-    ],
-    "gap_ids": [
-      "GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-SUCCESS-BROWSER-WIRING"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-SUCCESS-BROWSER-WIRING-1",
-      "EV-AUDIT-REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-SUCCESS-BROWSER-WIRING-2"
-    ],
-    "missing": "Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/mark in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_wiring",
-    "module": "accounts",
-    "production_files": [
-      "app/modules/web/Controllers/AccountFavorite/MarkController.php",
-      "app/modules/web/themes/material-blue/js/app-theme.js",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/mark in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-BROWSER-WIRING-ADD-UI-FAILURE-TEST",
-    "category": "add_ui_failure_test",
-    "title": "Rejection for accountFavorite/unmark",
-    "description": "Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/unmark in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ACC-FAVORITE"
-    ],
-    "binding_ids": [
-      "UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-ACCOUNTFAVORITE-UNMARK"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-REJECTION"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-REJECTION-BROWSER-WIRING"
-    ],
-    "gap_ids": [
-      "GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-REJECTION-BROWSER-WIRING"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-REJECTION-BROWSER-WIRING-1",
-      "EV-AUDIT-REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-REJECTION-BROWSER-WIRING-2"
-    ],
-    "missing": "Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/unmark in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_wiring",
-    "module": "accounts",
-    "production_files": [
-      "app/modules/web/Controllers/AccountFavorite/UnmarkController.php",
-      "app/modules/web/themes/material-blue/js/app-theme.js",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/unmark in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-BROWSER-WIRING-ADD-UI-WIRING-TEST",
-    "category": "add_ui_wiring_test",
-    "title": "Success for accountFavorite/unmark",
-    "description": "Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/unmark in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ACC-FAVORITE"
-    ],
-    "binding_ids": [
-      "UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-ACCOUNTFAVORITE-UNMARK"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-SUCCESS-BROWSER-WIRING"
-    ],
-    "gap_ids": [
-      "GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-SUCCESS-BROWSER-WIRING"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-SUCCESS-BROWSER-WIRING-1",
-      "EV-AUDIT-REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-SUCCESS-BROWSER-WIRING-2"
-    ],
-    "missing": "Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/unmark in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_wiring",
-    "module": "accounts",
-    "production_files": [
-      "app/modules/web/Controllers/AccountFavorite/UnmarkController.php",
-      "app/modules/web/themes/material-blue/js/app-theme.js",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/unmark in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
@@ -4068,108 +3718,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-BROWSER-WRITE-ADD-UI-WRITE-TEST",
-    "category": "add_ui_write_test",
-    "title": "Read back for accountFavorite/mark",
-    "description": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for accountFavorite/mark in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ACC-FAVORITE"
-    ],
-    "binding_ids": [
-      "UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-ACCOUNTFAVORITE-MARK"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-READ-BACK"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-READ-BACK-BROWSER-WRITE"
-    ],
-    "gap_ids": [
-      "GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-READ-BACK-BROWSER-WRITE"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-READ-BACK-BROWSER-WRITE-1",
-      "EV-AUDIT-REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-READ-BACK-BROWSER-WRITE-2"
-    ],
-    "missing": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for accountFavorite/mark in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_write",
-    "module": "accounts",
-    "production_files": [
-      "app/modules/web/Controllers/AccountFavorite/MarkController.php",
-      "app/modules/web/themes/material-blue/js/app-theme.js",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for accountFavorite/mark in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-BROWSER-WRITE-ADD-UI-WRITE-TEST",
-    "category": "add_ui_write_test",
-    "title": "Read back for accountFavorite/unmark",
-    "description": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for accountFavorite/unmark in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ACC-FAVORITE"
-    ],
-    "binding_ids": [
-      "UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-ACCOUNTFAVORITE-UNMARK"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-READ-BACK"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-READ-BACK-BROWSER-WRITE"
-    ],
-    "gap_ids": [
-      "GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-READ-BACK-BROWSER-WRITE"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-READ-BACK-BROWSER-WRITE-1",
-      "EV-AUDIT-REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-READ-BACK-BROWSER-WRITE-2"
-    ],
-    "missing": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for accountFavorite/unmark in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_write",
-    "module": "accounts",
-    "production_files": [
-      "app/modules/web/Controllers/AccountFavorite/UnmarkController.php",
-      "app/modules/web/themes/material-blue/js/app-theme.js",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for accountFavorite/unmark in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-BROWSER-WRITE-ADD-UI-WRITE-TEST",
     "category": "add_ui_write_test",
     "title": "Read back for account/saveRequest",
@@ -4681,58 +4229,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-POST-USERSETTINGSGENERAL-SAVE-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Persistence for userSettingsGeneral/save",
-    "description": "Checks actual persisted settings after routed save. This is characterization evidence and does not establish the intended validation contract. Extend the remaining requirement only where the cited assertions fall short.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-USER-SETTINGS-SAVE"
-    ],
-    "binding_ids": [
-      "UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-USERSETTINGSGENERAL-SAVE"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-POST-USERSETTINGSGENERAL-SAVE-PERSISTENCE"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-PERSISTENCE-PHP-DB"
-    ],
-    "gap_ids": [
-      "GAP-ACT-POST-USERSETTINGSGENERAL-SAVE-PERSISTENCE-PHP-DB"
-    ],
-    "existing_evidence": [
-      "EV-AUDITED-TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERSETTINGSGENERALPERSISTSARBITRARYUNVALIDATEDTHEMELANGANDNEGATIVERESULTSPERPAGE",
-      "EV-AUDITED-TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERSETTINGSGENERALPERSISTSARBITRARYUNVALIDATEDTHEMELANGANDNEGATIVERESULTSPERPAGE-RUN"
-    ],
-    "missing": "Checks actual persisted settings after routed save. This is characterization evidence and does not establish the intended validation contract. Extend the remaining requirement only where the cited assertions fall short.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_db",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/UserSettingsGeneral/SaveController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php"
-    ],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Checks actual persisted settings after routed save. This is characterization evidence and does not establish the intended validation contract. Extend the remaining requirement only where the cited assertions fall short.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-GET-ACCOUNT-COPY-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT",
     "category": "resolve_undefined_contract",
     "title": "Rejection for account/copy",
@@ -4819,7 +4315,9 @@
     "module": "accounts",
     "production_files": [
       "app/modules/web/Controllers/AccountFavorite/MarkController.php",
+      "app/modules/web/Presenters/Helpers/Account/AccountSearchHelper.php",
       "app/modules/web/themes/material-blue/js/app-theme.js",
+      "app/modules/web/themes/material-blue/views/account/search-rows.inc",
       "public/js/app-actions.js"
     ],
     "existing_test_files": [],
@@ -4868,8 +4366,124 @@
     "module": "accounts",
     "production_files": [
       "app/modules/web/Controllers/AccountFavorite/UnmarkController.php",
+      "app/modules/web/Presenters/Helpers/Account/AccountSearchHelper.php",
       "app/modules/web/themes/material-blue/js/app-theme.js",
+      "app/modules/web/themes/material-blue/views/account/search-rows.inc",
       "public/js/app-actions.js"
+    ],
+    "existing_test_files": [],
+    "fixtures": [],
+    "dependencies": [],
+    "blockers": [],
+    "acceptance_criteria": [
+      "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
+      "Record inspectable assertion evidence against each requirement ID."
+    ],
+    "verification_commands": [],
+    "status": "open"
+  },
+  {
+    "id": "TASK-ACT-GET-ACCOUNT-CREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
+    "category": "extend_php_integration_assertions",
+    "title": "Success for account/create",
+    "description": "Assert the response contract and action-specific observable result.",
+    "priority": "P1",
+    "remediation_priority": "functional",
+    "interaction_ids": [
+      "UI-ACC-SEARCH-CREATE",
+      "UI-NAV-NEW-ACCOUNT"
+    ],
+    "binding_ids": [
+      "UI-ACC-SEARCH-CREATE-B-TOOLBAR",
+      "UI-NAV-NEW-ACCOUNT-B-DRAWER",
+      "UI-NAV-NEW-ACCOUNT-B-HEADER"
+    ],
+    "backend_action_ids": [
+      "ACT-GET-ACCOUNT-CREATE"
+    ],
+    "scenario_ids": [
+      "SCN-ACT-GET-ACCOUNT-CREATE-SUCCESS"
+    ],
+    "requirement_ids": [
+      "REQ-ACT-GET-ACCOUNT-CREATE-SUCCESS-PHP-HTTP"
+    ],
+    "gap_ids": [
+      "GAP-ACT-GET-ACCOUNT-CREATE-SUCCESS-PHP-HTTP"
+    ],
+    "existing_evidence": [
+      "EV-TEST-ACCOUNTTEST-PHP-CREATE",
+      "EV-TEST-ACCOUNTTEST-PHP-CREATE-CURRENT",
+      "EV-TEST-ACCOUNTTEST-PHP-CREATEDIRECTPAGEUSESACCOUNTCONTENTVIEW",
+      "EV-TEST-ACCOUNTTEST-PHP-CREATEDIRECTPAGEUSESACCOUNTCONTENTVIEW-CURRENT"
+    ],
+    "missing": "Assert the response contract and action-specific observable result.",
+    "approach": "Resolve the exact missing evidence described for this scenario.",
+    "testing_layer": "php_http",
+    "module": "accounts/shell",
+    "production_files": [
+      "app/modules/web/Controllers/Account/CreateController.php",
+      "app/modules/web/themes/material-blue/js/app-theme.js",
+      "app/modules/web/themes/material-blue/views/_partials/fixed-header.inc",
+      "app/modules/web/themes/material-blue/views/account/search-searchbox.inc",
+      "public/js/app-triggers.js"
+    ],
+    "existing_test_files": [
+      "tests/SP/Modules/Web/Controllers/Account/AccountTest.php"
+    ],
+    "fixtures": [],
+    "dependencies": [],
+    "blockers": [],
+    "acceptance_criteria": [
+      "Assert the response contract and action-specific observable result.",
+      "Record inspectable assertion evidence against each requirement ID."
+    ],
+    "verification_commands": [],
+    "status": "open"
+  },
+  {
+    "id": "TASK-ACT-GET-ACCOUNT-CREATE-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT",
+    "category": "resolve_undefined_contract",
+    "title": "Rejection for account/create",
+    "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
+    "priority": "P1",
+    "remediation_priority": "functional",
+    "interaction_ids": [
+      "UI-ACC-SEARCH-CREATE",
+      "UI-NAV-NEW-ACCOUNT"
+    ],
+    "binding_ids": [
+      "UI-ACC-SEARCH-CREATE-B-TOOLBAR",
+      "UI-NAV-NEW-ACCOUNT-B-DRAWER",
+      "UI-NAV-NEW-ACCOUNT-B-HEADER"
+    ],
+    "backend_action_ids": [
+      "ACT-GET-ACCOUNT-CREATE"
+    ],
+    "scenario_ids": [
+      "SCN-ACT-GET-ACCOUNT-CREATE-REJECTION"
+    ],
+    "requirement_ids": [
+      "REQ-ACT-GET-ACCOUNT-CREATE-REJECTION-PHP-HTTP"
+    ],
+    "gap_ids": [
+      "GAP-ACT-GET-ACCOUNT-CREATE-REJECTION-PHP-HTTP"
+    ],
+    "existing_evidence": [
+      "EV-AUDIT-REQ-ACT-GET-ACCOUNT-CREATE-REJECTION-PHP-HTTP-1",
+      "EV-AUDIT-REQ-ACT-GET-ACCOUNT-CREATE-REJECTION-PHP-HTTP-2",
+      "EV-AUDIT-REQ-ACT-GET-ACCOUNT-CREATE-REJECTION-PHP-HTTP-3",
+      "EV-AUDIT-REQ-ACT-GET-ACCOUNT-CREATE-REJECTION-PHP-HTTP-4"
+    ],
+    "missing": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
+    "approach": "Confirm intended feedback and resulting state with a maintainer before writing a test.",
+    "testing_layer": "php_http",
+    "module": "accounts/shell",
+    "production_files": [
+      "app/modules/web/Controllers/Account/CreateController.php",
+      "app/modules/web/themes/material-blue/js/app-theme.js",
+      "app/modules/web/themes/material-blue/views/_partials/fixed-header.inc",
+      "app/modules/web/themes/material-blue/views/account/search-searchbox.inc",
+      "public/js/app-triggers.js"
     ],
     "existing_test_files": [],
     "fixtures": [],
@@ -6251,112 +5865,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-GET-ACCOUNT-CREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Success for account/create",
-    "description": "Assert the response contract and action-specific observable result.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-NAV-NEW-ACCOUNT"
-    ],
-    "binding_ids": [
-      "UI-NAV-NEW-ACCOUNT-B-DRAWER",
-      "UI-NAV-NEW-ACCOUNT-B-HEADER"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-ACCOUNT-CREATE"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-ACCOUNT-CREATE-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-ACCOUNT-CREATE-SUCCESS-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-ACCOUNT-CREATE-SUCCESS-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-TEST-ACCOUNTTEST-PHP-CREATE",
-      "EV-TEST-ACCOUNTTEST-PHP-CREATE-CURRENT",
-      "EV-TEST-ACCOUNTTEST-PHP-CREATEDIRECTPAGEUSESACCOUNTCONTENTVIEW",
-      "EV-TEST-ACCOUNTTEST-PHP-CREATEDIRECTPAGEUSESACCOUNTCONTENTVIEW-CURRENT"
-    ],
-    "missing": "Assert the response contract and action-specific observable result.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "shell",
-    "production_files": [
-      "app/modules/web/Controllers/Account/CreateController.php",
-      "app/modules/web/themes/material-blue/views/_partials/fixed-header.inc",
-      "public/js/app-triggers.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/Account/AccountTest.php"
-    ],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Assert the response contract and action-specific observable result.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-ACT-GET-ACCOUNT-CREATE-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT",
-    "category": "resolve_undefined_contract",
-    "title": "Rejection for account/create",
-    "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-NAV-NEW-ACCOUNT"
-    ],
-    "binding_ids": [
-      "UI-NAV-NEW-ACCOUNT-B-DRAWER",
-      "UI-NAV-NEW-ACCOUNT-B-HEADER"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-ACCOUNT-CREATE"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-ACCOUNT-CREATE-REJECTION"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-ACCOUNT-CREATE-REJECTION-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-ACCOUNT-CREATE-REJECTION-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNT-CREATE-REJECTION-PHP-HTTP-1",
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNT-CREATE-REJECTION-PHP-HTTP-2",
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNT-CREATE-REJECTION-PHP-HTTP-3",
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNT-CREATE-REJECTION-PHP-HTTP-4"
-    ],
-    "missing": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
-    "approach": "Confirm intended feedback and resulting state with a maintainer before writing a test.",
-    "testing_layer": "php_http",
-    "module": "shell",
-    "production_files": [
-      "app/modules/web/Controllers/Account/CreateController.php",
-      "app/modules/web/themes/material-blue/views/_partials/fixed-header.inc",
-      "public/js/app-triggers.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-GET-LOGIN-LOGOUT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
     "category": "extend_php_integration_assertions",
     "title": "Success for login/logout",
@@ -6535,7 +6043,8 @@
       "UI-ACC-SEARCH-PAGE",
       "UI-ACC-SEARCH-RESET",
       "UI-ACC-SEARCH-SORT",
-      "UI-ACC-SEARCH-SUBMIT"
+      "UI-ACC-SEARCH-SUBMIT",
+      "UI-ACC-SEARCH-TAGS"
     ],
     "binding_ids": [
       "UI-ACC-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH",
@@ -6547,7 +6056,9 @@
       "UI-ACC-SEARCH-RESET-B-RESET",
       "UI-ACC-SEARCH-SORT-B-DOWN",
       "UI-ACC-SEARCH-SORT-B-UP",
-      "UI-ACC-SEARCH-SUBMIT-B-ACCOUNT-SEARCH"
+      "UI-ACC-SEARCH-SUBMIT-B-ACCOUNT-SEARCH",
+      "UI-ACC-SEARCH-TAGS-B-ADD",
+      "UI-ACC-SEARCH-TAGS-B-REMOVE"
     ],
     "backend_action_ids": [
       "ACT-GET-ACCOUNT-SEARCH"
@@ -6577,6 +6088,7 @@
     "production_files": [
       "app/modules/web/Controllers/Account/SearchController.php",
       "app/modules/web/themes/material-blue/js/app-theme.js",
+      "app/modules/web/themes/material-blue/views/account/search-rows.inc",
       "app/modules/web/themes/material-blue/views/account/search-searchbox.inc",
       "public/js/app-actions.js",
       "public/js/app-triggers.js"
@@ -8189,6 +7701,54 @@
     "status": "open"
   },
   {
+    "id": "TASK-UI-ACC-SEARCH-CREATE-B-TOOLBAR-BROWSER-WIRING-AUDIT-EXISTING-ASSERTIONS",
+    "category": "audit_existing_assertions",
+    "title": "Success for account/create",
+    "description": "Added by the merged inventory. Audit the referenced source and tests against this specific control.",
+    "priority": "P2",
+    "remediation_priority": "functional",
+    "interaction_ids": [
+      "UI-ACC-SEARCH-CREATE"
+    ],
+    "binding_ids": [
+      "UI-ACC-SEARCH-CREATE-B-TOOLBAR"
+    ],
+    "backend_action_ids": [
+      "ACT-GET-ACCOUNT-CREATE"
+    ],
+    "scenario_ids": [
+      "SCN-UI-ACC-SEARCH-CREATE-B-TOOLBAR-SUCCESS"
+    ],
+    "requirement_ids": [
+      "REQ-UI-ACC-SEARCH-CREATE-B-TOOLBAR-SUCCESS-BROWSER-WIRING"
+    ],
+    "gap_ids": [
+      "GAP-UI-ACC-SEARCH-CREATE-B-TOOLBAR-SUCCESS-BROWSER-WIRING"
+    ],
+    "existing_evidence": [],
+    "missing": "Added by the merged inventory. Audit the referenced source and tests against this specific control.",
+    "approach": "Inspect the cited binding and existing assertions before adding coverage.",
+    "testing_layer": "browser_wiring",
+    "module": "accounts",
+    "production_files": [
+      "app/modules/web/Controllers/Account/CreateController.php",
+      "app/modules/web/themes/material-blue/js/app-theme.js",
+      "app/modules/web/themes/material-blue/views/account/search-searchbox.inc"
+    ],
+    "existing_test_files": [],
+    "fixtures": [
+      "Disposable synthetic state and authorized fixture role"
+    ],
+    "dependencies": [],
+    "blockers": [],
+    "acceptance_criteria": [
+      "Added by the merged inventory. Audit the referenced source and tests against this specific control.",
+      "Record inspectable assertion evidence against each requirement ID."
+    ],
+    "verification_commands": [],
+    "status": "needs_audit"
+  },
+  {
     "id": "TASK-UI-ACC-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH-BROWSER-WIRING-ADD-UI-WIRING-TEST",
     "category": "add_ui_wiring_test",
     "title": "Success for account/search",
@@ -9220,6 +8780,102 @@
     ],
     "verification_commands": [],
     "status": "open"
+  },
+  {
+    "id": "TASK-UI-ACC-SEARCH-TAGS-B-ADD-BROWSER-WIRING-AUDIT-EXISTING-ASSERTIONS",
+    "category": "audit_existing_assertions",
+    "title": "Success for account/search",
+    "description": "Added by the merged inventory. Audit the referenced source and tests against this specific control.",
+    "priority": "P2",
+    "remediation_priority": "functional",
+    "interaction_ids": [
+      "UI-ACC-SEARCH-TAGS"
+    ],
+    "binding_ids": [
+      "UI-ACC-SEARCH-TAGS-B-ADD"
+    ],
+    "backend_action_ids": [
+      "ACT-GET-ACCOUNT-SEARCH"
+    ],
+    "scenario_ids": [
+      "SCN-UI-ACC-SEARCH-TAGS-B-ADD-SUCCESS"
+    ],
+    "requirement_ids": [
+      "REQ-UI-ACC-SEARCH-TAGS-B-ADD-SUCCESS-BROWSER-WIRING"
+    ],
+    "gap_ids": [
+      "GAP-UI-ACC-SEARCH-TAGS-B-ADD-SUCCESS-BROWSER-WIRING"
+    ],
+    "existing_evidence": [],
+    "missing": "Added by the merged inventory. Audit the referenced source and tests against this specific control.",
+    "approach": "Inspect the cited binding and existing assertions before adding coverage.",
+    "testing_layer": "browser_wiring",
+    "module": "accounts",
+    "production_files": [
+      "app/modules/web/Controllers/Account/SearchController.php",
+      "app/modules/web/themes/material-blue/js/app-theme.js",
+      "app/modules/web/themes/material-blue/views/account/search-rows.inc"
+    ],
+    "existing_test_files": [],
+    "fixtures": [
+      "Disposable synthetic state and authorized fixture role"
+    ],
+    "dependencies": [],
+    "blockers": [],
+    "acceptance_criteria": [
+      "Added by the merged inventory. Audit the referenced source and tests against this specific control.",
+      "Record inspectable assertion evidence against each requirement ID."
+    ],
+    "verification_commands": [],
+    "status": "needs_audit"
+  },
+  {
+    "id": "TASK-UI-ACC-SEARCH-TAGS-B-REMOVE-BROWSER-WIRING-AUDIT-EXISTING-ASSERTIONS",
+    "category": "audit_existing_assertions",
+    "title": "Success for account/search",
+    "description": "Added by the merged inventory. Audit the referenced source and tests against this specific control.",
+    "priority": "P2",
+    "remediation_priority": "functional",
+    "interaction_ids": [
+      "UI-ACC-SEARCH-TAGS"
+    ],
+    "binding_ids": [
+      "UI-ACC-SEARCH-TAGS-B-REMOVE"
+    ],
+    "backend_action_ids": [
+      "ACT-GET-ACCOUNT-SEARCH"
+    ],
+    "scenario_ids": [
+      "SCN-UI-ACC-SEARCH-TAGS-B-REMOVE-SUCCESS"
+    ],
+    "requirement_ids": [
+      "REQ-UI-ACC-SEARCH-TAGS-B-REMOVE-SUCCESS-BROWSER-WIRING"
+    ],
+    "gap_ids": [
+      "GAP-UI-ACC-SEARCH-TAGS-B-REMOVE-SUCCESS-BROWSER-WIRING"
+    ],
+    "existing_evidence": [],
+    "missing": "Added by the merged inventory. Audit the referenced source and tests against this specific control.",
+    "approach": "Inspect the cited binding and existing assertions before adding coverage.",
+    "testing_layer": "browser_wiring",
+    "module": "accounts",
+    "production_files": [
+      "app/modules/web/Controllers/Account/SearchController.php",
+      "app/modules/web/themes/material-blue/js/app-theme.js",
+      "app/modules/web/themes/material-blue/views/account/search-searchbox.inc"
+    ],
+    "existing_test_files": [],
+    "fixtures": [
+      "Disposable synthetic state and authorized fixture role"
+    ],
+    "dependencies": [],
+    "blockers": [],
+    "acceptance_criteria": [
+      "Added by the merged inventory. Audit the referenced source and tests against this specific control.",
+      "Record inspectable assertion evidence against each requirement ID."
+    ],
+    "verification_commands": [],
+    "status": "needs_audit"
   },
   {
     "id": "TASK-UI-ACC-VIEW-B-ACCOUNT-VIEW-BROWSER-WIRING-ADD-UI-WIRING-TEST",
@@ -12396,6 +12052,51 @@
     "status": "open"
   },
   {
+    "id": "TASK-UI-ACC-SEARCH-TAGS-B-TOGGLE-JAVASCRIPT-AUDIT-EXISTING-ASSERTIONS",
+    "category": "audit_existing_assertions",
+    "title": "Success for UI-ACC-SEARCH-TAGS-B-TOGGLE",
+    "description": "Added by the merged inventory. Audit the referenced source and tests against this specific control.",
+    "priority": "P2",
+    "remediation_priority": "functional",
+    "interaction_ids": [
+      "UI-ACC-SEARCH-TAGS"
+    ],
+    "binding_ids": [
+      "UI-ACC-SEARCH-TAGS-B-TOGGLE"
+    ],
+    "backend_action_ids": [],
+    "scenario_ids": [
+      "SCN-UI-ACC-SEARCH-TAGS-B-TOGGLE-SUCCESS"
+    ],
+    "requirement_ids": [
+      "REQ-UI-ACC-SEARCH-TAGS-B-TOGGLE-SUCCESS-JAVASCRIPT"
+    ],
+    "gap_ids": [
+      "GAP-UI-ACC-SEARCH-TAGS-B-TOGGLE-SUCCESS-JAVASCRIPT"
+    ],
+    "existing_evidence": [],
+    "missing": "Added by the merged inventory. Audit the referenced source and tests against this specific control.",
+    "approach": "Inspect the cited binding and existing assertions before adding coverage.",
+    "testing_layer": "javascript",
+    "module": "accounts",
+    "production_files": [
+      "app/modules/web/themes/material-blue/js/app-theme.js",
+      "app/modules/web/themes/material-blue/views/account/search-searchbox.inc"
+    ],
+    "existing_test_files": [],
+    "fixtures": [],
+    "dependencies": [],
+    "blockers": [],
+    "acceptance_criteria": [
+      "Added by the merged inventory. Audit the referenced source and tests against this specific control.",
+      "Record inspectable assertion evidence against each requirement ID."
+    ],
+    "verification_commands": [
+      "npm run test:js"
+    ],
+    "status": "needs_audit"
+  },
+  {
     "id": "TASK-ACT-GET-ACCOUNT-SEARCH-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT",
     "category": "resolve_undefined_contract",
     "title": "Rejection for account/search",
@@ -12409,7 +12110,8 @@
       "UI-ACC-SEARCH-PAGE",
       "UI-ACC-SEARCH-RESET",
       "UI-ACC-SEARCH-SORT",
-      "UI-ACC-SEARCH-SUBMIT"
+      "UI-ACC-SEARCH-SUBMIT",
+      "UI-ACC-SEARCH-TAGS"
     ],
     "binding_ids": [
       "UI-ACC-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH",
@@ -12421,7 +12123,9 @@
       "UI-ACC-SEARCH-RESET-B-RESET",
       "UI-ACC-SEARCH-SORT-B-DOWN",
       "UI-ACC-SEARCH-SORT-B-UP",
-      "UI-ACC-SEARCH-SUBMIT-B-ACCOUNT-SEARCH"
+      "UI-ACC-SEARCH-SUBMIT-B-ACCOUNT-SEARCH",
+      "UI-ACC-SEARCH-TAGS-B-ADD",
+      "UI-ACC-SEARCH-TAGS-B-REMOVE"
     ],
     "backend_action_ids": [
       "ACT-GET-ACCOUNT-SEARCH"
@@ -12449,6 +12153,7 @@
     "production_files": [
       "app/modules/web/Controllers/Account/SearchController.php",
       "app/modules/web/themes/material-blue/js/app-theme.js",
+      "app/modules/web/themes/material-blue/views/account/search-rows.inc",
       "app/modules/web/themes/material-blue/views/account/search-searchbox.inc",
       "public/js/app-actions.js",
       "public/js/app-triggers.js"

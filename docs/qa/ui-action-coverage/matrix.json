@@ -13,7 +13,7 @@
     "local_changes": "Untracked skills/system/run-workflow/SKILL.md lies outside assessed production/test paths.",
     "baseline_inventory": {
       "path": "docs/agents/ui-interaction-inventory.md",
-      "sha256": "6f0988dc3f2b3e5a4dec62f1e30c98f14205f9f2d895ab28786e49f91d424e12"
+      "sha256": "e55d975650da42936aade747667b434e7d151c7f8f90a467c49e155c6a92e6ef"
     },
     "scope": "Current checkout web interaction inventory, additional static candidates, and an assertion-level sample. Coverage outside the reviewed cases is unknown.",
     "execution_environment": "Local PHP 8.3.12 wrapper, synthetic MariaDB 10.3 with disposable Docker resources, and system Chromium via the isolated browser runner.",
@@ -1095,7 +1095,7 @@
       "parent_inventory_id": "UI-ACC-FAVORITE",
       "module": "accounts",
       "context": "Add or remove an account favorite",
-      "handler": "`account.saveFavorite` `public/js/app-actions.js:289-313`; `app/modules/web/themes/material-blue/js/app-theme.js:378-383`",
+      "handler": "`account.saveFavorite` `public/js/app-actions.js:598`; delegated theme click `app/modules/web/themes/material-blue/js/app-theme.js:848`",
       "acl": "`ACCOUNT_FAVORITE_ADD` 32, `ACCOUNT_FAVORITE_DELETE` 33",
       "success": "200 + `OK`; toggle the star state",
       "failure": "JSON error via `msg.out`; the star does not toggle",
@@ -1114,12 +1114,20 @@
       },
       "sources": [
         {
+          "path": "app/modules/web/themes/material-blue/views/account/search-rows.inc",
+          "line": 411
+        },
+        {
+          "path": "app/modules/web/Presenters/Helpers/Account/AccountSearchHelper.php",
+          "line": 124
+        },
+        {
           "path": "public/js/app-actions.js",
-          "line": 289
+          "line": 598
         },
         {
           "path": "app/modules/web/themes/material-blue/js/app-theme.js",
-          "line": 378
+          "line": 848
         }
       ],
       "binding_ids": [
@@ -2277,7 +2285,7 @@
       "sources": [
         {
           "path": "app/modules/web/themes/material-blue/views/configManager/info.inc",
-          "line": 290
+          "line": 215
         }
       ],
       "binding_ids": [
@@ -3055,6 +3063,98 @@
         "UI-NEW-PUBLICLINK-GRID-SAVECREATE-B-PUBLICLINK-SAVECREATE"
       ],
       "kind": "configuration"
+    },
+    {
+      "id": "UI-ACC-SEARCH-CREATE",
+      "parent_inventory_id": "UI-ACC-SEARCH-CREATE",
+      "module": "accounts",
+      "context": "Open account creation from search toolbar",
+      "handler": "`app/modules/web/themes/material-blue/js/app-theme.js:704-707` via `getContent`",
+      "acl": "`ACCOUNT_CREATE` 4",
+      "success": "200 + render account form",
+      "failure": "Server 403 when lacking `ACCOUNT_CREATE`",
+      "priority": "P2",
+      "historical_status": "Covered",
+      "original": {
+        "source": {
+          "path": "docs/agents/ui-interaction-inventory.md",
+          "line": 151
+        },
+        "trigger": "`#btn-search-create` (`.sp-search-create`) click",
+        "dispatch": "GET `account/create`",
+        "expected_failure": "Server 403 when lacking `ACCOUNT_CREATE`",
+        "test_references": "[refinement.spec.ts](../../tests/ui/specs/refinement.spec.ts), [accountVisual.write.spec.ts](../../tests/ui/specs/accountVisual.write.spec.ts), [accessDenied.spec.ts](../../tests/ui/specs/accessDenied.spec.ts), [app-theme.test.mjs](../../tests/js/app-theme.test.mjs)",
+        "note": "Added 2026-12-06: ACL-gated contextual create CTA in search toolbar using shared `.sp-btn-primary` geometry; hidden when `ACCOUNT_CREATE` is denied."
+      },
+      "sources": [
+        {
+          "path": "app/modules/web/themes/material-blue/views/account/search-searchbox.inc",
+          "line": 115
+        },
+        {
+          "path": "app/modules/web/themes/material-blue/js/app-theme.js",
+          "line": 726
+        }
+      ],
+      "binding_ids": [
+        "UI-ACC-SEARCH-CREATE-B-TOOLBAR"
+      ],
+      "kind": "user"
+    },
+    {
+      "id": "UI-ACC-SEARCH-TAGS",
+      "parent_inventory_id": "UI-ACC-SEARCH-TAGS",
+      "module": "accounts",
+      "context": "Toggle tag filter drawer, manage selected tag chips, or filter by row tag",
+      "handler": "`app/modules/web/themes/material-blue/js/app-theme.js:649-700,739-758,823-827,832-860`",
+      "acl": "`ACCOUNT_SEARCH` 2",
+      "success": "Updates `#btn-filters.is-active` and `#search-selected-tags` chips and submits search without forcing `#search-filters-tags` open",
+      "failure": null,
+      "priority": "P2",
+      "historical_status": "Partial",
+      "original": {
+        "source": {
+          "path": "docs/agents/ui-interaction-inventory.md",
+          "line": 155
+        },
+        "trigger": "`#btn-filters` (`.show-filter`), `#search-selected-tags .sp-selected-tag`, `#search-rows button.tag`",
+        "dispatch": "Clicking `#btn-filters` toggles `#search-filters-tags` and `aria-expanded`; clicking `.sp-selected-tag` removes that tag from `#tags`; clicking a row tag adds item to `#tags` Selectize",
+        "expected_failure": "UNDEFINED",
+        "test_references": "[refinement.spec.ts](../../tests/ui/specs/refinement.spec.ts), [accountVisual.write.spec.ts](../../tests/ui/specs/accountVisual.write.spec.ts), [app-theme.test.mjs](../../tests/js/app-theme.test.mjs)",
+        "note": "Updated 2026-12-06: Tag drawer visibility (`aria-expanded`) is decoupled from active tag filtering (`.is-active` + inline removable `.sp-selected-tag` chips). Removing a focused tag chip moves focus to the next chip, the previous chip if there is no next chip, or the Tags toggle when the last chip is removed."
+      },
+      "sources": [
+        {
+          "path": "app/modules/web/themes/material-blue/views/account/search-searchbox.inc",
+          "line": 166
+        },
+        {
+          "path": "app/modules/web/themes/material-blue/js/app-theme.js",
+          "line": 877
+        },
+        {
+          "path": "app/modules/web/themes/material-blue/views/account/search-searchbox.inc",
+          "line": 195
+        },
+        {
+          "path": "app/modules/web/themes/material-blue/js/app-theme.js",
+          "line": 767
+        },
+        {
+          "path": "app/modules/web/themes/material-blue/views/account/search-rows.inc",
+          "line": 147
+        },
+        {
+          "path": "app/modules/web/themes/material-blue/js/app-theme.js",
+          "line": 854
+        }
+      ],
+      "binding_ids": [
+        "UI-ACC-SEARCH-TAGS-B-TOGGLE",
+        "UI-ACC-SEARCH-TAGS-B-REMOVE",
+        "UI-ACC-SEARCH-TAGS-B-ADD"
+      ],
+      "kind": "user"
     }
   ],
   "bindings": [
@@ -4999,54 +5099,70 @@
     {
       "id": "UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK",
       "interaction_id": "UI-ACC-FAVORITE",
-      "trigger": "`#search-rows i.icon-favorite`",
+      "trigger": "`#search-rows button.icon-favorite`",
       "event": "click",
       "context": "Add or remove an account favorite",
-      "handler": "`account.saveFavorite` `public/js/app-actions.js:289-313`; `app/modules/web/themes/material-blue/js/app-theme.js:378-383`",
+      "handler": "`account.saveFavorite` `public/js/app-actions.js:598`; delegated theme click `app/modules/web/themes/material-blue/js/app-theme.js:848`",
       "backend_action_ids": [
         "ACT-POST-ACCOUNTFAVORITE-MARK"
       ],
       "sources": [
         {
+          "path": "app/modules/web/themes/material-blue/views/account/search-rows.inc",
+          "line": 411
+        },
+        {
+          "path": "app/modules/web/Presenters/Helpers/Account/AccountSearchHelper.php",
+          "line": 124
+        },
+        {
           "path": "public/js/app-actions.js",
-          "line": 289
+          "line": 598
         },
         {
           "path": "app/modules/web/themes/material-blue/js/app-theme.js",
-          "line": 378
+          "line": 848
         }
       ],
       "observed_at_runtime": null,
       "preconditions": "`ACCOUNT_FAVORITE_ADD` 32, `ACCOUNT_FAVORITE_DELETE` 33",
       "request_sequence": null,
-      "success": "200 + `OK`; toggle the star state",
+      "success": "HTTP 200 and OK; update the star and aria-pressed, and show the success toast.",
       "failure": "JSON error via `msg.out`; the star does not toggle",
       "cancellation": null
     },
     {
       "id": "UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK",
       "interaction_id": "UI-ACC-FAVORITE",
-      "trigger": "`#search-rows i.icon-favorite`",
+      "trigger": "`#search-rows button.icon-favorite`",
       "event": "click",
       "context": "Add or remove an account favorite",
-      "handler": "`account.saveFavorite` `public/js/app-actions.js:289-313`; `app/modules/web/themes/material-blue/js/app-theme.js:378-383`",
+      "handler": "`account.saveFavorite` `public/js/app-actions.js:598`; delegated theme click `app/modules/web/themes/material-blue/js/app-theme.js:848`",
       "backend_action_ids": [
         "ACT-POST-ACCOUNTFAVORITE-UNMARK"
       ],
       "sources": [
         {
+          "path": "app/modules/web/themes/material-blue/views/account/search-rows.inc",
+          "line": 411
+        },
+        {
+          "path": "app/modules/web/Presenters/Helpers/Account/AccountSearchHelper.php",
+          "line": 124
+        },
+        {
           "path": "public/js/app-actions.js",
-          "line": 289
+          "line": 598
         },
         {
           "path": "app/modules/web/themes/material-blue/js/app-theme.js",
-          "line": 378
+          "line": 848
         }
       ],
       "observed_at_runtime": null,
       "preconditions": "`ACCOUNT_FAVORITE_ADD` 32, `ACCOUNT_FAVORITE_DELETE` 33",
       "request_sequence": null,
-      "success": "200 + `OK`; toggle the star state",
+      "success": "HTTP 200 and OK; update the star and aria-pressed, and show the success toast.",
       "failure": "JSON error via `msg.out`; the star does not toggle",
       "cancellation": null
     },
@@ -8291,7 +8407,7 @@
         },
         {
           "path": "app/modules/web/themes/material-blue/views/configManager/ldap.inc",
-          "line": 658
+          "line": 286
         }
       ],
       "observed_at_runtime": null,
@@ -8318,7 +8434,7 @@
         },
         {
           "path": "app/modules/web/themes/material-blue/views/configManager/ldap.inc",
-          "line": 851
+          "line": 389
         }
       ],
       "observed_at_runtime": null,
@@ -8345,7 +8461,7 @@
         },
         {
           "path": "app/modules/web/themes/material-blue/views/configManager/ldap.inc",
-          "line": 863
+          "line": 378
         }
       ],
       "observed_at_runtime": null,
@@ -8372,7 +8488,7 @@
         },
         {
           "path": "app/modules/web/themes/material-blue/views/configManager/mail.inc",
-          "line": 291
+          "line": 201
         }
       ],
       "observed_at_runtime": null,
@@ -8730,7 +8846,7 @@
       "sources": [
         {
           "path": "app/modules/web/themes/material-blue/views/configManager/info.inc",
-          "line": 290
+          "line": 215
         }
       ],
       "observed_at_runtime": null,
@@ -9574,6 +9690,112 @@
       ],
       "success": "HTTP 200, OK, Link created and null data",
       "failure": "JSON ERROR on validation or business rejection",
+      "cancellation": null
+    },
+    {
+      "id": "UI-ACC-SEARCH-CREATE-B-TOOLBAR",
+      "interaction_id": "UI-ACC-SEARCH-CREATE",
+      "trigger": "#btn-search-create",
+      "event": "click",
+      "context": "Open account creation from search toolbar",
+      "handler": "`app/modules/web/themes/material-blue/js/app-theme.js:726`",
+      "backend_action_ids": [
+        "ACT-GET-ACCOUNT-CREATE"
+      ],
+      "sources": [
+        {
+          "path": "app/modules/web/themes/material-blue/views/account/search-searchbox.inc",
+          "line": 115
+        },
+        {
+          "path": "app/modules/web/themes/material-blue/js/app-theme.js",
+          "line": 726
+        }
+      ],
+      "observed_at_runtime": null,
+      "preconditions": "`ACCOUNT_CREATE` 4",
+      "request_sequence": null,
+      "success": "Dispatch account/create and render the account form.",
+      "failure": null,
+      "cancellation": null
+    },
+    {
+      "id": "UI-ACC-SEARCH-TAGS-B-TOGGLE",
+      "interaction_id": "UI-ACC-SEARCH-TAGS",
+      "trigger": "#btn-filters",
+      "event": "click",
+      "context": "Toggle tag filter drawer, manage selected tag chips, or filter by row tag",
+      "handler": "`app/modules/web/themes/material-blue/js/app-theme.js:877`",
+      "backend_action_ids": [],
+      "sources": [
+        {
+          "path": "app/modules/web/themes/material-blue/views/account/search-searchbox.inc",
+          "line": 166
+        },
+        {
+          "path": "app/modules/web/themes/material-blue/js/app-theme.js",
+          "line": 877
+        }
+      ],
+      "observed_at_runtime": null,
+      "preconditions": "`ACCOUNT_SEARCH` 2",
+      "request_sequence": null,
+      "success": "Toggle the tag drawer and update aria-expanded.",
+      "failure": null,
+      "cancellation": null
+    },
+    {
+      "id": "UI-ACC-SEARCH-TAGS-B-REMOVE",
+      "interaction_id": "UI-ACC-SEARCH-TAGS",
+      "trigger": "#search-selected-tags .sp-selected-tag",
+      "event": "click",
+      "context": "Toggle tag filter drawer, manage selected tag chips, or filter by row tag",
+      "handler": "`app/modules/web/themes/material-blue/js/app-theme.js:767`",
+      "backend_action_ids": [
+        "ACT-GET-ACCOUNT-SEARCH"
+      ],
+      "sources": [
+        {
+          "path": "app/modules/web/themes/material-blue/views/account/search-searchbox.inc",
+          "line": 195
+        },
+        {
+          "path": "app/modules/web/themes/material-blue/js/app-theme.js",
+          "line": 767
+        }
+      ],
+      "observed_at_runtime": null,
+      "preconditions": "`ACCOUNT_SEARCH` 2",
+      "request_sequence": null,
+      "success": "Remove the selected tag and refresh search.",
+      "failure": null,
+      "cancellation": null
+    },
+    {
+      "id": "UI-ACC-SEARCH-TAGS-B-ADD",
+      "interaction_id": "UI-ACC-SEARCH-TAGS",
+      "trigger": "#search-rows button.tag",
+      "event": "click",
+      "context": "Toggle tag filter drawer, manage selected tag chips, or filter by row tag",
+      "handler": "`app/modules/web/themes/material-blue/js/app-theme.js:854`",
+      "backend_action_ids": [
+        "ACT-GET-ACCOUNT-SEARCH"
+      ],
+      "sources": [
+        {
+          "path": "app/modules/web/themes/material-blue/views/account/search-rows.inc",
+          "line": 147
+        },
+        {
+          "path": "app/modules/web/themes/material-blue/js/app-theme.js",
+          "line": 854
+        }
+      ],
+      "observed_at_runtime": null,
+      "preconditions": "`ACCOUNT_SEARCH` 2",
+      "request_sequence": null,
+      "success": "Add the row tag to the search filter and refresh search.",
+      "failure": null,
       "cancellation": null
     }
   ],
@@ -10696,19 +10918,22 @@
       "controller": "SP\\Modules\\Web\\Controllers\\AccountFavorite\\MarkController::markAction",
       "source": {
         "path": "app/modules/web/Controllers/AccountFavorite/MarkController.php",
-        "line": 48
+        "line": 49
       },
       "route_parameters": [
         "accountId"
       ],
       "request_fields": null,
       "response_type": "JSON",
-      "authorization": "`ACCOUNT_FAVORITE_ADD` 32, `ACCOUNT_FAVORITE_DELETE` 33",
+      "authorization": "Completed session and `ACCOUNT_FAVORITE_ADD` (account-view profile rules). Target visibility with global discovery disabled and Account-level view access.",
       "mutation": true,
       "service": null,
       "audit_effects": null,
       "persistence_effect": null,
-      "observed_acl_checks": [],
+      "observed_acl_checks": [
+        "ACCOUNT_FAVORITE_ADD",
+        "ACCOUNT_VIEW"
+      ],
       "observed_envelope_factories": [
         "ok"
       ],
@@ -10722,19 +10947,22 @@
       "controller": "SP\\Modules\\Web\\Controllers\\AccountFavorite\\UnmarkController::unmarkAction",
       "source": {
         "path": "app/modules/web/Controllers/AccountFavorite/UnmarkController.php",
-        "line": 48
+        "line": 49
       },
       "route_parameters": [
         "accountId"
       ],
       "request_fields": null,
       "response_type": "JSON",
-      "authorization": "`ACCOUNT_FAVORITE_ADD` 32, `ACCOUNT_FAVORITE_DELETE` 33",
+      "authorization": "Completed session and `ACCOUNT_FAVORITE_DELETE` (account-view profile rules). Target visibility with global discovery disabled and Account-level view access.",
       "mutation": true,
       "service": null,
       "audit_effects": null,
       "persistence_effect": null,
-      "observed_acl_checks": [],
+      "observed_acl_checks": [
+        "ACCOUNT_FAVORITE_DELETE",
+        "ACCOUNT_VIEW"
+      ],
       "observed_envelope_factories": [
         "ok"
       ],
@@ -15782,7 +16010,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-ACCOUNTFAVORITE-MARK",
       "category": "authorization",
-      "expected_outcome": null,
+      "expected_outcome": "A completed session with the favorite action permission and target view access may write for the session user. Profile or account access denial returns HTTP 403 with JSON ERROR.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -15842,7 +16070,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-ACCOUNTFAVORITE-UNMARK",
       "category": "authorization",
-      "expected_outcome": null,
+      "expected_outcome": "A completed session with the favorite action permission and target view access may write for the session user. Profile or account access denial returns HTTP 403 with JSON ERROR.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -27865,6 +28093,46 @@
       "applicability": "applicable",
       "expected_outcome": "An authorized GET category/view/{id} for a missing category receives HTTP 500 and a JSON ERROR envelope with description Category not found and null data.",
       "rationale": "ViewController calls CategoryViewBase::setViewData with the requested ID. Category service getById raises NoSuchItemException for an empty repository result. Web Bootstrap maps it through the shared SPException handler. HTTP 500 characterizes the current response for this path."
+    },
+    {
+      "id": "SCN-UI-ACC-SEARCH-CREATE-B-TOOLBAR-SUCCESS",
+      "interaction_id": "UI-ACC-SEARCH-CREATE",
+      "binding_id": "UI-ACC-SEARCH-CREATE-B-TOOLBAR",
+      "backend_action_id": "ACT-GET-ACCOUNT-CREATE",
+      "category": "success",
+      "expected_outcome": "Dispatch account/create and render the account form.",
+      "applicability": "applicable",
+      "rationale": null
+    },
+    {
+      "id": "SCN-UI-ACC-SEARCH-TAGS-B-TOGGLE-SUCCESS",
+      "interaction_id": "UI-ACC-SEARCH-TAGS",
+      "binding_id": "UI-ACC-SEARCH-TAGS-B-TOGGLE",
+      "backend_action_id": null,
+      "category": "success",
+      "expected_outcome": "Toggle the tag drawer and update aria-expanded.",
+      "applicability": "applicable",
+      "rationale": null
+    },
+    {
+      "id": "SCN-UI-ACC-SEARCH-TAGS-B-REMOVE-SUCCESS",
+      "interaction_id": "UI-ACC-SEARCH-TAGS",
+      "binding_id": "UI-ACC-SEARCH-TAGS-B-REMOVE",
+      "backend_action_id": "ACT-GET-ACCOUNT-SEARCH",
+      "category": "success",
+      "expected_outcome": "Remove the selected tag and refresh search.",
+      "applicability": "applicable",
+      "rationale": null
+    },
+    {
+      "id": "SCN-UI-ACC-SEARCH-TAGS-B-ADD-SUCCESS",
+      "interaction_id": "UI-ACC-SEARCH-TAGS",
+      "binding_id": "UI-ACC-SEARCH-TAGS-B-ADD",
+      "backend_action_id": "ACT-GET-ACCOUNT-SEARCH",
+      "category": "success",
+      "expected_outcome": "Add the row tag to the search filter and refresh search.",
+      "applicability": "applicable",
+      "rationale": null
     }
   ],
   "verification_requirements": [
@@ -31120,16 +31388,22 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNT-FAVORITE-SESSION-AUTH-HTTP",
+        "TEST-ACCOUNT-FAVORITE-ACTION-AND-TARGET-AUTH-HTTP"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-ACCOUNTFAVORITE-MARK-AUTHORIZATION-PHP-HTTP-1",
-        "EV-AUDIT-REQ-ACT-POST-ACCOUNTFAVORITE-MARK-AUTHORIZATION-PHP-HTTP-2"
+        "EV-AUDIT-REQ-ACT-POST-ACCOUNTFAVORITE-MARK-AUTHORIZATION-PHP-HTTP-2",
+        "EV-ACCOUNT-FAVORITE-SESSION-AUTH-HTTP-SOURCE",
+        "EV-ACCOUNT-FAVORITE-SESSION-AUTH-HTTP-RUN",
+        "EV-ACCOUNT-FAVORITE-ACTION-AND-TARGET-AUTH-HTTP-SOURCE",
+        "EV-ACCOUNT-FAVORITE-ACTION-AND-TARGET-AUTH-HTTP-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNTFAVORITE-MARK-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "c326d48ea25edea564007885c35d875600dd7067"
     },
     {
       "id": "REQ-ACT-POST-ACCOUNTFAVORITE-MARK-PERSISTENCE-PHP-DB",
@@ -31229,16 +31503,22 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNT-FAVORITE-SESSION-AUTH-HTTP",
+        "TEST-ACCOUNT-FAVORITE-ACTION-AND-TARGET-AUTH-HTTP"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-ACCOUNTFAVORITE-UNMARK-AUTHORIZATION-PHP-HTTP-1",
-        "EV-AUDIT-REQ-ACT-POST-ACCOUNTFAVORITE-UNMARK-AUTHORIZATION-PHP-HTTP-2"
+        "EV-AUDIT-REQ-ACT-POST-ACCOUNTFAVORITE-UNMARK-AUTHORIZATION-PHP-HTTP-2",
+        "EV-ACCOUNT-FAVORITE-SESSION-AUTH-HTTP-SOURCE",
+        "EV-ACCOUNT-FAVORITE-SESSION-AUTH-HTTP-RUN",
+        "EV-ACCOUNT-FAVORITE-ACTION-AND-TARGET-AUTH-HTTP-SOURCE",
+        "EV-ACCOUNT-FAVORITE-ACTION-AND-TARGET-AUTH-HTTP-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNTFAVORITE-UNMARK-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "c326d48ea25edea564007885c35d875600dd7067"
     },
     {
       "id": "REQ-ACT-POST-ACCOUNTFAVORITE-UNMARK-PERSISTENCE-PHP-DB",
@@ -38516,18 +38796,19 @@
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERSETTINGSGENERALPERSISTSARBITRARYUNVALIDATEDTHEMELANGANDNEGATIVERESULTSPERPAGE"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERSETTINGSGENERALPERSISTSARBITRARYUNVALIDATEDTHEMELANGANDNEGATIVERESULTSPERPAGE",
-        "EV-AUDITED-TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERSETTINGSGENERALPERSISTSARBITRARYUNVALIDATEDTHEMELANGANDNEGATIVERESULTSPERPAGE-RUN"
+        "EV-AUDITED-TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERSETTINGSGENERALPERSISTSARBITRARYUNVALIDATEDTHEMELANGANDNEGATIVERESULTSPERPAGE-RUN",
+        "EV-USERSETTINGS-GENERAL-SAVE-PERSISTENCE-DB-SOURCE",
+        "EV-USERSETTINGS-GENERAL-SAVE-PERSISTENCE-DB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-USERSETTINGSGENERAL-SAVE-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "b155753f0051e227e563b589be5652769089f4e8"
     },
     {
       "id": "REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-PRESERVATION-PHP-DB",
@@ -38535,19 +38816,22 @@
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USERSETTINGS-GENERAL-SAVE-PRESERVATION-DB"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-PRESERVATION-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-PRESERVATION-PHP-DB-2",
         "EV-AUDIT-REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-PRESERVATION-PHP-DB-3",
         "EV-AUDIT-REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-PRESERVATION-PHP-DB-4",
-        "EV-AUDIT-REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-PRESERVATION-PHP-DB-5"
+        "EV-AUDIT-REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-PRESERVATION-PHP-DB-5",
+        "EV-USERSETTINGS-GENERAL-SAVE-PRESERVATION-DB-SOURCE",
+        "EV-USERSETTINGS-GENERAL-SAVE-PRESERVATION-DB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-USERSETTINGSGENERAL-SAVE-PRESERVATION-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "b155753f0051e227e563b589be5652769089f4e8"
     },
     {
       "id": "REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-AUDIT-PHP-DB",
@@ -38564,11 +38848,13 @@
         "EV-AUDIT-REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-AUDIT-PHP-DB-3",
         "EV-AUDIT-REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-AUDIT-PHP-DB-4",
         "EV-AUDIT-REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-AUDIT-PHP-DB-5",
-        "EV-AUDIT-REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-AUDIT-PHP-DB-6"
+        "EV-AUDIT-REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-AUDIT-PHP-DB-6",
+        "EV-USERSETTINGS-GENERAL-SAVE-AUDIT-DB-SOURCE"
       ],
       "gap_ids": [
         "GAP-ACT-POST-USERSETTINGSGENERAL-SAVE-AUDIT-PHP-DB"
-      ]
+      ],
+      "assessment_commit": "b155753f0051e227e563b589be5652769089f4e8"
     },
     {
       "id": "REQ-ACT-GET-USER-SEARCH-SUCCESS-PHP-HTTP",
@@ -45161,16 +45447,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNT-FAVORITE-SUCCESS-BROWSER-WIRING"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-SUCCESS-BROWSER-WIRING-2",
+        "EV-ACCOUNT-FAVORITE-SUCCESS-BROWSER-WIRING-SOURCE",
+        "EV-ACCOUNT-FAVORITE-SUCCESS-BROWSER-WIRING-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "c326d48ea25edea564007885c35d875600dd7067"
     },
     {
       "id": "REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-REJECTION-BROWSER-WIRING",
@@ -45178,16 +45467,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNT-FAVORITE-REJECTION-BROWSER-WIRING"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-REJECTION-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-REJECTION-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-REJECTION-BROWSER-WIRING-2",
+        "EV-ACCOUNT-FAVORITE-REJECTION-BROWSER-WIRING-SOURCE",
+        "EV-ACCOUNT-FAVORITE-REJECTION-BROWSER-WIRING-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "c326d48ea25edea564007885c35d875600dd7067"
     },
     {
       "id": "REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-READ-BACK-BROWSER-WRITE",
@@ -45195,16 +45487,19 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNT-FAVORITE-READ-BACK-BROWSER-WRITE"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-READ-BACK-BROWSER-WRITE-1",
-        "EV-AUDIT-REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-READ-BACK-BROWSER-WRITE-2"
+        "EV-AUDIT-REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-READ-BACK-BROWSER-WRITE-2",
+        "EV-ACCOUNT-FAVORITE-READ-BACK-BROWSER-WRITE-SOURCE",
+        "EV-ACCOUNT-FAVORITE-READ-BACK-BROWSER-WRITE-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "c326d48ea25edea564007885c35d875600dd7067"
     },
     {
       "id": "REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-SUCCESS-BROWSER-WIRING",
@@ -45212,16 +45507,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNT-FAVORITE-SUCCESS-BROWSER-WIRING"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-SUCCESS-BROWSER-WIRING-2",
+        "EV-ACCOUNT-FAVORITE-SUCCESS-BROWSER-WIRING-SOURCE",
+        "EV-ACCOUNT-FAVORITE-SUCCESS-BROWSER-WIRING-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "c326d48ea25edea564007885c35d875600dd7067"
     },
     {
       "id": "REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-REJECTION-BROWSER-WIRING",
@@ -45229,16 +45527,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNT-FAVORITE-REJECTION-BROWSER-WIRING"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-REJECTION-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-REJECTION-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-REJECTION-BROWSER-WIRING-2",
+        "EV-ACCOUNT-FAVORITE-REJECTION-BROWSER-WIRING-SOURCE",
+        "EV-ACCOUNT-FAVORITE-REJECTION-BROWSER-WIRING-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "c326d48ea25edea564007885c35d875600dd7067"
     },
     {
       "id": "REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-READ-BACK-BROWSER-WRITE",
@@ -45246,16 +45547,19 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNT-FAVORITE-READ-BACK-BROWSER-WRITE"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-READ-BACK-BROWSER-WRITE-1",
-        "EV-AUDIT-REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-READ-BACK-BROWSER-WRITE-2"
+        "EV-AUDIT-REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-READ-BACK-BROWSER-WRITE-2",
+        "EV-ACCOUNT-FAVORITE-READ-BACK-BROWSER-WRITE-SOURCE",
+        "EV-ACCOUNT-FAVORITE-READ-BACK-BROWSER-WRITE-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "c326d48ea25edea564007885c35d875600dd7067"
     },
     {
       "id": "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-SUCCESS-BROWSER-WIRING",
@@ -54427,6 +54731,62 @@
       ],
       "gap_ids": [],
       "assessment_commit": "3ac5ccda355a4315e0c891bb0d69c15fc433649b"
+    },
+    {
+      "id": "REQ-UI-ACC-SEARCH-CREATE-B-TOOLBAR-SUCCESS-BROWSER-WIRING",
+      "scenario_id": "SCN-UI-ACC-SEARCH-CREATE-B-TOOLBAR-SUCCESS",
+      "layer": "browser_wiring",
+      "assertion": "Dispatch account/create and render the account form.",
+      "applicability": "applicable",
+      "assessment_status": "unknown",
+      "execution_status": "not_run",
+      "test_ids": [],
+      "evidence_ids": [],
+      "gap_ids": [
+        "GAP-UI-ACC-SEARCH-CREATE-B-TOOLBAR-SUCCESS-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "REQ-UI-ACC-SEARCH-TAGS-B-TOGGLE-SUCCESS-JAVASCRIPT",
+      "scenario_id": "SCN-UI-ACC-SEARCH-TAGS-B-TOGGLE-SUCCESS",
+      "layer": "javascript",
+      "assertion": "Toggle the tag drawer and update aria-expanded.",
+      "applicability": "applicable",
+      "assessment_status": "unknown",
+      "execution_status": "not_run",
+      "test_ids": [],
+      "evidence_ids": [],
+      "gap_ids": [
+        "GAP-UI-ACC-SEARCH-TAGS-B-TOGGLE-SUCCESS-JAVASCRIPT"
+      ]
+    },
+    {
+      "id": "REQ-UI-ACC-SEARCH-TAGS-B-REMOVE-SUCCESS-BROWSER-WIRING",
+      "scenario_id": "SCN-UI-ACC-SEARCH-TAGS-B-REMOVE-SUCCESS",
+      "layer": "browser_wiring",
+      "assertion": "Remove the selected tag and refresh search.",
+      "applicability": "applicable",
+      "assessment_status": "unknown",
+      "execution_status": "not_run",
+      "test_ids": [],
+      "evidence_ids": [],
+      "gap_ids": [
+        "GAP-UI-ACC-SEARCH-TAGS-B-REMOVE-SUCCESS-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "REQ-UI-ACC-SEARCH-TAGS-B-ADD-SUCCESS-BROWSER-WIRING",
+      "scenario_id": "SCN-UI-ACC-SEARCH-TAGS-B-ADD-SUCCESS",
+      "layer": "browser_wiring",
+      "assertion": "Add the row tag to the search filter and refresh search.",
+      "applicability": "applicable",
+      "assessment_status": "unknown",
+      "execution_status": "not_run",
+      "test_ids": [],
+      "evidence_ids": [],
+      "gap_ids": [
+        "GAP-UI-ACC-SEARCH-TAGS-B-ADD-SUCCESS-BROWSER-WIRING"
+      ]
     }
   ],
   "tests": [
@@ -55509,7 +55869,7 @@
       "id": "TEST-ACCOUNTFAVORITETEST-PHP-TESTMARKACTION",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountFavorite/AccountFavoriteTest.php",
-        "line": 48
+        "line": 202
       },
       "case": "testMarkAction",
       "layer": "php_http",
@@ -55526,7 +55886,7 @@
       "id": "TEST-ACCOUNTFAVORITETEST-PHP-TESTUNMARKACTION",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountFavorite/AccountFavoriteTest.php",
-        "line": 65
+        "line": 220
       },
       "case": "testUnmarkAction",
       "layer": "php_http",
@@ -58867,14 +59227,14 @@
       "id": "TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERSETTINGSGENERALPERSISTSARBITRARYUNVALIDATEDTHEMELANGANDNEGATIVERESULTSPERPAGE",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
-        "line": 207
+        "line": 995
       },
       "case": "userSettingsGeneralPersistsArbitraryUnvalidatedThemeLangAndNegativeResultsPerPage",
       "layer": "php_http",
-      "assertions": "Fixture-backed in-process dispatch of the literal POST action; assertJsonOk checks HTTP status below 500 and the application JSON status. It also checks description when specified. Additional read-back assertions require separate review. Checks actual persisted settings after routed save. This is characterization evidence and does not establish the intended validation contract.",
+      "assertions": "Checks JSON success after the routed POST. Independently reads ordered User rows before and after the write, asserts the three characterized preference values, and checks that every other column and user row is preserved.",
       "mocking": "Production SQL adapter over synthetic fixtures; scoped request, role or service setup.",
       "real_persistence": true,
-      "independent_read_back": false,
+      "independent_read_back": true,
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
         "REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-SUCCESS-PHP-HTTP",
@@ -66691,6 +67051,113 @@
         "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-REJECTION-PHP-HTTP",
         "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-SUCCESS-PHP-HTTP",
         "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-PERSISTENCE-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-USERSETTINGS-GENERAL-SAVE-PRESERVATION-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 1033
+      },
+      "case": "userSettingsGeneralRejectsIncompleteSessionAndPreservesUserRows",
+      "layer": "php_db",
+      "assertions": "Requires HTTP 200 with the exact session rejection envelope and identical User rows before and after the attempted save.",
+      "mocking": "Synthetic incomplete session context; real Web bootstrap and production SQL adapter over reset fixture rows.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit UserLifecycleDbIntegrationTest filtered to userSettingsGeneral",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-PRESERVATION-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-FAVORITE-SUCCESS-BROWSER-WIRING",
+      "locator": {
+        "path": "tests/ui/specs/accountFavorite.write.spec.ts",
+        "line": 7
+      },
+      "case": "mark and unmark a favorite through the rendered search result",
+      "layer": "browser_wiring",
+      "assertions": "Clicks the rendered search-row star and asserts the exact POST route and account ID in the form body, the Ajax flag and allowed form fields, HTTP 200 OK, the returned success toast, and the changed star text. Checks aria-pressed after each toggle.",
+      "mocking": "Real authenticated browser application with one synthetic account in a runner-owned database.",
+      "real_persistence": true,
+      "independent_read_back": false,
+      "selection": "WRITE reporting-only; subset accountFavorite.write.spec.ts",
+      "requirement_ids": [
+        "REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-SUCCESS-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-FAVORITE-READ-BACK-BROWSER-WRITE",
+      "locator": {
+        "path": "tests/ui/specs/accountFavorite.write.spec.ts",
+        "line": 7
+      },
+      "case": "mark and unmark a favorite through the rendered search result",
+      "layer": "browser_write",
+      "assertions": "After the click and success UI, makes a fresh authenticated GET account/search for the same synthetic account, parses the returned HTML independently, and asserts the matching star’s server-rendered data-status.",
+      "mocking": "Real authenticated browser application with one synthetic account in a runner-owned database.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE reporting-only; subset accountFavorite.write.spec.ts",
+      "requirement_ids": [
+        "REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-READ-BACK-BROWSER-WRITE",
+        "REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-READ-BACK-BROWSER-WRITE"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-FAVORITE-SESSION-AUTH-HTTP",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFavorite/AccountFavoriteTest.php",
+        "line": 73
+      },
+      "case": "rejectsFavoriteWriteWithoutCompletedAuthentication",
+      "layer": "php_http",
+      "assertions": "For each POST, a real Web bootstrap rejects anonymous and incomplete sessions with HTTP 200 and the exact status-10 JSON envelope; neither mutation method may run.",
+      "mocking": "Synthetic session and mutation service; production Web routing and session guard.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit AccountFavoriteTest",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNTFAVORITE-MARK-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-ACCOUNTFAVORITE-UNMARK-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-FAVORITE-REJECTION-BROWSER-WIRING",
+      "locator": {
+        "path": "tests/ui/specs/accountFavorite.write.spec.ts",
+        "line": 44
+      },
+      "case": "mark and unmark a favorite through the rendered search result",
+      "layer": "browser_wiring",
+      "assertions": "For each rendered button state, intercepts the exact item-specific POST once, verifies the route and Ajax fields and provides an HTTP 200 JSON ERROR. Checks the returned error toast, absence of success feedback and unchanged star and aria-pressed state. The subsequent live success step verifies dispatch in the same context.",
+      "mocking": "Intercepted synthetic JSON error for each targeted write; success and independent readback use the real disposable app.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "WRITE reporting-only subset accountFavorite.write.spec.ts",
+      "requirement_ids": [
+        "REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-REJECTION-BROWSER-WIRING",
+        "REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-FAVORITE-ACTION-AND-TARGET-AUTH-HTTP",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFavorite/AccountFavoriteTest.php",
+        "line": 109
+      },
+      "case": "requiresActionPermissionAndTargetAccountAccess",
+      "layer": "php_http",
+      "assertions": "Each exact POST uses the real profile ACL. A read-only profile with target view access gets HTTP 200 and writes only for the session user. A profile denial, nonvisible target, or account-level view denial gets the exact HTTP 403 JSON error without reaching either mutation method. The ordinary visibility check disables global discovery.",
+      "mocking": "Synthetic session, visibility, target policy result and mutation service; production HTTP routing and profile ACL.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit AccountFavoriteTest",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNTFAVORITE-MARK-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-ACCOUNTFAVORITE-UNMARK-AUTHORIZATION-PHP-HTTP"
       ]
     }
   ],
@@ -144696,6 +145163,256 @@
       "case_titles": [
         "saveEditPreservesRejectedStateAndAuditsSuccessfulEdit"
       ]
+    },
+    {
+      "id": "EV-USERSETTINGS-GENERAL-SAVE-PERSISTENCE-DB-SOURCE",
+      "type": "source_inspection",
+      "commit": "b155753f0051e227e563b589be5652769089f4e8",
+      "test_id": "TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERSETTINGSGENERALPERSISTSARBITRARYUNVALIDATEDTHEMELANGANDNEGATIVERESULTSPERPAGE",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-PERSISTENCE-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 1017
+      },
+      "detail": "Inspected the rendered #frmPreferences POST binding in usersettings/general.inc, route assignment in UserSettingsManager/IndexController.php, and user.saveSettings -> tabs.save in app-actions.js. The routed test independently compares fixture User rows and verifies that the current user’s preferences are the sole changed column, including persisted theme, locale and results per page. This is characterization of accepted inputs.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERSETTINGS-GENERAL-SAVE-PRESERVATION-DB-SOURCE",
+      "type": "source_inspection",
+      "commit": "b155753f0051e227e563b589be5652769089f4e8",
+      "test_id": "TEST-USERSETTINGS-GENERAL-SAVE-PRESERVATION-DB",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-PRESERVATION-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 1043
+      },
+      "detail": "Submits changed preferences through the real Web bootstrap with an incomplete session. The source checks the server’s status 10 JSON envelope and compares an independent before/after snapshot of all User rows, including preferences and unrelated columns.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERSETTINGS-GENERAL-SAVE-AUDIT-DB-SOURCE",
+      "type": "source_inspection",
+      "commit": "b155753f0051e227e563b589be5652769089f4e8",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-AUDIT-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "app/modules/web/Controllers/UserSettingsGeneral/SaveController.php",
+        "line": 57
+      },
+      "detail": "The preferences update calls UserService::updatePreferencesById, which delegates to the repository update. The controller emits only a generic exception event on failure. No action-specific persisted event is defined; the intended event and scope require maintainer definition.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-USERSETTINGS-GENERAL-SAVE-PERSISTENCE-DB-RUN",
+      "type": "local_test_execution",
+      "commit": "b155753f0051e227e563b589be5652769089f4e8",
+      "test_id": "TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERSETTINGSGENERALPERSISTSARBITRARYUNVALIDATEDTHEMELANGANDNEGATIVERESULTSPERPAGE",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-PERSISTENCE-PHP-DB"
+      ],
+      "run_id": "RUN-USERSETTINGS-GENERAL-SAVE-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 995
+      },
+      "detail": "Passed after fixture reset. Independently read the changed preference JSON and compared all other User data with the before snapshot.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-USERSETTINGS-GENERAL-SAVE-PRESERVATION-DB-RUN",
+      "type": "local_test_execution",
+      "commit": "b155753f0051e227e563b589be5652769089f4e8",
+      "test_id": "TEST-USERSETTINGS-GENERAL-SAVE-PRESERVATION-DB",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-PRESERVATION-PHP-DB"
+      ],
+      "run_id": "RUN-USERSETTINGS-GENERAL-SAVE-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 1033
+      },
+      "detail": "Passed after fixture reset. The Web action returned the exact incomplete-session rejection envelope and every User row matched the before snapshot.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-ACCOUNT-FAVORITE-SUCCESS-BROWSER-WIRING-SOURCE",
+      "type": "source_inspection",
+      "commit": "c326d48ea25edea564007885c35d875600dd7067",
+      "test_id": "TEST-ACCOUNT-FAVORITE-SUCCESS-BROWSER-WIRING",
+      "requirement_ids": [
+        "REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountFavorite.write.spec.ts",
+        "line": 75
+      },
+      "detail": "Traced AccountSearchHelper route assignment to search-rows.inc and the delegated theme click to account.saveFavorite. Existing routed PHP DB tests already assert persisted relation changes and preservation. Clicks the rendered search-row star and asserts the exact POST route and account ID in the form body, the Ajax flag and allowed form fields, HTTP 200 OK, the returned success toast, and the changed star text. Checks the merged button’s aria-pressed state after both writes.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-FAVORITE-READ-BACK-BROWSER-WRITE-SOURCE",
+      "type": "source_inspection",
+      "commit": "c326d48ea25edea564007885c35d875600dd7067",
+      "test_id": "TEST-ACCOUNT-FAVORITE-READ-BACK-BROWSER-WRITE",
+      "requirement_ids": [
+        "REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-READ-BACK-BROWSER-WRITE",
+        "REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountFavorite.write.spec.ts",
+        "line": 96
+      },
+      "detail": "Traced AccountSearchHelper route assignment to search-rows.inc and the delegated theme click to account.saveFavorite. Existing routed PHP DB tests already assert persisted relation changes and preservation. After the click and success UI, makes a fresh authenticated GET account/search for the same synthetic account, parses the returned HTML independently, and asserts the matching star’s server-rendered data-status.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-FAVORITE-SUCCESS-BROWSER-WIRING-RUN",
+      "type": "local_test_execution",
+      "commit": "c326d48ea25edea564007885c35d875600dd7067",
+      "test_id": "TEST-ACCOUNT-FAVORITE-SUCCESS-BROWSER-WIRING",
+      "requirement_ids": [
+        "REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-ACCOUNT-FAVORITE-BROWSER-TRACED",
+      "locator": {
+        "path": "tests/ui/specs/accountFavorite.write.spec.ts",
+        "line": 75
+      },
+      "detail": "Both rendered clicks dispatched the expected account-specific POST and showed the server success toast and updated star.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-ACCOUNT-FAVORITE-READ-BACK-BROWSER-WRITE-RUN",
+      "type": "local_test_execution",
+      "commit": "c326d48ea25edea564007885c35d875600dd7067",
+      "test_id": "TEST-ACCOUNT-FAVORITE-READ-BACK-BROWSER-WRITE",
+      "requirement_ids": [
+        "REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-READ-BACK-BROWSER-WRITE",
+        "REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-ACCOUNT-FAVORITE-BROWSER-TRACED",
+      "locator": {
+        "path": "tests/ui/specs/accountFavorite.write.spec.ts",
+        "line": 96
+      },
+      "detail": "Both independent authorized searches returned the same synthetic account with the expected server-rendered favorite state after each write.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-ACCOUNT-FAVORITE-SESSION-AUTH-HTTP-SOURCE",
+      "type": "source_inspection",
+      "commit": "c326d48ea25edea564007885c35d875600dd7067",
+      "test_id": "TEST-ACCOUNT-FAVORITE-SESSION-AUTH-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNTFAVORITE-MARK-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-ACCOUNTFAVORITE-UNMARK-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFavorite/AccountFavoriteTest.php",
+        "line": 59
+      },
+      "detail": "For each POST, a real Web bootstrap rejects anonymous and incomplete sessions with HTTP 200 and the exact status-10 JSON envelope; neither mutation method may run.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-FAVORITE-SESSION-AUTH-HTTP-RUN",
+      "type": "local_test_execution",
+      "commit": "c326d48ea25edea564007885c35d875600dd7067",
+      "test_id": "TEST-ACCOUNT-FAVORITE-SESSION-AUTH-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNTFAVORITE-MARK-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-ACCOUNTFAVORITE-UNMARK-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-FAVORITE-SESSION-AUTH-HTTP",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFavorite/AccountFavoriteTest.php",
+        "line": 59
+      },
+      "detail": "Four exact-route session rejection cases and two success regressions passed. Only the session boundary was verified.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-ACCOUNT-FAVORITE-REJECTION-BROWSER-WIRING-SOURCE",
+      "type": "source_inspection",
+      "commit": "c326d48ea25edea564007885c35d875600dd7067",
+      "test_id": "TEST-ACCOUNT-FAVORITE-REJECTION-BROWSER-WIRING",
+      "requirement_ids": [
+        "REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-REJECTION-BROWSER-WIRING",
+        "REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountFavorite.write.spec.ts",
+        "line": 44
+      },
+      "detail": "For each rendered button state, intercepts the exact item-specific POST once, verifies the route and Ajax fields and provides an HTTP 200 JSON ERROR. Checks the returned error toast, absence of success feedback and unchanged star and aria-pressed state. The subsequent live success step verifies dispatch in the same context.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-FAVORITE-REJECTION-BROWSER-WIRING-RUN",
+      "type": "local_test_execution",
+      "commit": "c326d48ea25edea564007885c35d875600dd7067",
+      "test_id": "TEST-ACCOUNT-FAVORITE-REJECTION-BROWSER-WIRING",
+      "requirement_ids": [
+        "REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-REJECTION-BROWSER-WIRING",
+        "REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-ACCOUNT-FAVORITE-BROWSER-REJECTION",
+      "locator": {
+        "path": "tests/ui/specs/accountFavorite.write.spec.ts",
+        "line": 44
+      },
+      "detail": "Both injected rejection cases and both live success and independent readback regressions passed on the first attempt.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-ACCOUNT-FAVORITE-ACTION-AND-TARGET-AUTH-HTTP-SOURCE",
+      "type": "source_inspection",
+      "commit": "c326d48ea25edea564007885c35d875600dd7067",
+      "test_id": "TEST-ACCOUNT-FAVORITE-ACTION-AND-TARGET-AUTH-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNTFAVORITE-MARK-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-ACCOUNTFAVORITE-UNMARK-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFavorite/AccountFavoriteTest.php",
+        "line": 109
+      },
+      "detail": "Each exact POST uses the real profile ACL. A read-only profile with target view access gets HTTP 200 and writes only for the session user. A profile denial, nonvisible target, or account-level view denial gets the exact HTTP 403 JSON error without reaching either mutation method. The ordinary visibility check disables global discovery.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-FAVORITE-ACTION-AND-TARGET-AUTH-HTTP-RUN",
+      "type": "local_test_execution",
+      "commit": "c326d48ea25edea564007885c35d875600dd7067",
+      "test_id": "TEST-ACCOUNT-FAVORITE-ACTION-AND-TARGET-AUTH-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNTFAVORITE-MARK-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-ACCOUNTFAVORITE-UNMARK-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-FAVORITE-TARGET-AUTH-GREEN",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFavorite/AccountFavoriteTest.php",
+        "line": 109
+      },
+      "detail": "Both actions passed allowed and denied profile and target cases. Session checks and nominal response cases passed in the same suite.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -145470,16 +146187,6 @@
       "security": false
     },
     {
-      "id": "GAP-ACT-POST-ACCOUNTFAVORITE-MARK-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNTFAVORITE-MARK-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "No adequate applicable authorization assertion was identified for the exact POST route accountFavorite/mark. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-ACT-POST-ACCOUNTFAVORITE-UNMARK-REJECTION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-POST-ACCOUNTFAVORITE-UNMARK-REJECTION-PHP-HTTP"
@@ -145488,16 +146195,6 @@
       "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-ACCOUNTFAVORITE-UNMARK-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNTFAVORITE-UNMARK-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "No adequate applicable authorization assertion was identified for the exact POST route accountFavorite/unmark. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-GET-USER-CREATE-SUCCESS-PHP-HTTP",
@@ -146070,32 +146767,12 @@
       "security": true
     },
     {
-      "id": "GAP-ACT-POST-USERSETTINGSGENERAL-SAVE-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-PERSISTENCE-PHP-DB"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Checks actual persisted settings after routed save. This is characterization evidence and does not establish the intended validation contract. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-USERSETTINGSGENERAL-SAVE-PRESERVATION-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-PRESERVATION-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for userSettingsGeneral/save. No independent database read verifies the required preservation for this action in the identified cases.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-ACT-POST-USERSETTINGSGENERAL-SAVE-AUDIT-PHP-DB",
       "requirement_ids": [
         "REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-AUDIT-PHP-DB"
       ],
       "category": "resolve_undefined_contract",
-      "description": "The audited action and directly invoked use cases do not define an action-specific persisted event for this scenario. A generic exception event or unrelated notification does not establish the required audit contract.",
+      "description": "The action defines no action-specific persisted event. A maintainer decision is pending on whether an audit event is required and, if so, its trigger and scope. The controller emits a generic exception event on failure.",
       "blocking_ids": [],
       "security": true
     },
@@ -148590,66 +149267,6 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/mark in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/mark in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for accountFavorite/mark in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/unmark in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/unmark in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for accountFavorite/unmark in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-UI-ADM-ACCESS-SAVE-B-USER-CREATE-SUCCESS-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-ACCESS-SAVE-B-USER-CREATE-SUCCESS-BROWSER-WIRING"
@@ -149806,6 +150423,46 @@
       ],
       "category": "resolve_undefined_contract",
       "description": "Clarify and assert the error contract when upload is missing, including user-visible feedback.",
+      "blocking_ids": [],
+      "security": false
+    },
+    {
+      "id": "GAP-UI-ACC-SEARCH-CREATE-B-TOOLBAR-SUCCESS-BROWSER-WIRING",
+      "requirement_ids": [
+        "REQ-UI-ACC-SEARCH-CREATE-B-TOOLBAR-SUCCESS-BROWSER-WIRING"
+      ],
+      "category": "audit_existing_assertions",
+      "description": "Added by the merged inventory. Audit the referenced source and tests against this specific control.",
+      "blocking_ids": [],
+      "security": false
+    },
+    {
+      "id": "GAP-UI-ACC-SEARCH-TAGS-B-TOGGLE-SUCCESS-JAVASCRIPT",
+      "requirement_ids": [
+        "REQ-UI-ACC-SEARCH-TAGS-B-TOGGLE-SUCCESS-JAVASCRIPT"
+      ],
+      "category": "audit_existing_assertions",
+      "description": "Added by the merged inventory. Audit the referenced source and tests against this specific control.",
+      "blocking_ids": [],
+      "security": false
+    },
+    {
+      "id": "GAP-UI-ACC-SEARCH-TAGS-B-REMOVE-SUCCESS-BROWSER-WIRING",
+      "requirement_ids": [
+        "REQ-UI-ACC-SEARCH-TAGS-B-REMOVE-SUCCESS-BROWSER-WIRING"
+      ],
+      "category": "audit_existing_assertions",
+      "description": "Added by the merged inventory. Audit the referenced source and tests against this specific control.",
+      "blocking_ids": [],
+      "security": false
+    },
+    {
+      "id": "GAP-UI-ACC-SEARCH-TAGS-B-ADD-SUCCESS-BROWSER-WIRING",
+      "requirement_ids": [
+        "REQ-UI-ACC-SEARCH-TAGS-B-ADD-SUCCESS-BROWSER-WIRING"
+      ],
+      "category": "audit_existing_assertions",
+      "description": "Added by the merged inventory. Audit the referenced source and tests against this specific control.",
       "blocking_ids": [],
       "security": false
     }
@@ -151050,7 +151707,7 @@
       "sources": [
         {
           "path": "app/modules/web/themes/material-blue/views/configManager/info.inc",
-          "line": 290
+          "line": 215
         }
       ]
     },
@@ -161470,6 +162127,456 @@
       "notes": "The AuthToken DB integration test file passed PHP lint through the Docker PHP wrapper.",
       "artifact": null,
       "commit": "dd28d3ca520df44ec4517233c85dcf224cbc43ea"
+    },
+    {
+      "id": "RUN-USERSETTINGS-GENERAL-SAVE-LINT",
+      "command": "source .ai-cli/env.sh && .ai-cli/bin/ai-run -- \"$PHP_BIN\" -l tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "checks"
+      },
+      "notes": "PHP 8.3.12 lint passed on the modified file in the working tree.",
+      "artifact": null,
+      "commit": "b155753f0051e227e563b589be5652769089f4e8"
+    },
+    {
+      "id": "RUN-USERSETTINGS-GENERAL-SAVE-HTTP-REGRESSION",
+      "command": "source .ai-cli/env.sh && unset DB_SERVER DB_PORT DB_NAME DB_USER DB_PASS && .ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'UserSettingsGeneralTest|UserOperationsBoundaryTest::.*[Uu]serSettingsGeneral' tests/SP/Modules/Web/Controllers/UserSettingsGeneral/UserSettingsGeneralTest.php tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Five tests and 31 assertions passed on PHP 8.3.12. This scoped HTTP regression uses stubs and supplies no DB execution evidence.",
+      "artifact": null,
+      "commit": "b155753f0051e227e563b589be5652769089f4e8"
+    },
+    {
+      "id": "RUN-USERSETTINGS-GENERAL-SAVE-DB",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --log-junit tests/_output/general-preferences-db.xml --filter 'userSettingsGeneral(PersistsArbitraryUnvalidatedThemeLangAndNegativeResultsPerPage|RejectsIncompleteSessionAndPreservesUserRows)' tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Two tests and 16 assertions passed on the modified working tree with PHP 8.3.12 and a freshly provisioned MariaDB 10.3 container. The fixture loader reset synthetic data for each test. The run-owned database container was removed.",
+      "artifact": "tests/_output/general-preferences-db.xml",
+      "artifact_sha256": "670dca6b63edb1628724afc3168ef79c36586cabb76766c9e7894ab0ea0f11f3",
+      "commit": "b155753f0051e227e563b589be5652769089f4e8"
+    },
+    {
+      "id": "RUN-ACCOUNT-FAVORITE-CONFIG",
+      "command": "node --test tests/ui/src/playwright-config.test.mjs tests/ui/src/tiers.test.mjs",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "files"
+      },
+      "notes": "Reporting-only selection configuration and tier tests passed.",
+      "artifact": null,
+      "commit": "b155753f0051e227e563b589be5652769089f4e8"
+    },
+    {
+      "id": "RUN-ACCOUNT-FAVORITE-TYPECHECK",
+      "command": "cd tests/ui && node --jitless node_modules/typescript/bin/tsc --noEmit --target ES2022 --lib ES2022,DOM --module ESNext --moduleResolution Bundler --strict --allowJs --noUncheckedIndexedAccess --exactOptionalPropertyTypes --forceConsistentCasingInFileNames --skipLibCheck --types node specs/accountFavorite.write.spec.ts",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "checks"
+      },
+      "notes": "Targeted typecheck passed under Node 20.19.2 with JIT disabled after a non-JITless invocation exited 139.",
+      "artifact": null,
+      "commit": "b155753f0051e227e563b589be5652769089f4e8"
+    },
+    {
+      "id": "RUN-ACCOUNT-FAVORITE-FULL-TYPECHECK",
+      "command": "node tests/ui/node_modules/typescript/bin/tsc --noEmit -p tests/ui/tsconfig.json",
+      "status": "failed",
+      "exit_code": 2,
+      "counts": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "checks"
+      },
+      "notes": "Pre-existing TS2322 in userProfileEdit.write.spec.ts:144; the favorite spec reported no type errors. An earlier npm typecheck invocation exited 139.",
+      "artifact": null,
+      "commit": "b155753f0051e227e563b589be5652769089f4e8"
+    },
+    {
+      "id": "RUN-ACCOUNT-FAVORITE-BROWSER-NODE20",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountFavorite.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "blocked",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Node 20.19.2 harness preflight failed six checks, including a worker SIGSEGV. Playwright did not execute the favorite spec.",
+      "artifact": "tests/ui/summaries/tier-write/ui-smoke.setup-20261207T085724Z-2323433/run-summary.json",
+      "commit": "b155753f0051e227e563b589be5652769089f4e8",
+      "external_run_id": "ui-smoke.setup-20261207T085724Z-2323433",
+      "artifact_sha256": "4c084f99e5fccfbd8bca28d844f69e5d3f6768487f237c992a31d226ecc6ac34",
+      "case_artifact": "tests/ui/summaries/tier-write/ui-smoke.setup-20261207T085724Z-2323433/junit.xml",
+      "case_artifact_sha256": "86f6a8b03723e08a5ee87af06e30378bb4268e3782dc927e33ef225dc1d10d6e"
+    },
+    {
+      "id": "RUN-ACCOUNT-FAVORITE-BROWSER-NODE20-JITLESS",
+      "command": "NODE_OPTIONS=--jitless TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountFavorite.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "blocked",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Node 20.19.2 with JIT disabled still failed five harness preflight checks. Playwright did not execute the favorite spec.",
+      "artifact": "tests/ui/summaries/tier-write/ui-smoke.setup-20261207T085803Z-2327126/run-summary.json",
+      "commit": "b155753f0051e227e563b589be5652769089f4e8",
+      "external_run_id": "ui-smoke.setup-20261207T085803Z-2327126",
+      "artifact_sha256": "001cf073177261710b392497275fa840409c078367e9aa56320ef00c71696e0e",
+      "case_artifact": "tests/ui/summaries/tier-write/ui-smoke.setup-20261207T085803Z-2327126/junit.xml",
+      "case_artifact_sha256": "4ea95a33bde85f8e3f7629cd9f66375d6a7b6f6ed466c69b7b5262e618a514aa"
+    },
+    {
+      "id": "RUN-ACCOUNT-FAVORITE-BROWSER-NODE24-INITIAL",
+      "command": "PATH=\"/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH\" TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountFavorite.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Node 24.21.0 passed all 358 harness checks. The browser case failed at the mark post-body assertion because the test incorrectly required a nonempty sk. The assertion was corrected to compare against the active shell value.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.MMc65B-20261207T085850Z/run-summary.json",
+      "commit": "b155753f0051e227e563b589be5652769089f4e8",
+      "external_run_id": "sp-ui-smoke.MMc65B-20261207T085850Z",
+      "artifact_sha256": "f0ce01519a3468c2fd1425319f74c9d2610f16fd66b5ccdc25c298dcfbd92810",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.MMc65B-20261207T085850Z/junit.xml",
+      "case_artifact_sha256": "1c41b0c31e07d4e5adcc3b941a987bd89114aae49c6467ad2dac760db635a9c1"
+    },
+    {
+      "id": "RUN-ACCOUNT-FAVORITE-BROWSER-NODE24-SECOND-PREFLIGHT",
+      "command": "PATH=\"/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH\" TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountFavorite.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "blocked",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The rerun exited before Playwright when two unrelated harness checks failed because their subprocess artifacts were absent.",
+      "artifact": "tests/ui/summaries/tier-write/ui-smoke.setup-20261207T090015Z-2337080/run-summary.json",
+      "commit": "b155753f0051e227e563b589be5652769089f4e8",
+      "external_run_id": "ui-smoke.setup-20261207T090015Z-2337080",
+      "artifact_sha256": "29be32d3a150cde565deb5b83f28f3be7985ab8f0611bdbdde39a81a0f682d59",
+      "case_artifact": "tests/ui/summaries/tier-write/ui-smoke.setup-20261207T090015Z-2337080/junit.xml",
+      "case_artifact_sha256": "e3fe36e7076ba86bdbf185179f3b371a909974f605b5f2811db8e66d3884edaa"
+    },
+    {
+      "id": "RUN-ACCOUNT-FAVORITE-BROWSER-NODE24-SERIAL-PREFLIGHT",
+      "command": "ui_affinity=\"$(python3 -c 'import os; print(\",\".join(map(str, sorted(os.sched_getaffinity(0))[:2])))')\" && PATH=\"/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH\" TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountFavorite.write.spec.ts taskset -c \"$ui_affinity\" .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "blocked",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "With the first available CPU pair, 357 of 358 harness checks passed. The unrelated diagnostic retry canary failed to retain its expected failure artifact, and Playwright did not execute the favorite spec.",
+      "artifact": "tests/ui/summaries/tier-write/ui-smoke.setup-20261207T090103Z-2340434/run-summary.json",
+      "commit": "b155753f0051e227e563b589be5652769089f4e8",
+      "external_run_id": "ui-smoke.setup-20261207T090103Z-2340434",
+      "artifact_sha256": "d274fc7f400546ea9ddce21a3a28393a5d6bef2c9178937fc2020d042af4f3ed",
+      "case_artifact": "tests/ui/summaries/tier-write/ui-smoke.setup-20261207T090103Z-2340434/junit.xml",
+      "case_artifact_sha256": "818ebb30a025af05f41469de175bc91a84605fa556ef7db2e2a947f8df741cc2"
+    },
+    {
+      "id": "RUN-ACCOUNT-FAVORITE-BROWSER-NODE24-ALTERNATE-PREFLIGHT",
+      "command": "ui_affinity=\"$(python3 -c 'import os; print(\",\".join(map(str, sorted(os.sched_getaffinity(0))[-2:])))')\" && PATH=\"/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH\" TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountFavorite.write.spec.ts taskset -c \"$ui_affinity\" .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "blocked",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "With the last available CPU pair, 357 of 358 harness checks passed. The unrelated screenshot masking canary did not produce its output directory.",
+      "artifact": "tests/ui/summaries/tier-write/ui-smoke.setup-20261207T090215Z-2343719/run-summary.json",
+      "commit": "b155753f0051e227e563b589be5652769089f4e8",
+      "external_run_id": "ui-smoke.setup-20261207T090215Z-2343719",
+      "artifact_sha256": "38238a3222143e3543cc2abbcb66c251bff529eb70a97dc9d31cd693e4bf6471",
+      "case_artifact": "tests/ui/summaries/tier-write/ui-smoke.setup-20261207T090215Z-2343719/junit.xml",
+      "case_artifact_sha256": "f88f54c4ea5d213cab6000022266da6b90f052b26da8d33293ed2559691859b2"
+    },
+    {
+      "id": "RUN-ACCOUNT-FAVORITE-BROWSER-NODE24-NO-OPT",
+      "command": "PATH=\"/tmp/syspass-favorite-node-runtime:$PATH\" TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountFavorite.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "blocked",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The corrected favorite spec is blocked before Playwright by intermittent harness subprocess failures. The last run passed 357 of 358 harness checks under Node 24 with optimization disabled, but the CI setup-failure canary produced no retained artifacts. Earlier browser execution reached mark and exposed an incorrect nonempty session-field assertion, since corrected. A clean reporting-only favorite run is still needed.",
+      "artifact": "tests/ui/summaries/tier-write/ui-smoke.setup-20261207T090342Z-2347259/run-summary.json",
+      "commit": "b155753f0051e227e563b589be5652769089f4e8",
+      "external_run_id": "ui-smoke.setup-20261207T090342Z-2347259",
+      "artifact_sha256": "98b7c7ed073095a984783f190f5fa887d9790977665bf8d7c26a12f573fa4e7c",
+      "case_artifact": "tests/ui/summaries/tier-write/ui-smoke.setup-20261207T090342Z-2347259/junit.xml",
+      "case_artifact_sha256": "8bb4db456eb4669d180dedf393197a8972a2a8bd4c8a276fc49d4a39ed46f345"
+    },
+    {
+      "id": "RUN-ACCOUNT-FAVORITE-HARNESS-TRACED-PROBE",
+      "command": "export TMPDIR=\"$(mktemp -d /tmp/syspass-harness-probe.XXXXXX)\" && export PATH=\"/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH\" && cd tests/ui && SP_UI_TOTP_AUTH=0 strace -f -qq -e trace=clone,clone3,fork,vfork,wait4,waitid,exit_group -e signal=SIGSEGV,SIGILL,SIGABRT,SIGBUS,SIGKILL -o /tmp/syspass-harness-all-process.log node --test src/*.test.mjs",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 358,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "checks"
+      },
+      "artifact": null,
+      "commit": "b155753f0051e227e563b589be5652769089f4e8",
+      "notes": "All mandatory harness checks passed under Node 24.21.0 with a fresh temp directory and process-only tracing. No process fault signal was recorded in this probe. Earlier attempts showed a Node test worker SIGSEGV and intermittent subprocess artifacts missing; the underlying host fault is unconfirmed."
+    },
+    {
+      "id": "RUN-ACCOUNT-FAVORITE-BROWSER-TRACED-INITIAL",
+      "command": "export TMPDIR=\"$(mktemp -d /tmp/syspass-favorite-traced.XXXXXX)\" && export PATH=\"/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH\" && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountFavorite.write.spec.ts strace -f -qq -e trace=clone,clone3,fork,vfork,wait4,waitid,exit_group -e signal=SIGSEGV,SIGILL,SIGABRT,SIGBUS,SIGKILL -o /tmp/syspass-favorite-traced-process.log .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "All 358 preflight checks passed and Chromium reached the mark POST. The case failed at the test’s assumption that the POST must carry the legacy sk field exactly once with the shell value. The final assertion checks the route, account ID, Ajax flag, and allowed fields.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.79SpRk-20261207T091017Z/run-summary.json",
+      "commit": "b155753f0051e227e563b589be5652769089f4e8",
+      "external_run_id": "sp-ui-smoke.79SpRk-20261207T091017Z",
+      "artifact_sha256": "cde45b6b3ca453498f0eb2d1e693855abb00346dbee66fc7744c0bffd63a793b",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.79SpRk-20261207T091017Z/junit.xml",
+      "case_artifact_sha256": "43bdf0133a597a62e9709b77688276a13cba9073fe416aad0c00bacbb89d278e"
+    },
+    {
+      "id": "RUN-ACCOUNT-FAVORITE-BROWSER-TRACED-READBACK-RED",
+      "command": "export TMPDIR=\"$(mktemp -d /tmp/syspass-favorite-traced.XXXXXX)\" && export PATH=\"/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH\" && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountFavorite.write.spec.ts strace -f -qq -e trace=clone,clone3,fork,vfork,wait4,waitid,exit_group -e signal=SIGSEGV,SIGILL,SIGABRT,SIGBUS,SIGKILL -o /tmp/syspass-favorite-traced-green-process.log .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "All 358 preflight checks passed. The rendered mark request, response, toast and client star update succeeded. An independent authorized search rendered the same account off. The search presenter was using an account ID to index a positional list of favorites.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.uqvomq-20261207T091212Z/run-summary.json",
+      "commit": "b155753f0051e227e563b589be5652769089f4e8",
+      "external_run_id": "sp-ui-smoke.uqvomq-20261207T091212Z",
+      "artifact_sha256": "c0d495699e1eb35b9ac9ba29135e16a9d09508aa792b8787611a971ac02fc595",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.uqvomq-20261207T091212Z/junit.xml",
+      "case_artifact_sha256": "bd50c2d2ab66111279a87614e3767b677982832b1105fe612ee62eb2255d3098"
+    },
+    {
+      "id": "RUN-ACCOUNT-FAVORITE-PRESENTER-LINT",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" -l app/modules/web/Presenters/Helpers/Account/AccountSearchData.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "checks"
+      },
+      "notes": "PHP 8.3.12 lint passed for the favorite lookup fix.",
+      "artifact": null,
+      "commit": "b155753f0051e227e563b589be5652769089f4e8"
+    },
+    {
+      "id": "RUN-ACCOUNT-FAVORITE-PRESENTER-REGRESSION",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Presenters/Helpers/Account/AccountSearchDataTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Five presenter regression tests passed with 42 assertions and five PHPUnit notices.",
+      "artifact": null,
+      "commit": "b155753f0051e227e563b589be5652769089f4e8"
+    },
+    {
+      "id": "RUN-ACCOUNT-FAVORITE-BROWSER-PREMERGE",
+      "command": "export TMPDIR=\"$(mktemp -d /tmp/syspass-favorite-traced.XXXXXX)\" && export PATH=\"/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH\" && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountFavorite.write.spec.ts strace -f -qq -e trace=clone,clone3,fork,vfork,wait4,waitid,exit_group -e signal=SIGSEGV,SIGILL,SIGABRT,SIGBUS,SIGKILL -o /tmp/syspass-favorite-traced-final-process.log .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "All 358 preflight checks and the selected browser case passed using a working-tree presenter fix. The subsequent merge supplied its own equivalent fix. This run does not supply execution evidence for the merged checkout.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.tezyZK-20261207T091442Z/run-summary.json",
+      "commit": "b155753f0051e227e563b589be5652769089f4e8",
+      "external_run_id": "sp-ui-smoke.tezyZK-20261207T091442Z",
+      "artifact_sha256": "5ca490fe928c5cb13816b73fea1b0ce35e1ee607d30a7756abcc2b126215092c",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.tezyZK-20261207T091442Z/junit.xml",
+      "case_artifact_sha256": "ff2d6a3591672a811f5bd4671930629b462b21357a6fd65aaf4d87a1600442da"
+    },
+    {
+      "id": "RUN-ACCOUNT-FAVORITE-BROWSER-TRACED",
+      "command": "export TMPDIR=\"$(mktemp -d /tmp/syspass-favorite-traced.XXXXXX)\" && export PATH=\"/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH\" && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountFavorite.write.spec.ts strace -f -qq -e trace=clone,clone3,fork,vfork,wait4,waitid,exit_group -e signal=SIGSEGV,SIGILL,SIGABRT,SIGBUS,SIGKILL -o /tmp/syspass-favorite-merged-process.log .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "On the merged checkout, all 359 harness checks and the selected Chromium case passed on the first attempt with no retry. The one-account workflow verified both rendered button writes, toast and aria-pressed updates, and separate authenticated searches. The merged presenter keys favorite rows by account ID. The WRITE selection is reporting-only and partial.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.Dn9ViO-20261207T092614Z/run-summary.json",
+      "commit": "c326d48ea25edea564007885c35d875600dd7067",
+      "external_run_id": "sp-ui-smoke.Dn9ViO-20261207T092614Z",
+      "artifact_sha256": "70bf4aa073c8703aa704e63f93c38acffb7a417bc61f565b0b68d7de054f32ce",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.Dn9ViO-20261207T092614Z/junit.xml",
+      "case_artifact_sha256": "e44c34df232fe6997e6a9693c68ddaf610e3ae32f3a479f1baafc8ee7a848106"
+    },
+    {
+      "id": "RUN-ACCOUNT-FAVORITE-SESSION-AUTH-HTTP",
+      "command": "source .ai-cli/env.sh && unset DB_SERVER DB_PORT DB_NAME DB_USER DB_PASS DB_SOCKET && .ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-warning --log-junit tests/_output/account-favorite-http.xml tests/SP/Modules/Web/Controllers/AccountFavorite/AccountFavoriteTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "All six HTTP integration cases passed with 14 assertions on PHP 8.3.12. Covers four session denials and the two existing success responses. PHP lint passed. Initial test fixture produced HTTP 500 before the fixture user and profile were configured; it supplied no authorization evidence.",
+      "artifact": "tests/_output/account-favorite-http.xml",
+      "artifact_sha256": "448f96bf40dc3ac36fe8de4383944c7fa7c8a1cface81ee0f11d3b68c9606e75",
+      "commit": "c326d48ea25edea564007885c35d875600dd7067"
+    },
+    {
+      "id": "RUN-ACCOUNT-FAVORITE-BROWSER-REJECTION-PREFLIGHT",
+      "command": "export TMPDIR=\"$(mktemp -d /tmp/syspass-favorite-rejection.XXXXXX)\" && export PATH=\"/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH\" && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountFavorite.write.spec.ts strace -f -qq -e trace=clone,clone3,fork,vfork,wait4,waitid,exit_group -e signal=SIGSEGV,SIGILL,SIGABRT,SIGBUS,SIGKILL -o /tmp/syspass-favorite-rejection-process.log .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "blocked",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Preflight passed 357 of 359 harness checks and never reached the favorite browser case. Process tracing recorded two subprocess SIGSEGV crashes while screenshot and setup-report canaries were running.",
+      "artifact": "tests/ui/summaries/tier-write/ui-smoke.setup-20261207T093103Z-2478767/run-summary.json",
+      "commit": "c326d48ea25edea564007885c35d875600dd7067",
+      "external_run_id": "ui-smoke.setup-20261207T093103Z-2478767",
+      "artifact_sha256": "3d1b20eb1d4163c98cb3081ce605d9a62bb03421d18fe6489ef82c8640f79a87",
+      "case_artifact": "tests/ui/summaries/tier-write/ui-smoke.setup-20261207T093103Z-2478767/junit.xml",
+      "case_artifact_sha256": "e77fbd069158c3533c1c66e1d7680dbb5afc70adbb03e8c1441ab7c855810514"
+    },
+    {
+      "id": "RUN-ACCOUNT-FAVORITE-BROWSER-REJECTION",
+      "command": "export TMPDIR=\"$(mktemp -d /tmp/syspass-favorite-rejection.XXXXXX)\" && export PATH=\"/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH\" && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountFavorite.write.spec.ts strace -f -qq -e trace=clone,clone3,fork,vfork,wait4,waitid,exit_group -e signal=SIGSEGV,SIGILL,SIGABRT,SIGBUS,SIGKILL -o /tmp/syspass-favorite-rejection-retry-process.log .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Retry passed all 359 harness checks and the one selected reporting-only Chromium case on its first browser attempt. Both synthetic JSON rejection cases and both real success and independent readback regressions passed.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.EYhc1P-20261207T093239Z/run-summary.json",
+      "commit": "c326d48ea25edea564007885c35d875600dd7067",
+      "external_run_id": "sp-ui-smoke.EYhc1P-20261207T093239Z",
+      "artifact_sha256": "a83af3b06dd01e40790bf06af676e87f00d8d438ea4ef202ca75132425c309c1",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.EYhc1P-20261207T093239Z/junit.xml",
+      "case_artifact_sha256": "090d9bb0e1b6367219f1eda8268bf8a5053cb811474a4435b80be527a4dcb967"
+    },
+    {
+      "id": "RUN-ACCOUNT-FAVORITE-TARGET-AUTH-RED",
+      "command": "source .ai-cli/env.sh && unset DB_SERVER DB_PORT DB_NAME DB_USER DB_PASS DB_SOCKET && .ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter requiresActionPermissionAndTargetAccountAccess --log-junit tests/_output/account-favorite-auth-red.xml tests/SP/Modules/Web/Controllers/AccountFavorite/AccountFavoriteTest.php",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 8,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Before the fix, all eight targeted cases failed. Allowed writes skipped the resource check and denial cases failed the expected 403 assertion. The mock mutation guard caused the original unguarded write path to return 500 in the denied cases.",
+      "artifact": "tests/_output/account-favorite-auth-red.xml",
+      "artifact_sha256": "9d5bde12384d92f24a708fd93da1d3e173a5b30f4368403a5701eb9bce6aed56",
+      "commit": "c326d48ea25edea564007885c35d875600dd7067"
+    },
+    {
+      "id": "RUN-ACCOUNT-FAVORITE-TARGET-AUTH-GREEN",
+      "command": "source .ai-cli/env.sh && unset DB_SERVER DB_PORT DB_NAME DB_USER DB_PASS DB_SOCKET && .ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-warning --log-junit tests/_output/account-favorite-auth-green.xml tests/SP/Modules/Web/Controllers/AccountFavorite/AccountFavoriteTest.php tests/SP/Core/Acl/AclTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 40,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Passed 40 cases and 123 assertions, including eight profile/target authorization cases, four session denials, two existing success cases and the core ACL regressions. PHPUnit reported 26 notices. All five modified PHP files passed lint.",
+      "artifact": "tests/_output/account-favorite-auth-green.xml",
+      "artifact_sha256": "c7804c8381abf48c29462bb43dd63380b6b15b0d1469f684768a74ccc7dfa8f7",
+      "commit": "c326d48ea25edea564007885c35d875600dd7067"
+    },
+    {
+      "id": "RUN-ACCOUNT-FAVORITE-TARGET-AUTH-BROWSER-REGRESSION",
+      "command": "export TMPDIR=\"$(mktemp -d /tmp/syspass-favorite-auth.XXXXXX)\" && export PATH=\"/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH\" && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountFavorite.write.spec.ts strace -f -qq -e trace=clone,clone3,fork,vfork,wait4,waitid,exit_group -e signal=SIGSEGV,SIGILL,SIGABRT,SIGBUS,SIGKILL -o /tmp/syspass-favorite-auth-ui-process.log .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "All 359 harness checks and the selected Chromium case passed. The reporting-only subset verified live mark and unmark and independent readback with the new production authorization checks and reran the synthetic rejection checks. The disposable network and containers were removed.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.gNtkcJ-20261207T131005Z/run-summary.json",
+      "commit": "c326d48ea25edea564007885c35d875600dd7067",
+      "external_run_id": "sp-ui-smoke.gNtkcJ-20261207T131005Z",
+      "artifact_sha256": "72b8c81637dff3c8b7e1861f92f27941a5680698561583e396ec057cd05ca308",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.gNtkcJ-20261207T131005Z/junit.xml",
+      "case_artifact_sha256": "0a2457d3ab2e14a5b03ae7dcd0ba628fe3b1a46a8a3e6c4849c43085e4cb4d44"
     }
   ],
   "unmapped_routes": [

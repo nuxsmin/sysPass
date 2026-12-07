@@ -45,31 +45,18 @@ Reviewed Web fixture integrations and the corresponding repository and event ass
 - Blockers — —
 - Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for track/clear. No independent database read verifies the required persistence for this action in the identified cases. Reviewed Web fixture integrations and the corresponding repository and event assertions for track/clear. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits clear.track. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-USERSETTINGSGENERAL-SAVE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Preservation for userSettingsGeneral/save
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed Web fixture integrations and the corresponding repository and event assertions for userSettingsGeneral/save. No independent database read verifies the required preservation for this action in the identified cases.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE
-- Traceability — REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-PRESERVATION-PHP-DB, GAP-ACT-POST-USERSETTINGSGENERAL-SAVE-PRESERVATION-PHP-DB
-- Sources — app/modules/web/Controllers/UserSettingsGeneral/SaveController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for userSettingsGeneral/save. No independent database read verifies the required preservation for this action in the identified cases. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-USERSETTINGSGENERAL-SAVE-PHP-DB-RESOLVE-UNDEFINED-CONTRACT · Audit for userSettingsGeneral/save
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.
 
-The audited action and directly invoked use cases do not define an action-specific persisted event for this scenario. A generic exception event or unrelated notification does not establish the required audit contract.
+The action defines no action-specific persisted event. A maintainer decision is pending on whether an audit event is required and, if so, its trigger and scope. The controller emits a generic exception event on failure.
 
 - Category and status — `resolve_undefined_contract`, `open`
 - Scope — UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE
 - Traceability — REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-AUDIT-PHP-DB, GAP-ACT-POST-USERSETTINGSGENERAL-SAVE-AUDIT-PHP-DB
 - Sources — app/modules/web/Controllers/UserSettingsGeneral/SaveController.php, public/js/app-actions.js
 - Blockers — —
-- Acceptance — The audited action and directly invoked use cases do not define an action-specific persisted event for this scenario. A generic exception event or unrelated notification does not establish the required audit contract. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — The action defines no action-specific persisted event. A maintainer decision is pending on whether an audit event is required and, if so, its trigger and scope. The controller emits a generic exception event on failure. Record inspectable assertion evidence against each requirement ID.
 
 ## P1 / security_review / php_db / shell
 
@@ -127,31 +114,20 @@ Assert the response contract and action-specific observable result. Assert the a
 - Blockers — —
 - Acceptance — Assert the response contract and action-specific observable result. Assert the applicable validation or business rejection and its response shape. Assert required session, ACL and resource constraints at the request boundary. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-ACCOUNTFAVORITE-MARK-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for accountFavorite/mark
+## P1 / security_review / php_http / accounts/shell
+
+### TASK-ACT-GET-ACCOUNT-CREATE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for account/create
 
 Resolve the exact missing evidence described for this scenario.
 
-No adequate applicable authorization assertion was identified for the exact POST route accountFavorite/mark. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.
+No adequate applicable authorization assertion was identified for the exact GET route account/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.
 
 - Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK
-- Traceability — REQ-ACT-POST-ACCOUNTFAVORITE-MARK-AUTHORIZATION-PHP-HTTP, GAP-ACT-POST-ACCOUNTFAVORITE-MARK-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/AccountFavorite/MarkController.php, app/modules/web/themes/material-blue/js/app-theme.js, public/js/app-actions.js
+- Scope — UI-ACC-SEARCH-CREATE-B-TOOLBAR, UI-NAV-NEW-ACCOUNT-B-DRAWER, UI-NAV-NEW-ACCOUNT-B-HEADER
+- Traceability — REQ-ACT-GET-ACCOUNT-CREATE-AUTHORIZATION-PHP-HTTP, GAP-ACT-GET-ACCOUNT-CREATE-AUTHORIZATION-PHP-HTTP
+- Sources — app/modules/web/Controllers/Account/CreateController.php, app/modules/web/themes/material-blue/js/app-theme.js, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, app/modules/web/themes/material-blue/views/account/search-searchbox.inc, public/js/app-triggers.js
 - Blockers — —
-- Acceptance — No adequate applicable authorization assertion was identified for the exact POST route accountFavorite/mark. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-POST-ACCOUNTFAVORITE-UNMARK-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for accountFavorite/unmark
-
-Resolve the exact missing evidence described for this scenario.
-
-No adequate applicable authorization assertion was identified for the exact POST route accountFavorite/unmark. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK
-- Traceability — REQ-ACT-POST-ACCOUNTFAVORITE-UNMARK-AUTHORIZATION-PHP-HTTP, GAP-ACT-POST-ACCOUNTFAVORITE-UNMARK-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/AccountFavorite/UnmarkController.php, app/modules/web/themes/material-blue/js/app-theme.js, public/js/app-actions.js
-- Blockers — —
-- Acceptance — No adequate applicable authorization assertion was identified for the exact POST route accountFavorite/unmark. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — No adequate applicable authorization assertion was identified for the exact GET route account/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
 
 ## P1 / security_review / php_http / administration
 
@@ -382,19 +358,6 @@ This broad rejection row does not identify a concrete non-authorization failure 
 
 ## P1 / security_review / php_http / shell
 
-### TASK-ACT-GET-ACCOUNT-CREATE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for account/create
-
-Resolve the exact missing evidence described for this scenario.
-
-No adequate applicable authorization assertion was identified for the exact GET route account/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-NAV-NEW-ACCOUNT-B-DRAWER, UI-NAV-NEW-ACCOUNT-B-HEADER
-- Traceability — REQ-ACT-GET-ACCOUNT-CREATE-AUTHORIZATION-PHP-HTTP, GAP-ACT-GET-ACCOUNT-CREATE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Account/CreateController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-triggers.js
-- Blockers — —
-- Acceptance — No adequate applicable authorization assertion was identified for the exact GET route account/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-LOGIN-LOGOUT-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for login/logout
 
 Resolve the exact missing evidence described for this scenario.
@@ -435,58 +398,6 @@ Use the rendered control and assert dispatch, resulting UI and user feedback.
 - Sources — app/modules/web/Controllers/Account/CopyController.php, app/modules/web/themes/material-blue/views/account/account-link.inc, public/js/app-actions.js
 - Blockers — —
 - Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for accountFavorite/mark
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/mark in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK
-- Traceability — REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-REJECTION-BROWSER-WIRING, GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/AccountFavorite/MarkController.php, app/modules/web/themes/material-blue/js/app-theme.js, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/mark in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for accountFavorite/mark
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/mark in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK
-- Traceability — REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/AccountFavorite/MarkController.php, app/modules/web/themes/material-blue/js/app-theme.js, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/mark in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for accountFavorite/unmark
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/unmark in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK
-- Traceability — REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-REJECTION-BROWSER-WIRING, GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/AccountFavorite/UnmarkController.php, app/modules/web/themes/material-blue/js/app-theme.js, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/unmark in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for accountFavorite/unmark
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/unmark in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK
-- Traceability — REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/AccountFavorite/UnmarkController.php, app/modules/web/themes/material-blue/js/app-theme.js, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/unmark in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/requestAccess
 
@@ -1040,32 +951,6 @@ Use the rendered control and assert dispatch, resulting UI and user feedback.
 
 ## P1 / functional / browser_write / accounts
 
-### TASK-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for accountFavorite/mark
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed committed browser workflow specs and synthetic setup/cleanup calls for accountFavorite/mark in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK
-- Traceability — REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-READ-BACK-BROWSER-WRITE, GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/AccountFavorite/MarkController.php, app/modules/web/themes/material-blue/js/app-theme.js, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed committed browser workflow specs and synthetic setup/cleanup calls for accountFavorite/mark in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for accountFavorite/unmark
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed committed browser workflow specs and synthetic setup/cleanup calls for accountFavorite/unmark in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK
-- Traceability — REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-READ-BACK-BROWSER-WRITE, GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/AccountFavorite/UnmarkController.php, app/modules/web/themes/material-blue/js/app-theme.js, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed committed browser workflow specs and synthetic setup/cleanup calls for accountFavorite/unmark in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for account/saveRequest
 
 Resolve the exact missing evidence described for this scenario.
@@ -1202,19 +1087,6 @@ The routed test verifies an actual event-log table count change. This characteri
 - Blockers — —
 - Acceptance — The routed test verifies an actual event-log table count change. This characterizes the database effect and does not supply an approved authorization contract. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-USERSETTINGSGENERAL-SAVE-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence for userSettingsGeneral/save
-
-Resolve the exact missing evidence described for this scenario.
-
-Checks actual persisted settings after routed save. This is characterization evidence and does not establish the intended validation contract. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE
-- Traceability — REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-PERSISTENCE-PHP-DB, GAP-ACT-POST-USERSETTINGSGENERAL-SAVE-PERSISTENCE-PHP-DB
-- Sources — app/modules/web/Controllers/UserSettingsGeneral/SaveController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php
-- Blockers — —
-- Acceptance — Checks actual persisted settings after routed save. This is characterization evidence and does not establish the intended validation contract. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ## P1 / functional / php_http / accounts
 
 ### TASK-ACT-GET-ACCOUNT-COPY-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for account/copy
@@ -1239,7 +1111,7 @@ This broad rejection row does not identify a concrete non-authorization failure 
 - Category and status — `resolve_undefined_contract`, `open`
 - Scope — UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK
 - Traceability — REQ-ACT-POST-ACCOUNTFAVORITE-MARK-REJECTION-PHP-HTTP, GAP-ACT-POST-ACCOUNTFAVORITE-MARK-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/AccountFavorite/MarkController.php, app/modules/web/themes/material-blue/js/app-theme.js, public/js/app-actions.js
+- Sources — app/modules/web/Controllers/AccountFavorite/MarkController.php, app/modules/web/Presenters/Helpers/Account/AccountSearchHelper.php, app/modules/web/themes/material-blue/js/app-theme.js, app/modules/web/themes/material-blue/views/account/search-rows.inc, public/js/app-actions.js
 - Blockers — —
 - Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
 
@@ -1252,7 +1124,35 @@ This broad rejection row does not identify a concrete non-authorization failure 
 - Category and status — `resolve_undefined_contract`, `open`
 - Scope — UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK
 - Traceability — REQ-ACT-POST-ACCOUNTFAVORITE-UNMARK-REJECTION-PHP-HTTP, GAP-ACT-POST-ACCOUNTFAVORITE-UNMARK-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/AccountFavorite/UnmarkController.php, app/modules/web/themes/material-blue/js/app-theme.js, public/js/app-actions.js
+- Sources — app/modules/web/Controllers/AccountFavorite/UnmarkController.php, app/modules/web/Presenters/Helpers/Account/AccountSearchHelper.php, app/modules/web/themes/material-blue/js/app-theme.js, app/modules/web/themes/material-blue/views/account/search-rows.inc, public/js/app-actions.js
+- Blockers — —
+- Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
+
+## P1 / functional / php_http / accounts/shell
+
+### TASK-ACT-GET-ACCOUNT-CREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for account/create
+
+Resolve the exact missing evidence described for this scenario.
+
+Assert the response contract and action-specific observable result.
+
+- Category and status — `extend_php_integration_assertions`, `open`
+- Scope — UI-ACC-SEARCH-CREATE-B-TOOLBAR, UI-NAV-NEW-ACCOUNT-B-DRAWER, UI-NAV-NEW-ACCOUNT-B-HEADER
+- Traceability — REQ-ACT-GET-ACCOUNT-CREATE-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCOUNT-CREATE-SUCCESS-PHP-HTTP
+- Sources — app/modules/web/Controllers/Account/CreateController.php, app/modules/web/themes/material-blue/js/app-theme.js, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, app/modules/web/themes/material-blue/views/account/search-searchbox.inc, public/js/app-triggers.js, tests/SP/Modules/Web/Controllers/Account/AccountTest.php
+- Blockers — —
+- Acceptance — Assert the response contract and action-specific observable result. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-ACT-GET-ACCOUNT-CREATE-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for account/create
+
+Confirm intended feedback and resulting state with a maintainer before writing a test.
+
+This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.
+
+- Category and status — `resolve_undefined_contract`, `open`
+- Scope — UI-ACC-SEARCH-CREATE-B-TOOLBAR, UI-NAV-NEW-ACCOUNT-B-DRAWER, UI-NAV-NEW-ACCOUNT-B-HEADER
+- Traceability — REQ-ACT-GET-ACCOUNT-CREATE-REJECTION-PHP-HTTP, GAP-ACT-GET-ACCOUNT-CREATE-REJECTION-PHP-HTTP
+- Sources — app/modules/web/Controllers/Account/CreateController.php, app/modules/web/themes/material-blue/js/app-theme.js, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, app/modules/web/themes/material-blue/views/account/search-searchbox.inc, public/js/app-triggers.js
 - Blockers — —
 - Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
 
@@ -1613,32 +1513,6 @@ This broad rejection row does not identify a concrete non-authorization failure 
 
 ## P1 / functional / php_http / shell
 
-### TASK-ACT-GET-ACCOUNT-CREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for account/create
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the response contract and action-specific observable result.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-NAV-NEW-ACCOUNT-B-DRAWER, UI-NAV-NEW-ACCOUNT-B-HEADER
-- Traceability — REQ-ACT-GET-ACCOUNT-CREATE-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCOUNT-CREATE-SUCCESS-PHP-HTTP
-- Sources — app/modules/web/Controllers/Account/CreateController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-triggers.js, tests/SP/Modules/Web/Controllers/Account/AccountTest.php
-- Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-ACCOUNT-CREATE-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for account/create
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-NAV-NEW-ACCOUNT-B-DRAWER, UI-NAV-NEW-ACCOUNT-B-HEADER
-- Traceability — REQ-ACT-GET-ACCOUNT-CREATE-REJECTION-PHP-HTTP, GAP-ACT-GET-ACCOUNT-CREATE-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Account/CreateController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-triggers.js
-- Blockers — —
-- Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-LOGIN-LOGOUT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for login/logout
 
 Resolve the exact missing evidence described for this scenario.
@@ -1687,9 +1561,9 @@ Resolve the exact missing evidence described for this scenario.
 Exact GET account search asserts JSON OK for the scoped active-session fixture. The richer POST search tests do not establish the GET request boundary. Extend the remaining requirement only where the cited assertions fall short. The routed GET case uses an incomplete session, asserts the locked timeout envelope and requires ACL checking not to run. Extend the remaining requirement only where the cited assertions fall short.
 
 - Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ACC-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH, UI-ACC-SEARCH-FILTERS-B-FILTER, UI-ACC-SEARCH-FILTERS-B-RPP, UI-ACC-SEARCH-GLOBAL-B-ACCOUNT-SEARCH, UI-ACC-SEARCH-PAGE-B-ACCOUNT-SEARCH, UI-ACC-SEARCH-RESET-B-CLEAR, UI-ACC-SEARCH-RESET-B-RESET, UI-ACC-SEARCH-SORT-B-DOWN, UI-ACC-SEARCH-SORT-B-UP, UI-ACC-SEARCH-SUBMIT-B-ACCOUNT-SEARCH
+- Scope — UI-ACC-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH, UI-ACC-SEARCH-FILTERS-B-FILTER, UI-ACC-SEARCH-FILTERS-B-RPP, UI-ACC-SEARCH-GLOBAL-B-ACCOUNT-SEARCH, UI-ACC-SEARCH-PAGE-B-ACCOUNT-SEARCH, UI-ACC-SEARCH-RESET-B-CLEAR, UI-ACC-SEARCH-RESET-B-RESET, UI-ACC-SEARCH-SORT-B-DOWN, UI-ACC-SEARCH-SORT-B-UP, UI-ACC-SEARCH-SUBMIT-B-ACCOUNT-SEARCH, UI-ACC-SEARCH-TAGS-B-ADD, UI-ACC-SEARCH-TAGS-B-REMOVE
 - Traceability — REQ-ACT-GET-ACCOUNT-SEARCH-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-ACCOUNT-SEARCH-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCOUNT-SEARCH-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCOUNT-SEARCH-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Account/SearchController.php, app/modules/web/themes/material-blue/js/app-theme.js, app/modules/web/themes/material-blue/views/account/search-searchbox.inc, public/js/app-actions.js, public/js/app-triggers.js, tests/SP/Modules/Web/Controllers/Login/LoginDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/Login/LoginTest.php
+- Sources — app/modules/web/Controllers/Account/SearchController.php, app/modules/web/themes/material-blue/js/app-theme.js, app/modules/web/themes/material-blue/views/account/search-rows.inc, app/modules/web/themes/material-blue/views/account/search-searchbox.inc, public/js/app-actions.js, public/js/app-triggers.js, tests/SP/Modules/Web/Controllers/Login/LoginDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/Login/LoginTest.php
 - Blockers — —
 - Acceptance — Exact GET account search asserts JSON OK for the scoped active-session fixture. The richer POST search tests do not establish the GET request boundary. Extend the remaining requirement only where the cited assertions fall short. The routed GET case uses an incomplete session, asserts the locked timeout envelope and requires ACL checking not to run. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
@@ -2065,6 +1939,19 @@ Use the rendered control and assert dispatch, resulting UI and user feedback.
 - Blockers — —
 - Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
 
+### TASK-UI-ACC-SEARCH-CREATE-B-TOOLBAR-BROWSER-WIRING-AUDIT-EXISTING-ASSERTIONS · Success for account/create
+
+Inspect the cited binding and existing assertions before adding coverage.
+
+Added by the merged inventory. Audit the referenced source and tests against this specific control.
+
+- Category and status — `audit_existing_assertions`, `needs_audit`
+- Scope — UI-ACC-SEARCH-CREATE-B-TOOLBAR
+- Traceability — REQ-UI-ACC-SEARCH-CREATE-B-TOOLBAR-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-SEARCH-CREATE-B-TOOLBAR-SUCCESS-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/Account/CreateController.php, app/modules/web/themes/material-blue/js/app-theme.js, app/modules/web/themes/material-blue/views/account/search-searchbox.inc
+- Blockers — —
+- Acceptance — Added by the merged inventory. Audit the referenced source and tests against this specific control. Record inspectable assertion evidence against each requirement ID.
+
 ### TASK-UI-ACC-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/search
 
 Resolve the exact missing evidence described for this scenario.
@@ -2324,6 +2211,32 @@ Use the rendered control and assert dispatch, resulting UI and user feedback.
 - Sources — app/modules/web/Controllers/Account/SearchController.php, app/modules/web/themes/material-blue/views/account/search-searchbox.inc, public/js/app-actions.js
 - Blockers — —
 - Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-ACC-SEARCH-TAGS-B-ADD-BROWSER-WIRING-AUDIT-EXISTING-ASSERTIONS · Success for account/search
+
+Inspect the cited binding and existing assertions before adding coverage.
+
+Added by the merged inventory. Audit the referenced source and tests against this specific control.
+
+- Category and status — `audit_existing_assertions`, `needs_audit`
+- Scope — UI-ACC-SEARCH-TAGS-B-ADD
+- Traceability — REQ-UI-ACC-SEARCH-TAGS-B-ADD-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-SEARCH-TAGS-B-ADD-SUCCESS-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/Account/SearchController.php, app/modules/web/themes/material-blue/js/app-theme.js, app/modules/web/themes/material-blue/views/account/search-rows.inc
+- Blockers — —
+- Acceptance — Added by the merged inventory. Audit the referenced source and tests against this specific control. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-ACC-SEARCH-TAGS-B-REMOVE-BROWSER-WIRING-AUDIT-EXISTING-ASSERTIONS · Success for account/search
+
+Inspect the cited binding and existing assertions before adding coverage.
+
+Added by the merged inventory. Audit the referenced source and tests against this specific control.
+
+- Category and status — `audit_existing_assertions`, `needs_audit`
+- Scope — UI-ACC-SEARCH-TAGS-B-REMOVE
+- Traceability — REQ-UI-ACC-SEARCH-TAGS-B-REMOVE-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-SEARCH-TAGS-B-REMOVE-SUCCESS-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/Account/SearchController.php, app/modules/web/themes/material-blue/js/app-theme.js, app/modules/web/themes/material-blue/views/account/search-searchbox.inc
+- Blockers — —
+- Acceptance — Added by the merged inventory. Audit the referenced source and tests against this specific control. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ACC-VIEW-B-ACCOUNT-VIEW-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/view
 
@@ -3135,6 +3048,21 @@ Use the rendered control and assert dispatch, resulting UI and user feedback.
 - Blockers — —
 - Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
 
+## P2 / functional / javascript / accounts
+
+### TASK-UI-ACC-SEARCH-TAGS-B-TOGGLE-JAVASCRIPT-AUDIT-EXISTING-ASSERTIONS · Success for UI-ACC-SEARCH-TAGS-B-TOGGLE
+
+Inspect the cited binding and existing assertions before adding coverage.
+
+Added by the merged inventory. Audit the referenced source and tests against this specific control.
+
+- Category and status — `audit_existing_assertions`, `needs_audit`
+- Scope — UI-ACC-SEARCH-TAGS-B-TOGGLE
+- Traceability — REQ-UI-ACC-SEARCH-TAGS-B-TOGGLE-SUCCESS-JAVASCRIPT, GAP-UI-ACC-SEARCH-TAGS-B-TOGGLE-SUCCESS-JAVASCRIPT
+- Sources — app/modules/web/themes/material-blue/js/app-theme.js, app/modules/web/themes/material-blue/views/account/search-searchbox.inc
+- Blockers — —
+- Acceptance — Added by the merged inventory. Audit the referenced source and tests against this specific control. Record inspectable assertion evidence against each requirement ID.
+
 ## P2 / functional / php_http / accounts
 
 ### TASK-ACT-GET-ACCOUNT-SEARCH-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for account/search
@@ -3144,9 +3072,9 @@ Confirm intended feedback and resulting state with a maintainer before writing a
 The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.
 
 - Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-ACC-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH, UI-ACC-SEARCH-FILTERS-B-FILTER, UI-ACC-SEARCH-FILTERS-B-RPP, UI-ACC-SEARCH-GLOBAL-B-ACCOUNT-SEARCH, UI-ACC-SEARCH-PAGE-B-ACCOUNT-SEARCH, UI-ACC-SEARCH-RESET-B-CLEAR, UI-ACC-SEARCH-RESET-B-RESET, UI-ACC-SEARCH-SORT-B-DOWN, UI-ACC-SEARCH-SORT-B-UP, UI-ACC-SEARCH-SUBMIT-B-ACCOUNT-SEARCH
+- Scope — UI-ACC-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH, UI-ACC-SEARCH-FILTERS-B-FILTER, UI-ACC-SEARCH-FILTERS-B-RPP, UI-ACC-SEARCH-GLOBAL-B-ACCOUNT-SEARCH, UI-ACC-SEARCH-PAGE-B-ACCOUNT-SEARCH, UI-ACC-SEARCH-RESET-B-CLEAR, UI-ACC-SEARCH-RESET-B-RESET, UI-ACC-SEARCH-SORT-B-DOWN, UI-ACC-SEARCH-SORT-B-UP, UI-ACC-SEARCH-SUBMIT-B-ACCOUNT-SEARCH, UI-ACC-SEARCH-TAGS-B-ADD, UI-ACC-SEARCH-TAGS-B-REMOVE
 - Traceability — REQ-ACT-GET-ACCOUNT-SEARCH-REJECTION-PHP-HTTP, GAP-ACT-GET-ACCOUNT-SEARCH-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Account/SearchController.php, app/modules/web/themes/material-blue/js/app-theme.js, app/modules/web/themes/material-blue/views/account/search-searchbox.inc, public/js/app-actions.js, public/js/app-triggers.js
+- Sources — app/modules/web/Controllers/Account/SearchController.php, app/modules/web/themes/material-blue/js/app-theme.js, app/modules/web/themes/material-blue/views/account/search-rows.inc, app/modules/web/themes/material-blue/views/account/search-searchbox.inc, public/js/app-actions.js, public/js/app-triggers.js
 - Blockers — —
 - Acceptance — The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion. Record inspectable assertion evidence against each requirement ID.
 

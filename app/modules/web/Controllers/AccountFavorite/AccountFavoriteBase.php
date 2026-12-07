@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2022, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -24,7 +24,15 @@
 
 namespace SP\Modules\Web\Controllers\AccountFavorite;
 
+use SP\Domain\Account\Dtos\AccountAclDto;
+use SP\Domain\Account\Dtos\AccountEnrichedDto;
+use SP\Domain\Account\Ports\AccountAclService;
+use SP\Domain\Account\Ports\AccountService;
 use SP\Domain\Account\Ports\AccountToFavoriteService;
+use SP\Domain\Core\Acl\AccountPermissionException;
+use SP\Domain\Core\Acl\AclActionsInterface;
+use SP\Domain\Core\Acl\UnauthorizedPageException;
+use SP\Domain\Core\Exceptions\NoSuchItemException;
 use SP\Domain\Core\Exceptions\SessionTimeout;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Modules\Web\Controllers\SimpleControllerBase;
@@ -42,10 +50,37 @@ abstract class AccountFavoriteBase extends SimpleControllerBase
      */
     public function __construct(
         SimpleControllerHelper                      $simpleControllerHelper,
-        protected readonly AccountToFavoriteService $accountToFavoriteService
+        protected readonly AccountToFavoriteService $accountToFavoriteService,
+        private readonly AccountService             $accountService,
+        private readonly AccountAclService          $accountAclService
     ) {
         parent::__construct($simpleControllerHelper);
 
         $this->checks();
+    }
+
+    protected function checkFavoriteAccess(int $action, int $accountId): void
+    {
+        if (!$this->acl->checkUserAccess($action)) {
+            throw new UnauthorizedPageException(SPException::INFO);
+        }
+
+        if (!$this->accountService->isVisible($accountId, false)) {
+            throw new AccountPermissionException(SPException::INFO);
+        }
+
+        try {
+            $account = new AccountEnrichedDto($this->accountService->getByIdEnriched($accountId));
+            $account = $this->accountService->withUsers($account);
+            $account = $this->accountService->withUserGroups($account);
+        } catch (NoSuchItemException) {
+            throw new AccountPermissionException(SPException::INFO);
+        }
+
+        $viewAction = AclActionsInterface::ACCOUNT_VIEW;
+        $permission = $this->accountAclService->getAcl($viewAction, AccountAclDto::makeFromAccount($account));
+        if (!$permission->checkAccountAccess($viewAction)) {
+            throw new AccountPermissionException(SPException::INFO);
+        }
     }
 }

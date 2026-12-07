@@ -7,7 +7,7 @@ declare(strict_types=1);
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -108,6 +108,8 @@ final readonly class Acl implements AclActionsInterface, AclInterface
         switch ($actionId) {
             case self::ACCOUNT_VIEW:
             case self::ACCOUNT_SEARCH:
+            case self::ACCOUNT_FAVORITE_ADD:
+            case self::ACCOUNT_FAVORITE_DELETE:
                 return $userDto->isAdminAcc || $userProfile->isAccView() || $userProfile->isAccEdit();
             case self::ACCOUNT_VIEW_PASS:
                 return $userDto->isAdminAcc || $userProfile->isAccViewPass();

@@ -242,6 +242,14 @@ live search form and pager requests and the exact row rendered on each page.
 It also verifies the grid feedback for a synthetic JSON error from each
 control. Use `SP_UI_SPECS=accountManagerSearch.write.spec.ts` to run it by itself.
 
+The Account Favorites spec marks and unmarks one synthetic account using
+its rendered search-result star. It checks each POST, success toast and
+star update, then reads the state through a separate authenticated account
+search. Use `SP_UI_SPECS=accountFavorite.write.spec.ts` with the reporting-only
+WRITE selection to run it by itself.
+Before each successful write, the spec supplies a synthetic JSON error for the
+same button and checks the error toast and retained favorite state.
+
 The New Account controls case in `accountVisual.write.spec.ts` checks that the
 inline Category button dispatches `GET category/create`, opens the returned
 form, and makes the saved category available in the account form's select.
