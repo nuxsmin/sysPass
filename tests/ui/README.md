@@ -350,6 +350,23 @@ evidence.
 Status: reporting-only, live browser run pending. The delete interaction is not
 marked Covered in the inventory until a live run has executed.
 
+### Account modification requests
+
+`specs/accountRequest.write.spec.ts` submits the rendered request form as a
+restricted synthetic user. It checks the live HTTP 400 response for whitespace,
+the visible error, the retained form, and unchanged notification IDs in the
+account owner's separate session. A valid submission checks the success
+response, toast, and return to the account list. A fresh owner notification
+search identifies the new notification ID, and a separate detail request
+verifies the unique request description and account name.
+
+The reporting-only run passed all three cases after fixing nested event
+dispatch. The account owner's search and detail requests confirmed persistence.
+
+```sh
+TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountRequest.write.spec.ts ./scripts/ui-smoke.sh
+```
+
 ### Item Manager file deletion
 
 `specs/accountFileDelete.write.spec.ts` uses the Files grid's rendered row and

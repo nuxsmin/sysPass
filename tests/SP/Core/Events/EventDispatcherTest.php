@@ -5,7 +5,7 @@ declare(strict_types=1);
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -120,6 +120,37 @@ class EventDispatcherTest extends UnitaryTestCase
 
         $this->eventDispatcher->attach($this->eventReceiver);
         $this->eventDispatcher->notify('test', new Event($this));
+    }
+
+    #[Test]
+    public function nestedNotificationDoesNotSkipLaterReceivers(): void
+    {
+        $outerEvent = new Event($this);
+        $nestedEvent = new Event($this);
+        $laterReceiver = $this->createStub(EventReceiver::class);
+        $received = [];
+
+        $this->eventReceiver->method('getEvents')->willReturn('request\\.account');
+        $this->eventReceiver->expects(self::once())
+            ->method('update')
+            ->with('request.account', self::identicalTo($outerEvent))
+            ->willReturnCallback(function () use ($nestedEvent): void {
+                $this->eventDispatcher->notify('database.query', $nestedEvent);
+            });
+        $laterReceiver->method('getEvents')->willReturn('request\\.account|database\\.query');
+        $laterReceiver->method('update')
+            ->willReturnCallback(static function (string $name, Event $event) use (&$received): void {
+                $received[] = [$name, $event];
+            });
+
+        $this->eventDispatcher->attach($this->eventReceiver);
+        $this->eventDispatcher->attach($laterReceiver);
+        $this->eventDispatcher->notify('request.account', $outerEvent);
+
+        self::assertSame([
+            ['database.query', $nestedEvent],
+            ['request.account', $outerEvent],
+        ], $received);
     }
 
     protected function setUp(): void

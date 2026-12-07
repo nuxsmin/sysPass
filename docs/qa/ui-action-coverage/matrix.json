@@ -22910,9 +22910,9 @@
       "binding_id": "UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST",
       "backend_action_id": "ACT-POST-ACCOUNT-SAVEREQUEST",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "Whitespace-only description returns HTTP 400 with an ERROR envelope. The error appears in the UI, the request form remains, and the account owner receives no new notification.",
       "applicability": "applicable",
-      "rationale": "Expected outcome requires clarification."
+      "rationale": "Scoped to SaveRequestController's blank-description validation and the HTTP status from the Web bootstrap. Existing DB integration assertions cover the corresponding notification and track preservation."
     },
     {
       "id": "SCN-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-READ-BACK",
@@ -45431,16 +45431,20 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNTREQUEST-WRITE-SUCCESS"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-SUCCESS-BROWSER-WIRING-2",
+        "EV-ACCOUNTREQUEST-LIVE-SOURCE-1",
+        "EV-ACCOUNTREQUEST-LIVE-RESULT-SUCCESS",
+        "EV-ACCOUNTREQUEST-DISPATCHER-FIX-SUCCESS"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "fe25eb2cb8bc28c791e14b562cc2f952f2a100c9"
     },
     {
       "id": "REQ-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-REJECTION-BROWSER-WIRING",
@@ -45448,18 +45452,21 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-MODIFICATION-REQUEST-DISPLAYS-A-SYNTHETIC-ERROR"
+        "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-MODIFICATION-REQUEST-DISPLAYS-A-SYNTHETIC-ERROR",
+        "TEST-ACCOUNTREQUEST-WRITE-REJECTION"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-MODIFICATION-REQUEST-DISPLAYS-A-SYNTHETIC-ERROR",
-        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-MODIFICATION-REQUEST-DISPLAYS-A-SYNTHETIC-ERROR-CURRENT"
+        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-MODIFICATION-REQUEST-DISPLAYS-A-SYNTHETIC-ERROR-CURRENT",
+        "EV-ACCOUNTREQUEST-LIVE-SOURCE-2",
+        "EV-ACCOUNTREQUEST-LIVE-RESULT-REJECTION",
+        "EV-ACCOUNTREQUEST-DISPATCHER-FIX-REJECTION"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "fe25eb2cb8bc28c791e14b562cc2f952f2a100c9"
     },
     {
       "id": "REQ-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-READ-BACK-BROWSER-WRITE",
@@ -45467,16 +45474,20 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNTREQUEST-WRITE-READBACK"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-READ-BACK-BROWSER-WRITE-1",
-        "EV-AUDIT-REQ-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-READ-BACK-BROWSER-WRITE-2"
+        "EV-AUDIT-REQ-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-READ-BACK-BROWSER-WRITE-2",
+        "EV-ACCOUNTREQUEST-LIVE-SOURCE-3",
+        "EV-ACCOUNTREQUEST-LIVE-RESULT-READBACK",
+        "EV-ACCOUNTREQUEST-DISPATCHER-FIX-READBACK"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "fe25eb2cb8bc28c791e14b562cc2f952f2a100c9"
     },
     {
       "id": "REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-SUCCESS-BROWSER-WIRING",
@@ -54836,6 +54847,57 @@
     }
   ],
   "tests": [
+    {
+      "id": "TEST-ACCOUNTREQUEST-WRITE-SUCCESS",
+      "locator": {
+        "path": "tests/ui/specs/accountRequest.write.spec.ts",
+        "line": 15
+      },
+      "case": "account modification request shows success and returns to accounts",
+      "layer": "browser_wiring",
+      "assertions": "Rendered navigation opens the request form. The live POST sends the description, Ajax, session key and CSRF header. HTTP 200 OK returns itemId and nextAction, the success toast shows the returned description, and the account index replaces the form.",
+      "mocking": null,
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-SUCCESS-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTREQUEST-WRITE-REJECTION",
+      "locator": {
+        "path": "tests/ui/specs/accountRequest.write.spec.ts",
+        "line": 15
+      },
+      "case": "account modification request rejects a blank description",
+      "layer": "browser_wiring",
+      "assertions": "Whitespace through the rendered submit triggers a live HTTP 400 ERROR. The UI displays the returned validation description, keeps the form and input, and leaves owner notification IDs unchanged in a separate session.",
+      "mocking": null,
+      "real_persistence": false,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTREQUEST-WRITE-READBACK",
+      "locator": {
+        "path": "tests/ui/specs/accountRequest.write.spec.ts",
+        "line": 15
+      },
+      "case": "account modification request persists an owner notification",
+      "layer": "browser_write",
+      "assertions": "Fresh owner-session notification searches compare row IDs across the accepted POST. The case requires one new ID and checks its authorized detail response for the full unique reason and account name.",
+      "mocking": null,
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-READ-BACK-BROWSER-WRITE"
+      ]
+    },
     {
       "id": "TEST-USERPROFILE-SAVECREATE-BACKEND-CONTRACT",
       "locator": {
@@ -67321,6 +67383,174 @@
     }
   ],
   "evidence": [
+    {
+      "id": "EV-ACCOUNTREQUEST-DISPATCHER-FIX-SUCCESS",
+      "type": "local_test_execution",
+      "commit": "fe25eb2cb8bc28c791e14b562cc2f952f2a100c9",
+      "test_id": "TEST-ACCOUNTREQUEST-WRITE-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-ACCOUNTREQUEST-LIVE-DISPATCHER-FIX",
+      "locator": {
+        "path": "tests/ui/specs/accountRequest.write.spec.ts",
+        "line": 101
+      },
+      "detail": "First attempt passed on the working tree with the nested dispatcher fix. The restricted user's rendered save returned HTTP 200 OK, displayed the response toast, and replaced the request form with the account index.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "account modification request shows success and returns to accounts"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNTREQUEST-DISPATCHER-FIX-REJECTION",
+      "type": "local_test_execution",
+      "commit": "fe25eb2cb8bc28c791e14b562cc2f952f2a100c9",
+      "test_id": "TEST-ACCOUNTREQUEST-WRITE-REJECTION",
+      "requirement_ids": [
+        "REQ-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-ACCOUNTREQUEST-LIVE-DISPATCHER-FIX",
+      "locator": {
+        "path": "tests/ui/specs/accountRequest.write.spec.ts",
+        "line": 86
+      },
+      "detail": "First attempt passed on the working tree with the nested dispatcher fix. The real HTTP 400 response displayed the validation error and preserved the form, input and owner notification IDs.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "account modification request rejects a blank description"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNTREQUEST-DISPATCHER-FIX-READBACK",
+      "type": "local_test_execution",
+      "commit": "fe25eb2cb8bc28c791e14b562cc2f952f2a100c9",
+      "test_id": "TEST-ACCOUNTREQUEST-WRITE-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-ACCOUNTREQUEST-LIVE-DISPATCHER-FIX",
+      "locator": {
+        "path": "tests/ui/specs/accountRequest.write.spec.ts",
+        "line": 114
+      },
+      "detail": "First attempt passed on the working tree with the nested dispatcher fix. An independent owner-session notification search found one new ID following HTTP 200 OK. A separate authorized notification/view request returned the unique reason and account name.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "account modification request persists an owner notification"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNTREQUEST-LIVE-RESULT-SUCCESS",
+      "type": "local_test_execution",
+      "commit": "fe25eb2cb8bc28c791e14b562cc2f952f2a100c9",
+      "test_id": "TEST-ACCOUNTREQUEST-WRITE-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-ACCOUNTREQUEST-LIVE-4",
+      "locator": {
+        "path": "tests/ui/specs/accountRequest.write.spec.ts",
+        "line": 101
+      },
+      "detail": "The standalone success case passed on its first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "account modification request shows success and returns to accounts"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNTREQUEST-LIVE-RESULT-REJECTION",
+      "type": "local_test_execution",
+      "commit": "fe25eb2cb8bc28c791e14b562cc2f952f2a100c9",
+      "test_id": "TEST-ACCOUNTREQUEST-WRITE-REJECTION",
+      "requirement_ids": [
+        "REQ-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-ACCOUNTREQUEST-LIVE-4",
+      "locator": {
+        "path": "tests/ui/specs/accountRequest.write.spec.ts",
+        "line": 86
+      },
+      "detail": "The standalone live rejection and owner-notification preservation case passed on its first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "account modification request rejects a blank description"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNTREQUEST-LIVE-RESULT-READBACK",
+      "type": "local_test_execution",
+      "commit": "fe25eb2cb8bc28c791e14b562cc2f952f2a100c9",
+      "test_id": "TEST-ACCOUNTREQUEST-WRITE-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-ACCOUNTREQUEST-LIVE-4",
+      "locator": {
+        "path": "tests/ui/specs/accountRequest.write.spec.ts",
+        "line": 114
+      },
+      "detail": "The real write reported HTTP 200 OK and navigated back to accounts, but the independent owner search returned no new notification ID. The case failed before reading notification details.",
+      "assertion_status": null,
+      "case_execution_status": "failed",
+      "case_titles": [
+        "account modification request persists an owner notification"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNTREQUEST-LIVE-SOURCE-1",
+      "type": "source_inspection",
+      "commit": "fe25eb2cb8bc28c791e14b562cc2f952f2a100c9",
+      "test_id": "TEST-ACCOUNTREQUEST-WRITE-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountRequest.write.spec.ts",
+        "line": 101
+      },
+      "detail": "Rendered navigation opens the request form. The live POST sends the description, Ajax, session key and CSRF header. HTTP 200 OK returns itemId and nextAction, the success toast shows the returned description, and the account index replaces the form.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNTREQUEST-LIVE-SOURCE-2",
+      "type": "source_inspection",
+      "commit": "fe25eb2cb8bc28c791e14b562cc2f952f2a100c9",
+      "test_id": "TEST-ACCOUNTREQUEST-WRITE-REJECTION",
+      "requirement_ids": [
+        "REQ-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountRequest.write.spec.ts",
+        "line": 86
+      },
+      "detail": "Whitespace through the rendered submit triggers a live HTTP 400 ERROR. The UI displays the returned validation description, keeps the form and input, and leaves owner notification IDs unchanged in a separate session.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNTREQUEST-LIVE-SOURCE-3",
+      "type": "source_inspection",
+      "commit": "fe25eb2cb8bc28c791e14b562cc2f952f2a100c9",
+      "test_id": "TEST-ACCOUNTREQUEST-WRITE-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountRequest.write.spec.ts",
+        "line": 114
+      },
+      "detail": "Fresh owner-session notification searches compare row IDs across the accepted POST. The case requires one new ID and checks its authorized detail response for the full unique reason and account name.",
+      "assertion_status": "reviewed"
+    },
     {
       "id": "EV-USERPROFILE-SAVECREATE-CONTRACT-AUTHORIZATION-PHP-HTTP",
       "type": "source_inspection",
@@ -149898,36 +150128,6 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-UI-ADM-ACCESS-SAVE-B-USER-CREATE-SUCCESS-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-ACCESS-SAVE-B-USER-CREATE-SUCCESS-BROWSER-WIRING"
@@ -153486,6 +153686,141 @@
     }
   ],
   "runs": [
+    {
+      "id": "RUN-ACCOUNTREQUEST-LIVE-DISPATCHER-FIX",
+      "command": "PATH=\"/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH\" TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountRequest.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Focused reporting-only WRITE subset on a dirty worktree containing the dispatcher fix. The runner exited 0 after all 359 harness checks and three first-attempt Chromium cases passed. The retained summary marks the run partial because only the account request spec was selected.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.1MROcu-20261207T175823Z/run-summary.json",
+      "commit": "fe25eb2cb8bc28c791e14b562cc2f952f2a100c9",
+      "external_run_id": "sp-ui-smoke.1MROcu-20261207T175823Z",
+      "artifact_sha256": "3d9611afbbeb2bc304e969c1435485ebeeff9bcb0fd9eceaad5f07ca3c0bfcac",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.1MROcu-20261207T175823Z/junit.xml",
+      "case_artifact_sha256": "ba3616670cdd90ca392124c668950d2048b67dbab6e7f1eb0dfac6d00abdb6b0"
+    },
+    {
+      "id": "RUN-ACCOUNTREQUEST-DISPATCHER-PHP-RED",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter nestedNotificationDoesNotSkipLaterReceivers tests/SP/Core/Events/EventDispatcherTest.php",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Before the fix, the focused regression received database.query but missed delivery of the original request.account to the later listener.",
+      "artifact": null,
+      "commit": "fe25eb2cb8bc28c791e14b562cc2f952f2a100c9"
+    },
+    {
+      "id": "RUN-ACCOUNTREQUEST-DISPATCHER-PHP-GREEN",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --display-phpunit-notices tests/SP/Core/Events tests/SP/Domain/Notification/Services/NotificationEventTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "After the fix, the focused regression confirmed that both nested and original events reached the later receiver in order. Adjacent dispatcher and notification event tests also passed. PHPUnit reported notices for mocks without expectations in existing fixtures.",
+      "artifact": null,
+      "commit": "fe25eb2cb8bc28c791e14b562cc2f952f2a100c9"
+    },
+    {
+      "id": "RUN-ACCOUNTREQUEST-LIVE-1",
+      "command": "PATH=\"/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH\" TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountRequest.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Initial combined case verified the real rejection and success response/feedback, then failed when it attempted to match the full reason in the truncated notification grid.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.7WbV2q-20261207T173234Z/run-summary.json",
+      "commit": "fe25eb2cb8bc28c791e14b562cc2f952f2a100c9",
+      "external_run_id": "sp-ui-smoke.7WbV2q-20261207T173234Z",
+      "artifact_sha256": "22437ab99044fcbb26d5b95029d5b3c3e5015005c4e82b41197f28f5f0373df1",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.7WbV2q-20261207T173234Z/junit.xml",
+      "case_artifact_sha256": "65f1388ffee50ac460ab94e524175b6e4b7ed9e1f2d9b50c575b7c166cd35b01"
+    },
+    {
+      "id": "RUN-ACCOUNTREQUEST-LIVE-2",
+      "command": "PATH=\"/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH\" TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountRequest.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Combined case rerun used notification IDs before the detail read. The rejection and success flow reached their assertions, but the authorized owner grid showed no new notification ID.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.78xjG8-20261207T173418Z/run-summary.json",
+      "commit": "fe25eb2cb8bc28c791e14b562cc2f952f2a100c9",
+      "external_run_id": "sp-ui-smoke.78xjG8-20261207T173418Z",
+      "artifact_sha256": "cd57d228d21eb46aed4f2ed963a378c63e82cacda147dff30f2aef8e5ca9acec",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.78xjG8-20261207T173418Z/junit.xml",
+      "case_artifact_sha256": "bb30fc78a9ca51136ca5c80ef1adf2b6dd9331ebcc9786f74b074e093872b6b0"
+    },
+    {
+      "id": "RUN-ACCOUNTREQUEST-LIVE-3",
+      "command": "PATH=\"/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH\" TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountRequest.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 1,
+        "failed": 2,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Split cases independently recorded success as passing, but the other two cases stopped at an unnecessary legacy token precondition for authorized reads. The precondition was removed before the final run.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.OvtSgU-20261207T173753Z/run-summary.json",
+      "commit": "fe25eb2cb8bc28c791e14b562cc2f952f2a100c9",
+      "external_run_id": "sp-ui-smoke.OvtSgU-20261207T173753Z",
+      "artifact_sha256": "80c4b87eb459b371f0b64f43c7f7c860825efcd389081317a82a36f9b7b20683",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.OvtSgU-20261207T173753Z/junit.xml",
+      "case_artifact_sha256": "d2f7e55a7269b846429e3c48fed2d87bc5dfb81e280085053c1a6dc9b2c9f45b"
+    },
+    {
+      "id": "RUN-ACCOUNTREQUEST-LIVE-4",
+      "command": "PATH=\"/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH\" TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountRequest.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 2,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Final reporting-only subset on the working tree. All 359 harness checks passed. Chromium passed rejection/preservation and success on the first attempt. The independent notification readback failed because no new owner-visible ID was returned after HTTP 200 OK.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.HPaeVN-20261207T173925Z/run-summary.json",
+      "commit": "fe25eb2cb8bc28c791e14b562cc2f952f2a100c9",
+      "external_run_id": "sp-ui-smoke.HPaeVN-20261207T173925Z",
+      "artifact_sha256": "02a44c07ff4d5ba4ed56d541602ebd717f32bab5613152b12177e3857daedcfd",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.HPaeVN-20261207T173925Z/junit.xml",
+      "case_artifact_sha256": "deac56fad9c104b72e5f0eb4ee7451257c570de2f4fd0b3f244b7ffd843005c6"
+    },
+    {
+      "id": "RUN-ACCOUNTREQUEST-BROWSER-DOCKER-PREFLIGHT",
+      "command": "source .ai-cli/env.sh && \"$DOCKER_BIN\" version",
+      "status": "blocked",
+      "exit_code": 1,
+      "counts": null,
+      "notes": "The sandboxed preflight could not access /var/run/docker.sock. The same read-only command outside the sandbox exited 0 and confirmed daemon access. No Playwright case ran. Focused runner: TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountRequest.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "artifact": null,
+      "commit": "fe25eb2cb8bc28c791e14b562cc2f952f2a100c9"
+    },
     {
       "id": "RUN-PHP-DB-USERPROFILE-SAVECREATE-CONTRACT-20261207",
       "command": ".ai-cli/bin/ai-run --timeout 300 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --display-phpunit-notices --filter 'userProfileSave(Create|Edit)EnforcesAccessPreservesRejectedStateAndAuditsSuccess|createPersistsTheProfile|createRejectsADuplicatedNameIgnoringCase' tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php tests/SP/Infrastructure/User/Repositories/UserProfileDbTest.php",
