@@ -1361,7 +1361,9 @@ class AccountTest extends IntegrationTestCase
         ]));
 
         $favService = self::createStub(\SP\Domain\Account\Ports\AccountToFavoriteService::class);
-        $favService->method('getForUserId')->willReturn([77 => 1]);
+        $favService->method('getForUserId')->willReturnCallback(static fn(int $userId): array => [
+            (object)['accountId' => 77, 'userId' => $userId],
+        ]);
 
         $container = $this->buildContainer(
             self::buildRequest('post', 'index.php', ['r' => 'account/search']),
