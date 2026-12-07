@@ -32140,17 +32140,20 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USEROPERATIONSBOUNDARYTEST-PHP-GROUPCREATEENFORCESSESSIONTOKENANDPERMISSION"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVECREATE-AUTHORIZATION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVECREATE-AUTHORIZATION-PHP-HTTP-2",
-        "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVECREATE-AUTHORIZATION-PHP-HTTP-3"
+        "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVECREATE-AUTHORIZATION-PHP-HTTP-3",
+        "EV-USERGROUP-SAVECREATE-HTTP-AUTHORIZATION",
+        "EV-USERGROUP-SAVECREATE-HTTP-AUTHORIZATION-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-USERGROUP-SAVECREATE-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "1ae04db70c43cb9a23e35c78c91dcb8b4e087106"
     },
     {
       "id": "REQ-ACT-POST-USERGROUP-SAVECREATE-PERSISTENCE-PHP-DB",
@@ -54375,6 +54378,23 @@
   ],
   "tests": [
     {
+      "id": "TEST-USEROPERATIONSBOUNDARYTEST-PHP-GROUPCREATEENFORCESSESSIONTOKENANDPERMISSION",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 744
+      },
+      "case": "groupCreateEnforcesSessionTokenAndPermission",
+      "layer": "php_http",
+      "assertions": "The routed POST userGroup/saveCreate uses production ACL and request-token checks. Exact HTTP status and JSON envelope verify denial for anonymous, incomplete and expired sessions, missing or invalid CSRF, and a profile without group management. Every denial expects zero group-service create calls. An authorized group manager and an application administrator without the profile permission each reach the service exactly once with the submitted group name and receive the Group added envelope.",
+      "mocking": "Synthetic session and group service double. Production Web routing, ACL, and CSRF validation.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERGROUP-SAVECREATE-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
       "id": "TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVEEDITPERSISTSACCOUNTCHANGES",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
@@ -66556,6 +66576,42 @@
     }
   ],
   "evidence": [
+    {
+      "id": "EV-USERGROUP-SAVECREATE-HTTP-AUTHORIZATION",
+      "type": "source_inspection",
+      "commit": "1ae04db70c43cb9a23e35c78c91dcb8b4e087106",
+      "test_id": "TEST-USEROPERATIONSBOUNDARYTEST-PHP-GROUPCREATEENFORCESSESSIONTOKENANDPERMISSION",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERGROUP-SAVECREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 744
+      },
+      "detail": "The routed POST userGroup/saveCreate uses production ACL and request-token checks. Exact HTTP status and JSON envelope verify denial for anonymous, incomplete and expired sessions, missing or invalid CSRF, and a profile without group management. Every denial expects zero group-service create calls. An authorized group manager and an application administrator without the profile permission each reach the service exactly once with the submitted group name and receive the Group added envelope.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERGROUP-SAVECREATE-HTTP-AUTHORIZATION-RUN",
+      "type": "local_test_execution",
+      "commit": "1ae04db70c43cb9a23e35c78c91dcb8b4e087106",
+      "test_id": "TEST-USEROPERATIONSBOUNDARYTEST-PHP-GROUPCREATEENFORCESSESSIONTOKENANDPERMISSION",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERGROUP-SAVECREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-HTTP-USERGROUP-SAVECREATE-AUTHORIZATION-20261207",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 744
+      },
+      "detail": "Eight exact-route authorization cases passed with 26 assertions.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "groupCreateEnforcesSessionTokenAndPermission"
+      ]
+    },
     {
       "id": "EV-USERGROUP-SAVECREATE-SUCCESS-BROWSER-WIRING",
       "type": "source_inspection",
@@ -144737,16 +144793,6 @@
       "security": true
     },
     {
-      "id": "GAP-ACT-POST-USERGROUP-SAVECREATE-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-USERGROUP-SAVECREATE-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "No adequate applicable authorization assertion was identified for the exact POST route userGroup/saveCreate. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-ACT-GET-USERPROFILE-CREATE-SUCCESS-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-USERPROFILE-CREATE-SUCCESS-PHP-HTTP"
@@ -151505,6 +151551,36 @@
     }
   ],
   "runs": [
+    {
+      "id": "RUN-PHP-HTTP-USERGROUP-SAVECREATE-AUTHORIZATION-20261207",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter groupCreateEnforcesSessionTokenAndPermission tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Eight exact-route cases and 26 assertions passed through the repository PHP wrapper with the new test in the working tree.",
+      "artifact": null,
+      "commit": "1ae04db70c43cb9a23e35c78c91dcb8b4e087106"
+    },
+    {
+      "id": "RUN-PHP-HTTP-USERGROUP-SAVECREATE-REGRESSIONS-20261207",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php tests/SP/Modules/Web/Controllers/UserGroup/UserGroupTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 84,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Full Identity boundary and User Group HTTP integration classes passed with 451 assertions.",
+      "artifact": null,
+      "commit": "1ae04db70c43cb9a23e35c78c91dcb8b4e087106"
+    },
     {
       "id": "RUN-JS-USERGROUP-CREATE-APPMGMT-SAVE-REGRESSIONS-20261207",
       "command": "node --test-name-pattern='appMgmt.save' tests/js/app-actions.test.mjs",

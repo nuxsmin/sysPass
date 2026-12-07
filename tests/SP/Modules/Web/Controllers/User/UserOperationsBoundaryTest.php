@@ -50,6 +50,7 @@ use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Exceptions\UserUpdateException;
 use SP\Domain\User\Models\ProfileData;
 use SP\Domain\User\Models\User;
+use SP\Domain\User\Models\UserGroup;
 use SP\Domain\User\Models\UserPreferences;
 use SP\Domain\User\Models\UserProfile;
 use SP\Domain\User\Ports\UserGroupService;
@@ -728,6 +729,64 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
             'active user manager' => ['active', true, self::USER_WRITE_CSRF, 200, 'OK', 'User added'],
             'application administrator' => ['active', false, self::USER_WRITE_CSRF, 200, 'OK', 'User added', true],
         ];
+    }
+
+    public static function groupCreateAuthorizationCases(): array
+    {
+        return self::deniedUserWriteCases() + [
+            'active group manager' => ['active', true, self::USER_WRITE_CSRF, 200, 'OK', 'Group added'],
+            'application administrator' => ['active', false, self::USER_WRITE_CSRF, 200, 'OK', 'Group added', true],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('groupCreateAuthorizationCases')]
+    public function groupCreateEnforcesSessionTokenAndPermission(
+        string $session,
+        bool $manageGroups,
+        ?string $requestToken,
+        int $code,
+        int|string $status,
+        string $description,
+        bool $appAdmin = false
+    ): void {
+        $this->sessionUser = $this->makeUserDto(25, $appAdmin);
+        $this->sessionProfile = (new ProfileData())->setMgmGroups($manageGroups);
+        $this->sessionLoggedIn = $session !== 'anonymous';
+        $this->sessionAuthCompleted = $session !== 'anonymous' && $session !== 'incomplete';
+        if ($session === 'expired') {
+            $this->sessionLastActivity = 1;
+        }
+
+        $groupService = $this->createMock(UserGroupService::class);
+        if ($status === 'OK') {
+            $groupService->expects(self::once())->method('create')
+                ->with(self::callback(static fn(UserGroup $group): bool => $group->getName() === 'Synthetic Group'))
+                ->willReturn(101);
+        } else {
+            $groupService->expects(self::never())->method('create');
+        }
+        $server = ['HTTP_ACCEPT' => 'application/json'];
+        if ($requestToken !== null) {
+            $server['HTTP_X_CSRF'] = $requestToken;
+        }
+
+        $result = $this->dispatchWeb(
+            'post',
+            'userGroup/saveCreate',
+            ['name' => 'Synthetic Group', 'description' => 'Group authorization fixture', 'users' => ['2']],
+            [UserGroupService::class => $groupService],
+            $server,
+            self::USER_WRITE_CSRF
+        );
+
+        $expected = ['status' => $status, 'description' => $description, 'data' => null];
+        if ($status === 10) {
+            $expected['data'] = [];
+            $expected['messages'] = [];
+        }
+        self::assertSame($code, $result['code']);
+        self::assertSame($expected, json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR));
     }
 
     #[Test]

@@ -337,19 +337,6 @@ Assert the response contract and action-specific observable result. A real ACL d
 - Blockers — —
 - Acceptance — Assert the response contract and action-specific observable result. A real ACL denies the tracked POST for the blank profile. The track spy requires clear not to be called. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-USERGROUP-SAVECREATE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for userGroup/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-No adequate applicable authorization assertion was identified for the exact POST route userGroup/saveCreate. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE
-- Traceability — REQ-ACT-POST-USERGROUP-SAVECREATE-AUTHORIZATION-PHP-HTTP, GAP-ACT-POST-USERGROUP-SAVECREATE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/UserGroup/SaveCreateController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — No adequate applicable authorization assertion was identified for the exact POST route userGroup/saveCreate. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-USERPROFILE-SAVECREATE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization, rejection for userProfile/saveCreate
 
 Resolve the exact missing evidence described for this scenario.
