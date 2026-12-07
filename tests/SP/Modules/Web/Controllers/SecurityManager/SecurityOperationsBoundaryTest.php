@@ -89,6 +89,7 @@ final class SecurityOperationsBoundaryTest extends IntegrationTestCase
             'eventlog/search' => ['get', 'eventlog/search'],
             'eventlog/clear' => ['post', 'eventlog/clear'],
             'track/search' => ['get', 'track/search'],
+            'GET track/unlock/1' => ['get', 'track/unlock/1'],
             'track/unlock/1' => ['post', 'track/unlock/1'],
             'track/clear' => ['post', 'track/clear'],
         ];

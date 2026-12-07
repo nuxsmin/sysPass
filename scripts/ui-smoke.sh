@@ -419,6 +419,9 @@ MASTER_PASSWORD="$(fixture_value credentials.admin.masterPassword)" || fail "Syn
   if [ "${SP_UI_INFORMATION_BACKUP:-0}" = 1 ]; then
     printf 'SP_UI_INFORMATION_BACKUP=1\n'
   fi
+  if [ "$SEEDED_TIER" = WRITE ]; then
+    printf 'SP_UI_SEED_TRACK_UNLOCK=1\n'
+  fi
   printf 'SP_UI_RUN_ROOT=%s\n' "$RUN_ROOT"
   printf 'SP_UI_RUN_ID=%s\n' "$RUN_ID"
   printf 'SP_UI_TEMP_ROOT=%s\n' "$(dirname "$RUN_ROOT")"

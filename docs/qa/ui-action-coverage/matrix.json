@@ -19330,9 +19330,9 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-TRACK-UNLOCK",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "An authenticated user with Track Unlock access requesting a nonexistent Track ID receives HTTP 200 and JSON ERROR with description Track not found and null data.",
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "The production Track service signals a missing row and the Web action maps the exception to the JSON error envelope."
     },
     {
       "id": "SCN-ACT-GET-TRACK-UNLOCK-AUTHORIZATION",
@@ -38619,18 +38619,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-TRACKTEST-PHP-UNLOCK"
+        "TEST-TRACKTEST-PHP-UNLOCK",
+        "TEST-TRACK-UNLOCK-GET-DB"
       ],
       "evidence_ids": [
         "EV-TEST-TRACKTEST-PHP-UNLOCK",
-        "EV-TEST-TRACKTEST-PHP-UNLOCK-CURRENT"
+        "EV-TEST-TRACKTEST-PHP-UNLOCK-CURRENT",
+        "EV-TRACK-UNLOCK-GET-HTTP-SUCCESS-DB-SOURCE",
+        "EV-TRACK-UNLOCK-GET-HTTP-SUCCESS-DB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-TRACK-UNLOCK-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "36537bdd94acf0ccd0eda2e046990a57de64c8a3"
     },
     {
       "id": "REQ-ACT-GET-TRACK-UNLOCK-REJECTION-PHP-HTTP",
@@ -38638,18 +38640,21 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "undefined",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-TRACK-UNLOCK-GET-DB"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-TRACK-UNLOCK-REJECTION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-GET-TRACK-UNLOCK-REJECTION-PHP-HTTP-2",
         "EV-AUDIT-REQ-ACT-GET-TRACK-UNLOCK-REJECTION-PHP-HTTP-3",
-        "EV-AUDIT-REQ-ACT-GET-TRACK-UNLOCK-REJECTION-PHP-HTTP-4"
+        "EV-AUDIT-REQ-ACT-GET-TRACK-UNLOCK-REJECTION-PHP-HTTP-4",
+        "EV-TRACK-UNLOCK-GET-HTTP-REJECTION-DB-SOURCE",
+        "EV-TRACK-UNLOCK-GET-HTTP-REJECTION-DB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-TRACK-UNLOCK-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "36537bdd94acf0ccd0eda2e046990a57de64c8a3"
     },
     {
       "id": "REQ-ACT-GET-TRACK-UNLOCK-AUTHORIZATION-PHP-HTTP",
@@ -38657,18 +38662,24 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-TRACK-UNLOCK-GET-DB",
+        "TEST-TRACK-UNLOCK-GET-SESSION-GUARDS"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-TRACK-UNLOCK-AUTHORIZATION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-GET-TRACK-UNLOCK-AUTHORIZATION-PHP-HTTP-2",
         "EV-AUDIT-REQ-ACT-GET-TRACK-UNLOCK-AUTHORIZATION-PHP-HTTP-3",
-        "EV-AUDIT-REQ-ACT-GET-TRACK-UNLOCK-AUTHORIZATION-PHP-HTTP-4"
+        "EV-AUDIT-REQ-ACT-GET-TRACK-UNLOCK-AUTHORIZATION-PHP-HTTP-4",
+        "EV-TRACK-UNLOCK-GET-HTTP-AUTHORIZATION-DB-SOURCE",
+        "EV-TRACK-UNLOCK-GET-HTTP-AUTHORIZATION-DB-RUN",
+        "EV-TRACK-UNLOCK-GET-HTTP-SESSION-SOURCE",
+        "EV-TRACK-UNLOCK-GET-HTTP-SESSION-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-TRACK-UNLOCK-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "d3f6a709009e8c0ddc7557dc292e74f2a13e4c9e"
     },
     {
       "id": "REQ-ACT-GET-TRACK-UNLOCK-PERSISTENCE-PHP-DB",
@@ -50386,16 +50397,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-TRACK-UNLOCK-RENDERED-WRITE"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-SUCCESS-BROWSER-WIRING-2",
+        "EV-TRACK-UNLOCK-BROWSER-SUCCESS-BROWSER-WIRING-SOURCE",
+        "EV-TRACK-UNLOCK-BROWSER-SUCCESS-BROWSER-WIRING-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "d3f6a709009e8c0ddc7557dc292e74f2a13e4c9e"
     },
     {
       "id": "REQ-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-REJECTION-BROWSER-WIRING",
@@ -50403,16 +50417,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-TRACK-UNLOCK-RENDERED-WRITE"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-REJECTION-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-REJECTION-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-REJECTION-BROWSER-WIRING-2",
+        "EV-TRACK-UNLOCK-BROWSER-REJECTION-BROWSER-WIRING-SOURCE",
+        "EV-TRACK-UNLOCK-BROWSER-REJECTION-BROWSER-WIRING-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "d3f6a709009e8c0ddc7557dc292e74f2a13e4c9e"
     },
     {
       "id": "REQ-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-READ-BACK-BROWSER-WRITE",
@@ -50420,16 +50437,19 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-TRACK-UNLOCK-RENDERED-WRITE"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-READ-BACK-BROWSER-WRITE-1",
-        "EV-AUDIT-REQ-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-READ-BACK-BROWSER-WRITE-2"
+        "EV-AUDIT-REQ-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-READ-BACK-BROWSER-WRITE-2",
+        "EV-TRACK-UNLOCK-BROWSER-READ-BACK-BROWSER-WRITE-SOURCE",
+        "EV-TRACK-UNLOCK-BROWSER-READ-BACK-BROWSER-WRITE-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "d3f6a709009e8c0ddc7557dc292e74f2a13e4c9e"
     },
     {
       "id": "REQ-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-SUCCESS-BROWSER-WIRING",
@@ -67176,7 +67196,7 @@
       },
       "case": "trackUnlockGetPreservesRejectedWritesAndPersistsUnlockAudit",
       "layer": "php_db",
-      "assertions": "Dispatches the rendered GET route with the production ACL, repositories and event listener. Compares Track and EventLog snapshots after a profile denial and a nonexistent Track ID. Verifies the unlocked row and the single persisted unlock.track event after success.",
+      "assertions": "Dispatches the rendered GET route with the production ACL, repositories and event listener. Compares Track and EventLog snapshots after a profile denial and a nonexistent Track ID. Verifies the unlocked row and the single persisted unlock.track event after success. Checks HTTP 200 and exact JSON for success, a missing Track ID, and profile denial.",
       "mocking": "Synthetic session and logging configuration; real Web routing, ACL, SQL persistence and database log provider.",
       "real_persistence": true,
       "independent_read_back": true,
@@ -67184,7 +67204,46 @@
       "requirement_ids": [
         "REQ-ACT-GET-TRACK-UNLOCK-PERSISTENCE-PHP-DB",
         "REQ-ACT-GET-TRACK-UNLOCK-PRESERVATION-PHP-DB",
-        "REQ-ACT-GET-TRACK-UNLOCK-AUDIT-PHP-DB"
+        "REQ-ACT-GET-TRACK-UNLOCK-AUDIT-PHP-DB",
+        "REQ-ACT-GET-TRACK-UNLOCK-SUCCESS-PHP-HTTP",
+        "REQ-ACT-GET-TRACK-UNLOCK-REJECTION-PHP-HTTP",
+        "REQ-ACT-GET-TRACK-UNLOCK-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-TRACK-UNLOCK-GET-SESSION-GUARDS",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php",
+        "line": 100
+      },
+      "case": "anonymousAndIncompleteSessionsAreBlockedAcrossSecurityRoutes with data set \"GET track/unlock/1\"",
+      "layer": "php_http",
+      "assertions": "GET track/unlock/1 goes through Web bootstrap for both anonymous and incomplete sessions. Each case returns an empty body and requires zero unlock calls.",
+      "mocking": "Synthetic session and Track service mock with production Web routing and ACL.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit SecurityOperationsBoundaryTest",
+      "requirement_ids": [
+        "REQ-ACT-GET-TRACK-UNLOCK-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-TRACK-UNLOCK-RENDERED-WRITE",
+      "locator": {
+        "path": "tests/ui/specs/trackUnlock.write.spec.ts",
+        "line": 43
+      },
+      "case": "rendered Track Unlock persists and a stale row reports real rejection",
+      "layer": "browser_write",
+      "assertions": "Clicks the rendered row action and matches the exact GET with its item ID, AJAX flag and CSRF header. Checks HTTP 200 OK, the returned success toast, and a successful grid refresh with the same row unlocked and its Unlock control removed. Leaves a rendered second row stale after a real authorized Track Clear on the disposable instance, then clicks Unlock. Checks the exact GET, HTTP 200 ERROR with Track not found, error toast, grid refresh removing the stale row and no success toast. Sends a separate authenticated GET track/search after the browser write, checks HTTP 200 OK, parses the returned Track grid and locates the same item ID with the updated nonblank unlock date and no Unlock control.",
+      "mocking": "Synthetic Tracks on a disposable WRITE runner; live browser requests, server responses and persistence.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "Reporting-only WRITE subset, trackUnlock.write.spec.ts",
+      "requirement_ids": [
+        "REQ-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-REJECTION-BROWSER-WIRING",
+        "REQ-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-READ-BACK-BROWSER-WRITE"
       ]
     }
   ],
@@ -145536,6 +145595,258 @@
       },
       "detail": "The real log provider appended one unlock.track EventLog row at INFO for the session actor. Existing audit rows were preserved.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-TRACK-UNLOCK-GET-HTTP-SUCCESS-DB-SOURCE",
+      "type": "source_inspection",
+      "commit": "36537bdd94acf0ccd0eda2e046990a57de64c8a3",
+      "test_id": "TEST-TRACK-UNLOCK-GET-DB",
+      "requirement_ids": [
+        "REQ-ACT-GET-TRACK-UNLOCK-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php",
+        "line": 147
+      },
+      "detail": "An authorized non-admin with user management privilege dispatches the exact GET. The case asserts HTTP 200 and OK with description Track unlocked and null data. Independent SQL confirms only the requested Track was unlocked.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TRACK-UNLOCK-GET-HTTP-SUCCESS-DB-RUN",
+      "type": "local_test_execution",
+      "commit": "36537bdd94acf0ccd0eda2e046990a57de64c8a3",
+      "test_id": "TEST-TRACK-UNLOCK-GET-DB",
+      "requirement_ids": [
+        "REQ-ACT-GET-TRACK-UNLOCK-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-TRACK-UNLOCK-GET-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php",
+        "line": 147
+      },
+      "detail": "Historical execution. The retained JUnit hash matches and the exact database case passed with 23 assertions. Reused for its HTTP assertions; the database case was not rerun in this session.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "trackUnlockGetPreservesRejectedWritesAndPersistsUnlockAudit"
+      ]
+    },
+    {
+      "id": "EV-TRACK-UNLOCK-GET-HTTP-REJECTION-DB-SOURCE",
+      "type": "source_inspection",
+      "commit": "36537bdd94acf0ccd0eda2e046990a57de64c8a3",
+      "test_id": "TEST-TRACK-UNLOCK-GET-DB",
+      "requirement_ids": [
+        "REQ-ACT-GET-TRACK-UNLOCK-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php",
+        "line": 133
+      },
+      "detail": "An authorized caller requests a nonexistent Track ID through the exact GET. The real repository finds no matching row. The case asserts HTTP 200 and ERROR with description Track not found and null data, plus unchanged Track and EventLog rows.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TRACK-UNLOCK-GET-HTTP-REJECTION-DB-RUN",
+      "type": "local_test_execution",
+      "commit": "36537bdd94acf0ccd0eda2e046990a57de64c8a3",
+      "test_id": "TEST-TRACK-UNLOCK-GET-DB",
+      "requirement_ids": [
+        "REQ-ACT-GET-TRACK-UNLOCK-REJECTION-PHP-HTTP"
+      ],
+      "run_id": "RUN-TRACK-UNLOCK-GET-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php",
+        "line": 133
+      },
+      "detail": "Historical execution. The retained JUnit hash matches and the exact database case passed with 23 assertions. Reused for its HTTP assertions; the database case was not rerun in this session.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "trackUnlockGetPreservesRejectedWritesAndPersistsUnlockAudit"
+      ]
+    },
+    {
+      "id": "EV-TRACK-UNLOCK-GET-HTTP-AUTHORIZATION-DB-SOURCE",
+      "type": "source_inspection",
+      "commit": "d3f6a709009e8c0ddc7557dc292e74f2a13e4c9e",
+      "test_id": "TEST-TRACK-UNLOCK-GET-DB",
+      "requirement_ids": [
+        "REQ-ACT-GET-TRACK-UNLOCK-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php",
+        "line": 116
+      },
+      "detail": "The same non-admin fixture actor is denied on an existing Track with a blank profile. The exact HTTP 200 ERROR permission envelope and unchanged Track and EventLog rows are asserted. Granting user management permits the existing target; a missing target is separately rejected.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TRACK-UNLOCK-GET-HTTP-AUTHORIZATION-DB-RUN",
+      "type": "local_test_execution",
+      "commit": "36537bdd94acf0ccd0eda2e046990a57de64c8a3",
+      "test_id": "TEST-TRACK-UNLOCK-GET-DB",
+      "requirement_ids": [
+        "REQ-ACT-GET-TRACK-UNLOCK-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-TRACK-UNLOCK-GET-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php",
+        "line": 116
+      },
+      "detail": "Historical execution. The retained JUnit hash matches and the exact database case passed with 23 assertions. Reused for its HTTP assertions; the database case was not rerun in this session.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "trackUnlockGetPreservesRejectedWritesAndPersistsUnlockAudit"
+      ]
+    },
+    {
+      "id": "EV-TRACK-UNLOCK-GET-HTTP-SESSION-SOURCE",
+      "type": "source_inspection",
+      "commit": "d3f6a709009e8c0ddc7557dc292e74f2a13e4c9e",
+      "test_id": "TEST-TRACK-UNLOCK-GET-SESSION-GUARDS",
+      "requirement_ids": [
+        "REQ-ACT-GET-TRACK-UNLOCK-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php",
+        "line": 92
+      },
+      "detail": "GET track/unlock/1 goes through Web bootstrap for both anonymous and incomplete sessions. Each case returns an empty body and requires zero unlock calls.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TRACK-UNLOCK-GET-HTTP-SESSION-RUN",
+      "type": "local_test_execution",
+      "commit": "d3f6a709009e8c0ddc7557dc292e74f2a13e4c9e",
+      "test_id": "TEST-TRACK-UNLOCK-GET-SESSION-GUARDS",
+      "requirement_ids": [
+        "REQ-ACT-GET-TRACK-UNLOCK-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-TRACK-UNLOCK-GET-HTTP",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php",
+        "line": 100
+      },
+      "detail": "The exact GET data set passed in this session with six assertions across anonymous and incomplete sessions. The separately cited database case supplies the real ACL and resource checks.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "anonymousAndIncompleteSessionsAreBlockedAcrossSecurityRoutes with data set \"GET track/unlock/1\""
+      ]
+    },
+    {
+      "id": "EV-TRACK-UNLOCK-BROWSER-SUCCESS-BROWSER-WIRING-SOURCE",
+      "type": "source_inspection",
+      "commit": "d3f6a709009e8c0ddc7557dc292e74f2a13e4c9e",
+      "test_id": "TEST-TRACK-UNLOCK-RENDERED-WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/trackUnlock.write.spec.ts",
+        "line": 57
+      },
+      "detail": "Clicks the rendered row action and matches the exact GET with its item ID, AJAX flag and CSRF header. Checks HTTP 200 OK, the returned success toast, and a successful grid refresh with the same row unlocked and its Unlock control removed.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TRACK-UNLOCK-BROWSER-SUCCESS-BROWSER-WIRING-RUN",
+      "type": "local_test_execution",
+      "commit": "d3f6a709009e8c0ddc7557dc292e74f2a13e4c9e",
+      "test_id": "TEST-TRACK-UNLOCK-RENDERED-WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-TRACK-UNLOCK-VERIFIED",
+      "locator": {
+        "path": "tests/ui/specs/trackUnlock.write.spec.ts",
+        "line": 57
+      },
+      "detail": "The exact rendered workflow passed in Chromium on its first attempt in the reporting-only subset. The retained summary and JUnit report identify the case.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "rendered Track Unlock persists and a stale row reports real rejection"
+      ]
+    },
+    {
+      "id": "EV-TRACK-UNLOCK-BROWSER-REJECTION-BROWSER-WIRING-SOURCE",
+      "type": "source_inspection",
+      "commit": "d3f6a709009e8c0ddc7557dc292e74f2a13e4c9e",
+      "test_id": "TEST-TRACK-UNLOCK-RENDERED-WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/trackUnlock.write.spec.ts",
+        "line": 81
+      },
+      "detail": "Leaves a rendered second row stale after a real authorized Track Clear on the disposable instance, then clicks Unlock. Checks the exact GET, HTTP 200 ERROR with Track not found, error toast, grid refresh removing the stale row and no success toast.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TRACK-UNLOCK-BROWSER-REJECTION-BROWSER-WIRING-RUN",
+      "type": "local_test_execution",
+      "commit": "d3f6a709009e8c0ddc7557dc292e74f2a13e4c9e",
+      "test_id": "TEST-TRACK-UNLOCK-RENDERED-WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-TRACK-UNLOCK-VERIFIED",
+      "locator": {
+        "path": "tests/ui/specs/trackUnlock.write.spec.ts",
+        "line": 81
+      },
+      "detail": "The exact rendered workflow passed in Chromium on its first attempt in the reporting-only subset. The retained summary and JUnit report identify the case.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "rendered Track Unlock persists and a stale row reports real rejection"
+      ]
+    },
+    {
+      "id": "EV-TRACK-UNLOCK-BROWSER-READ-BACK-BROWSER-WRITE-SOURCE",
+      "type": "source_inspection",
+      "commit": "d3f6a709009e8c0ddc7557dc292e74f2a13e4c9e",
+      "test_id": "TEST-TRACK-UNLOCK-RENDERED-WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/trackUnlock.write.spec.ts",
+        "line": 63
+      },
+      "detail": "Sends a separate authenticated GET track/search after the browser write, checks HTTP 200 OK, parses the returned Track grid and locates the same item ID with the updated nonblank unlock date and no Unlock control.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TRACK-UNLOCK-BROWSER-READ-BACK-BROWSER-WRITE-RUN",
+      "type": "local_test_execution",
+      "commit": "d3f6a709009e8c0ddc7557dc292e74f2a13e4c9e",
+      "test_id": "TEST-TRACK-UNLOCK-RENDERED-WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-UI-WRITE-TRACK-UNLOCK-VERIFIED",
+      "locator": {
+        "path": "tests/ui/specs/trackUnlock.write.spec.ts",
+        "line": 63
+      },
+      "detail": "The exact rendered workflow passed in Chromium on its first attempt in the reporting-only subset. The retained summary and JUnit report identify the case.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "rendered Track Unlock persists and a stale row reports real rejection"
+      ]
     }
   ],
   "gaps": [
@@ -146796,36 +147107,6 @@
       ],
       "category": "add_database_integration_test",
       "description": "The action or invoked use case emits clear.track. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-TRACK-UNLOCK-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-TRACK-UNLOCK-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-TRACK-UNLOCK-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-TRACK-UNLOCK-REJECTION-PHP-HTTP"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-TRACK-UNLOCK-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-TRACK-UNLOCK-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "No adequate applicable authorization assertion was identified for the exact GET route track/unlock. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
       "blocking_ids": [],
       "security": true
     },
@@ -149646,36 +149927,6 @@
       ],
       "category": "add_ui_write_test",
       "description": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for track/clear in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for track/unlock in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for track/unlock in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for track/unlock in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
       "blocking_ids": [],
       "security": false
     },
@@ -162702,6 +162953,79 @@
       "artifact": "tests/_output/track-unlock-db.xml",
       "artifact_sha256": "12cc0494ac087ea697f702a9b57d00b28153dfaee271cc7add75e607923cfbb0",
       "commit": "36537bdd94acf0ccd0eda2e046990a57de64c8a3"
+    },
+    {
+      "id": "RUN-TRACK-UNLOCK-GET-HTTP",
+      "command": "source .ai-cli/env.sh && unset DB_SERVER DB_PORT DB_NAME DB_USER DB_PASS DB_SOCKET && .ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-warning --log-junit tests/_output/track-unlock-http.xml tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php tests/SP/Modules/Web/Controllers/Track/TrackTest.php tests/SP/Domain/Security/UseCases/TrackUseCasesTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHP 8.3.12. All 19 cases passed with 98 assertions and three PHPUnit notices. The working tree adds the exact GET session-guard data set to the recorded base commit. This run used no database.",
+      "artifact": "tests/_output/track-unlock-http.xml",
+      "artifact_sha256": "f6f3508a6371db60c519dd1bed6ea1fe57fd12462bad2f4488a3cbbb6fcfcdce",
+      "commit": "d3f6a709009e8c0ddc7557dc292e74f2a13e4c9e"
+    },
+    {
+      "id": "RUN-UI-WRITE-TRACK-UNLOCK-INITIAL",
+      "command": "source .ai-cli/env.sh && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=trackUnlock.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 600 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Initial reporting-only subset on a disposable instance. Fixture checks and 359 harness tests passed. The browser case timed out because the diagnostic route parser drops item IDs. The source matcher was corrected before the next fresh run.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.dq8ThH-20261207T151606Z/run-summary.json",
+      "commit": "d3f6a709009e8c0ddc7557dc292e74f2a13e4c9e",
+      "external_run_id": "sp-ui-smoke.dq8ThH-20261207T151606Z",
+      "artifact_sha256": "1c8cf81d69f90877fa0a53abf99888bf655fccfa55018939b8373a2f43c27840",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.dq8ThH-20261207T151606Z/junit.xml",
+      "case_artifact_sha256": "f46692655e12c1c28ffd8fbc6e2a1216bb85204df75191dbb8d2413505cbc6f8"
+    },
+    {
+      "id": "RUN-UI-WRITE-TRACK-UNLOCK-REQUEST-CHECK",
+      "command": "source .ai-cli/env.sh && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=trackUnlock.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 600 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Fresh reporting-only subset. The exact action response was matched, then the browser case failed on an assumption that the shell exposes a session-key value. The assertion was corrected to check the CSRF request header. The retained JUnit for this failed run contains a terminal escape, so the case was verified after removing that byte in memory.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.AwHHgH-20261207T151802Z/run-summary.json",
+      "commit": "d3f6a709009e8c0ddc7557dc292e74f2a13e4c9e",
+      "external_run_id": "sp-ui-smoke.AwHHgH-20261207T151802Z",
+      "artifact_sha256": "4ddbf9eaf3a5e3cf44cd866b353bcaead414dfb25d105b04213760e787820add",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.AwHHgH-20261207T151802Z/junit.xml",
+      "case_artifact_sha256": "b3b979eaad383d5e44bf804e7ffc89ef6c4594752b7a395aab117f3595041c17"
+    },
+    {
+      "id": "RUN-UI-WRITE-TRACK-UNLOCK-VERIFIED",
+      "command": "source .ai-cli/env.sh && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=trackUnlock.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 600 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Fresh disposable MariaDB instance with two synthetic locked Tracks. Both fixture resets and verifications passed, all 359 harness tests passed, and the Chromium case passed on its first attempt with zero retries. The command exited zero and the harness summary status is partial because this is a reporting-only subset on a dirty worktree.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.YNCk8H-20261207T151946Z/run-summary.json",
+      "commit": "d3f6a709009e8c0ddc7557dc292e74f2a13e4c9e",
+      "external_run_id": "sp-ui-smoke.YNCk8H-20261207T151946Z",
+      "artifact_sha256": "06721c35cf0f929befcec752efa6d3870da623147d2e228718be680390f20f5a",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.YNCk8H-20261207T151946Z/junit.xml",
+      "case_artifact_sha256": "370ccbbf07f8fad87fa4f42d348adc2c659351af99b145e48f3924cfa06c388b"
     }
   ],
   "unmapped_routes": [

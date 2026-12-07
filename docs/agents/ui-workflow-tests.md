@@ -15,7 +15,7 @@ JavaScript-to-backend wiring contracts accepted by ADR-0012:
 | Selection | Check name | Contract |
 | --- | --- | --- |
 | WIRING | `UI Workflow (navigation wiring, reporting-only)` | The [administrator menu controls](../../tests/ui/README.md#administrator-navigation-wiring-reporting-only) dispatch their expected `getContent` Action and render route-specific content. |
-| WRITE | `UI Workflow (account creation and delete, reporting-only)` | The explicit WRITE selection checks account creation, editing and deletion, files, tokens, metadata, notifications and user/group/profile wiring. The check name retains its original wording; the selected specs and their individual assertions define coverage. |
+| WRITE | `UI Workflow (account creation and delete, reporting-only)` | The explicit WRITE selection checks account creation, editing and deletion, files, tokens, metadata, notifications, Track Unlock and user/group/profile wiring. The check name retains its original wording; the selected specs and their individual assertions define coverage. |
 
 Non-goals: these checks are not merge-required, not Tier A or Tier B evidence,
 not installer evidence and not a replacement for unit, HTTP integration or
@@ -91,6 +91,13 @@ The account-delete cases open the rendered row menu or the editable Account
 detail menu. Detail success and intercepted error return to the search page
 through `GET account/index`. Dismissing either confirmation leaves its current
 view open. The independent search requests check absence or preservation.
+
+The [Track Unlock case](../../tests/ui/specs/trackUnlock.write.spec.ts) uses two
+locked Tracks seeded by the disposable WRITE runner. It independently searches
+for the successfully unlocked Track, then clears the disposable instance's
+Tracks to produce a stale row and exercise a real missing-Track rejection.
+Run a focused observation on a fresh instance with
+`TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=trackUnlock.write.spec.ts ./scripts/ui-smoke.sh`.
 
 Prerequisites are the same as the shared UI harness:
 

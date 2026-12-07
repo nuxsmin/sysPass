@@ -157,19 +157,6 @@ No adequate applicable authorization assertion was identified for the exact GET 
 - Blockers — —
 - Acceptance — No adequate applicable authorization assertion was identified for the exact GET route tag/edit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-TRACK-UNLOCK-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for track/unlock
-
-Resolve the exact missing evidence described for this scenario.
-
-No adequate applicable authorization assertion was identified for the exact GET route track/unlock. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK
-- Traceability — REQ-ACT-GET-TRACK-UNLOCK-AUTHORIZATION-PHP-HTTP, GAP-ACT-GET-TRACK-UNLOCK-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Track/UnlockController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — No adequate applicable authorization assertion was identified for the exact GET route track/unlock. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-USER-CREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for user/create
 
 Resolve the exact missing evidence described for this scenario.
@@ -648,32 +635,6 @@ Reviewed WIRING/WRITE and other committed browser specs for track/clear in this 
 - Blockers — —
 - Acceptance — Reviewed WIRING/WRITE and other committed browser specs for track/clear in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for track/unlock
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for track/unlock in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK
-- Traceability — REQ-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-REJECTION-BROWSER-WIRING, GAP-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Track/UnlockController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for track/unlock in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for track/unlock
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for track/unlock in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK
-- Traceability — REQ-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Track/UnlockController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for track/unlock in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for client/create
 
 Resolve the exact missing evidence described for this scenario.
@@ -979,19 +940,6 @@ Reviewed committed browser workflow specs and synthetic setup/cleanup calls for 
 - Blockers — —
 - Acceptance — Reviewed committed browser workflow specs and synthetic setup/cleanup calls for track/clear in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for track/unlock
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed committed browser workflow specs and synthetic setup/cleanup calls for track/unlock in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK
-- Traceability — REQ-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-READ-BACK-BROWSER-WRITE, GAP-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/Track/UnlockController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed committed browser workflow specs and synthetic setup/cleanup calls for track/unlock in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for tag/saveCreate
 
 Resolve the exact missing evidence described for this scenario.
@@ -1233,32 +1181,6 @@ This broad rejection row does not identify a concrete non-authorization failure 
 - Scope — UI-ADM-ITEMS-SAVE-B-TAG-EDIT
 - Traceability — REQ-ACT-GET-TAG-EDIT-REJECTION-PHP-HTTP, GAP-ACT-GET-TAG-EDIT-REJECTION-PHP-HTTP
 - Sources — app/modules/web/Controllers/Tag/EditController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-TRACK-UNLOCK-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for track/unlock
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the response contract and action-specific observable result.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK
-- Traceability — REQ-ACT-GET-TRACK-UNLOCK-SUCCESS-PHP-HTTP, GAP-ACT-GET-TRACK-UNLOCK-SUCCESS-PHP-HTTP
-- Sources — app/modules/web/Controllers/Track/UnlockController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Track/TrackTest.php
-- Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-TRACK-UNLOCK-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for track/unlock
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK
-- Traceability — REQ-ACT-GET-TRACK-UNLOCK-REJECTION-PHP-HTTP, GAP-ACT-GET-TRACK-UNLOCK-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Track/UnlockController.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
 

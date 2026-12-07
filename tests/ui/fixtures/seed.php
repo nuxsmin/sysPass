@@ -63,6 +63,7 @@ const DEFAULT_SECOND_CLIENT_ID = 1001;
 const DEFAULT_SECOND_CLIENT_NAME = 'E2E_Second_Client';
 const DEFAULT_TAG_ID = 1001;
 const DEFAULT_TAG_NAME = 'E2E_Tag';
+const TRACK_UNLOCK_SOURCES = ['E2E-Track-Unlock', 'E2E-Track-Stale'];
 
 /**
  * @return array<string, mixed>
@@ -861,6 +862,15 @@ function resetFixture(
             );
         }
 
+        if (getenv('SP_UI_SEED_TRACK_UNLOCK') === '1') {
+            $deleteTrack = $pdo->prepare('DELETE FROM Track WHERE source = ?');
+            $insertTrack = $pdo->prepare('INSERT INTO Track (source, time) VALUES (?, UNIX_TIMESTAMP())');
+            foreach (TRACK_UNLOCK_SOURCES as $source) {
+                $deleteTrack->execute([$source]);
+                $insertTrack->execute([$source]);
+            }
+        }
+
         if (getenv('SP_UI_INFORMATION_BACKUP') === '1') {
             $saveConfig = $pdo->prepare(
                 'INSERT INTO Config (parameter, value) VALUES (?, ?)
@@ -961,6 +971,16 @@ function verifyFixture(
     };
 
     $salt = verifyApplicationConfig($configFileService, $errors);
+    if (getenv('SP_UI_SEED_TRACK_UNLOCK') === '1') {
+        foreach (TRACK_UNLOCK_SOURCES as $source) {
+            $count = fetchValue(
+                $pdo,
+                'SELECT COUNT(*) FROM Track WHERE source = :source AND timeUnlock IS NULL',
+                ['source' => $source]
+            );
+            $check((int)$count === 1, 'Expected one locked synthetic Track for ' . $source);
+        }
+    }
     if (getenv('SP_UI_INFORMATION_BACKUP') === '1') {
         $check(
             fetchValue($pdo, 'SELECT value FROM Config WHERE parameter = :parameter', ['parameter' => 'config_backup'])
