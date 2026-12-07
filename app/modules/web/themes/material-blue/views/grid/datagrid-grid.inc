@@ -146,6 +146,7 @@ $index = $index ?? 0;
             elseif ($action->getType() === DataGridActionType::HELP_ITEM): ?>
                 <li>
                     <?php
+                    $searchHelpId = 'account-grid-search-help-' . $index;
                     include $this->includePartial('help_account_search'); ?>
                 </li>
             <?php

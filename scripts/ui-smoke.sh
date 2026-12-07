@@ -416,6 +416,9 @@ MASTER_PASSWORD="$(fixture_value credentials.admin.masterPassword)" || fail "Syn
   printf 'CACHE_PATH=%s/cache\n' "$RUN_ROOT"
   printf 'LOG_FILE=%s/config/syspass.log\n' "$RUN_ROOT"
   printf 'SP_UI_FIXTURE_FILE=%s\n' "$FIXTURE_FILE"
+  if [ "${SP_UI_INFORMATION_BACKUP:-0}" = 1 ]; then
+    printf 'SP_UI_INFORMATION_BACKUP=1\n'
+  fi
   printf 'SP_UI_RUN_ROOT=%s\n' "$RUN_ROOT"
   printf 'SP_UI_RUN_ID=%s\n' "$RUN_ID"
   printf 'SP_UI_TEMP_ROOT=%s\n' "$(dirname "$RUN_ROOT")"
@@ -575,6 +578,10 @@ web_server_failure_report() {
 }
 
 echo "Starting the run-owned web server..."
+INFORMATION_PHP_ARGS=()
+if [ "${SP_UI_INFORMATION_BACKUP:-0}" = 1 ]; then
+  INFORMATION_PHP_ARGS=(-d opcache.enable_cli=1)
+fi
 set +e
 "$DOCKER_BIN" run -d \
   --label "org.syspass.ui-smoke=$RUN_HEX" --name "$WEB_CONTAINER" \
@@ -593,6 +600,7 @@ set +e
   "${TOTP_WEB_ARGS[@]}" \
   "$PHP_IMAGE" \
   php \
+  "${INFORMATION_PHP_ARGS[@]}" \
   -d "session.save_path=$RUN_ROOT/sessions" \
   -d "upload_tmp_dir=$RUN_ROOT/temp" \
   -d "error_reporting=E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED" \
@@ -963,10 +971,24 @@ if [ -n "$SEEDED_TIER" ]; then
       SEEDED_STATUS=1
       SEEDED_SETUP_ERROR="inventory discovery evidence was not produced"
     fi
-  elif ! ui_smoke_finalize_report "$RUN_ROOT/output" "$SUMMARY_ROOT" "$UI_DIR" "$RUN_ID"; then
-    echo "ERROR: run artifacts were not retained and verified" >&2
-    SEEDED_STATUS=1
-    SEEDED_SETUP_ERROR="run artifacts were not retained and verified"
+  else
+    READBACK_COMMAND=()
+    if [ "$SEEDED_STATUS" -eq 0 ] && [ "${SP_UI_MANUAL_CHECKS:-0}" = 1 ] \
+      && [ "${SP_UI_SPECS:-}" = 'importLive.manual.spec.ts' ]; then
+      READBACK_COMMAND=("$DOCKER_BIN" run "${PHP_ARGS[@]}" tests/ui/server/verify-live-import.php)
+    fi
+
+    REPORT_STATUS=0
+    ui_smoke_finalize_seeded_report "$RUN_ROOT/output" "$SUMMARY_ROOT" "$UI_DIR" "$RUN_ID" \
+      "${READBACK_COMMAND[@]}" || REPORT_STATUS=$?
+    case "$REPORT_STATUS" in
+      1)
+        echo "ERROR: run artifacts were not retained and verified" >&2
+        SEEDED_STATUS=1
+        SEEDED_SETUP_ERROR="run artifacts were not retained and verified"
+        ;;
+      2) SEEDED_STATUS=1 ;;
+    esac
   fi
 else
   echo "Installer-only selection: seeded specs are not run."

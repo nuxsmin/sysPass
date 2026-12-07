@@ -37,6 +37,8 @@ use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Totp\Ports\TotpRecoveryService;
 use SP\Domain\User\Models\ProfileData;
+use SP\Modules\Web\Html\ConfigKit;
+use SP\Modules\Web\Mvc\View\TemplateInterface;
 use SP\Modules\Web\Presenters\ConfigManagerPresenter;
 use SP\Tests\BodyChecker;
 use SP\Tests\IntegrationTestCase;
@@ -48,6 +50,41 @@ use Symfony\Component\DomCrawler\Crawler;
 #[Group('integration')]
 class IndexControllerTest extends IntegrationTestCase
 {
+    #[Test]
+    public function configurationTabsReceiveTheSameConfigKit(): void
+    {
+        $template = $this->createStub(TemplateInterface::class);
+        $tab = '';
+        $kits = [];
+        $template->method('addTemplate')->willReturnCallback(
+            static function (string $name) use (&$tab): void {
+                $tab = $name;
+            }
+        );
+        $template->method('assign')->willReturnCallback(
+            static function (string $name, mixed $value) use (&$tab, &$kits): void {
+                if ($name === 'ui') {
+                    $kits[$tab] = $value;
+                }
+            }
+        );
+        $container = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'configManager/index']),
+            [TemplateInterface::class => $template]
+        );
+        $presenter = $container->get(ConfigManagerPresenter::class);
+        $tabs = ['general', 'accounts', 'ldap', 'mail', 'encryption', 'backup', 'import'];
+        foreach ($tabs as $name) {
+            $presenter->{'get' . ucfirst($name)}();
+        }
+
+        self::assertSame($tabs, array_keys($kits));
+        self::assertInstanceOf(ConfigKit::class, $kits['general']);
+        foreach ($kits as $kit) {
+            self::assertSame($kits['general'], $kit);
+        }
+    }
+
     #[Test]
     public function ldapFormRestoresSavedUserAndGroupFiltersAndAttributes(): void
     {
@@ -165,10 +202,12 @@ class IndexControllerTest extends IntegrationTestCase
         textdomain('messages');
         $container = $this->buildContainer(self::buildRequest('get', 'index.php', ['r' => 'configManager/index']));
         $html = $container->get(ConfigManagerPresenter::class)->getEncryption()->render();
+        $crawler = new Crawler($html);
         self::assertSame(
             'Copie ahora esta contraseña temporal. No se mostrará de nuevo.',
-            (new Crawler($html))->filterXPath('//*[@id="frmTempMasterPass"]')->attr('data-key-hint')
+            $crawler->filterXPath('//*[@id="frmTempMasterPass"]')->attr('data-key-hint')
         );
+        self::assertStringContainsString('Generar clave temporal', $crawler->filterXPath('//button[@form="frmTempMasterPass"]')->text());
     }
 
     /**
@@ -235,6 +274,290 @@ class IndexControllerTest extends IntegrationTestCase
     }
 
     #[Test]
+    public function accountsTabMergesWikiAndRespectsIndependentAccessRights(): void
+    {
+        $container = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'configManager/index'])
+        );
+        $presenter = $container->get(ConfigManagerPresenter::class);
+
+        $both = new Crawler($presenter->getAccounts(true, true)->render());
+        self::assertCount(1, $both->filterXPath('//form[@id="frmAccounts"]'));
+        self::assertCount(1, $both->filterXPath('//form[@id="frmWiki"]'));
+        self::assertCount(1, $both->filterXPath('//button[@type="submit"][@form="frmAccounts"]'));
+        self::assertCount(1, $both->filterXPath('//button[@type="submit"][@form="frmWiki"]'));
+
+        $accountsOnly = new Crawler($presenter->getAccounts(true, false)->render());
+        self::assertCount(1, $accountsOnly->filterXPath('//form[@id="frmAccounts"]'));
+        self::assertCount(0, $accountsOnly->filterXPath('//form[@id="frmWiki"]'));
+
+        $wikiOnly = new Crawler($presenter->getAccounts(false, true)->render());
+        self::assertCount(0, $wikiOnly->filterXPath('//form[@id="frmAccounts"]'));
+        self::assertCount(1, $wikiOnly->filterXPath('//form[@id="frmWiki"]'));
+
+        $wikiAclOnly = self::createStub(\SP\Domain\Core\Acl\AclInterface::class);
+        $wikiAclOnly->method('checkUserAccess')->willReturnCallback(
+            static fn (int $actionId): bool => $actionId === \SP\Domain\Core\Acl\AclActionsInterface::CONFIG_WIKI
+        );
+        $wikiAclOnly->method('getRouteFor')->willReturnCallback(static fn (int $actionId): string => (string)$actionId);
+
+        $wikiIndexContainer = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'configManager/index']),
+            [\SP\Domain\Core\Acl\AclInterface::class => $wikiAclOnly]
+        );
+        ob_start();
+        try {
+            IntegrationTestCase::runApp($wikiIndexContainer);
+            $wikiIndexHtml = ob_get_contents();
+        } finally {
+            ob_end_clean();
+        }
+        $wikiIndexCrawler = new Crawler($wikiIndexHtml);
+        self::assertCount(1, $wikiIndexCrawler->filterXPath('//div[@data-tab-set]/div[@role="tabpanel"]'));
+        self::assertSame(['frmWiki'], $wikiIndexCrawler->filterXPath('//div[@role="tabpanel"]//form')->extract(['id']));
+    }
+
+    #[Test]
+    public function encryptionTabDisplaysExplicitTemporaryPasswordStates(): void
+    {
+        $renderEncryption = function (int $createdAt, int $validUntil, int $attempts): Crawler {
+            $configService = self::createStub(\SP\Domain\Config\Ports\ConfigService::class);
+            $configService->method('getByParam')->willReturnCallback(
+                static fn (string $param, mixed $default = null): string => match ($param) {
+                    'lastupdatempass' => '1700000000',
+                    \SP\Domain\Crypt\Ports\TemporaryMasterPassService::PARAM_TIME => (string)$createdAt,
+                    \SP\Domain\Crypt\Ports\TemporaryMasterPassService::PARAM_MAX_TIME => (string)$validUntil,
+                    \SP\Domain\Crypt\Ports\TemporaryMasterPassService::PARAM_ATTEMPTS => (string)$attempts,
+                    default => (string)$default,
+                }
+            );
+
+            $container = $this->buildContainer(
+                self::buildRequest('get', 'index.php', ['r' => 'configManager/index']),
+                [\SP\Domain\Config\Ports\ConfigService::class => $configService]
+            );
+
+            return new Crawler($container->get(ConfigManagerPresenter::class)->getEncryption()->render());
+        };
+
+        $uncreated = $renderEncryption(0, 0, 0);
+        self::assertStringNotContainsString('1970', $uncreated->text());
+        self::assertCount(0, $uncreated->filterXPath('//*[contains(@class,"sp-status-badge")]'));
+        self::assertGreaterThanOrEqual(
+            1,
+            $uncreated->filterXPath('//span[contains(@class,"sp-cfg-status--muted")][contains(.,"Not generated")]')->count()
+        );
+        self::assertSame(
+            1,
+            substr_count($uncreated->html(), 'sp:crypt:update-master-password'),
+            'CLI command should appear once without duplicate prose/notice presentation'
+        );
+        self::assertCount(0, $uncreated->filterXPath('//*[@id="encryption-master"]//*[contains(@class,"sp-cfg-notice")]'));
+        self::assertCount(0, $uncreated->filterXPath('//*[@id="encryption-temporary"]//*[contains(@class,"sp-cfg-notice--info")]'));
+
+        $emailSwitch = $uncreated->filterXPath('//input[@id="temporary_masterpass_email"]');
+        self::assertNotNull($emailSwitch->attr('disabled'));
+        $emailDescIds = preg_split('/\s+/', trim((string)$emailSwitch->attr('aria-describedby')));
+        $emailContextText = implode(
+            ' ',
+            array_map(
+                static fn (string $id): string => $uncreated->filterXPath("//*[@id='$id']")->text(),
+                array_filter($emailDescIds)
+            )
+        );
+        self::assertStringContainsString('Mail settings', $emailContextText);
+        self::assertNotNull($uncreated->filterXPath('//select[@id="temporary_masterpass_group"]')->attr('disabled'));
+        self::assertNull($uncreated->filterXPath('//button[@form="frmTempMasterPass"]')->attr('disabled'));
+
+        $active = $renderEncryption(time() - 60, time() + 3600, 1);
+        self::assertCount(
+            1,
+            $active->filterXPath('//span[contains(@class,"sp-cfg-status--success")][contains(.,"Active")]')
+        );
+
+        $expired = $renderEncryption(time() - 7200, time() - 3600, 0);
+        self::assertCount(
+            1,
+            $expired->filterXPath('//span[contains(@class,"sp-cfg-status--error")][contains(.,"Expired")]')
+        );
+
+        $exhausted = $renderEncryption(
+            time() - 60,
+            time() + 3600,
+            \SP\Domain\Crypt\Ports\TemporaryMasterPassService::MAX_ATTEMPTS
+        );
+        self::assertCount(
+            1,
+            $exhausted->filterXPath(
+                '//span[contains(@class,"sp-cfg-status--error")][contains(.,"Expired (maximum attempts reached)")]'
+            )
+        );
+    }
+
+    #[Test]
+    public function backupTabSeparatesAvailabilityFromEmptyStateAndShowsDownloadsWhenPresent(): void
+    {
+        $missingFactory = self::createStub(\SP\Domain\File\Ports\FileHandlerFactoryInterface::class);
+        $missingFactory->method('create')->willThrowException(
+            new \SP\Domain\Core\Exceptions\FileException('Not found')
+        );
+
+        $emptyContainer = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'configManager/index']),
+            [\SP\Domain\File\Ports\FileHandlerFactoryInterface::class => $missingFactory]
+        );
+        $emptyCrawler = new Crawler($emptyContainer->get(ConfigManagerPresenter::class)->getBackup()->render());
+        self::assertCount(0, $emptyCrawler->filterXPath('//*[contains(@class,"sp-status-badge")]'));
+        self::assertStringContainsString("There aren't any backups available", $emptyCrawler->text());
+        self::assertStringContainsString('No export file found', $emptyCrawler->text());
+        self::assertCount(0, $emptyCrawler->filterXPath('//a[contains(@class,"download")]'));
+        self::assertCount(1, $emptyCrawler->filterXPath('//input[@id="export-password"][contains(@class,"passwordfield__input")]'));
+        self::assertCount(1, $emptyCrawler->filterXPath('//input[@id="export-password_repeat"][@type="password"]'));
+
+        $existingFile = self::createStub(\SP\Domain\File\Ports\FileHandlerInterface::class);
+        $existingFile->method('getFileTime')->willReturn(1700000000);
+        $existingFactory = self::createStub(\SP\Domain\File\Ports\FileHandlerFactoryInterface::class);
+        $existingFactory->method('create')->willReturn($existingFile);
+
+        $adminContext = self::createStub(\SP\Domain\Core\Context\SessionContext::class);
+        $adminContext->method('isLoggedIn')->willReturn(true);
+        $adminContext->method('getAuthCompleted')->willReturn(true);
+        $adminContext->method('getUserData')->willReturn(
+            $this->getUserDataDto()->mutate(['id' => 1, 'isAdminApp' => true])
+        );
+        $adminContext->method('getUserProfile')->willReturn($this->getUserProfile());
+
+        $presentContainer = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'configManager/index']),
+            [
+                \SP\Domain\File\Ports\FileHandlerFactoryInterface::class => $existingFactory,
+                \SP\Domain\Core\Context\Context::class => $adminContext,
+            ]
+        );
+        ob_start();
+        try {
+            IntegrationTestCase::runApp($presentContainer);
+            $presentHtml = ob_get_contents();
+        } finally {
+            ob_end_clean();
+        }
+        $presentCrawler = new Crawler($presentHtml);
+        self::assertCount(0, $presentCrawler->filterXPath('//div[@id="config-backup"]//*[contains(@class,"sp-status-badge")]'));
+        self::assertCount(3, $presentCrawler->filterXPath('//div[@id="config-backup"]//a[contains(@class,"download")]'));
+        self::assertCount(
+            3,
+            $presentCrawler->filterXPath('//div[@id="config-backup"]//a[contains(@class,"download")]//i[normalize-space()="file_download"]')
+        );
+        self::assertCount(
+            1,
+            $presentCrawler->filterXPath('//div[@id="config-backup"]//input[@id="export-password"][contains(@class,"passwordfield__input")]')
+        );
+        self::assertCount(
+            1,
+            $presentCrawler->filterXPath('//div[@id="config-backup"]//input[@id="export-password_repeat"][@type="password"]')
+        );
+    }
+
+    #[Test]
+    public function singleWorkflowTabsShareActionRegionWithBackAndAlignSelectors(): void
+    {
+        $container = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'configManager/index'])
+        );
+        $presenter = $container->get(ConfigManagerPresenter::class);
+
+        $general = new Crawler($presenter->getGeneral()->render());
+        self::assertCount(
+            1,
+            $general->filterXPath('//div[contains(@class,"sp-cfg-actions")][.//button[@form="frmConfig"] and .//button[contains(@class,"btn-back")]]')
+        );
+        self::assertCount(0, $general->filterXPath('//button[@form="frmConfig"]/i[contains(@class,"material-icons")]'));
+        self::assertCount(0, $general->filterXPath('//select[contains(@class,"sp-selectize-bordered")]'));
+
+        $mail = new Crawler($presenter->getMail()->render());
+        self::assertCount(
+            1,
+            $mail->filterXPath('//div[contains(@class,"sp-cfg-actions")][.//button[@form="frmMail"] and .//button[@data-onclick="config/mailCheck"] and .//button[contains(@class,"btn-back")]]')
+        );
+        self::assertCount(0, $mail->filterXPath('//button[@form="frmMail"]/i[contains(@class,"material-icons")]'));
+        self::assertCount(0, $mail->filterXPath('//button[@data-onclick="config/mailCheck"]/i[contains(@class,"material-icons")]'));
+
+        $import = new Crawler($presenter->getImport()->render());
+        self::assertCount(0, $import->filterXPath('//select[contains(@class,"sp-selectize-bordered")]'));
+        self::assertCount(1, $import->filterXPath('//div[@id="config-import"][contains(@class,"sp-cfg")]'));
+        self::assertCount(
+            1,
+            $import->filterXPath('//section[contains(@class,"sp-cfg-section") and contains(@class,"sp-config-import")]')
+        );
+        self::assertCount(0, $import->filterXPath('//*[contains(@class,"sp-import-heading")]'));
+        self::assertCount(0, $import->filterXPath('//*[contains(@class,"sp-settings-heading")]'));
+        self::assertCount(0, $import->filterXPath('//*[@id="help_import_button"]'));
+        self::assertCount(0, $import->filterXPath('//*[contains(@class,"help-box")]'));
+
+        self::assertCount(1, $import->filterXPath('//div[contains(@class,"sp-cfg-section__header")]'));
+        $heading = $import->filterXPath(
+            '//div[contains(@class,"sp-cfg-section__header")]'
+            . '/h2[@id="config-import-title"][contains(@class,"sp-cfg-section__title")]'
+        );
+        self::assertCount(1, $heading);
+        self::assertSame('file_uploadImport accounts', trim($heading->text()));
+        $headingIcon = $import->filterXPath(
+            '//h2[@id="config-import-title"]'
+            . '/i[contains(@class,"material-icons")][@aria-hidden="true"]'
+        );
+        self::assertCount(1, $headingIcon);
+        self::assertSame('file_upload', trim($headingIcon->text()));
+
+        $help = $import->filterXPath(
+            '//div[contains(@class,"sp-cfg-section__header")]/div[contains(@class,"sp-help")]'
+        );
+        self::assertCount(1, $help);
+        $trigger = $import->filterXPath(
+            '//div[contains(@class,"sp-cfg-section__header")]/div[contains(@class,"sp-help")]'
+            . '/button[@type="button"][contains(@class,"sp-help__trigger")]'
+        );
+        self::assertCount(1, $trigger);
+        self::assertSame('false', $trigger->attr('aria-expanded'));
+        self::assertSame('config-import-workflow-help-popover', $trigger->attr('aria-controls'));
+        self::assertSame('Help – Import accounts', $trigger->attr('aria-label'));
+        self::assertSame(
+            'help_outline',
+            trim(
+                $import->filterXPath(
+                    '//div[contains(@class,"sp-cfg-section__header")]/div[contains(@class,"sp-help")]'
+                    . '/button/i[contains(@class,"material-icons")]'
+                    . '[@aria-hidden="true"]'
+                )->text()
+            )
+        );
+        $helpBody = $import->filterXPath(
+            '//div[contains(@class,"sp-cfg-section__header")]/div[contains(@class,"sp-help")]'
+            . '/div[@id="config-import-workflow-help-popover"][contains(@class,"sp-help__popover")]'
+        );
+        self::assertCount(1, $helpBody);
+        self::assertStringContainsString('XML or CSV files', $helpBody->text());
+        self::assertStringContainsString(
+            '"account_name";"client";"category";"url";"user";"password";"notes"',
+            $helpBody->text()
+        );
+        self::assertCount(0, $import->filterXPath('//details[contains(@class,"sp-import-field-help")]'));
+        self::assertCount(
+            3,
+            $import->filterXPath('//td[contains(@class,"descField")]//button[contains(@class,"sp-help__trigger")]')
+        );
+        foreach (['importPwd', 'importMasterPwd'] as $fieldId) {
+            $hintId = $fieldId . '-hint';
+            self::assertCount(1, $import->filterXPath('//p[@id="' . $hintId . '"][not(@hidden)]'));
+            self::assertSame($hintId, $import->filterXPath('//input[@id="' . $fieldId . '"]')->attr('aria-describedby'));
+        }
+
+        self::assertCount(3, $import->filterXPath('//section[contains(@class,"sp-import-section")]'));
+        self::assertCount(1, $import->filterXPath('//button[@id="drop-import-files"]'));
+        self::assertCount(1, $import->filterXPath('//button[@id="start-import"]'));
+        self::assertCount(1, $import->filterXPath('//button[@id="btnBack-import"]'));
+    }
+
+    #[Test]
     #[TestWith(['active', true])]
     #[TestWith(['reset-pending', false])]
     #[TestWith(['unreadable', false])]
@@ -293,9 +616,12 @@ class IndexControllerTest extends IntegrationTestCase
     {
         $crawler = new Crawler($output);
 
+        $tabLinks = $crawler->filterXPath('//div[@data-tab-set]/div[contains(@class,"mdl-tabs__tab-bar")]/a');
         $tabs = $crawler->filterXPath('//div[@data-tab-set]/div[@role="tabpanel"]');
 
-        self::assertCount(9, $tabs);
+        self::assertCount(8, $tabLinks);
+        self::assertCount(8, $tabs);
+        self::assertNotContains('Wiki', array_map('trim', $tabLinks->each(static fn (Crawler $n): string => $n->text())));
 
         $forms = $tabs->filterXPath('.//form')->extract(['id']);
 
@@ -306,6 +632,9 @@ class IndexControllerTest extends IntegrationTestCase
         }
         self::assertNotContains('frmCrypt', $forms);
         self::assertStringNotContainsString('configEncryption/save"', $output);
-        self::assertStringContainsString('sp:crypt:update-master-password', $output);
+        self::assertSame(1, substr_count($output, 'sp:crypt:update-master-password'));
+
+        $ids = $crawler->filterXPath('//*[@id]')->extract(['id']);
+        self::assertSame($ids, array_values(array_unique($ids)), 'Duplicate element IDs found in configManager/index');
     }
 }

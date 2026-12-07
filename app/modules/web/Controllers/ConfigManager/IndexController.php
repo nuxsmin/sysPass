@@ -72,12 +72,13 @@ final class IndexController extends ControllerBase
             $this->tabsHelper->addTab($this->presenter->getGeneral());
         }
 
-        if ($this->checkAccess(AclActionsInterface::CONFIG_ACCOUNT)) {
-            $this->tabsHelper->addTab($this->presenter->getAccounts());
-        }
+        $canAccessAccounts = $this->checkAccess(AclActionsInterface::CONFIG_ACCOUNT);
+        $canAccessWiki = $this->checkAccess(AclActionsInterface::CONFIG_WIKI);
 
-        if ($this->checkAccess(AclActionsInterface::CONFIG_WIKI)) {
-            $this->tabsHelper->addTab($this->presenter->getWiki());
+        if ($canAccessAccounts || $canAccessWiki) {
+            $this->tabsHelper->addTab(
+                $this->presenter->getAccounts($canAccessAccounts, $canAccessWiki)
+            );
         }
 
         if ($this->checkAccess(AclActionsInterface::CONFIG_LDAP)) {

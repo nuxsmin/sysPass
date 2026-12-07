@@ -41,6 +41,7 @@ use SP\Domain\File\Ports\FileHandlerInterface;
 use SP\Modules\Web\Controllers\SimpleControllerBase;
 use SP\Modules\Web\Mvc\Controller\SimpleControllerHelper;
 
+use function SP\__;
 use function SP\__u;
 
 /**
@@ -81,16 +82,18 @@ final class ImportController extends SimpleControllerBase
             )
         );
 
+        $eventLogGuidance = __('Please check out the event log for more details');
+
         if ($counter > 0) {
             return ActionResponse::ok(
                 __u('Import finished'),
-                __u('Please check out the event log for more details')
+                $eventLogGuidance
             );
         }
 
         return ActionResponse::warning(
             __u('No accounts were imported'),
-            __u('Please check out the event log for more details')
+            $eventLogGuidance
         );
     }
 

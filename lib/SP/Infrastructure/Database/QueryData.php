@@ -87,16 +87,15 @@ final class QueryData implements QueryDataInterface
     public function getQueryCount(): QueryInterface
     {
         if ($this->query instanceof Select) {
-            $countQuery = (clone $this->query)
-                ->resetCols()
-                ->resetOrderBy()
-                ->resetGroupBy()
-                ->resetHaving()
-                ->page(0);
+            $select = (clone $this->query)->resetOrderBy()->page(0);
+            $ungrouped = (clone $select)->resetGroupBy()->resetHaving();
 
-            $countQuery->cols(['COUNT(*)']);
+            if ($select->isDistinct() || $select->getStatement() !== $ungrouped->getStatement()) {
+                $ungrouped->reset();
+                return $ungrouped->fromSubSelect($select, 'count_rows')->cols(['COUNT(*)']);
+            }
 
-            return $countQuery;
+            return $select->resetCols()->cols(['COUNT(*)']);
         }
 
         throw new QueryException(__u('Invalid query type for count'));

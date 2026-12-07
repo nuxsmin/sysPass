@@ -356,6 +356,27 @@ function createFakeDom() {
             return this.html(value);
         }
 
+        empty() {
+            this.elements.forEach((el) => {
+                el.children.forEach((c) => {
+                    c.parentNode = null;
+                });
+                el.children = [];
+                el.textContent = "";
+            });
+            return this;
+        }
+
+        append(content) {
+            const nodes = typeof content === "string"
+                ? parseHtml(content)
+                : (content instanceof JQ ? content.elements : [content]);
+            this.elements.forEach((el) => {
+                nodes.forEach((n) => el.appendChild(n));
+            });
+            return this;
+        }
+
         addClass(cls) {
             this.elements.forEach((el) => {
                 cls.split(/\s+/).filter(Boolean).forEach((c) => el.classes.add(c));
@@ -370,6 +391,20 @@ function createFakeDom() {
             return this;
         }
 
+        toggleClass(cls, state) {
+            if (state === undefined) {
+                this.elements.forEach((el) => {
+                    if (el.classes.has(cls)) {
+                        el.classes.delete(cls);
+                    } else {
+                        el.classes.add(cls);
+                    }
+                });
+                return this;
+            }
+            return state ? this.addClass(cls) : this.removeClass(cls);
+        }
+
         hasClass(cls) {
             return this.elements.some((el) => el.classes.has(cls));
         }
@@ -382,6 +417,7 @@ function createFakeDom() {
         show() {
             this.elements.forEach((el) => {
                 el.hidden = false;
+                el.style.display = "";
             });
             return this;
         }
@@ -389,8 +425,24 @@ function createFakeDom() {
         hide() {
             this.elements.forEach((el) => {
                 el.hidden = true;
+                el.style.display = "none";
             });
             return this;
+        }
+
+        is(selector) {
+            if (selector === ":hidden") {
+                return this.elements.some((el) => el.hidden || el.style.display === "none");
+            }
+            return this.elements.some((el) => el.matches(selector));
+        }
+
+        slideDown() {
+            return this.show();
+        }
+
+        slideUp() {
+            return this.hide();
         }
 
         height() {
@@ -708,7 +760,7 @@ test("public-link password reveal toggles without encrypting or changing its val
     assert.deepEqual(encrypted, []);
 });
 
-test("viewsTriggers.search uses sp-color-text--warning instead of legacy amber MDL classes", function () {
+test("viewsTriggers.search uses sp-color-text--warning on row favorite indicators and indigo active state on toolbar filter", function () {
     const {dom, theme} = setupThemeEnv();
     const frmSearch = new dom.FakeElement("form", {id: "frmSearch"});
     const searchFavBtn = new dom.FakeElement("button", {class: "icon-searchfav"});
@@ -737,10 +789,12 @@ test("viewsTriggers.search uses sp-color-text--warning instead of legacy amber M
     theme.viewsTriggers.search();
 
     dom.$fn(searchFavBtn).trigger("click");
-    assert.equal(searchFavIcon.classes.has("sp-color-text--warning"), true);
+    assert.equal(searchFavBtn.classes.has("is-active"), true);
+    assert.equal(searchFavIcon.classes.has("sp-color-text--warning"), false);
     assert.equal(searchFavIcon.classes.has("mdl-color-text--amber-A200"), false);
 
     dom.$fn(clearBtn).trigger("click");
+    assert.equal(searchFavBtn.classes.has("is-active"), false);
     assert.equal(searchFavIcon.classes.has("sp-color-text--warning"), false);
 
     dom.$fn(resContent).triggerDelegated("click", favRowIcon);
@@ -1053,4 +1107,319 @@ test("setupDatePicker binds accessible .sp-datepicker-trigger button to dateIcon
     assert.equal(iconClicks, 1);
 });
 
+test("passwordDetect resolves required error element when aria-describedby lists multiple IDs", function () {
+    const {dom, theme} = setupThemeEnv({uniqueId: "u5"});
+    const form = new dom.FakeElement("form", {id: "frmMultiDescribedBy"});
 
+    const passWrap = new dom.FakeElement("div", {class: "mdl-textfield"});
+    const passInput = new dom.FakeElement("input", {
+        id: "password",
+        name: "password",
+        type: "password",
+        required: "required",
+        "aria-describedby": "password-help password-hint password-error",
+        class: "mdl-textfield__input passwordfield__input",
+        value: ""
+    });
+    const passError = new dom.FakeElement("div", {
+        id: "password-error",
+        class: "sp-field-error sp-password-required-error",
+        "data-required-msg": "Required",
+        hidden: "hidden"
+    });
+    passWrap.appendChild(passInput);
+    form.appendChild(passWrap);
+    form.appendChild(passError);
+    dom.root.appendChild(form);
+
+    theme.passwordDetect(dom.$fn(form));
+    dom.$fn(passInput).trigger("blur");
+
+    assert.equal(passWrap.classes.has("is-invalid"), true);
+    assert.equal(passError.textContent, "Required");
+    assert.equal(passError.getAttribute("hidden"), undefined);
+});
+
+test("viewsTriggers.search syncs #rpp readout, #btn-favorite state, button.show-filter aria-expanded, and button.icon-favorite", function () {
+    const contentCalls = [];
+    const sortCalls = [];
+    const {dom, theme} = setupThemeEnv({
+        actions: {
+            getContent: (opts, view) => contentCalls.push({opts, view}),
+            account: {
+                saveFavorite: ($el, cb) => cb(),
+                sort: ($el) => sortCalls.push($el)
+            }
+        }
+    });
+
+    const frmSearch = new dom.FakeElement("form", {id: "frmSearch"});
+    const searchFavBtn = new dom.FakeElement("button", {id: "btn-favorite", class: "icon-searchfav", "aria-pressed": "false"});
+    const searchFavIcon = new dom.FakeElement("i", {class: "material-icons"});
+    searchFavBtn.appendChild(searchFavIcon);
+    const searchFavInput = new dom.FakeElement("input", {name: "searchfav", value: "0"});
+    const clearBtn = new dom.FakeElement("button", {id: "btn-reset", class: "btn-clear"});
+    const txtSlider = new dom.FakeElement("span", {id: "txt-slider"});
+    const rppInput = new dom.FakeElement("input", {id: "rpp", type: "range", value: "12"});
+    const showFilterBtn = new dom.FakeElement("button", {
+        id: "btn-filters",
+        type: "button",
+        class: "show-filter sp-filter-toggle",
+        "aria-expanded": "false",
+        "data-icon-down": "expand_more",
+        "data-icon-up": "expand_less"
+    });
+    const showFilterIcon = new dom.FakeElement("i", {class: "material-icons"});
+    showFilterIcon.textContent = "local_offer";
+    showFilterBtn.appendChild(showFilterIcon);
+    const showFilterLabel = new dom.FakeElement("span");
+    showFilterLabel.textContent = "Tags";
+    showFilterBtn.appendChild(showFilterLabel);
+    const showFilterChevron = new dom.FakeElement("i", {class: "material-icons sp-filter-toggle__chevron"});
+    showFilterChevron.textContent = "expand_more";
+    showFilterBtn.appendChild(showFilterChevron);
+
+    const selectedTagsWrap = new dom.FakeElement("div", {
+        id: "search-selected-tags",
+        class: "sp-searchbox__selected-tags"
+    });
+
+    const createBtn = new dom.FakeElement("button", {
+        id: "btn-search-create",
+        type: "button",
+        class: "sp-search-create",
+        "data-route": "account/create",
+        "data-view": "account"
+    });
+
+    const addedTags = [];
+    const removedTags = [];
+    const tagsSelect = new dom.FakeElement("select", {id: "tags"});
+    tagsSelect.selectedIndex = -1;
+    const tagOpt = new dom.FakeElement("option", {value: "42"});
+    tagOpt.textContent = "prod & ops";
+    tagsSelect.options = [tagOpt];
+    tagsSelect.selectize = {
+        items: [],
+        options: {"42": {value: "42", text: "prod & ops"}},
+        addItem: (id) => {
+            addedTags.push(id);
+            tagsSelect.selectize.items.push(String(id));
+            tagOpt.selected = true;
+        },
+        removeItem: (id) => {
+            removedTags.push(id);
+            tagsSelect.selectize.items = tagsSelect.selectize.items.filter((v) => v !== String(id));
+            tagOpt.selected = false;
+        },
+        clear: () => {
+            tagsSelect.selectize.items = [];
+            tagOpt.selected = false;
+        }
+    };
+    const tagsBar = new dom.FakeElement("div", {class: "search-filters-tags"});
+    tagsBar.style.display = "none";
+
+    frmSearch.appendChild(searchFavBtn);
+    frmSearch.appendChild(searchFavInput);
+    frmSearch.appendChild(clearBtn);
+    frmSearch.appendChild(txtSlider);
+    frmSearch.appendChild(rppInput);
+    frmSearch.appendChild(showFilterBtn);
+    frmSearch.appendChild(selectedTagsWrap);
+    frmSearch.appendChild(createBtn);
+    frmSearch.appendChild(tagsSelect);
+    frmSearch.appendChild(tagsBar);
+
+    const resContent = new dom.FakeElement("div", {id: "res-content"});
+    const header = new dom.FakeElement("div", {id: "data-search-header"});
+    const sortLabel = new dom.FakeElement("button", {
+        type: "button",
+        id: "btn-order-1",
+        class: "sp-sort-label",
+        "data-start": "0",
+        "data-key": "1",
+        "data-dir": "0"
+    });
+    header.appendChild(sortLabel);
+    const searchRows = new dom.FakeElement("div", {id: "search-rows"});
+    const favRowBtn = new dom.FakeElement("button", {
+        type: "button",
+        id: "btn-favorite-7",
+        class: "icon-favorite",
+        "aria-pressed": "false",
+        "data-status": "on"
+    });
+    const favRowIcon = new dom.FakeElement("i", {class: "material-icons"});
+    favRowBtn.appendChild(favRowIcon);
+    const tagBtn = new dom.FakeElement("button", {type: "button", class: "tag", "data-tag-id": "42"});
+    const emptyResetBtn = new dom.FakeElement("button", {type: "button", class: "sp-empty-reset"});
+    searchRows.appendChild(favRowBtn);
+    searchRows.appendChild(tagBtn);
+    searchRows.appendChild(emptyResetBtn);
+    resContent.appendChild(header);
+    resContent.appendChild(searchRows);
+
+    dom.root.appendChild(frmSearch);
+    dom.root.appendChild(resContent);
+
+    theme.viewsTriggers.search();
+
+    rppInput.value = "24";
+    dom.$fn(rppInput).trigger("input");
+    assert.equal(txtSlider.textContent, "24");
+
+    dom.$fn(searchFavBtn).trigger("click");
+    assert.equal(searchFavBtn.classes.has("is-active"), true);
+    assert.equal(searchFavBtn.getAttribute("aria-pressed"), "true");
+    assert.equal(searchFavIcon.classes.has("sp-color-text--warning"), false);
+    assert.equal(searchFavIcon.textContent, "star");
+
+    dom.$fn(clearBtn).trigger("click");
+    assert.equal(searchFavBtn.classes.has("is-active"), false);
+    assert.equal(searchFavBtn.getAttribute("aria-pressed"), "false");
+
+    dom.$fn(showFilterBtn).trigger("click");
+    assert.equal(showFilterBtn.getAttribute("aria-expanded"), "true");
+    assert.equal(showFilterIcon.textContent, "local_offer");
+    assert.equal(showFilterChevron.textContent, "expand_less");
+    assert.equal(showFilterLabel.textContent, "Tags");
+    dom.$fn(showFilterBtn).trigger("click");
+    assert.equal(showFilterBtn.getAttribute("aria-expanded"), "false");
+    assert.equal(showFilterChevron.textContent, "expand_more");
+
+    dom.$fn(resContent).triggerDelegated("click", favRowBtn);
+    assert.equal(favRowBtn.getAttribute("aria-pressed"), "true");
+    assert.equal(favRowIcon.classes.has("sp-color-text--warning"), true);
+    assert.equal(favRowIcon.textContent, "star");
+
+    // Clicking a row tag selects the tag chip and activates #btn-filters without expanding #search-filters-tags
+    dom.$fn(resContent).triggerDelegated("click", tagBtn);
+    assert.deepEqual(addedTags, ["42"]);
+    assert.equal(showFilterBtn.getAttribute("aria-expanded"), "false");
+    assert.equal(showFilterBtn.classes.has("is-active"), true);
+    const selectedChips = selectedTagsWrap.queryAll("button.sp-selected-tag");
+    assert.equal(selectedChips.length, 1);
+    assert.equal(selectedChips[0].getAttribute("data-tag-id"), "42");
+
+    // Removing the last focused chip returns focus to the Tags toggle.
+    const tagDocument = {activeElement: selectedChips[0]};
+    selectedChips[0].ownerDocument = tagDocument;
+    showFilterBtn.focus = () => { tagDocument.activeElement = showFilterBtn; };
+    dom.$fn(selectedTagsWrap).triggerDelegated("click", selectedChips[0]);
+    assert.deepEqual(removedTags, ["42"]);
+    assert.equal(showFilterBtn.classes.has("is-active"), false);
+    assert.equal(selectedTagsWrap.queryAll("button.sp-selected-tag").length, 0);
+    assert.ok(tagDocument.activeElement === showFilterBtn, "Tags toggle receives focus");
+
+    // Clicking empty-state Clear filters triggers #btn-reset
+    let clearTriggered = 0;
+    dom.$fn(clearBtn).on("click", () => {
+        clearTriggered += 1;
+    });
+    dom.$fn(resContent).triggerDelegated("click", emptyResetBtn);
+    assert.equal(clearTriggered, 1);
+
+    dom.$fn(resContent).triggerDelegated("click", sortLabel);
+    assert.equal(sortCalls.length, 1);
+
+    dom.$fn(createBtn).trigger("click");
+    assert.deepEqual(contentCalls, [{opts: {r: "account/create"}, view: "account"}]);
+});
+
+test("viewsTriggers.search ignores row tag clicks when #tags lacks selectize", function () {
+    const {dom, theme} = setupThemeEnv();
+
+    const frmSearch = new dom.FakeElement("form", {id: "frmSearch"});
+    const tagsSelect = new dom.FakeElement("select", {id: "tags"});
+    const tagsBar = new dom.FakeElement("div", {class: "search-filters-tags"});
+    tagsBar.style.display = "none";
+    const showFilterBtn = new dom.FakeElement("button", {id: "btn-filters", class: "show-filter"});
+
+    frmSearch.appendChild(tagsSelect);
+    frmSearch.appendChild(tagsBar);
+    frmSearch.appendChild(showFilterBtn);
+
+    const resContent = new dom.FakeElement("div", {id: "res-content"});
+    const searchRows = new dom.FakeElement("div", {id: "search-rows"});
+    const tagBtn = new dom.FakeElement("button", {type: "button", class: "tag", "data-tag-id": "42"});
+    searchRows.appendChild(tagBtn);
+    resContent.appendChild(searchRows);
+
+    dom.root.appendChild(frmSearch);
+    dom.root.appendChild(resContent);
+
+    theme.viewsTriggers.search();
+
+    assert.doesNotThrow(() => {
+        dom.$fn(resContent).triggerDelegated("click", tagBtn);
+    });
+});
+
+test("viewsTriggers.search avoids duplicate title attributes on tooltipped favorite controls and syncs MaterialSlider on clear", function () {
+    const {dom, theme} = setupThemeEnv({
+        actions: {
+            account: {
+                saveFavorite: ($el, cb) => cb()
+            }
+        }
+    });
+
+    const frmSearch = new dom.FakeElement("form", {id: "frmSearch"});
+    const searchFavBtn = new dom.FakeElement("button", {id: "btn-favorite", class: "icon-searchfav", "aria-pressed": "false"});
+    const searchFavIcon = new dom.FakeElement("i", {class: "material-icons", "aria-hidden": "true"});
+    searchFavBtn.appendChild(searchFavIcon);
+    const searchFavTooltip = new dom.FakeElement("span", {for: "btn-favorite", class: "mdl-tooltip"});
+    searchFavTooltip.textContent = "Show Favorites";
+    const searchFavInput = new dom.FakeElement("input", {name: "searchfav", value: "0"});
+    const clearBtn = new dom.FakeElement("button", {id: "btn-reset", class: "btn-clear"});
+    const txtSlider = new dom.FakeElement("span", {id: "txt-slider"});
+    const rppInput = new dom.FakeElement("input", {id: "rpp", type: "range", value: "12"});
+    const sliderChanges = [];
+    rppInput.MaterialSlider = {
+        change(val) {
+            sliderChanges.push(String(val));
+        }
+    };
+
+    frmSearch.appendChild(searchFavBtn);
+    frmSearch.appendChild(searchFavTooltip);
+    frmSearch.appendChild(searchFavInput);
+    frmSearch.appendChild(clearBtn);
+    frmSearch.appendChild(txtSlider);
+    frmSearch.appendChild(rppInput);
+
+    const resContent = new dom.FakeElement("div", {id: "res-content"});
+    const favRowBtn = new dom.FakeElement("button", {
+        type: "button",
+        id: "btn-favorite-7",
+        class: "icon-favorite",
+        "aria-pressed": "false",
+        "data-status": "on"
+    });
+    const favRowIcon = new dom.FakeElement("i", {class: "material-icons", "aria-hidden": "true"});
+    favRowBtn.appendChild(favRowIcon);
+    const favRowTooltip = new dom.FakeElement("span", {for: "btn-favorite-7", class: "mdl-tooltip"});
+    resContent.appendChild(favRowBtn);
+    resContent.appendChild(favRowTooltip);
+
+    dom.root.appendChild(frmSearch);
+    dom.root.appendChild(resContent);
+
+    theme.viewsTriggers.search();
+
+    dom.$fn(searchFavBtn).trigger("click");
+    assert.equal(searchFavBtn.getAttribute("title"), undefined);
+    assert.equal(searchFavIcon.getAttribute("title"), undefined);
+    assert.equal(searchFavTooltip.textContent, "Display All");
+
+    rppInput.value = "12";
+    dom.$fn(clearBtn).trigger("click");
+    assert.equal(searchFavBtn.getAttribute("title"), undefined);
+    assert.equal(searchFavTooltip.textContent, "Show Favorites");
+    assert.deepEqual(sliderChanges, ["12"]);
+
+    dom.$fn(resContent).triggerDelegated("click", favRowBtn);
+    assert.equal(favRowBtn.getAttribute("title"), undefined);
+    assert.equal(favRowTooltip.textContent, "Delete Favorite");
+});

@@ -1,13 +1,32 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 import { test, expect } from '../src/session';
 import { ActionTracker, parseActionRoute } from '../src/readiness';
 import { navigateTierBIndex, openSeededShell, TIER_B_INDEX_CASES } from '../src/tier-b';
 
-test('configuration and preference changes survive a fresh view', async ({ sessionPage: { page, context, session } }) => {
+test('configuration and preference saves preserve settings and layout', async ({ sessionPage: { page, context, session } }) => {
   test.setTimeout(120_000);
   const tracker = new ActionTracker(page, context, { sessionEstablished: false });
   try {
     await openSeededShell(page, tracker, session);
     await navigateTierBIndex(page, tracker, TIER_B_INDEX_CASES.configManager);
+    await page.setViewportSize({ width: 375, height: 900 });
+    const configTabs = page.locator('#content [data-tab-set]');
+    const configRow = configTabs.locator('#frmConfig .sp-cfg-row').first();
+    const originalTabsId = await configTabs.evaluate(element => element.id);
+    const assertStackedRow = async (): Promise<void> => {
+      const box = await configRow.evaluate(row => {
+        const label = row.querySelector('.sp-cfg-label')?.getBoundingClientRect();
+        const control = row.querySelector('.sp-cfg-control')?.getBoundingClientRect();
+        return {
+          display: getComputedStyle(row).display,
+          labelBottom: label?.bottom ?? 0,
+          controlTop: control?.top ?? 0,
+        };
+      });
+      expect(box.display).toBe('grid');
+      expect(box.labelBottom).toBeLessThanOrEqual(box.controlTop + 1);
+    };
+    await assertStackedRow();
     const theme = page.locator('#sel-sitetheme');
     const themeValue = await theme.inputValue();
     const debug = page.getByRole('checkbox', { name: 'Enable debug' });
@@ -21,10 +40,14 @@ test('configuration and preference changes survive a fresh view', async ({ sessi
     expect(configFields.get('site_theme')).toBe(themeValue);
     expect(configFields.get('site_lang')).toBeTruthy();
     expect((await configSaved.json()).status).toBe('OK');
-    await navigateTierBIndex(page, tracker, TIER_B_INDEX_CASES.configManager);
-    expect(await page.getByRole('checkbox', { name: 'Enable debug' }).isChecked()).toBe(!originalDebug);
+    await expect(configTabs).not.toHaveAttribute('id', originalTabsId);
+    await expect(configTabs.getByRole('tab', { selected: true })).toHaveCount(1);
+    await expect(configTabs.locator('#frmConfig')).toBeVisible();
+    await assertStackedRow();
+    await expect(debug).toBeChecked({ checked: !originalDebug });
     expect(await page.locator('#sel-sitetheme').inputValue()).toBe(themeValue);
 
+    await page.setViewportSize({ width: 1280, height: 720 });
     await page.locator('#users-menu-lower-right').click();
     await navigateTierBIndex(page, tracker, TIER_B_INDEX_CASES.userSettingsManager);
     const preference = page.locator('#account_link');
@@ -44,7 +67,8 @@ test('configuration and preference changes survive a fresh view', async ({ sessi
     const markup = await freshView.text();
     const savedChecked = await page.evaluate(html => {
       const doc = new DOMParser().parseFromString(html, 'text/html');
-      return (doc.querySelector('#account_link') as HTMLInputElement | null)?.checked;
+      const field = doc.querySelector<HTMLInputElement>('.sp-config-tabs #account_link');
+      return field?.checked;
     }, markup);
     expect(savedChecked).toBe(!original);
     await reload;

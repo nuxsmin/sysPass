@@ -161,6 +161,7 @@ body.login #box-pub-noheader {
     .mdl-textfield {
       width: 100%;
       padding: 0;
+      @include textfield-focus-underline;
     }
 
     .mdl-textfield__label {
@@ -184,6 +185,7 @@ body.login #box-pub-noheader {
       width: 100%;
       height: 44px;
       padding: 0 var(--sp-space-3);
+      box-sizing: border-box;
       border: 1px solid var(--sp-border);
       border-radius: var(--sp-radius-sm);
       background-color: var(--sp-background);
@@ -191,7 +193,13 @@ body.login #box-pub-noheader {
       font-family: var(--sp-font-sans);
       font-size: 16px;
 
-      &:focus {
+      &:is(input) {
+        border: 0;
+        border-bottom: 1px solid var(--sp-muted);
+        border-radius: 0;
+      }
+
+      &:is(select):focus {
         outline: 3px solid var(--sp-focus);
         outline-offset: 2px;
       }

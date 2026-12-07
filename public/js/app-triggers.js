@@ -28,6 +28,83 @@ sysPass.Triggers = function (log) {
         email: "^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$"
     };
 
+    const makeAssignmentSelectorAccessible = function (selectize) {
+        if (!selectize.$control_input || !selectize.$control_input[0]
+            || !selectize.$dropdown_content || !selectize.$dropdown_content[0]
+            || !selectize.$control || !selectize.$control[0]
+        ) {
+            return;
+        }
+        const input = selectize.$control_input[0];
+        const list = selectize.$dropdown_content[0];
+        list.id = input.id + "-options";
+        list.setAttribute("role", "listbox");
+        list.setAttribute("aria-labelledby", input.id + "-label");
+        const label = input.labels[0];
+        if (label) {
+            label.id = input.id + "-label";
+        } else {
+            list.removeAttribute("aria-labelledby");
+        }
+        input.setAttribute("role", "combobox");
+        input.setAttribute("aria-autocomplete", "list");
+        input.setAttribute("aria-controls", list.id);
+        input.setAttribute("aria-expanded", "false");
+        const isRequired = Boolean(
+            selectize.isRequired
+            || selectize.$input?.[0]?.hasAttribute?.("required")
+            || selectize.$input?.[0]?.required
+        );
+        if (isRequired) {
+            input.setAttribute("aria-required", "true");
+        } else {
+            input.removeAttribute("aria-required");
+        }
+
+        const helpId = input.getAttribute("aria-describedby");
+        const syncDescription = function () {
+            const ids = helpId ? [helpId] : [];
+            const selected = selectize.$control[0].querySelector("[data-value]");
+            if (!selectize.isOpen && selected) {
+                selected.id = input.id + "-selection";
+                ids.push(selected.id);
+            }
+            if (ids.length > 0) {
+                input.setAttribute("aria-describedby", ids.join(" "));
+            } else {
+                input.removeAttribute("aria-describedby");
+            }
+        };
+
+        const syncOptions = function () {
+            input.removeAttribute("aria-activedescendant");
+            list.querySelectorAll("[data-selectable]").forEach((option, index) => {
+                const active = option.classList.contains("active");
+                option.id = list.id + "-" + index;
+                option.setAttribute("role", "option");
+                option.setAttribute("aria-selected", String(active));
+                if (active) {
+                    input.setAttribute("aria-activedescendant", option.id);
+                }
+            });
+        };
+        const observer = new MutationObserver(syncOptions);
+        selectize.on("dropdown_open", function () {
+            input.setAttribute("aria-expanded", "true");
+            syncDescription();
+            syncOptions();
+            observer.observe(list, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
+        });
+        selectize.on("dropdown_close", function () {
+            observer.disconnect();
+            input.setAttribute("aria-expanded", "false");
+            input.removeAttribute("aria-activedescendant");
+            syncDescription();
+        });
+        selectize.on("change", syncDescription);
+        syncDescription();
+    };
+
     // Detectar los campos select y añadir funciones
     const selectDetect = function ($container) {
         const options = {
@@ -49,6 +126,9 @@ sysPass.Triggers = function (log) {
 
                 if ($selectBoxAddIcon.length === 1) {
                     $wrapper.append($selectBoxAddIcon);
+                }
+                if ($input.hasClass("sp-selectize-bordered") || $input.closest(".sp-cfg, .sp-config-import").length > 0) {
+                    makeAssignmentSelectorAccessible(this);
                 }
             }
         };
@@ -215,12 +295,6 @@ sysPass.Triggers = function (log) {
         });
     };
 
-    const initConfigTabs = function () {
-        const $configTabs = $("#content [data-tab-list]").closest("[data-tab-set]").addClass("sp-config-tabs");
-        initAccessibleSwitches($configTabs);
-        return $configTabs;
-    };
-
     const selectTab = function (tab) {
         const tabs = Array.from(tab.parentElement.children);
         const panels = tab.closest("[data-tab-set]").querySelectorAll(":scope > [role='tabpanel']");
@@ -230,6 +304,7 @@ sysPass.Triggers = function (log) {
             previous?.focus();
             return;
         }
+        closeHelp();
         tabs.forEach(function (control) {
             const selected = control === tab;
             const panel = Array.from(panels).find(item => item.id === control.getAttribute("aria-controls"));
@@ -880,13 +955,184 @@ sysPass.Triggers = function (log) {
         });
     };
 
+    const HELP_MARGIN = 12;
+    const HELP_GAP = 6;
+    let activeHelp = null;
+    let bodyHooksBound = false;
+
+    const closeHelp = function (restoreFocus = false) {
+        if (!activeHelp) {
+            return;
+        }
+
+        const {trigger, popover, observer, intersection} = activeHelp;
+        activeHelp = null;
+        const focusWasInside = popover.contains(document.activeElement);
+        observer?.disconnect();
+        intersection?.disconnect();
+        if (popover.hidePopover && popover.matches(":popover-open")) {
+            popover.hidePopover();
+        }
+        popover.hidden = true;
+        trigger.setAttribute("aria-expanded", "false");
+        if (restoreFocus && focusWasInside && trigger.isConnected) {
+            trigger.focus();
+        }
+    };
+
+    const helpAnchorIsVisible = function ({trigger, popover}) {
+        return trigger.isConnected && popover.isConnected && trigger.getClientRects().length > 0;
+    };
+
+    const positionHelp = function (event) {
+        if (!activeHelp || activeHelp.popover.contains(event?.target ?? null)) {
+            return;
+        }
+        if (!helpAnchorIsVisible(activeHelp)) {
+            closeHelp();
+            return;
+        }
+
+        const {trigger, popover} = activeHelp;
+        const viewport = window.visualViewport;
+        const leftEdge = viewport?.offsetLeft ?? 0;
+        const topEdge = viewport?.offsetTop ?? 0;
+        const rightEdge = leftEdge + (viewport?.width ?? document.documentElement.clientWidth);
+        const bottomEdge = topEdge + (viewport?.height ?? document.documentElement.clientHeight);
+        const anchor = trigger.getBoundingClientRect();
+        if (anchor.right <= leftEdge || anchor.left >= rightEdge
+            || anchor.bottom <= topEdge || anchor.top >= bottomEdge) {
+            closeHelp();
+            return;
+        }
+
+        const zoom = popover.currentCSSZoom || 1;
+        popover.style.maxWidth = Math.max(0, (rightEdge - leftEdge - 2 * HELP_MARGIN) / zoom) + "px";
+        popover.style.maxHeight = "";
+        const size = popover.getBoundingClientRect();
+        const spaceBelow = bottomEdge - HELP_MARGIN - anchor.bottom - HELP_GAP;
+        const spaceAbove = anchor.top - HELP_GAP - topEdge - HELP_MARGIN;
+        const below = size.height <= spaceBelow || spaceBelow >= spaceAbove;
+        const space = below ? spaceBelow : spaceAbove;
+        if (space <= 0) {
+            closeHelp();
+            return;
+        }
+
+        const height = Math.min(size.height, space);
+        popover.style.maxHeight = height / zoom + "px";
+        const left = Math.max(leftEdge + HELP_MARGIN, Math.min(anchor.left, rightEdge - HELP_MARGIN - size.width));
+        const top = below ? anchor.bottom + HELP_GAP : anchor.top - HELP_GAP - height;
+        popover.style.left = left / zoom + "px";
+        popover.style.top = top / zoom + "px";
+        if (popover.scrollHeight > popover.clientHeight) {
+            popover.setAttribute("tabindex", "0");
+        } else if (document.activeElement !== popover) {
+            popover.setAttribute("tabindex", "-1");
+        }
+    };
+
+    const toggleHelp = function (trigger) {
+        const wasOpen = activeHelp?.trigger === trigger;
+        closeHelp();
+        if (wasOpen) {
+            return;
+        }
+
+        const popover = trigger.closest(".sp-help")?.querySelector("[data-help-popover]");
+        if (!popover || popover.id !== trigger.getAttribute("aria-controls")) {
+            return;
+        }
+
+        popover.hidden = false;
+        popover.showPopover?.();
+        trigger.setAttribute("aria-expanded", "true");
+        const help = {trigger, popover};
+        activeHelp = help;
+
+        help.observer = new MutationObserver((records) => {
+            if (activeHelp === help && records.some(record => record.target !== popover || record.attributeName !== "style")) {
+                positionHelp();
+            }
+        });
+        help.observer.observe(document.body, {
+            subtree: true,
+            childList: true,
+            characterData: true,
+            attributes: true,
+            attributeFilter: ["hidden", "class", "open", "style"]
+        });
+        help.intersection = new IntersectionObserver(([entry]) => {
+            if (activeHelp === help && !entry.isIntersecting) {
+                closeHelp();
+            }
+        });
+        help.intersection.observe(trigger);
+        positionHelp();
+    };
+
+    const bindHelp = function () {
+        let dismissingWithEscape = false;
+        let pointerStartedInHelp = false;
+        const dismissOutside = function ({target}) {
+            if (activeHelp && !activeHelp.trigger.contains(target) && !activeHelp.popover.contains(target)) {
+                closeHelp();
+            }
+        };
+        document.addEventListener("pointerdown", ({target}) => {
+            pointerStartedInHelp = Boolean(activeHelp?.popover.contains(target));
+        }, true);
+        document.addEventListener("pointercancel", () => { pointerStartedInHelp = false; }, true);
+        document.addEventListener("click", (event) => {
+            pointerStartedInHelp = false;
+            const trigger = event.target.closest?.("[data-help-trigger]");
+            if (trigger) {
+                toggleHelp(trigger);
+            } else {
+                dismissOutside(event);
+            }
+        }, true);
+        document.addEventListener("focusin", (event) => {
+            if (!pointerStartedInHelp) {
+                dismissOutside(event);
+            }
+        }, true);
+        document.addEventListener("keydown", (event) => {
+            pointerStartedInHelp = false;
+            if (event.key === "Escape" && (activeHelp || dismissingWithEscape)) {
+                dismissingWithEscape = true;
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                closeHelp(true);
+            }
+        }, true);
+        document.addEventListener("keyup", (event) => {
+            // Magnific Popup listens for Escape on keyup.
+            if (event.key === "Escape" && dismissingWithEscape) {
+                dismissingWithEscape = false;
+                event.stopImmediatePropagation();
+                event.preventDefault();
+            }
+        }, true);
+        document.addEventListener("scroll", positionHelp, true);
+        window.addEventListener?.("blur", () => { dismissingWithEscape = false; });
+        window.addEventListener?.("resize", () => positionHelp());
+        window.visualViewport?.addEventListener("resize", () => positionHelp());
+        window.visualViewport?.addEventListener("scroll", () => positionHelp());
+    };
+
     const bodyHooks = function () {
+        if (bodyHooksBound) {
+            return;
+        }
+        bodyHooksBound = true;
         log.info("bodyHooks");
 
         const $body = $("body");
         if (typeof window !== "undefined") {
             $(window).on("pagehide", function () {
                 document.querySelectorAll("[data-totp-recovery-codes]").forEach(clearTotpRecovery);
+                closeHelp();
             });
         }
         if (typeof CSS !== "undefined" && CSS.supports("selector(:popover-open)")) {
@@ -895,6 +1141,10 @@ sysPass.Triggers = function (log) {
                     target.querySelector("[data-totp-controls]:popover-open")?.hidePopover();
                 }
             }, true);
+        }
+
+        if (typeof document !== "undefined" && document.addEventListener) {
+            bindHelp();
         }
 
         $body.on("click", "[data-tab-set] > [data-tab-list] > [role='tab']", function (e) {
@@ -1078,26 +1328,6 @@ sysPass.Triggers = function (log) {
             e.preventDefault();
 
             handleFormAction($(this));
-        }).on("click", ".btn-help[data-help]", function () {
-            const $this = $(this);
-            const $helpSrc = $.find("div[for='" + $this.data("help") + "']");
-
-            if ($helpSrc.length > 0) {
-                const title = sysPassApp.config.LANG[54] + " - " + $helpSrc[0].getAttribute("title") || sysPassApp.config.LANG[54];
-
-                mdlDialog().show({
-                    title: title,
-                    text: $helpSrc[0].innerHTML,
-                    positive: {
-                        title: $helpSrc[0].getAttribute("data-close-label") || sysPassApp.config.LANG[43]
-                    }
-                });
-            }
-        }).on("keydown", ".btn-help[data-help]", function (e) {
-            if (e.target.tagName !== "BUTTON" && (e.key === "Enter" || e.key === " ")) {
-                e.preventDefault();
-                $(this).trigger("click");
-            }
         }).on("reset", ".form-action", function (e) {
             e.preventDefault();
 
@@ -1107,6 +1337,12 @@ sysPass.Triggers = function (log) {
 
             $this.find("input:text, input:password, input:file, textarea").val("").parent("div").removeClass("is-dirty");
             $this.find("input:radio, input:checkbox").prop("checked", false).prop("selected", false);
+            $this.find("label.mdl-switch").each(function () {
+                if (this.MaterialSwitch && typeof this.MaterialSwitch.off === "function") {
+                    this.MaterialSwitch.off();
+                }
+                $(this).removeClass("is-checked");
+            });
             $this.find("input[name='start'], input[name='skey'], input[name='sorder']").val(0);
 
             $this.find("select").each(function () {
@@ -1123,7 +1359,7 @@ sysPass.Triggers = function (log) {
 
             if ($box.length > 0) {
                 sysPassApp.util.focus($box);
-            } else {
+            } else if (!document.activeElement?.matches("#search-selected-tags .sp-selected-tag, #btn-filters")) {
                 sysPassApp.util.focus($(this));
             }
         });
@@ -1228,6 +1464,7 @@ sysPass.Triggers = function (log) {
                     e.preventDefault();
 
                     $frmSearch.find("input[name=\"searchfav\"]").val(0);
+                    $frmSearch.find("input[name=\"gsearch\"]").val(0);
 
                     $frmSearch[0].reset();
                 });
@@ -1277,6 +1514,7 @@ sysPass.Triggers = function (log) {
         common: function ($container) {
             log.info("views:common");
 
+            closeHelp();
             selectDetect($container);
             initAccessibleSwitches($container);
 
@@ -1306,12 +1544,91 @@ sysPass.Triggers = function (log) {
         config: function () {
             log.info("views:config");
 
-            initConfigTabs();
-
             const $dropFiles = $("#drop-import-files");
 
-            if ($dropFiles.length > 0) {
-                const upload = sysPassApp.util.fileUpload($dropFiles);
+            if ($dropFiles.length > 0 && !$dropFiles.data("import-bound")) {
+                $dropFiles.data("import-bound", true);
+                const upload = sysPassApp.util.fileUpload($dropFiles, true);
+                const $workflow = $dropFiles.closest(".sp-config-import");
+                const $user = $workflow.find("#import_defaultuser");
+                const $group = $workflow.find("#import_defaultgroup");
+                const $start = $workflow.find("#start-import");
+                const $pickerLabel = $dropFiles.find("[data-import-picker-label]");
+                const $selection = $workflow.find("#import-selection");
+                const $results = $workflow.find("#import-results");
+                const $progress = $workflow.find("#import-progress");
+                let hasFiles = false;
+                let busy = false;
+                let batchHasError = false;
+
+                const isConfigured = () => Boolean($user.val() && $group.val());
+                const updateAction = () => {
+                    $start.prop("disabled", busy || !hasFiles || !isConfigured());
+                    $workflow.find("#import-assignment-required").prop("hidden", !hasFiles || isConfigured());
+                };
+                const addResult = (file, status, description, details = []) => {
+                    const variant = {0: "success", 2: "warning"}[status] || "error";
+                    const $result = $("<li>").addClass("sp-status-badge sp-status-badge--" + variant);
+                    if (file) {
+                        $("<strong>").text(file.name).appendTo($result);
+                    }
+                    $("<span>").text(description).appendTo($result);
+                    details.filter(detail => typeof detail === "string")
+                        .forEach(detail => $("<span>").text(detail).appendTo($result));
+                    $results.append($result);
+                };
+
+                upload.clearFeedbackAction = () => $results.empty();
+                upload.validationErrorAction = (file, message) => addResult(file, 1, message);
+                upload.resultAction = (file, response) => {
+                    const {status, description, data, messages} = response || {};
+                    const confirmed = [0, 1, 2].includes(status)
+                        && typeof description === "string" && description.trim() !== "";
+                    const details = Array.isArray(messages) ? [...messages] : [];
+                    if (typeof data === "string" && data.trim() !== "") {
+                        details.push(data);
+                    }
+                    batchHasError ||= !confirmed || status === 1;
+                    addResult(file, confirmed ? status : 1, confirmed ? description : $results.attr("data-unconfirmed"),
+                        confirmed ? details : []);
+                };
+                upload.busyAction = function (pending) {
+                    if (pending !== busy) {
+                        busy = pending;
+                        $progress.text(busy ? $progress.attr("data-pending") : "");
+                        $dropFiles.prop("disabled", busy);
+                        $start.toggleClass("is-loading", busy);
+                        if (busy) {
+                            batchHasError = false;
+                            $start.attr("aria-busy", "true");
+                        } else {
+                            $start.removeAttr("aria-busy");
+                        }
+                        updateAction();
+                        if (!busy && document.activeElement === $progress[0]) {
+                            (batchHasError ? $results[0] : $dropFiles[0]).focus();
+                        }
+                    }
+                };
+                upload.selectionAction = function (files) {
+                    hasFiles = files.length > 0;
+                    $pickerLabel.text($pickerLabel.attr(hasFiles ? "data-replace" : "data-browse"));
+                    $selection.empty();
+                    for (const file of files) {
+                        const size = new Intl.NumberFormat(undefined, {
+                            style: "unit", unit: "byte", unitDisplay: "narrow", notation: "compact"
+                        }).format(file.size);
+                        $("<li>").text(file.name + " (" + size + ")").appendTo($selection);
+                    }
+                    updateAction();
+                };
+                $user.add($group).on("change", updateAction);
+                $start.on("click", function () {
+                    upload.start();
+                    if (busy) {
+                        $progress[0].focus();
+                    }
+                });
 
                 upload.url = sysPassApp.util.getUrl(
                     sysPassApp.actions.ajaxUrl.entrypoint,
@@ -1319,26 +1636,19 @@ sysPass.Triggers = function (log) {
                 );
                 upload.allowedMime = sysPassApp.config.FILES.IMPORT_ALLOWED_MIME;
                 upload.beforeSendAction = function () {
+                    if (!isConfigured()) {
+                        return false;
+                    }
                     upload.setRequestData({
                         sk: sysPassApp.sk.get(),
-                        csvDelimiter: $("#csvDelimiter").val(),
-                        importPwd: $("#importPwd").val(),
-                        importMasterPwd: $("#importMasterPwd").val(),
-                        import_defaultuser: $("#import_defaultuser").val(),
-                        import_defaultgroup: $("#import_defaultgroup").val()
+                        csvDelimiter: $workflow.find("#csvDelimiter").val(),
+                        importPwd: $workflow.find("#importPwd").val(),
+                        importMasterPwd: $workflow.find("#importMasterPwd").val(),
+                        import_defaultuser: $user.val(),
+                        import_defaultgroup: $group.val()
                     });
                 };
             }
-        },
-        userSettings: function () {
-            log.info("views:userSettings");
-
-            initConfigTabs();
-        },
-        usersettings: function () {
-            log.info("views:usersettings");
-
-            initConfigTabs();
         },
         account: function () {
             log.info("views:account");

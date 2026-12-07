@@ -833,7 +833,19 @@ sysPass.Actions = function (log) {
                     return;
                 }
 
-                $("#res-content").empty().html(json.data.html);
+                const $resContent = $("#res-content");
+                $resContent.empty().html(json.data.html);
+
+                const $liveStatus = $("#search-results-status");
+                if ($liveStatus && $liveStatus.length > 0 && typeof $resContent.find === "function") {
+                    const $summary = $resContent.find(".sp-pager__summary, .sp-search-empty__summary");
+                    if ($summary && typeof $summary.first === "function") {
+                        const summaryText = String($summary.first().text() || "").trim();
+                        if (summaryText !== "") {
+                            $liveStatus.text(summaryText);
+                        }
+                    }
+                }
             });
         },
         save: function ($obj) {

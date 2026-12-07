@@ -5,6 +5,22 @@ import test from "node:test";
 
 globalThis.sysPass = {};
 
+test("only opted-in HTTP error callbacks receive normalized JSON, never raw HTML", function () {
+    const ctx = setupRequests();
+    const replies = [];
+    const defaults = ctx.requests.getRequestOpts();
+    ctx.requests.getActionCall(defaults, () => {}, response => replies.push(response));
+    const optedIn = ctx.requests.getRequestOpts();
+    optedIn.useStructuredErrors = true;
+    ctx.requests.getActionCall(optedIn, () => {}, response => replies.push(response));
+    const error = ctx.record.ajaxCalls[1].config.error;
+    const rejection = { status: "ERROR", description: "Invalid file", data: "Check the selected format" };
+    ctx.record.ajaxCalls[0].config.error({ status: 400, responseJSON: rejection }, "error", "Bad Request");
+    error({ status: 400, responseJSON: rejection }, "error", "Bad Request");
+    error({ status: 0, responseText: "<html>unavailable</html>" }, "error", "Connection lost");
+    assert.deepEqual(replies, [undefined, {...rejection, status: 1}, undefined]);
+});
+
 test("HTML page denial renders the server denial view without leaking the error response", function () {
     const ctx = setupRequests();
     const opts = ctx.requests.getRequestOpts();

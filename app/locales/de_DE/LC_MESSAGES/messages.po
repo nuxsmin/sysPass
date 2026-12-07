@@ -7703,3 +7703,23 @@ msgstr "Authentifikatorcode"
 #: app/modules/web/Presenters/TotpRecoveryPage.php
 msgid "Recovery code"
 msgstr "Wiederherstellungscode"
+
+#: app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc:29 app/modules/web/themes/material-blue/views/account/search-index.inc:57
+msgid "Showing 0 accounts"
+msgstr "0 Konten werden angezeigt"
+
+#: app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc:31
+#, php-format
+msgid "Showing %1$d–%2$d of %3$d account"
+msgid_plural "Showing %1$d–%2$d of %3$d accounts"
+msgstr[0] "Konto %1$d–%2$d von %3$d wird angezeigt"
+msgstr[1] "Konten %1$d–%2$d von %3$d werden angezeigt"
+
+#: app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc:42
+#, php-format
+msgid "Page %1$d of %2$d"
+msgstr "Seite %1$d von %2$d"
+
+#: app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc:66
+msgid "Sorted by views"
+msgstr "Nach Aufrufen sortiert"

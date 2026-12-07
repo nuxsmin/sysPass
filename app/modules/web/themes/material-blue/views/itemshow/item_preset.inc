@@ -36,6 +36,8 @@ use SP\Domain\ItemPreset\Models\ItemPreset;
 use SP\Modules\Web\Mvc\View\Components\SelectItem;
 use SP\Modules\Web\Mvc\View\TemplateInterface;
 
+use SP\Modules\Web\Html\ContextualHelp;
+
 use function SP\__;
 
 $preset = $_getvar('preset');
@@ -155,23 +157,15 @@ $preset = $_getvar('preset');
                             <?php
                             echo __('Priority'); ?>
 
-                            <div id="help-priority"
-                                 class="icon material-icons <?php
-                                 echo $icons->help()->getClass(); ?>"><?php
-                                echo $icons->help()->getIcon(); ?></div>
-                            <div class="mdl-tooltip mdl-tooltip--large"
-                                 for="help-priority">
-                                <p>
-                                    <?php
-                                    echo __(
-                                        'Assignment priority if values match with others assigned by user, group or profile.'
-                                    ); ?>
-                                </p>
-                            </div>
+                            <?= ContextualHelp::render(
+                                'preset-priority-help',
+                                __('Priority'),
+                                __('Assignment priority if values match with others assigned by user, group or profile.')
+                            ) ?>
                         </td>
                         <td class="valField">
                             <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
-                                <input id="priority" name="priority"
+                                <input id="priority" name="priority" aria-describedby="preset-priority-help"
                                        type="number" step="1"
                                        pattern="[0-9]{1,3}"
                                        class="mdl-textfield__input mdl-color-text--indigo-400"

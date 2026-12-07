@@ -236,11 +236,11 @@ test('new account layout and controls', async ({ sessionPage: { page, context, s
 
       if (panel === 'customfield') {
         await expect(page.locator('#customfield-panel td.descField i.sp-color-text--success')).toBeVisible();
-        const helpSummary = page.locator('#customfield-panel details.custom-field-help summary');
-        await expect(helpSummary).toBeVisible();
-        await helpSummary.focus();
+        const helpTrigger = page.locator('#customfield-panel [data-help-trigger]');
+        await expect(helpTrigger).toBeVisible();
+        await helpTrigger.focus();
         await page.keyboard.press('Enter');
-        await expect(page.locator('#customfield-panel details.custom-field-help > div')).toBeVisible();
+        await expect(page.locator('#customfield-panel [data-help-popover]')).toBeVisible();
         await page.keyboard.press('Enter');
       }
 
@@ -286,6 +286,356 @@ test('new account layout and controls', async ({ sessionPage: { page, context, s
     await back.click();
     await expect(page.locator('#frmAccount')).toHaveCount(0);
     expect(saveRequests).toBe(0);
+  } finally {
+    tracker.dispose();
+  }
+});
+
+test('populated account listing handles long values, multiple tags, properties, pagination, card mode, and responsive viewports', async ({ sessionPage: { page, context, session } }) => {
+  test.setTimeout(150_000);
+  let tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  const captureDir = process.env.SP_UI_REFINEMENT_CAPTURE_DIR;
+  if (captureDir) {
+    mkdirSync(captureDir, { recursive: true });
+  }
+
+  async function runSearch(action: () => Promise<void>): Promise<void> {
+    const resp = page.waitForResponse((res) => new URL(res.url()).searchParams.get('r') === 'account/search');
+    await action();
+    expect((await resp).status()).toBe(200);
+  }
+
+  async function capture(name: string): Promise<void> {
+    if (captureDir) {
+      await page.screenshot({
+        path: path.join(captureDir, `${process.env.SP_UI_REFINEMENT_CAPTURE_PREFIX ?? ''}${name}.png`),
+        fullPage: true,
+        animations: 'disabled',
+        mask: [page.locator('input[type="password"]')],
+      });
+    }
+  }
+
+  async function clearToasts(): Promise<void> {
+    await page.mouse.move(0, 0);
+    await page.evaluate(() => {
+      (window as Window & { toastr?: { clear(): void } }).toastr?.clear();
+    });
+    await expect(page.locator('.toast')).toHaveCount(0);
+  }
+
+  try {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openSeededShell(page, tracker, session);
+
+    const security = await page.evaluate(() => {
+      const app = (0, eval)('sysPassApp');
+      return { sk: app.sk.get() as string, csrf: app.config.CSRF as string };
+    });
+
+    const extraClientName = 'Northwind Global Infrastructure Operations';
+    const extraClientResp = await page.request.post('/index.php?r=client/saveCreate', {
+      headers: { 'X-CSRF': security.csrf },
+      form: {
+        name: extraClientName,
+        description: 'Synthetic enterprise client',
+        isGlobal: '0',
+        sk: security.sk,
+        isAjax: '1',
+      },
+    });
+    const extraClientJson = await extraClientResp.json() as { status: string };
+    expect(extraClientJson.status).toBe('OK');
+
+    const extraTagNames = ['prod-critical', 'multi-region', 'tls-managed'];
+    for (const tagName of extraTagNames) {
+      const tagResp = await page.request.post('/index.php?r=tag/saveCreate', {
+        headers: { 'X-CSRF': security.csrf },
+        form: { name: tagName, sk: security.sk, isAjax: '1' },
+      });
+      const tagJson = await tagResp.json() as { status: string };
+      expect(tagJson.status).toBe('OK');
+    }
+
+    await page.locator('#btn-search-create').click();
+    await expect(page.locator('#frmAccount')).toBeVisible();
+    await expect(page.locator('#frmAccount #client_id + .selectize-control')).toHaveCount(1);
+    await expect(page.locator('#frmAccount #tags + .selectize-control')).toHaveCount(1);
+
+    const longClientId = await page.locator('#frmAccount #client_id').evaluate((el, name) => {
+      const select = el as HTMLSelectElement & {
+        selectize?: { options: Record<string, { name?: string; text?: string; value?: string }> };
+      };
+      const entry = Object.entries(select.selectize?.options ?? {}).find(
+        ([, opt]) => (opt.name ?? opt.text ?? '').trim() === name,
+      );
+      if (entry) {
+        return Number(entry[0]);
+      }
+      const option = Array.from(select.options).find((opt) => opt.textContent?.trim() === name);
+      return option?.value ? Number(option.value) : 0;
+    }, extraClientName);
+    expect(longClientId).toBeGreaterThan(0);
+
+    const tagIds = await page.locator('#frmAccount #tags').evaluate((el, names) => {
+      const select = el as HTMLSelectElement & {
+        selectize?: { options: Record<string, { name?: string; text?: string; value?: string }> };
+      };
+      const resolved: number[] = [];
+      for (const targetName of names) {
+        const entry = Object.entries(select.selectize?.options ?? {}).find(
+          ([, opt]) => (opt.name ?? opt.text ?? '').trim() === targetName,
+        );
+        if (entry) {
+          resolved.push(Number(entry[0]));
+          continue;
+        }
+        const option = Array.from(select.options).find((opt) => opt.textContent?.trim() === targetName);
+        if (option?.value) {
+          resolved.push(Number(option.value));
+        }
+      }
+      return resolved;
+    }, ['E2E_Tag', ...extraTagNames]);
+    expect(tagIds.length).toBeGreaterThanOrEqual(4);
+
+    const sampleAccounts = [
+      {
+        name: 'Primary Kubernetes Production Control Plane Gateway Cluster',
+        clientId: longClientId,
+        login: 'k8s-platform-breakglass-administrator@prod.internal',
+        url: 'https://control-plane.eu-west-1.internal.northwind.example/auth/sso',
+        notes: 'Requires hardware MFA confirmation during maintenance windows.',
+        tags: tagIds,
+        isPrivate: false,
+      },
+      {
+        name: 'Core PostgreSQL Read-Replica Vault Credential',
+        clientId: FIXTURE.ids.clients.primary,
+        login: 'svc_postgres_replicator',
+        url: 'https://pg-replica.internal.example:5432',
+        notes: 'Rotated quarterly',
+        tags: tagIds.slice(0, 2),
+        isPrivate: true,
+      },
+      {
+        name: 'Legacy Payment Settlement SFTP Batch Exchange',
+        clientId: FIXTURE.ids.clients.secondary,
+        login: 'settlement_batch_usr',
+        url: 'https://sftp-gateway.finance.internal.example',
+        notes: '',
+        tags: tagIds.slice(1, 3),
+        isPrivate: false,
+      },
+      {
+        name: 'Edge CDN TLS Certificate Automation Token',
+        clientId: FIXTURE.ids.clients.primary,
+        login: 'acme-dns-bot',
+        url: 'https://api.edge.internal.example/v2/zones',
+        notes: 'DNS-01 validation token',
+        tags: [tagIds[0]!],
+        isPrivate: false,
+      },
+    ];
+
+    for (let i = 0; i < sampleAccounts.length; i += 1) {
+      const spec = sampleAccounts[i]!;
+      if (i > 0) {
+        const createSince = Date.now();
+        await page.locator('.btn-menu[data-route="account/create"]').first().click();
+        await tracker.waitForActions(['account/create'], createSince, Date.now() + 15_000);
+        await expect(page.locator('#frmAccount')).toBeVisible();
+        await expect(page.locator('#frmAccount #client_id + .selectize-control')).toHaveCount(1);
+        await expect(page.locator('#frmAccount #tags + .selectize-control')).toHaveCount(1);
+      }
+      await page.locator('#name').fill(spec.name);
+      await page.locator('#frmAccount #client_id').evaluate((el, id) => {
+        (el as HTMLSelectElement & { selectize: { setValue(v: string): void } }).selectize.setValue(String(id));
+      }, spec.clientId);
+      await page.locator('#frmAccount #category_id').evaluate((el, id) => {
+        (el as HTMLSelectElement & { selectize: { setValue(v: string): void } }).selectize.setValue(String(id));
+      }, FIXTURE.ids.categories.primary);
+      await page.locator('#login').fill(spec.login);
+      await page.locator('#url').fill(spec.url);
+      if (spec.notes) {
+        await page.locator('#notes').fill(spec.notes);
+      }
+      if (spec.tags.length > 0) {
+        await page.locator('#frmAccount #tags').evaluate((el, ids) => {
+          const s = (el as HTMLSelectElement & { selectize: { addItem(v: string): void } }).selectize;
+          ids.forEach((id) => s.addItem(String(id)));
+        }, spec.tags);
+      }
+      if (spec.isPrivate) {
+        await page.locator('a[href="#permission-panel"]').click();
+        await page.locator('label[for="private_enabled"]').click();
+        await page.locator('a[href="#account-panel"]').click();
+      }
+      await page.locator('#frmAccount input[name="password"]').fill('Synthetic!Populated42');
+      await page.locator('#frmAccount input[name="password_repeat"]').fill('Synthetic!Populated42');
+      const submitSince = Date.now();
+      const saveResp = page.waitForResponse((res) => res.request().method() === 'POST'
+        && new URL(res.url()).searchParams.get('r') === 'account/saveCreate');
+      await page.locator('.item-actions button[type="submit"][form="frmAccount"]').first().click();
+      const env = validateCreateEnvelope(await (await saveResp).json());
+      expect(env.ok, env.ok ? '' : env.message).toBe(true);
+      if (env.ok) {
+        await tracker.waitForActions([env.nextAction], submitSince, Date.now() + 15_000);
+        await tracker.waitForQuiet(submitSince);
+      }
+    }
+
+    await openSeededShell(page, tracker, session);
+
+    // Populated listing assertions across responsive widths
+    for (const [width, label] of [[1440, 'desktop'], [768, 'tablet'], [375, 'mobile']] as const) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect(page.locator('#search-rows .account-label').first()).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `overflow at ${width}`).toBe(true);
+
+      if (width === 1440) {
+        const hasOverlap = await page.evaluate(() => {
+          const rows = Array.from(document.querySelectorAll('#search-rows .account-label'));
+          return rows.some((row) => {
+            const info = row.querySelector('.account-info')?.getBoundingClientRect();
+            const actions = row.querySelector('.account-actions')?.getBoundingClientRect();
+            if (!info || !actions || info.width === 0 || actions.width === 0) return false;
+            const verticalOverlap = !(info.bottom <= actions.top + 1 || info.top >= actions.bottom - 1);
+            const horizontalOverlap = !(info.right <= actions.left + 1 || info.left >= actions.right - 1);
+            return verticalOverlap && horizontalOverlap;
+          });
+        });
+        expect(hasOverlap, 'account-info and account-actions must not overlap').toBe(false);
+      }
+
+      await capture(`populated-listing-${label}`);
+    }
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.evaluate(() => {
+      document.documentElement.querySelector('.sp-app')?.setAttribute('data-theme', 'dark');
+    });
+    await capture('populated-listing-dark');
+    await page.evaluate(() => {
+      document.documentElement.querySelector('.sp-app')?.setAttribute('data-theme', 'light');
+    });
+
+    // Ensure password never appears in search-row markup or tooltips
+    const rowHtml = await page.locator('#search-rows').innerHTML();
+    expect(rowHtml).not.toContain('Synthetic!Populated42');
+
+    // Toggle favorite on a populated row and verify semantic gold star is retained on account rows
+    const syntheticRow = page.locator('#search-rows .account-label', { hasText: 'Primary Kubernetes Production Control Plane Gateway Cluster' }).first();
+    const rowFavBtn = syntheticRow.locator('button.icon-favorite');
+    await expect(rowFavBtn).toHaveAttribute('aria-pressed', 'false');
+    await rowFavBtn.click();
+    await expect(rowFavBtn).toHaveAttribute('aria-pressed', 'true');
+    await expect(rowFavBtn.locator('i')).toHaveClass(/sp-color-text--warning/);
+    await clearToasts();
+    await rowFavBtn.evaluate((el) => (el as HTMLElement).blur());
+    await capture('populated-listing-favorite-row');
+    await rowFavBtn.click();
+    await expect(rowFavBtn).toHaveAttribute('aria-pressed', 'false');
+
+    // Open overflow menu and verify secondary actions, then close
+    const overflowBtn = syntheticRow.locator('.account-actions button.mdl-button[aria-label="More Actions"]');
+    await overflowBtn.click();
+    await expect(syntheticRow.locator('.mdl-menu__container.is-visible .mdl-menu__item').first()).toBeVisible();
+    await page.keyboard.press('Escape');
+
+    // Exercise viewPass dialog and copyPass dispatch on synthetic account
+    const viewPassResp = page.waitForResponse((res) => new URL(res.url()).searchParams.get('r')?.startsWith('account/viewPass') ?? false);
+    await syntheticRow.locator('button[data-action-route="account/viewPass"]').click();
+    expect((await (await viewPassResp).json()).status).toBe('OK');
+    await expect(page.locator('#box-popup')).toBeVisible();
+    await expect(page.locator('#box-popup .dialog-pass-text')).toContainText('Synthetic!Populated42');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#box-popup')).toHaveCount(0);
+
+    const copyPassResp = page.waitForResponse((res) => new URL(res.url()).searchParams.get('r')?.startsWith('account/copyPass') ?? false);
+    await syntheticRow.locator('button[data-action-route="account/copyPass"]').click();
+    expect((await (await copyPassResp).json()).status).toBe('OK');
+
+    // Keyboard Enter on a tag chip under Account Name filters results with inline chip without expanding drawer
+    const tagChip = syntheticRow.getByRole('button', { name: 'E2E_Tag', exact: true });
+    await expect(tagChip).toBeVisible();
+    const chosenTagId = await tagChip.getAttribute('data-tag-id');
+    const chosenTagName = (await tagChip.textContent())?.trim() ?? '';
+    await tagChip.focus();
+    await runSearch(() => tagChip.press('Enter'));
+    await expect(page.locator('button#btn-filters')).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('button#btn-filters')).toHaveClass(/is-active/);
+    await expect(page.locator('#search-filters-tags')).toBeHidden();
+    const chosenSelectedChip = page.locator(`#search-selected-tags .sp-selected-tag[data-tag-id="${chosenTagId}"]`);
+    await expect(chosenSelectedChip).toBeVisible();
+    await expect(chosenSelectedChip).toContainText(chosenTagName);
+    await expect(chosenSelectedChip).not.toHaveText(/^\d+$/);
+    await expect.poll(async () => page.locator('#tags').evaluate((el) => Array.from((el as HTMLSelectElement).selectedOptions).map((o) => o.value))).toContain(chosenTagId);
+
+    // Selecting multiple tags wraps naturally; removing one chip keeps remaining filter, Clear filters resets all
+    const secondTagChip = syntheticRow.getByRole('button', { name: 'prod-critical', exact: true });
+    const secondSelectedChip = page.locator(`#search-selected-tags .sp-selected-tag[data-tag-id="${tagIds[1]}"]`);
+    await runSearch(() => secondTagChip.click());
+    await expect(secondSelectedChip).toBeVisible();
+    await expect(secondSelectedChip).toContainText('prod-critical');
+    await expect(page.locator('#search-rows .account-label')).toHaveCount(2);
+    await expect(page.locator('.sp-pager__summary')).toHaveText('Showing 1–2 of 2 accounts');
+    await clearToasts();
+    await capture('populated-listing-multi-tag');
+    await runSearch(() => secondSelectedChip.press('Enter'));
+    await expect(secondSelectedChip).toHaveCount(0);
+    await expect(chosenSelectedChip).toBeFocused();
+    await runSearch(() => chosenSelectedChip.press('Space'));
+    await expect(chosenSelectedChip).toHaveCount(0);
+    await expect(page.locator('#btn-filters')).toBeFocused();
+
+    // Reset and exercise multi-page pagination via RPP=3
+    await runSearch(() => page.locator('#btn-reset').click());
+    await runSearch(() => page.locator('#rpp').evaluate((el) => {
+      const input = el as HTMLInputElement;
+      input.value = '3';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    }));
+    await expect(page.locator('#txt-slider')).toHaveText('3');
+    await expect(page.locator('#search-rows .account-label')).toHaveCount(3);
+    await expect(page.locator('.sp-pager__summary')).toHaveText(/Showing 1–3 of \d+ accounts?/);
+    await expect(page.locator('.sp-pager__pages')).toHaveText(/Page 1 of \d+/);
+    await runSearch(() => page.locator('#btn-pager-next').click());
+    await expect(page.locator('.sp-pager__summary')).toHaveText(/Showing 4–\d+ of \d+ accounts?/);
+    await expect(page.locator('.sp-pager__pages')).toHaveText(/Page 2 of \d+/);
+    await runSearch(() => page.locator('#btn-pager-prev').click());
+    await expect(page.locator('.sp-pager__summary')).toHaveText(/Showing 1–3 of \d+ accounts?/);
+
+    // Toggle card mode in User Settings and verify card layout without overflow
+    await page.locator('#users-menu-lower-right').click();
+    await page.locator('#btnPrefs').click();
+    await expect(page.locator('label[for="resultsascards"]')).toBeVisible();
+    await page.locator('label[for="resultsascards"]').click();
+    const saveCardsReload = page.waitForEvent('framenavigated', (frame) => frame === page.mainFrame());
+    const saveCardsResp = page.waitForResponse((res) => res.request().method() === 'POST'
+      && new URL(res.url()).searchParams.get('r') === 'userSettingsGeneral/save');
+    await page.locator('button[form="frmPreferences"]').click();
+    expect((await (await saveCardsResp).json()).status).toBe('OK');
+    await saveCardsReload;
+    await page.waitForLoadState('networkidle');
+    await openSeededShell(page, tracker, session);
+    await expect(page.locator('#search-rows .account-label').first()).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await capture('populated-listing-cards');
+
+    // Restore grid mode so subsequent tests keep default grid mode
+    await page.locator('#users-menu-lower-right').click();
+    await page.locator('#btnPrefs').click();
+    await expect(page.locator('label[for="resultsascards"]')).toBeVisible();
+    await page.locator('label[for="resultsascards"]').click();
+    const restoreReload = page.waitForEvent('framenavigated', (frame) => frame === page.mainFrame());
+    const restoreResp = page.waitForResponse((res) => res.request().method() === 'POST'
+      && new URL(res.url()).searchParams.get('r') === 'userSettingsGeneral/save');
+    await page.locator('button[form="frmPreferences"]').click();
+    expect((await (await restoreResp).json()).status).toBe('OK');
+    await restoreReload;
+    await page.waitForLoadState('networkidle');
   } finally {
     tracker.dispose();
   }

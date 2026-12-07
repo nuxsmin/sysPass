@@ -85,8 +85,12 @@ use Symfony\Component\DomCrawler\Crawler;
 class AccountTest extends IntegrationTestCase
 {
     private ?bool $legacyWikiEnabled    = null;
+    private ?string $wikiSearchUrl      = null;
     private bool  $filesEnabled         = false;
     private bool  $accountExpireEnabled = false;
+    private ?bool $optionalActions      = null;
+    private ?bool $accountLink          = null;
+    private ?bool $sortViews            = null;
 
     protected function getConfigData(): array
     {
@@ -99,6 +103,10 @@ class AccountTest extends IntegrationTestCase
                 'getWikiFilter' => ['Wiki'],
                 'getWikiPageurl' => 'https://wiki.example.test/page/',
             ]);
+        }
+
+        if ($this->wikiSearchUrl !== null) {
+            $config['getWikiSearchurl'] = $this->wikiSearchUrl;
         }
 
         if ($this->filesEnabled) {
@@ -119,8 +127,12 @@ class AccountTest extends IntegrationTestCase
     protected function setUp(): void
     {
         $this->legacyWikiEnabled = null;
+        $this->wikiSearchUrl = null;
         $this->filesEnabled = false;
         $this->accountExpireEnabled = false;
+        $this->optionalActions = null;
+        $this->accountLink = null;
+        $this->sortViews = null;
         parent::setUp();
 
         $this->databaseQueryResolver = function (QueryData $queryData): QueryResult {
@@ -136,7 +148,22 @@ class AccountTest extends IntegrationTestCase
 
     protected function getUserDataDto(): UserDto
     {
-        $userPreferences = UserDataGenerator::factory()->buildUserPreferencesData()->mutate(['topNavbar' => true]);
+        $overrides = ['topNavbar' => true];
+
+        if ($this->optionalActions !== null) {
+            $overrides['optionalActions'] = $this->optionalActions;
+            $overrides['resultsAsCards'] = false;
+        }
+
+        if ($this->accountLink !== null) {
+            $overrides['accountLink'] = $this->accountLink;
+        }
+
+        if ($this->sortViews !== null) {
+            $overrides['sortViews'] = $this->sortViews;
+        }
+
+        $userPreferences = UserDataGenerator::factory()->buildUserPreferencesData()->mutate($overrides);
         return parent::getUserDataDto()->mutate([
             'id' => self::$faker->numberBetween(1, 999),
             'userGroupId' => self::$faker->numberBetween(1, 999),
@@ -1066,15 +1093,20 @@ class AccountTest extends IntegrationTestCase
     public static function searchPagerCases(): array
     {
         return [
-            'first page' => [0, 1, ['next' => 'chevron_right', 'last' => 'last_page']],
-            'second page' => [1, 0, ['first' => 'first_page', 'prev' => 'chevron_left']],
+            'first page' => [0, 1, 'Showing 1–1 of 2 accounts', 'Page 1 of 2', ['next' => 'chevron_right', 'last' => 'last_page']],
+            'second page' => [1, 0, 'Showing 2–2 of 2 accounts', 'Page 2 of 2', ['first' => 'first_page', 'prev' => 'chevron_left']],
         ];
     }
 
     #[Test]
     #[DataProvider('searchPagerCases')]
-    public function searchPagerRendersControls(int $start, int $target, array $icons): void
-    {
+    public function searchPagerRendersControls(
+        int $start,
+        int $target,
+        string $expectedSummary,
+        string $expectedPage,
+        array $icons
+    ): void {
         $account = AccountDataGenerator::factory()->buildAccountSearchView();
         $this->addDatabaseMapperResolver(AccountSearchView::class, QueryResult::withTotalNumRows([$account], 2));
         $container = $this->buildContainer(self::buildRequest('get', 'index.php', [
@@ -1092,12 +1124,368 @@ class AccountTest extends IntegrationTestCase
         self::assertSame('OK', $output['status']);
 
         $pager = (new Crawler($output['data']['html']))->filterXPath('//div[@id="search-pager-bottom"]');
+        self::assertStringNotContainsString('@ 0s', $pager->text());
+        self::assertStringNotContainsString('(1)', $pager->text());
+        self::assertStringNotContainsString('Filter ON', $pager->text());
+        self::assertSame($expectedSummary, trim($pager->filterXPath('.//*[contains(concat(" ", normalize-space(@class), " "), " sp-pager__summary ")]')->text()));
+        self::assertSame($expectedPage, trim($pager->filterXPath('.//*[contains(concat(" ", normalize-space(@class), " "), " sp-pager__pages ")]')->text()));
         foreach ($icons as $direction => $glyph) {
-            $button = $pager->filterXPath(sprintf('.//i[@id="btn-pager-%s"]', $direction));
+            $button = $pager->filterXPath(sprintf('.//button[@id="btn-pager-%s"]', $direction));
             self::assertCount(1, $button);
+            self::assertSame('button', $button->attr('type'));
             self::assertSame((string)$target, $button->attr('data-start'));
-            self::assertSame($glyph, $button->text());
+            self::assertNotEmpty($button->attr('aria-label'));
+            self::assertSame($glyph, trim($button->filterXPath('.//i')->text()));
         }
+    }
+
+    #[Test]
+    public function searchPagerSummaryAndHiddenFilterIndicator(): void
+    {
+        $account1 = AccountDataGenerator::factory()->buildAccountSearchView();
+        $account2 = AccountDataGenerator::factory()->buildAccountSearchView();
+
+        $runSearch = function (array $params, ?bool $sortViews = null) use ($account1, $account2): Crawler {
+            $this->sortViews = $sortViews;
+            $this->addDatabaseMapperResolver(
+                AccountSearchView::class,
+                QueryResult::withTotalNumRows([$account1, $account2], 2)
+            );
+            $container = $this->buildContainer(
+                self::buildRequest('get', 'index.php', array_merge(['r' => 'account/search', 'rpp' => 10], $params)),
+                [
+                    ThemeIconsInterface::class =>
+                        require REAL_APP_ROOT . '/app/modules/web/themes/material-blue/inc/Icons.php',
+                ]
+            );
+
+            ob_start();
+            self::runApp($container);
+            $output = json_decode(ob_get_clean(), true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame('OK', $output['status']);
+
+            return new Crawler($output['data']['html']);
+        };
+
+        $defaultCrawler = $runSearch([], false);
+        $defaultPager = $defaultCrawler->filterXPath('//div[@id="search-pager-bottom"]');
+        self::assertSame('Showing 1–2 of 2 accounts', trim($defaultPager->filterXPath('.//*[contains(concat(" ", normalize-space(@class), " "), " sp-pager__summary ")]')->text()));
+        self::assertSame('Page 1 of 1', trim($defaultPager->filterXPath('.//*[contains(concat(" ", normalize-space(@class), " "), " sp-pager__pages ")]')->text()));
+        self::assertCount(0, $defaultPager->filterXPath('.//*[contains(concat(" ", normalize-space(@class), " "), " sp-pager__filter ")]'));
+        self::assertCount(0, $defaultPager->filterXPath('.//*[contains(concat(" ", normalize-space(@class), " "), " sp-pager__indicator ")]'));
+
+        $filteredCrawler = $runSearch(['search' => 'db', 'skey' => 2, 'sorder' => 0, 'searchfav' => 1], false);
+        $filteredPager = $filteredCrawler->filterXPath('//div[@id="search-pager-bottom"]');
+        self::assertCount(0, $filteredPager->filterXPath('.//*[contains(concat(" ", normalize-space(@class), " "), " sp-pager__filter ")]'));
+        self::assertCount(0, $filteredPager->filterXPath('.//*[contains(concat(" ", normalize-space(@class), " "), " sp-pager__indicator ")]'));
+        self::assertStringNotContainsString('Filter ON', $filteredPager->text());
+
+        $sortViewsCrawler = $runSearch([], true);
+        $sortViewsPager = $sortViewsCrawler->filterXPath('//div[@id="search-pager-bottom"]');
+        self::assertSame(
+            'Sorted by views',
+            trim($sortViewsPager->filterXPath('.//*[contains(concat(" ", normalize-space(@class), " "), " sp-pager__indicator ")]')->text())
+        );
+        self::assertStringNotContainsString('Filter ON', $sortViewsPager->text());
+
+        $sortViewsOverriddenCrawler = $runSearch(['skey' => 1, 'sorder' => 0], true);
+        self::assertCount(
+            0,
+            $sortViewsOverriddenCrawler->filterXPath('//div[@id="search-pager-bottom"]//*[contains(concat(" ", normalize-space(@class), " "), " sp-pager__indicator ")]')
+        );
+    }
+
+    #[Test]
+    public function indexSearchBoxRendersMinimalToolbarAndAclCreateCta(): void
+    {
+        $account = AccountDataGenerator::factory()->buildAccountSearchView();
+        $this->addDatabaseMapperResolver(AccountSearchView::class, QueryResult::withTotalNumRows([$account], 1));
+
+        $aclAllowCreate = self::createStub(AclInterface::class);
+        $aclAllowCreate->method('getRouteFor')->willReturnCallback(
+            static fn(int $action): string => match ($action) {
+                AclActionsInterface::ACCOUNT_SEARCH => 'account/search',
+                AclActionsInterface::ACCOUNT_FAVORITE_ADD => 'account/addFavorite',
+                AclActionsInterface::ACCOUNT_FAVORITE_DELETE => 'account/deleteFavorite',
+                AclActionsInterface::ACCOUNT_VIEW => 'account/view',
+                AclActionsInterface::ACCOUNT_CREATE => 'account/create',
+                default => '',
+            }
+        );
+        $aclAllowCreate->method('checkUserAccess')->willReturn(true);
+
+        $container = $this->buildContainer(self::buildRequest('get', 'index.php', [
+            'r' => 'account/index',
+        ]), [
+            AclInterface::class => $aclAllowCreate,
+            ThemeIconsInterface::class =>
+                require REAL_APP_ROOT . '/app/modules/web/themes/material-blue/inc/Icons.php',
+        ]);
+
+        ob_start();
+        self::runApp($container);
+        $html = ob_get_clean();
+        $crawler = new Crawler($html);
+
+        $searchBox = $crawler->filterXPath('//div[@id="searchbox"]');
+        self::assertCount(1, $searchBox);
+        self::assertStringNotContainsString('shadow', (string)$searchBox->attr('class'));
+        self::assertSame('All clients', trim($crawler->filterXPath('//select[@id="client"]/option[@value=""]')->text()));
+        self::assertSame('All categories', trim($crawler->filterXPath('//select[@id="category"]/option[@value=""]')->text()));
+        self::assertNotSame('', trim($crawler->filterXPath('//span[@id="txt-slider"]')->text()));
+
+        $filtersBtn = $crawler->filterXPath('//button[@id="btn-filters" and @type="button" and @aria-expanded]');
+        self::assertCount(1, $filtersBtn);
+        self::assertSame('false', $filtersBtn->attr('aria-expanded'));
+        self::assertStringNotContainsString('is-active', (string)$filtersBtn->attr('class'));
+        self::assertSame('expand_more', trim($filtersBtn->filterXPath('.//i[contains(concat(" ", normalize-space(@class), " "), " sp-filter-toggle__chevron ")]')->text()));
+
+        $favBtn = $crawler->filterXPath('//button[@id="btn-favorite" and @aria-pressed]');
+        self::assertCount(1, $favBtn);
+        self::assertSame('false', $favBtn->attr('aria-pressed'));
+        self::assertNull($favBtn->attr('title'));
+        self::assertCount(0, $favBtn->filterXPath('.//*[contains(concat(" ", normalize-space(@class), " "), " sp-color-text--warning ")]'));
+        self::assertSame('0', $crawler->filterXPath('//input[@name="searchfav"]')->attr('value'));
+
+        $resetBtn = $crawler->filterXPath('//button[@id="btn-reset"]');
+        self::assertCount(1, $resetBtn);
+        self::assertNull($resetBtn->attr('title'));
+        self::assertStringContainsString('Clear filters', $resetBtn->text());
+        self::assertCount(1, $searchBox->filterXPath('.//p[@id="search-results-status" and @role="status" and @aria-live="polite" and @aria-atomic="true"]'));
+        self::assertCount(1, $crawler->filterXPath('//button[@id="btn-search-create" and @data-route="account/create"]'));
+
+        $aclDenyCreate = self::createStub(AclInterface::class);
+        $aclDenyCreate->method('getRouteFor')->willReturnCallback(
+            static fn(int $action): string => match ($action) {
+                AclActionsInterface::ACCOUNT_SEARCH => 'account/search',
+                AclActionsInterface::ACCOUNT_FAVORITE_ADD => 'account/addFavorite',
+                AclActionsInterface::ACCOUNT_FAVORITE_DELETE => 'account/deleteFavorite',
+                AclActionsInterface::ACCOUNT_VIEW => 'account/view',
+                AclActionsInterface::ACCOUNT_CREATE => 'account/create',
+                default => '',
+            }
+        );
+        $aclDenyCreate->method('checkUserAccess')->willReturnCallback(
+            static fn(int $action): bool => $action !== AclActionsInterface::ACCOUNT_CREATE
+        );
+
+        $deniedContainer = $this->buildContainer(self::buildRequest('get', 'index.php', [
+            'r' => 'account/index',
+        ]), [
+            AclInterface::class => $aclDenyCreate,
+            ThemeIconsInterface::class =>
+                require REAL_APP_ROOT . '/app/modules/web/themes/material-blue/inc/Icons.php',
+        ]);
+
+        ob_start();
+        self::runApp($deniedContainer);
+        $deniedCrawler = new Crawler(ob_get_clean());
+        self::assertCount(0, $deniedCrawler->filterXPath('//button[@id="btn-search-create"]'));
+    }
+
+    #[Test]
+    public function indexSearchBoxHarmonizesActiveFavoriteAndSelectedTagsWithoutExpandingDrawer(): void
+    {
+        $account = AccountDataGenerator::factory()->buildAccountSearchView();
+        $this->addDatabaseMapperResolver(AccountSearchView::class, QueryResult::withTotalNumRows([$account], 1));
+
+        $tagService = self::createStub(\SP\Domain\Tag\Ports\TagService::class);
+        $tagService->method('getAll')->willReturn([
+            new Item(['id' => 11, 'name' => 'prod']),
+            new Item(['id' => 12, 'name' => 'db']),
+        ]);
+
+        $container = $this->buildContainer(self::buildRequest('get', 'index.php', [
+            'r' => 'account/index',
+            'searchfav' => '1',
+            'tags' => [11],
+        ]), [
+            \SP\Domain\Tag\Ports\TagService::class => $tagService,
+            ThemeIconsInterface::class =>
+                require REAL_APP_ROOT . '/app/modules/web/themes/material-blue/inc/Icons.php',
+        ]);
+
+        ob_start();
+        self::runApp($container);
+        $crawler = new Crawler(ob_get_clean());
+
+        $favBtn = $crawler->filterXPath('//button[@id="btn-favorite"]');
+        self::assertSame('true', $favBtn->attr('aria-pressed'));
+        self::assertStringContainsString('is-active', (string)$favBtn->attr('class'));
+        self::assertCount(0, $favBtn->filterXPath('.//*[contains(concat(" ", normalize-space(@class), " "), " sp-color-text--warning ")]'));
+        self::assertSame('1', $crawler->filterXPath('//input[@name="searchfav"]')->attr('value'));
+
+        $filtersBtn = $crawler->filterXPath('//button[@id="btn-filters"]');
+        self::assertSame('false', $filtersBtn->attr('aria-expanded'));
+        self::assertStringContainsString('is-active', (string)$filtersBtn->attr('class'));
+
+        $chips = $crawler->filterXPath('//div[@id="search-selected-tags"]//button[@type="button" and contains(concat(" ", normalize-space(@class), " "), " sp-selected-tag ")]');
+        self::assertCount(1, $chips);
+        self::assertSame('11', $chips->attr('data-tag-id'));
+        self::assertStringContainsString('prod', $chips->text());
+    }
+
+    #[Test]
+    public function searchRowsRenderFlatStructureTagsUnderNameAndButtonActions(): void
+    {
+        $this->optionalActions = false;
+
+        $generated = AccountDataGenerator::factory()->buildAccountSearchView();
+        $account = new AccountSearchView(array_merge($generated->toArray(null, null, true), [
+            'id' => 77,
+            'name' => 'Production Database Primary',
+            'clientName' => 'Acme Corp',
+            'categoryName' => 'Database',
+            'login' => 'db_admin',
+            'notes' => 'Cluster endpoint notes',
+            'num_files' => 2,
+            'passDateChange' => time() - 3600,
+            'parentId' => null,
+        ]));
+        $this->addDatabaseMapperResolver(AccountSearchView::class, QueryResult::withTotalNumRows([$account], 1));
+
+        $permission = new AccountPermission(AclActionsInterface::ACCOUNT_SEARCH);
+        $permission->setResultView(true);
+        $permission->setShowView(true);
+        $permission->setShowViewPass(true);
+        $permission->setShowEdit(true);
+        $permission->setShowCopy(true);
+        $permission->setShowDelete(true);
+        $acl = self::createStub(AccountAclService::class);
+        $acl->method('getForSearch')->willReturn([77 => $permission]);
+
+        $tagRepo = self::createStub(\SP\Domain\Account\Ports\AccountToTagRepository::class);
+        $tagRepo->method('getTagsByAccountId')->willReturn(new QueryResult([
+            new Item(['id' => 11, 'name' => 'prod']),
+            new Item(['id' => 12, 'name' => 'db']),
+        ]));
+
+        $favService = self::createStub(\SP\Domain\Account\Ports\AccountToFavoriteService::class);
+        $favService->method('getForUserId')->willReturnCallback(static fn(int $userId): array => [
+            (object)['accountId' => 77, 'userId' => $userId],
+        ]);
+
+        $container = $this->buildContainer(
+            self::buildRequest('post', 'index.php', ['r' => 'account/search']),
+            [
+                AccountAclService::class => $acl,
+                \SP\Domain\Account\Ports\AccountToTagRepository::class => $tagRepo,
+                \SP\Domain\Account\Ports\AccountToFavoriteService::class => $favService,
+                ThemeIconsInterface::class =>
+                    require REAL_APP_ROOT . '/app/modules/web/themes/material-blue/inc/Icons.php',
+            ]
+        );
+
+        ob_start();
+        self::runApp($container);
+        $output = json_decode(ob_get_clean(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('OK', $output['status']);
+
+        $crawler = new Crawler($output['data']['html']);
+        self::assertCount(5, $crawler->filterXPath('//div[@id="data-search-header"]//li[@role="columnheader" and @aria-sort]'));
+        self::assertCount(5, $crawler->filterXPath('//div[@id="data-search-header"]//button[starts-with(@id, "btn-order-")]'));
+        self::assertCount(0, $crawler->filterXPath('//div[@id="data-search-header"]//*[contains(concat(" ", normalize-space(@class), " "), " sp-sort-arrows ") or contains(concat(" ", normalize-space(@class), " "), " sort-down ") or contains(concat(" ", normalize-space(@class), " "), " sort-up ")]'));
+
+        $row = $crawler->filterXPath('//div[@id="search-rows"]//div[contains(concat(" ", normalize-space(@class), " "), " account-label ")]');
+        self::assertCount(1, $row);
+        self::assertStringNotContainsString('shadow', (string)$row->attr('class'));
+        self::assertCount(0, $row->filterXPath('.//div[contains(concat(" ", normalize-space(@class), " "), " field-customer ")]//*[contains(concat(" ", normalize-space(@class), " "), " mdl-chip ")]'));
+        self::assertCount(1, $row->filterXPath('.//div[contains(concat(" ", normalize-space(@class), " "), " field-customer ")]//span[contains(concat(" ", normalize-space(@class), " "), " mdl-chip__contact ")]'));
+        self::assertCount(2, $row->filterXPath('.//div[contains(concat(" ", normalize-space(@class), " "), " field-account ")]//div[contains(concat(" ", normalize-space(@class), " "), " tags-box ")]//*[contains(concat(" ", normalize-space(@class), " "), " tag ")]'));
+        self::assertCount(1, $row->filterXPath('.//div[contains(concat(" ", normalize-space(@class), " "), " account-info ")]//button[@id="btn-favorite-77" and @aria-pressed="true"]'));
+        self::assertCount(0, $row->filterXPath('.//div[contains(concat(" ", normalize-space(@class), " "), " account-info ")]//*[@id="accesses-77" and contains(concat(" ", normalize-space(@class), " "), " sp-status-badge ")]'));
+        self::assertGreaterThan(0, $row->filterXPath('.//div[contains(concat(" ", normalize-space(@class), " "), " account-actions ")]//button[@type="button" and contains(concat(" ", normalize-space(@class), " "), " btn-action ") and contains(concat(" ", normalize-space(@class), " "), " sp-row-action-btn ")]')->count());
+        self::assertCount(0, $row->filterXPath('.//div[contains(concat(" ", normalize-space(@class), " "), " account-actions ")]//button[contains(concat(" ", normalize-space(@class), " "), " sp-row-action-btn ") and contains(concat(" ", normalize-space(@class), " "), " mdl-button ")]'));
+        self::assertCount(1, $row->filterXPath('.//div[contains(concat(" ", normalize-space(@class), " "), " account-actions ")]//button[contains(concat(" ", normalize-space(@class), " "), " mdl-button ")]'));
+        self::assertSame(
+            '0',
+            $row->filterXPath('.//div[contains(concat(" ", normalize-space(@class), " "), " account-actions ")]//button[contains(concat(" ", normalize-space(@class), " "), " sp-row-action-btn ")]')->first()->attr('data-parent-id')
+        );
+    }
+
+    #[Test]
+    public function searchHeaderSingleSortControlAndDirectionSemantics(): void
+    {
+        $account = AccountDataGenerator::factory()->buildAccountSearchView();
+
+        $runSort = function (int $skey, int $sorder) use ($account): Crawler {
+            $this->addDatabaseMapperResolver(
+                AccountSearchView::class,
+                QueryResult::withTotalNumRows([$account], 1)
+            );
+            $container = $this->buildContainer(
+                self::buildRequest('get', 'index.php', ['r' => 'account/search', 'skey' => $skey, 'sorder' => $sorder]),
+                [
+                    ThemeIconsInterface::class =>
+                        require REAL_APP_ROOT . '/app/modules/web/themes/material-blue/inc/Icons.php',
+                ]
+            );
+
+            ob_start();
+            self::runApp($container);
+            $output = json_decode(ob_get_clean(), true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame('OK', $output['status']);
+
+            return new Crawler($output['data']['html']);
+        };
+
+        $ascCrawler = $runSort(1, 0);
+        $nameBtnAsc = $ascCrawler->filterXPath('//button[@id="btn-order-1"]');
+        $nameHeaderAsc = $ascCrawler->filterXPath('//li[@role="columnheader"][.//button[@id="btn-order-1"]]');
+        $clientHeaderAsc = $ascCrawler->filterXPath('//li[@role="columnheader"][.//button[@id="btn-order-5"]]');
+
+        self::assertSame('ascending', $nameHeaderAsc->attr('aria-sort'));
+        self::assertStringContainsString('is-sorted', (string)$nameHeaderAsc->attr('class'));
+        self::assertStringContainsString('is-sorted', (string)$nameBtnAsc->attr('class'));
+        self::assertSame('1', $nameBtnAsc->attr('data-dir'));
+        self::assertStringContainsString('Ascending', (string)$nameBtnAsc->attr('aria-label'));
+        self::assertSame('arrow_upward', trim($nameBtnAsc->filterXPath('.//i[contains(concat(" ", normalize-space(@class), " "), " sp-sort-label__icon ")]')->text()));
+        self::assertSame('none', $clientHeaderAsc->attr('aria-sort'));
+        self::assertSame('0', $ascCrawler->filterXPath('//button[@id="btn-order-5"]')->attr('data-dir'));
+
+        $descCrawler = $runSort(1, 1);
+        $nameBtnDesc = $descCrawler->filterXPath('//button[@id="btn-order-1"]');
+        $nameHeaderDesc = $descCrawler->filterXPath('//li[@role="columnheader"][.//button[@id="btn-order-1"]]');
+        self::assertSame('descending', $nameHeaderDesc->attr('aria-sort'));
+        self::assertSame('0', $nameBtnDesc->attr('data-dir'));
+        self::assertStringContainsString('Descending', (string)$nameBtnDesc->attr('aria-label'));
+        self::assertSame('arrow_downward', trim($nameBtnDesc->filterXPath('.//i[contains(concat(" ", normalize-space(@class), " "), " sp-sort-label__icon ")]')->text()));
+    }
+
+    #[Test]
+    public function searchEmptyStateDistinguishesFilteredVsUnfiltered(): void
+    {
+        $runEmpty = function (array $params): Crawler {
+            $this->addDatabaseMapperResolver(AccountSearchView::class, QueryResult::withTotalNumRows([], 0));
+            $container = $this->buildContainer(
+                self::buildRequest('get', 'index.php', array_merge(['r' => 'account/search'], $params)),
+                [
+                    ThemeIconsInterface::class =>
+                        require REAL_APP_ROOT . '/app/modules/web/themes/material-blue/inc/Icons.php',
+                ]
+            );
+
+            ob_start();
+            self::runApp($container);
+            $output = json_decode(ob_get_clean(), true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame('OK', $output['status']);
+
+            return new Crawler($output['data']['html']);
+        };
+
+        $unfiltered = $runEmpty([]);
+        self::assertCount(1, $unfiltered->filterXPath('//div[contains(concat(" ", normalize-space(@class), " "), " sp-search-empty ")]'));
+        self::assertStringContainsString('No records found', $unfiltered->text());
+        self::assertStringContainsString('Showing 0 accounts', $unfiltered->text());
+        self::assertCount(0, $unfiltered->filterXPath('//button[contains(concat(" ", normalize-space(@class), " "), " sp-empty-reset ")]'));
+
+        $filtered = $runEmpty(['search' => 'nonexistent']);
+        self::assertCount(1, $filtered->filterXPath('//div[contains(concat(" ", normalize-space(@class), " "), " sp-search-empty ")]'));
+        self::assertStringContainsString('No matching accounts found', $filtered->text());
+        self::assertStringContainsString('Showing 0 accounts', $filtered->text());
+        $reset = $filtered->filterXPath('//button[@type="button" and contains(concat(" ", normalize-space(@class), " "), " sp-empty-reset ")]');
+        self::assertCount(1, $reset);
+        self::assertStringContainsString('Clear filters', $reset->text());
     }
 
     #[Test]
@@ -1135,6 +1523,89 @@ class AccountTest extends IntegrationTestCase
         } else {
             self::assertStringNotContainsString('https://wiki.example.test/page/', $output);
         }
+    }
+
+    #[Test]
+    public function searchClientWikiLinkEncodesClientNameAndHardensAnchor(): void
+    {
+        $this->legacyWikiEnabled = false;
+        $this->wikiSearchUrl = 'https://wiki.example.test/search?q=';
+
+        $generated = AccountDataGenerator::factory()->buildAccountSearchView();
+        $account = new AccountSearchView(array_merge($generated->toArray(null, null, true), [
+            'id' => 88,
+            'name' => 'Portal',
+            'clientName' => 'Acme "Prod" & Co',
+        ]));
+        $this->addDatabaseMapperResolver(AccountSearchView::class, QueryResult::withTotalNumRows([$account], 1));
+
+        $permission = new AccountPermission(AclActionsInterface::ACCOUNT_SEARCH);
+        $permission->setResultView(true);
+        $permission->setShowView(true);
+        $acl = self::createStub(AccountAclService::class);
+        $acl->method('getForSearch')->willReturn([88 => $permission]);
+
+        $container = $this->buildContainer(
+            self::buildRequest('post', 'index.php', ['r' => 'account/search']),
+            [AccountAclService::class => $acl]
+        );
+
+        ob_start();
+        self::runApp($container);
+        $output = json_decode(ob_get_clean(), true, flags: JSON_THROW_ON_ERROR)['data']['html'];
+
+        $clientLink = (new Crawler($output))->filterXPath(
+            '//div[@id="search-rows"]//a[contains(concat(" ", normalize-space(@class), " "), " sp-client-link ")]'
+        );
+        self::assertCount(1, $clientLink);
+        self::assertSame('https://wiki.example.test/search?q=Acme+%22Prod%22+%26+Co', $clientLink->attr('href'));
+        self::assertSame('_blank', $clientLink->attr('target'));
+        self::assertSame('noopener noreferrer', $clientLink->attr('rel'));
+    }
+
+    #[Test]
+    public function searchRowsRenderKeyboardFocusableAccountTitleButtonWhenAccountLinkEnabled(): void
+    {
+        $this->accountLink = true;
+        $this->optionalActions = true;
+
+        $generated = AccountDataGenerator::factory()->buildAccountSearchView();
+        $account = new AccountSearchView(array_merge($generated->toArray(null, null, true), [
+            'id' => 91,
+            'name' => 'Vault <Primary>',
+            'clientName' => 'Client Co',
+            'categoryName' => 'SSH',
+            'parentId' => 0,
+        ]));
+        $this->addDatabaseMapperResolver(AccountSearchView::class, QueryResult::withTotalNumRows([$account], 1));
+
+        $permission = new AccountPermission(AclActionsInterface::ACCOUNT_SEARCH);
+        $permission->setResultView(true);
+        $permission->setShowView(true);
+        $permission->setShowEdit(true);
+        $acl = self::createStub(AccountAclService::class);
+        $acl->method('getForSearch')->willReturn([91 => $permission]);
+
+        $container = $this->buildContainer(
+            self::buildRequest('post', 'index.php', ['r' => 'account/search']),
+            [
+                AccountAclService::class => $acl,
+                ThemeIconsInterface::class =>
+                    require REAL_APP_ROOT . '/app/modules/web/themes/material-blue/inc/Icons.php',
+            ]
+        );
+
+        ob_start();
+        self::runApp($container);
+        $output = json_decode(ob_get_clean(), true, flags: JSON_THROW_ON_ERROR)['data']['html'];
+
+        $crawler = new Crawler($output);
+        $titleBtn = $crawler->filterXPath(
+            '//div[@id="search-rows"]//button[@type="button" and @data-onclick="account/view" and contains(concat(" ", normalize-space(@class), " "), " sp-account-title ")]'
+        );
+        self::assertCount(1, $titleBtn);
+        self::assertSame('91', $titleBtn->attr('data-item-id'));
+        self::assertSame('Vault <Primary>', trim($titleBtn->text()));
     }
 
     /**

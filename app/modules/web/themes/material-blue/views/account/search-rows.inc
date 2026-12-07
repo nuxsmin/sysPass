@@ -25,6 +25,7 @@
 
 use SP\Domain\Account\Adapters\AccountSearchItem;
 use SP\Domain\Common\Adapters\Date;
+use SP\Domain\Common\Providers\Html;
 use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\UI\ThemeIconsInterface;
@@ -62,7 +63,7 @@ $favoriteRouteOff = $_getvar('favoriteRouteOff');
         $clientInitial = htmlspecialchars(mb_ucfirst($accountSearchData->getClientName() ?? ''), ENT_QUOTES);
         ?>
 
-        <div class="account-label round shadow">
+        <div class="account-label">
             <div class="label-left">
                 <div class="label-row-up">
                     <div class="field-customer label-field">
@@ -71,18 +72,21 @@ $favoriteRouteOff = $_getvar('favoriteRouteOff');
                         <?php
                         if (null !== $accountSearchItem->getClientLink()): ?>
                             <a href="<?php
-                            echo $accountSearchItem->getClientLink(); ?>"
-                               target="blank"
+                            echo htmlspecialchars($accountSearchItem->getClientLink(), ENT_QUOTES); ?>"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="sp-client-link"
                                title="<?php
-                               echo __('Search in Wiki'); ?>">
-                                <span class="mdl-chip mdl-chip--contact">
+                               echo htmlspecialchars(__('Search in Wiki'), ENT_QUOTES); ?>">
+                                <span class="sp-client-identity">
                                     <span style="background-color: <?php
                                     echo $accountSearchItem->getColor(); ?>;"
-                                          class="mdl-chip__contact mdl-color-text--white">
+                                          class="mdl-chip__contact mdl-color-text--white"
+                                          aria-hidden="true">
                                         <?php
                                         echo $clientInitial; ?>
                                     </span>
-                                    <span class="mdl-chip__text"
+                                    <span class="sp-client-name"
                                           title="<?php
                                           echo htmlspecialchars($accountSearchData->getClientName(), ENT_QUOTES); ?>">
                                         <?php
@@ -92,14 +96,15 @@ $favoriteRouteOff = $_getvar('favoriteRouteOff');
                             </a>
                         <?php
                         else: ?>
-                            <span class="mdl-chip mdl-chip--contact">
+                            <span class="sp-client-identity">
                                 <span style="background-color: <?php
                                 echo $accountSearchItem->getColor(); ?>;"
-                                      class="mdl-chip__contact mdl-color-text--white">
+                                      class="mdl-chip__contact mdl-color-text--white"
+                                      aria-hidden="true">
                                     <?php
                                     echo $clientInitial; ?>
                                 </span>
-                                <span class="mdl-chip__text"
+                                <span class="sp-client-name"
                                       title="<?php
                                       echo htmlspecialchars($accountSearchData->getClientName(), ENT_QUOTES); ?>">
                                     <?php
@@ -113,28 +118,51 @@ $favoriteRouteOff = $_getvar('favoriteRouteOff');
                     <div class="field-account field-text label-field">
                         <div class="field-name"><?php
                             echo __('Name'); ?></div>
-                        <?php
-                        if ($accountSearchItem->isShow()
-                            && $accountSearchItem::$accountLink
-                            && $accountSearchItem->getLink()
-                        ): ?>
-                            <a title="<?php
-                            echo __('Account Details'); ?>"
-                               class="btn-action"
-                               data-action-route="<?php
-                               echo $_getvar('viewAccountRoute'); ?>"
-                               data-item-id="<?php
-                               echo $accountSearchData->getId(); ?>"
-                               data-onclick="account/view"><?php
-                                echo htmlspecialchars($accountSearchData->getName(), ENT_QUOTES); ?></a>
-                        <?php
-                        else: ?>
-                            <div class="field-text">
+                        <div class="sp-account-name-wrap">
+                            <?php
+                            if ($accountSearchItem->isShow()
+                                && $accountSearchItem::$accountLink
+                                && $accountSearchItem->getLink()
+                            ): ?>
+                                <button type="button"
+                                        title="<?php
+                                        echo htmlspecialchars(__('Account Details'), ENT_QUOTES); ?>"
+                                        class="btn-action sp-account-title"
+                                        data-action-route="<?php
+                                        echo htmlspecialchars((string)$_getvar('viewAccountRoute'), ENT_QUOTES); ?>"
+                                        data-item-id="<?php
+                                        echo $accountSearchData->getId(); ?>"
+                                        data-onclick="account/view"><?php
+                                    echo htmlspecialchars($accountSearchData->getName(), ENT_QUOTES); ?></button>
+                            <?php
+                            else: ?>
+                                <div class="field-text sp-account-title">
+                                    <?php
+                                    echo htmlspecialchars($accountSearchData->getName(), ENT_QUOTES); ?>
+                                </div>
+                            <?php
+                            endif; ?>
+                        </div>
+                        <?php if ($accountSearchItem->isShow() && $accountSearchItem->getTags() !== []): ?>
+                            <div class="tags-box">
                                 <?php
-                                echo htmlspecialchars($accountSearchData->getName(), ENT_QUOTES); ?>
+                                foreach ($accountSearchItem->getTags() as $tag): ?>
+                                    <button type="button"
+                                            class="tag sp-tag-chip"
+                                            title="<?php
+                                            echo htmlspecialchars(
+                                                sprintf(__('Filter by tag: %s'), $tag->name),
+                                                ENT_QUOTES
+                                            ); ?>"
+                                            data-tag-id="<?php
+                                            echo $tag->id; ?>">
+                                        <?php
+                                        echo htmlspecialchars($tag->name, ENT_QUOTES); ?>
+                                    </button>
+                                <?php
+                                endforeach; ?>
                             </div>
-                        <?php
-                        endif; ?>
+                        <?php endif; ?>
                     </div>
 
                     <div class="field-category field-text label-field">
@@ -165,6 +193,7 @@ $favoriteRouteOff = $_getvar('favoriteRouteOff');
                                 <a href="<?php
                                 echo $accountSearchItem->getSafeUrl(); ?>"
                                    target="_blank"
+                                   rel="noopener noreferrer"
                                    title="<?php
                                    printf(
                                        __('Open link to: %s'),
@@ -190,22 +219,6 @@ $favoriteRouteOff = $_getvar('favoriteRouteOff');
                     <?php
                     endif; ?>
                 </div>
-                <?php if ($accountSearchItem->isShow() && $accountSearchItem->getTags() !== []): ?>
-                <div class="label-row-down">
-                    <div class="tags-box">
-                        <?php
-                        foreach ($accountSearchItem->getTags() as $tag): ?>
-                            <span class="tag"
-                                  data-tag-id="<?php
-                                  echo $tag->id; ?>">
-                                <?php
-                                echo htmlspecialchars($tag->name, ENT_QUOTES); ?>
-                            </span>
-                        <?php
-                        endforeach; ?>
-                    </div>
-                </div>
-                <?php endif; ?>
             </div>
             <div class="label-right">
                 <div class="account-info">
@@ -236,7 +249,7 @@ $favoriteRouteOff = $_getvar('favoriteRouteOff');
                         if ($accountSearchData->getIsPrivate() === 1): ?>
                             <span id="icon-private-<?php
                             echo $accountSearchData->getId(); ?>"
-                                  class="sp-status-badge sp-status-badge--muted">
+                                  class="sp-prop-item sp-prop-item--muted">
                                 <i class="material-icons" aria-hidden="true">lock</i>
                                 <span><?php echo __('Private'); ?></span>
                             </span>
@@ -251,7 +264,7 @@ $favoriteRouteOff = $_getvar('favoriteRouteOff');
                         elseif ($accountSearchData->getIsPrivateGroup() === 1): ?>
                             <span id="icon-private-<?php
                             echo $accountSearchData->getId(); ?>"
-                                  class="sp-status-badge sp-status-badge--muted">
+                                  class="sp-prop-item sp-prop-item--muted">
                                 <i class="material-icons" aria-hidden="true">lock_open</i>
                                 <span><?php echo __('Private (Group)'); ?></span>
                             </span>
@@ -266,7 +279,7 @@ $favoriteRouteOff = $_getvar('favoriteRouteOff');
                         else: ?>
                             <span id="accesses-<?php
                             echo $accountSearchData->getId(); ?>"
-                                  class="sp-status-badge sp-status-badge--info">
+                                  class="sp-prop-item sp-prop-item--info">
                                 <i class="material-icons" aria-hidden="true">face</i>
                                 <span><?php echo __('Shared'); ?></span>
                             </span>
@@ -287,53 +300,12 @@ $favoriteRouteOff = $_getvar('favoriteRouteOff');
                         endif; ?>
 
                         <?php
-                        if ($accountSearchItem->isFavorite()): ?>
-                            <i id="btn-favorite-<?php
-                            echo $accountSearchData->getId(); ?>"
-                               class="material-icons icon-favorite sp-color-text--warning"
-                               data-action-route-on="<?php
-                               echo $favoriteRouteOn; ?>"
-                               data-action-route-off="<?php
-                               echo $favoriteRouteOff; ?>"
-                               data-item-id="<?php
-                               echo $accountSearchData->getId(); ?>"
-                               data-status="<?php
-                               echo 'on'; ?>">star</i>
-                            <span
-                                    for="btn-favorite-<?php
-                                    echo $accountSearchData->getId(); ?>"
-                                    class="mdl-tooltip mdl-tooltip--top">
-                                <?php
-                                echo __('Delete Favorite'); ?>
-                            </span>
-                        <?php
-                        else: ?>
-                            <i id="btn-favorite-<?php
-                            echo $accountSearchData->getId(); ?>"
-                               class="material-icons icon-favorite"
-                               data-action-route-on="<?php
-                               echo $favoriteRouteOn; ?>"
-                               data-action-route-off="<?php
-                               echo $favoriteRouteOff; ?>"
-                               data-item-id="<?php
-                               echo $accountSearchData->getId(); ?>"
-                               data-status="<?php
-                               echo 'off'; ?>">star_border</i>
-                            <span
-                                    for="btn-favorite-<?php
-                                    echo $accountSearchData->getId(); ?>"
-                                    class="mdl-tooltip mdl-tooltip--top">
-                                <?php
-                                echo __('Mark as Favorite'); ?>
-                            </span>
-                        <?php
-                        endif; ?>
-
-                        <?php
                         if ($accountSearchData->getNotes() !== ''): ?>
-                            <i id="notes-<?php
+                            <span id="notes-<?php
                             echo $accountSearchData->getId(); ?>"
-                               class="material-icons">speaker_notes</i>
+                                  class="sp-prop-icon">
+                                <i class="material-icons" aria-hidden="true">speaker_notes</i>
+                            </span>
                             <div class="mdl-tooltip mdl-tooltip--top"
                                  for="notes-<?php
                                  echo $accountSearchData->getId(); ?>">
@@ -351,9 +323,13 @@ $favoriteRouteOff = $_getvar('favoriteRouteOff');
 
                         <?php
                         if ($accountSearchItem->getNumFiles() > 0): ?>
-                            <i id="attachments-<?php
+                            <span id="attachments-<?php
                             echo $accountSearchData->getId(); ?>"
-                               class="material-icons">attach_file</i>
+                                  class="sp-prop-icon">
+                                <i class="material-icons" aria-hidden="true">attach_file</i>
+                                <span class="sp-prop-count sp-tabular"><?php
+                                    echo $accountSearchItem->getNumFiles(); ?></span>
+                            </span>
                             <div class="mdl-tooltip mdl-tooltip--top"
                                  for="attachments-<?php
                                  echo $accountSearchData->getId(); ?>">
@@ -371,10 +347,12 @@ $favoriteRouteOff = $_getvar('favoriteRouteOff');
 
                         <?php
                         if (null !== $accountSearchItem->getPublicLink()): ?>
-                            <i id="publiclink-<?php
+                            <span id="publiclink-<?php
                             echo $accountSearchData->getId(); ?>"
-                               class="material-icons"><?php
-                                echo $icons->publicLink()->getIcon(); ?></i>
+                                  class="sp-prop-icon">
+                                <i class="material-icons" aria-hidden="true"><?php
+                                    echo $icons->publicLink()->getIcon(); ?></i>
+                            </span>
                             <div class="mdl-tooltip mdl-tooltip--top"
                                  for="publiclink-<?php
                                  echo $accountSearchData->getId(); ?>">
@@ -406,14 +384,50 @@ $favoriteRouteOff = $_getvar('favoriteRouteOff');
                             && $accountSearchItem->isWikiMatch($wikiFilter)
                         ): ?>
                             <a href="<?php
-                            echo $_getvar('wikiPageUrl'), urlencode($accountSearchData->getName()); ?>"
-                               target="_blank">
-                                <i class="material-icons"
-                                   title="<?php
-                                   echo __('Link to Wiki'); ?>">library_books</i>
+                            echo htmlspecialchars(
+                                Html::getSafeUrl(
+                                    $_getvar('wikiPageUrl') . urlencode((string)$accountSearchData->getName())
+                                ),
+                                ENT_QUOTES
+                            ); ?>"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="sp-prop-link"
+                               aria-label="<?php echo htmlspecialchars(__('Link to Wiki'), ENT_QUOTES); ?>"
+                               title="<?php
+                               echo htmlspecialchars(__('Link to Wiki'), ENT_QUOTES); ?>">
+                                <i class="material-icons" aria-hidden="true">library_books</i>
                             </a>
                         <?php
                         endif; ?>
+
+                        <?php
+                        $isFavorite = $accountSearchItem->isFavorite();
+                        $favoriteLabel = $isFavorite ? __('Delete Favorite') : __('Mark as Favorite');
+                        ?>
+                        <button type="button"
+                                id="btn-favorite-<?php
+                                echo $accountSearchData->getId(); ?>"
+                                class="icon-favorite sp-fav-btn"
+                                aria-pressed="<?php echo $isFavorite ? 'true' : 'false'; ?>"
+                                aria-label="<?php echo htmlspecialchars($favoriteLabel, ENT_QUOTES); ?>"
+                                data-action-route-on="<?php
+                                echo $favoriteRouteOn; ?>"
+                                data-action-route-off="<?php
+                                echo $favoriteRouteOff; ?>"
+                                data-item-id="<?php
+                                echo $accountSearchData->getId(); ?>"
+                                data-status="<?php
+                                echo $isFavorite ? 'on' : 'off'; ?>">
+                            <i class="material-icons<?php echo $isFavorite ? ' sp-color-text--warning' : ''; ?>"
+                               aria-hidden="true"><?php echo $isFavorite ? 'star' : 'star_border'; ?></i>
+                        </button>
+                        <span
+                                for="btn-favorite-<?php
+                                echo $accountSearchData->getId(); ?>"
+                                class="mdl-tooltip mdl-tooltip--top">
+                            <?php echo htmlspecialchars($favoriteLabel, ENT_QUOTES); ?>
+                        </span>
                     <?php
                     endif; ?>
                 </div>
@@ -427,26 +441,35 @@ $favoriteRouteOff = $_getvar('favoriteRouteOff');
                         <?php
                         foreach ($data->getDataActionsFiltered($accountSearchItem) as $action):
                             $actionUid = uniqid('btn-action-', true);
+                            $actionLabel = htmlspecialchars((string)$action->getTitle(), ENT_QUOTES);
                             ?>
-                            <i id="<?php
-                            echo $actionUid; ?>"
-                               class="btn-action material-icons <?php
-                               echo $action->getClassesAsString(), ' ', $action->getIcon()->getClass(); ?>"
-                               data-item-id="<?php
-                               echo $accountSearchData->getId(); ?>"
-                               data-parent-id="<?php
-                               echo $accountSearchItem->isShow() ? $accountSearchData->getParentId() : 0; ?>"
+                            <button type="button"
+                                    id="<?php echo $actionUid; ?>"
+                                    class="btn-action sp-row-action-btn <?php
+                                    echo $action->getClassesAsString(); ?>"
+                                    aria-label="<?php echo $actionLabel; ?>"
+                                    data-item-id="<?php
+                                    echo $accountSearchData->getId(); ?>"
+                                    data-parent-id="<?php
+                                    echo $accountSearchItem->isShow() ? (int)$accountSearchData->getParentId() : 0; ?>"
                                 <?php
                                 foreach ($action->getData() as $dataName => $dataValue):
-                                    printf('data-%s="%s"', $dataName, $dataValue);
+                                    printf(
+                                        'data-%s="%s"',
+                                        htmlspecialchars((string)$dataName, ENT_QUOTES),
+                                        htmlspecialchars((string)$dataValue, ENT_QUOTES)
+                                    );
                                 endforeach; ?>>
-                                <?php
-                                echo $action->getIcon()->getIcon(); ?></i>
+                                <i class="material-icons <?php
+                                echo $action->getIcon()->getClass(); ?>"
+                                   aria-hidden="true"><?php
+                                    echo $action->getIcon()->getIcon(); ?></i>
+                            </button>
                             <span
                                     for="<?php
                                     echo $actionUid; ?>"
                                     class="mdl-tooltip mdl-tooltip--bottom"><?php
-                                echo $action->getTitle(); ?></span>
+                                echo $actionLabel; ?></span>
                         <?php
                         endforeach; ?>
 
@@ -456,10 +479,12 @@ $favoriteRouteOff = $_getvar('favoriteRouteOff');
                             if (count($actionsMenu) > 0):
                                 $actionMenuUid = uniqid('actions-menu-lower-right-', true);
                                 ?>
-                                <button id="<?php
-                                echo $actionMenuUid; ?>"
+                                <button type="button"
+                                        id="<?php
+                                        echo $actionMenuUid; ?>"
+                                        aria-label="<?php echo htmlspecialchars(__('More Actions'), ENT_QUOTES); ?>"
                                         class="mdl-button mdl-js-button mdl-button--icon">
-                                    <i class="material-icons">more_vert</i>
+                                    <i class="material-icons" aria-hidden="true">more_vert</i>
                                 </button>
                                 <ul class="mdl-menu mdl-menu--bottom-right mdl-js-menu mdl-js-ripple-effect"
                                     for="<?php
@@ -472,20 +497,23 @@ $favoriteRouteOff = $_getvar('favoriteRouteOff');
                                             data-item-id="<?php
                                             echo $accountSearchData->getId(); ?>"
                                             data-parent-id="<?php
-                                            echo $accountSearchItem->isShow() ? $accountSearchData->getParentId() : 0; ?>"
+                                            echo $accountSearchItem->isShow() ? (int)$accountSearchData->getParentId() : 0; ?>"
                                             <?php
                                             foreach ($actionMenu->getData() as $dataName => $dataValue):
-                                                printf('data-%s="%s"', $dataName, $dataValue);
+                                                printf(
+                                                    'data-%s="%s"',
+                                                    htmlspecialchars((string)$dataName, ENT_QUOTES),
+                                                    htmlspecialchars((string)$dataValue, ENT_QUOTES)
+                                                );
                                             endforeach; ?>>
                                             <i class="material-icons <?php
                                             echo $actionMenu->getIcon()->getClass(); ?>"
-                                               title="<?php
-                                               echo $actionMenu->getTitle(); ?>">
+                                               aria-hidden="true">
                                                 <?php
                                                 echo $actionMenu->getIcon()->getIcon(); ?>
                                             </i>
                                             <?php
-                                            echo $actionMenu->getName(); ?>
+                                            echo htmlspecialchars((string)$actionMenu->getName(), ENT_QUOTES); ?>
                                         </li>
                                     <?php
                                     endforeach; ?>

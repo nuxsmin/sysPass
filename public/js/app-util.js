@@ -128,14 +128,16 @@ sysPass.Util = function (log) {
     /**
      * Function to enable file uploading through a drag&drop or form
      * @param $obj
-     * @returns {{requestDoneAction: string, setRequestData: setRequestData, getRequestData: function(): {actionId: *, itemId: *, sk: *}, beforeSendAction: string, url: string, allowedExts: Array}}
+     * @param {boolean} staged Select files without sending until start() is called.
      */
-    const fileUpload = function ($obj) {
+    const fileUpload = function ($obj, staged = false) {
         let activeUploads = 0;
+        let selectedFiles = [];
 
         const updateUploadState = function () {
             const $status = $obj.parent().find(".sp-file-upload-status");
             const busy = activeUploads > 0;
+            options.busyAction?.(busy);
 
             if (busy) {
                 if (typeof $obj.addClass === "function") {
@@ -186,10 +188,6 @@ sysPass.Util = function (log) {
                     return;
                 }
 
-                if (typeof options.beforeSendAction === "function") {
-                    options.beforeSendAction();
-                }
-
                 handleFiles(this.files);
 
                 if (typeof $input.val === "function") {
@@ -214,9 +212,25 @@ sysPass.Util = function (log) {
             getRequestData: function () {
                 return requestData;
             },
-            beforeSendAction: "",
+            beforeSendAction: null,
             url: "",
-            allowedMime: []
+            allowedMime: [],
+            start: function () {
+                if (!staged || activeUploads || !selectedFiles.length || !options.url
+                    || options.beforeSendAction?.() === false) {
+                    return;
+                }
+
+                const files = selectedFiles;
+                selectedFiles = [];
+                options.selectionAction?.(selectedFiles);
+                try {
+                    files.forEach(sendFile);
+                } finally {
+                    // Staged imports collect sensitive options on every execution.
+                    Object.keys(requestData).forEach(key => delete requestData[key]);
+                }
+            }
         };
 
         /**
@@ -245,6 +259,10 @@ sysPass.Util = function (log) {
             opts.processData = false;
             opts.contentType = false;
             opts.data = fd;
+            if (staged) {
+                opts.useLoading = false;
+                opts.useStructuredErrors = typeof options.resultAction === "function";
+            }
 
             activeUploads += 1;
             updateUploadState();
@@ -264,10 +282,12 @@ sysPass.Util = function (log) {
                     options.requestDoneAction();
                 }
 
-                if (json) {
+                if (options.resultAction) {
+                    options.resultAction(file, json);
+                } else if (json) {
                     sysPassApp.msg.out(json);
                 }
-            }).always(finishUpload);
+            }, options.resultAction ? response => options.resultAction(file, response) : undefined).always(finishUpload);
 
         };
 
@@ -289,25 +309,50 @@ sysPass.Util = function (log) {
             return false;
         };
 
+        const reportValidation = function (file, message, legacyMessage = message) {
+            if (staged) {
+                options.validationErrorAction?.(file, message);
+            } else {
+                sysPassApp.msg.error(legacyMessage);
+            }
+        };
+
         /**
          * Checks the files and upload them
          */
         const handleFiles = function (filesArray) {
-            if (filesArray.length > 5) {
-                sysPassApp.msg.error(sysPassApp.config.LANG[17] + " (Max: 5)");
-                return;
+            if (staged) {
+                if (activeUploads || !filesArray.length) {
+                    return;
+                }
+                options.clearFeedbackAction?.();
+                selectedFiles = [];
+            } else if (typeof options.beforeSendAction === "function") {
+                options.beforeSendAction();
             }
 
-            for (let i = 0; i < filesArray.length; i++) {
-                const file = filesArray[i];
-
-                if (checkFileSize(file.size)) {
-                    sysPassApp.msg.error(sysPassApp.config.LANG[18] + "<br>" + file.name + " (Max: " + sysPassApp.config.FILES.MAX_SIZE + ")");
-                } else if (!checkFileMimeType(file.type)) {
-                    sysPassApp.msg.error(sysPassApp.config.LANG[19] + "<br>" + file.type);
-                } else {
-                    sendFile(filesArray[i]);
+            if (filesArray.length > 5) {
+                reportValidation(null, sysPassApp.config.LANG[17] + " (Max: 5)");
+            } else {
+                for (const file of Array.from(filesArray)) {
+                    if (checkFileSize(file.size)) {
+                        const message = sysPassApp.config.LANG[18];
+                        const limit = sysPassApp.config.FILES.MAX_SIZE;
+                        reportValidation(file, message + " (Max: " + limit + " kB)",
+                            message + "<br>" + file.name + " (Max: " + limit + ")");
+                    } else if (!checkFileMimeType(file.type)) {
+                        const message = sysPassApp.config.LANG[19];
+                        reportValidation(file, message, message + "<br>" + file.type);
+                    } else if (staged) {
+                        selectedFiles.push(file);
+                    } else {
+                        sendFile(file);
+                    }
                 }
+            }
+
+            if (staged) {
+                options.selectionAction?.(selectedFiles);
             }
         };
 
@@ -364,10 +409,6 @@ sysPass.Util = function (log) {
                     $obj.removeClass("is-dragover");
                 }
 
-                if (typeof options.beforeSendAction === "function") {
-                    options.beforeSendAction();
-                }
-
                 handleFiles(e.originalEvent.dataTransfer.files);
             });
 
@@ -375,12 +416,14 @@ sysPass.Util = function (log) {
                 fallback.click();
             });
 
-            $obj.on("keydown", function (e) {
-                if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
-                    e.preventDefault();
-                    fallback.click();
-                }
-            });
+            if (!staged) {
+                $obj.on("keydown", function (e) {
+                    if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+                        e.preventDefault();
+                        fallback.click();
+                    }
+                });
+            }
         };
 
 

@@ -54,13 +54,13 @@ use SP\Domain\File\Ports\FileHandlerFactoryInterface;
 use SP\Domain\Http\Ports\RequestService;
 use SP\Domain\Log\Providers\LogInterface;
 use SP\Domain\Notification\Ports\MailService;
-use SP\Domain\Plugin\Ports\PluginManagerService;
 use SP\Domain\Totp\Ports\TotpPolicyRepository;
 use SP\Domain\Totp\Ports\TotpRecoveryService;
 use SP\Domain\User\Models\UserGroup;
 use SP\Domain\User\Ports\UserGroupService;
 use SP\Domain\User\Ports\UserProfileService;
 use SP\Domain\User\Ports\UserService;
+use SP\Modules\Web\Html\ConfigKit;
 use SP\Modules\Web\Mvc\View\Components\DataTab;
 use SP\Modules\Web\Mvc\View\Components\SelectItem;
 use SP\Modules\Web\Mvc\View\Components\SelectItemAdapter;
@@ -89,10 +89,10 @@ final readonly class ConfigManagerPresenter
         private BackupFiles              $backupFiles,
         private PathsContext             $pathsContext,
         private FileHandlerFactoryInterface $fileHandlerFactory,
-        private PluginManagerService        $pluginManagerService,
         private TotpPolicyRepository        $totpPolicy,
         private TotpRecoveryService         $totpRecovery,
         private RequestService              $request,
+        private ConfigKit                   $configKit,
     ) {
     }
 
@@ -112,6 +112,7 @@ final readonly class ConfigManagerPresenter
     {
         $template = clone $this->view;
         $template->addTemplate('general');
+        $template->assign('ui', $this->configKit);
 
         $userDto = clone $this->context->getUserData();
 
@@ -172,10 +173,13 @@ final readonly class ConfigManagerPresenter
         return new DataTab(__('General'), $template);
     }
 
-    public function getAccounts(): DataTab
+    public function getAccounts(bool $showAccounts = true, bool $showWiki = true): DataTab
     {
         $template = clone $this->view;
         $template->addTemplate('accounts');
+        $template->assign('ui', $this->configKit);
+        $template->assign('showAccounts', $showAccounts);
+        $template->assign('showWiki', $showWiki);
         $template->assign('gdIsAvailable', $this->extensionChecker->checkGd());
 
         $mimeTypesAvailable = array_map(
@@ -198,23 +202,11 @@ final readonly class ConfigManagerPresenter
         return new DataTab(__('Accounts'), $template);
     }
 
-    public function getWiki(): DataTab
-    {
-        $template = clone $this->view;
-        $template->addTemplate('wiki');
-
-        $template->assign(
-            'curlIsAvailable',
-            $this->extensionChecker->checkCurl()
-        );
-
-        return new DataTab(__('Wiki'), $template);
-    }
-
     public function getLdap(): DataTab
     {
         $template = clone $this->view;
         $template->addTemplate('ldap');
+        $template->assign('ui', $this->configKit);
 
         $template->assign(
             'ldapIsAvailable',
@@ -273,6 +265,7 @@ final readonly class ConfigManagerPresenter
     {
         $template = clone $this->view;
         $template->addTemplate('mail');
+        $template->assign('ui', $this->configKit);
 
         $template->assign('mailSecurity', ['SSL', 'TLS']);
         $template->assign(
@@ -306,6 +299,7 @@ final readonly class ConfigManagerPresenter
     {
         $template = clone $this->view;
         $template->addTemplate('encryption');
+        $template->assign('ui', $this->configKit);
 
         $template->assign(
             'lastUpdateMPass',
@@ -341,6 +335,7 @@ final readonly class ConfigManagerPresenter
     {
         $template = clone $this->view;
         $template->addTemplate('backup');
+        $template->assign('ui', $this->configKit);
         $template->assign(
             'pharIsAvailable',
             $this->extensionChecker->checkPhar()
@@ -396,6 +391,7 @@ final readonly class ConfigManagerPresenter
     {
         $template = clone $this->view;
         $template->addTemplate('import');
+        $template->assign('ui', $this->configKit);
 
         $userDto = clone $this->context->getUserData();
 
@@ -417,11 +413,11 @@ final readonly class ConfigManagerPresenter
     {
         $template = clone $this->view;
         $template->addTemplate('info');
+        $template->assign('ui', $this->configKit);
 
         $userDto = clone $this->context->getUserData();
 
         $template->assign('dbInfo', $this->databaseUtil->getDBinfo());
-        $template->assign('plugins', $this->pluginManagerService->getEnabled());
         $template->assign('dbName', $this->configData->getDbName() . '@' . $this->configData->getDbHost());
         $template->assign(
             'configBackupDate',
@@ -451,5 +447,4 @@ final readonly class ConfigManagerPresenter
 
         return new DataTab(__('Information'), $template);
     }
-
 }

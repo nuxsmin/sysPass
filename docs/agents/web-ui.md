@@ -51,6 +51,23 @@ limitation and needs its own review of secret handling.
    reference or chosen theme conventions and the checks performed in the
    handoff.
 
+## Input fields and keyboard focus
+
+Input fields must preserve the original MDL underlined geometry and animated
+indigo focus indicator. Do not add a redundant outline enclosing the field.
+Keyboard navigation must remain accessible: keep a clearly visible focus
+indicator with sufficient contrast, preserve logical tab order, and ensure the
+indicator remains visible when reduced motion is requested. Other controls must
+also retain a visible keyboard focus indicator appropriate to their geometry.
+Verify focus and validation states at narrow widths and zoom, including after
+asynchronous replacement.
+
+The Material Blue theme uses the MDL label pseudo-element for standard fields.
+For fields with an external or static label, use the shared
+`textfield-focus-underline` mixin on the existing field wrapper. Both use the
+theme accent and a system highlight in forced colors. Keep composite dropdown
+and native select focus indicators on the control users operate.
+
 ## Choose the scope of each update
 
 | User interaction | Expected behavior |
@@ -130,14 +147,73 @@ addressable view.
    and refresh the affected content. If the selection becomes unavailable,
    select the fallback before moving focus.
 
+## Contextual help
+
+Use [ContextualHelp::render()](../../app/modules/web/Html/ContextualHelp.php)
+for short, optional explanations and compact reference examples. Supply a
+document-unique panel ID, the localized field or control label, and localized
+plain text. Use the existing Configuration kit helper for Configuration fields.
+Its generated description IDs also support `aria-describedby` on inputs.
+The renderer escapes every passage and example and supplies a localized
+accessible name, `aria-controls`, and `aria-expanded`. Avoid a separate title
+or MDL tooltip on the help button.
+
+Keep the 32px help button next to its associated control, label or unit. The
+[theme component](../../app/modules/web/themes/material-blue/css/_contextual-help.scss)
+uses the Material Icons `help_outline` glyph and semantic surface, text, border,
+accent and focus tokens. [The shared binder](../../public/js/app-triggers.js)
+delegates activation once per shell, anchors one native manual popover in the
+top layer and repositions it after DOM changes, on scroll and on resize. It
+closes help on repeated activation, outside activation, Escape, tab changes
+and fragment replacement. Moving keyboard focus outside the trigger and panel
+dismisses help so it cannot cover the next focused control.
+Escape closes help first inside dialogs. Keep focus in its current logical
+location and allow scrolling long help from the keyboard.
+
+Keep important behavior, consequences and security warnings visible and
+associate them with the relevant control. Keep essential operational
+instructions inline. Use documentation links for longer material with a
+documented destination. Retain diagnostic disclosures where users explicitly
+choose to expand detailed data and keep their summaries stationary. Action
+tooltips, status indicators and documentation links serve their own controls.
+
 ## Verify affected interactions
+
+Configuration → General, Accounts (including Wiki), LDAP, Mail, Encryption,
+Backup, Import accounts and Information share the configuration tab container,
+explicit section headings, shared contextual help,
+lightweight semantic status labels (`.sp-cfg-status--*` with Material icon +
+text, reserving `.sp-status-badge` for operational result logs), operation-specific
+labeled buttons without redundant operation icons, Material Icons font glyphs
+(`aria-hidden="true"`), and the shared visible secondary Back action.
+Configuration forms built with [the shared configuration kit](../../app/modules/web/Html/ConfigKit.php)
+use CSS Grid label/control rows (`.sp-cfg-row`, stacking automatically on narrow
+viewports), switch rows (`.sp-cfg-switch` with proximity/indentation `.sp-cfg-dependents`
+grouping without decorative vertical borders or per-row separators), underlined
+text/select controls aligned with Account details (`selectize-custom.scss` +
+inline `.password-actions`), and content-appropriate width variants (`xs`..`xl`,
+`full`). Keep essential switch and security descriptions visible inline
+(`.sp-cfg-switch__desc`, `.sp-cfg-notice`). Single-workflow tabs (**General**, **Mail**) place the Back button inside
+their primary `.sp-cfg-actions` bar; multi-workflow tabs retain separate operation
+groups with one page-level `back-action.inc` row. Accounts and Wiki share the
+**Accounts** tab as two sibling forms (`#frmAccounts` and `#frmWiki`) with
+independent save boundaries and ACL gates.
+
+Configuration → Information uses the shared configuration tab width, definition
+lists for diagnostic rows, native `<details>` disclosures for database statistics,
+PHP extensions, and OPcache, and the shared anchored contextual help popover for
+Language and Encrypted Session explanations. The diagnostic disclosures start
+collapsed. Keep PDO server statistics as text because the driver supplies one
+formatted string. Both Information download links use the theme's Material
+download icon and retain the existing visibility gate, which requires a readable
+log, application administrator privileges and a non-demo instance.
 
 Use [Testing](testing.md) for regression coverage and record the actual outcome
 of each applicable check in the handoff.
 
 The authenticated fixed-header shell gives the footer its own space below the scrolling
 content. When checking keyboard focus at narrow widths or browser zoom, confirm
-that the focused control and its outline stay clear of both the header and footer.
+that the focused control and its focus indicator stay clear of both the header and footer.
 
 - **Navigation and form updates.** Observe whether the action updates a region,
   replaces the main content or navigates to a complete Page. Exercise success

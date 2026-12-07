@@ -59,7 +59,7 @@
                 endif; ?>
 
                 <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
-                    <input id="h" name="h" type="text" required
+                    <input id="h" name="h" type="text" required aria-describedby="upgrade-code-hint"
                            class="mdl-textfield__input mdl-color-text--indigo-400"
                            autocomplete="off" autofocus>
                     <label class="mdl-textfield__label"
@@ -67,16 +67,9 @@
                         echo __('Security Code'); ?></label>
                 </div>
 
-                <div id="help-code"
-                     class="icon material-icons <?php
-                     echo $icons->help()->getClass(); ?>">
-                    <?php
-                    echo $icons->help()->getIcon(); ?>
-                </div>
-                <div class="mdl-tooltip mdl-tooltip--large" for="help-code">
-                    <?php
-                    echo __('This code is set in sysPass config file within the tag name "upgradekey"'); ?>
-                </div>
+                <p id="upgrade-code-hint" class="sp-field-hint">
+                    <?= htmlspecialchars(__('This code is set in sysPass config file within the tag name "upgradekey"'), ENT_QUOTES) ?>
+                </p>
 
                 <?php
                 if (Version::checkVersion($_getvar('version'), '130.16011001')
