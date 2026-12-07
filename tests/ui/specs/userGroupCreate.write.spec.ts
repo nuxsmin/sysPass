@@ -11,7 +11,7 @@ import type { Request } from '@playwright/test';
 import { FIXTURE } from '../src/fixture';
 import { ActionTracker, parseActionRoute } from '../src/readiness';
 import { expect, test, type SessionPage } from '../src/session';
-import { runTierBIndex, TIER_B_INDEX_CASES } from '../src/tier-b';
+import { navigateTierBIndex, runTierBIndex, TIER_B_INDEX_CASES } from '../src/tier-b';
 
 async function readGroupRows(page: SessionPage['page'], sk: string, search = '') {
   const response = await page.request.get('/index.php', {
@@ -70,7 +70,7 @@ test('New Group Save rejects duplicate member IDs and preserves groups and membe
       const app = (0, eval)('sysPassApp');
       return { sk: String(app.sk.get()), csrf: String(app.config.CSRF) };
     });
-    const { sk } = security;
+    const { sk, csrf } = security;
     const setup = await page.request.post('/index.php?r=userGroup/saveCreate', {
       headers: { 'X-CSRF': security.csrf },
       form: { name: existingName, 'users[]': memberId, sk, isAjax: '1' },
@@ -79,15 +79,18 @@ test('New Group Save rejects duplicate member IDs and preserves groups and membe
     expect((await setup.json()).status).toBe('OK');
     const existing = await readGroupRows(page, sk, existingName);
     expect(existing).toEqual([{ id: expect.stringMatching(/^\d+$/), fields: expect.arrayContaining([existingName]) }]);
-    groupId = existing[0]?.id ?? '';
+    const id = existing[0]?.id ?? '';
+    groupId = id;
     const groupsBefore = await readGroupRows(page, sk);
     expect(groupsBefore).toContainEqual(existing[0]);
     const membersBefore = await readMemberIds(page, sk, groupId);
     expect(membersBefore).toEqual([memberId]);
 
+    await navigateTierBIndex(page, tracker, TIER_B_INDEX_CASES.accessManager);
     const grid = page.locator('#data-table-tblGroups');
     const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
-    await page.locator(`#tabsHeader a[href="#${await panel.getAttribute('id')}"]`).click();
+    const tabIndex = await panel.getAttribute('data-tab-index');
+    await page.locator(`[data-tab-list] a[href="#${await panel.getAttribute('id')}"]`).click();
     const [opened] = await Promise.all([
       page.waitForResponse((response) =>
         response.request().method() === 'GET' && parseActionRoute(response.url()) === 'userGroup/create'),
@@ -142,6 +145,100 @@ test('New Group Save rejects duplicate member IDs and preserves groups and membe
     expect(await readGroupRows(page, sk)).toEqual(groupsBefore);
     expect(await readGroupRows(page, sk, rejectedName)).toEqual([]);
     expect(await readMemberIds(page, sk, groupId)).toEqual(membersBefore);
+
+    await test.step('Edit Group Save rejects a duplicate name and persists a corrected edit', async () => {
+      await page.locator('#box-popup .btn-popup-close').click();
+      await expect(form).toHaveCount(0);
+      await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
+      const row = grid.locator(`tr[data-item-id="${id}"]`);
+      const edit = row.locator('[data-onclick="appMgmt/show"][data-action-route="userGroup/edit"]');
+      const editRoute = `userGroup/edit/${id}`;
+      const editSaveRoute = `userGroup/saveEdit/${id}`;
+      const [editOpened] = await Promise.all([
+        page.waitForResponse((response) =>
+          response.request().method() === 'GET' && new URL(response.url()).searchParams.get('r') === editRoute),
+        edit.click(),
+      ]);
+      expect(editOpened.status()).toBe(200);
+      expect((await editOpened.json()).status).toBe('OK');
+      await expect(form).toHaveAttribute('method', 'post');
+      await expect(form).toHaveAttribute('data-onsubmit', 'appMgmt/save');
+      await expect(form).toHaveAttribute('data-action-route', editSaveRoute);
+      await expect(form.locator('[name="name"]')).toHaveValue(existingName);
+
+      const duplicateName = FIXTURE.names.restrictedGroup;
+      const updatedName = `Updated Group ${suffix}`;
+      const updatedDescription = 'Updated group description';
+      const addedMember = String(FIXTURE.ids.users.demo);
+      const editedMembers = [memberId, addedMember].sort();
+      const save = page.locator('button[form="frmGroups"]');
+      const isEditSave = (request: Request) =>
+        request.method() === 'POST' && new URL(request.url()).searchParams.get('r') === editSaveRoute;
+      const expectEditPayload = (request: Request, name: string) => {
+        expect(new URL(request.url()).pathname).toBe('/index.php');
+        expect(request.headers()['content-type']).toContain('application/x-www-form-urlencoded');
+        expect(request.headers()['x-csrf'] === csrf, 'Save must use the active CSRF token').toBe(true);
+        const fields = new URLSearchParams(request.postData() ?? '');
+        expect(fields.getAll('name')).toEqual([name]);
+        expect(fields.getAll('description')).toEqual([updatedDescription]);
+        expect(fields.getAll('users[]').sort()).toEqual(editedMembers);
+        expect(fields.getAll('isAjax')).toEqual(['1']);
+        expect(fields.getAll('sk').length === 1 && fields.get('sk') === sk, 'Save must use the active session key').toBe(true);
+      };
+
+      await form.locator('[name="name"]').fill(duplicateName);
+      await form.locator('[name="description"]').fill(updatedDescription);
+      await form.locator('#selUsers + .selectize-control input').click();
+      await page.locator(`.selectize-dropdown:visible [data-selectable][data-value="${addedMember}"]`).click();
+      const rejectedAt = Date.now();
+      const [editRejected] = await Promise.all([
+        page.waitForResponse((response) => isEditSave(response.request())),
+        save.click(),
+      ]);
+      expectEditPayload(editRejected.request(), duplicateName);
+      expect(editRejected.status()).toBe(200);
+      const editError = await editRejected.json();
+      expect(editError).toEqual({ status: 'ERROR', description: 'Duplicated group name', data: null });
+      await expect(page.locator('#toast-container .toast-error .toast-message')).toContainText(editError.description);
+      await tracker.waitForQuiet(rejectedAt);
+      expect(tracker.actionCount('userGroup/saveEdit', rejectedAt)).toBe(1);
+      expect(tracker.actionCount('accessManager/index', rejectedAt)).toBe(0);
+      await expect(page.locator('#toast-container .toast-success')).toHaveCount(0);
+      await expect(form.locator('[name="name"]')).toHaveValue(duplicateName);
+      await expect(form.locator('[name="description"]')).toHaveValue(updatedDescription);
+      expect(await form.locator('#selUsers').evaluate((select: HTMLSelectElement) =>
+        Array.from(select.selectedOptions, (option) => option.value).sort(),
+      )).toEqual(editedMembers);
+      await expect(save).toBeEnabled();
+      expect(await readGroupRows(page, sk)).toEqual(groupsBefore);
+      expect(await readMemberIds(page, sk, id)).toEqual(membersBefore);
+
+      await form.locator('[name="name"]').fill(updatedName);
+      const savedAt = Date.now();
+      const [saved, refreshed] = await Promise.all([
+        page.waitForResponse((response) => isEditSave(response.request())),
+        page.waitForResponse((response) =>
+          response.request().method() === 'GET'
+          && parseActionRoute(response.url()) === 'accessManager/index'
+          && new URL(response.url()).searchParams.get('tabIndex') === tabIndex),
+        save.click(),
+      ]);
+      expectEditPayload(saved.request(), updatedName);
+      expect(saved.status()).toBe(200);
+      expect(await saved.json()).toEqual({ status: 'OK', description: 'Group updated', data: null });
+      expect(refreshed.status()).toBe(200);
+      await expect(page.locator('#toast-container .toast-success .toast-message')).toHaveText('Group updated');
+      await expect(form).toHaveCount(0);
+      await expect(row).toContainText(updatedName);
+      await tracker.waitForQuiet(savedAt);
+      expect(tracker.actionCount('userGroup/saveEdit', savedAt)).toBe(1);
+      expect(tracker.actionCount('accessManager/index', savedAt)).toBe(1);
+      expect(await readGroupRows(page, sk, updatedName)).toEqual([
+        { id, fields: expect.arrayContaining([updatedName, updatedDescription]) },
+      ]);
+      expect(await readGroupRows(page, sk, existingName)).toEqual([]);
+      expect(await readMemberIds(page, sk, id)).toEqual(editedMembers);
+    });
   } finally {
     page.off('request', recordRequest);
     tracker.dispose();

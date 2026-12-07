@@ -34,12 +34,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 659 | 1194 | 55.2% | 659 | 209 | 2 | 217 | 107 | 0 | 79 | 88 | 0 |
-| Execution-verified requirements | 659 | 1194 | 55.2% | 659 | 209 | 2 | 217 | 107 | 0 | 79 | 88 | 0 |
+| All requirements | 662 | 1194 | 55.4% | 662 | 209 | 2 | 214 | 107 | 0 | 79 | 88 | 0 |
+| Execution-verified requirements | 662 | 1194 | 55.4% | 662 | 209 | 2 | 214 | 107 | 0 | 79 | 88 | 0 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts | 148 | 229 | 64.6% | 148 | 31 | 0 | 29 | 21 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| module / administration | 436 | 681 | 64.0% | 436 | 81 | 0 | 135 | 29 | 0 | 37 | 61 | 0 |
+| module / administration | 439 | 681 | 64.5% | 439 | 81 | 0 | 132 | 29 | 0 | 37 | 61 | 0 |
 | module / administration/shared | 20 | 27 | 74.1% | 20 | 2 | 0 | 2 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
@@ -48,11 +48,11 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / shell | 12 | 79 | 15.2% | 12 | 21 | 2 | 16 | 28 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 19 | 145 | 13.1% | 19 | 66 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| priority / P1 | 521 | 687 | 75.8% | 521 | 47 | 2 | 85 | 32 | 0 | 0 | 54 | 0 |
+| priority / P1 | 524 | 687 | 76.3% | 524 | 47 | 2 | 82 | 32 | 0 | 0 | 54 | 0 |
 | priority / P2 | 64 | 221 | 29.0% | 64 | 53 | 0 | 56 | 48 | 0 | 0 | 15 | 0 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
-| testing_layer / browser_wiring | 248 | 423 | 58.6% | 248 | 16 | 2 | 100 | 57 | 0 | 62 | 31 | 0 |
-| testing_layer / browser_write | 53 | 72 | 73.6% | 53 | 2 | 0 | 17 | 0 | 0 | 17 | 4 | 0 |
+| testing_layer / browser_wiring | 250 | 423 | 59.1% | 250 | 16 | 2 | 98 | 57 | 0 | 62 | 31 | 0 |
+| testing_layer / browser_write | 54 | 72 | 75.0% | 54 | 2 | 0 | 16 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 154 | 218 | 70.6% | 154 | 16 | 0 | 44 | 4 | 0 | 0 | 19 | 0 |
@@ -75,8 +75,8 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / metadata_and_tags | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / persistence | 49 | 70 | 70.0% | 49 | 11 | 0 | 10 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / preservation | 49 | 70 | 70.0% | 49 | 5 | 0 | 16 | 0 | 0 | 0 | 6 | 0 |
-| scenario_type / read_back | 53 | 72 | 73.6% | 53 | 2 | 0 | 17 | 0 | 0 | 17 | 4 | 0 |
-| scenario_type / rejection | 143 | 329 | 43.5% | 143 | 34 | 0 | 57 | 95 | 0 | 31 | 30 | 0 |
+| scenario_type / read_back | 54 | 72 | 75.0% | 54 | 2 | 0 | 16 | 0 | 0 | 17 | 4 | 0 |
+| scenario_type / rejection | 144 | 329 | 43.8% | 144 | 34 | 0 | 56 | 95 | 0 | 31 | 30 | 0 |
 | scenario_type / search_pagination | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_all | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_any | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -88,15 +88,15 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 167 | 343 | 48.7% | 167 | 99 | 2 | 68 | 7 | 0 | 31 | 15 | 0 |
+| scenario_type / success | 168 | 343 | 49.0% | 168 | 99 | 2 | 67 | 7 | 0 | 31 | 15 | 0 |
 | scenario_type / transport | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | php_http / success | 73 | 155 | 47.1% | 73 | 79 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 56 | 152 | 36.8% | 56 | 32 | 0 | 19 | 45 | 0 | 0 | 10 | 0 |
-| browser_wiring / success | 93 | 178 | 52.2% | 93 | 14 | 2 | 62 | 7 | 0 | 31 | 8 | 0 |
-| browser_wiring / rejection | 87 | 177 | 49.2% | 87 | 2 | 0 | 38 | 50 | 0 | 31 | 10 | 0 |
+| browser_wiring / success | 94 | 178 | 52.8% | 94 | 14 | 2 | 61 | 7 | 0 | 31 | 8 | 0 |
+| browser_wiring / rejection | 88 | 177 | 49.7% | 88 | 2 | 0 | 37 | 50 | 0 | 31 | 10 | 0 |
 
 ## Execution status by testing layer
 
@@ -104,8 +104,8 @@ A case result establishes execution of the mapped test. Structural status record
 
 | Layer | Passed | Failed | Skipped | Blocked | Not run | Unknown |
 | --- | --- | --- | --- | --- | --- | --- |
-| browser_wiring | 263 | 0 | 0 | 0 | 253 | 0 |
-| browser_write | 53 | 0 | 0 | 0 | 40 | 0 |
+| browser_wiring | 265 | 0 | 0 | 0 | 251 | 0 |
+| browser_write | 54 | 0 | 0 | 0 | 39 | 0 |
 | javascript | 10 | 0 | 0 | 0 | 15 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
 | php_db | 175 | 0 | 0 | 0 | 62 | 0 |
@@ -118,7 +118,7 @@ A case result establishes execution of the mapped test. Structural status record
 | New static entries | 43 | — | Total discoverable actions is unknown |
 | Runtime observation | 54 | 227 | Catalogued non-background bindings conservatively matched by runtime selectors |
 | Controller traceability | 223 | 223 | Catalogued bindings assigned a candidate backend action |
-| Full contract | 74 | 233 | Catalogued bindings including excluded/background scope |
+| Full contract | 75 | 233 | Catalogued bindings including excluded/background scope |
 
 ## Interaction matrix
 
@@ -195,7 +195,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ADM-ACCESS-SAVE | administration | UI-ADM-ACCESS-SAVE-B-USERGROUP-CREATE · `#data-table-tblUsers [data-onclick="appMgmt/show"]`, `#data-table-tblGroups ...`, `#data-table-tblProfiles ...`; forms `#frmUsers`, `#frmGroups`, `#frmProfile` | ACT-GET-USERGROUP-CREATE | partial | missing / undefined | missing | missing | partial | P1 | GAP-ACT-GET-USERGROUP-CREATE-SUCCESS-PHP-HTTP GAP-ACT-GET-USERGROUP-CREATE-REJECTION-PHP-HTTP GAP-ACT-GET-USERGROUP-CREATE-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-CREATE-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-CREATE-REJECTION-BROWSER-WIRING |
 | UI-ADM-ACCESS-SAVE | administration | UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT · `#data-table-tblUsers [data-onclick="appMgmt/show"]`, `#data-table-tblGroups ...`, `#data-table-tblProfiles ...`; forms `#frmUsers`, `#frmGroups`, `#frmProfile` | ACT-GET-USERGROUP-EDIT | partial | partial | missing | missing | partial | P1 | GAP-ACT-GET-USERGROUP-EDIT-SUCCESS-PHP-HTTP GAP-ACT-GET-USERGROUP-EDIT-REJECTION-PHP-HTTP GAP-ACT-GET-USERGROUP-EDIT-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-REJECTION-BROWSER-WIRING |
 | UI-ADM-ACCESS-SAVE | administration | UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE · New Group control in the Groups tab, then the Save button for `#frmGroups` | ACT-POST-USERGROUP-SAVECREATE | covered | partial | missing | covered | partial | P1 | GAP-ACT-POST-USERGROUP-SAVECREATE-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-READ-BACK-BROWSER-WRITE |
-| UI-ADM-ACCESS-SAVE | administration | UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT · `#data-table-tblUsers [data-onclick="appMgmt/show"]`, `#data-table-tblGroups ...`, `#data-table-tblProfiles ...`; forms `#frmUsers`, `#frmGroups`, `#frmProfile` | ACT-POST-USERGROUP-SAVEEDIT | covered | covered | missing | missing | partial | P1 | GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-REJECTION-BROWSER-WIRING GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-READ-BACK-BROWSER-WRITE |
+| UI-ADM-ACCESS-SAVE | administration | UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT · `#data-table-tblUsers [data-onclick="appMgmt/show"]`, `#data-table-tblGroups ...`, `#data-table-tblProfiles ...`; forms `#frmUsers`, `#frmGroups`, `#frmProfile` | ACT-POST-USERGROUP-SAVEEDIT | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-ACCESS-SAVE | administration | UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE · `#data-table-tblUsers [data-onclick="appMgmt/show"]`, `#data-table-tblGroups ...`, `#data-table-tblProfiles ...`; forms `#frmUsers`, `#frmGroups`, `#frmProfile` | ACT-GET-USERPROFILE-CREATE | partial | missing / undefined | missing | missing | partial | P1 | GAP-ACT-GET-USERPROFILE-CREATE-SUCCESS-PHP-HTTP GAP-ACT-GET-USERPROFILE-CREATE-REJECTION-PHP-HTTP GAP-ACT-GET-USERPROFILE-CREATE-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-REJECTION-BROWSER-WIRING |
 | UI-ADM-ACCESS-SAVE | administration | UI-ADM-ACCESS-SAVE-B-USERPROFILE-EDIT · `#data-table-tblUsers [data-onclick="appMgmt/show"]`, `#data-table-tblGroups ...`, `#data-table-tblProfiles ...`; forms `#frmUsers`, `#frmGroups`, `#frmProfile` | ACT-GET-USERPROFILE-EDIT | partial | missing / undefined | missing | missing | partial | P1 | GAP-ACT-GET-USERPROFILE-EDIT-SUCCESS-PHP-HTTP GAP-ACT-GET-USERPROFILE-EDIT-REJECTION-PHP-HTTP GAP-ACT-GET-USERPROFILE-EDIT-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ACCESS-SAVE-B-USERPROFILE-EDIT-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ACCESS-SAVE-B-USERPROFILE-EDIT-REJECTION-BROWSER-WIRING |
 | UI-ADM-ACCESS-SAVE | administration | UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE · `#data-table-tblUsers [data-onclick="appMgmt/show"]`, `#data-table-tblGroups ...`, `#data-table-tblProfiles ...`; forms `#frmUsers`, `#frmGroups`, `#frmProfile` | ACT-POST-USERPROFILE-SAVECREATE | partial | missing | missing | missing | partial | P1 | GAP-ACT-POST-USERPROFILE-SAVECREATE-SUCCESS-PHP-HTTP GAP-ACT-POST-USERPROFILE-SAVECREATE-REJECTION-PHP-HTTP GAP-ACT-POST-USERPROFILE-SAVECREATE-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-USERPROFILE-SAVECREATE-PERSISTENCE-PHP-DB GAP-ACT-POST-USERPROFILE-SAVECREATE-PRESERVATION-PHP-DB GAP-ACT-POST-USERPROFILE-SAVECREATE-AUDIT-PHP-DB GAP-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-REJECTION-BROWSER-WIRING GAP-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-READ-BACK-BROWSER-WRITE |
@@ -971,7 +971,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-USERCREATE-WRITE-SPEC-TS-SUCCESS-AND-READBACK | [tests/ui/specs/userCreate.write.spec.ts:150](../../../tests/ui/specs/userCreate.write.spec.ts#L150) | WRITE reporting-only userCreate.write.spec.ts | The fixture administrator opens the rendered New User control and clicks the Save button for #frmUsers. Assert a single POST to user/saveCreate with the submitted name, login, email, group and profile, and one encrypted RSA block per password field. Assert HTTP 200 and the exact User added OK envelope, a success toast with the returned description, a closed editor, and one refresh of the same Access Manager tab that shows the new user. An independent authorized user/search finds no matching login before Save and one row with a new ID, the expected name and login, and the selected group and profile after Save. An independent authorized user/view for that ID confirms the stored email. |
 | TEST-USEROPERATIONSBOUNDARYTEST-PHP-USERCREATEENFORCESSESSIONTOKENANDPERMISSION | [tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php:662](../../../tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php#L662) | PHPUnit modules integration | POST valid ordinary new-user fields through the production Web routing, session guards, CSRF check, ACL, controller and form. Assert exact HTTP statuses and JSON envelopes for anonymous, incomplete and expired sessions, missing and invalid request tokens, and an active user without create permission. Every denial requires zero UserService::create calls. An active user manager and an application administrator with matching tokens each call create exactly once with the expected login and receive the exact success envelope. |
 | TEST-USERGROUP-SAVECREATE-SUCCESS-PERSISTENCE-AUDIT | [tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php:838](../../../tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php#L838) | PHPUnit modules integration with disposable MariaDB | The fixture administrator posts valid group details and two distinct existing member IDs through production Web routing, ACL and form validation. Assert HTTP 200 and the exact OK envelope with description Group added and null data. Independent SQL snapshots show one new UserGroup row with a generated ID and the submitted name and description. Exactly two new UserToUserGroup rows link the expected members to that ID. Earlier group and membership rows are unchanged. With create logging enabled, independent SQL reads confirm exactly one new create.userGroup event. It records the fixture actor ID and login, INFO level, and the created group name. Earlier create.userGroup rows are unchanged. |
-| TEST-USERGROUPCREATE-WRITE-SPEC-TS-DUPLICATE-MEMBER-REJECTION-PRESERVATION | [tests/ui/specs/userGroupCreate.write.spec.ts:48](../../../tests/ui/specs/userGroupCreate.write.spec.ts#L48) | WRITE reporting-only userGroupCreate.write.spec.ts | The fixture administrator opens the rendered New Group control and selects a member. Since Selectize keeps selections unique, the test appends one hidden duplicate users[] field before clicking the rendered Save button for #frmGroups. Assert one POST with both copies of the member ID and the real HTTP 200 ERROR envelope with Integrity constraint and a duplicate-membership detail. Assert the returned error toast, retained form values, and no success toast or Access Manager refresh. Independent authorized userGroup/search and userGroup/edit requests verify the same group list and synthetic control group membership, and no group with the rejected name. |
+| TEST-USERGROUPCREATE-WRITE-SPEC-TS-DUPLICATE-MEMBER-REJECTION-PRESERVATION | [tests/ui/specs/userGroupCreate.write.spec.ts:48](../../../tests/ui/specs/userGroupCreate.write.spec.ts#L48) | WRITE reporting-only userGroupCreate.write.spec.ts | The fixture administrator opens the rendered New Group control and selects a member. Since Selectize keeps selections unique, the test appends one hidden duplicate users[] field before clicking the rendered Save button for #frmGroups. Assert one POST with both copies of the member ID and the real HTTP 200 ERROR envelope with Integrity constraint and a duplicate-membership detail. Assert the returned error toast, retained form values, and no success toast or Access Manager refresh. Independent authorized userGroup/search and userGroup/edit requests verify the same group list and synthetic control group membership, and no group with the rejected name. Clicking Save in the rendered group editor sends one authenticated POST to the exact group ID with its corrected name, description and members. HTTP 200 OK renders the success toast, closes the editor, and refreshes the same tab once. Submitting the name of a different existing group sends one live POST and receives HTTP 200 ERROR with Duplicated group name and null data. The error toast appears, draft fields and members are retained, and Save stays enabled without a success toast or tab refresh. Independent group and membership reads confirm preservation. After the rendered Save, independent authorized group search finds the same ID under the new name with the updated description and no result for the prior name. A fresh authorized edit GET shows the added member and existing member. |
 | TEST-CLIENTTEST-PHP-SAVEEDITREJECTSMISSINGCLIENTNAME | [tests/SP/Modules/Web/Controllers/Client/ClientTest.php:167](../../../tests/SP/Modules/Web/Controllers/Client/ClientTest.php#L167) | PHPUnit modules integration | The POST sends a blank name through the production ClientForm and asserts HTTP 400 and the exact ERROR envelope with description A client name needed and null data. |
 | TEST-VAULTMETADATADBINTEGRATIONTEST-CLIENT-SAVEEDIT | [tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php:62](../../../tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php#L62) | PHPUnit modules integration | With real ACL, the fixture administrator posts a blank name and then a valid edit. Independent SQL reads compare client rows, custom-field rows and edit.client events before and after the rejection. After success, reads check the scoped metadata and custom-field update and one new audit event. |
 | TEST-VAULTMETADATADBINTEGRATIONTEST-CLIENT-SAVEEDIT-GLOBAL | [tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php:136](../../../tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php#L136) | PHPUnit modules integration | POST client/saveEdit/1 starts from the synthetic client with isGlobal=0. The request sends the rendered checkbox value isglobal=on. The route returns OK and independent SQL sees 1. A second successful POST omits isglobal and independent SQL sees 0. The separate post-merge DB case verifies the other edited fields and preservation of unrelated rows. |
@@ -1052,6 +1052,9 @@ A case result establishes execution of the mapped test. Structural status record
 
 | Run | Command | Status | Exit | Counts | Retained artifact | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
+| RUN-JS-USERGROUP-APPMGMT-SAVE-REGRESSIONS-20261207 | `node --test-name-pattern='appMgmt.save' tests/js/app-actions.test.mjs` | passed | 0 | {'passed': 4, 'failed': 0, 'skipped': 52, 'unit': 'cases'} | — | Shared App Management Save handler regressions. The name filter skipped 52 cases. |
+| ui-smoke.setup-20261207T000025Z-2231321 | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS='userGroupCreate.write.spec.ts' .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | failed | 1 | {'passed': 0, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/ui-smoke.setup-20261207T000025Z-2231321/run-summary.json | Preflight failed before provisioning or browser execution. The artifact canary missed a failure record and the switch-test subprocess exited 139. |
+| sp-ui-smoke.s1J6YF-20261207T000141Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS='userGroupCreate.write.spec.ts' taskset -c 0-3 .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.s1J6YF-20261207T000141Z/run-summary.json | With CPU affinity reduced to four cores, all 358 harness tests passed and the one selected browser case passed on its first attempt. The case covers the existing Create rejection and the rendered Edit rejection, corrected Save and independent readback. The extended spec was present in the working tree. |
 | RUN-PHP-DB-USERGROUP-SAVEEDIT-FIRST-20261207 | `.ai-cli/bin/ai-run --timeout 300 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/UserGroup/UserGroupDbIntegrationTest.php` | passed | 0 | {'passed': 6, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | Six cases, 72 assertions and three PHPUnit notices on a disposable MariaDB 10.3 fixture. The extended test was present in the working tree. Runner-owned container removed. |
 | RUN-PHP-DB-USERGROUP-SAVEEDIT-CONTRACT-20261207 | `.ai-cli/bin/ai-run --timeout 300 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --display-phpunit-notices tests/SP/Modules/Web/Controllers/UserGroup/UserGroupDbIntegrationTest.php` | passed | 0 | {'passed': 6, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | Fresh disposable MariaDB 10.3 fixture with PHP_DOCKER_NETWORK=host, DB_SERVER=127.0.0.1 and DB_PORT=3306. Six cases and 72 assertions passed. The three notices identified existing mocked ACL tests for view, edit and saveEdit denial. The extended case emitted no notice. Runner-owned container removed. |
 | RUN-PHP-HTTP-USERGROUP-SAVEEDIT-REGRESSIONS-20261207 | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --display-phpunit-notices tests/SP/Modules/Web/Controllers/UserGroup/UserGroupTest.php` | passed | 0 | {'passed': 8, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | Eight existing HTTP integration regressions passed with 40 assertions. |

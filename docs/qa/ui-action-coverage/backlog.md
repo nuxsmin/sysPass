@@ -724,32 +724,6 @@ Browser calls to this create route are fixture setup via page.request.post. The 
 - Blockers — —
 - Acceptance — Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for userGroup/saveEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for userGroup/saveEdit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT
-- Traceability — REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-REJECTION-BROWSER-WIRING, GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/UserGroup/SaveEditController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for userGroup/saveEdit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for userGroup/saveEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for userGroup/saveEdit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT
-- Traceability — REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/UserGroup/SaveEditController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for userGroup/saveEdit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for userProfile/create
 
 Resolve the exact missing evidence described for this scenario.
@@ -1249,19 +1223,6 @@ Browser calls to this create route are fixture setup via page.request.post. The 
 - Sources — app/modules/web/Controllers/UserGroup/SaveCreateController.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for userGroup/saveEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed committed browser workflow specs and synthetic setup/cleanup calls for userGroup/saveEdit in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT
-- Traceability — REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-READ-BACK-BROWSER-WRITE, GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/UserGroup/SaveEditController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed committed browser workflow specs and synthetic setup/cleanup calls for userGroup/saveEdit in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for userProfile/saveCreate
 

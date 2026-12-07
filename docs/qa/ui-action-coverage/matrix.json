@@ -45715,16 +45715,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USERGROUPCREATE-WRITE-SPEC-TS-DUPLICATE-MEMBER-REJECTION-PRESERVATION"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-SUCCESS-BROWSER-WIRING-2",
+        "EV-USERGROUP-SAVEEDIT-SUCCESS-BROWSER-WIRING",
+        "EV-USERGROUP-SAVEEDIT-SUCCESS-BROWSER-WIRING-RUN-1"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "15b42220216baa71641e662c77d73fff5502f463"
     },
     {
       "id": "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-REJECTION-BROWSER-WIRING",
@@ -45732,16 +45735,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USERGROUPCREATE-WRITE-SPEC-TS-DUPLICATE-MEMBER-REJECTION-PRESERVATION"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-REJECTION-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-REJECTION-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-REJECTION-BROWSER-WIRING-2",
+        "EV-USERGROUP-SAVEEDIT-REJECTION-BROWSER-WIRING",
+        "EV-USERGROUP-SAVEEDIT-REJECTION-BROWSER-WIRING-RUN-1"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "15b42220216baa71641e662c77d73fff5502f463"
     },
     {
       "id": "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-READ-BACK-BROWSER-WRITE",
@@ -45749,16 +45755,19 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USERGROUPCREATE-WRITE-SPEC-TS-DUPLICATE-MEMBER-REJECTION-PRESERVATION"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-READ-BACK-BROWSER-WRITE-1",
-        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-READ-BACK-BROWSER-WRITE-2"
+        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-READ-BACK-BROWSER-WRITE-2",
+        "EV-USERGROUP-SAVEEDIT-READ-BACK-BROWSER-WRITE",
+        "EV-USERGROUP-SAVEEDIT-READ-BACK-BROWSER-WRITE-RUN-1"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "15b42220216baa71641e662c77d73fff5502f463"
     },
     {
       "id": "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-SUCCESS-BROWSER-WIRING",
@@ -65148,13 +65157,16 @@
       },
       "case": "New Group Save rejects duplicate member IDs and preserves groups and memberships",
       "layer": "browser_wiring",
-      "assertions": "The fixture administrator opens the rendered New Group control and selects a member. Since Selectize keeps selections unique, the test appends one hidden duplicate users[] field before clicking the rendered Save button for #frmGroups. Assert one POST with both copies of the member ID and the real HTTP 200 ERROR envelope with Integrity constraint and a duplicate-membership detail. Assert the returned error toast, retained form values, and no success toast or Access Manager refresh. Independent authorized userGroup/search and userGroup/edit requests verify the same group list and synthetic control group membership, and no group with the rejected name.",
+      "assertions": "The fixture administrator opens the rendered New Group control and selects a member. Since Selectize keeps selections unique, the test appends one hidden duplicate users[] field before clicking the rendered Save button for #frmGroups. Assert one POST with both copies of the member ID and the real HTTP 200 ERROR envelope with Integrity constraint and a duplicate-membership detail. Assert the returned error toast, retained form values, and no success toast or Access Manager refresh. Independent authorized userGroup/search and userGroup/edit requests verify the same group list and synthetic control group membership, and no group with the rejected name. Clicking Save in the rendered group editor sends one authenticated POST to the exact group ID with its corrected name, description and members. HTTP 200 OK renders the success toast, closes the editor, and refreshes the same tab once. Submitting the name of a different existing group sends one live POST and receives HTTP 200 ERROR with Duplicated group name and null data. The error toast appears, draft fields and members are retained, and Save stays enabled without a success toast or tab refresh. Independent group and membership reads confirm preservation. After the rendered Save, independent authorized group search finds the same ID under the new name with the updated description and no result for the prior name. A fresh authorized edit GET shows the added member and existing member.",
       "mocking": "No request interception. The test form adds a duplicate member field; requests and responses use the live Web app and disposable synthetic data.",
       "real_persistence": true,
       "independent_read_back": true,
       "selection": "WRITE reporting-only userGroupCreate.write.spec.ts",
       "requirement_ids": [
-        "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-REJECTION-BROWSER-WIRING"
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-REJECTION-BROWSER-WIRING",
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-REJECTION-BROWSER-WIRING",
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-READ-BACK-BROWSER-WRITE"
       ]
     },
     {
@@ -66536,6 +66548,114 @@
     }
   ],
   "evidence": [
+    {
+      "id": "EV-USERGROUP-SAVEEDIT-SUCCESS-BROWSER-WIRING",
+      "type": "source_inspection",
+      "commit": "15b42220216baa71641e662c77d73fff5502f463",
+      "test_id": "TEST-USERGROUPCREATE-WRITE-SPEC-TS-DUPLICATE-MEMBER-REJECTION-PRESERVATION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/userGroupCreate.write.spec.ts",
+        "line": 149
+      },
+      "detail": "Clicking Save in the rendered group editor sends one authenticated POST to the exact group ID with its corrected name, description and members. HTTP 200 OK renders the success toast, closes the editor, and refreshes the same tab once.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERGROUP-SAVEEDIT-SUCCESS-BROWSER-WIRING-RUN-1",
+      "type": "local_test_execution",
+      "commit": "15b42220216baa71641e662c77d73fff5502f463",
+      "test_id": "TEST-USERGROUPCREATE-WRITE-SPEC-TS-DUPLICATE-MEMBER-REJECTION-PRESERVATION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-USERGROUP-SAVEEDIT-2-20261207",
+      "locator": {
+        "path": "tests/ui/specs/userGroupCreate.write.spec.ts",
+        "line": 48
+      },
+      "detail": "With CPU affinity reduced to four cores, all 358 harness tests passed and the one selected browser case passed on its first attempt. The case covers the existing Create rejection and the rendered Edit rejection, corrected Save and independent readback. The extended spec was present in the working tree.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New Group Save rejects duplicate member IDs and preserves groups and memberships"
+      ]
+    },
+    {
+      "id": "EV-USERGROUP-SAVEEDIT-REJECTION-BROWSER-WIRING",
+      "type": "source_inspection",
+      "commit": "15b42220216baa71641e662c77d73fff5502f463",
+      "test_id": "TEST-USERGROUPCREATE-WRITE-SPEC-TS-DUPLICATE-MEMBER-REJECTION-PRESERVATION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/userGroupCreate.write.spec.ts",
+        "line": 149
+      },
+      "detail": "Submitting the name of a different existing group sends one live POST and receives HTTP 200 ERROR with Duplicated group name and null data. The error toast appears, draft fields and members are retained, and Save stays enabled without a success toast or tab refresh. Independent group and membership reads confirm preservation.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERGROUP-SAVEEDIT-REJECTION-BROWSER-WIRING-RUN-1",
+      "type": "local_test_execution",
+      "commit": "15b42220216baa71641e662c77d73fff5502f463",
+      "test_id": "TEST-USERGROUPCREATE-WRITE-SPEC-TS-DUPLICATE-MEMBER-REJECTION-PRESERVATION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-USERGROUP-SAVEEDIT-2-20261207",
+      "locator": {
+        "path": "tests/ui/specs/userGroupCreate.write.spec.ts",
+        "line": 48
+      },
+      "detail": "With CPU affinity reduced to four cores, all 358 harness tests passed and the one selected browser case passed on its first attempt. The case covers the existing Create rejection and the rendered Edit rejection, corrected Save and independent readback. The extended spec was present in the working tree.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New Group Save rejects duplicate member IDs and preserves groups and memberships"
+      ]
+    },
+    {
+      "id": "EV-USERGROUP-SAVEEDIT-READ-BACK-BROWSER-WRITE",
+      "type": "source_inspection",
+      "commit": "15b42220216baa71641e662c77d73fff5502f463",
+      "test_id": "TEST-USERGROUPCREATE-WRITE-SPEC-TS-DUPLICATE-MEMBER-REJECTION-PRESERVATION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/userGroupCreate.write.spec.ts",
+        "line": 149
+      },
+      "detail": "After the rendered Save, independent authorized group search finds the same ID under the new name with the updated description and no result for the prior name. A fresh authorized edit GET shows the added member and existing member.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERGROUP-SAVEEDIT-READ-BACK-BROWSER-WRITE-RUN-1",
+      "type": "local_test_execution",
+      "commit": "15b42220216baa71641e662c77d73fff5502f463",
+      "test_id": "TEST-USERGROUPCREATE-WRITE-SPEC-TS-DUPLICATE-MEMBER-REJECTION-PRESERVATION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-UI-WRITE-USERGROUP-SAVEEDIT-2-20261207",
+      "locator": {
+        "path": "tests/ui/specs/userGroupCreate.write.spec.ts",
+        "line": 48
+      },
+      "detail": "With CPU affinity reduced to four cores, all 358 harness tests passed and the one selected browser case passed on its first attempt. The case covers the existing Create rejection and the rendered Edit rejection, corrected Save and independent readback. The extended spec was present in the working tree.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New Group Save rejects duplicate member IDs and preserves groups and memberships"
+      ]
+    },
     {
       "id": "EV-USERGROUP-SAVEEDIT-CONTRACT-AUTHORIZATION-PHP-HTTP",
       "type": "source_inspection",
@@ -147797,36 +147917,6 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for userGroup/saveEdit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for userGroup/saveEdit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for userGroup/saveEdit in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-SUCCESS-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-SUCCESS-BROWSER-WIRING"
@@ -151355,6 +151445,59 @@
     }
   ],
   "runs": [
+    {
+      "id": "RUN-JS-USERGROUP-APPMGMT-SAVE-REGRESSIONS-20261207",
+      "command": "node --test-name-pattern='appMgmt.save' tests/js/app-actions.test.mjs",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 52,
+        "unit": "cases"
+      },
+      "notes": "Shared App Management Save handler regressions. The name filter skipped 52 cases.",
+      "artifact": null,
+      "commit": "15b42220216baa71641e662c77d73fff5502f463"
+    },
+    {
+      "id": "RUN-UI-WRITE-USERGROUP-SAVEEDIT-1-20261207",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS='userGroupCreate.write.spec.ts' .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Preflight failed before provisioning or browser execution. The artifact canary missed a failure record and the switch-test subprocess exited 139.",
+      "artifact": "tests/ui/summaries/tier-write/ui-smoke.setup-20261207T000025Z-2231321/run-summary.json",
+      "commit": "15b42220216baa71641e662c77d73fff5502f463",
+      "external_run_id": "ui-smoke.setup-20261207T000025Z-2231321",
+      "artifact_sha256": "7b8ba84e99a5b833901a2a0ef5a719a99cbd702c979bda2c3d804ddc91c42afd",
+      "case_artifact": "tests/ui/summaries/tier-write/ui-smoke.setup-20261207T000025Z-2231321/junit.xml",
+      "case_artifact_sha256": "94f700d89e803afe58e76dd703878f9e02ac3292bf0524386536b80a98ce1898"
+    },
+    {
+      "id": "RUN-UI-WRITE-USERGROUP-SAVEEDIT-2-20261207",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS='userGroupCreate.write.spec.ts' taskset -c 0-3 .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "With CPU affinity reduced to four cores, all 358 harness tests passed and the one selected browser case passed on its first attempt. The case covers the existing Create rejection and the rendered Edit rejection, corrected Save and independent readback. The extended spec was present in the working tree.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.s1J6YF-20261207T000141Z/run-summary.json",
+      "commit": "15b42220216baa71641e662c77d73fff5502f463",
+      "external_run_id": "sp-ui-smoke.s1J6YF-20261207T000141Z",
+      "artifact_sha256": "5ad0fa0dc32853cba85f9b20aaaaa7c61acc802b191fc2c0b0b9c6da88644a9a",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.s1J6YF-20261207T000141Z/junit.xml",
+      "case_artifact_sha256": "b35233fa1b6b5c787c4617e95088b8600e7388f1b55c17641705d092b4d30eef"
+    },
     {
       "id": "RUN-PHP-DB-USERGROUP-SAVEEDIT-FIRST-20261207",
       "command": ".ai-cli/bin/ai-run --timeout 300 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/UserGroup/UserGroupDbIntegrationTest.php",
