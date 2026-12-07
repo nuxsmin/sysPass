@@ -31231,7 +31231,7 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-READONLYANDGLOBALSEARCHUSERSNOTIFYONLYOWNERREQUIRENONEMPTYREASONANDLEAVEGRANTSUNCHANGED",
@@ -31241,11 +31241,11 @@
         "EV-TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-READONLYANDGLOBALSEARCHUSERSNOTIFYONLYOWNERREQUIRENONEMPTYREASONANDLEAVEGRANTSUNCHANGED",
         "EV-TEST-ACCOUNTTEST-PHP-SAVEREQUEST",
         "EV-TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-READONLYANDGLOBALSEARCHUSERSNOTIFYONLYOWNERREQUIRENONEMPTYREASONANDLEAVEGRANTSUNCHANGED-CURRENT",
-        "EV-TEST-ACCOUNTTEST-PHP-SAVEREQUEST-CURRENT"
+        "EV-TEST-ACCOUNTTEST-PHP-SAVEREQUEST-CURRENT",
+        "EV-SAVEREQUEST-HTTP-SUCCESS-RESULT",
+        "EV-SAVEREQUEST-HTTP-SUCCESS-FOCUSED-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNT-SAVEREQUEST-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-POST-ACCOUNT-SAVEREQUEST-REJECTION-PHP-HTTP",
@@ -31253,18 +31253,17 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-READONLYANDGLOBALSEARCHUSERSNOTIFYONLYOWNERREQUIRENONEMPTYREASONANDLEAVEGRANTSUNCHANGED"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-READONLYANDGLOBALSEARCHUSERSNOTIFYONLYOWNERREQUIRENONEMPTYREASONANDLEAVEGRANTSUNCHANGED",
-        "EV-TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-READONLYANDGLOBALSEARCHUSERSNOTIFYONLYOWNERREQUIRENONEMPTYREASONANDLEAVEGRANTSUNCHANGED-CURRENT"
+        "EV-TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-READONLYANDGLOBALSEARCHUSERSNOTIFYONLYOWNERREQUIRENONEMPTYREASONANDLEAVEGRANTSUNCHANGED-CURRENT",
+        "EV-SAVEREQUEST-HTTP-REJECTION-ENVELOPE"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNT-SAVEREQUEST-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-POST-ACCOUNT-SAVEREQUEST-AUTHORIZATION-PHP-HTTP",
@@ -31272,18 +31271,19 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREREJECTEDONREQUESTFORMANDSAVEREQUEST"
+        "TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREREJECTEDONREQUESTFORMANDSAVEREQUEST",
+        "TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-UNPRIVILEGEDGUESSEDPRIVATEPRIVATEGROUPANDMISSINGACCOUNTSAREGENERICALLYDENIEDWITHOUTORACLE"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREREJECTEDONREQUESTFORMANDSAVEREQUEST",
-        "EV-TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREREJECTEDONREQUESTFORMANDSAVEREQUEST-CURRENT"
+        "EV-TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREREJECTEDONREQUESTFORMANDSAVEREQUEST-CURRENT",
+        "EV-SAVEREQUEST-HTTP-AUTHORIZATION-RESOURCE",
+        "EV-SAVEREQUEST-HTTP-AUTHORIZATION-RESOURCE-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNT-SAVEREQUEST-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-POST-ACCOUNT-SAVEREQUEST-PERSISTENCE-PHP-DB",
@@ -60570,7 +60570,8 @@
       "independent_read_back": false,
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNT-REQUESTACCESS-REJECTION-PHP-HTTP"
+        "REQ-ACT-GET-ACCOUNT-REQUESTACCESS-REJECTION-PHP-HTTP",
+        "REQ-ACT-POST-ACCOUNT-SAVEREQUEST-AUTHORIZATION-PHP-HTTP"
       ]
     },
     {
@@ -146135,6 +146136,94 @@
       "case_titles": [
         "authenticatedLogoutPersistsAuditForTheSignedOutUser"
       ]
+    },
+    {
+      "id": "EV-SAVEREQUEST-HTTP-AUTHORIZATION-RESOURCE",
+      "type": "source_inspection",
+      "commit": "7e6ab643568feef8c2e6103f117eec0a7f364920",
+      "test_id": "TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-UNPRIVILEGEDGUESSEDPRIVATEPRIVATEGROUPANDMISSINGACCOUNTSAREGENERICALLYDENIEDWITHOUTORACLE",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEREQUEST-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountRequestDbIntegrationTest.php",
+        "line": 116
+      },
+      "detail": "Exact POST with real ACL adapters returns the same HTTP 403 JSON ERROR for missing, inaccessible, private and private-group targets. Notification and tracking counts remain zero. The ACCOUNT_REQUEST action grant requires a profile and has no separate role flag.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-SAVEREQUEST-HTTP-AUTHORIZATION-RESOURCE-RUN",
+      "type": "local_test_execution",
+      "commit": "7e6ab643568feef8c2e6103f117eec0a7f364920",
+      "test_id": "TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-UNPRIVILEGEDGUESSEDPRIVATEPRIVATEGROUPANDMISSINGACCOUNTSAREGENERICALLYDENIEDWITHOUTORACLE",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEREQUEST-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-MARIADB-MODULES",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountRequestDbIntegrationTest.php",
+        "line": 116
+      },
+      "detail": "Exact case already recorded as passed for the companion GET in the retained modules JUnit run. The same test explicitly dispatches and asserts the POST variants.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "unprivilegedGuessedPrivatePrivateGroupAndMissingAccountsAreGenericallyDeniedWithoutOracle"
+      ]
+    },
+    {
+      "id": "EV-SAVEREQUEST-HTTP-REJECTION-ENVELOPE",
+      "type": "source_inspection",
+      "commit": "7e6ab643568feef8c2e6103f117eec0a7f364920",
+      "test_id": "TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-READONLYANDGLOBALSEARCHUSERSNOTIFYONLYOWNERREQUIRENONEMPTYREASONANDLEAVEGRANTSUNCHANGED",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEREQUEST-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountRequestDbIntegrationTest.php",
+        "line": 233
+      },
+      "detail": "Eligible requester submits an empty reason to the exact POST. The routed JSON response is ERROR with A description is needed, and no notification or tracking row is created.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-SAVEREQUEST-HTTP-SUCCESS-RESULT",
+      "type": "source_inspection",
+      "commit": "7e6ab643568feef8c2e6103f117eec0a7f364920",
+      "test_id": "TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-READONLYANDGLOBALSEARCHUSERSNOTIFYONLYOWNERREQUIRENONEMPTYREASONANDLEAVEGRANTSUNCHANGED",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEREQUEST-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountRequestDbIntegrationTest.php",
+        "line": 233
+      },
+      "detail": "Exact POST returns JSON OK with Request done for read-only and global-search requesters. Independent database queries verify that the notification targets only the owner and that no grant is added or upgraded. The companion stub-backed test asserts itemId and nextAction in the exact response.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-SAVEREQUEST-HTTP-SUCCESS-FOCUSED-RUN",
+      "type": "local_test_execution",
+      "commit": "dfaa54f06ee3bff22fa5deab7c54060fe42e9a5c",
+      "test_id": "TEST-ACCOUNTTEST-PHP-SAVEREQUEST",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEREQUEST-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-SAVEREQUEST-HTTP-FOCUSED-20261207",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 1732
+      },
+      "detail": "The exact routed success envelope passed in the focused stub-backed PHPUnit run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveRequest"
+      ]
     }
   ],
   "gaps": [
@@ -146852,36 +146941,6 @@
       "id": "GAP-ACT-GET-ACCOUNT-REQUESTACCESS-AUTHORIZATION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-ACCOUNT-REQUESTACCESS-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert required session, ACL and resource constraints at the request boundary.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-ACCOUNT-SAVEREQUEST-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNT-SAVEREQUEST-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-ACCOUNT-SAVEREQUEST-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNT-SAVEREQUEST-REJECTION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the applicable validation or business rejection and its response shape.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-ACCOUNT-SAVEREQUEST-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNT-SAVEREQUEST-AUTHORIZATION-PHP-HTTP"
       ],
       "category": "extend_php_integration_assertions",
       "description": "Assert required session, ACL and resource constraints at the request boundary.",
@@ -163302,6 +163361,21 @@
       "artifact": null,
       "artifact_sha256": "3e6005c549ed2a9a13befd9b87e9776c50f5471bc6a8321ef3d542da72edca8c",
       "commit": "191da8037664d060fae75424f849f4d99421365f"
+    },
+    {
+      "id": "RUN-SAVEREQUEST-HTTP-FOCUSED-20261207",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter '^.*AccountTest::saveRequest$' tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Stub-backed routed response check. PHP 8.3.12 and PHPUnit 12.5.43. One assertion. DB connection environment variables were unset.",
+      "artifact": null,
+      "commit": "dfaa54f06ee3bff22fa5deab7c54060fe42e9a5c"
     }
   ],
   "unmapped_routes": [
