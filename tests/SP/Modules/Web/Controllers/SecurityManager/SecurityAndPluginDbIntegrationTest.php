@@ -88,6 +88,59 @@ final class SecurityAndPluginDbIntegrationTest extends DatabaseIntegrationTestCa
     }
 
     #[Test]
+    public function eventlogClearPreservesRowsOnInvalidTokenAndPersistsAuditOnSuccess(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $readEvents = static fn(): array => $pdo->query('SELECT * FROM EventLog ORDER BY id')
+            ->fetchAll(\PDO::FETCH_ASSOC);
+        $before = $readEvents();
+        self::assertNotEmpty($before);
+
+        $token = 'v2.synthetic-eventlog-token';
+        $context = self::createConfiguredStub(SessionContext::class, [
+            'isLoggedIn' => true,
+            'getAuthCompleted' => true,
+            'getUserData' => $this->getUserDataDto(),
+            'getUserProfile' => $this->getUserProfile(),
+            'getCSRF' => $token,
+        ]);
+        $configData = self::createConfiguredStub(ConfigDataInterface::class, array_replace(
+            $this->getConfigData(),
+            ['isLogEnabled' => true, 'getLogEvents' => ['clear.eventlog']]
+        ));
+        $config = self::createConfiguredStub(ConfigFileService::class, ['getConfigData' => $configData]);
+        $clear = fn(string $requestToken): array => $this->dispatch(
+            'post',
+            'eventlog/clear',
+            [],
+            [],
+            [
+                Context::class => $context,
+                SessionContext::class => $context,
+                ConfigDataInterface::class => $configData,
+                ConfigFileService::class => $config,
+            ],
+            ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_CSRF' => $requestToken]
+        );
+
+        $rejected = $clear('v2.synthetic-invalid-token');
+        self::assertSame(500, $rejected['code']);
+        self::assertSame(
+            ['status' => 'ERROR', 'description' => 'Invalid request token', 'data' => null],
+            $this->decodeJson($rejected['body'])
+        );
+        self::assertSame($before, $readEvents());
+
+        $this->assertJsonOk($clear($token), 'Event log cleared. Valid offline TOTP reset receipts are kept.');
+        $after = $readEvents();
+        self::assertCount(1, $after);
+        self::assertSame('clear.eventlog', $after[0]['action']);
+        self::assertSame(1, (int)$after[0]['userId']);
+        self::assertSame('admin', $after[0]['login']);
+        self::assertSame('INFO', $after[0]['level']);
+    }
+
+    #[Test]
     public function trackUnlockGetPreservesRejectedWritesAndPersistsUnlockAudit(): void
     {
         $pdo = getDbHandler()->getConnection();

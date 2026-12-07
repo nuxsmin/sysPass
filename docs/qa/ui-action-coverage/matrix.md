@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 59 original inventory entries, 43 additional entries, 237 binding records and 162 resolved controller mappings out of 162 action records.
 
-1365 scenarios, 1365 verification requirements and 697 assertion-mapped test cases.
+1365 scenarios, 1365 verification requirements and 698 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,13 +34,13 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 702 | 1198 | 58.6% | 702 | 202 | 2 | 182 | 106 | 0 | 79 | 88 | 4 |
-| Execution-verified requirements | 702 | 1198 | 58.6% | 702 | 202 | 2 | 182 | 106 | 0 | 79 | 88 | 4 |
+| All requirements | 704 | 1198 | 58.8% | 704 | 202 | 2 | 180 | 106 | 0 | 79 | 88 | 4 |
+| Execution-verified requirements | 704 | 1198 | 58.8% | 704 | 202 | 2 | 180 | 106 | 0 | 79 | 88 | 4 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts | 156 | 233 | 67.0% | 156 | 31 | 0 | 21 | 21 | 0 | 17 | 4 | 4 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts/shell | 0 | 3 | 0.0% | 0 | 1 | 0 | 1 | 1 | 0 | 0 | 0 | 0 |
-| module / administration | 471 | 681 | 69.2% | 471 | 74 | 0 | 108 | 28 | 0 | 37 | 61 | 0 |
+| module / administration | 473 | 681 | 69.5% | 473 | 74 | 0 | 106 | 28 | 0 | 37 | 61 | 0 |
 | module / administration/shared | 20 | 27 | 74.1% | 20 | 2 | 0 | 2 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
@@ -49,19 +49,19 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / shell | 12 | 76 | 15.8% | 12 | 20 | 2 | 15 | 27 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 19 | 145 | 13.1% | 19 | 66 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| priority / P1 | 564 | 687 | 82.1% | 564 | 40 | 2 | 50 | 31 | 0 | 0 | 54 | 0 |
+| priority / P1 | 566 | 687 | 82.4% | 566 | 40 | 2 | 48 | 31 | 0 | 0 | 54 | 0 |
 | priority / P2 | 64 | 225 | 28.4% | 64 | 53 | 0 | 56 | 48 | 0 | 0 | 15 | 4 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
 | testing_layer / browser_wiring | 261 | 426 | 61.3% | 261 | 16 | 2 | 87 | 57 | 0 | 62 | 31 | 3 |
 | testing_layer / browser_write | 60 | 72 | 83.3% | 60 | 2 | 0 | 10 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 6 | 16 | 37.5% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 1 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| testing_layer / php_db | 165 | 218 | 75.7% | 165 | 12 | 0 | 37 | 4 | 0 | 0 | 19 | 0 |
+| testing_layer / php_db | 167 | 218 | 76.6% | 167 | 12 | 0 | 35 | 4 | 0 | 0 | 19 | 0 |
 | testing_layer / php_http | 208 | 464 | 44.8% | 208 | 166 | 0 | 45 | 45 | 0 | 0 | 24 | 0 |
 | testing_layer / php_unit | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_fields | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_stored_credential | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / audit | 50 | 69 | 72.5% | 50 | 0 | 0 | 15 | 4 | 0 | 0 | 7 | 0 |
+| scenario_type / audit | 51 | 69 | 73.9% | 51 | 0 | 0 | 14 | 4 | 0 | 0 | 7 | 0 |
 | scenario_type / authorization | 72 | 155 | 46.5% | 72 | 58 | 0 | 25 | 0 | 0 | 0 | 7 | 0 |
 | scenario_type / cancel | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 |
 | scenario_type / client_error | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -75,7 +75,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / empty_state | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / metadata_and_tags | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / persistence | 53 | 70 | 75.7% | 53 | 7 | 0 | 10 | 0 | 0 | 0 | 6 | 0 |
-| scenario_type / preservation | 53 | 70 | 75.7% | 53 | 5 | 0 | 12 | 0 | 0 | 0 | 6 | 0 |
+| scenario_type / preservation | 54 | 70 | 77.1% | 54 | 5 | 0 | 11 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / read_back | 60 | 72 | 83.3% | 60 | 2 | 0 | 10 | 0 | 0 | 17 | 4 | 0 |
 | scenario_type / rejection | 152 | 329 | 46.2% | 152 | 34 | 0 | 49 | 94 | 0 | 31 | 30 | 0 |
 | scenario_type / search_pagination | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -109,7 +109,7 @@ A case result establishes execution of the mapped test. Structural status record
 | browser_write | 60 | 0 | 0 | 0 | 33 | 0 |
 | javascript | 10 | 0 | 0 | 0 | 16 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
-| php_db | 182 | 0 | 0 | 0 | 55 | 0 |
+| php_db | 184 | 0 | 0 | 0 | 53 | 0 |
 | php_http | 381 | 0 | 0 | 0 | 107 | 0 |
 | php_unit | 1 | 0 | 0 | 0 | 0 | 0 |
 
@@ -266,7 +266,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ADM-ACCOUNT-HISTORY-MGR-STATE | administration | UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-SELECTION · `#data-table-tblAccounts [data-onclick="appMgmt/show"][data-action-route="accountManager/bulkEdit"]`, `[data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` via `#menu-tblAccounts-menu-lower-right`); `#data-table-tblAccountsHistory [data-onclick="accountManager/restore"]`, `[data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` via `#menu-tblAccountsHistory-menu-lower-right`) [selection context] | ACT-GET-ACCOUNTMANAGER-DELETE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-ACCOUNT-HISTORY-MGR-STATE | administration | UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE · `#data-table-tblAccountsHistory` row control `[data-onclick="accountManager/restore"][data-action-route="accountHistoryManager/restore"]`. | ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-ACCOUNT-HISTORY-MGR-STATE | administration | UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT · `#data-table-tblAccounts [data-onclick="appMgmt/show"][data-action-route="accountManager/bulkEdit"]`, `[data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` via `#menu-tblAccounts-menu-lower-right`); `#data-table-tblAccountsHistory [data-onclick="accountManager/restore"]`, `[data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` via `#menu-tblAccountsHistory-menu-lower-right`) | ACT-POST-ACCOUNTMANAGER-SAVEBULKEDIT | covered | covered | covered | covered | covered | P1 |  |
-| UI-ADM-AUDIT-STATE | administration | UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR · `#data-table-tblEventLog [data-onclick="eventlog/clear"]`; `#data-table-tblTracks [data-onclick="track/clear"]`, `track/unlock` | ACT-POST-EVENTLOG-CLEAR | partial | partial | missing | missing | partial | P1 | GAP-ACT-POST-EVENTLOG-CLEAR-SUCCESS-PHP-HTTP GAP-ACT-POST-EVENTLOG-CLEAR-REJECTION-PHP-HTTP GAP-ACT-POST-EVENTLOG-CLEAR-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-EVENTLOG-CLEAR-PERSISTENCE-PHP-DB GAP-ACT-POST-EVENTLOG-CLEAR-PRESERVATION-PHP-DB GAP-ACT-POST-EVENTLOG-CLEAR-AUDIT-PHP-DB GAP-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-SUCCESS-BROWSER-WIRING GAP-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-REJECTION-BROWSER-WIRING GAP-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-READ-BACK-BROWSER-WRITE |
+| UI-ADM-AUDIT-STATE | administration | UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR · `#data-table-tblEventLog [data-onclick="eventlog/clear"]`; `#data-table-tblTracks [data-onclick="track/clear"]`, `track/unlock` | ACT-POST-EVENTLOG-CLEAR | partial | partial | missing | missing | partial | P1 | GAP-ACT-POST-EVENTLOG-CLEAR-SUCCESS-PHP-HTTP GAP-ACT-POST-EVENTLOG-CLEAR-REJECTION-PHP-HTTP GAP-ACT-POST-EVENTLOG-CLEAR-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-EVENTLOG-CLEAR-PERSISTENCE-PHP-DB GAP-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-SUCCESS-BROWSER-WIRING GAP-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-REJECTION-BROWSER-WIRING GAP-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-READ-BACK-BROWSER-WRITE |
 | UI-ADM-AUDIT-STATE | administration | UI-ADM-AUDIT-STATE-B-TRACK-CLEAR · `#data-table-tblEventLog [data-onclick="eventlog/clear"]`; `#data-table-tblTracks [data-onclick="track/clear"]`, `track/unlock` | ACT-POST-TRACK-CLEAR | partial | partial | missing | missing | partial | P1 | GAP-ACT-POST-TRACK-CLEAR-SUCCESS-PHP-HTTP GAP-ACT-POST-TRACK-CLEAR-REJECTION-PHP-HTTP GAP-ACT-POST-TRACK-CLEAR-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-TRACK-CLEAR-PERSISTENCE-PHP-DB GAP-ACT-POST-TRACK-CLEAR-PRESERVATION-PHP-DB GAP-ACT-POST-TRACK-CLEAR-AUDIT-PHP-DB GAP-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-SUCCESS-BROWSER-WIRING GAP-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-REJECTION-BROWSER-WIRING GAP-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-READ-BACK-BROWSER-WRITE |
 | UI-ADM-AUDIT-STATE | administration | UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK · `#data-table-tblEventLog [data-onclick="eventlog/clear"]`; `#data-table-tblTracks [data-onclick="track/clear"]`, `track/unlock` | ACT-GET-TRACK-UNLOCK | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-USER-SETTINGS-SAVE | administration | UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE · `#frmPreferences` submit | ACT-POST-USERSETTINGSGENERAL-SAVE | partial | partial | partial | missing | partial | P1 | GAP-ACT-POST-USERSETTINGSGENERAL-SAVE-SUCCESS-PHP-HTTP GAP-ACT-POST-USERSETTINGSGENERAL-SAVE-REJECTION-PHP-HTTP GAP-ACT-POST-USERSETTINGSGENERAL-SAVE-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-USERSETTINGSGENERAL-SAVE-AUDIT-PHP-DB GAP-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-SUCCESS-BROWSER-WIRING GAP-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-REJECTION-BROWSER-WIRING GAP-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-READ-BACK-BROWSER-WRITE |
@@ -1065,6 +1065,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-TRACK-UNLOCK-GET-DB | [tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php:91](../../../tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php#L91) | PHPUnit SecurityAndPluginDbIntegrationTest filtered to Track Unlock | Dispatches the rendered GET route with the production ACL, repositories and event listener. Compares Track and EventLog snapshots after a profile denial and a nonexistent Track ID. Verifies the unlocked row and the single persisted unlock.track event after success. Checks HTTP 200 and exact JSON for success, a missing Track ID, and profile denial. |
 | TEST-TRACK-UNLOCK-GET-SESSION-GUARDS | [tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php:100](../../../tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php#L100) | PHPUnit SecurityOperationsBoundaryTest | GET track/unlock/1 goes through Web bootstrap for both anonymous and incomplete sessions. Each case returns an empty body and requires zero unlock calls. |
 | TEST-TRACK-UNLOCK-RENDERED-WRITE | [tests/ui/specs/trackUnlock.write.spec.ts:43](../../../tests/ui/specs/trackUnlock.write.spec.ts#L43) | Reporting-only WRITE subset, trackUnlock.write.spec.ts | Clicks the rendered row action and matches the exact GET with its item ID, AJAX flag and CSRF header. Checks HTTP 200 OK, the returned success toast, and a successful grid refresh with the same row unlocked and its Unlock control removed. Leaves a rendered second row stale after a real authorized Track Clear on the disposable instance, then clicks Unlock. Checks the exact GET, HTTP 200 ERROR with Track not found, error toast, grid refresh removing the stale row and no success toast. Sends a separate authenticated GET track/search after the browser write, checks HTTP 200 OK, parses the returned Track grid and locates the same item ID with the updated nonblank unlock date and no Unlock control. |
+| TEST-EVENTLOG-CLEAR-DB | [tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php:91](../../../tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php#L91) | tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php --filter eventlogClearPreservesRowsOnInvalidTokenAndPersistsAuditOnSuccess | Verify the real invalid-token response and unchanged EventLog rows, then verify the persisted clear event and actor after successful dispatch. |
 
 ## Execution
 
@@ -1668,6 +1669,7 @@ A case result establishes execution of the mapped test. Structural status record
 | sp-ui-smoke.dq8ThH-20261207T151606Z | `source .ai-cli/env.sh && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=trackUnlock.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 600 -- ./scripts/ui-smoke.sh` | failed | 1 | {'passed': 0, 'failed': 1, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.dq8ThH-20261207T151606Z/run-summary.json | Initial reporting-only subset on a disposable instance. Fixture checks and 359 harness tests passed. The browser case timed out because the diagnostic route parser drops item IDs. The source matcher was corrected before the next fresh run. |
 | sp-ui-smoke.AwHHgH-20261207T151802Z | `source .ai-cli/env.sh && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=trackUnlock.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 600 -- ./scripts/ui-smoke.sh` | failed | 1 | {'passed': 0, 'failed': 1, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.AwHHgH-20261207T151802Z/run-summary.json | Fresh reporting-only subset. The exact action response was matched, then the browser case failed on an assumption that the shell exposes a session-key value. The assertion was corrected to check the CSRF request header. The retained JUnit for this failed run contains a terminal escape, so the case was verified after removing that byte in memory. |
 | sp-ui-smoke.YNCk8H-20261207T151946Z | `source .ai-cli/env.sh && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=trackUnlock.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 600 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.YNCk8H-20261207T151946Z/run-summary.json | Fresh disposable MariaDB instance with two synthetic locked Tracks. Both fixture resets and verifications passed, all 359 harness tests passed, and the Chromium case passed on its first attempt with zero retries. The command exited zero and the harness summary status is partial because this is a reporting-only subset on a dirty worktree. |
+| RUN-EVENTLOG-CLEAR-DB | `source .ai-cli/env.sh && .ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-warning --filter 'eventlogClear' tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php` | passed | 0 | {'passed': 2, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/_output/eventlog-clear-db.txt | PHP 8.3.12 and PHPUnit 12.5.43. Both selected Eventlog clear cases passed with 22 assertions against a dedicated MariaDB 10.3 container. The schema was initialized from schemas/dbstructure.sql and fixtures reloaded before each test. The test under assessment was added in the working tree on the recorded base commit. The disposable container was removed after execution. |
 
 ## Blockers and limits
 

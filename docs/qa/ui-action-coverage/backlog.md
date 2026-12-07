@@ -6,19 +6,6 @@ Unknown results require an assertion audit before test implementation. Existing 
 
 ## P1 / security_review / php_db / administration
 
-### TASK-ACT-POST-EVENTLOG-CLEAR-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, preservation for eventlog/clear
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed Web fixture integrations and the corresponding repository and event assertions for eventlog/clear. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits clear.eventlog. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR
-- Traceability — REQ-ACT-POST-EVENTLOG-CLEAR-AUDIT-PHP-DB, REQ-ACT-POST-EVENTLOG-CLEAR-PRESERVATION-PHP-DB, GAP-ACT-POST-EVENTLOG-CLEAR-PRESERVATION-PHP-DB, GAP-ACT-POST-EVENTLOG-CLEAR-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/Eventlog/ClearController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for eventlog/clear. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits clear.eventlog. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-TRACK-CLEAR-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, persistence, preservation for track/clear
 
 Resolve the exact missing evidence described for this scenario.

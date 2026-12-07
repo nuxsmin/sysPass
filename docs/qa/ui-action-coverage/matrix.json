@@ -38469,17 +38469,20 @@
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-EVENTLOG-CLEAR-DB"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-EVENTLOG-CLEAR-PRESERVATION-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-POST-EVENTLOG-CLEAR-PRESERVATION-PHP-DB-2",
-        "EV-AUDIT-REQ-ACT-POST-EVENTLOG-CLEAR-PRESERVATION-PHP-DB-3"
+        "EV-AUDIT-REQ-ACT-POST-EVENTLOG-CLEAR-PRESERVATION-PHP-DB-3",
+        "EV-EVENTLOG-CLEAR-PRESERVATION-DB-SOURCE",
+        "EV-EVENTLOG-CLEAR-PRESERVATION-DB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-EVENTLOG-CLEAR-PRESERVATION-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "1b439e878aac16b73dc414ed1f4aad43e8741aa3"
     },
     {
       "id": "REQ-ACT-POST-EVENTLOG-CLEAR-AUDIT-PHP-DB",
@@ -38487,19 +38490,22 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-EVENTLOG-CLEAR-DB"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-EVENTLOG-CLEAR-AUDIT-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-POST-EVENTLOG-CLEAR-AUDIT-PHP-DB-2",
         "EV-AUDIT-REQ-ACT-POST-EVENTLOG-CLEAR-AUDIT-PHP-DB-3",
         "EV-AUDIT-REQ-ACT-POST-EVENTLOG-CLEAR-AUDIT-PHP-DB-4",
-        "EV-AUDIT-REQ-ACT-POST-EVENTLOG-CLEAR-AUDIT-PHP-DB-5"
+        "EV-AUDIT-REQ-ACT-POST-EVENTLOG-CLEAR-AUDIT-PHP-DB-5",
+        "EV-EVENTLOG-CLEAR-AUDIT-DB-SOURCE",
+        "EV-EVENTLOG-CLEAR-AUDIT-DB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-EVENTLOG-CLEAR-AUDIT-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "1b439e878aac16b73dc414ed1f4aad43e8741aa3"
     },
     {
       "id": "REQ-ACT-POST-TRACK-CLEAR-SUCCESS-PHP-HTTP",
@@ -67244,6 +67250,24 @@
         "REQ-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-REJECTION-BROWSER-WIRING",
         "REQ-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-READ-BACK-BROWSER-WRITE"
+      ]
+    },
+    {
+      "id": "TEST-EVENTLOG-CLEAR-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php",
+        "line": 91
+      },
+      "case": "eventlogClearPreservesRowsOnInvalidTokenAndPersistsAuditOnSuccess",
+      "layer": "php_db",
+      "assertions": "Verify the real invalid-token response and unchanged EventLog rows, then verify the persisted clear event and actor after successful dispatch.",
+      "mocking": "Synthetic session and logging configuration; real Web bootstrap, CSRF check, event handling and database.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php --filter eventlogClearPreservesRowsOnInvalidTokenAndPersistsAuditOnSuccess",
+      "requirement_ids": [
+        "REQ-ACT-POST-EVENTLOG-CLEAR-PRESERVATION-PHP-DB",
+        "REQ-ACT-POST-EVENTLOG-CLEAR-AUDIT-PHP-DB"
       ]
     }
   ],
@@ -145847,6 +145871,78 @@
       "case_titles": [
         "rendered Track Unlock persists and a stale row reports real rejection"
       ]
+    },
+    {
+      "id": "EV-EVENTLOG-CLEAR-PRESERVATION-DB-SOURCE",
+      "type": "source_inspection",
+      "commit": "1b439e878aac16b73dc414ed1f4aad43e8741aa3",
+      "test_id": "TEST-EVENTLOG-CLEAR-DB",
+      "requirement_ids": [
+        "REQ-ACT-POST-EVENTLOG-CLEAR-PRESERVATION-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php",
+        "line": 91
+      },
+      "detail": "The rendered action target is dispatched through Web bootstrap with a synthetic invalid CSRF token. The test expects HTTP 500 and the exact Invalid request token JSON envelope, then independently compares every EventLog row to the pre-request snapshot.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-EVENTLOG-CLEAR-AUDIT-DB-SOURCE",
+      "type": "source_inspection",
+      "commit": "1b439e878aac16b73dc414ed1f4aad43e8741aa3",
+      "test_id": "TEST-EVENTLOG-CLEAR-DB",
+      "requirement_ids": [
+        "REQ-ACT-POST-EVENTLOG-CLEAR-AUDIT-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php",
+        "line": 91
+      },
+      "detail": "The same route with a valid token and DB logging enabled returns OK. An independent ordered EventLog read expects one clear.eventlog entry attributed to fixture administrator id 1, login admin, at INFO level.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-EVENTLOG-CLEAR-PRESERVATION-DB-RUN",
+      "type": "local_test_execution",
+      "commit": "1b439e878aac16b73dc414ed1f4aad43e8741aa3",
+      "test_id": "TEST-EVENTLOG-CLEAR-DB",
+      "requirement_ids": [
+        "REQ-ACT-POST-EVENTLOG-CLEAR-PRESERVATION-PHP-DB"
+      ],
+      "run_id": "RUN-EVENTLOG-CLEAR-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php",
+        "line": 91
+      },
+      "detail": "The exact case passed against the disposable MariaDB fixture, together with the existing Eventlog clear regression.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "eventlogClearPreservesRowsOnInvalidTokenAndPersistsAuditOnSuccess"
+      ]
+    },
+    {
+      "id": "EV-EVENTLOG-CLEAR-AUDIT-DB-RUN",
+      "type": "local_test_execution",
+      "commit": "1b439e878aac16b73dc414ed1f4aad43e8741aa3",
+      "test_id": "TEST-EVENTLOG-CLEAR-DB",
+      "requirement_ids": [
+        "REQ-ACT-POST-EVENTLOG-CLEAR-AUDIT-PHP-DB"
+      ],
+      "run_id": "RUN-EVENTLOG-CLEAR-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php",
+        "line": 91
+      },
+      "detail": "The exact case passed against the disposable MariaDB fixture, together with the existing Eventlog clear regression.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "eventlogClearPreservesRowsOnInvalidTokenAndPersistsAuditOnSuccess"
+      ]
     }
   ],
   "gaps": [
@@ -147029,26 +147125,6 @@
       "description": "The routed test verifies an actual event-log table count change. This characterizes the database effect and does not supply an approved authorization contract. Extend the remaining requirement only where the cited assertions fall short.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-EVENTLOG-CLEAR-PRESERVATION-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-EVENTLOG-CLEAR-PRESERVATION-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for eventlog/clear. No independent database read verifies the required preservation for this action in the identified cases.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-EVENTLOG-CLEAR-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-EVENTLOG-CLEAR-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "The action or invoked use case emits clear.eventlog. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-POST-TRACK-CLEAR-SUCCESS-PHP-HTTP",
@@ -163026,6 +163102,22 @@
       "artifact_sha256": "06721c35cf0f929befcec752efa6d3870da623147d2e228718be680390f20f5a",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.YNCk8H-20261207T151946Z/junit.xml",
       "case_artifact_sha256": "370ccbbf07f8fad87fa4f42d348adc2c659351af99b145e48f3924cfa06c388b"
+    },
+    {
+      "id": "RUN-EVENTLOG-CLEAR-DB",
+      "command": "source .ai-cli/env.sh && .ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-warning --filter 'eventlogClear' tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHP 8.3.12 and PHPUnit 12.5.43. Both selected Eventlog clear cases passed with 22 assertions against a dedicated MariaDB 10.3 container. The schema was initialized from schemas/dbstructure.sql and fixtures reloaded before each test. The test under assessment was added in the working tree on the recorded base commit. The disposable container was removed after execution.",
+      "artifact": "tests/_output/eventlog-clear-db.txt",
+      "artifact_sha256": "e32ea10c41e39b84cec1212f0f168138af83939a39754ea24873205691f46b1f",
+      "commit": "1b439e878aac16b73dc414ed1f4aad43e8741aa3"
     }
   ],
   "unmapped_routes": [
