@@ -21,19 +21,6 @@ The action defines no action-specific persisted event. A maintainer decision is 
 
 ## P1 / security_review / php_http / accounts
 
-### TASK-ACT-GET-ACCOUNT-EDITPASS-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for account/editPass
-
-Resolve the exact missing evidence described for this scenario.
-
-The renderAccountEditPass helper dispatches GET through the bootstrap. The case asserts account context, form binding, password fields and actions. This is substituted response evidence. Extend the remaining requirement only where the cited assertions fall short. Asserts the denied edit page and omits the edit form for the scoped unauthorized case. Other failure classes remain separate. Extend the remaining requirement only where the cited assertions fall short. Checks the denied edit page and absence of the password form. Scope is the tested ACL case. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS
-- Traceability — REQ-ACT-GET-ACCOUNT-EDITPASS-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-ACCOUNT-EDITPASS-REJECTION-PHP-HTTP, REQ-ACT-GET-ACCOUNT-EDITPASS-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCOUNT-EDITPASS-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCOUNT-EDITPASS-REJECTION-PHP-HTTP, GAP-ACT-GET-ACCOUNT-EDITPASS-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Account/EditPassController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Account/AccountTest.php
-- Blockers — —
-- Acceptance — The renderAccountEditPass helper dispatches GET through the bootstrap. The case asserts account context, form binding, password fields and actions. This is substituted response evidence. Extend the remaining requirement only where the cited assertions fall short. Asserts the denied edit page and omits the edit form for the scoped unauthorized case. Other failure classes remain separate. Extend the remaining requirement only where the cited assertions fall short. Checks the denied edit page and absence of the password form. Scope is the tested ACL case. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-ACCOUNT-REQUESTACCESS-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for account/requestAccess
 
 Resolve the exact missing evidence described for this scenario.

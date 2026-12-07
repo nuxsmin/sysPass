@@ -30473,18 +30473,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTTEST-PHP-EDITPASSRENDERSMODERNIZEDLAYOUTANDREADONLYCONTEXT"
+        "TEST-ACCOUNTTEST-PHP-EDITPASSRENDERSMODERNIZEDLAYOUTANDREADONLYCONTEXT",
+        "TEST-ACCOUNT-EDITPASS-HTTP-RESPONSE"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-ACCOUNTTEST-PHP-EDITPASSRENDERSMODERNIZEDLAYOUTANDREADONLYCONTEXT",
-        "EV-AUDITED-TEST-ACCOUNTTEST-PHP-EDITPASSRENDERSMODERNIZEDLAYOUTANDREADONLYCONTEXT-RUN"
+        "EV-AUDITED-TEST-ACCOUNTTEST-PHP-EDITPASSRENDERSMODERNIZEDLAYOUTANDREADONLYCONTEXT-RUN",
+        "EV-ACCOUNT-EDITPASS-HTTP-RESPONSE-SOURCE",
+        "EV-ACCOUNT-EDITPASS-HTTP-RESPONSE-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNT-EDITPASS-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "12bb5e95dd45eb95b6414410b2bb4605ee40b28a"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNT-EDITPASS-REJECTION-PHP-HTTP",
@@ -30492,18 +30494,20 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTTEST-PHP-EDITPASSBLOCKSUNAUTHORIZEDACCOUNTACCESS"
+        "TEST-ACCOUNTTEST-PHP-EDITPASSBLOCKSUNAUTHORIZEDACCOUNTACCESS",
+        "TEST-ACCOUNT-EDITPASS-HTTP-RESPONSE"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-ACCOUNTTEST-PHP-EDITPASSBLOCKSUNAUTHORIZEDACCOUNTACCESS",
-        "EV-AUDITED-TEST-ACCOUNTTEST-PHP-EDITPASSBLOCKSUNAUTHORIZEDACCOUNTACCESS-RUN"
+        "EV-AUDITED-TEST-ACCOUNTTEST-PHP-EDITPASSBLOCKSUNAUTHORIZEDACCOUNTACCESS-RUN",
+        "EV-ACCOUNT-EDITPASS-HTTP-RESPONSE-SOURCE",
+        "EV-ACCOUNT-EDITPASS-HTTP-RESPONSE-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNT-EDITPASS-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "12bb5e95dd45eb95b6414410b2bb4605ee40b28a"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNT-EDITPASS-AUTHORIZATION-PHP-HTTP",
@@ -30511,18 +30515,23 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTTEST-PHP-EDITPASSBLOCKSUNAUTHORIZEDACCOUNTACCESS"
+        "TEST-ACCOUNTTEST-PHP-EDITPASSBLOCKSUNAUTHORIZEDACCOUNTACCESS",
+        "TEST-ACCOUNT-EDITPASS-HTTP-SESSION",
+        "TEST-ACCOUNT-EDITPASS-HTTP-RESPONSE"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-ACCOUNTTEST-PHP-EDITPASSBLOCKSUNAUTHORIZEDACCOUNTACCESS",
-        "EV-AUDITED-TEST-ACCOUNTTEST-PHP-EDITPASSBLOCKSUNAUTHORIZEDACCOUNTACCESS-RUN"
+        "EV-AUDITED-TEST-ACCOUNTTEST-PHP-EDITPASSBLOCKSUNAUTHORIZEDACCOUNTACCESS-RUN",
+        "EV-ACCOUNT-EDITPASS-HTTP-SESSION-SOURCE",
+        "EV-ACCOUNT-EDITPASS-HTTP-SESSION-RUN",
+        "EV-ACCOUNT-EDITPASS-HTTP-RESPONSE-SOURCE",
+        "EV-ACCOUNT-EDITPASS-HTTP-RESPONSE-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNT-EDITPASS-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "12bb5e95dd45eb95b6414410b2bb4605ee40b28a"
     },
     {
       "id": "REQ-ACT-POST-ACCOUNT-SAVEEDITPASS-SUCCESS-PHP-HTTP",
@@ -67379,6 +67388,42 @@
       "selection": "tests/SP/Modules/Web/Controllers/Login/LoginDbIntegrationTest.php --filter authenticatedLogoutPersistsAuditForTheSignedOutUser",
       "requirement_ids": [
         "REQ-ACT-GET-LOGIN-LOGOUT-AUDIT-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-EDITPASS-HTTP-SESSION",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 3125
+      },
+      "case": "editPassRequiresCompletedSession",
+      "layer": "php_http",
+      "assertions": "Anonymous and incompletely authenticated AJAX GETs return HTTP 200 and the exact logout script. The account lookup must never be called.",
+      "mocking": "Synthetic session and a mock account service used to assert the absence of a lookup. Real production bootstrap and session guard.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration, AccountTest",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-EDITPASS-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-EDITPASS-HTTP-RESPONSE",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 3150
+      },
+      "case": "editPassReturnsTheResponseForTheSessionAndAccount",
+      "layer": "php_http",
+      "assertions": "A non-admin owner with the password-edit action gets HTTP 200 with the account context, bound form and both password inputs. An owner lacking the action and a peer with the action accessing a private fixture both get HTTP 403 with the access-denied header and HTML marker. An empty account lookup yields HTTP 500 and the exact plain-text missing-account response. Rejections omit the target name and form.",
+      "mocking": "Real production bootstrap, controller, profile ACL, account ACL and account reader. Synthetic authenticated context and fixture-backed mapper results.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration, AccountTest",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-EDITPASS-SUCCESS-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNT-EDITPASS-REJECTION-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNT-EDITPASS-AUTHORIZATION-PHP-HTTP"
       ]
     }
   ],
@@ -146454,6 +146499,74 @@
       "case_titles": [
         "saveRequest"
       ]
+    },
+    {
+      "id": "EV-ACCOUNT-EDITPASS-HTTP-SESSION-SOURCE",
+      "type": "source_inspection",
+      "commit": "12bb5e95dd45eb95b6414410b2bb4605ee40b28a",
+      "test_id": "TEST-ACCOUNT-EDITPASS-HTTP-SESSION",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-EDITPASS-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 3125
+      },
+      "detail": "Anonymous and incompletely authenticated AJAX GETs return HTTP 200 and the exact logout script. The account lookup must never be called.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-EDITPASS-HTTP-SESSION-RUN",
+      "type": "local_test_execution",
+      "commit": "12bb5e95dd45eb95b6414410b2bb4605ee40b28a",
+      "test_id": "TEST-ACCOUNT-EDITPASS-HTTP-SESSION",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-EDITPASS-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-EDITPASS-HTTP-FOCUSED-20261207",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 3125
+      },
+      "detail": "All data sets for this case passed in the focused editPass run against the working-tree test file.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-ACCOUNT-EDITPASS-HTTP-RESPONSE-SOURCE",
+      "type": "source_inspection",
+      "commit": "12bb5e95dd45eb95b6414410b2bb4605ee40b28a",
+      "test_id": "TEST-ACCOUNT-EDITPASS-HTTP-RESPONSE",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-EDITPASS-SUCCESS-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNT-EDITPASS-REJECTION-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNT-EDITPASS-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 3150
+      },
+      "detail": "A non-admin owner with the password-edit action gets HTTP 200 with the account context, bound form and both password inputs. An owner lacking the action and a peer with the action accessing a private fixture both get HTTP 403 with the access-denied header and HTML marker. An empty account lookup yields HTTP 500 and the exact plain-text missing-account response. Rejections omit the target name and form.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-EDITPASS-HTTP-RESPONSE-RUN",
+      "type": "local_test_execution",
+      "commit": "12bb5e95dd45eb95b6414410b2bb4605ee40b28a",
+      "test_id": "TEST-ACCOUNT-EDITPASS-HTTP-RESPONSE",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-EDITPASS-SUCCESS-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNT-EDITPASS-REJECTION-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNT-EDITPASS-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-EDITPASS-HTTP-FOCUSED-20261207",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 3150
+      },
+      "detail": "All data sets for this case passed in the focused editPass run against the working-tree test file.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -147104,36 +147217,6 @@
       ],
       "category": "add_php_integration_test",
       "description": "No adequate authorization assertion was found at the exact GET request boundary for this route. A direct controller case or a different request method cannot establish that boundary.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNT-EDITPASS-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNT-EDITPASS-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "The renderAccountEditPass helper dispatches GET through the bootstrap. The case asserts account context, form binding, password fields and actions. This is substituted response evidence. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNT-EDITPASS-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNT-EDITPASS-REJECTION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Asserts the denied edit page and omits the edit form for the scoped unauthorized case. Other failure classes remain separate. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNT-EDITPASS-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNT-EDITPASS-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Checks the denied edit page and absence of the password form. Scope is the tested ACL case. Extend the remaining requirement only where the cited assertions fall short.",
       "blocking_ids": [],
       "security": true
     },
@@ -163711,6 +163794,51 @@
       "notes": "Stub-backed routed response check. PHP 8.3.12 and PHPUnit 12.5.43. One assertion. DB connection environment variables were unset.",
       "artifact": null,
       "commit": "dfaa54f06ee3bff22fa5deab7c54060fe42e9a5c"
+    },
+    {
+      "id": "RUN-ACCOUNT-EDITPASS-HTTP-FIRST-20261207",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --do-not-cache-result --fail-on-skipped --filter '/::editPass/' tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+      "status": "failed",
+      "exit_code": 2,
+      "counts": {
+        "passed": 6,
+        "failed": 4,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Four cases errored after the HTTP status assertion because the CSS selector component is unavailable. Replaced the selectors with the existing XPath API.",
+      "artifact": null,
+      "commit": "12bb5e95dd45eb95b6414410b2bb4605ee40b28a"
+    },
+    {
+      "id": "RUN-ACCOUNT-EDITPASS-HTTP-FOCUSED-20261207",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --do-not-cache-result --fail-on-skipped --filter '/::editPass/' tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHPUnit 12.5.43, PHP 8.3.12. 65 assertions. Working-tree test file SHA-256: 46c317fa8e46b0e2d4d0365f8780ea7161f7db32eff5ff82c3dc0beb327c0176.",
+      "artifact": null,
+      "commit": "12bb5e95dd45eb95b6414410b2bb4605ee40b28a"
+    },
+    {
+      "id": "RUN-ACCOUNT-EDITPASS-HTTP-REGRESSION-20261207",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --do-not-cache-result --fail-on-skipped tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 91,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "454 assertions and 13 PHPUnit notices. Working-tree test file SHA-256: 46c317fa8e46b0e2d4d0365f8780ea7161f7db32eff5ff82c3dc0beb327c0176.",
+      "artifact": null,
+      "commit": "12bb5e95dd45eb95b6414410b2bb4605ee40b28a"
     }
   ],
   "unmapped_routes": [

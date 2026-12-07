@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 59 original inventory entries, 43 additional entries, 237 binding records and 162 resolved controller mappings out of 162 action records.
 
-1365 scenarios, 1365 verification requirements and 703 assertion-mapped test cases.
+1365 scenarios, 1365 verification requirements and 705 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,10 +34,10 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 714 | 1198 | 59.6% | 714 | 198 | 2 | 174 | 106 | 0 | 79 | 88 | 4 |
-| Execution-verified requirements | 714 | 1198 | 59.6% | 714 | 198 | 2 | 174 | 106 | 0 | 79 | 88 | 4 |
+| All requirements | 717 | 1198 | 59.8% | 717 | 195 | 2 | 174 | 106 | 0 | 79 | 88 | 4 |
+| Execution-verified requirements | 717 | 1198 | 59.8% | 717 | 195 | 2 | 174 | 106 | 0 | 79 | 88 | 4 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| module / accounts | 162 | 233 | 69.5% | 162 | 27 | 0 | 19 | 21 | 0 | 17 | 4 | 4 |
+| module / accounts | 165 | 233 | 70.8% | 165 | 24 | 0 | 19 | 21 | 0 | 17 | 4 | 4 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts/shell | 0 | 3 | 0.0% | 0 | 1 | 0 | 1 | 1 | 0 | 0 | 0 | 0 |
 | module / administration | 476 | 681 | 69.9% | 476 | 74 | 0 | 103 | 28 | 0 | 37 | 61 | 0 |
@@ -49,7 +49,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / shell | 13 | 76 | 17.1% | 13 | 20 | 2 | 14 | 27 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 19 | 145 | 13.1% | 19 | 66 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| priority / P1 | 576 | 687 | 83.8% | 576 | 36 | 2 | 42 | 31 | 0 | 0 | 54 | 0 |
+| priority / P1 | 579 | 687 | 84.3% | 579 | 33 | 2 | 42 | 31 | 0 | 0 | 54 | 0 |
 | priority / P2 | 64 | 225 | 28.4% | 64 | 53 | 0 | 56 | 48 | 0 | 0 | 15 | 4 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
 | testing_layer / browser_wiring | 263 | 426 | 61.7% | 263 | 15 | 2 | 86 | 57 | 0 | 62 | 31 | 3 |
@@ -57,12 +57,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 | testing_layer / javascript | 6 | 16 | 37.5% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 1 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 171 | 218 | 78.4% | 171 | 12 | 0 | 31 | 4 | 0 | 0 | 19 | 0 |
-| testing_layer / php_http | 211 | 464 | 45.5% | 211 | 163 | 0 | 45 | 45 | 0 | 0 | 24 | 0 |
+| testing_layer / php_http | 214 | 464 | 46.1% | 214 | 160 | 0 | 45 | 45 | 0 | 0 | 24 | 0 |
 | testing_layer / php_unit | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_fields | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_stored_credential | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / audit | 53 | 69 | 76.8% | 53 | 0 | 0 | 12 | 4 | 0 | 0 | 7 | 0 |
-| scenario_type / authorization | 73 | 155 | 47.1% | 73 | 57 | 0 | 25 | 0 | 0 | 0 | 7 | 0 |
+| scenario_type / authorization | 74 | 155 | 47.7% | 74 | 56 | 0 | 25 | 0 | 0 | 0 | 7 | 0 |
 | scenario_type / cancel | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 |
 | scenario_type / client_error | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / client_payload | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -77,7 +77,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / persistence | 54 | 70 | 77.1% | 54 | 7 | 0 | 9 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / preservation | 55 | 70 | 78.6% | 55 | 5 | 0 | 10 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / read_back | 61 | 72 | 84.7% | 61 | 2 | 0 | 9 | 0 | 0 | 17 | 4 | 0 |
-| scenario_type / rejection | 154 | 329 | 46.8% | 154 | 32 | 0 | 49 | 94 | 0 | 31 | 30 | 0 |
+| scenario_type / rejection | 155 | 329 | 47.1% | 155 | 31 | 0 | 49 | 94 | 0 | 31 | 30 | 0 |
 | scenario_type / search_pagination | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_all | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_any | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -89,13 +89,13 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 179 | 347 | 51.6% | 179 | 95 | 2 | 60 | 7 | 0 | 31 | 15 | 4 |
+| scenario_type / success | 180 | 347 | 51.9% | 180 | 94 | 2 | 60 | 7 | 0 | 31 | 15 | 4 |
 | scenario_type / transport | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| php_http / success | 77 | 155 | 49.7% | 77 | 75 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
-| php_http / rejection | 60 | 152 | 39.5% | 60 | 31 | 0 | 17 | 44 | 0 | 0 | 10 | 0 |
+| php_http / success | 78 | 155 | 50.3% | 78 | 74 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
+| php_http / rejection | 61 | 152 | 40.1% | 61 | 30 | 0 | 17 | 44 | 0 | 0 | 10 | 0 |
 | browser_wiring / success | 101 | 181 | 55.8% | 101 | 14 | 2 | 54 | 7 | 0 | 31 | 8 | 3 |
 | browser_wiring / rejection | 94 | 177 | 53.1% | 94 | 1 | 0 | 32 | 50 | 0 | 31 | 10 | 0 |
 
@@ -119,7 +119,7 @@ A case result establishes execution of the mapped test. Structural status record
 | New static entries | 43 | — | Total discoverable actions is unknown |
 | Runtime observation | 54 | 231 | Catalogued non-background bindings conservatively matched by runtime selectors |
 | Controller traceability | 226 | 226 | Catalogued bindings assigned a candidate backend action |
-| Full contract | 80 | 237 | Catalogued bindings including excluded/background scope |
+| Full contract | 81 | 237 | Catalogued bindings including excluded/background scope |
 
 ## Interaction matrix
 
@@ -178,7 +178,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ACC-EDIT-SAVE | accounts | UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT · `#frmAccount` submit on the edit form | ACT-POST-ACCOUNT-SAVEEDIT | covered | covered | covered | covered | covered | P0 |  |
 | UI-ACC-DELETE | accounts | UI-ACC-DELETE-B-SEARCH · #search-rows [data-onclick="account/delete"] | ACT-POST-ACCOUNT-SAVEDELETE | covered | covered | covered | covered | covered | P0 |  |
 | UI-ACC-DELETE | accounts | UI-ACC-DELETE-B-DETAIL · .item-actions [data-onclick="account/delete"] | ACT-POST-ACCOUNT-SAVEDELETE | covered | covered | covered | covered | covered | P0 |  |
-| UI-ACC-EDIT-PASS | accounts | UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS · `.item-actions [data-onclick="account/editPass"]`; `#frmEditPass` submit | ACT-GET-ACCOUNT-EDITPASS | partial | partial | covered | covered | partial | P1 | GAP-ACT-GET-ACCOUNT-EDITPASS-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNT-EDITPASS-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-EDITPASS-AUTHORIZATION-PHP-HTTP |
+| UI-ACC-EDIT-PASS | accounts | UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS · `.item-actions [data-onclick="account/editPass"]`; `#frmEditPass` submit | ACT-GET-ACCOUNT-EDITPASS | covered | covered | covered | covered | covered | P1 |  |
 | UI-ACC-EDIT-PASS | accounts | UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS · `.item-actions [data-onclick="account/editPass"]`; `#frmEditPass` submit | ACT-POST-ACCOUNT-SAVEEDITPASS | covered | covered | covered | covered | covered | P1 |  |
 | UI-ACC-HISTORY-RESTORE | accounts | UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE · `.item-actions [data-onclick="account/saveEditRestore"]` | ACT-POST-ACCOUNT-SAVEEDITRESTORE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ACC-HISTORY-DELETE | accounts | UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW · `#data-table-tblAccountsHistory [data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` in [AccountHistoryGrid.php](../../app/modules/web/Presenters/Helpers/Grid/AccountHistoryGrid.php)) [row context] | ACT-GET-ACCOUNTHISTORYMANAGER-DELETE | covered | covered | covered | covered | covered | P1 |  |
@@ -1071,6 +1071,8 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-EVENTLOG-CLEAR-DB | [tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php:91](../../../tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php#L91) | tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php --filter eventlogClearPreservesRowsOnInvalidTokenAndPersistsAuditOnSuccess | Verify the real invalid-token response and unchanged EventLog rows, then verify the persisted clear event and actor after successful dispatch. |
 | TEST-TRACK-CLEAR-DB | [tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php:308](../../../tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php#L308) | tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php --filter trackClearPreservesRejectedWritesAndPersistsClearAudit | Verify the denied response and preservation of Track and EventLog rows, then verify track deletion and the appended audit event after authorized dispatch. |
 | TEST-LOGIN-LOGOUT-AUDIT-DB | [tests/SP/Modules/Web/Controllers/Login/LoginDbIntegrationTest.php:76](../../../tests/SP/Modules/Web/Controllers/Login/LoginDbIntegrationTest.php#L76) | tests/SP/Modules/Web/Controllers/Login/LoginDbIntegrationTest.php --filter authenticatedLogoutPersistsAuditForTheSignedOutUser | Dispatch authenticated GET login/logout and independently read new EventLog rows to assert a single INFO logout event attributed to the fixture actor by user ID and login. |
+| TEST-ACCOUNT-EDITPASS-HTTP-SESSION | [tests/SP/Modules/Web/Controllers/Account/AccountTest.php:3125](../../../tests/SP/Modules/Web/Controllers/Account/AccountTest.php#L3125) | PHPUnit modules integration, AccountTest | Anonymous and incompletely authenticated AJAX GETs return HTTP 200 and the exact logout script. The account lookup must never be called. |
+| TEST-ACCOUNT-EDITPASS-HTTP-RESPONSE | [tests/SP/Modules/Web/Controllers/Account/AccountTest.php:3150](../../../tests/SP/Modules/Web/Controllers/Account/AccountTest.php#L3150) | PHPUnit modules integration, AccountTest | A non-admin owner with the password-edit action gets HTTP 200 with the account context, bound form and both password inputs. An owner lacking the action and a peer with the action accessing a private fixture both get HTTP 403 with the access-denied header and HTML marker. An empty account lookup yields HTTP 500 and the exact plain-text missing-account response. Rejections omit the target name and form. |
 
 ## Execution
 
@@ -1686,6 +1688,9 @@ A case result establishes execution of the mapped test. Structural status record
 | RUN-TRACK-CLEAR-DB | `source .ai-cli/env.sh && .ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-warning --fail-on-skipped --filter 'trackClear&#124;trackUnlock&#124;eventlogClear' tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php` | passed | 0 | {'passed': 5, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43. Five tests passed with 74 assertions against a dedicated MariaDB 10.3 container. The schema was initialized from schemas/dbstructure.sql and fixtures reloaded before each test. The test was added in the working tree on the recorded base commit. The disposable container was removed after the run. The temporary execution log was kept outside the worktree. |
 | RUN-LOGIN-LOGOUT-AUDIT-DB | `source .ai-cli/env.sh && .ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-warning --fail-on-skipped tests/SP/Modules/Web/Controllers/Login/LoginDbIntegrationTest.php` | passed | 0 | {'passed': 3, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43. Three tests passed with 81 assertions on the working tree at the recorded base commit. The disposable MariaDB 10.3 schema was initialized from schemas/dbstructure.sql and synthetic fixtures reloaded before each case. The container was removed after the run. The temporary execution log was kept outside the worktree. |
 | RUN-SAVEREQUEST-HTTP-FOCUSED-20261207 | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter '^.*AccountTest::saveRequest$' tests/SP/Modules/Web/Controllers/Account/AccountTest.php` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | Stub-backed routed response check. PHP 8.3.12 and PHPUnit 12.5.43. One assertion. DB connection environment variables were unset. |
+| RUN-ACCOUNT-EDITPASS-HTTP-FIRST-20261207 | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --do-not-cache-result --fail-on-skipped --filter '/::editPass/' tests/SP/Modules/Web/Controllers/Account/AccountTest.php` | failed | 2 | {'passed': 6, 'failed': 4, 'skipped': 0, 'unit': 'cases'} | — | Four cases errored after the HTTP status assertion because the CSS selector component is unavailable. Replaced the selectors with the existing XPath API. |
+| RUN-ACCOUNT-EDITPASS-HTTP-FOCUSED-20261207 | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --do-not-cache-result --fail-on-skipped --filter '/::editPass/' tests/SP/Modules/Web/Controllers/Account/AccountTest.php` | passed | 0 | {'passed': 10, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHPUnit 12.5.43, PHP 8.3.12. 65 assertions. Working-tree test file SHA-256: 46c317fa8e46b0e2d4d0365f8780ea7161f7db32eff5ff82c3dc0beb327c0176. |
+| RUN-ACCOUNT-EDITPASS-HTTP-REGRESSION-20261207 | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --do-not-cache-result --fail-on-skipped tests/SP/Modules/Web/Controllers/Account/AccountTest.php` | passed | 0 | {'passed': 91, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | 454 assertions and 13 PHPUnit notices. Working-tree test file SHA-256: 46c317fa8e46b0e2d4d0365f8780ea7161f7db32eff5ff82c3dc0beb327c0176. |
 
 ## Blockers and limits
 

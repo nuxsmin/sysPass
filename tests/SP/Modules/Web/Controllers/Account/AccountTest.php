@@ -34,6 +34,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\MockObject\Exception;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use SP\Core\Acl\Acl;
 use SP\Domain\Core\Crypt\Crypt;
 use SP\Domain\Core\Crypt\Vault;
 use SP\Domain\Account\Adapters\AccountPassItemWithIdAndName;
@@ -42,6 +43,7 @@ use SP\Domain\Account\Dtos\AccountAclDto;
 use SP\Domain\Account\Ports\AccountRepository;
 use SP\Domain\Account\Ports\AccountService;
 use SP\Domain\Account\Ports\AccountAclService;
+use SP\Domain\Account\Services\AccountAcl;
 use SP\Domain\Account\Adapters\AccountPermission;
 use SP\Domain\Account\Ports\PublicLinkService;
 use SP\Domain\Account\Models\Account;
@@ -60,6 +62,7 @@ use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Core\Acl\AccountPermissionException;
 use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Acl\AclInterface;
+use SP\Domain\Core\Acl\ActionsInterface;
 use SP\Domain\Core\UI\ThemeIconsInterface;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\ProfileData;
@@ -77,6 +80,9 @@ use SP\Tests\InjectCrypt;
 use SP\Tests\InjectVault;
 use SP\Tests\IntegrationTestCase;
 use Symfony\Component\DomCrawler\Crawler;
+
+use function DI\autowire;
+use function DI\get;
 
 /**
  * Class AccountTest
@@ -3111,6 +3117,103 @@ class AccountTest extends IntegrationTestCase
         }
 
         self::assertStringNotContainsString('id="frmEditPass"', $output);
+    }
+
+    #[Test]
+    #[TestWith([false], 'anonymous')]
+    #[TestWith([true], 'incomplete authentication')]
+    public function editPassRequiresCompletedSession(bool $loggedIn): void
+    {
+        $accountService = $this->createMock(AccountService::class);
+        $accountService->expects(self::never())->method('getByIdEnriched');
+
+        $container = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'account/editPass/100', 'isAjax' => '1']),
+            [
+                Context::class => $this->getUnauthenticatedContext($loggedIn),
+                AccountService::class => $accountService,
+            ]
+        );
+
+        self::runApp($container);
+
+        $response = $container->get(\Klein\Response::class);
+        self::assertSame(200, $response->code());
+        $this->expectOutputString('<script>sysPassApp.actions.main.logout();</script>');
+    }
+
+    #[Test]
+    #[TestWith([true, true, true, 200], 'owner with password-edit permission')]
+    #[TestWith([true, false, true, 403], 'owner without password-edit permission')]
+    #[TestWith([false, true, true, 403], 'peer with password-edit permission')]
+    #[TestWith([true, true, false, 500], 'missing account')]
+    public function editPassReturnsTheResponseForTheSessionAndAccount(
+        bool $ownsAccount,
+        bool $canEditPassword,
+        bool $accountExists,
+        int $expectedStatus
+    ): void {
+        $user = $this->getUserDataDto()->mutate(['id' => 7]);
+        $profile = (new ProfileData())->setAccView(true)->setAccEditPass($canEditPassword);
+        $context = self::createConfiguredStub(SessionContext::class, [
+            'isLoggedIn' => true,
+            'getAuthCompleted' => true,
+            'getUserData' => $user,
+            'getUserProfile' => $profile,
+        ]);
+        $name = 'Synthetic Edit Password Target';
+        $accountView = AccountDataGenerator::factory()->buildAccountDataView()->mutate([
+            'id' => 100,
+            'parentId' => 0,
+            'name' => $name,
+            'userId' => $ownsAccount ? $user->id : 8,
+            'isPrivate' => 1,
+            'isPrivateGroup' => 0,
+        ]);
+        $this->addDatabaseMapperResolver(AccountView::class, new QueryResult($accountExists ? [$accountView] : []));
+
+        $container = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'account/editPass/100', 'isAjax' => '1']),
+            [
+                Context::class => $context,
+                AclInterface::class => autowire(Acl::class)
+                    ->constructorParameter('actions', get(ActionsInterface::class)),
+                AccountAclService::class => autowire(AccountAcl::class)
+                    ->constructorParameter('fileCache', null),
+            ]
+        );
+
+        ob_start();
+        try {
+            self::runApp($container);
+        } finally {
+            $output = (string)ob_get_clean();
+        }
+
+        $response = $container->get(\Klein\Response::class);
+        self::assertSame($expectedStatus, $response->code());
+        self::assertSame($output, $response->body());
+        $crawler = new Crawler($output);
+        if ($expectedStatus === 200) {
+            self::assertStringContainsString($name, $output);
+            $form = $crawler->filterXPath(
+                '//form[@id="frmEditPass" and @data-action-route="account/saveEditPass" and @data-item-id="100"]'
+            );
+            self::assertCount(1, $form);
+            self::assertCount(1, $form->filterXPath('.//input[@type="password" and @name="password"]'));
+            self::assertCount(1, $form->filterXPath('.//input[@type="password" and @name="password_repeat"]'));
+            return;
+        }
+
+        if ($expectedStatus === 403) {
+            self::assertSame('1', $response->headers()->get('X-SysPass-Access-Denied'));
+            self::assertCount(1, $crawler->filterXPath('//*[@id="access-denied-title"]'));
+        } else {
+            self::assertSame("The account doesn't exist", $output);
+        }
+
+        self::assertCount(0, $crawler->filterXPath('//*[@id="frmEditPass"]'));
+        self::assertStringNotContainsString($name, $output);
     }
 
     private function renderAccountEditPass(AccountView $accountView, bool $isAjax): string
