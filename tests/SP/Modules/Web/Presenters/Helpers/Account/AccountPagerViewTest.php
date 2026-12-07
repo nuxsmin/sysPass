@@ -18,7 +18,7 @@ final class AccountPagerViewTest extends TestCase
     #[Test]
     public function preservesAdminPagerCopyAndTranslatesAccountPager(): void
     {
-        $previousLocale = setlocale(LC_MESSAGES, 0);
+        $previousLocale = setlocale(LC_MESSAGES, '0');
         $previousLanguage = getenv('LANGUAGE');
         $previousDomain = textdomain(null);
         $previousPath = bindtextdomain('messages', null);
