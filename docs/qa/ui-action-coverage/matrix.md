@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 59 original inventory entries, 43 additional entries, 237 binding records and 162 resolved controller mappings out of 162 action records.
 
-1365 scenarios, 1365 verification requirements and 699 assertion-mapped test cases.
+1365 scenarios, 1365 verification requirements and 700 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,8 +34,8 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 707 | 1198 | 59.0% | 707 | 202 | 2 | 177 | 106 | 0 | 79 | 88 | 4 |
-| Execution-verified requirements | 707 | 1198 | 59.0% | 707 | 202 | 2 | 177 | 106 | 0 | 79 | 88 | 4 |
+| All requirements | 708 | 1198 | 59.1% | 708 | 202 | 2 | 176 | 106 | 0 | 79 | 88 | 4 |
+| Execution-verified requirements | 708 | 1198 | 59.1% | 708 | 202 | 2 | 176 | 106 | 0 | 79 | 88 | 4 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts | 156 | 233 | 67.0% | 156 | 31 | 0 | 21 | 21 | 0 | 17 | 4 | 4 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -46,22 +46,22 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
 | module / configuration | 0 | 33 | 0.0% | 0 | 18 | 0 | 9 | 6 | 0 | 10 | 0 | 0 |
 | module / shared | 22 | 83 | 26.5% | 22 | 32 | 0 | 15 | 14 | 0 | 15 | 15 | 0 |
-| module / shell | 12 | 76 | 15.8% | 12 | 20 | 2 | 15 | 27 | 0 | 0 | 8 | 0 |
+| module / shell | 13 | 76 | 17.1% | 13 | 20 | 2 | 14 | 27 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 19 | 145 | 13.1% | 19 | 66 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| priority / P1 | 569 | 687 | 82.8% | 569 | 40 | 2 | 45 | 31 | 0 | 0 | 54 | 0 |
+| priority / P1 | 570 | 687 | 83.0% | 570 | 40 | 2 | 44 | 31 | 0 | 0 | 54 | 0 |
 | priority / P2 | 64 | 225 | 28.4% | 64 | 53 | 0 | 56 | 48 | 0 | 0 | 15 | 4 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
 | testing_layer / browser_wiring | 261 | 426 | 61.3% | 261 | 16 | 2 | 87 | 57 | 0 | 62 | 31 | 3 |
 | testing_layer / browser_write | 60 | 72 | 83.3% | 60 | 2 | 0 | 10 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 6 | 16 | 37.5% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 1 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| testing_layer / php_db | 170 | 218 | 78.0% | 170 | 12 | 0 | 32 | 4 | 0 | 0 | 19 | 0 |
+| testing_layer / php_db | 171 | 218 | 78.4% | 171 | 12 | 0 | 31 | 4 | 0 | 0 | 19 | 0 |
 | testing_layer / php_http | 208 | 464 | 44.8% | 208 | 166 | 0 | 45 | 45 | 0 | 0 | 24 | 0 |
 | testing_layer / php_unit | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_fields | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_stored_credential | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / audit | 52 | 69 | 75.4% | 52 | 0 | 0 | 13 | 4 | 0 | 0 | 7 | 0 |
+| scenario_type / audit | 53 | 69 | 76.8% | 53 | 0 | 0 | 12 | 4 | 0 | 0 | 7 | 0 |
 | scenario_type / authorization | 72 | 155 | 46.5% | 72 | 58 | 0 | 25 | 0 | 0 | 0 | 7 | 0 |
 | scenario_type / cancel | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 |
 | scenario_type / client_error | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -109,7 +109,7 @@ A case result establishes execution of the mapped test. Structural status record
 | browser_write | 60 | 0 | 0 | 0 | 33 | 0 |
 | javascript | 10 | 0 | 0 | 0 | 16 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
-| php_db | 187 | 0 | 0 | 0 | 50 | 0 |
+| php_db | 188 | 0 | 0 | 0 | 49 | 0 |
 | php_http | 381 | 0 | 0 | 0 | 107 | 0 |
 | php_unit | 1 | 0 | 0 | 0 | 0 | 0 |
 
@@ -146,8 +146,8 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-NAV-USER-PREFS | shell | UI-NAV-USER-PREFS-B-DRAWER · .mdl-layout__drawer [data-onclick="user/showSettings"] | ACT-GET-USERSETTINGSMANAGER-INDEX | partial | partial | missing | undefined | partial | P2 | GAP-ACT-GET-USERSETTINGSMANAGER-INDEX-SUCCESS-PHP-HTTP GAP-ACT-GET-USERSETTINGSMANAGER-INDEX-REJECTION-PHP-HTTP GAP-ACT-GET-USERSETTINGSMANAGER-INDEX-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-USER-PREFS-B-DRAWER-SUCCESS-BROWSER-WIRING GAP-UI-NAV-USER-PREFS-B-DRAWER-REJECTION-BROWSER-WIRING |
 | UI-NAV-USER-PASS | shell | UI-NAV-USER-PASS-B-HEADER · #btnUserPass | ACT-GET-USER-EDITPASS | partial | partial | covered | covered | partial | P1 | GAP-ACT-GET-USER-EDITPASS-SUCCESS-PHP-HTTP GAP-ACT-GET-USER-EDITPASS-REJECTION-PHP-HTTP GAP-ACT-GET-USER-EDITPASS-AUTHORIZATION-PHP-HTTP |
 | UI-NAV-USER-PASS | shell | UI-NAV-USER-PASS-B-DRAWER · .mdl-layout__drawer [data-action-route="user/editPass"] | ACT-GET-USER-EDITPASS | partial | partial | covered | covered | partial | P1 | GAP-ACT-GET-USER-EDITPASS-SUCCESS-PHP-HTTP GAP-ACT-GET-USER-EDITPASS-REJECTION-PHP-HTTP GAP-ACT-GET-USER-EDITPASS-AUTHORIZATION-PHP-HTTP |
-| UI-NAV-LOGOUT | shell | UI-NAV-LOGOUT-B-HEADER · header [data-onclick="main/logout"] | ACT-GET-LOGIN-LOGOUT | partial | missing / undefined | execution_only / missing | undefined | partial | P1 | GAP-ACT-GET-LOGIN-LOGOUT-SUCCESS-PHP-HTTP GAP-ACT-GET-LOGIN-LOGOUT-REJECTION-PHP-HTTP GAP-ACT-GET-LOGIN-LOGOUT-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-LOGIN-LOGOUT-AUDIT-PHP-DB GAP-UI-NAV-LOGOUT-B-HEADER-SUCCESS-BROWSER-WIRING GAP-UI-NAV-LOGOUT-B-HEADER-REJECTION-BROWSER-WIRING GAP-UI-NAV-LOGOUT-B-HEADER-READ-BACK-BROWSER-WRITE |
-| UI-NAV-LOGOUT | shell | UI-NAV-LOGOUT-B-DRAWER · .mdl-layout__drawer [data-onclick="main/logout"] | ACT-GET-LOGIN-LOGOUT | partial | missing / undefined | execution_only / missing | undefined | partial | P1 | GAP-ACT-GET-LOGIN-LOGOUT-SUCCESS-PHP-HTTP GAP-ACT-GET-LOGIN-LOGOUT-REJECTION-PHP-HTTP GAP-ACT-GET-LOGIN-LOGOUT-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-LOGIN-LOGOUT-AUDIT-PHP-DB GAP-UI-NAV-LOGOUT-B-DRAWER-SUCCESS-BROWSER-WIRING GAP-UI-NAV-LOGOUT-B-DRAWER-REJECTION-BROWSER-WIRING GAP-UI-NAV-LOGOUT-B-DRAWER-READ-BACK-BROWSER-WRITE |
+| UI-NAV-LOGOUT | shell | UI-NAV-LOGOUT-B-HEADER · header [data-onclick="main/logout"] | ACT-GET-LOGIN-LOGOUT | partial | partial | execution_only / missing | undefined | partial | P1 | GAP-ACT-GET-LOGIN-LOGOUT-SUCCESS-PHP-HTTP GAP-ACT-GET-LOGIN-LOGOUT-REJECTION-PHP-HTTP GAP-ACT-GET-LOGIN-LOGOUT-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-LOGOUT-B-HEADER-SUCCESS-BROWSER-WIRING GAP-UI-NAV-LOGOUT-B-HEADER-REJECTION-BROWSER-WIRING GAP-UI-NAV-LOGOUT-B-HEADER-READ-BACK-BROWSER-WRITE |
+| UI-NAV-LOGOUT | shell | UI-NAV-LOGOUT-B-DRAWER · .mdl-layout__drawer [data-onclick="main/logout"] | ACT-GET-LOGIN-LOGOUT | partial | partial | execution_only / missing | undefined | partial | P1 | GAP-ACT-GET-LOGIN-LOGOUT-SUCCESS-PHP-HTTP GAP-ACT-GET-LOGIN-LOGOUT-REJECTION-PHP-HTTP GAP-ACT-GET-LOGIN-LOGOUT-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-LOGOUT-B-DRAWER-SUCCESS-BROWSER-WIRING GAP-UI-NAV-LOGOUT-B-DRAWER-REJECTION-BROWSER-WIRING GAP-UI-NAV-LOGOUT-B-DRAWER-READ-BACK-BROWSER-WRITE |
 | UI-NAV-STATUS-RELEASE | shell | UI-NAV-STATUS-RELEASE-B-STATUS-CHECKRELEASE · `main.getUpdates` when `CHECK_UPDATES` is true | ACT-GET-STATUS-CHECKRELEASE | partial | partial | not_applicable | not_applicable | partial | P3 | GAP-ACT-GET-STATUS-CHECKRELEASE-SUCCESS-PHP-HTTP GAP-ACT-GET-STATUS-CHECKRELEASE-REJECTION-PHP-HTTP GAP-ACT-GET-STATUS-CHECKRELEASE-AUTHORIZATION-PHP-HTTP |
 | UI-NAV-STATUS-NOTICES | shell | UI-NAV-STATUS-NOTICES-B-STATUS-CHECKNOTICES · `main.getNotices` when `CHECK_NOTICES` is true | ACT-GET-STATUS-CHECKNOTICES | missing | partial | not_applicable | not_applicable | partial | P3 | GAP-ACT-GET-STATUS-CHECKNOTICES-SUCCESS-PHP-HTTP GAP-ACT-GET-STATUS-CHECKNOTICES-REJECTION-PHP-HTTP GAP-ACT-GET-STATUS-CHECKNOTICES-AUTHORIZATION-PHP-HTTP |
 | UI-ACC-SEARCH-SUBMIT | accounts | UI-ACC-SEARCH-SUBMIT-B-ACCOUNT-SEARCH · `#frmSearch` submit | ACT-GET-ACCOUNT-SEARCH | partial | partial | partial | partial | partial | P2 | GAP-ACT-GET-ACCOUNT-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNT-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-SEARCH-SUBMIT-B-ACCOUNT-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ACC-SEARCH-SUBMIT-B-ACCOUNT-SEARCH-REJECTION-BROWSER-WIRING |
@@ -1067,6 +1067,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-TRACK-UNLOCK-RENDERED-WRITE | [tests/ui/specs/trackUnlock.write.spec.ts:43](../../../tests/ui/specs/trackUnlock.write.spec.ts#L43) | Reporting-only WRITE subset, trackUnlock.write.spec.ts | Clicks the rendered row action and matches the exact GET with its item ID, AJAX flag and CSRF header. Checks HTTP 200 OK, the returned success toast, and a successful grid refresh with the same row unlocked and its Unlock control removed. Leaves a rendered second row stale after a real authorized Track Clear on the disposable instance, then clicks Unlock. Checks the exact GET, HTTP 200 ERROR with Track not found, error toast, grid refresh removing the stale row and no success toast. Sends a separate authenticated GET track/search after the browser write, checks HTTP 200 OK, parses the returned Track grid and locates the same item ID with the updated nonblank unlock date and no Unlock control. |
 | TEST-EVENTLOG-CLEAR-DB | [tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php:91](../../../tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php#L91) | tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php --filter eventlogClearPreservesRowsOnInvalidTokenAndPersistsAuditOnSuccess | Verify the real invalid-token response and unchanged EventLog rows, then verify the persisted clear event and actor after successful dispatch. |
 | TEST-TRACK-CLEAR-DB | [tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php:308](../../../tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php#L308) | tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php --filter trackClearPreservesRejectedWritesAndPersistsClearAudit | Verify the denied response and preservation of Track and EventLog rows, then verify track deletion and the appended audit event after authorized dispatch. |
+| TEST-LOGIN-LOGOUT-AUDIT-DB | [tests/SP/Modules/Web/Controllers/Login/LoginDbIntegrationTest.php:76](../../../tests/SP/Modules/Web/Controllers/Login/LoginDbIntegrationTest.php#L76) | tests/SP/Modules/Web/Controllers/Login/LoginDbIntegrationTest.php --filter authenticatedLogoutPersistsAuditForTheSignedOutUser | Dispatch authenticated GET login/logout and independently read new EventLog rows to assert a single INFO logout event attributed to the fixture actor by user ID and login. |
 
 ## Execution
 
@@ -1672,6 +1673,7 @@ A case result establishes execution of the mapped test. Structural status record
 | sp-ui-smoke.YNCk8H-20261207T151946Z | `source .ai-cli/env.sh && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=trackUnlock.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 600 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.YNCk8H-20261207T151946Z/run-summary.json | Fresh disposable MariaDB instance with two synthetic locked Tracks. Both fixture resets and verifications passed, all 359 harness tests passed, and the Chromium case passed on its first attempt with zero retries. The command exited zero and the harness summary status is partial because this is a reporting-only subset on a dirty worktree. |
 | RUN-EVENTLOG-CLEAR-DB | `source .ai-cli/env.sh && .ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-warning --filter 'eventlogClear' tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php` | passed | 0 | {'passed': 2, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/_output/eventlog-clear-db.txt | PHP 8.3.12 and PHPUnit 12.5.43. Both selected Eventlog clear cases passed with 22 assertions against a dedicated MariaDB 10.3 container. The schema was initialized from schemas/dbstructure.sql and fixtures reloaded before each test. The test under assessment was added in the working tree on the recorded base commit. The disposable container was removed after execution. |
 | RUN-TRACK-CLEAR-DB | `source .ai-cli/env.sh && .ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-warning --fail-on-skipped --filter 'trackClear&#124;trackUnlock&#124;eventlogClear' tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php` | passed | 0 | {'passed': 5, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43. Five tests passed with 74 assertions against a dedicated MariaDB 10.3 container. The schema was initialized from schemas/dbstructure.sql and fixtures reloaded before each test. The test was added in the working tree on the recorded base commit. The disposable container was removed after the run. The temporary execution log was kept outside the worktree. |
+| RUN-LOGIN-LOGOUT-AUDIT-DB | `source .ai-cli/env.sh && .ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-warning --fail-on-skipped tests/SP/Modules/Web/Controllers/Login/LoginDbIntegrationTest.php` | passed | 0 | {'passed': 3, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43. Three tests passed with 81 assertions on the working tree at the recorded base commit. The disposable MariaDB 10.3 schema was initialized from schemas/dbstructure.sql and synthetic fixtures reloaded before each case. The container was removed after the run. The temporary execution log was kept outside the worktree. |
 
 ## Blockers and limits
 

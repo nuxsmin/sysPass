@@ -55,60 +55,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-GET-LOGIN-LOGOUT-PHP-DB-ADD-DATABASE-INTEGRATION-TEST",
-    "category": "add_database_integration_test",
-    "title": "Audit for login/logout",
-    "description": "The action or invoked use case emits logout. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-NAV-LOGOUT"
-    ],
-    "binding_ids": [
-      "UI-NAV-LOGOUT-B-DRAWER",
-      "UI-NAV-LOGOUT-B-HEADER"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-LOGIN-LOGOUT"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-LOGIN-LOGOUT-AUDIT"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-LOGIN-LOGOUT-AUDIT-PHP-DB"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-LOGIN-LOGOUT-AUDIT-PHP-DB"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-ACT-GET-LOGIN-LOGOUT-AUDIT-PHP-DB-1",
-      "EV-AUDIT-REQ-ACT-GET-LOGIN-LOGOUT-AUDIT-PHP-DB-2",
-      "EV-AUDIT-REQ-ACT-GET-LOGIN-LOGOUT-AUDIT-PHP-DB-3",
-      "EV-AUDIT-REQ-ACT-GET-LOGIN-LOGOUT-AUDIT-PHP-DB-4"
-    ],
-    "missing": "The action or invoked use case emits logout. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_db",
-    "module": "shell",
-    "production_files": [
-      "app/modules/web/Controllers/Login/LogoutController.php",
-      "app/modules/web/themes/material-blue/views/_partials/fixed-header.inc",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "The action or invoked use case emits logout. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-GET-ACCOUNT-EDITPASS-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
     "category": "extend_php_integration_assertions",
     "title": "Authorization, rejection, success for account/editPass",

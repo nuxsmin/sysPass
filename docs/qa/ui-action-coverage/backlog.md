@@ -19,21 +19,6 @@ The action defines no action-specific persisted event. A maintainer decision is 
 - Blockers — —
 - Acceptance — The action defines no action-specific persisted event. A maintainer decision is pending on whether an audit event is required and, if so, its trigger and scope. The controller emits a generic exception event on failure. Record inspectable assertion evidence against each requirement ID.
 
-## P1 / security_review / php_db / shell
-
-### TASK-ACT-GET-LOGIN-LOGOUT-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit for login/logout
-
-Resolve the exact missing evidence described for this scenario.
-
-The action or invoked use case emits logout. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-NAV-LOGOUT-B-DRAWER, UI-NAV-LOGOUT-B-HEADER
-- Traceability — REQ-ACT-GET-LOGIN-LOGOUT-AUDIT-PHP-DB, GAP-ACT-GET-LOGIN-LOGOUT-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/Login/LogoutController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-actions.js
-- Blockers — —
-- Acceptance — The action or invoked use case emits logout. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
-
 ## P1 / security_review / php_http / accounts
 
 ### TASK-ACT-GET-ACCOUNT-EDITPASS-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for account/editPass

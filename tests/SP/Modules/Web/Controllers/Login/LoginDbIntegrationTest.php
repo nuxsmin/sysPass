@@ -28,9 +28,12 @@ namespace SP\Tests\Modules\Web\Controllers\Login;
 
 use PDO;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
 use SP\Domain\Auth\Services\Login as RealLoginService;
 use SP\Domain\Auth\Services\LoginAuthHandler;
+use SP\Domain\Config\Ports\ConfigDataInterface;
+use SP\Domain\Config\Ports\ConfigFileService;
 use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Core\Events\EventDispatcherInterface;
@@ -45,8 +48,7 @@ use SP\Tests\Generators\UserDataGenerator;
 use function SP\Tests\getDbHandler;
 
 /**
- * DB-backed characterization tests for Web login tracking, disabled-user sessions,
- * and forced password-change persistence against MariaDB.
+ * DB-backed tests for Web login, forced password changes, and logout auditing.
  */
 #[Group('integration')]
 final class LoginDbIntegrationTest extends DatabaseIntegrationTestCase
@@ -67,6 +69,37 @@ final class LoginDbIntegrationTest extends DatabaseIntegrationTestCase
             $files,
             array_merge(['REMOTE_ADDR' => '127.0.0.1'], $server)
         );
+    }
+
+    #[Test]
+    #[RunInSeparateProcess]
+    public function authenticatedLogoutPersistsAuditForTheSignedOutUser(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $lastEventId = (int)$pdo->query('SELECT MAX(id) FROM EventLog')->fetchColumn();
+        $actor = $this->getUserDataDto();
+        $configData = self::createConfiguredStub(ConfigDataInterface::class, array_replace(
+            $this->getConfigData(),
+            ['isLogEnabled' => true, 'getLogEvents' => ['logout']]
+        ));
+        $config = self::createConfiguredStub(ConfigFileService::class, ['getConfigData' => $configData]);
+
+        $response = $this->dispatch('get', 'login/logout', [], [], [
+            ConfigDataInterface::class => $configData,
+            ConfigFileService::class => $config,
+        ]);
+        self::assertSame(302, $response['code']);
+
+        $readEvents = $pdo->prepare(
+            "SELECT action, userId, login, level FROM EventLog WHERE id > :lastId AND action = 'logout'"
+        );
+        $readEvents->execute(['lastId' => $lastEventId]);
+        $events = $readEvents->fetchAll(PDO::FETCH_ASSOC);
+        self::assertCount(1, $events);
+        self::assertSame('logout', $events[0]['action']);
+        self::assertSame($actor->id, (int)$events[0]['userId']);
+        self::assertSame($actor->login, $events[0]['login']);
+        self::assertSame('INFO', $events[0]['level']);
     }
 
     /**

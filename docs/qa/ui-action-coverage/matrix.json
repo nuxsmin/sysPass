@@ -28799,18 +28799,21 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-LOGIN-LOGOUT-AUDIT-DB"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-LOGIN-LOGOUT-AUDIT-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-GET-LOGIN-LOGOUT-AUDIT-PHP-DB-2",
         "EV-AUDIT-REQ-ACT-GET-LOGIN-LOGOUT-AUDIT-PHP-DB-3",
-        "EV-AUDIT-REQ-ACT-GET-LOGIN-LOGOUT-AUDIT-PHP-DB-4"
+        "EV-AUDIT-REQ-ACT-GET-LOGIN-LOGOUT-AUDIT-PHP-DB-4",
+        "EV-LOGIN-LOGOUT-AUDIT-DB-SOURCE",
+        "EV-LOGIN-LOGOUT-AUDIT-DB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-LOGIN-LOGOUT-AUDIT-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "191da8037664d060fae75424f849f4d99421365f"
     },
     {
       "id": "REQ-ACT-GET-STATUS-CHECKRELEASE-SUCCESS-PHP-HTTP",
@@ -67296,6 +67299,23 @@
         "REQ-ACT-POST-TRACK-CLEAR-PRESERVATION-PHP-DB",
         "REQ-ACT-POST-TRACK-CLEAR-PERSISTENCE-PHP-DB",
         "REQ-ACT-POST-TRACK-CLEAR-AUDIT-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-LOGIN-LOGOUT-AUDIT-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Login/LoginDbIntegrationTest.php",
+        "line": 76
+      },
+      "case": "authenticatedLogoutPersistsAuditForTheSignedOutUser",
+      "layer": "php_db",
+      "assertions": "Dispatch authenticated GET login/logout and independently read new EventLog rows to assert a single INFO logout event attributed to the fixture actor by user ID and login.",
+      "mocking": "Synthetic authenticated session and logging configuration. Real Web bootstrap, audit receiver, Eventlog repository and database.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "tests/SP/Modules/Web/Controllers/Login/LoginDbIntegrationTest.php --filter authenticatedLogoutPersistsAuditForTheSignedOutUser",
+      "requirement_ids": [
+        "REQ-ACT-GET-LOGIN-LOGOUT-AUDIT-PHP-DB"
       ]
     }
   ],
@@ -146079,6 +146099,42 @@
       "case_titles": [
         "trackClearPreservesRejectedWritesAndPersistsClearAudit"
       ]
+    },
+    {
+      "id": "EV-LOGIN-LOGOUT-AUDIT-DB-SOURCE",
+      "type": "source_inspection",
+      "commit": "191da8037664d060fae75424f849f4d99421365f",
+      "test_id": "TEST-LOGIN-LOGOUT-AUDIT-DB",
+      "requirement_ids": [
+        "REQ-ACT-GET-LOGIN-LOGOUT-AUDIT-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Login/LoginDbIntegrationTest.php",
+        "line": 93
+      },
+      "detail": "Independently queries for logout rows newer than the pre-dispatch EventLog high-water mark and checks count, actor user ID, actor login and INFO level.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-LOGIN-LOGOUT-AUDIT-DB-RUN",
+      "type": "local_test_execution",
+      "commit": "191da8037664d060fae75424f849f4d99421365f",
+      "test_id": "TEST-LOGIN-LOGOUT-AUDIT-DB",
+      "requirement_ids": [
+        "REQ-ACT-GET-LOGIN-LOGOUT-AUDIT-PHP-DB"
+      ],
+      "run_id": "RUN-LOGIN-LOGOUT-AUDIT-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Login/LoginDbIntegrationTest.php",
+        "line": 93
+      },
+      "detail": "The exact logout case and both existing login database cases passed against disposable MariaDB 10.3.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "authenticatedLogoutPersistsAuditForTheSignedOutUser"
+      ]
     }
   ],
   "gaps": [
@@ -146369,16 +146425,6 @@
       ],
       "category": "add_php_integration_test",
       "description": "No adequate applicable authorization assertion was identified for the exact GET route login/logout. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-LOGIN-LOGOUT-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-LOGIN-LOGOUT-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "The action or invoked use case emits logout. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
       "blocking_ids": [],
       "security": true
     },
@@ -163240,6 +163286,22 @@
       "artifact": null,
       "artifact_sha256": "eea5c1ada819d65c4bebc7867818eab058e8c4df71943c5df78487ed9f5b616d",
       "commit": "11ca8cf50127a8f4eda42cc227987899ff178677"
+    },
+    {
+      "id": "RUN-LOGIN-LOGOUT-AUDIT-DB",
+      "command": "source .ai-cli/env.sh && .ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-warning --fail-on-skipped tests/SP/Modules/Web/Controllers/Login/LoginDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHP 8.3.12 and PHPUnit 12.5.43. Three tests passed with 81 assertions on the working tree at the recorded base commit. The disposable MariaDB 10.3 schema was initialized from schemas/dbstructure.sql and synthetic fixtures reloaded before each case. The container was removed after the run. The temporary execution log was kept outside the worktree.",
+      "artifact": null,
+      "artifact_sha256": "3e6005c549ed2a9a13befd9b87e9776c50f5471bc6a8321ef3d542da72edca8c",
+      "commit": "191da8037664d060fae75424f849f4d99421365f"
     }
   ],
   "unmapped_routes": [
