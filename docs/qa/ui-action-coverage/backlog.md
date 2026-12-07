@@ -19,21 +19,6 @@ The action defines no action-specific persisted event. A maintainer decision is 
 - Blockers — —
 - Acceptance — The action defines no action-specific persisted event. A maintainer decision is pending on whether an audit event is required and, if so, its trigger and scope. The controller emits a generic exception event on failure. Record inspectable assertion evidence against each requirement ID.
 
-## P1 / security_review / php_http / accounts
-
-### TASK-ACT-GET-ACCOUNT-REQUESTACCESS-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for account/requestAccess
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the response contract and action-specific observable result. Verifies identical generic denial responses across unavailable or concealed resources. Extend the remaining requirement only where the cited assertions fall short. Assert required session, ACL and resource constraints at the request boundary.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS
-- Traceability — REQ-ACT-GET-ACCOUNT-REQUESTACCESS-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-ACCOUNT-REQUESTACCESS-REJECTION-PHP-HTTP, REQ-ACT-GET-ACCOUNT-REQUESTACCESS-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCOUNT-REQUESTACCESS-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCOUNT-REQUESTACCESS-REJECTION-PHP-HTTP, GAP-ACT-GET-ACCOUNT-REQUESTACCESS-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Account/RequestAccessController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Account/AccountRequestDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/Account/AccountTest.php
-- Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. Verifies identical generic denial responses across unavailable or concealed resources. Extend the remaining requirement only where the cited assertions fall short. Assert required session, ACL and resource constraints at the request boundary. Record inspectable assertion evidence against each requirement ID.
-
 ## P1 / security_review / php_http / accounts/shell
 
 ### TASK-ACT-GET-ACCOUNT-CREATE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for account/create

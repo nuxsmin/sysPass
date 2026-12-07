@@ -2285,6 +2285,8 @@ class AccountTest extends IntegrationTestCase
         );
 
         IntegrationTestCase::runApp($container);
+
+        self::assertSame(200, $container->get(\Klein\Response::class)->code());
     }
 
     /**
@@ -2652,11 +2654,15 @@ class AccountTest extends IntegrationTestCase
     private function outputCheckerRequestAccess(string $output): void
     {
         $crawler = new Crawler($output);
-        $filter = $crawler->filterXPath(
-            '//div[contains(concat(" ", normalize-space(@class), " "), " data-container ")]//form[@name="requestmodify" and @data-action-route="account/saveRequest"]|//div[@class="item-actions"]//button'
-        )->extract(['id']);
+        $form = $crawler->filterXPath(
+            '//form[@id="frmRequestModify" and @name="requestmodify" and @method="post"'
+            . ' and @data-action-route="account/saveRequest" and @data-onsubmit="account/request"]'
+        );
 
-        self::assertCount(3, $filter);
+        self::assertCount(1, $form);
+        self::assertCount(1, $form->filterXPath('.//textarea[@name="description"]'));
+        self::assertCount(1, $crawler->filterXPath('//button[@id="btnSave" and @form="frmRequestModify"]'));
+        self::assertCount(1, $crawler->filterXPath('//button[@id="btnBack"]'));
     }
 
     /**

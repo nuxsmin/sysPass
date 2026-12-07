@@ -34,10 +34,10 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 719 | 1198 | 60.0% | 719 | 195 | 2 | 172 | 106 | 0 | 79 | 88 | 4 |
-| Execution-verified requirements | 719 | 1198 | 60.0% | 719 | 195 | 2 | 172 | 106 | 0 | 79 | 88 | 4 |
+| All requirements | 722 | 1198 | 60.3% | 722 | 192 | 2 | 172 | 106 | 0 | 79 | 88 | 4 |
+| Execution-verified requirements | 722 | 1198 | 60.3% | 722 | 192 | 2 | 172 | 106 | 0 | 79 | 88 | 4 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| module / accounts | 165 | 233 | 70.8% | 165 | 24 | 0 | 19 | 21 | 0 | 17 | 4 | 4 |
+| module / accounts | 168 | 233 | 72.1% | 168 | 21 | 0 | 19 | 21 | 0 | 17 | 4 | 4 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts/shell | 0 | 3 | 0.0% | 0 | 1 | 0 | 1 | 1 | 0 | 0 | 0 | 0 |
 | module / administration | 478 | 681 | 70.2% | 478 | 74 | 0 | 101 | 28 | 0 | 37 | 61 | 0 |
@@ -49,7 +49,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / shell | 13 | 76 | 17.1% | 13 | 20 | 2 | 14 | 27 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 19 | 145 | 13.1% | 19 | 66 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| priority / P1 | 581 | 687 | 84.6% | 581 | 33 | 2 | 40 | 31 | 0 | 0 | 54 | 0 |
+| priority / P1 | 584 | 687 | 85.0% | 584 | 30 | 2 | 40 | 31 | 0 | 0 | 54 | 0 |
 | priority / P2 | 64 | 225 | 28.4% | 64 | 53 | 0 | 56 | 48 | 0 | 0 | 15 | 4 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
 | testing_layer / browser_wiring | 264 | 426 | 62.0% | 264 | 15 | 2 | 85 | 57 | 0 | 62 | 31 | 3 |
@@ -57,12 +57,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 | testing_layer / javascript | 6 | 16 | 37.5% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 1 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 171 | 218 | 78.4% | 171 | 12 | 0 | 31 | 4 | 0 | 0 | 19 | 0 |
-| testing_layer / php_http | 214 | 464 | 46.1% | 214 | 160 | 0 | 45 | 45 | 0 | 0 | 24 | 0 |
+| testing_layer / php_http | 217 | 464 | 46.8% | 217 | 157 | 0 | 45 | 45 | 0 | 0 | 24 | 0 |
 | testing_layer / php_unit | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_fields | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_stored_credential | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / audit | 53 | 69 | 76.8% | 53 | 0 | 0 | 12 | 4 | 0 | 0 | 7 | 0 |
-| scenario_type / authorization | 74 | 155 | 47.7% | 74 | 56 | 0 | 25 | 0 | 0 | 0 | 7 | 0 |
+| scenario_type / authorization | 75 | 155 | 48.4% | 75 | 55 | 0 | 25 | 0 | 0 | 0 | 7 | 0 |
 | scenario_type / cancel | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 |
 | scenario_type / client_error | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / client_payload | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -77,7 +77,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / persistence | 54 | 70 | 77.1% | 54 | 7 | 0 | 9 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / preservation | 55 | 70 | 78.6% | 55 | 5 | 0 | 10 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / read_back | 62 | 72 | 86.1% | 62 | 2 | 0 | 8 | 0 | 0 | 17 | 4 | 0 |
-| scenario_type / rejection | 155 | 329 | 47.1% | 155 | 31 | 0 | 49 | 94 | 0 | 31 | 30 | 0 |
+| scenario_type / rejection | 156 | 329 | 47.4% | 156 | 30 | 0 | 49 | 94 | 0 | 31 | 30 | 0 |
 | scenario_type / search_pagination | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_all | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_any | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -89,13 +89,13 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 181 | 347 | 52.2% | 181 | 94 | 2 | 59 | 7 | 0 | 31 | 15 | 4 |
+| scenario_type / success | 182 | 347 | 52.4% | 182 | 93 | 2 | 59 | 7 | 0 | 31 | 15 | 4 |
 | scenario_type / transport | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| php_http / success | 78 | 155 | 50.3% | 78 | 74 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
-| php_http / rejection | 61 | 152 | 40.1% | 61 | 30 | 0 | 17 | 44 | 0 | 0 | 10 | 0 |
+| php_http / success | 79 | 155 | 51.0% | 79 | 73 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
+| php_http / rejection | 62 | 152 | 40.8% | 62 | 29 | 0 | 17 | 44 | 0 | 0 | 10 | 0 |
 | browser_wiring / success | 102 | 181 | 56.4% | 102 | 14 | 2 | 53 | 7 | 0 | 31 | 8 | 3 |
 | browser_wiring / rejection | 94 | 177 | 53.1% | 94 | 1 | 0 | 32 | 50 | 0 | 31 | 10 | 0 |
 
@@ -185,7 +185,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ACC-HISTORY-DELETE | accounts | UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION · `#data-table-tblAccountsHistory [data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` in [AccountHistoryGrid.php](../../app/modules/web/Presenters/Helpers/Grid/AccountHistoryGrid.php)) [selection context] | ACT-GET-ACCOUNTHISTORYMANAGER-DELETE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ACC-COPY | accounts | UI-ACC-COPY-B-ACCOUNT-COPY · `.item-actions [data-onclick="account/copy"]`; `#frmAccount` submit | ACT-GET-ACCOUNT-COPY | covered | partial | partial | undefined | partial | P1 | GAP-ACT-GET-ACCOUNT-COPY-REJECTION-PHP-HTTP GAP-UI-ACC-COPY-B-ACCOUNT-COPY-SUCCESS-BROWSER-WIRING GAP-UI-ACC-COPY-B-ACCOUNT-COPY-REJECTION-BROWSER-WIRING |
 | UI-ACC-COPY | accounts | UI-ACC-COPY-B-ACCOUNT-SAVECOPY · `.item-actions button[type="submit"][form="frmAccount"]` on the form opened by the Copy control | ACT-POST-ACCOUNT-SAVECOPY | covered | covered | covered | covered | covered | P1 |  |
-| UI-ACC-REQUEST | accounts | UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS · request action `data-action-route="account/requestAccess"`; `#frmRequestModify` submit | ACT-GET-ACCOUNT-REQUESTACCESS | partial | partial | partial | undefined | partial | P1 | GAP-ACT-GET-ACCOUNT-REQUESTACCESS-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNT-REQUESTACCESS-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-REQUESTACCESS-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-SUCCESS-BROWSER-WIRING GAP-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-REJECTION-BROWSER-WIRING |
+| UI-ACC-REQUEST | accounts | UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS · request action `data-action-route="account/requestAccess"`; `#frmRequestModify` submit | ACT-GET-ACCOUNT-REQUESTACCESS | covered | covered | partial | undefined | partial | P1 | GAP-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-SUCCESS-BROWSER-WIRING GAP-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-REJECTION-BROWSER-WIRING |
 | UI-ACC-REQUEST | accounts | UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST · request action `data-action-route="account/requestAccess"`; `#frmRequestModify` submit | ACT-POST-ACCOUNT-SAVEREQUEST | covered | covered | covered | covered | covered | P1 |  |
 | UI-ACC-FAVORITE | accounts | UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK · `#search-rows button.icon-favorite` | ACT-POST-ACCOUNTFAVORITE-MARK | covered | partial | covered | covered | partial | P1 | GAP-ACT-POST-ACCOUNTFAVORITE-MARK-REJECTION-PHP-HTTP |
 | UI-ACC-FAVORITE | accounts | UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK · `#search-rows button.icon-favorite` | ACT-POST-ACCOUNTFAVORITE-UNMARK | covered | partial | covered | covered | partial | P1 | GAP-ACT-POST-ACCOUNTFAVORITE-UNMARK-REJECTION-PHP-HTTP |
@@ -1695,6 +1695,7 @@ A case result establishes execution of the mapped test. Structural status record
 | ui-smoke.setup-20261207T200259Z-201349 | `source .ai-cli/env.sh && export PATH="/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH" && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=eventlogClear.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh` | failed | 1 | {'passed': 358, 'failed': 1, 'skipped': 0, 'unit': 'harness checks'} | tests/ui/summaries/tier-write/ui-smoke.setup-20261207T200259Z-201349/run-summary.json | The exact WRITE selection check failed because its expected list had not been updated for the registered Event Log spec. No browser case ran. The expected list was updated before rerunning. |
 | sp-ui-smoke.NET4wl-20261207T200402Z | `source .ai-cli/env.sh && export PATH="/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH" && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=eventlogClear.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh` | failed | 1 | {'passed': 0, 'failed': 1, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.NET4wl-20261207T200402Z/run-summary.json | All 359 harness checks and both synthetic fixture verifications passed. Chromium verified the pre-clear authorized search and visible seeded row, then the menu selector timed out. The Event Log grid renders Clear as a toolbar button. The spec was corrected to target that button directly. |
 | sp-ui-smoke.4N27M0-20261207T200534Z | `source .ai-cli/env.sh && export PATH="/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH" && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=eventlogClear.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.4N27M0-20261207T200534Z/run-summary.json | The exact reporting-only WRITE spec passed in Chromium on its first attempt with zero retries on the working tree. All 359 harness checks and both fixture verifications passed. The runner summary labels the focused selection partial. Removal of the run-owned containers, network, volume and temporary run root was verified. |
+| RUN-REQUESTACCESS-HTTP-FOCUSED-20261207 | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter '^.*AccountTest::(requestAccess&#124;saveRequest)$' tests/SP/Modules/Web/Controllers/Account/AccountTest.php` | passed | 0 | {'passed': 2, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | Stub-backed HTTP integration on the working tree with the enhanced assertions. PHP 8.3.12 and PHPUnit 12.5.43. Two tests, eight assertions. Database environment variables were unset. |
 
 ## Blockers and limits
 

@@ -31180,7 +31180,7 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-READONLYANDGLOBALSEARCHUSERSNOTIFYONLYOWNERREQUIRENONEMPTYREASONANDLEAVEGRANTSUNCHANGED",
@@ -31190,11 +31190,12 @@
         "EV-TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-READONLYANDGLOBALSEARCHUSERSNOTIFYONLYOWNERREQUIRENONEMPTYREASONANDLEAVEGRANTSUNCHANGED",
         "EV-TEST-ACCOUNTTEST-PHP-REQUESTACCESS",
         "EV-TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-READONLYANDGLOBALSEARCHUSERSNOTIFYONLYOWNERREQUIRENONEMPTYREASONANDLEAVEGRANTSUNCHANGED-CURRENT",
-        "EV-TEST-ACCOUNTTEST-PHP-REQUESTACCESS-CURRENT"
+        "EV-TEST-ACCOUNTTEST-PHP-REQUESTACCESS-CURRENT",
+        "EV-ACCOUNT-REQUESTACCESS-HTTP-20261207-SOURCE",
+        "EV-ACCOUNT-REQUESTACCESS-HTTP-20261207-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNT-REQUESTACCESS-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "5c75d641a8806bbf1012d167113aaee51faee423"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNT-REQUESTACCESS-REJECTION-PHP-HTTP",
@@ -31202,7 +31203,7 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-UNPRIVILEGEDGUESSEDPRIVATEPRIVATEGROUPANDMISSINGACCOUNTSAREGENERICALLYDENIEDWITHOUTORACLE"
@@ -31211,9 +31212,7 @@
         "EV-AUDITED-TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-UNPRIVILEGEDGUESSEDPRIVATEPRIVATEGROUPANDMISSINGACCOUNTSAREGENERICALLYDENIEDWITHOUTORACLE",
         "EV-AUDITED-TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-UNPRIVILEGEDGUESSEDPRIVATEPRIVATEGROUPANDMISSINGACCOUNTSAREGENERICALLYDENIEDWITHOUTORACLE-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNT-REQUESTACCESS-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-ACCOUNT-REQUESTACCESS-AUTHORIZATION-PHP-HTTP",
@@ -31221,18 +31220,19 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREREJECTEDONREQUESTFORMANDSAVEREQUEST"
+        "TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREREJECTEDONREQUESTFORMANDSAVEREQUEST",
+        "TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-UNPRIVILEGEDGUESSEDPRIVATEPRIVATEGROUPANDMISSINGACCOUNTSAREGENERICALLYDENIEDWITHOUTORACLE"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREREJECTEDONREQUESTFORMANDSAVEREQUEST",
-        "EV-TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREREJECTEDONREQUESTFORMANDSAVEREQUEST-CURRENT"
+        "EV-TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREREJECTEDONREQUESTFORMANDSAVEREQUEST-CURRENT",
+        "EV-AUDITED-TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-UNPRIVILEGEDGUESSEDPRIVATEPRIVATEGROUPANDMISSINGACCOUNTSAREGENERICALLYDENIEDWITHOUTORACLE",
+        "EV-AUDITED-TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-UNPRIVILEGEDGUESSEDPRIVATEPRIVATEGROUPANDMISSINGACCOUNTSAREGENERICALLYDENIEDWITHOUTORACLE-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNT-REQUESTACCESS-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-POST-ACCOUNT-SAVEREQUEST-SUCCESS-PHP-HTTP",
@@ -60648,7 +60648,8 @@
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
         "REQ-ACT-GET-ACCOUNT-REQUESTACCESS-REJECTION-PHP-HTTP",
-        "REQ-ACT-POST-ACCOUNT-SAVEREQUEST-AUTHORIZATION-PHP-HTTP"
+        "REQ-ACT-POST-ACCOUNT-SAVEREQUEST-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNT-REQUESTACCESS-AUTHORIZATION-PHP-HTTP"
       ]
     },
     {
@@ -69811,7 +69812,7 @@
         "path": "tests/SP/Modules/Web/Controllers/Account/AccountRequestDbIntegrationTest.php",
         "line": 68
       },
-      "detail": "Exercises anonymous/incomplete sessions at both request endpoints with fixture DB.",
+      "detail": "Exercises anonymous/incomplete sessions at both request endpoints with fixture DB. The AJAX GET must return the exact logout script for both session states and omit the target name.",
       "assertion_status": "reviewed"
     },
     {
@@ -84874,14 +84875,15 @@
       "commit": "7e6ab643568feef8c2e6103f117eec0a7f364920",
       "test_id": "TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-UNPRIVILEGEDGUESSEDPRIVATEPRIVATEGROUPANDMISSINGACCOUNTSAREGENERICALLYDENIEDWITHOUTORACLE",
       "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNT-REQUESTACCESS-REJECTION-PHP-HTTP"
+        "REQ-ACT-GET-ACCOUNT-REQUESTACCESS-REJECTION-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNT-REQUESTACCESS-AUTHORIZATION-PHP-HTTP"
       ],
       "run_id": null,
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/Account/AccountRequestDbIntegrationTest.php",
         "line": 116
       },
-      "detail": "Verifies identical generic denial responses across unavailable or concealed resources.",
+      "detail": "A missing account returns HTTP 403 and a generic permission page. With the real ACL services, authenticated callers lacking resource visibility receive the same status and exact body for ungranted, private, and private-group accounts, without exposing their names. ACCOUNT_REQUEST allows valid profiles and resource visibility constrains access.",
       "assertion_status": "reviewed"
     },
     {
@@ -84890,7 +84892,8 @@
       "commit": "7e6ab643568feef8c2e6103f117eec0a7f364920",
       "test_id": "TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-UNPRIVILEGEDGUESSEDPRIVATEPRIVATEGROUPANDMISSINGACCOUNTSAREGENERICALLYDENIEDWITHOUTORACLE",
       "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNT-REQUESTACCESS-REJECTION-PHP-HTTP"
+        "REQ-ACT-GET-ACCOUNT-REQUESTACCESS-REJECTION-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNT-REQUESTACCESS-AUTHORIZATION-PHP-HTTP"
       ],
       "run_id": "RUN-PHP-MARIADB-MODULES",
       "locator": {
@@ -146629,6 +146632,42 @@
       "case_titles": [
         "rendered Event Log clear removes the synthetic event"
       ]
+    },
+    {
+      "id": "EV-ACCOUNT-REQUESTACCESS-HTTP-20261207-SOURCE",
+      "type": "source_inspection",
+      "commit": "5c75d641a8806bbf1012d167113aaee51faee423",
+      "test_id": "TEST-ACCOUNTTEST-PHP-REQUESTACCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-REQUESTACCESS-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 2654
+      },
+      "detail": "Asserts HTTP 200 and exactly one request form with POST method, the account/saveRequest route and account/request handler, a description field, a submit button linked to the form, and a back button.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-REQUESTACCESS-HTTP-20261207-RUN",
+      "type": "local_test_execution",
+      "commit": "5c75d641a8806bbf1012d167113aaee51faee423",
+      "test_id": "TEST-ACCOUNTTEST-PHP-REQUESTACCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-REQUESTACCESS-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-REQUESTACCESS-HTTP-FOCUSED-20261207",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 2272
+      },
+      "detail": "Focused requestAccess passed along with the saveRequest regression.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "requestAccess"
+      ]
     }
   ],
   "gaps": [
@@ -147291,36 +147330,6 @@
       "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNT-REQUESTACCESS-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNT-REQUESTACCESS-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNT-REQUESTACCESS-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNT-REQUESTACCESS-REJECTION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Verifies identical generic denial responses across unavailable or concealed resources. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNT-REQUESTACCESS-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNT-REQUESTACCESS-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert required session, ACL and resource constraints at the request boundary.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-POST-ACCOUNTFAVORITE-MARK-REJECTION-PHP-HTTP",
@@ -163936,6 +163945,21 @@
       "artifact_sha256": "d98ba964861e412fb341c37ad23d4a63d728e0d1c29c9ff9f19a771f3b0a0f9e",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.4N27M0-20261207T200534Z/junit.xml",
       "case_artifact_sha256": "313f0e7907d270d81df114a539c090771d095a963bbd3393479d4ff9259b2c96"
+    },
+    {
+      "id": "RUN-REQUESTACCESS-HTTP-FOCUSED-20261207",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter '^.*AccountTest::(requestAccess|saveRequest)$' tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Stub-backed HTTP integration on the working tree with the enhanced assertions. PHP 8.3.12 and PHPUnit 12.5.43. Two tests, eight assertions. Database environment variables were unset.",
+      "artifact": null,
+      "commit": "5c75d641a8806bbf1012d167113aaee51faee423"
     }
   ],
   "unmapped_routes": [
