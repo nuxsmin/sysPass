@@ -52,6 +52,10 @@ in the sysPass mail settings. Enable mail and leave SMTP authentication
 and encryption disabled. Use **Send test email** and confirm the message
 appears in the Mailpit inbox.
 
+Blank entries in saved mail and log event lists are ignored. If an older
+demo stalled on startup while repeatedly sending mail, restart its PHP app
+container after updating the checkout to stop requests already caught in the loop.
+
 ### Debug the demo with Xdebug
 
 Run `./scripts/setup-demo.sh --xdebug` when provisioning a new demo to enable
