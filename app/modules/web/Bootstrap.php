@@ -42,6 +42,7 @@ use SP\Domain\Core\Acl\AclInterface;
 use SP\Domain\Core\Events\Event;
 use SP\Domain\Common\Attributes\Action;
 use SP\Domain\Common\Dtos\ActionResponse;
+use SP\Domain\Common\Enums\ResponseStatus;
 use SP\Domain\Common\Enums\ResponseType;
 use SP\Domain\Core\Bootstrap\BootstrapInterface;
 use SP\Domain\Core\Bootstrap\ModuleInterface;
@@ -171,7 +172,7 @@ final class Bootstrap extends BootstrapBase
                 logger('Session timeout');
             } catch (UnauthorizedPageException|UnauthorizedActionException|AccountPermissionException $e) {
                 $action = $method->getAttributes(Action::class)[0]->newInstance();
-                if ($action->responseType === ResponseType::PLAIN_TEXT) {
+                if (in_array($action->responseType, [ResponseType::PLAIN_TEXT, ResponseType::BINARY], true)) {
                     $view = $this->buildInstanceFor(TemplateInterface::class);
                     ErrorUtil::showErrorInView($view, ErrorUtil::ERR_PAGE_NO_PERMISSION, false);
                     if (!$this->buildInstanceFor(RequestService::class)->isAjax()) {
@@ -307,13 +308,19 @@ final class Bootstrap extends BootstrapBase
             static fn($_, ReflectionAttribute $item) => $item
         );
 
-        switch ($attribute->newInstance()->responseType) {
+        $responseType = $attribute->newInstance()->responseType;
+
+        switch ($responseType) {
             case ResponseType::JSON:
                 $this->response->header(Header::CONTENT_TYPE->value, Header::CONTENT_TYPE_JSON->value);
                 $response->body(ActionResponse::toJson($this->translateResponse($actionResponse)));
                 break;
             case ResponseType::PLAIN_TEXT:
-                $response->body(ActionResponse::toPlain($this->translateResponse($actionResponse)));
+            case ResponseType::BINARY:
+                $bodyResponse = $responseType === ResponseType::BINARY && $actionResponse->status === ResponseStatus::OK
+                    ? $actionResponse
+                    : $this->translateResponse($actionResponse);
+                $response->body(ActionResponse::toPlain($bodyResponse));
                 break;
             case ResponseType::CALLBACK:
                 if ($actionResponse->subject instanceof Closure) {

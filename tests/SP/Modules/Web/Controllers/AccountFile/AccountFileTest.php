@@ -341,11 +341,17 @@ class AccountFileTest extends IntegrationTestCase
      */
     private function outputCheckerSearch(string $output): void
     {
-        $crawler = new Crawler($output);
+        $crawler = new Crawler(json_decode($output, true, flags: JSON_THROW_ON_ERROR)['data']['html']);
         $filter = $crawler->filterXPath('//table/tbody//tr[string-length(@data-item-id) > 0]')
                           ->extract(['class']);
 
         self::assertCount(2, $filter);
+        $downloadStatuses = $crawler->filterXPath(
+            '//table/tbody//button[@data-onclick="file/download"]'
+            . '/following-sibling::*[1][@data-file-download-status and @role="status" and @aria-atomic="true"]'
+        );
+        self::assertCount(2, $downloadStatuses);
+        self::assertSame(['', ''], $downloadStatuses->each(static fn(Crawler $status): string => $status->text()));
     }
 
     /**
@@ -422,6 +428,12 @@ class AccountFileTest extends IntegrationTestCase
         $pdfDownloadBtn = $pdfRow->filterXPath('.//button[@type="button" and @data-onclick="file/download"]');
         self::assertCount(1, $pdfDownloadBtn);
         self::assertSame('Download File: ' . $longName, $pdfDownloadBtn->attr('aria-label'));
+        $downloadStatus = $pdfRow->filterXPath(
+            './/button[@data-onclick="file/download"]'
+            . '/following-sibling::*[1][@data-file-download-status and @role="status" and @aria-atomic="true"]'
+        );
+        self::assertCount(1, $downloadStatus);
+        self::assertSame('', $downloadStatus->text());
         self::assertCount(1, $pdfRow->filterXPath('.//button[@type="button" and @data-onclick="file/delete"]'));
 
         $txtRow = $rows->eq(1);

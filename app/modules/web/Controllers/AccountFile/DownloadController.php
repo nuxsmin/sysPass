@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -51,7 +51,7 @@ final class DownloadController extends AccountFileBase
      * @throws ConstraintException
      * @throws QueryException
      */
-    #[Action(ResponseType::PLAIN_TEXT)]
+    #[Action(ResponseType::BINARY)]
     public function downloadAction(int $id): ActionResponse
     {
         $denied = $this->authorizeFiles(AclActionsInterface::ACCOUNT_FILE_DOWNLOAD, [$id]);
@@ -78,16 +78,16 @@ final class DownloadController extends AccountFileBase
         $response->header('Content-Transfer-Encoding', 'binary');
         $response->header('Accept-Ranges', 'bytes');
 
-        $type = strtolower($fileDto->type);
-
-        if ($type === 'application/pdf') {
-            $disposition = sprintf('inline; filename="%s"', $fileDto->name);
-        } else {
-            $disposition = sprintf('attachment; filename="%s"', $fileDto->name);
+        // Account file uploads store a single layer of HTML escaping.
+        $filename = htmlspecialchars_decode((string)$fileDto->name, ENT_QUOTES);
+        $asciiFilename = str_replace(['"', '\\', '%'], '_', preg_replace('/[^\x20-\x7E]/', '_', $filename));
+        $response->header(
+            'Content-Disposition',
+            sprintf("attachment; filename=\"%s\"; filename*=UTF-8''%s", $asciiFilename, rawurlencode($filename))
+        );
+        if (!$this->request->isAjax()) {
             $response->header('Set-Cookie', 'fileDownload=true; path=/');
         }
-
-        $response->header('Content-Disposition', $disposition);
 
         return ActionResponse::ok($fileDto->content);
     }
