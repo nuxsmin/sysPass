@@ -45,19 +45,6 @@ Reviewed Web fixture integrations and the corresponding repository and event ass
 - Blockers — —
 - Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for track/clear. No independent database read verifies the required persistence for this action in the identified cases. Reviewed Web fixture integrations and the corresponding repository and event assertions for track/clear. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits clear.track. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-USERPROFILE-SAVECREATE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, preservation for userProfile/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed Web fixture integrations and the corresponding repository and event assertions for userProfile/saveCreate. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits create.userProfile. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE
-- Traceability — REQ-ACT-POST-USERPROFILE-SAVECREATE-AUDIT-PHP-DB, REQ-ACT-POST-USERPROFILE-SAVECREATE-PRESERVATION-PHP-DB, GAP-ACT-POST-USERPROFILE-SAVECREATE-PRESERVATION-PHP-DB, GAP-ACT-POST-USERPROFILE-SAVECREATE-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/UserProfile/SaveCreateController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for userProfile/saveCreate. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits create.userProfile. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-USERSETTINGSGENERAL-SAVE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Preservation for userSettingsGeneral/save
 
 Resolve the exact missing evidence described for this scenario.
@@ -323,19 +310,6 @@ Assert the response contract and action-specific observable result. A real ACL d
 - Sources — app/modules/web/Controllers/Track/ClearController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php, tests/SP/Modules/Web/Controllers/Track/TrackTest.php
 - Blockers — —
 - Acceptance — Assert the response contract and action-specific observable result. A real ACL denies the tracked POST for the blank profile. The track spy requires clear not to be called. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-POST-USERPROFILE-SAVECREATE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization, rejection for userProfile/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed literal route calls, provider cases and asserted response helpers for userProfile/saveCreate. No adequate case was located for the non-authorization rejection; existing success or permission-denial assertions do not establish it. No adequate applicable authorization assertion was identified for the exact POST route userProfile/saveCreate. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE
-- Traceability — REQ-ACT-POST-USERPROFILE-SAVECREATE-AUTHORIZATION-PHP-HTTP, REQ-ACT-POST-USERPROFILE-SAVECREATE-REJECTION-PHP-HTTP, GAP-ACT-POST-USERPROFILE-SAVECREATE-REJECTION-PHP-HTTP, GAP-ACT-POST-USERPROFILE-SAVECREATE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/UserProfile/SaveCreateController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed literal route calls, provider cases and asserted response helpers for userProfile/saveCreate. No adequate case was located for the non-authorization rejection; existing success or permission-denial assertions do not establish it. No adequate applicable authorization assertion was identified for the exact POST route userProfile/saveCreate. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-POST-USERSETTINGSGENERAL-SAVE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for userSettingsGeneral/save
 
@@ -1228,19 +1202,6 @@ The routed test verifies an actual event-log table count change. This characteri
 - Blockers — —
 - Acceptance — The routed test verifies an actual event-log table count change. This characterizes the database effect and does not supply an approved authorization contract. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-USERPROFILE-SAVECREATE-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence for userProfile/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Independent lookup checks name and serialized profile data. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE
-- Traceability — REQ-ACT-POST-USERPROFILE-SAVECREATE-PERSISTENCE-PHP-DB, GAP-ACT-POST-USERPROFILE-SAVECREATE-PERSISTENCE-PHP-DB
-- Sources — app/modules/web/Controllers/UserProfile/SaveCreateController.php, public/js/app-actions.js, tests/SP/Infrastructure/User/Repositories/UserProfileDbTest.php
-- Blockers — —
-- Acceptance — Independent lookup checks name and serialized profile data. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-USERSETTINGSGENERAL-SAVE-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence for userSettingsGeneral/save
 
 Resolve the exact missing evidence described for this scenario.
@@ -1569,19 +1530,6 @@ This broad rejection row does not identify a concrete non-authorization failure 
 - Sources — app/modules/web/Controllers/Track/ClearController.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-POST-USERPROFILE-SAVECREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for userProfile/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Literal POST request reaches userProfile/saveCreate through the Web bootstrap. outputCheckerSaveCreate (line 252) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE
-- Traceability — REQ-ACT-POST-USERPROFILE-SAVECREATE-SUCCESS-PHP-HTTP, GAP-ACT-POST-USERPROFILE-SAVECREATE-SUCCESS-PHP-HTTP
-- Sources — app/modules/web/Controllers/UserProfile/SaveCreateController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/UserProfile/UserProfileTest.php
-- Blockers — —
-- Acceptance — Literal POST request reaches userProfile/saveCreate through the Web bootstrap. outputCheckerSaveCreate (line 252) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-POST-USERSETTINGSGENERAL-SAVE-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for userSettingsGeneral/save
 

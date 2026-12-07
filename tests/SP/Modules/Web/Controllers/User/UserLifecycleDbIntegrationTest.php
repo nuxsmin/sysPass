@@ -565,18 +565,39 @@ final class UserLifecycleDbIntegrationTest extends DatabaseIntegrationTestCase
     #[Test]
     public function userProfileSaveEditEnforcesAccessPreservesRejectedStateAndAuditsSuccess(): void
     {
-        $this->configOverrides = ['isLogEnabled' => true, 'getLogEvents' => ['edit.userProfile']];
+        $this->assertProfileSaveContract(3);
+    }
+
+    #[Test]
+    public function userProfileSaveCreateEnforcesAccessPreservesRejectedStateAndAuditsSuccess(): void
+    {
+        $this->assertProfileSaveContract(null);
+    }
+
+    private function assertProfileSaveContract(?int $profileId): void
+    {
+        $action = $profileId === null ? 'create.userProfile' : 'edit.userProfile';
+        $message = $profileId === null ? 'Profile added' : 'Profile updated';
+        $this->configOverrides = ['isLogEnabled' => true, 'getLogEvents' => [$action]];
         $pdo = getDbHandler()->getConnection();
-        $profileId = 3;
         $moduleId = AclActionsInterface::PROFILE;
         $definition = $pdo->prepare(
             "INSERT INTO CustomFieldDefinition (name, moduleId, typeId, isEncrypted) VALUES ('Synthetic profile field', ?, 1, 0)"
         );
         $definition->execute([$moduleId]);
         $definitionId = (int)$pdo->lastInsertId();
-        $field = $pdo->prepare('INSERT INTO CustomFieldData (moduleId, itemId, definitionId, data) VALUES (?, ?, ?, ?)');
-        $field->execute([$moduleId, $profileId, $definitionId, 'Original profile field']);
+        if ($profileId !== null) {
+            $field = $pdo->prepare('INSERT INTO CustomFieldData (moduleId, itemId, definitionId, data) VALUES (?, ?, ?, ?)');
+            $field->execute([$moduleId, $profileId, $definitionId, 'Original profile field']);
+        }
 
+        $events = $pdo->prepare(
+            'SELECT id, action, userId, login, level, description FROM EventLog WHERE action = ? ORDER BY id'
+        );
+        $readEvents = static function () use ($events, $action): array {
+            $events->execute([$action]);
+            return $events->fetchAll(PDO::FETCH_ASSOC);
+        };
         $readState = static fn(): array => [
             'profiles' => $pdo->query('SELECT id, name, profile FROM UserProfile ORDER BY id')
                 ->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC),
@@ -584,12 +605,12 @@ final class UserLifecycleDbIntegrationTest extends DatabaseIntegrationTestCase
             'fields' => $pdo->query(
                 'SELECT itemId, definitionId, data FROM CustomFieldData WHERE moduleId = ' . $moduleId . ' ORDER BY itemId, definitionId'
             )->fetchAll(PDO::FETCH_ASSOC),
-            'events' => $pdo->query(
-                "SELECT id, action, userId, login, level, description FROM EventLog WHERE action = 'edit.userProfile' ORDER BY id"
-            )->fetchAll(PDO::FETCH_ASSOC),
+            'events' => $readEvents(),
         ];
         $before = $readState();
-        self::assertSame('Usuarios', $before['profiles'][$profileId]['name']);
+        if ($profileId !== null) {
+            self::assertSame('Usuarios', $before['profiles'][$profileId]['name']);
+        }
 
         $csrf = 'v2.' . bin2hex(random_bytes(32));
         $admin = $this->getUserDataDto();
@@ -610,13 +631,14 @@ final class UserLifecycleDbIntegrationTest extends DatabaseIntegrationTestCase
         $sessionError = ['status' => 10, 'description' => 'Session not started or timed out', 'data' => [], 'messages' => []];
         $tokenError = ['status' => 'ERROR', 'description' => 'Invalid request token', 'data' => null];
         $denied = ['status' => 'ERROR', 'description' => "You don't have permission to do this operation", 'data' => null];
-        $route = 'userProfile/saveEdit/' . $profileId;
-        $name = 'Synthetic Updated Profile';
+        $route = $profileId === null ? 'userProfile/saveCreate' : 'userProfile/saveEdit/' . $profileId;
+        $name = $profileId === null ? 'Synthetic Created Profile' : 'Synthetic Updated Profile';
+        $fieldValue = 'Saved profile field';
         $post = [
             'profile_name' => $name,
             'profile_accview' => 'on',
             'profile_tags' => 'on',
-            'customfield' => [$definitionId => 'Updated profile field'],
+            'customfield' => [$definitionId => $fieldValue],
         ];
 
         $unprivileged = self::createConfiguredStub(SessionContext::class, array_replace($active, [
@@ -650,27 +672,37 @@ final class UserLifecycleDbIntegrationTest extends DatabaseIntegrationTestCase
         $saved = $this->dispatch('post', $route, [], $post, $overrides + [Response::class => $response], $headers);
         self::assertSame(200, $saved['code']);
         self::assertSame('application/json; charset=utf-8', $response->headers()->get('Content-Type'));
-        self::assertSame(['status' => 'OK', 'description' => 'Profile updated', 'data' => null], $this->decodeJson($saved['body']));
+        self::assertSame(['status' => 'OK', 'description' => $message, 'data' => null], $this->decodeJson($saved['body']));
 
         $after = $readState();
+        $expectedFields = [];
+        if ($profileId === null) {
+            $newProfiles = array_diff_key($after['profiles'], $before['profiles']);
+            self::assertCount(1, $newProfiles);
+            $profileId = array_key_first($newProfiles);
+            $expectedFields = $before['fields'];
+        } else {
+            unset($before['profiles'][$profileId]);
+        }
         $profile = $after['profiles'][$profileId];
         self::assertSame($name, $profile['name']);
         self::assertEquals(
             (new ProfileData())->setAccView(true)->setMgmTags(true),
             Serde::deserialize($profile['profile'], ProfileData::class)
         );
-        unset($before['profiles'][$profileId], $after['profiles'][$profileId]);
+        unset($after['profiles'][$profileId]);
         self::assertSame($before['profiles'], $after['profiles']);
         self::assertSame($before['assignments'], $after['assignments']);
-        self::assertSame([['itemId' => $profileId, 'definitionId' => $definitionId, 'data' => 'Updated profile field']], $after['fields']);
+        $expectedFields[] = ['itemId' => $profileId, 'definitionId' => $definitionId, 'data' => $fieldValue];
+        self::assertSame($expectedFields, $after['fields']);
         self::assertCount(count($before['events']) + 1, $after['events']);
         $event = array_pop($after['events']);
         self::assertSame($before['events'], $after['events']);
-        self::assertSame('edit.userProfile', $event['action']);
+        self::assertSame($action, $event['action']);
         self::assertSame(1, (int)$event['userId']);
         self::assertSame('admin', $event['login']);
         self::assertSame('INFO', $event['level']);
-        self::assertSame(implode(PHP_EOL, ['Profile updated', 'Name: ' . $name]), $event['description']);
+        self::assertSame(implode(PHP_EOL, [$message, 'Name: ' . $name]), $event['description']);
     }
 
     /**

@@ -32461,18 +32461,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-USERPROFILETEST-PHP-SAVECREATE"
+        "TEST-USERPROFILETEST-PHP-SAVECREATE",
+        "TEST-USERPROFILE-SAVECREATE-BACKEND-CONTRACT"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-USERPROFILETEST-PHP-SAVECREATE",
-        "EV-AUDITED-TEST-USERPROFILETEST-PHP-SAVECREATE-RUN"
+        "EV-AUDITED-TEST-USERPROFILETEST-PHP-SAVECREATE-RUN",
+        "EV-USERPROFILE-SAVECREATE-CONTRACT-SUCCESS-PHP-HTTP",
+        "EV-USERPROFILE-SAVECREATE-CONTRACT-SUCCESS-PHP-HTTP-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-USERPROFILE-SAVECREATE-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "998edf74fe54a65c22f65e64cd24180b33c0c9f7"
     },
     {
       "id": "REQ-ACT-POST-USERPROFILE-SAVECREATE-REJECTION-PHP-HTTP",
@@ -32480,16 +32482,19 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USERPROFILE-SAVECREATE-BACKEND-CONTRACT"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-USERPROFILE-SAVECREATE-REJECTION-PHP-HTTP-1",
-        "EV-AUDIT-REQ-ACT-POST-USERPROFILE-SAVECREATE-REJECTION-PHP-HTTP-2"
+        "EV-AUDIT-REQ-ACT-POST-USERPROFILE-SAVECREATE-REJECTION-PHP-HTTP-2",
+        "EV-USERPROFILE-SAVECREATE-CONTRACT-REJECTION-PHP-HTTP",
+        "EV-USERPROFILE-SAVECREATE-CONTRACT-REJECTION-PHP-HTTP-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-USERPROFILE-SAVECREATE-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "998edf74fe54a65c22f65e64cd24180b33c0c9f7"
     },
     {
       "id": "REQ-ACT-POST-USERPROFILE-SAVECREATE-AUTHORIZATION-PHP-HTTP",
@@ -32497,16 +32502,19 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USERPROFILE-SAVECREATE-BACKEND-CONTRACT"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-USERPROFILE-SAVECREATE-AUTHORIZATION-PHP-HTTP-1",
-        "EV-AUDIT-REQ-ACT-POST-USERPROFILE-SAVECREATE-AUTHORIZATION-PHP-HTTP-2"
+        "EV-AUDIT-REQ-ACT-POST-USERPROFILE-SAVECREATE-AUTHORIZATION-PHP-HTTP-2",
+        "EV-USERPROFILE-SAVECREATE-CONTRACT-AUTHORIZATION-PHP-HTTP",
+        "EV-USERPROFILE-SAVECREATE-CONTRACT-AUTHORIZATION-PHP-HTTP-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-USERPROFILE-SAVECREATE-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "998edf74fe54a65c22f65e64cd24180b33c0c9f7"
     },
     {
       "id": "REQ-ACT-POST-USERPROFILE-SAVECREATE-PERSISTENCE-PHP-DB",
@@ -32514,18 +32522,20 @@
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-USERPROFILEDBTEST-PHP-CREATEPERSISTSTHEPROFILE"
+        "TEST-USERPROFILEDBTEST-PHP-CREATEPERSISTSTHEPROFILE",
+        "TEST-USERPROFILE-SAVECREATE-BACKEND-CONTRACT"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-USERPROFILEDBTEST-PHP-CREATEPERSISTSTHEPROFILE",
-        "EV-AUDITED-TEST-USERPROFILEDBTEST-PHP-CREATEPERSISTSTHEPROFILE-RUN"
+        "EV-AUDITED-TEST-USERPROFILEDBTEST-PHP-CREATEPERSISTSTHEPROFILE-RUN",
+        "EV-USERPROFILE-SAVECREATE-CONTRACT-PERSISTENCE-PHP-DB",
+        "EV-USERPROFILE-SAVECREATE-CONTRACT-PERSISTENCE-PHP-DB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-USERPROFILE-SAVECREATE-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "998edf74fe54a65c22f65e64cd24180b33c0c9f7"
     },
     {
       "id": "REQ-ACT-POST-USERPROFILE-SAVECREATE-PRESERVATION-PHP-DB",
@@ -32533,16 +32543,19 @@
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USERPROFILE-SAVECREATE-BACKEND-CONTRACT"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-USERPROFILE-SAVECREATE-PRESERVATION-PHP-DB-1",
-        "EV-AUDIT-REQ-ACT-POST-USERPROFILE-SAVECREATE-PRESERVATION-PHP-DB-2"
+        "EV-AUDIT-REQ-ACT-POST-USERPROFILE-SAVECREATE-PRESERVATION-PHP-DB-2",
+        "EV-USERPROFILE-SAVECREATE-CONTRACT-PRESERVATION-PHP-DB",
+        "EV-USERPROFILE-SAVECREATE-CONTRACT-PRESERVATION-PHP-DB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-USERPROFILE-SAVECREATE-PRESERVATION-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "998edf74fe54a65c22f65e64cd24180b33c0c9f7"
     },
     {
       "id": "REQ-ACT-POST-USERPROFILE-SAVECREATE-AUDIT-PHP-DB",
@@ -32550,18 +32563,21 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USERPROFILE-SAVECREATE-BACKEND-CONTRACT"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-USERPROFILE-SAVECREATE-AUDIT-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-POST-USERPROFILE-SAVECREATE-AUDIT-PHP-DB-2",
         "EV-AUDIT-REQ-ACT-POST-USERPROFILE-SAVECREATE-AUDIT-PHP-DB-3",
-        "EV-AUDIT-REQ-ACT-POST-USERPROFILE-SAVECREATE-AUDIT-PHP-DB-4"
+        "EV-AUDIT-REQ-ACT-POST-USERPROFILE-SAVECREATE-AUDIT-PHP-DB-4",
+        "EV-USERPROFILE-SAVECREATE-CONTRACT-AUDIT-PHP-DB",
+        "EV-USERPROFILE-SAVECREATE-CONTRACT-AUDIT-PHP-DB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-USERPROFILE-SAVECREATE-AUDIT-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "998edf74fe54a65c22f65e64cd24180b33c0c9f7"
     },
     {
       "id": "REQ-ACT-POST-USERPROFILE-SAVEEDIT-SUCCESS-PHP-HTTP",
@@ -54415,6 +54431,28 @@
   ],
   "tests": [
     {
+      "id": "TEST-USERPROFILE-SAVECREATE-BACKEND-CONTRACT",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 572
+      },
+      "case": "userProfileSaveCreateEnforcesAccessPreservesRejectedStateAndAuditsSuccess",
+      "layer": "php_db",
+      "assertions": "The exact routed POST uses production ACL and CSRF handlers. Exact HTTP status and JSON envelopes verify denial for anonymous and incomplete sessions, missing profile management permission, and missing or invalid CSRF. Each denial preserves the SQL snapshot. An authorized create request using a case variation of an existing profile name returns HTTP 200 with exactly ERROR, Duplicated profile name and null data. The authorized create with a unique name returns HTTP 200, application/json; charset=utf-8 and exactly OK, Profile added and null data. Independent SQL reads identify one newly inserted profile ID with the submitted name and expected deserialized permission set, and the custom field attached to that ID. Existing profiles, user assignments, and profile fields are unchanged. Independent SQL snapshots confirm no changes to any profile, user-to-profile assignment, profile custom field, or create audit row after duplicate-name rejection and each access denial. With create.userProfile logging enabled, an independent EventLog read confirms one new INFO event with the admin actor and created profile name. The prior create events are preserved and rejected requests create no create event.",
+      "mocking": "Disposable MariaDB with real Web routing, ACL, CSRF, profile services, persistence and audit logging. Synthetic session and configuration stubs.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERPROFILE-SAVECREATE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-USERPROFILE-SAVECREATE-REJECTION-PHP-HTTP",
+        "REQ-ACT-POST-USERPROFILE-SAVECREATE-SUCCESS-PHP-HTTP",
+        "REQ-ACT-POST-USERPROFILE-SAVECREATE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-USERPROFILE-SAVECREATE-PRESERVATION-PHP-DB",
+        "REQ-ACT-POST-USERPROFILE-SAVECREATE-AUDIT-PHP-DB"
+      ]
+    },
+    {
       "id": "TEST-USERPROFILEEDIT-WRITE-SPEC-TS-DUPLICATE-REJECTION-AND-READBACK",
       "locator": {
         "path": "tests/ui/specs/userProfileEdit.write.spec.ts",
@@ -66657,6 +66695,222 @@
     }
   ],
   "evidence": [
+    {
+      "id": "EV-USERPROFILE-SAVECREATE-CONTRACT-AUTHORIZATION-PHP-HTTP",
+      "type": "source_inspection",
+      "commit": "998edf74fe54a65c22f65e64cd24180b33c0c9f7",
+      "test_id": "TEST-USERPROFILE-SAVECREATE-BACKEND-CONTRACT",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERPROFILE-SAVECREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 572
+      },
+      "detail": "The exact routed POST uses production ACL and CSRF handlers. Exact HTTP status and JSON envelopes verify denial for anonymous and incomplete sessions, missing profile management permission, and missing or invalid CSRF. Each denial preserves the SQL snapshot.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERPROFILE-SAVECREATE-CONTRACT-AUTHORIZATION-PHP-HTTP-RUN",
+      "type": "local_test_execution",
+      "commit": "998edf74fe54a65c22f65e64cd24180b33c0c9f7",
+      "test_id": "TEST-USERPROFILE-SAVECREATE-BACKEND-CONTRACT",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERPROFILE-SAVECREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-DB-USERPROFILE-SAVECREATE-CONTRACT-20261207",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 572
+      },
+      "detail": "The exact routed case and three directly related regressions passed with 85 assertions on disposable MariaDB.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "userProfileSaveCreateEnforcesAccessPreservesRejectedStateAndAuditsSuccess"
+      ]
+    },
+    {
+      "id": "EV-USERPROFILE-SAVECREATE-CONTRACT-REJECTION-PHP-HTTP",
+      "type": "source_inspection",
+      "commit": "998edf74fe54a65c22f65e64cd24180b33c0c9f7",
+      "test_id": "TEST-USERPROFILE-SAVECREATE-BACKEND-CONTRACT",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERPROFILE-SAVECREATE-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 572
+      },
+      "detail": "An authorized create request using a case variation of an existing profile name returns HTTP 200 with exactly ERROR, Duplicated profile name and null data.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERPROFILE-SAVECREATE-CONTRACT-REJECTION-PHP-HTTP-RUN",
+      "type": "local_test_execution",
+      "commit": "998edf74fe54a65c22f65e64cd24180b33c0c9f7",
+      "test_id": "TEST-USERPROFILE-SAVECREATE-BACKEND-CONTRACT",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERPROFILE-SAVECREATE-REJECTION-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-DB-USERPROFILE-SAVECREATE-CONTRACT-20261207",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 572
+      },
+      "detail": "The exact routed case and three directly related regressions passed with 85 assertions on disposable MariaDB.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "userProfileSaveCreateEnforcesAccessPreservesRejectedStateAndAuditsSuccess"
+      ]
+    },
+    {
+      "id": "EV-USERPROFILE-SAVECREATE-CONTRACT-SUCCESS-PHP-HTTP",
+      "type": "source_inspection",
+      "commit": "998edf74fe54a65c22f65e64cd24180b33c0c9f7",
+      "test_id": "TEST-USERPROFILE-SAVECREATE-BACKEND-CONTRACT",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERPROFILE-SAVECREATE-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 572
+      },
+      "detail": "The authorized create with a unique name returns HTTP 200, application/json; charset=utf-8 and exactly OK, Profile added and null data.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERPROFILE-SAVECREATE-CONTRACT-SUCCESS-PHP-HTTP-RUN",
+      "type": "local_test_execution",
+      "commit": "998edf74fe54a65c22f65e64cd24180b33c0c9f7",
+      "test_id": "TEST-USERPROFILE-SAVECREATE-BACKEND-CONTRACT",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERPROFILE-SAVECREATE-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-DB-USERPROFILE-SAVECREATE-CONTRACT-20261207",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 572
+      },
+      "detail": "The exact routed case and three directly related regressions passed with 85 assertions on disposable MariaDB.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "userProfileSaveCreateEnforcesAccessPreservesRejectedStateAndAuditsSuccess"
+      ]
+    },
+    {
+      "id": "EV-USERPROFILE-SAVECREATE-CONTRACT-PERSISTENCE-PHP-DB",
+      "type": "source_inspection",
+      "commit": "998edf74fe54a65c22f65e64cd24180b33c0c9f7",
+      "test_id": "TEST-USERPROFILE-SAVECREATE-BACKEND-CONTRACT",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERPROFILE-SAVECREATE-PERSISTENCE-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 572
+      },
+      "detail": "Independent SQL reads identify one newly inserted profile ID with the submitted name and expected deserialized permission set, and the custom field attached to that ID. Existing profiles, user assignments, and profile fields are unchanged.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERPROFILE-SAVECREATE-CONTRACT-PERSISTENCE-PHP-DB-RUN",
+      "type": "local_test_execution",
+      "commit": "998edf74fe54a65c22f65e64cd24180b33c0c9f7",
+      "test_id": "TEST-USERPROFILE-SAVECREATE-BACKEND-CONTRACT",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERPROFILE-SAVECREATE-PERSISTENCE-PHP-DB"
+      ],
+      "run_id": "RUN-PHP-DB-USERPROFILE-SAVECREATE-CONTRACT-20261207",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 572
+      },
+      "detail": "The exact routed case and three directly related regressions passed with 85 assertions on disposable MariaDB.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "userProfileSaveCreateEnforcesAccessPreservesRejectedStateAndAuditsSuccess"
+      ]
+    },
+    {
+      "id": "EV-USERPROFILE-SAVECREATE-CONTRACT-PRESERVATION-PHP-DB",
+      "type": "source_inspection",
+      "commit": "998edf74fe54a65c22f65e64cd24180b33c0c9f7",
+      "test_id": "TEST-USERPROFILE-SAVECREATE-BACKEND-CONTRACT",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERPROFILE-SAVECREATE-PRESERVATION-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 572
+      },
+      "detail": "Independent SQL snapshots confirm no changes to any profile, user-to-profile assignment, profile custom field, or create audit row after duplicate-name rejection and each access denial.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERPROFILE-SAVECREATE-CONTRACT-PRESERVATION-PHP-DB-RUN",
+      "type": "local_test_execution",
+      "commit": "998edf74fe54a65c22f65e64cd24180b33c0c9f7",
+      "test_id": "TEST-USERPROFILE-SAVECREATE-BACKEND-CONTRACT",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERPROFILE-SAVECREATE-PRESERVATION-PHP-DB"
+      ],
+      "run_id": "RUN-PHP-DB-USERPROFILE-SAVECREATE-CONTRACT-20261207",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 572
+      },
+      "detail": "The exact routed case and three directly related regressions passed with 85 assertions on disposable MariaDB.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "userProfileSaveCreateEnforcesAccessPreservesRejectedStateAndAuditsSuccess"
+      ]
+    },
+    {
+      "id": "EV-USERPROFILE-SAVECREATE-CONTRACT-AUDIT-PHP-DB",
+      "type": "source_inspection",
+      "commit": "998edf74fe54a65c22f65e64cd24180b33c0c9f7",
+      "test_id": "TEST-USERPROFILE-SAVECREATE-BACKEND-CONTRACT",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERPROFILE-SAVECREATE-AUDIT-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 572
+      },
+      "detail": "With create.userProfile logging enabled, an independent EventLog read confirms one new INFO event with the admin actor and created profile name. The prior create events are preserved and rejected requests create no create event.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERPROFILE-SAVECREATE-CONTRACT-AUDIT-PHP-DB-RUN",
+      "type": "local_test_execution",
+      "commit": "998edf74fe54a65c22f65e64cd24180b33c0c9f7",
+      "test_id": "TEST-USERPROFILE-SAVECREATE-BACKEND-CONTRACT",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERPROFILE-SAVECREATE-AUDIT-PHP-DB"
+      ],
+      "run_id": "RUN-PHP-DB-USERPROFILE-SAVECREATE-CONTRACT-20261207",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 572
+      },
+      "detail": "The exact routed case and three directly related regressions passed with 85 assertions on disposable MariaDB.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "userProfileSaveCreateEnforcesAccessPreservesRejectedStateAndAuditsSuccess"
+      ]
+    },
     {
       "id": "EV-USERPROFILE-SAVECREATE-SUCCESS-BROWSER-WIRING",
       "type": "source_inspection",
@@ -145426,66 +145680,6 @@
       "security": true
     },
     {
-      "id": "GAP-ACT-POST-USERPROFILE-SAVECREATE-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-USERPROFILE-SAVECREATE-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Literal POST request reaches userProfile/saveCreate through the Web bootstrap. outputCheckerSaveCreate (line 252) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-USERPROFILE-SAVECREATE-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-USERPROFILE-SAVECREATE-REJECTION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "Reviewed literal route calls, provider cases and asserted response helpers for userProfile/saveCreate. No adequate case was located for the non-authorization rejection; existing success or permission-denial assertions do not establish it.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-USERPROFILE-SAVECREATE-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-USERPROFILE-SAVECREATE-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "No adequate applicable authorization assertion was identified for the exact POST route userProfile/saveCreate. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-USERPROFILE-SAVECREATE-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-USERPROFILE-SAVECREATE-PERSISTENCE-PHP-DB"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Independent lookup checks name and serialized profile data. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-USERPROFILE-SAVECREATE-PRESERVATION-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-USERPROFILE-SAVECREATE-PRESERVATION-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for userProfile/saveCreate. No independent database read verifies the required preservation for this action in the identified cases.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-USERPROFILE-SAVECREATE-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-USERPROFILE-SAVECREATE-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "The action or invoked use case emits create.userProfile. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-ACT-GET-CLIENT-CREATE-SUCCESS-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-CLIENT-CREATE-SUCCESS-PHP-HTTP"
@@ -152004,6 +152198,36 @@
     }
   ],
   "runs": [
+    {
+      "id": "RUN-PHP-DB-USERPROFILE-SAVECREATE-CONTRACT-20261207",
+      "command": ".ai-cli/bin/ai-run --timeout 300 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --display-phpunit-notices --filter 'userProfileSave(Create|Edit)EnforcesAccessPreservesRejectedStateAndAuditsSuccess|createPersistsTheProfile|createRejectsADuplicatedNameIgnoringCase' tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php tests/SP/Infrastructure/User/Repositories/UserProfileDbTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Fresh disposable MariaDB 10.3 fixture with PHP_DOCKER_NETWORK=host, DB_SERVER=127.0.0.1 and DB_PORT=3306. Four cases and 85 assertions passed with the new route case in the working tree. Runner-owned container removed.",
+      "artifact": null,
+      "commit": "998edf74fe54a65c22f65e64cd24180b33c0c9f7"
+    },
+    {
+      "id": "RUN-PHP-HTTP-USERPROFILE-SAVECREATE-REGRESSIONS-20261207",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/UserProfile/UserProfileTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Eight existing Profile HTTP integration regressions passed with 40 assertions.",
+      "artifact": null,
+      "commit": "998edf74fe54a65c22f65e64cd24180b33c0c9f7"
+    },
     {
       "id": "RUN-UI-WRITE-USERPROFILE-SAVECREATE-INTERRUPTED-20261207",
       "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS='userProfileEdit.write.spec.ts' taskset -c 0-1 .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
