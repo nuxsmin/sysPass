@@ -6,19 +6,6 @@ Unknown results require an assertion audit before test implementation. Existing 
 
 ## P1 / security_review / php_db / administration
 
-### TASK-ACT-POST-TRACK-CLEAR-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, persistence, preservation for track/clear
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed Web fixture integrations and the corresponding repository and event assertions for track/clear. No independent database read verifies the required persistence for this action in the identified cases. Reviewed Web fixture integrations and the corresponding repository and event assertions for track/clear. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits clear.track. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ADM-AUDIT-STATE-B-TRACK-CLEAR
-- Traceability — REQ-ACT-POST-TRACK-CLEAR-AUDIT-PHP-DB, REQ-ACT-POST-TRACK-CLEAR-PERSISTENCE-PHP-DB, REQ-ACT-POST-TRACK-CLEAR-PRESERVATION-PHP-DB, GAP-ACT-POST-TRACK-CLEAR-PERSISTENCE-PHP-DB, GAP-ACT-POST-TRACK-CLEAR-PRESERVATION-PHP-DB, GAP-ACT-POST-TRACK-CLEAR-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/Track/ClearController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for track/clear. No independent database read verifies the required persistence for this action in the identified cases. Reviewed Web fixture integrations and the corresponding repository and event assertions for track/clear. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits clear.track. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-USERSETTINGSGENERAL-SAVE-PHP-DB-RESOLVE-UNDEFINED-CONTRACT · Audit for userSettingsGeneral/save
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.

@@ -38569,17 +38569,20 @@
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-TRACK-CLEAR-DB"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-TRACK-CLEAR-PERSISTENCE-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-POST-TRACK-CLEAR-PERSISTENCE-PHP-DB-2",
-        "EV-AUDIT-REQ-ACT-POST-TRACK-CLEAR-PERSISTENCE-PHP-DB-3"
+        "EV-AUDIT-REQ-ACT-POST-TRACK-CLEAR-PERSISTENCE-PHP-DB-3",
+        "EV-TRACK-CLEAR-PERSISTENCE-DB-SOURCE",
+        "EV-TRACK-CLEAR-PERSISTENCE-DB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-TRACK-CLEAR-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "11ca8cf50127a8f4eda42cc227987899ff178677"
     },
     {
       "id": "REQ-ACT-POST-TRACK-CLEAR-PRESERVATION-PHP-DB",
@@ -38587,17 +38590,20 @@
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-TRACK-CLEAR-DB"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-TRACK-CLEAR-PRESERVATION-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-POST-TRACK-CLEAR-PRESERVATION-PHP-DB-2",
-        "EV-AUDIT-REQ-ACT-POST-TRACK-CLEAR-PRESERVATION-PHP-DB-3"
+        "EV-AUDIT-REQ-ACT-POST-TRACK-CLEAR-PRESERVATION-PHP-DB-3",
+        "EV-TRACK-CLEAR-PRESERVATION-DB-SOURCE",
+        "EV-TRACK-CLEAR-PRESERVATION-DB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-TRACK-CLEAR-PRESERVATION-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "11ca8cf50127a8f4eda42cc227987899ff178677"
     },
     {
       "id": "REQ-ACT-POST-TRACK-CLEAR-AUDIT-PHP-DB",
@@ -38605,19 +38611,22 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-TRACK-CLEAR-DB"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-TRACK-CLEAR-AUDIT-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-POST-TRACK-CLEAR-AUDIT-PHP-DB-2",
         "EV-AUDIT-REQ-ACT-POST-TRACK-CLEAR-AUDIT-PHP-DB-3",
         "EV-AUDIT-REQ-ACT-POST-TRACK-CLEAR-AUDIT-PHP-DB-4",
-        "EV-AUDIT-REQ-ACT-POST-TRACK-CLEAR-AUDIT-PHP-DB-5"
+        "EV-AUDIT-REQ-ACT-POST-TRACK-CLEAR-AUDIT-PHP-DB-5",
+        "EV-TRACK-CLEAR-AUDIT-DB-SOURCE",
+        "EV-TRACK-CLEAR-AUDIT-DB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-TRACK-CLEAR-AUDIT-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "11ca8cf50127a8f4eda42cc227987899ff178677"
     },
     {
       "id": "REQ-ACT-GET-TRACK-UNLOCK-SUCCESS-PHP-HTTP",
@@ -67268,6 +67277,25 @@
       "requirement_ids": [
         "REQ-ACT-POST-EVENTLOG-CLEAR-PRESERVATION-PHP-DB",
         "REQ-ACT-POST-EVENTLOG-CLEAR-AUDIT-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-TRACK-CLEAR-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php",
+        "line": 308
+      },
+      "case": "trackClearPreservesRejectedWritesAndPersistsClearAudit",
+      "layer": "php_db",
+      "assertions": "Verify the denied response and preservation of Track and EventLog rows, then verify track deletion and the appended audit event after authorized dispatch.",
+      "mocking": "Synthetic session and logging configuration. Real Web bootstrap, ACL, CSRF check, event handling and database.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php --filter trackClearPreservesRejectedWritesAndPersistsClearAudit",
+      "requirement_ids": [
+        "REQ-ACT-POST-TRACK-CLEAR-PRESERVATION-PHP-DB",
+        "REQ-ACT-POST-TRACK-CLEAR-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-TRACK-CLEAR-AUDIT-PHP-DB"
       ]
     }
   ],
@@ -145943,6 +145971,114 @@
       "case_titles": [
         "eventlogClearPreservesRowsOnInvalidTokenAndPersistsAuditOnSuccess"
       ]
+    },
+    {
+      "id": "EV-TRACK-CLEAR-PRESERVATION-DB-SOURCE",
+      "type": "source_inspection",
+      "commit": "11ca8cf50127a8f4eda42cc227987899ff178677",
+      "test_id": "TEST-TRACK-CLEAR-DB",
+      "requirement_ids": [
+        "REQ-ACT-POST-TRACK-CLEAR-PRESERVATION-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php",
+        "line": 351
+      },
+      "detail": "Dispatches the POST with a valid synthetic CSRF token and a blank-profile non-admin actor. Asserts the real ACL denial envelope and compares all Track and EventLog rows to the pre-request snapshots.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TRACK-CLEAR-PERSISTENCE-DB-SOURCE",
+      "type": "source_inspection",
+      "commit": "11ca8cf50127a8f4eda42cc227987899ff178677",
+      "test_id": "TEST-TRACK-CLEAR-DB",
+      "requirement_ids": [
+        "REQ-ACT-POST-TRACK-CLEAR-PERSISTENCE-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php",
+        "line": 355
+      },
+      "detail": "Dispatches the POST with the authorized user-management profile. Expects OK and independently queries the nonempty fixture Track table again to assert it is empty.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TRACK-CLEAR-AUDIT-DB-SOURCE",
+      "type": "source_inspection",
+      "commit": "11ca8cf50127a8f4eda42cc227987899ff178677",
+      "test_id": "TEST-TRACK-CLEAR-DB",
+      "requirement_ids": [
+        "REQ-ACT-POST-TRACK-CLEAR-AUDIT-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php",
+        "line": 362
+      },
+      "detail": "With real event handling and clear.track logging enabled, independently checks that one INFO audit row for fixture actor 1/admin was appended and all preceding EventLog rows were preserved.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TRACK-CLEAR-PERSISTENCE-DB-RUN",
+      "type": "local_test_execution",
+      "commit": "11ca8cf50127a8f4eda42cc227987899ff178677",
+      "test_id": "TEST-TRACK-CLEAR-DB",
+      "requirement_ids": [
+        "REQ-ACT-POST-TRACK-CLEAR-PERSISTENCE-PHP-DB"
+      ],
+      "run_id": "RUN-TRACK-CLEAR-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php",
+        "line": 355
+      },
+      "detail": "The exact case passed against disposable MariaDB 10.3, along with the selected Track unlock and Eventlog clear regressions.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "trackClearPreservesRejectedWritesAndPersistsClearAudit"
+      ]
+    },
+    {
+      "id": "EV-TRACK-CLEAR-PRESERVATION-DB-RUN",
+      "type": "local_test_execution",
+      "commit": "11ca8cf50127a8f4eda42cc227987899ff178677",
+      "test_id": "TEST-TRACK-CLEAR-DB",
+      "requirement_ids": [
+        "REQ-ACT-POST-TRACK-CLEAR-PRESERVATION-PHP-DB"
+      ],
+      "run_id": "RUN-TRACK-CLEAR-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php",
+        "line": 351
+      },
+      "detail": "The exact case passed against disposable MariaDB 10.3, along with the selected Track unlock and Eventlog clear regressions.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "trackClearPreservesRejectedWritesAndPersistsClearAudit"
+      ]
+    },
+    {
+      "id": "EV-TRACK-CLEAR-AUDIT-DB-RUN",
+      "type": "local_test_execution",
+      "commit": "11ca8cf50127a8f4eda42cc227987899ff178677",
+      "test_id": "TEST-TRACK-CLEAR-DB",
+      "requirement_ids": [
+        "REQ-ACT-POST-TRACK-CLEAR-AUDIT-PHP-DB"
+      ],
+      "run_id": "RUN-TRACK-CLEAR-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php",
+        "line": 362
+      },
+      "detail": "The exact case passed against disposable MariaDB 10.3, along with the selected Track unlock and Eventlog clear regressions.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "trackClearPreservesRejectedWritesAndPersistsClearAudit"
+      ]
     }
   ],
   "gaps": [
@@ -147153,36 +147289,6 @@
       ],
       "category": "extend_php_integration_assertions",
       "description": "A real ACL denies the tracked POST for the blank profile. The track spy requires clear not to be called. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-TRACK-CLEAR-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-TRACK-CLEAR-PERSISTENCE-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for track/clear. No independent database read verifies the required persistence for this action in the identified cases.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-TRACK-CLEAR-PRESERVATION-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-TRACK-CLEAR-PRESERVATION-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for track/clear. No independent database read verifies the required preservation for this action in the identified cases.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-TRACK-CLEAR-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-TRACK-CLEAR-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "The action or invoked use case emits clear.track. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
       "blocking_ids": [],
       "security": true
     },
@@ -163118,6 +163224,22 @@
       "artifact": "tests/_output/eventlog-clear-db.txt",
       "artifact_sha256": "e32ea10c41e39b84cec1212f0f168138af83939a39754ea24873205691f46b1f",
       "commit": "1b439e878aac16b73dc414ed1f4aad43e8741aa3"
+    },
+    {
+      "id": "RUN-TRACK-CLEAR-DB",
+      "command": "source .ai-cli/env.sh && .ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-warning --fail-on-skipped --filter 'trackClear|trackUnlock|eventlogClear' tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHP 8.3.12 and PHPUnit 12.5.43. Five tests passed with 74 assertions against a dedicated MariaDB 10.3 container. The schema was initialized from schemas/dbstructure.sql and fixtures reloaded before each test. The test was added in the working tree on the recorded base commit. The disposable container was removed after the run. The temporary execution log was kept outside the worktree.",
+      "artifact": null,
+      "artifact_sha256": "eea5c1ada819d65c4bebc7867818eab058e8c4df71943c5df78487ed9f5b616d",
+      "commit": "11ca8cf50127a8f4eda42cc227987899ff178677"
     }
   ],
   "unmapped_routes": [

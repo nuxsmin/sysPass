@@ -303,4 +303,65 @@ final class SecurityAndPluginDbIntegrationTest extends DatabaseIntegrationTestCa
         self::assertSame('Error while deleting the plugins', $batchJson['description']);
         self::assertFalse($pdo->query('SELECT id FROM Plugin WHERE id = 3')->fetchColumn());
     }
+
+    #[Test]
+    public function trackClearPreservesRejectedWritesAndPersistsClearAudit(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $readTracks = static fn(): array => $pdo->query('SELECT * FROM Track ORDER BY id')
+            ->fetchAll(\PDO::FETCH_ASSOC);
+        $readEvents = static fn(): array => $pdo->query('SELECT * FROM EventLog ORDER BY id')
+            ->fetchAll(\PDO::FETCH_ASSOC);
+        $tracksBefore = $readTracks();
+        $eventsBefore = $readEvents();
+        self::assertNotEmpty($tracksBefore);
+        self::assertNotEmpty($eventsBefore);
+
+        $configData = self::createConfiguredStub(ConfigDataInterface::class, array_replace(
+            $this->getConfigData(),
+            ['isLogEnabled' => true, 'getLogEvents' => ['clear.track']]
+        ));
+        $config = self::createConfiguredStub(ConfigFileService::class, ['getConfigData' => $configData]);
+        $token = 'v2.synthetic-track-clear-token';
+        $actor = [
+            'isLoggedIn' => true,
+            'getAuthCompleted' => true,
+            'getUserData' => $this->getUserDataDto()->mutate(['isAdminApp' => false, 'isAdminAcc' => false]),
+            'getCSRF' => $token,
+        ];
+        $clear = function (ProfileData $profile) use ($actor, $configData, $config, $token): array {
+            $context = self::createConfiguredStub(SessionContext::class, $actor + ['getUserProfile' => $profile]);
+
+            return $this->dispatch(
+                'post',
+                'track/clear',
+                [],
+                [],
+                [
+                    AclInterface::class => autowire(Acl::class)->constructorParameter('actions', get(ActionsInterface::class)),
+                    Context::class => $context,
+                    SessionContext::class => $context,
+                    ConfigDataInterface::class => $configData,
+                    ConfigFileService::class => $config,
+                ],
+                ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_CSRF' => $token]
+            );
+        };
+
+        $this->assertJsonDenied($clear(new ProfileData()), "You don't have permission to do this operation");
+        self::assertSame($tracksBefore, $readTracks());
+        self::assertSame($eventsBefore, $readEvents());
+
+        $this->assertJsonOk($clear((new ProfileData())->setMgmUsers(true)), 'Tracks cleared out');
+        self::assertSame([], $readTracks());
+
+        $eventsAfter = $readEvents();
+        self::assertCount(count($eventsBefore) + 1, $eventsAfter);
+        $event = array_pop($eventsAfter);
+        self::assertSame($eventsBefore, $eventsAfter);
+        self::assertSame('clear.track', $event['action']);
+        self::assertSame(1, (int)$event['userId']);
+        self::assertSame('admin', $event['login']);
+        self::assertSame('INFO', $event['level']);
+    }
 }
