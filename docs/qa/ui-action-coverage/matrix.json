@@ -45868,16 +45868,20 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USERPROFILEEDIT-WRITE-SPEC-TS-DUPLICATE-REJECTION-AND-READBACK"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-SUCCESS-BROWSER-WIRING-2",
+        "EV-USERPROFILE-SAVECREATE-SUCCESS-BROWSER-WIRING",
+        "EV-USERPROFILE-SAVECREATE-SUCCESS-BROWSER-WIRING-RUN-1",
+        "EV-USERPROFILE-SAVECREATE-SUCCESS-BROWSER-WIRING-RUN-2"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "cb121247d51374a7c24f3bd87571fec498ec3cc0"
     },
     {
       "id": "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-REJECTION-BROWSER-WIRING",
@@ -45885,16 +45889,20 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USERPROFILEEDIT-WRITE-SPEC-TS-DUPLICATE-REJECTION-AND-READBACK"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-REJECTION-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-REJECTION-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-REJECTION-BROWSER-WIRING-2",
+        "EV-USERPROFILE-SAVECREATE-REJECTION-BROWSER-WIRING",
+        "EV-USERPROFILE-SAVECREATE-REJECTION-BROWSER-WIRING-RUN-1",
+        "EV-USERPROFILE-SAVECREATE-REJECTION-BROWSER-WIRING-RUN-2"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "cb121247d51374a7c24f3bd87571fec498ec3cc0"
     },
     {
       "id": "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-READ-BACK-BROWSER-WRITE",
@@ -45902,16 +45910,20 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USERPROFILEEDIT-WRITE-SPEC-TS-DUPLICATE-REJECTION-AND-READBACK"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-READ-BACK-BROWSER-WRITE-1",
-        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-READ-BACK-BROWSER-WRITE-2"
+        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-READ-BACK-BROWSER-WRITE-2",
+        "EV-USERPROFILE-SAVECREATE-READ-BACK-BROWSER-WRITE",
+        "EV-USERPROFILE-SAVECREATE-READ-BACK-BROWSER-WRITE-RUN-1",
+        "EV-USERPROFILE-SAVECREATE-READ-BACK-BROWSER-WRITE-RUN-2"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "cb121247d51374a7c24f3bd87571fec498ec3cc0"
     },
     {
       "id": "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVEEDIT-SUCCESS-BROWSER-WIRING",
@@ -54410,15 +54422,18 @@
       },
       "case": "Edit Profile Save rejects a duplicate name and persists a corrected edit",
       "layer": "browser_wiring",
-      "assertions": "Clicking Save in the rendered profile editor sends one authenticated POST to the exact profile ID with the corrected name and selected permission. HTTP 200 OK renders the success toast, closes the editor, updates the row, and refreshes the same tab once. Submitting the seeded profile name on the synthetic copy receives the live HTTP 200 ERROR envelope. The error toast appears and Save stays enabled with the name and permission draft retained and no tab refresh. Independent authorized reads confirm preservation of both profiles. After the rendered Save, a fresh authorized userProfile/edit GET for the same ID shows the corrected name and enabled account-view permission. A separate read confirms the other profile is unchanged.",
-      "mocking": "Real route requests with an administrator and a disposable synthetic profile. Direct APIRequestContext calls handle fixture setup, cleanup and independent reads.",
+      "assertions": "Clicking Save in the rendered profile editor sends one authenticated POST to the exact profile ID with the corrected name and selected permission. HTTP 200 OK renders the success toast, closes the editor, updates the row, and refreshes the same tab once. Submitting the seeded profile name on the synthetic copy receives the live HTTP 200 ERROR envelope. The error toast appears and Save stays enabled with the name and permission draft retained and no tab refresh. Independent authorized reads confirm preservation of both profiles. After the rendered Save, a fresh authorized userProfile/edit GET for the same ID shows the corrected name and enabled account-view permission. A separate read confirms the other profile is unchanged. Clicking Save in the rendered New Profile form sends one authenticated POST with the unique name and tag management permission. The exact HTTP 200 OK response produces the matching toast, closes the form and refreshes the same tab once. Submitting the seeded profile name sends one live POST and receives HTTP 200 ERROR with Duplicated profile name and null data. The error toast appears, draft name and permission are preserved, and Save stays enabled without a success toast or tab refresh. An independent search finds the original ID only and a fresh authorized read confirms its settings. An independent search confirms the synthetic name is absent before submission, then finds exactly one new ID after Save. A fresh authorized edit GET for that ID verifies the submitted name and tag management permission.",
+      "mocking": "Live Web requests with an administrator and a disposable synthetic profile. Direct APIRequestContext calls handle cleanup and independent reads.",
       "real_persistence": true,
       "independent_read_back": true,
       "selection": "WRITE, reporting-only",
       "requirement_ids": [
         "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVEEDIT-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVEEDIT-REJECTION-BROWSER-WIRING",
-        "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVEEDIT-READ-BACK-BROWSER-WRITE"
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVEEDIT-READ-BACK-BROWSER-WRITE",
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-REJECTION-BROWSER-WIRING",
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-READ-BACK-BROWSER-WRITE"
       ]
     },
     {
@@ -66642,6 +66657,174 @@
     }
   ],
   "evidence": [
+    {
+      "id": "EV-USERPROFILE-SAVECREATE-SUCCESS-BROWSER-WIRING",
+      "type": "source_inspection",
+      "commit": "cb121247d51374a7c24f3bd87571fec498ec3cc0",
+      "test_id": "TEST-USERPROFILEEDIT-WRITE-SPEC-TS-DUPLICATE-REJECTION-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/userProfileEdit.write.spec.ts",
+        "line": 85
+      },
+      "detail": "Clicking Save in the rendered New Profile form sends one authenticated POST with the unique name and tag management permission. The exact HTTP 200 OK response produces the matching toast, closes the form and refreshes the same tab once.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERPROFILE-SAVECREATE-SUCCESS-BROWSER-WIRING-RUN-1",
+      "type": "local_test_execution",
+      "commit": "cb121247d51374a7c24f3bd87571fec498ec3cc0",
+      "test_id": "TEST-USERPROFILEEDIT-WRITE-SPEC-TS-DUPLICATE-REJECTION-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-USERPROFILE-SAVECREATE-1-20261207",
+      "locator": {
+        "path": "tests/ui/specs/userProfileEdit.write.spec.ts",
+        "line": 11
+      },
+      "detail": "The first browser case stopped before submission because the test attempted to click the Tags switch while the Management tab was closed. The test now opens the rendered tab before clicking the switch.",
+      "assertion_status": null,
+      "case_execution_status": "failed",
+      "case_titles": [
+        "Edit Profile Save rejects a duplicate name and persists a corrected edit"
+      ]
+    },
+    {
+      "id": "EV-USERPROFILE-SAVECREATE-SUCCESS-BROWSER-WIRING-RUN-2",
+      "type": "local_test_execution",
+      "commit": "cb121247d51374a7c24f3bd87571fec498ec3cc0",
+      "test_id": "TEST-USERPROFILEEDIT-WRITE-SPEC-TS-DUPLICATE-REJECTION-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-USERPROFILE-SAVECREATE-3-20261207",
+      "locator": {
+        "path": "tests/ui/specs/userProfileEdit.write.spec.ts",
+        "line": 11
+      },
+      "detail": "The single-core reporting-only subset passed all 358 harness tests and the selected browser case on its first attempt. The case checked live Create rejection and corrected Save with independent readback, followed by the existing Edit rejection and readback scenarios.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Edit Profile Save rejects a duplicate name and persists a corrected edit"
+      ]
+    },
+    {
+      "id": "EV-USERPROFILE-SAVECREATE-REJECTION-BROWSER-WIRING",
+      "type": "source_inspection",
+      "commit": "cb121247d51374a7c24f3bd87571fec498ec3cc0",
+      "test_id": "TEST-USERPROFILEEDIT-WRITE-SPEC-TS-DUPLICATE-REJECTION-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/userProfileEdit.write.spec.ts",
+        "line": 85
+      },
+      "detail": "Submitting the seeded profile name sends one live POST and receives HTTP 200 ERROR with Duplicated profile name and null data. The error toast appears, draft name and permission are preserved, and Save stays enabled without a success toast or tab refresh. An independent search finds the original ID only and a fresh authorized read confirms its settings.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERPROFILE-SAVECREATE-REJECTION-BROWSER-WIRING-RUN-1",
+      "type": "local_test_execution",
+      "commit": "cb121247d51374a7c24f3bd87571fec498ec3cc0",
+      "test_id": "TEST-USERPROFILEEDIT-WRITE-SPEC-TS-DUPLICATE-REJECTION-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-USERPROFILE-SAVECREATE-1-20261207",
+      "locator": {
+        "path": "tests/ui/specs/userProfileEdit.write.spec.ts",
+        "line": 11
+      },
+      "detail": "The first browser case stopped before submission because the test attempted to click the Tags switch while the Management tab was closed. The test now opens the rendered tab before clicking the switch.",
+      "assertion_status": null,
+      "case_execution_status": "failed",
+      "case_titles": [
+        "Edit Profile Save rejects a duplicate name and persists a corrected edit"
+      ]
+    },
+    {
+      "id": "EV-USERPROFILE-SAVECREATE-REJECTION-BROWSER-WIRING-RUN-2",
+      "type": "local_test_execution",
+      "commit": "cb121247d51374a7c24f3bd87571fec498ec3cc0",
+      "test_id": "TEST-USERPROFILEEDIT-WRITE-SPEC-TS-DUPLICATE-REJECTION-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-USERPROFILE-SAVECREATE-3-20261207",
+      "locator": {
+        "path": "tests/ui/specs/userProfileEdit.write.spec.ts",
+        "line": 11
+      },
+      "detail": "The single-core reporting-only subset passed all 358 harness tests and the selected browser case on its first attempt. The case checked live Create rejection and corrected Save with independent readback, followed by the existing Edit rejection and readback scenarios.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Edit Profile Save rejects a duplicate name and persists a corrected edit"
+      ]
+    },
+    {
+      "id": "EV-USERPROFILE-SAVECREATE-READ-BACK-BROWSER-WRITE",
+      "type": "source_inspection",
+      "commit": "cb121247d51374a7c24f3bd87571fec498ec3cc0",
+      "test_id": "TEST-USERPROFILEEDIT-WRITE-SPEC-TS-DUPLICATE-REJECTION-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/userProfileEdit.write.spec.ts",
+        "line": 85
+      },
+      "detail": "An independent search confirms the synthetic name is absent before submission, then finds exactly one new ID after Save. A fresh authorized edit GET for that ID verifies the submitted name and tag management permission.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERPROFILE-SAVECREATE-READ-BACK-BROWSER-WRITE-RUN-1",
+      "type": "local_test_execution",
+      "commit": "cb121247d51374a7c24f3bd87571fec498ec3cc0",
+      "test_id": "TEST-USERPROFILEEDIT-WRITE-SPEC-TS-DUPLICATE-REJECTION-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-UI-WRITE-USERPROFILE-SAVECREATE-1-20261207",
+      "locator": {
+        "path": "tests/ui/specs/userProfileEdit.write.spec.ts",
+        "line": 11
+      },
+      "detail": "The first browser case stopped before submission because the test attempted to click the Tags switch while the Management tab was closed. The test now opens the rendered tab before clicking the switch.",
+      "assertion_status": null,
+      "case_execution_status": "failed",
+      "case_titles": [
+        "Edit Profile Save rejects a duplicate name and persists a corrected edit"
+      ]
+    },
+    {
+      "id": "EV-USERPROFILE-SAVECREATE-READ-BACK-BROWSER-WRITE-RUN-2",
+      "type": "local_test_execution",
+      "commit": "cb121247d51374a7c24f3bd87571fec498ec3cc0",
+      "test_id": "TEST-USERPROFILEEDIT-WRITE-SPEC-TS-DUPLICATE-REJECTION-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-UI-WRITE-USERPROFILE-SAVECREATE-3-20261207",
+      "locator": {
+        "path": "tests/ui/specs/userProfileEdit.write.spec.ts",
+        "line": 11
+      },
+      "detail": "The single-core reporting-only subset passed all 358 harness tests and the selected browser case on its first attempt. The case checked live Create rejection and corrected Save with independent readback, followed by the existing Edit rejection and readback scenarios.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Edit Profile Save rejects a duplicate name and persists a corrected edit"
+      ]
+    },
     {
       "id": "EV-USERPROFILE-SAVEEDIT-SUCCESS-BROWSER-WIRING",
       "type": "source_inspection",
@@ -148393,36 +148576,6 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for userProfile/saveCreate in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for userProfile/saveCreate in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for userProfile/saveCreate in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-SUCCESS-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-SUCCESS-BROWSER-WIRING"
@@ -151851,6 +152004,86 @@
     }
   ],
   "runs": [
+    {
+      "id": "RUN-UI-WRITE-USERPROFILE-SAVECREATE-INTERRUPTED-20261207",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS='userProfileEdit.write.spec.ts' taskset -c 0-1 .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 143,
+      "counts": null,
+      "notes": "The first invocation after correcting the tab interaction exited 143 during preflight. There was no browser result or retained summary.",
+      "artifact": null,
+      "commit": "cb121247d51374a7c24f3bd87571fec498ec3cc0"
+    },
+    {
+      "id": "RUN-UI-WRITE-USERPROFILE-SAVECREATE-1-20261207",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS='userProfileEdit.write.spec.ts' taskset -c 0-1 .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The first browser case stopped before submission because the test attempted to click the Tags switch while the Management tab was closed. The test now opens the rendered tab before clicking the switch.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.cbtchY-20261207T081045Z/run-summary.json",
+      "commit": "cb121247d51374a7c24f3bd87571fec498ec3cc0",
+      "external_run_id": "sp-ui-smoke.cbtchY-20261207T081045Z",
+      "artifact_sha256": "6cac84decd97fd658394af01048daeb09f1847e66172880c042af9eb5c204746"
+    },
+    {
+      "id": "RUN-UI-WRITE-USERPROFILE-SAVECREATE-2-20261207",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS='userProfileEdit.write.spec.ts' taskset -c 0-1 .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Preflight stopped before provisioning after the shared runner path check subprocess returned exit 139.",
+      "artifact": "tests/ui/summaries/tier-write/ui-smoke.setup-20261207T081312Z-2288856/run-summary.json",
+      "commit": "cb121247d51374a7c24f3bd87571fec498ec3cc0",
+      "external_run_id": "ui-smoke.setup-20261207T081312Z-2288856",
+      "artifact_sha256": "5218c8f82d21fc9b79503758aaa7acef5a16bfc8a2cc55bfae7614f45d138483",
+      "case_artifact": "tests/ui/summaries/tier-write/ui-smoke.setup-20261207T081312Z-2288856/junit.xml",
+      "case_artifact_sha256": "8361c15ccf34d06fd0d9831c1aeb9fb5091ebe417ab4365a7089b2f847f01b44"
+    },
+    {
+      "id": "RUN-UI-WRITE-USERPROFILE-SAVECREATE-3-20261207",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS='userProfileEdit.write.spec.ts' taskset -c 0 .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The single-core reporting-only subset passed all 358 harness tests and the selected browser case on its first attempt. The case checked live Create rejection and corrected Save with independent readback, followed by the existing Edit rejection and readback scenarios.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.E26luP-20261207T081618Z/run-summary.json",
+      "commit": "cb121247d51374a7c24f3bd87571fec498ec3cc0",
+      "external_run_id": "sp-ui-smoke.E26luP-20261207T081618Z",
+      "artifact_sha256": "88efc87861553320b1f177d978645d432ad51e7be3815690731fa551a5540f9e",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.E26luP-20261207T081618Z/junit.xml",
+      "case_artifact_sha256": "7806f8553b218c08f029b947b4ff6a7edd5c9c64865168355b9d7a5d8f94c5bf"
+    },
+    {
+      "id": "RUN-JS-USERPROFILE-CREATE-APPMGMT-SAVE-REGRESSIONS-20261207",
+      "command": "node --test-name-pattern='appMgmt.save' tests/js/app-actions.test.mjs",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 52,
+        "unit": "cases"
+      },
+      "notes": "Shared App Management Save handler regressions. The name filter skipped 52 cases.",
+      "artifact": null,
+      "commit": "cb121247d51374a7c24f3bd87571fec498ec3cc0"
+    },
     {
       "id": "RUN-UI-WRITE-USERPROFILE-SAVEEDIT-1-20261207",
       "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS='userProfileEdit.write.spec.ts' taskset -c 0-3 .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",

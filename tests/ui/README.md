@@ -165,10 +165,11 @@ active-tab refresh, and reads the new description and membership through
 fresh authorized requests. Set `SP_UI_SPECS=userGroupCreate.write.spec.ts` to
 run this spec alone.
 
-The Edit Profile spec submits a duplicate name through the rendered editor
-and checks the live error and preserved profile settings. It then saves a
-unique name and a permission change, checks the active-tab refresh, and
-reads both values through a fresh authorized request.
+The Profile spec creates a disposable profile through the rendered New
+Profile form, then edits that profile through its row control. Each Save
+first submits a duplicate name and checks the live error, retained draft,
+and preserved stored settings. The corrected saves refresh the active tab,
+and fresh authorized reads confirm the profile name and permissions.
 Set `SP_UI_SPECS=userProfileEdit.write.spec.ts` to run this spec alone.
 
 The Account Manager bulk-edit spec selects two synthetic accounts and checks
