@@ -711,19 +711,6 @@ Reviewed WIRING/WRITE and other committed browser specs for userGroup/edit in th
 - Blockers — —
 - Acceptance — Reviewed WIRING/WRITE and other committed browser specs for userGroup/edit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for userGroup/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE
-- Traceability — REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/UserGroup/SaveCreateController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for userProfile/create
 
 Resolve the exact missing evidence described for this scenario.
@@ -1210,19 +1197,6 @@ The matching browser case intercepts only the write rejection and verifies prese
 - Acceptance — The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs. Record inspectable assertion evidence against each requirement ID.
 
 ## P1 / functional / browser_write / administration
-
-### TASK-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for userGroup/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE
-- Traceability — REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-READ-BACK-BROWSER-WRITE, GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/UserGroup/SaveCreateController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for userProfile/saveCreate
 

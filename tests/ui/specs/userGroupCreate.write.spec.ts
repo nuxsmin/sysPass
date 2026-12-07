@@ -11,7 +11,7 @@ import type { Request } from '@playwright/test';
 import { FIXTURE } from '../src/fixture';
 import { ActionTracker, parseActionRoute } from '../src/readiness';
 import { expect, test, type SessionPage } from '../src/session';
-import { navigateTierBIndex, runTierBIndex, TIER_B_INDEX_CASES } from '../src/tier-b';
+import { runTierBIndex, TIER_B_INDEX_CASES } from '../src/tier-b';
 
 async function readGroupRows(page: SessionPage['page'], sk: string, search = '') {
   const response = await page.request.get('/index.php', {
@@ -51,6 +51,7 @@ test('New Group Save rejects duplicate member IDs and preserves groups and membe
   const tracker = new ActionTracker(page, context, { sessionEstablished: false });
   const suffix = randomUUID().slice(0, 8);
   const existingName = `Synthetic Member Group ${suffix}`;
+  const createdDescription = 'Created by the browser workflow';
   const rejectedName = `Rejected Group ${suffix}`;
   const description = 'Group with duplicate member IDs';
   const memberId = String(FIXTURE.ids.users.restricted);
@@ -71,40 +72,79 @@ test('New Group Save rejects duplicate member IDs and preserves groups and membe
       return { sk: String(app.sk.get()), csrf: String(app.config.CSRF) };
     });
     const { sk, csrf } = security;
-    const setup = await page.request.post('/index.php?r=userGroup/saveCreate', {
-      headers: { 'X-CSRF': security.csrf },
-      form: { name: existingName, 'users[]': memberId, sk, isAjax: '1' },
+    const grid = page.locator('#data-table-tblGroups');
+    const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
+    const tabIndex = await panel.getAttribute('data-tab-index');
+    await page.locator(`[data-tab-list] a[href="#${await panel.getAttribute('id')}"]`).click();
+    const form = page.locator('#frmGroups');
+    const save = page.locator('button[form="frmGroups"]');
+    const openCreateForm = async () => {
+      const [opened] = await Promise.all([
+        page.waitForResponse((response) =>
+          response.request().method() === 'GET' && parseActionRoute(response.url()) === 'userGroup/create'),
+        panel.locator('[data-onclick="appMgmt/show"][data-action-route="userGroup/create"]').click(),
+      ]);
+      expect(opened.status()).toBe(200);
+      expect((await opened.json()).status).toBe('OK');
+      await expect(form).toHaveAttribute('method', 'post');
+      await expect(form).toHaveAttribute('data-onsubmit', 'appMgmt/save');
+      await expect(form).toHaveAttribute('data-action-route', saveRoute);
+      await form.locator('#selUsers + .selectize-control input').click();
+      await page.locator(`.selectize-dropdown:visible [data-selectable][data-value="${memberId}"]`).click();
+    };
+    const isCreateSave = (request: Request) =>
+      request.method() === 'POST' && new URL(request.url()).searchParams.get('r') === saveRoute;
+
+    await test.step('New Group Save creates the synthetic group through the rendered form', async () => {
+      expect(await readGroupRows(page, sk, existingName)).toEqual([]);
+      await openCreateForm();
+      await form.locator('[name="name"]').fill(existingName);
+      await form.locator('[name="description"]').fill(createdDescription);
+
+      const savedAt = Date.now();
+      const [created, refreshed] = await Promise.all([
+        page.waitForResponse((response) => isCreateSave(response.request())),
+        page.waitForResponse((response) =>
+          response.request().method() === 'GET'
+          && parseActionRoute(response.url()) === 'accessManager/index'
+          && new URL(response.url()).searchParams.get('tabIndex') === tabIndex),
+        save.click(),
+      ]);
+      const request = created.request();
+      expect(new URL(request.url()).pathname).toBe('/index.php');
+      expect(request.headers()['content-type']).toContain('application/x-www-form-urlencoded');
+      expect(request.headers()['x-csrf'] === csrf, 'Save must use the active CSRF token').toBe(true);
+      const fields = new URLSearchParams(request.postData() ?? '');
+      expect(fields.getAll('name')).toEqual([existingName]);
+      expect(fields.getAll('description')).toEqual([createdDescription]);
+      expect(fields.getAll('users[]')).toEqual([memberId]);
+      expect(fields.getAll('isAjax')).toEqual(['1']);
+      expect(fields.getAll('sk').length === 1 && fields.get('sk') === sk, 'Save must use the active session key').toBe(true);
+      expect(created.status()).toBe(200);
+      expect(await created.json()).toEqual({ status: 'OK', description: 'Group added', data: null });
+      expect(refreshed.status()).toBe(200);
+      await expect(page.locator('#toast-container .toast-success .toast-message')).toHaveText('Group added');
+      await expect(form).toHaveCount(0);
+      await tracker.waitForQuiet(savedAt);
+      expect(tracker.actionCount(saveRoute, savedAt)).toBe(1);
+      expect(tracker.actionCount('accessManager/index', savedAt)).toBe(1);
     });
-    expect(setup.status()).toBe(200);
-    expect((await setup.json()).status).toBe('OK');
+
     const existing = await readGroupRows(page, sk, existingName);
-    expect(existing).toEqual([{ id: expect.stringMatching(/^\d+$/), fields: expect.arrayContaining([existingName]) }]);
+    expect(existing).toEqual([
+      { id: expect.stringMatching(/^\d+$/), fields: expect.arrayContaining([existingName, createdDescription]) },
+    ]);
     const id = existing[0]?.id ?? '';
     groupId = id;
+    await expect(grid.locator(`tr[data-item-id="${id}"]`)).toContainText(existingName);
     const groupsBefore = await readGroupRows(page, sk);
     expect(groupsBefore).toContainEqual(existing[0]);
     const membersBefore = await readMemberIds(page, sk, groupId);
     expect(membersBefore).toEqual([memberId]);
 
-    await navigateTierBIndex(page, tracker, TIER_B_INDEX_CASES.accessManager);
-    const grid = page.locator('#data-table-tblGroups');
-    const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
-    const tabIndex = await panel.getAttribute('data-tab-index');
-    await page.locator(`[data-tab-list] a[href="#${await panel.getAttribute('id')}"]`).click();
-    const [opened] = await Promise.all([
-      page.waitForResponse((response) =>
-        response.request().method() === 'GET' && parseActionRoute(response.url()) === 'userGroup/create'),
-      panel.locator('[data-onclick="appMgmt/show"][data-action-route="userGroup/create"]').click(),
-    ]);
-    expect(opened.status()).toBe(200);
-    expect((await opened.json()).status).toBe('OK');
-    const form = page.locator('#frmGroups');
-    await expect(form).toHaveAttribute('data-onsubmit', 'appMgmt/save');
-    await expect(form).toHaveAttribute('data-action-route', saveRoute);
+    await openCreateForm();
     await form.locator('[name="name"]').fill(rejectedName);
     await form.locator('[name="description"]').fill(description);
-    await form.locator('#selUsers + .selectize-control input').click();
-    await page.locator(`.selectize-dropdown:visible [data-selectable][data-value="${memberId}"]`).click();
     // Selectize keeps member selections unique. Add a duplicate field to exercise the live server rejection.
     await form.evaluate((element, id) => {
       const duplicate = document.createElement('input');
@@ -118,9 +158,8 @@ test('New Group Save rejects duplicate member IDs and preserves groups and membe
     page.on('request', recordRequest);
     const submittedAt = Date.now();
     const [rejected] = await Promise.all([
-      page.waitForResponse((response) =>
-        response.request().method() === 'POST' && new URL(response.url()).searchParams.get('r') === saveRoute),
-      page.locator('button[form="frmGroups"]').click(),
+      page.waitForResponse((response) => isCreateSave(response.request())),
+      save.click(),
     ]);
     const payload = new URLSearchParams(rejected.request().postData() ?? '');
     expect(payload.getAll('name')).toEqual([rejectedName]);

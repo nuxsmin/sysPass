@@ -45660,16 +45660,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USERGROUPCREATE-WRITE-SPEC-TS-DUPLICATE-MEMBER-REJECTION-PRESERVATION"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-SUCCESS-BROWSER-WIRING-2",
+        "EV-USERGROUP-SAVECREATE-SUCCESS-BROWSER-WIRING",
+        "EV-USERGROUP-SAVECREATE-SUCCESS-BROWSER-WIRING-RUN-1"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "18d1202482b8de80605eeb34e67c084a560a6202"
     },
     {
       "id": "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-REJECTION-BROWSER-WIRING",
@@ -45698,16 +45701,19 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USERGROUPCREATE-WRITE-SPEC-TS-DUPLICATE-MEMBER-REJECTION-PRESERVATION"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-READ-BACK-BROWSER-WRITE-1",
-        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-READ-BACK-BROWSER-WRITE-2"
+        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-READ-BACK-BROWSER-WRITE-2",
+        "EV-USERGROUP-SAVECREATE-READ-BACK-BROWSER-WRITE",
+        "EV-USERGROUP-SAVECREATE-READ-BACK-BROWSER-WRITE-RUN-1"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "18d1202482b8de80605eeb34e67c084a560a6202"
     },
     {
       "id": "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-SUCCESS-BROWSER-WIRING",
@@ -65157,7 +65163,7 @@
       },
       "case": "New Group Save rejects duplicate member IDs and preserves groups and memberships",
       "layer": "browser_wiring",
-      "assertions": "The fixture administrator opens the rendered New Group control and selects a member. Since Selectize keeps selections unique, the test appends one hidden duplicate users[] field before clicking the rendered Save button for #frmGroups. Assert one POST with both copies of the member ID and the real HTTP 200 ERROR envelope with Integrity constraint and a duplicate-membership detail. Assert the returned error toast, retained form values, and no success toast or Access Manager refresh. Independent authorized userGroup/search and userGroup/edit requests verify the same group list and synthetic control group membership, and no group with the rejected name. Clicking Save in the rendered group editor sends one authenticated POST to the exact group ID with its corrected name, description and members. HTTP 200 OK renders the success toast, closes the editor, and refreshes the same tab once. Submitting the name of a different existing group sends one live POST and receives HTTP 200 ERROR with Duplicated group name and null data. The error toast appears, draft fields and members are retained, and Save stays enabled without a success toast or tab refresh. Independent group and membership reads confirm preservation. After the rendered Save, independent authorized group search finds the same ID under the new name with the updated description and no result for the prior name. A fresh authorized edit GET shows the added member and existing member.",
+      "assertions": "The fixture administrator opens the rendered New Group control and selects a member. Since Selectize keeps selections unique, the test appends one hidden duplicate users[] field before clicking the rendered Save button for #frmGroups. Assert one POST with both copies of the member ID and the real HTTP 200 ERROR envelope with Integrity constraint and a duplicate-membership detail. Assert the returned error toast, retained form values, and no success toast or Access Manager refresh. Independent authorized userGroup/search and userGroup/edit requests verify the same group list and synthetic control group membership, and no group with the rejected name. Clicking Save in the rendered group editor sends one authenticated POST to the exact group ID with its corrected name, description and members. HTTP 200 OK renders the success toast, closes the editor, and refreshes the same tab once. Submitting the name of a different existing group sends one live POST and receives HTTP 200 ERROR with Duplicated group name and null data. The error toast appears, draft fields and members are retained, and Save stays enabled without a success toast or tab refresh. Independent group and membership reads confirm preservation. After the rendered Save, independent authorized group search finds the same ID under the new name with the updated description and no result for the prior name. A fresh authorized edit GET shows the added member and existing member. The rendered New Group Save submits exactly one authenticated form POST with name, description and one selected member. The exact HTTP 200 OK response produces the matching toast, closes the editor, and refreshes the same tab once. An independent authorized search finds no group under the synthetic name before submission. After rendered Save, a fresh search returns exactly one matching group with the requested name and description. The refreshed grid contains that same ID and an independent authorized edit GET confirms the selected membership.",
       "mocking": "No request interception. The test form adds a duplicate member field; requests and responses use the live Web app and disposable synthetic data.",
       "real_persistence": true,
       "independent_read_back": true,
@@ -65166,7 +65172,9 @@
         "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-REJECTION-BROWSER-WIRING",
         "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-REJECTION-BROWSER-WIRING",
-        "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-READ-BACK-BROWSER-WRITE"
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-READ-BACK-BROWSER-WRITE",
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-READ-BACK-BROWSER-WRITE"
       ]
     },
     {
@@ -66548,6 +66556,78 @@
     }
   ],
   "evidence": [
+    {
+      "id": "EV-USERGROUP-SAVECREATE-SUCCESS-BROWSER-WIRING",
+      "type": "source_inspection",
+      "commit": "18d1202482b8de80605eeb34e67c084a560a6202",
+      "test_id": "TEST-USERGROUPCREATE-WRITE-SPEC-TS-DUPLICATE-MEMBER-REJECTION-PRESERVATION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/userGroupCreate.write.spec.ts",
+        "line": 98
+      },
+      "detail": "The rendered New Group Save submits exactly one authenticated form POST with name, description and one selected member. The exact HTTP 200 OK response produces the matching toast, closes the editor, and refreshes the same tab once.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERGROUP-SAVECREATE-SUCCESS-BROWSER-WIRING-RUN-1",
+      "type": "local_test_execution",
+      "commit": "18d1202482b8de80605eeb34e67c084a560a6202",
+      "test_id": "TEST-USERGROUPCREATE-WRITE-SPEC-TS-DUPLICATE-MEMBER-REJECTION-PRESERVATION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-USERGROUP-SAVECREATE-1-20261207",
+      "locator": {
+        "path": "tests/ui/specs/userGroupCreate.write.spec.ts",
+        "line": 48
+      },
+      "detail": "All 358 harness tests and the selected browser case passed on the first attempt. The case creates the group via the rendered form and independently verifies its fields and membership, then exercises the existing Create rejection and Edit scenarios. The extended spec was present in the working tree.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New Group Save rejects duplicate member IDs and preserves groups and memberships"
+      ]
+    },
+    {
+      "id": "EV-USERGROUP-SAVECREATE-READ-BACK-BROWSER-WRITE",
+      "type": "source_inspection",
+      "commit": "18d1202482b8de80605eeb34e67c084a560a6202",
+      "test_id": "TEST-USERGROUPCREATE-WRITE-SPEC-TS-DUPLICATE-MEMBER-REJECTION-PRESERVATION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/userGroupCreate.write.spec.ts",
+        "line": 98
+      },
+      "detail": "An independent authorized search finds no group under the synthetic name before submission. After rendered Save, a fresh search returns exactly one matching group with the requested name and description. The refreshed grid contains that same ID and an independent authorized edit GET confirms the selected membership.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERGROUP-SAVECREATE-READ-BACK-BROWSER-WRITE-RUN-1",
+      "type": "local_test_execution",
+      "commit": "18d1202482b8de80605eeb34e67c084a560a6202",
+      "test_id": "TEST-USERGROUPCREATE-WRITE-SPEC-TS-DUPLICATE-MEMBER-REJECTION-PRESERVATION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-UI-WRITE-USERGROUP-SAVECREATE-1-20261207",
+      "locator": {
+        "path": "tests/ui/specs/userGroupCreate.write.spec.ts",
+        "line": 48
+      },
+      "detail": "All 358 harness tests and the selected browser case passed on the first attempt. The case creates the group via the rendered form and independently verifies its fields and membership, then exercises the existing Create rejection and Edit scenarios. The extended spec was present in the working tree.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New Group Save rejects duplicate member IDs and preserves groups and memberships"
+      ]
+    },
     {
       "id": "EV-USERGROUP-SAVEEDIT-SUCCESS-BROWSER-WIRING",
       "type": "source_inspection",
@@ -147897,26 +147977,6 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-SUCCESS-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-SUCCESS-BROWSER-WIRING"
@@ -151445,6 +151505,40 @@
     }
   ],
   "runs": [
+    {
+      "id": "RUN-JS-USERGROUP-CREATE-APPMGMT-SAVE-REGRESSIONS-20261207",
+      "command": "node --test-name-pattern='appMgmt.save' tests/js/app-actions.test.mjs",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 52,
+        "unit": "cases"
+      },
+      "notes": "Shared App Management Save handler regressions. The name filter skipped 52 cases.",
+      "artifact": null,
+      "commit": "18d1202482b8de80605eeb34e67c084a560a6202"
+    },
+    {
+      "id": "RUN-UI-WRITE-USERGROUP-SAVECREATE-1-20261207",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS='userGroupCreate.write.spec.ts' taskset -c 0-3 .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "All 358 harness tests and the selected browser case passed on the first attempt. The case creates the group via the rendered form and independently verifies its fields and membership, then exercises the existing Create rejection and Edit scenarios. The extended spec was present in the working tree.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.npvkDo-20261207T073704Z/run-summary.json",
+      "commit": "18d1202482b8de80605eeb34e67c084a560a6202",
+      "external_run_id": "sp-ui-smoke.npvkDo-20261207T073704Z",
+      "artifact_sha256": "cc70d580c92f34e4267b3fe764961b9d378fef707ffb558381ff3ab6b92a8dfb",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.npvkDo-20261207T073704Z/junit.xml",
+      "case_artifact_sha256": "ec848c3ed98d706fdb5c2f664636c687c80c8023b3420d63b179ade1558480da"
+    },
     {
       "id": "RUN-JS-USERGROUP-APPMGMT-SAVE-REGRESSIONS-20261207",
       "command": "node --test-name-pattern='appMgmt.save' tests/js/app-actions.test.mjs",
