@@ -63,6 +63,7 @@ interface MailService
      * @param MailMessage $mailMessage
      *
      * @throws Exception
+     * @throws \SP\Domain\Notification\MailerException
      * @throws ServiceException
      */
     public function send(string $subject, string|array $to, MailMessage $mailMessage): void;

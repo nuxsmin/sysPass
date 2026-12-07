@@ -70,7 +70,7 @@ final class UserPassRecover extends Service implements UserPassRecoverService
     {
         $url = $this->buildResetUrl($baseUri, $hash);
 
-        $mailMessage = new MailMessage();
+        $mailMessage = new MailMessage(sensitive: true);
         $mailMessage->setTitle(__u('Password Change'));
         $mailMessage->addDescription(__u('A request for changing your user password has been done.'));
         $mailMessage->addDescriptionLine();

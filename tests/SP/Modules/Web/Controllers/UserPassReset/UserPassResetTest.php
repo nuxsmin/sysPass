@@ -27,12 +27,20 @@ declare(strict_types=1);
 namespace SP\Modules\Web\Controllers\UserPassReset;
 
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use SP\Domain\Common\Services\ServiceException;
+use SP\Domain\Core\Context\Context;
+use SP\Domain\Core\Context\SessionContext;
+use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\Notification\Dtos\MailMessage;
+use SP\Domain\Notification\Ports\MailerInterface;
 use SP\Domain\Notification\Ports\MailService;
+use SP\Domain\Notification\Services\Mail;
 use SP\Domain\Core\Bootstrap\UriContextInterface;
+use SP\Domain\Core\Events\Event;
 use SP\Domain\Security\Dtos\TrackRequest;
 use SP\Domain\Security\Ports\TrackService;
 use SP\Domain\User\Models\User;
@@ -42,12 +50,16 @@ use SP\Tests\BodyChecker;
 use SP\Tests\Generators\UserDataGenerator;
 use SP\Tests\IntegrationTestCase;
 
+use function DI\autowire;
+
 /**
  * Integration tests for the password reset area.
  */
 #[Group('integration')]
 final class UserPassResetTest extends IntegrationTestCase
 {
+    private const CONFIRMATION = 'If the provided details match an eligible account, password reset instructions will be sent to the associated email address.';
+
     private bool $applicationUrlConfigured = true;
     private bool $mailEnabled = true;
 
@@ -119,7 +131,7 @@ final class UserPassResetTest extends IntegrationTestCase
     }
 
     #[Test]
-    #[BodyChecker('checkConfigurationError')]
+    #[BodyChecker('checkRequested')]
     public function saveRequestRefusesWhenApplicationUrlIsMissing(): void
     {
         $this->applicationUrlConfigured = false;
@@ -208,20 +220,35 @@ final class UserPassResetTest extends IntegrationTestCase
         self::assertSame(200, $postResult['code']);
         $json = $this->decode($postResult['body']);
         self::assertSame('OK', $json['status']);
-        self::assertSame('Request sent', $json['description']);
+        self::assertSame(self::CONFIRMATION, $json['description']);
     }
 
     #[Test]
-    public function saveRequestExposesIdentityDependentErrorMessagesAndRecordsTrack(): void
+    public function saveRequestNormalizesIdentityOutcomesAndRecordsTrack(): void
     {
         $mailService = $this->createMock(MailService::class);
         $mailService->expects(self::never())->method('send');
 
-        // 1. Unknown user
-        $trackUnknown = $this->createMock(TrackService::class);
-        $trackUnknown->method('buildTrackRequest')->willReturn(new TrackRequest(time(), 'saveRequest', '127.0.0.1'));
-        $trackUnknown->method('checkTracking')->willReturn(false);
-        $trackUnknown->expects(self::once())->method('add')->willReturn(1);
+        $user = $this->buildUser();
+        $eligibleDefinitions = $this->definitions($user);
+        $eligibleMail = $this->createMock(MailService::class);
+        $eligibleMail->expects(self::once())->method('send');
+        $eligibleDefinitions[MailService::class] = $eligibleMail;
+        $track = $this->createMock(TrackService::class);
+        $track->method('buildTrackRequest')->willReturn(new TrackRequest(time(), 'saveRequest', '127.0.0.1'));
+        $track->method('checkTracking')->willReturn(false);
+        $track->expects(self::exactly(5))->method('add')->willReturn(1);
+        $eligibleDefinitions[TrackService::class] = $track;
+
+        $eligible = $this->dispatchRoute(
+            'post',
+            'userPassReset/saveRequest',
+            $eligibleDefinitions,
+            [],
+            ['login' => $user->getLogin(), 'email' => $user->getEmail()]
+        );
+        self::assertSame(200, $eligible['code']);
+        $this->checkRequested($eligible['body']);
 
         $userUnknown = $this->createStub(UserService::class);
         $userUnknown->method('getByLogin')
@@ -231,21 +258,18 @@ final class UserPassResetTest extends IntegrationTestCase
             'post',
             'userPassReset/saveRequest',
             [
-                TrackService::class => $trackUnknown,
+                TrackService::class => $track,
                 UserService::class => $userUnknown,
                 MailService::class => $mailService,
             ],
             [],
             ['login' => 'missing_user', 'email' => 'missing@example.com']
         );
-        self::assertSame(200, $resUnknown['code']);
-        $jsonUnknown = $this->decode($resUnknown['body']);
-        self::assertSame('ERROR', $jsonUnknown['status']);
-        self::assertSame('User not found', $jsonUnknown['description']);
+        self::assertSame($eligible, $resUnknown);
 
         // 2. Email mismatch
-        $user = $this->buildUser();
         $defsMismatch = $this->definitions($user);
+        $defsMismatch[TrackService::class] = $track;
         $defsMismatch[MailService::class] = $mailService;
 
         $resMismatch = $this->dispatchRoute(
@@ -255,15 +279,13 @@ final class UserPassResetTest extends IntegrationTestCase
             [],
             ['login' => $user->getLogin(), 'email' => 'wrong-email@example.com']
         );
-        self::assertSame(200, $resMismatch['code']);
-        $jsonMismatch = $this->decode($resMismatch['body']);
-        self::assertSame('ERROR', $jsonMismatch['status']);
-        self::assertSame('Wrong data', $jsonMismatch['description']);
+        self::assertSame($eligible, $resMismatch);
 
         // 3. Disabled and LDAP users
         foreach ([['isDisabled' => true, 'isLdap' => false], ['isDisabled' => false, 'isLdap' => true]] as $flags) {
             $restrictedUser = $this->buildUser()->mutate($flags);
             $defsRestricted = $this->definitions($restrictedUser);
+            $defsRestricted[TrackService::class] = $track;
             $defsRestricted[MailService::class] = $mailService;
 
             $resRestricted = $this->dispatchRoute(
@@ -273,37 +295,208 @@ final class UserPassResetTest extends IntegrationTestCase
                 [],
                 ['login' => $restrictedUser->getLogin(), 'email' => $restrictedUser->getEmail()]
             );
-            self::assertSame(200, $resRestricted['code']);
-            $jsonRestricted = $this->decode($resRestricted['body']);
-            self::assertSame('ERROR', $jsonRestricted['status']);
-            self::assertSame('Unable to reset the password', $jsonRestricted['description']);
-            self::assertSame('Please contact to the administrator', $jsonRestricted['data']);
+            self::assertSame($eligible, $resRestricted);
         }
     }
 
     #[Test]
-    public function saveRequestEmitsSuccessEventBeforeMailSendAndLeavesTokenOnMailFailure(): void
+    public function malformedRequestsAreRejectedBeforeUserLookup(): void
+    {
+        $user = $this->buildUser();
+        $users = $this->createMock(UserService::class);
+        $users->expects(self::never())->method('getByLogin');
+        $mail = $this->createMock(MailService::class);
+        $mail->expects(self::never())->method('send');
+        $definitions = $this->definitions($user);
+        $definitions[UserService::class] = $users;
+        $definitions[MailService::class] = $mail;
+
+        foreach ([
+            ['email' => $user->getEmail()],
+            ['login' => '  ', 'email' => $user->getEmail()],
+            ['login' => $user->getLogin()],
+            ['login' => $user->getLogin(), 'email' => ''],
+            ['login' => $user->getLogin(), 'email' => 'in valid@example.test'],
+            ['login' => $user->getLogin(), 'email' => ['user@example.test']],
+            ['login' => ['user'], 'email' => $user->getEmail()],
+        ] as $post) {
+            $result = $this->dispatchRoute('post', 'userPassReset/saveRequest', $definitions, [], $post);
+            self::assertSame(200, $result['code']);
+            self::assertSame(
+                ['status' => 'ERROR', 'description' => 'Wrong data', 'data' => null],
+                $this->decode($result['body'])
+            );
+        }
+    }
+
+    #[Test]
+    public function clientAddressThrottleRespondsBeforeUserLookup(): void
+    {
+        $user = $this->buildUser();
+        $track = $this->createMock(TrackService::class);
+        $track->method('buildTrackRequest')->willReturn(new TrackRequest(time(), 'saveRequest', '127.0.0.1'));
+        $track->expects(self::exactly(2))->method('checkTracking')->willReturn(true);
+        $track->expects(self::exactly(2))->method('add')->willReturn(1);
+        $users = $this->createMock(UserService::class);
+        $users->expects(self::never())->method('getByLogin');
+        $mail = $this->createMock(MailService::class);
+        $mail->expects(self::never())->method('send');
+        $definitions = [
+            TrackService::class => $track,
+            UserService::class => $users,
+            MailService::class => $mail,
+        ];
+
+        foreach ([$user->getLogin(), 'missing_user'] as $login) {
+            $result = $this->dispatchRoute(
+                'post',
+                'userPassReset/saveRequest',
+                $definitions,
+                [],
+                ['login' => $login, 'email' => $user->getEmail()]
+            );
+            self::assertSame(200, $result['code']);
+            self::assertSame(
+                ['status' => 'ERROR', 'description' => 'Attempts exceeded', 'data' => null],
+                $this->decode($result['body'])
+            );
+        }
+    }
+
+    #[Test]
+    public function perUserTokenLimitReturnsConfirmationWithoutMail(): void
+    {
+        $user = $this->buildUser();
+        $recover = $this->createMock(UserPassRecoverService::class);
+        $recover->expects(self::once())->method('requestForUserId')->with($user->getId())
+            ->willThrowException(ServiceException::warning('Attempts exceeded'));
+        $mail = $this->createMock(MailService::class);
+        $mail->expects(self::never())->method('send');
+        $definitions = $this->definitions($user, $recover);
+        $definitions[MailService::class] = $mail;
+
+        $result = $this->dispatchRoute(
+            'post',
+            'userPassReset/saveRequest',
+            $definitions,
+            [],
+            ['login' => $user->getLogin(), 'email' => $user->getEmail()]
+        );
+        self::assertSame(200, $result['code']);
+        $this->checkRequested($result['body']);
+    }
+
+    #[Test]
+    public function failedTrackingWritePreventsUserLookupAndMail(): void
+    {
+        $track = $this->createMock(TrackService::class);
+        $track->method('buildTrackRequest')->willReturn(new TrackRequest(time(), 'saveRequest', '127.0.0.1'));
+        $track->method('checkTracking')->willReturn(false);
+        $track->expects(self::once())->method('add')->willThrowException(new \RuntimeException('Synthetic write failure'));
+        $users = $this->createMock(UserService::class);
+        $users->expects(self::never())->method('getByLogin');
+        $mail = $this->createMock(MailService::class);
+        $mail->expects(self::never())->method('send');
+
+        $result = $this->dispatchRoute(
+            'post',
+            'userPassReset/saveRequest',
+            [TrackService::class => $track, UserService::class => $users, MailService::class => $mail],
+            [],
+            ['login' => 'recovery-check', 'email' => 'eligible@example.test']
+        );
+        self::assertSame(200, $result['code']);
+        self::assertSame(
+            ['status' => 'ERROR', 'description' => 'The request could not be completed. Please try again.', 'data' => null],
+            $this->decode($result['body'])
+        );
+    }
+
+    #[Test]
+    public function throwingDiagnosticReceiverDoesNotChangeThePublicConfirmation(): void
+    {
+        $users = $this->createStub(UserService::class);
+        $users->method('getByLogin')->willThrowException(new \SP\Domain\Core\Exceptions\NoSuchItemException('User not found'));
+        $dispatcher = $this->createStub(\SP\Domain\Core\Events\EventDispatcherInterface::class);
+        $attempts = 0;
+        $dispatcher->method('notify')->willReturnCallback(static function (string $name) use (&$attempts): void {
+            if ($name === 'exception') {
+                ++$attempts;
+                throw new \RuntimeException('Synthetic diagnostic failure');
+            }
+        });
+        $definitions = $this->definitions($this->buildUser());
+        $definitions[UserService::class] = $users;
+        $definitions[\SP\Domain\Core\Events\EventDispatcherInterface::class] = $dispatcher;
+
+        $result = $this->dispatchRoute(
+            'post',
+            'userPassReset/saveRequest',
+            $definitions,
+            [],
+            ['login' => 'missing_user', 'email' => 'missing@example.test']
+        );
+        self::assertSame(200, $result['code']);
+        $this->checkRequested($result['body']);
+        self::assertSame(1, $attempts);
+    }
+
+    public static function mailFailures(): iterable
+    {
+        yield 'exception' => [true];
+        yield 'false transport result' => [false];
+        yield 'successful delivery with audit failure' => [false, true];
+    }
+
+    #[Test]
+    #[DataProvider('mailFailures')]
+    public function saveRequestConfirmsMailOutcomeAndRecordsOnlySanitizedDiagnostics(
+        bool $throws,
+        bool $auditFails = false
+    ): void
     {
         $user = $this->buildUser();
 
         $recover = $this->createMock(UserPassRecoverService::class);
         $recover->expects(self::once())->method('requestForUserId')->with($user->getId())->willReturn('hash123');
-        $recover->expects(self::once())->method('getMailMessage')->willReturn(new MailMessage());
-
-        $mailService = $this->createMock(MailService::class);
-        $mailService->expects(self::once())
-                    ->method('send')
-                    ->willThrowException(new \SP\Domain\Common\Services\ServiceException('SMTP transport down'));
+        $recover->expects(self::once())->method('getMailMessage')->willReturn(new MailMessage(sensitive: true));
 
         $events = [];
+        $diagnostics = [];
+        $mailError = 'Synthetic transport error for recipient@example.test';
+        $mailer = $this->createMock(MailerInterface::class);
+        $mailer->method('newMessage')->willReturnSelf();
+        $mailer->expects(self::once())->method('addAddress')->willReturnSelf();
+        $mailer->method('isHtml')->willReturnSelf();
+        $mailer->method('subject')->willReturnSelf();
+        $mailer->method('body')->willReturnSelf();
+        $mailer->expects(self::once())->method('send')
+            ->willReturnCallback(static function () use (&$events, $mailError, $throws, $auditFails): bool {
+                $events[] = 'transport';
+                if ($throws) {
+                    throw new \RuntimeException($mailError, 550);
+                }
+
+                return $auditFails;
+            });
+
         $dispatcher = $this->createStub(\SP\Domain\Core\Events\EventDispatcherInterface::class);
         $dispatcher->method('notify')
-                   ->willReturnCallback(static function (string $name) use (&$events): void {
+                   ->willReturnCallback(static function (string $name, Event $event) use (&$events, &$diagnostics, $auditFails, $mailError): void {
                        $events[] = $name;
+
+                       if ($auditFails && $name === 'send.mail') {
+                           throw new \RuntimeException($mailError, 551);
+                       }
+
+                       if ($name === 'exception') {
+                           $diagnostics[] = (string)$event->getSource();
+                       }
                    });
 
         $definitions = $this->definitions($user, $recover);
-        $definitions[MailService::class] = $mailService;
+        $definitions[MailService::class] = autowire(Mail::class);
+        $definitions[MailerInterface::class] = $mailer;
         $definitions[\SP\Domain\Core\Events\EventDispatcherInterface::class] = $dispatcher;
 
         $result = $this->dispatchRoute(
@@ -315,12 +508,21 @@ final class UserPassResetTest extends IntegrationTestCase
         );
 
         self::assertSame(200, $result['code']);
-        $json = $this->decode($result['body']);
-        self::assertSame('ERROR', $json['status']);
-        self::assertSame('SMTP transport down', $json['description']);
-        // Characterization: request.user.passReset emitted BEFORE mailService->send() failed
-        self::assertContains('request.user.passReset', $events);
-        self::assertContains('exception', $events);
+        $this->checkRequested($result['body']);
+        $expectedEvents = $auditFails
+            ? ['request.user.passReset', 'transport', 'send.mail', 'exception']
+            : ['request.user.passReset', 'transport', 'exception'];
+        self::assertSame($expectedEvents, $events);
+        self::assertCount(1, $diagnostics);
+        self::assertStringNotContainsString($mailError, $diagnostics[0]);
+        if ($auditFails) {
+            self::assertStringContainsString('code 71602', $diagnostics[0]);
+            self::assertStringContainsString('audit receiver', $diagnostics[0]);
+            self::assertStringNotContainsString('transport code', $diagnostics[0]);
+        } else {
+            self::assertStringContainsString('code 71601', $diagnostics[0]);
+            self::assertStringContainsString($throws ? 'transport code 550' : 'Transport returned failure', $diagnostics[0]);
+        }
     }
 
     #[Test]
@@ -372,6 +574,7 @@ final class UserPassResetTest extends IntegrationTestCase
     {
         self::assertMatchesRegularExpression('~r=resource%2Fjs(?:&|&amp;)g=1(?:&|&amp;)v=[a-f0-9]{40}~', $output);
         self::assertStringContainsString('frmPassReset', $output);
+        self::assertStringContainsString(self::CONFIRMATION, $output);
         self::assertMatchesRegularExpression('/<body class="sp-app password-reset-request"/', $output);
         self::assertMatchesRegularExpression('/<h1[^>]*>Reset password<\/h1>/', $output);
         self::assertStringContainsString('aria-describedby="reset-email-error"', $output);
@@ -395,18 +598,9 @@ final class UserPassResetTest extends IntegrationTestCase
 
     public function checkRequested(string $output): void
     {
-        self::assertSame('Request sent', $this->decode($output)['description']);
-    }
-
-    public function checkConfigurationError(string $output): void
-    {
-        $decoded = $this->decode($output);
-
-        self::assertSame('ERROR', $decoded['status']);
-        self::assertSame('Password reset is not available', $decoded['description']);
         self::assertSame(
-            'The application URL is not configured. Please contact the administrator.',
-            $decoded['data']
+            ['status' => 'OK', 'description' => self::CONFIRMATION, 'data' => null],
+            $this->decode($output)
         );
     }
 
@@ -474,7 +668,7 @@ final class UserPassResetTest extends IntegrationTestCase
     {
         $decoded = json_decode($output, true);
         if (!is_array($decoded)) {
-            self::fail('Invalid JSON: '.substr($output, 0, 400));
+            self::fail('Expected a JSON response');
         }
 
         return $decoded;
@@ -516,6 +710,12 @@ final class UserPassResetTest extends IntegrationTestCase
         array $paramsGet = [],
         array $paramsPost = []
     ): array {
+        if ($route === 'userPassReset/saveRequest') {
+            $context = self::createStub(SessionContext::class);
+            $context->method('getUserData')->willReturn(new UserDto());
+            $definitions[Context::class] = $context;
+        }
+
         $container = $this->buildContainer(
             IntegrationTestCase::buildRequest(
                 $method,

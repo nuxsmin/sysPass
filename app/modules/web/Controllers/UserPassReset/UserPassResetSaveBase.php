@@ -56,15 +56,25 @@ abstract class UserPassResetSaveBase extends ControllerBase
      */
     final protected function checkTracking(): void
     {
-        if ($this->trackService->checkTracking($this->trackRequest)) {
+        if ($this->trackingLimitReached()) {
             throw new SPException(__u('Attempts exceeded'), SPException::INFO);
         }
+    }
+
+    final protected function trackingLimitReached(): bool
+    {
+        return $this->trackService->checkTracking($this->trackRequest);
+    }
+
+    final protected function recordAttempt(): void
+    {
+        $this->trackService->add($this->trackRequest);
     }
 
     final protected function addTracking(): void
     {
         try {
-            $this->trackService->add($this->trackRequest);
+            $this->recordAttempt();
         } catch (Exception $e) {
             processException($e);
         }

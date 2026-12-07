@@ -32,6 +32,9 @@ use SP\Domain\Notification\Dtos\MailParams;
  */
 interface MailerInterface
 {
+    /** Start with independent message state and suppress transport transcripts for sensitive mail. */
+    public function newMessage(bool $sensitive = false): MailerInterface;
+
     public function isHtml(): MailerInterface;
 
     public function addAddress(string $address): MailerInterface;

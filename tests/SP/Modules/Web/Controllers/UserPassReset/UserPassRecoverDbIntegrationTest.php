@@ -35,6 +35,7 @@ use SP\Domain\Common\Services\ServiceException;
 use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Crypt\Services\Hash;
+use SP\Domain\Notification\Ports\MailService;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Ports\UserService;
 use SP\Tests\DatabaseIntegrationTestCase;
@@ -129,7 +130,7 @@ final class UserPassRecoverDbIntegrationTest extends DatabaseIntegrationTestCase
     /**
      * Characterization against MariaDB (with Mysql QueryFactory to reach SQL execution):
      * 1. Up to 3 active (used=0) recovery tokens per hour persist; the 4th fails with
-     *    "Attempts exceeded" and inserts no additional row.
+     *    the same public confirmation and inserts no additional row.
      * 2. If updatePass() fails after toggleUsedByHash(), the token remains consumed (used=1)
      *    while User.pass stays unchanged, so retrying the same token fails with "Wrong hash or expired".
      */
@@ -158,6 +159,9 @@ final class UserPassRecoverDbIntegrationTest extends DatabaseIntegrationTestCase
         $userId = (int)$pdo->lastInsertId();
 
         $anonContext = $this->getUnauthenticatedContext();
+        $mail = $this->createMock(MailService::class);
+        $mail->expects(self::exactly(3))->method('send');
+        $definitions = [Context::class => $anonContext, MailService::class => $mail];
 
         for ($i = 0; $i < 3; $i++) {
             $res = $this->dispatch(
@@ -165,9 +169,12 @@ final class UserPassRecoverDbIntegrationTest extends DatabaseIntegrationTestCase
                 'userPassReset/saveRequest',
                 [],
                 ['login' => $login, 'email' => $email],
-                [Context::class => $anonContext]
+                $definitions
             );
-            $this->assertJsonOk($res, 'Request sent');
+            $this->assertJsonOk(
+                $res,
+                'If the provided details match an eligible account, password reset instructions will be sent to the associated email address.'
+            );
         }
 
         // 4th active request within 1 hour hits MAX_PASS_RECOVER_LIMIT = 3
@@ -176,9 +183,10 @@ final class UserPassRecoverDbIntegrationTest extends DatabaseIntegrationTestCase
             'userPassReset/saveRequest',
             [],
             ['login' => $login, 'email' => $email],
-            [Context::class => $anonContext]
+            $definitions
         );
-        $this->assertJsonDenied($res4, 'Attempts exceeded');
+        self::assertSame($res['code'], $res4['code']);
+        self::assertSame($res['body'], $res4['body']);
 
         $countStmt = $pdo->prepare('SELECT COUNT(*) FROM UserPassRecover WHERE userId = :id AND used = 0');
         $countStmt->execute(['id' => $userId]);

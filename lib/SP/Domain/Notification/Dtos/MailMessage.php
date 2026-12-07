@@ -6,7 +6,7 @@ declare(strict_types=1);
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2021, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -36,6 +36,10 @@ use SP\Domain\Core\Messages\MessageBase;
  */
 final class MailMessage extends MessageBase
 {
+    public function __construct(public readonly bool $sensitive = false)
+    {
+    }
+
     /**
      * Adds a blank description line
      */
