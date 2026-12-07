@@ -325,9 +325,18 @@ sysPass.Theme = function (log) {
             };
 
             const describedBy = $this.attr("aria-describedby");
-            const $requiredError = describedBy
-                ? $form.find("#" + describedBy + ".sp-password-required-error")
-                : $this.closest(".sp-flow-field").find(".sp-password-required-error");
+            const describedIds = describedBy ? describedBy.trim().split(/\s+/).filter(Boolean) : [];
+            let $requiredError = $();
+            if (describedIds.length > 0) {
+                $form.find(".sp-password-required-error").each(function () {
+                    if (describedIds.includes($(this).attr("id"))) {
+                        $requiredError = $(this);
+                        return false;
+                    }
+                });
+            } else {
+                $requiredError = $this.closest(".sp-flow-field").find(".sp-password-required-error");
+            }
 
             const syncPrimaryRequiredState = function (showRequired) {
                 const rawVal = $this.val() || "";
@@ -622,23 +631,184 @@ sysPass.Theme = function (log) {
         search: function () {
             const $frmSearch = $("#frmSearch");
             const $resContent = $("#res-content");
+            const $favBtn = $frmSearch.find(".icon-searchfav");
+            const $rpp = $frmSearch.find("#rpp");
+            const $txtSlider = $frmSearch.find("#txt-slider");
+            const $tagsSelect = $frmSearch.find("#tags")[0];
+            const $tagsBar = $frmSearch.find(".search-filters-tags");
+            const $showFilter = $frmSearch.find(".show-filter");
+            const $selectedTagsWrap = $frmSearch.find("#search-selected-tags");
+            const lang = (typeof sysPassApp !== "undefined" && sysPassApp.config && sysPassApp.config.LANG) || {};
 
-            $frmSearch.find("button.btn-clear").on("click", function (e) {
-                $(".icon-searchfav").find("i").removeClass("sp-color-text--warning");
+            const syncSliderReadout = function () {
+                if ($rpp.length > 0 && $txtSlider.length > 0) {
+                    $txtSlider.text($rpp.val());
+                }
+            };
+
+            const getSelectedTags = function () {
+                const items = [];
+                if (!$tagsSelect) {
+                    return items;
+                }
+
+                const findOptionText = function (key) {
+                    if ($tagsSelect.options) {
+                        for (let i = 0; i < $tagsSelect.options.length; i += 1) {
+                            const opt = $tagsSelect.options[i];
+                            if (opt && String(opt.value) === key && opt.textContent) {
+                                return opt.textContent.trim();
+                            }
+                        }
+                    }
+                    return "";
+                };
+
+                if ($tagsSelect.selectize && Array.isArray($tagsSelect.selectize.items)) {
+                    $tagsSelect.selectize.items.forEach(function (val) {
+                        const key = String(val);
+                        if (key === "") {
+                            return;
+                        }
+                        const optData = $tagsSelect.selectize.options && $tagsSelect.selectize.options[key];
+                        let label = "";
+                        if (optData) {
+                            if (optData.name) {
+                                label = String(optData.name);
+                            } else if (optData.text) {
+                                label = String(optData.text);
+                            }
+                        }
+                        if (!label) {
+                            label = findOptionText(key);
+                        }
+                        items.push({id: key, label: label || key});
+                    });
+                    return items;
+                }
+
+                if ($tagsSelect.options) {
+                    Array.prototype.forEach.call($tagsSelect.options, function (opt) {
+                        if (opt.selected && opt.value !== "") {
+                            items.push({id: String(opt.value), label: (opt.textContent || "").trim() || String(opt.value)});
+                        }
+                    });
+                }
+
+                return items;
+            };
+
+            const syncSelectedTags = function (forceClear) {
+                const tags = forceClear === true ? [] : getSelectedTags();
+                $showFilter.toggleClass("is-active", tags.length > 0);
+
+                if ($selectedTagsWrap.length === 0) {
+                    return;
+                }
+
+                $selectedTagsWrap.empty();
+                const removePattern = $selectedTagsWrap.attr("data-remove-label") || "Remove tag %s";
+
+                tags.forEach(function (tag) {
+                    const ariaLabel = removePattern.replace("%s", tag.label);
+                    const $chip = $("<button type=\"button\" class=\"sp-selected-tag\"></button>")
+                        .attr("data-tag-id", tag.id)
+                        .attr("aria-label", ariaLabel);
+                    const $label = $("<span class=\"sp-selected-tag__label\"></span>").text(tag.label);
+                    const $close = $("<i class=\"material-icons sp-selected-tag__remove\" aria-hidden=\"true\"></i>").text("close");
+                    $chip.append($label).append($close);
+                    $selectedTagsWrap.append($chip);
+                });
+            };
+
+            $rpp.on("input change", syncSliderReadout);
+
+            $frmSearch.find(".sp-search-create").on("click", function () {
+                const $btn = $(this);
+                sysPassApp.actions.getContent({r: $btn.data("route")}, $btn.data("view"));
             });
 
-            $frmSearch.find(".icon-searchfav").on("click", function () {
-                const $icon = $(this).find("i");
+            $frmSearch.find("button.btn-clear").on("click", function () {
+                const $icon = $favBtn.find("i");
+                const favLabel = lang[52] || "Show Favorites";
+                $icon.removeClass("sp-color-text--warning");
+                if ($icon.hasClass("material-icons")) {
+                    $icon.text("star_border");
+                }
+                $favBtn
+                    .removeClass("is-active")
+                    .attr("aria-pressed", "false");
+                $frmSearch.find('.mdl-tooltip[for="btn-favorite"]').text(favLabel);
+                $frmSearch.find("input[name='searchfav']").val(0);
+                $frmSearch.find("input[name='gsearch']").val(0);
+                $frmSearch.find("label.mdl-switch").each(function () {
+                    if (this.MaterialSwitch && typeof this.MaterialSwitch.off === "function") {
+                        this.MaterialSwitch.off();
+                    }
+                    $(this).removeClass("is-checked");
+                });
+                if ($rpp[0] && $rpp[0].MaterialSlider && typeof $rpp[0].MaterialSlider.change === "function") {
+                    $rpp[0].MaterialSlider.change($rpp.val());
+                }
+                syncSliderReadout();
+                syncSelectedTags(true);
+            });
+
+            $frmSearch.on("reset", function () {
+                syncSelectedTags(true);
+            });
+
+            if ($tagsSelect) {
+                $($tagsSelect).on("change", function () {
+                    syncSelectedTags();
+                });
+            }
+
+            $selectedTagsWrap.on("click", ".sp-selected-tag", function () {
+                const tagId = String($(this).data("tag-id"));
+                const focusedIndex = this.ownerDocument?.activeElement === this
+                    ? Array.prototype.indexOf.call($selectedTagsWrap.find(".sp-selected-tag"), this)
+                    : -1;
+                if ($tagsSelect && $tagsSelect.selectize) {
+                    $tagsSelect.selectize.removeItem(tagId, false);
+                } else if ($tagsSelect && $tagsSelect.options) {
+                    Array.prototype.forEach.call($tagsSelect.options, function (opt) {
+                        if (String(opt.value) === tagId) {
+                            opt.selected = false;
+                        }
+                    });
+                    $($tagsSelect).trigger("change");
+                }
+                syncSelectedTags();
+
+                if (focusedIndex >= 0) {
+                    const chips = $selectedTagsWrap.find(".sp-selected-tag");
+                    const nextFocus = chips[Math.min(focusedIndex, chips.length - 1)] || $showFilter[0];
+                    nextFocus?.focus();
+                }
+            });
+
+            $favBtn.on("click", function () {
+                const $btn = $(this);
+                const $icon = $btn.find("i");
                 const $searchfav = $frmSearch.find("input[name='searchfav']");
 
                 if ($searchfav.val() == 0) {
-                    $icon.addClass("sp-color-text--warning");
-                    $icon.attr("title", sysPassApp.config.LANG[53]);
+                    const favLabel = lang[53] || "Display All";
+                    $icon.removeClass("sp-color-text--warning").text("star");
+                    $btn
+                        .addClass("is-active")
+                        .attr("aria-pressed", "true");
+                    $frmSearch.find('.mdl-tooltip[for="btn-favorite"]').text(favLabel);
 
                     $searchfav.val(1);
                 } else {
-                    $icon.removeClass("sp-color-text--warning");
-                    $icon.attr("title", sysPassApp.config.LANG[52]);
+                    const favLabel = lang[52] || "Show Favorites";
+                    $icon.removeClass("sp-color-text--warning").text("star_border");
+                    $btn
+                        .removeClass("is-active")
+                        .attr("aria-pressed", "false");
+                    $frmSearch.find('.mdl-tooltip[for="btn-favorite"]').text(favLabel);
 
                     $searchfav.val(0);
                 }
@@ -647,55 +817,76 @@ sysPass.Theme = function (log) {
             });
 
             const checkFavorite = function ($obj) {
-                if ($obj.data("status") === "on") {
-                    $obj.addClass("sp-color-text--warning");
-                    $obj.attr("title", sysPassApp.config.LANG[50]);
-                    $obj.html("star");
+                const $icon = $obj.find("i.material-icons");
+                const $targetIcon = $icon.length > 0 ? $icon : $obj;
+                const isOn = $obj.data("status") === "on";
+                const label = isOn ? (lang[50] || "Delete Favorite") : (lang[49] || "Mark as Favorite");
+
+                if (isOn) {
+                    $targetIcon.addClass("sp-color-text--warning").text("star");
+                    $obj
+                        .attr("aria-pressed", "true")
+                        .attr("aria-label", label);
                 } else {
-                    $obj.removeClass("sp-color-text--warning");
-                    $obj.attr("title", sysPassApp.config.LANG[49]);
-                    $obj.html("star_border");
+                    $targetIcon.removeClass("sp-color-text--warning").text("star_border");
+                    $obj
+                        .attr("aria-pressed", "false")
+                        .attr("aria-label", label);
+                }
+
+                const favId = $obj.attr("id");
+                if (favId) {
+                    $resContent.find(`.mdl-tooltip[for="${favId}"]`).text(label);
                 }
             };
 
-            const $tagsSelect = $frmSearch.find("#tags")[0];
-            const $tagsBar = $frmSearch.find(".search-filters-tags");
-            const $showFilter = $frmSearch.find("i.show-filter");
-
-            $resContent.on("click", "#data-search-header .sort-down,#data-search-header .sort-up", function () {
+            $resContent.on("click", "#data-search-header .sp-sort-label", function () {
                 const $this = $(this);
-                $this.parent().find("a").addClass("filterOn");
+                $this.closest("li").find("a, .sp-sort-label").addClass("filterOn");
 
                 sysPassApp.actions.account.sort($this);
-            }).on("click", "#search-rows i.icon-favorite", function () {
+            }).on("click", "#search-rows .icon-favorite", function () {
                 const $this = $(this);
 
                 sysPassApp.actions.account.saveFavorite($this, function () {
                     checkFavorite($this);
                 });
-            }).on("click", "#search-rows span.tag", function () {
-                if ($tagsBar.is(":hidden")) {
-                    $showFilter.trigger("click");
+            }).on("click", "#search-rows .tag", function () {
+                if ($tagsSelect && $tagsSelect.selectize) {
+                    $tagsSelect.selectize.addItem($(this).data("tag-id"), false);
+                    syncSelectedTags();
+                }
+            }).on("click", ".sp-empty-reset", function () {
+                $frmSearch.find("#btn-reset").trigger("click");
+            });
+
+            const setShowFilterState = function (expanded) {
+                const $chevron = $showFilter.find(".sp-filter-toggle__chevron");
+                const $iconTarget = $chevron.length > 0 ? $chevron : $showFilter.find("i.material-icons");
+                const glyph = expanded ? $showFilter.data("icon-up") : $showFilter.data("icon-down");
+
+                if ($iconTarget.length > 0) {
+                    $iconTarget.text(glyph);
+                } else {
+                    $showFilter.html(glyph);
                 }
 
-                $tagsSelect.selectize.addItem($(this).data("tag-id"), false);
-            });
+                $showFilter.attr("aria-expanded", expanded ? "true" : "false");
+            };
 
             $showFilter.on("click", function () {
-                const $this = $(this);
-
                 if ($tagsBar.is(":hidden")) {
-                    $tagsBar.slideDown("slow");
-                    $this.html($this.data("icon-up"));
+                    $tagsBar.show();
+                    setShowFilterState(true);
                 } else {
-                    $tagsBar.slideUp("slow");
-                    $this.html($this.data("icon-down"));
+                    $tagsBar.hide();
+                    setShowFilterState(false);
                 }
             });
 
-            if ($tagsSelect.selectedIndex !== -1
-                || $showFilter.data('show') === 1
-            ) {
+            syncSelectedTags();
+
+            if ($showFilter.data("show") === 1) {
                 $showFilter.trigger("click");
             }
         },

@@ -1,3 +1,4 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 import path from 'node:path';
 
 import { test, expect } from '../src/session';
@@ -253,6 +254,12 @@ test('stabilize user details, password change dialogs and user preferences acros
     await page.keyboard.press('Space');
     expect(await firstSwitch.isChecked()).toBe(initialChecked);
 
+    const resultsHelp = page.getByRole('button', {name: 'Help – Results per page'});
+    await resultsHelp.press('Space');
+    await expect(page.locator('#preferences-results-help')).toBeVisible();
+    await resultsHelp.press('Space');
+    await expect(page.locator('#preferences-results-help')).toBeHidden();
+
     // Check scrolling to final setting and action buttons without footer overlap
     for (const [width, height, label] of [
       [1440, 900, 'desktop'],
@@ -350,44 +357,109 @@ test('stabilize user details, password change dialogs and user preferences acros
     await popup.locator('.sp-dialog-footer .btn-popup-close').click();
     await expect(popup).toHaveCount(0);
 
-    // --- Help buttons overlay (#orrsDiag) ---
     await page.locator('.sp-brand-home').click();
-    const helpBtn = page.locator('#help-account_search');
-    await expect(helpBtn).toBeVisible();
-    await helpBtn.focus();
+    const searchHelp = page.locator('button[aria-controls="account-search-help"], button[aria-controls^="account-grid-search-help-"]').first();
+    await expect(searchHelp).toBeVisible();
+    const searchPanel = page.locator('#' + await searchHelp.getAttribute('aria-controls'));
+    const searchField = page.locator('#search, input[name="search"]').first();
+    await searchField.fill('synthetic draft');
+    const before = await searchHelp.boundingBox();
+    await searchHelp.focus();
     await page.keyboard.press('Enter');
+    await expect(searchPanel).toBeVisible();
+    await expect(searchPanel).toContainText('user:"login"');
+    await expect(searchHelp).toHaveAttribute('aria-expanded', 'true');
+    expect(await searchHelp.boundingBox()).toEqual(before);
+    await capture('search-help-popover', 'desktop');
+    await page.keyboard.press('Escape');
+    await expect(searchPanel).toBeHidden();
+    await expect(searchHelp).toBeFocused();
+    await expect(searchField).toHaveValue('synthetic draft');
+    expect(await searchHelp.boundingBox()).toEqual(before);
 
-    const helpDialog = page.locator('#orrsDiag_content');
-    await expect(helpDialog).toBeVisible();
-
-    const helpDialogState = await helpDialog.evaluate((el) => {
-      const header = el.querySelector('header') as HTMLElement;
-      const headerStyle = getComputedStyle(header);
-      const posBtn = el.querySelector('#positive') as HTMLElement;
-      return {
-        role: el.getAttribute('role'),
-        ariaModal: el.getAttribute('aria-modal'),
-        ariaLabelledBy: el.getAttribute('aria-labelledby'),
-        headerBg: headerStyle.backgroundColor,
-        headerColor: headerStyle.color,
-        headerFontWeight: headerStyle.fontWeight,
-        hasPositiveBtn: Boolean(posBtn),
-      };
-    });
-    expect(helpDialogState.role).toBe('dialog');
-    expect(helpDialogState.ariaModal).toBe('true');
-    expect(helpDialogState.ariaLabelledBy).toBe('orrsDiag_title');
-    expect(helpDialogState.headerBg).toBe('rgba(0, 0, 0, 0)');
-    expect(helpDialogState.headerColor).toBe('rgb(38, 53, 68)');
-    expect(helpDialogState.headerFontWeight).toBe('600');
-    expect(helpDialogState.hasPositiveBtn).toBe(true);
-    await expect(helpDialog.locator('#positive')).toHaveText(/close/i);
-    await capture('help-overlay', 'desktop');
-
-    await helpDialog.locator('#positive').click();
-    await expect(helpDialog).toHaveCount(0);
+    // Touch interaction on the narrow viewport and outside dismissal.
+    await page.setViewportSize({width: 375, height: 700});
+    const cdp = await context.newCDPSession(page);
+    const tap = async (target: typeof searchHelp) => {
+      await target.scrollIntoViewIfNeeded();
+      const bounds = await target.boundingBox();
+      if (!bounds) throw new Error('Missing touch target');
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: 'touchStart', touchPoints: [{x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2}],
+      });
+      await cdp.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
+    };
+    try {
+      await tap(searchHelp);
+      await expect(searchPanel).toBeVisible();
+      const bounds = await searchPanel.boundingBox();
+      expect(bounds!.x).toBeGreaterThanOrEqual(0);
+      expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(375);
+      await tap(searchHelp);
+      await expect(searchPanel).toBeHidden();
+    } finally {
+      await cdp.detach();
+    }
   } finally {
     tracker.dispose();
   }
 });
 
+
+test('item management help works in the preset dialog and the account grid', async ({
+  sessionPage: { page, context, session },
+}) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  try {
+    await openSeededShell(page, tracker, session);
+    await navigateTierBIndex(page, tracker, TIER_B_INDEX_CASES.itemManager);
+
+    const grid = page.locator('#data-table-tblItemPreset');
+    const panel = grid.locator('xpath=ancestor::*[@role="tabpanel"][1]');
+    const panelId = await panel.getAttribute('id');
+    await page.locator(`[role="tab"][aria-controls="${panelId}"]`).click();
+    const menu = page.locator('#menu-tblItemPreset-menu-lower-right');
+    await menu.click();
+    const createPreset = page.getByRole('menuitem', {name: 'Permission Preset', exact: true});
+    const dialog = page.locator('#box-popup');
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (attempt > 0) await menu.click();
+      await createPreset.click();
+      const priority = dialog.locator('#priority');
+      const trigger = dialog.getByRole('button', {name: 'Help – Priority'});
+      const help = dialog.locator('#preset-priority-help');
+      await priority.fill('18');
+      await trigger.press('Enter');
+      await expect(help).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(help).toBeHidden();
+      await expect(dialog).toBeVisible();
+      await expect(priority).toHaveValue('18');
+      await expect(trigger).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(dialog).toHaveCount(0);
+    }
+
+    const accountsPanel = page.locator('#data-table-tblAccounts').locator('xpath=ancestor::*[@role="tabpanel"][1]');
+    const accountsPanelId = await accountsPanel.getAttribute('id');
+    await page.locator(`[role="tab"][aria-controls="${accountsPanelId}"]`).click();
+    const gridHelp = accountsPanel.getByRole('button', {name: 'Help – Special Parameters'});
+    await gridHelp.click();
+    const gridPopover = accountsPanel.locator('[data-help-popover]');
+    await expect(gridPopover).toBeVisible();
+    await expect(gridPopover).toContainText('op:and|or');
+    await gridHelp.click();
+    await expect(gridPopover).toBeHidden();
+
+    const clientsPanel = page.locator('#data-table-tblClients').locator('xpath=ancestor::*[@role="tabpanel"][1]');
+    const clientsPanelId = await clientsPanel.getAttribute('id');
+    await page.locator(`[role="tab"][aria-controls="${clientsPanelId}"]`).click();
+    await clientsPanel.getByRole('button', {name: 'New Client'}).click();
+    await expect(dialog.locator('#client-visibility-description')).toBeVisible();
+    await expect(dialog.locator('#isglobal')).toHaveAttribute('aria-describedby', 'client-visibility-description');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+  } finally {
+    tracker.dispose();
+  }
+});

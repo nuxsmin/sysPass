@@ -31,13 +31,16 @@
 
 use SP\Domain\Core\UI\ThemeIconsInterface;
 use SP\Domain\CustomField\Services\CustomFieldItem;
+use SP\Modules\Web\Html\ContextualHelp;
 use SP\Modules\Web\Mvc\View\TemplateInterface;
 
 use function SP\__;
 
 $customFields = $_getvar('customFields');
 
-foreach ($customFields as $index => $field):?>
+foreach ($customFields as $field):
+    $descriptionId = 'description-custom-field-' . $field->definitionId;
+    ?>
     <tr>
         <td class="descField">
             <?php
@@ -69,18 +72,13 @@ foreach ($customFields as $index => $field):?>
             <?php
             endif; ?>
 
-            <?php
-            if ($field->help): ?>
-                <details class="custom-field-help">
-                    <summary aria-label="<?php echo htmlspecialchars(__('Help'), ENT_QUOTES); ?>">
-                        <i class="icon material-icons <?php echo $icons->help()->getClass(); ?>" aria-hidden="true"><?php
-                            echo $icons->help()->getIcon(); ?></i>
-                    </summary>
-                    <div id="description-<?php echo $field->formId; ?>"><?php
-                        echo $field->help; ?></div>
-                </details>
-            <?php
-            endif; ?>
+            <?php if ($field->help): ?>
+                <?= ContextualHelp::render(
+                    $descriptionId,
+                    htmlspecialchars_decode($field->definitionName, ENT_NOQUOTES),
+                    htmlspecialchars_decode($field->help, ENT_NOQUOTES)
+                ) ?>
+            <?php endif; ?>
         </td>
         <td class="valField">
             <?php
@@ -99,7 +97,7 @@ foreach ($customFields as $index => $field):?>
                            class="mdl-textfield__input mdl-color-text--indigo-400 passwordfield__no-pki <?php
                            echo $_getvar('isView') ? 'passwordfield__input-show' : 'passwordfield__input'; ?>"
                            data-clipboard="1"
-                           <?php if ($field->help): ?>aria-describedby="description-<?php echo $field->formId; ?>"<?php endif; ?>
+                           <?php if ($field->help): ?>aria-describedby="<?= $descriptionId ?>"<?php endif; ?>
                            maxlength="500"
                            value="<?php
                            echo !$_getvar('showViewCustomPass') && !empty($field->value) ? '***' : htmlspecialchars(
@@ -119,7 +117,7 @@ foreach ($customFields as $index => $field):?>
                     <textarea
                             class="mdl-textfield__input mdl-color-text--indigo-400"
                             type="text" rows="3"
-                            <?php if ($field->help): ?>aria-describedby="description-<?php echo $field->formId; ?>"<?php endif; ?>
+                            <?php if ($field->help): ?>aria-describedby="<?= $descriptionId ?>"<?php endif; ?>
                             name="customfield[<?php
                             echo $field->definitionId; ?>]"
                             id="<?php
@@ -140,7 +138,7 @@ foreach ($customFields as $index => $field):?>
                            echo $field->definitionId; ?>]"
                            type="<?php
                            echo $field->typeName; ?>"
-                           <?php if ($field->help): ?>aria-describedby="description-<?php echo $field->formId; ?>"<?php endif; ?>
+                           <?php if ($field->help): ?>aria-describedby="<?= $descriptionId ?>"<?php endif; ?>
                            class="mdl-textfield__input mdl-color-text--indigo-400"
                            maxlength="500"
                            value="<?php

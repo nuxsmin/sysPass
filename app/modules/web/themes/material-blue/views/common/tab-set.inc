@@ -7,6 +7,11 @@ $tabs = $_getvar('tabs');
 $active = $_getvar('activeTab');
 $active = isset($tabs[$active]) ? $active : array_key_first($tabs);
 $route = $_getvar('tabsRoute');
+$tabSetClass = match (true) {
+    $gridTabs => ' sp-management-tabs',
+    in_array($route, ['configManager/index', 'userSettingsManager/index'], true) => ' sp-config-tabs',
+    default => '',
+};
 $tabSetId = 'tabs-' . bin2hex(random_bytes(8));
 $escape = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $label = $_getvar('tabsLabel') ?? match ($route) {
@@ -20,7 +25,7 @@ $label = $_getvar('tabsLabel') ?? match ($route) {
 <?php if ($active === null): ?>
     <p><?= $escape(__('No sections available')) ?></p>
 <?php else: ?>
-    <div id="<?= $tabSetId ?>" class="mdl-tabs is-upgraded<?= $gridTabs ? ' sp-management-tabs' : '' ?>" data-tab-set>
+    <div id="<?= $tabSetId ?>" class="mdl-tabs is-upgraded<?= $tabSetClass ?>" data-tab-set>
         <div class="mdl-tabs__tab-bar" role="tablist" data-tab-list aria-label="<?= $escape(__($label)) ?>">
             <?php foreach ($tabs as $index => $tab): ?>
                 <a id="<?= $tabSetId ?>-tab-<?= $index ?>" href="#<?= $tabSetId ?>-panel-<?= $index ?>" role="tab"

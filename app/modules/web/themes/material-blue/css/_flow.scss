@@ -352,6 +352,7 @@ body.upgrade {
     width: 100%;
     max-width: 100%;
     padding: 0;
+    @include textfield-focus-underline;
   }
 
   .mdl-textfield__label {
@@ -392,21 +393,19 @@ body.upgrade {
     height: 44px;
     min-height: 44px;
     padding: 0 var(--sp-space-3);
-    border: 1px solid #7C8B9E;
-    border-radius: var(--sp-radius-sm);
+    border: 0;
+    border-bottom: 1px solid var(--sp-muted);
+    border-radius: 0;
     background-color: var(--sp-background);
     color: var(--sp-text) !important;
     font-family: var(--sp-font-sans);
     font-size: 16px;
     line-height: 1.5;
     box-sizing: border-box;
+  }
 
-    &:focus,
-    &:focus-visible {
-      border-color: var(--sp-focus);
-      outline: 3px solid var(--sp-focus);
-      outline-offset: 2px;
-    }
+  .mdl-textfield.is-invalid {
+    --sp-textfield-indicator: var(--sp-error);
   }
 
   .mdl-textfield.is-invalid .mdl-textfield__input {

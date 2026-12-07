@@ -1,4 +1,4 @@
-// @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 
 :root,
 .sp-app,
@@ -57,6 +57,11 @@
   :focus-visible {
     outline: 3px solid var(--sp-focus);
     outline-offset: 3px;
+  }
+
+  // Standard MDL fields render their focus indicator through the label.
+  .mdl-textfield .mdl-textfield__input:focus-visible:has(~ .mdl-textfield__label) {
+    outline: none;
   }
 }
 
@@ -248,7 +253,25 @@
 }
 
 .sp-app[data-theme="dark"] {
-  --sp-accent-hover: var(--sp-focus);
+  --sp-background: #131B2B;
+  --sp-surface: #1C2940;
+  --sp-surface-alt: #283453;
+  --sp-text: #F5F7FC;
+  --sp-muted: #C0CCDE;
+  --sp-border: #475875;
+  --sp-accent: #AEBBFF;
+  --sp-accent-hover: #C7D1FF;
+  --sp-on-accent: #131B2B;
+  --sp-focus: #B8C3FF;
+
+  --sp-success: #81C995;
+  --sp-success-bg: #183024;
+  --sp-error: #FF9494;
+  --sp-error-bg: #361B22;
+  --sp-warning: #FFD27A;
+  --sp-warning-bg: #332712;
+  --sp-info: #84CFFF;
+  --sp-info-bg: #172B3F;
 }
 
 .sp-btn-primary,
@@ -257,12 +280,24 @@
 .mdl-button--raised.sp-btn-primary {
   background-color: var(--sp-accent) !important;
   color: var(--sp-on-accent) !important;
-  border-radius: var(--sp-radius-md);
-  transition: background-color var(--sp-motion-quick) ease;
+  border-radius: var(--sp-radius-sm);
+  transition: background-color var(--sp-motion-quick) ease, opacity var(--sp-motion-quick) ease;
 
   &:hover,
   &:focus-visible {
     background-color: var(--sp-accent-hover) !important;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--sp-focus);
+    outline-offset: 2px;
+  }
+
+  &:disabled,
+  &[aria-disabled="true"],
+  &.is-loading {
+    opacity: 0.65;
+    cursor: not-allowed;
   }
 }
 
@@ -274,11 +309,24 @@
   background-color: var(--sp-surface) !important;
   color: var(--sp-text) !important;
   border: 1px solid var(--sp-border);
-  border-radius: var(--sp-radius-md);
+  border-radius: var(--sp-radius-sm);
+  transition: background-color var(--sp-motion-quick) ease, opacity var(--sp-motion-quick) ease;
 
   &:hover,
   &:focus-visible {
     background-color: var(--sp-surface-alt) !important;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--sp-focus);
+    outline-offset: 2px;
+  }
+
+  &:disabled,
+  &[aria-disabled="true"],
+  &.is-loading {
+    opacity: 0.65;
+    cursor: not-allowed;
   }
 }
 
@@ -417,7 +465,34 @@
   }
 }
 
+.sp-sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.sp-status-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--sp-muted);
+
+  .material-icons {
+    font-size: 16px;
+    color: var(--sp-muted);
+  }
+}
+
 #actions-bar.is-fixed {
-  background-color: rgba(255, 255, 255, 0.92) !important;
+  background-color: var(--sp-background) !important;
   border-bottom: 1px solid var(--sp-border) !important;
 }

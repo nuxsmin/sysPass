@@ -53,6 +53,7 @@ use SP\Domain\User\Models\ProfileData;
 use SP\Domain\User\Models\UserPreferences;
 use SP\Tests\DatabaseIntegrationTestCase;
 use SP\Tests\Generators\UserDataGenerator;
+use Symfony\Component\DomCrawler\Crawler;
 
 use function DI\autowire;
 use function DI\get;
@@ -1078,22 +1079,20 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
             self::assertStringNotContainsString('https://gsearch-secret.example.test', $html);
             self::assertStringNotContainsString('data-parent-id="' . $parentId . '"', $html);
 
-            $cards = explode('<div class="account-label round shadow">', $html);
-            $hiddenCard = null;
-            foreach ($cards as $card) {
-                if (str_contains($card, 'Hidden Inaccessible Account')) {
-                    $hiddenCard = $card;
-                    break;
-                }
-            }
-            self::assertNotNull($hiddenCard, "Missing card for Hidden Inaccessible Account on term: $term");
-            self::assertStringContainsString('Google', $hiddenCard);
-            self::assertStringContainsString('Web', $hiddenCard);
-            self::assertStringNotContainsString('data-tag-id="1"', $hiddenCard);
-            self::assertStringContainsString('data-action-route="account/requestAccess"', $hiddenCard);
-            self::assertStringNotContainsString('data-action-route="account/view"', $hiddenCard);
-            self::assertStringNotContainsString('data-action-route="account/viewPass"', $hiddenCard);
-            self::assertStringNotContainsString('data-action-route="account/edit"', $hiddenCard);
+            $hiddenRow = (new Crawler($html))->filterXPath(
+                '//div[@id="data-search"]/div[contains(concat(" ", normalize-space(@class), " "), " account-label ")]'
+                . '[.//*[contains(concat(" ", normalize-space(@class), " "), " sp-account-title ")'
+                . ' and normalize-space(.) = "Hidden Inaccessible Account"]]'
+            );
+            self::assertCount(1, $hiddenRow, "Expected one row for Hidden Inaccessible Account on term: $term");
+            $hiddenRowHtml = $hiddenRow->html();
+            self::assertStringContainsString('Google', $hiddenRowHtml);
+            self::assertStringContainsString('Web', $hiddenRowHtml);
+            self::assertStringNotContainsString('data-tag-id="1"', $hiddenRowHtml);
+            self::assertStringContainsString('data-action-route="account/requestAccess"', $hiddenRowHtml);
+            self::assertStringNotContainsString('data-action-route="account/view"', $hiddenRowHtml);
+            self::assertStringNotContainsString('data-action-route="account/viewPass"', $hiddenRowHtml);
+            self::assertStringNotContainsString('data-action-route="account/edit"', $hiddenRowHtml);
 
             // Private / group-private excluded
             self::assertStringNotContainsString('Hidden Private Should Exclude', $html);

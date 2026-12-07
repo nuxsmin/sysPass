@@ -46,6 +46,8 @@ use PDOStatement;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 use SP\Domain\Account\Ports\AccountCryptService;
+use SP\Domain\Common\Adapters\Serde;
+use SP\Domain\Config\Adapters\ConfigData;
 use SP\Domain\Config\Ports\ConfigFileService;
 use SP\Domain\Core\Crypt\CryptInterface;
 use SP\Domain\Core\Crypt\CryptPKIHandler;
@@ -114,6 +116,18 @@ function connectDatabase(): PDO
             PDO::ATTR_EMULATE_PREPARES => false,
         ]
     );
+}
+
+function informationBackupFixture(): string
+{
+    $payload = json_decode(
+        (string)file_get_contents(__DIR__ . '/information-backup.json'),
+        true,
+        512,
+        JSON_THROW_ON_ERROR
+    );
+
+    return bin2hex(gzcompress(Serde::serialize(new ConfigData($payload))));
 }
 
 /**
@@ -847,6 +861,15 @@ function resetFixture(
             );
         }
 
+        if (getenv('SP_UI_INFORMATION_BACKUP') === '1') {
+            $saveConfig = $pdo->prepare(
+                'INSERT INTO Config (parameter, value) VALUES (?, ?)
+                 ON DUPLICATE KEY UPDATE value = VALUES(value)'
+            );
+            $saveConfig->execute(['config_backup', informationBackupFixture()]);
+            $saveConfig->execute(['config_backup_date', '1796379300']);
+        }
+
         $pdo->commit();
     } catch (Throwable $e) {
         if ($pdo->inTransaction()) {
@@ -938,6 +961,18 @@ function verifyFixture(
     };
 
     $salt = verifyApplicationConfig($configFileService, $errors);
+    if (getenv('SP_UI_INFORMATION_BACKUP') === '1') {
+        $check(
+            fetchValue($pdo, 'SELECT value FROM Config WHERE parameter = :parameter', ['parameter' => 'config_backup'])
+                === informationBackupFixture(),
+            'synthetic configuration backup does not match the fixture'
+        );
+        $check(
+            fetchValue($pdo, 'SELECT value FROM Config WHERE parameter = :parameter', ['parameter' => 'config_backup_date'])
+                === '1796379300',
+            'synthetic configuration backup timestamp does not match the fixture'
+        );
+    }
     $masterPassword = $spec['masterPassword'];
 
     $masterHashValue = fetchValue(

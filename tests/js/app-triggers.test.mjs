@@ -100,7 +100,7 @@ function makeNode(tag, attrs = {}) {
             return this.parentNode || makeNode("div");
         },
         closest(sel) {
-            return this.closestMap[sel] || makeNode("div");
+            return this.closestMap[sel] || Object.assign(makeNode("div"), {length: 0});
         },
         siblings() {
             return {length: 0};
@@ -238,6 +238,126 @@ test("selectDetect forwards aria-describedby from original select to selectize c
     });
 
     assert.equal(controlInput.attr("aria-describedby"), "sitelang-hint");
+});
+
+test("makeAssignmentSelectorAccessible sets aria-required only when select is required", function (t) {
+    const prevObserver = globalThis.MutationObserver;
+    globalThis.MutationObserver = class {
+        observe() {}
+        disconnect() {}
+    };
+    t.after(() => {
+        if (prevObserver) globalThis.MutationObserver = prevObserver;
+        else delete globalThis.MutationObserver;
+    });
+
+    const runInit = (required) => {
+        const select = makeNode("select", required ? {id: "sel-req", required: "required"} : {id: "sel-opt"});
+        select.addClass("sp-selectize-bordered");
+        select.hasAttribute = (k) => k === "required" && required;
+        select.required = required;
+
+        const emptySet = {each: () => emptySet, selectize: () => emptySet};
+        const container = {
+            find(sel) {
+                return sel === ".select-box" ? select : emptySet;
+            }
+        };
+
+        globalThis.$ = (sel) => (typeof sel === "object" && sel !== null ? sel : makeNode("div"));
+        globalThis.$.extend = Object.assign;
+        globalThis.sysPassApp = {config: {LANG: {51: "Clear"}}};
+
+        const triggers = globalThis.sysPass.Triggers({info: () => {}, debug: () => {}});
+        triggers.selectDetect(container);
+
+        const inputAttrs = new Map();
+        const controlInput = {
+            id: select.attrs.id + "-selectized",
+            labels: [{id: ""}],
+            setAttribute: (k, v) => inputAttrs.set(k, String(v)),
+            getAttribute: (k) => inputAttrs.get(k) ?? null,
+            removeAttribute: (k) => inputAttrs.delete(k)
+        };
+        const listEl = {
+            id: "",
+            setAttribute() {},
+            removeAttribute() {},
+            querySelectorAll: () => []
+        };
+        select.selectizeConfig.onInitialize.call({
+            isRequired: required,
+            isOpen: false,
+            $wrapper: [makeNode("div")],
+            $input: [select],
+            $control: [{querySelector: () => null}],
+            $control_input: [controlInput],
+            $dropdown_content: [listEl],
+            on() {}
+        });
+        return inputAttrs.get("aria-required") ?? null;
+    };
+
+    assert.equal(runInit(false), null);
+    assert.equal(runInit(true), "true");
+});
+
+test("selectDetect initializes accessible selector hooks inside configuration containers without sp-selectize-bordered", function (t) {
+    const prevObserver = globalThis.MutationObserver;
+    globalThis.MutationObserver = class {
+        observe() {}
+        disconnect() {}
+    };
+    t.after(() => {
+        if (prevObserver) globalThis.MutationObserver = prevObserver;
+        else delete globalThis.MutationObserver;
+    });
+
+    const select = makeNode("select", {id: "sel-cfg-theme"});
+    select.addClass("select-box");
+    select.hasAttribute = () => false;
+    select.closest = (selector) => (selector === ".sp-cfg, .sp-config-import" ? {length: 1} : {length: 0});
+
+    const emptySet = {each: () => emptySet, selectize: () => emptySet};
+    const container = {
+        find(sel) {
+            return sel === ".select-box" ? select : emptySet;
+        }
+    };
+
+    globalThis.$ = (sel) => (typeof sel === "object" && sel !== null ? sel : makeNode("div"));
+    globalThis.$.extend = Object.assign;
+    globalThis.sysPassApp = {config: {LANG: {51: "Clear"}}};
+
+    const triggers = globalThis.sysPass.Triggers({info: () => {}, debug: () => {}});
+    triggers.selectDetect(container);
+
+    const inputAttrs = new Map();
+    const controlInput = {
+        id: "sel-cfg-theme-selectized",
+        labels: [{id: ""}],
+        setAttribute: (k, v) => inputAttrs.set(k, String(v)),
+        getAttribute: (k) => inputAttrs.get(k) ?? null,
+        removeAttribute: (k) => inputAttrs.delete(k)
+    };
+    const listEl = {
+        id: "",
+        setAttribute() {},
+        removeAttribute() {},
+        querySelectorAll: () => []
+    };
+    select.selectizeConfig.onInitialize.call({
+        isRequired: false,
+        isOpen: false,
+        $wrapper: [makeNode("div")],
+        $input: [select],
+        $control: [{querySelector: () => null}],
+        $control_input: [controlInput],
+        $dropdown_content: [listEl],
+        on() {}
+    });
+
+    assert.equal(inputAttrs.get("role"), "combobox");
 });
 
 test("scrolling a results table dismisses its open TOTP actions", function (t) {
@@ -789,3 +909,250 @@ test("administrator require-user TOTP action confirms, posts confirmRequire, upd
     assert.deepEqual(refreshedForms, [form]);
 });
 
+test("contextual help follows its anchor, preserves inside interaction, and dismisses outside", function (t) {
+    const listeners = new Map();
+    let observeMutation;
+    const observer = class {
+        constructor(callback) { observeMutation = callback; }
+        observe() {}
+        disconnect() {}
+    };
+    const popover = {
+        id: "field-help",
+        hidden: true,
+        isConnected: true,
+        style: {},
+        contains(node) { return node === this; },
+        getBoundingClientRect: () => ({width: 280, height: 100}),
+        setAttribute() {}
+    };
+    const rect = {left: 288, top: 730, right: 320, bottom: 762};
+    const trigger = {
+        isConnected: true,
+        contains: node => node === trigger,
+        getBoundingClientRect: () => rect,
+        getClientRects: () => [rect],
+        closest: selector => selector === ".sp-help" ? {querySelector: () => popover} : trigger,
+        getAttribute: () => popover.id,
+        setAttribute(name, value) { this[name] = value; }
+    };
+    const body = {on() { return this; }};
+    for (const [name, value] of Object.entries({
+        $: () => body,
+        document: {
+            body,
+            documentElement: {clientWidth: 320, clientHeight: 800},
+            addEventListener(type, handler, capture) {
+                assert.equal(capture, true);
+                assert.equal(listeners.has(type), false);
+                listeners.set(type, handler);
+            }
+        },
+        window: {addEventListener() {}},
+        MutationObserver: observer,
+        IntersectionObserver: class { observe() {} disconnect() {} }
+    })) {
+        const previous = Object.getOwnPropertyDescriptor(globalThis, name);
+        Object.defineProperty(globalThis, name, {value, configurable: true, writable: true});
+        t.after(() => previous ? Object.defineProperty(globalThis, name, previous) : delete globalThis[name]);
+    }
+
+    const triggers = globalThis.sysPass.Triggers({info() {}});
+    triggers.bodyHooks();
+    triggers.bodyHooks();
+    const click = listeners.get("click");
+    const focusin = listeners.get("focusin");
+    const keydown = listeners.get("keydown");
+    const keyup = listeners.get("keyup");
+
+    click({target: trigger});
+    assert.equal(popover.hidden, false);
+    assert.equal(trigger["aria-expanded"], "true");
+    assert.equal(popover.style.left, "28px");
+    assert.equal(popover.style.top, "624px");
+
+    rect.top -= 120;
+    rect.bottom -= 120;
+    observeMutation([{type: "childList", target: body}]);
+    assert.equal(popover.style.top, "648px");
+
+    focusin({target: trigger});
+    assert.equal(popover.hidden, false);
+    focusin({target: popover});
+    assert.equal(popover.hidden, false);
+    listeners.get("pointerdown")({target: popover});
+    focusin({target: {}});
+    assert.equal(popover.hidden, false);
+    click({target: popover});
+    assert.equal(popover.hidden, false);
+    focusin({target: {}});
+    assert.equal(popover.hidden, true);
+    click({target: trigger});
+
+    let prevented = 0;
+    let stopped = 0;
+    const escape = {
+        key: "Escape",
+        preventDefault() { prevented++; },
+        stopImmediatePropagation() { stopped++; }
+    };
+    keydown(escape);
+    keydown(escape); // A held Escape must not close the parent dialog.
+    keyup(escape); // Magnific Popup handles Escape on keyup.
+    keydown(escape);
+    keyup(escape);
+    assert.equal(prevented, 3);
+    assert.equal(stopped, 3);
+    assert.equal(popover.hidden, true);
+    assert.equal(trigger["aria-expanded"], "false");
+
+    click({target: trigger});
+    click({target: trigger});
+    assert.equal(popover.hidden, true);
+
+    click({target: trigger});
+    click({target: {}});
+    assert.equal(popover.hidden, true);
+});
+
+test("views.search reset clears gsearch hidden value and removes mdl-switch is-checked state", function (t) {
+    const bodyHandlers = {};
+    const searchFavInput = makeNode("input", {name: "searchfav", value: "1"});
+    const gsearchInput = makeNode("input", {name: "gsearch", value: "1"});
+    const globalSwitchCheckbox = makeNode("input", {id: "globalSearch", type: "checkbox"});
+    globalSwitchCheckbox.checked = true;
+    globalSwitchCheckbox.click = (cb) => { if (cb) globalSwitchCheckbox.on("click", cb); return globalSwitchCheckbox; };
+
+    let materialSwitchOffCalls = 0;
+    const globalSwitchLabel = makeNode("label", {for: "globalSearch", class: "mdl-switch is-checked"});
+    globalSwitchLabel.classes.add("is-checked");
+    globalSwitchLabel.MaterialSwitch = {
+        off() {
+            materialSwitchOffCalls += 1;
+            globalSwitchLabel.classes.delete("is-checked");
+        }
+    };
+
+    const btnClear = makeNode("button", {id: "btn-reset", class: "btn-clear", type: "reset"});
+    let submittedGsearch;
+    let submittedSearchFav;
+
+    const form = makeNode("form", {id: "frmSearch", class: "form-action"});
+    form.find = (sel) => {
+        if (sel.includes("searchfav") && sel.includes("gsearch")) {
+            return {
+                val(v) {
+                    searchFavInput.value = String(v);
+                    gsearchInput.value = String(v);
+                    return this;
+                }
+            };
+        }
+        if (sel.includes("searchfav")) {
+            return searchFavInput;
+        }
+        if (sel.includes("gsearch")) {
+            return gsearchInput;
+        }
+        if (sel === "button.btn-clear") {
+            return btnClear;
+        }
+        if (sel === "label.mdl-switch") {
+            return globalSwitchLabel;
+        }
+        if (sel === "input:radio, input:checkbox") {
+            return {
+                prop(k, v) {
+                    if (k === "checked") {
+                        globalSwitchCheckbox.checked = Boolean(v);
+                    }
+                    return this;
+                }
+            };
+        }
+        if (sel === "select") {
+            return {each() { return this; }};
+        }
+        const empty = makeNode("div");
+        empty.val = () => empty;
+        return empty;
+    };
+    form.val = (v) => {
+        if (v !== undefined) {
+            return form;
+        }
+    };
+    searchFavInput.val = (v) => {
+        if (v === undefined) return searchFavInput.value;
+        searchFavInput.value = String(v);
+        return searchFavInput;
+    };
+    gsearchInput.val = (v) => {
+        if (v === undefined) return gsearchInput.value;
+        gsearchInput.value = String(v);
+        return gsearchInput;
+    };
+    form.submit = () => {
+        submittedGsearch = gsearchInput.value;
+        submittedSearchFav = searchFavInput.value;
+        return form;
+    };
+    form[0] = {
+        reset() {
+            bodyHandlers["reset .form-action"].call(form, {preventDefault() {}});
+        }
+    };
+
+    const body = {
+        on(ev, sel, cb) {
+            if (typeof sel === "string") {
+                ev.split(/\s+/).filter(Boolean).forEach((eventName) => {
+                    bodyHandlers[`${eventName} ${sel}`] = cb;
+                });
+            }
+            return this;
+        }
+    };
+
+    const savedDollar = globalThis.$;
+    const savedApp = globalThis.sysPassApp;
+    const savedDoc = globalThis.document;
+    const savedWin = globalThis.window;
+    const savedMO = globalThis.MutationObserver;
+    const savedIO = globalThis.IntersectionObserver;
+    t.after(() => {
+        globalThis.$ = savedDollar;
+        globalThis.sysPassApp = savedApp;
+        globalThis.document = savedDoc;
+        globalThis.window = savedWin;
+        globalThis.MutationObserver = savedMO;
+        globalThis.IntersectionObserver = savedIO;
+    });
+
+    globalThis.$ = (sel) => {
+        if (sel === "body") return body;
+        if (sel === "#frmSearch") return form;
+        if (sel === "#globalSearch") return globalSwitchCheckbox;
+        if (typeof sel === "object" && sel !== null) return sel;
+        return makeNode("div");
+    };
+    globalThis.sysPassApp = {theme: {viewsTriggers: {}}};
+    globalThis.document = {body, addEventListener() {}, documentElement: {clientWidth: 1024, clientHeight: 768}};
+    globalThis.window = {on() { return this; }, addEventListener() {}};
+    globalThis.MutationObserver = class { observe() {} disconnect() {} };
+    globalThis.IntersectionObserver = class { observe() {} disconnect() {} };
+
+    const triggers = globalThis.sysPass.Triggers({info() {}, debug() {}});
+    triggers.bodyHooks();
+    triggers.views.search();
+
+    btnClear.trigger("click");
+
+    assert.equal(searchFavInput.value, "0");
+    assert.equal(gsearchInput.value, "0");
+    assert.equal(submittedSearchFav, "0");
+    assert.equal(submittedGsearch, "0");
+    assert.equal(globalSwitchCheckbox.checked, false);
+    assert.equal(globalSwitchLabel.hasClass("is-checked"), false);
+    assert.equal(materialSwitchOffCalls, 1);
+});

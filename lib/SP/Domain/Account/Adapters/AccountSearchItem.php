@@ -125,7 +125,10 @@ final class AccountSearchItem
     public function getClientLink(): ?string
     {
         return self::$wikiEnabled
-            ? $this->configData->getWikiSearchurl() . $this->accountSearchView->getClientName()
+            ? Html::getSafeUrl(
+                $this->configData->getWikiSearchurl()
+                . urlencode((string)$this->accountSearchView->getClientName())
+            )
             : null;
     }
 

@@ -27,6 +27,12 @@ sysPass.Requests = function (sysPassApp) {
     const log = sysPassApp.log;
 
     const RESPONSE_STATUS_CODES = {OK: 0, ERROR: 1, WARNING: 2};
+    const normalizeResponseStatus = function (response) {
+        if (response && typeof response.status === "string") {
+            response.status = RESPONSE_STATUS_CODES[response.status] ?? response.status;
+        }
+        return response;
+    };
     let loggingOut = false;
 
     /**
@@ -54,6 +60,7 @@ sysPass.Requests = function (sysPassApp) {
         useLoading: true,
         useFullLoading: false,
         errorDescriptionStatus: null,
+        useStructuredErrors: false,
         updateTheme: true
     };
 
@@ -237,17 +244,13 @@ sysPass.Requests = function (sysPassApp) {
                     return;
                 }
 
-                if (response && typeof response.status === "string") {
-                    response.status = RESPONSE_STATUS_CODES[response.status] ?? response.status;
-                }
-
                 // Añadir entrada al historial
                 if (opts.addHistory === true) {
                     opts.callback = callbackOk;
                     history.add(opts);
                 }
 
-                callbackOk(response);
+                callbackOk(normalizeResponseStatus(response));
             },
             error: function (jqXHR, textStatus, errorThrown) {
                 if (jqXHR && (isSessionTimeoutResponse(jqXHR.responseJSON) || isSessionTimeoutResponse(jqXHR.responseText))) {
@@ -296,6 +299,8 @@ sysPass.Requests = function (sysPassApp) {
                     }
 
                     sysPassApp.msg.error(txt);
+                } else if (opts.useStructuredErrors === true) {
+                    callbackError(normalizeResponseStatus(jqXHR?.responseJSON));
                 } else {
                     callbackError();
                 }

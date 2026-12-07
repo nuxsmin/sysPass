@@ -204,6 +204,29 @@ class AccountSearchDataTest extends UnitaryTestCase
     }
 
     #[Test]
+    public function testBuildFromMatchesFavoritesByAccountId(): void
+    {
+        $this->accountToFavoriteService->method('getForUserId')->willReturn([
+            (object)['accountId' => '42', 'userId' => $this->context->getUserData()->id],
+        ]);
+        $this->accountCacheService->method('getForAccounts')->willReturn([
+            7 => new AccountCacheDto(7, [], []),
+            42 => new AccountCacheDto(42, [], []),
+        ]);
+        $permission = (new AccountPermission(AclActionsInterface::ACCOUNT_SEARCH))->setResultView(true);
+        $this->accountAclService->method('getForSearch')->willReturn([7 => $permission, 42 => $permission]);
+        $this->accountToTagRepository->method('getTagsByAccountId')->willReturn(new QueryResult());
+
+        $rows = $this->accountSearchDataBuilder->buildFrom(new QueryResult([
+            new AccountSearchView(['id' => 7, 'clientId' => 1]),
+            new AccountSearchView(['id' => 42, 'clientId' => 1]),
+        ]))->getDataAsArray();
+
+        self::assertFalse($rows[0]->isFavorite());
+        self::assertTrue($rows[1]->isFavorite());
+    }
+
+    #[Test]
     public function testBuildFromRedactsDiscoveryRowsWhenResultViewIsFalse(): void
     {
         $raw = new AccountSearchView([
@@ -223,7 +246,9 @@ class AccountSearchDataTest extends UnitaryTestCase
             'userGroupName' => 'Hidden Group',
         ]);
 
-        $this->accountToFavoriteService->method('getForUserId')->willReturn([42 => 1]);
+        $this->accountToFavoriteService->method('getForUserId')->willReturn([
+            (object)['accountId' => 42, 'userId' => $this->context->getUserData()->id],
+        ]);
         $this->accountCacheService->method('getForAccounts')
             ->willReturn([42 => new AccountCacheDto(42, [new Item(['id' => 200])], [new Item(['id' => 300])])]);
         $this->accountAclService->method('getForSearch')
@@ -278,6 +303,100 @@ class AccountSearchDataTest extends UnitaryTestCase
             $this->config->getConfigData(),
             $this->createStub(UriContextInterface::class)
         );
+    }
+
+    #[Test]
+    public function assignedClientColorsMeetWcagAaWhiteContrast(): void
+    {
+        $views = array_map(
+            static function (int $index): AccountSearchView {
+                $account = AccountDataGenerator::factory()->buildAccountSearchView();
+
+                return new AccountSearchView(
+                    array_merge($account->toArray(null, null, true), [
+                        'id' => $index + 1,
+                        'clientId' => $index + 100,
+                    ])
+                );
+            },
+            range(0, 29)
+        );
+
+        $ids = array_map(static fn(AccountSearchView $account): int => (int)$account->getId(), $views);
+        $this->accountToFavoriteService->method('getForUserId')->willReturn([]);
+        $this->accountCacheService->method('getForAccounts')->willReturn(
+            array_fill_keys($ids, new AccountCacheDto(0, [], []))
+        );
+        $this->accountAclService->method('getForSearch')->willReturn(
+            array_fill_keys($ids, new AccountPermission(AclActionsInterface::ACCOUNT_SEARCH))
+        );
+        $this->accountToTagRepository->method('getTagsByAccountId')->willReturn(new QueryResult());
+
+        $items = $this->accountSearchDataBuilder->buildFrom(new QueryResult($views))->getDataAsArray();
+
+        foreach ($items as $item) {
+            $color = $item->getColor();
+            self::assertMatchesRegularExpression('/^#[0-9A-F]{6}$/i', $color);
+            self::assertGreaterThanOrEqual(4.5, self::contrastWithWhite($color), 'Low contrast color: ' . $color);
+        }
+    }
+
+    #[Test]
+    public function cachedLowContrastClientColorsAreReplacedWithAccessiblePalette(): void
+    {
+        $fileCache = $this->createMock(FileCacheService::class);
+        $fileCache->expects(self::once())->method('load')->willReturn([
+            1 => '#FFC107',
+            2 => '#3949AB',
+        ]);
+        $fileCache->expects(self::once())->method('save');
+
+        $presenter = new AccountSearchData(
+            $this->context,
+            $this->accountAclService,
+            $this->accountToTagRepository,
+            $this->accountToFavoriteService,
+            $this->accountCacheService,
+            $fileCache,
+            $this->config->getConfigData(),
+            $this->createStub(UriContextInterface::class)
+        );
+
+        $this->accountToFavoriteService->method('getForUserId')->willReturn([]);
+        $this->accountCacheService->method('getForAccounts')->willReturn([
+            10 => new AccountCacheDto(10, [], []),
+            11 => new AccountCacheDto(11, [], []),
+        ]);
+        $this->accountAclService->method('getForSearch')->willReturn([
+            10 => new AccountPermission(AclActionsInterface::ACCOUNT_SEARCH),
+            11 => new AccountPermission(AclActionsInterface::ACCOUNT_SEARCH),
+        ]);
+        $this->accountToTagRepository->method('getTagsByAccountId')->willReturn(new QueryResult());
+
+        $items = $presenter->buildFrom(new QueryResult([
+            new AccountSearchView(['id' => 10, 'clientId' => 1]),
+            new AccountSearchView(['id' => 11, 'clientId' => 2]),
+        ]))->getDataAsArray();
+
+        self::assertNotSame('#FFC107', $items[0]->getColor());
+        self::assertGreaterThanOrEqual(4.5, self::contrastWithWhite($items[0]->getColor()));
+        self::assertSame('#3949AB', $items[1]->getColor());
+    }
+
+    private static function contrastWithWhite(string $hex): float
+    {
+        $hex = ltrim($hex, '#');
+        $channels = array_map(
+            static function (string $pair): float {
+                $srgb = hexdec($pair) / 255;
+
+                return $srgb <= 0.03928 ? $srgb / 12.92 : (($srgb + 0.055) / 1.055) ** 2.4;
+            },
+            str_split($hex, 2)
+        );
+        $luminance = 0.2126 * $channels[0] + 0.7152 * $channels[1] + 0.0722 * $channels[2];
+
+        return 1.05 / ($luminance + 0.05);
     }
 
 

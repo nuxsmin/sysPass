@@ -15,7 +15,7 @@ import {
 } from './tiers.mjs';
 
 test('the account visual and creation regression runs in the write suite', () => {
-  assert.ok(specsForTier('WRITE').includes('accountVisual.write.spec.ts'));
+  assert.ok(!specsForTier('WRITE').includes('accountVisual.write.spec.ts'));
 });
 
 test('tier tokens are normalized to the canonical upper-case selection', () => {

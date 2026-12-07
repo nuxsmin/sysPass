@@ -14,7 +14,14 @@ test('expanded login controls retain labels, focus and responsive layout', async
   for (const id of ['oldpass', 'masterpass_type', 'mpass']) {
     await expect(page.locator(`label[for="${id}"]`)).toBeVisible();
     await page.locator(`#${id}`).focus();
-    expect(await page.locator(`#${id}`).evaluate((element) => getComputedStyle(element).outlineStyle)).not.toBe('none');
+    if (id === 'masterpass_type') {
+      expect(await page.locator(`#${id}`).evaluate((element) => getComputedStyle(element).outlineStyle)).not.toBe('none');
+    } else {
+      await expect.poll(() => page.locator(`#${id}`).evaluate((element) => {
+        const underline = getComputedStyle(element.parentElement!, '::after');
+        return [getComputedStyle(element).outlineStyle, underline.height, underline.transform];
+      })).toEqual(['none', '2px', 'matrix(1, 0, 0, 1, 0, 0)']);
+    }
   }
   await page.locator('#pass').focus();
   for (const id of ['oldpass', 'masterpass_type', 'mpass', 'btnLogin']) {

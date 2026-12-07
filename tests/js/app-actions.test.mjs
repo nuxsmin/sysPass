@@ -352,6 +352,46 @@ test("account.search renders successful results", function () {
     assert.deepEqual(context.resContent.htmlValues, ["<div/>"]);
 });
 
+test("account.search updates polite #search-results-status live region with summary text", function () {
+    const liveStatus = {
+        length: 1,
+        value: "",
+        text: function (nextText) {
+            if (nextText !== undefined) {
+                this.value = nextText;
+                return this;
+            }
+            return this.value;
+        }
+    };
+    const resContent = makeElement();
+    resContent.find = function (selector) {
+        if (selector.includes("sp-pager__summary")) {
+            return {
+                first: function () {
+                    return {
+                        text: function () {
+                            return "Showing 1–2 of 2 accounts";
+                        }
+                    };
+                }
+            };
+        }
+        return this;
+    };
+    const context = setup({
+        elements: {
+            "#res-content": resContent,
+            "#search-results-status": liveStatus
+        }
+    });
+
+    context.actions.account.search();
+    context.record.calls[0].callback({status: 0, data: {html: "<div/>"}});
+
+    assert.equal(liveStatus.value, "Showing 1–2 of 2 accounts");
+});
+
 test("account.search reports a status 10 envelope without clearing results", function () {
     const context = setup();
 

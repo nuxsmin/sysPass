@@ -9,6 +9,7 @@ This guide explains how the synthetic UI smoke fixtures under `tests/ui/fixtures
 | Path | Role |
 | --- | --- |
 | `tests/ui/fixtures/e2e-fixture.json` | Committed source of truth for synthetic `E2E_*` credentials, logical IDs, names and sample account/file content. |
+| `tests/ui/fixtures/information-backup.json` | Shared synthetic configuration backup payload for the opt-in Information browser check. |
 | `tests/ui/src/fixture.ts` | TypeScript contract (`UiFixture`) and `FIXTURE` / `*_CREDENTIALS` exports consumed by Playwright specs. |
 | `tests/ui/fixtures/seed.php` | Namespaced (`SP\Tests\Ui\Fixtures`) CLI seeder run inside the pinned PHP container with `--reset` and `--verify`. |
 | `scripts/ui-smoke.sh` | Reads `credentials.admin.*` for `sp:install` and runs `seed.php` twice (`--reset`, `--verify`, `--reset`, `--verify`) before launching the test server. |
@@ -36,6 +37,7 @@ Rules to preserve:
    - Executes all DB deletes, inserts and updates inside `$pdo->beginTransaction()` / `commit()` (rolling back on any exception).
    - Computes password hashes, user vaults and encrypted account payloads through domain ports (`HashService`, `UserMasterPassService`, `AccountCryptService`) rather than hardcoded hashes or blobs.
    - Runs filesystem side effects (`configureApplication($configFileService)` and `$cryptPKIHandler->createKeys()`) **after** `$pdo->commit()`, preventing `config.xml` or PKI keys from drifting if the transaction rolls back.
+   - With `SP_UI_INFORMATION_BACKUP=1`, seeds the backup in the fixture transaction and verifies it through the fixture connection.
 5. **Verification (`verifyFixture()`):**
    Validates `ConfigFileService` flags and raw `config.xml` tags, `Config` master-password metadata, all user hashes/vaults/preferences/group/profile bindings, `admin` lookup via `UserService::getByLogin()`, account metadata and ciphertext decryption, `AccountFile` content, `CustomFieldType`, `Client` (including `isGlobal`), `Category`, `Tag`, `UserGroup`, `UserProfile` (comparing every permission flag on `restricted` against `restrictedProfileModel()`), and `AccountToUserGroup` links. It also verifies the sticky notification has no recipient, is available to non-admins, and is already marked read.
 

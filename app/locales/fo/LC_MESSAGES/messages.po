@@ -7619,3 +7619,23 @@ msgstr "Váttanarkota"
 #: app/modules/web/Presenters/TotpRecoveryPage.php
 msgid "Recovery code"
 msgstr "Endurheimtingarkota"
+
+#: app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc:29 app/modules/web/themes/material-blue/views/account/search-index.inc:57
+msgid "Showing 0 accounts"
+msgstr "Vísir 0 kontur"
+
+#: app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc:31
+#, php-format
+msgid "Showing %1$d–%2$d of %3$d account"
+msgid_plural "Showing %1$d–%2$d of %3$d accounts"
+msgstr[0] "Vísir %1$d–%2$d av %3$d kontu"
+msgstr[1] "Vísir %1$d–%2$d av %3$d kontum"
+
+#: app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc:42
+#, php-format
+msgid "Page %1$d of %2$d"
+msgstr "Síða %1$d av %2$d"
+
+#: app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc:66
+msgid "Sorted by views"
+msgstr "Raðað eftir vísingum"

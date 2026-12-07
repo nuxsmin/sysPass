@@ -7741,3 +7741,22 @@ msgstr "認証アプリのコード"
 #: app/modules/web/Presenters/TotpRecoveryPage.php
 msgid "Recovery code"
 msgstr "リカバリーコード"
+
+#: app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc:29 app/modules/web/themes/material-blue/views/account/search-index.inc:57
+msgid "Showing 0 accounts"
+msgstr "0 件のアカウントを表示"
+
+#: app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc:31
+#, php-format
+msgid "Showing %1$d–%2$d of %3$d account"
+msgid_plural "Showing %1$d–%2$d of %3$d accounts"
+msgstr[0] "%3$d 件のアカウントのうち %1$d–%2$d 件を表示"
+
+#: app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc:42
+#, php-format
+msgid "Page %1$d of %2$d"
+msgstr "%2$d ページ中 %1$d ページ目"
+
+#: app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc:66
+msgid "Sorted by views"
+msgstr "閲覧回数順"
