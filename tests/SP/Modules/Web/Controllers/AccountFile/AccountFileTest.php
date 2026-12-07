@@ -27,11 +27,13 @@ declare(strict_types=1);
 namespace SP\Tests\Modules\Web\Controllers\AccountFile;
 
 use PHPUnit\Framework\Attributes\Group;
+use Klein\Response;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use SP\Domain\Account\Models\File;
+use SP\Domain\Account\Ports\AccountFileService;
 use SP\Domain\Account\Ports\AccountService;
 use SP\Domain\Core\Events\Event;
 use SP\Domain\Core\Events\EventDispatcherInterface;
@@ -266,6 +268,30 @@ class AccountFileTest extends IntegrationTestCase
         } finally {
             unlink($file);
         }
+    }
+
+    #[Test]
+    public function unsupportedUploadReturnsADisplayableValidationError(): void
+    {
+        $file = dirname(__DIR__, 5) . '/res/imgs/add.png';
+        $request = self::buildRequest('post', 'index.php', ['r' => 'accountFile/upload/100'], [], [
+            'inFile' => [
+                'name' => 'add.png',
+                'tmp_name' => $file,
+                'size' => filesize($file),
+                'type' => 'image/png',
+            ],
+        ]);
+        $files = $this->createMock(AccountFileService::class);
+        $files->expects(self::never())->method('create');
+        $container = $this->buildContainer($request, $this->accessibleAccount() + [
+            AccountFileService::class => $files,
+        ]);
+
+        $this->expectOutputString('{"status":"ERROR","description":"File type not allowed","data":null}');
+        self::runApp($container);
+
+        self::assertSame(200, $container->get(Response::class)->code());
     }
 
     /**
