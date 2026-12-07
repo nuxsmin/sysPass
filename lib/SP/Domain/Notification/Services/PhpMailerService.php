@@ -28,6 +28,7 @@ namespace SP\Domain\Notification\Services;
 
 use Exception;
 use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\PHPMailer\SMTP;
 use SP\Domain\Core\AppInfoInterface;
 use SP\Domain\Core\Log\LoggerInterface;
 use SP\Domain\Core\Log\NullLogger;
@@ -48,6 +49,27 @@ final readonly class PhpMailerService implements MailerInterface
         private bool $debug = false,
         private LoggerInterface $logger = new NullLogger()
     ) {
+    }
+
+    public function newMessage(bool $sensitive = false): MailerInterface
+    {
+        $mailer = clone $this->mailer;
+        $mailer->clearAllRecipients();
+
+        if ($sensitive) {
+            $discardDebugOutput = static function (): void {
+            };
+            $mailer->SMTPDebug = SMTP::DEBUG_OFF;
+            $mailer->Debugoutput = $discardDebugOutput;
+
+            // A connected SMTP instance can retain its own debug settings.
+            $smtp = clone $mailer->getSMTPInstance();
+            $smtp->setDebugLevel(SMTP::DEBUG_OFF);
+            $smtp->setDebugOutput($discardDebugOutput);
+            $mailer->setSMTPInstance($smtp);
+        }
+
+        return new self($mailer, $this->debug && !$sensitive, $this->logger);
     }
 
     public function isHtml(): MailerInterface

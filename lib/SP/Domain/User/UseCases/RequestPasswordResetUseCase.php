@@ -84,9 +84,7 @@ final readonly class RequestPasswordResetUseCase implements UseCase
         $this->eventEmitter->emit(
             'request.user.passReset',
             $this,
-            EventMessage::build()
-                ->addDescription('Password Recovery')
-                ->addDetail('Requested for', sprintf('%s (%s)', $command->login, $command->email))
+            EventMessage::build()->addDescription('Password Recovery')
         );
 
         $this->mailService->send(

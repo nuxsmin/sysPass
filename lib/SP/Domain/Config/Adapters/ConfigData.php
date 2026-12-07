@@ -107,7 +107,10 @@ final class ConfigData extends DataCollection implements ConfigDataInterface
 
     public function getLogEvents(): array
     {
-        return $this->get(ConfigDataInterface::LOG_EVENTS, []);
+        return array_filter(
+            $this->get(ConfigDataInterface::LOG_EVENTS) ?? [],
+            static fn($event) => $event !== ''
+        );
     }
 
     public function setLogEvents(?array $logEvents): ConfigDataInterface
@@ -1092,7 +1095,10 @@ final class ConfigData extends DataCollection implements ConfigDataInterface
 
     public function getMailEvents(): array
     {
-        return $this->get(ConfigDataInterface::MAIL_EVENTS, []);
+        return array_filter(
+            $this->get(ConfigDataInterface::MAIL_EVENTS) ?? [],
+            static fn($event) => $event !== ''
+        );
     }
 
     public function setMailEvents(?array $mailEvents): ConfigDataInterface

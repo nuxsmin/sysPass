@@ -174,6 +174,25 @@ try {
     $set('siteLang', 'en_US');
     $set('siteTheme', 'material-blue');
 
+    if (envValue('APP_DEMO_MAILPIT', '0') === '1' && trim($xpath->evaluate('string(/config/mailServer)')) === '') {
+        $mailSettings = [
+            'mailServer' => 'mailpit',
+            'mailPort' => '1025',
+            'mailEnabled' => '1',
+            'mailAuthenabled' => '0',
+            'mailSecurity' => '',
+            'mailUser' => '',
+            'mailPass' => '',
+            'mailFrom' => 'syspass@demo.example.test',
+            'mailRecipients' => 'inbox@demo.example.test',
+        ];
+        foreach ($mailSettings as $name => $value) {
+            $node = $xpath->query('/config/' . $name)->item(0)
+                ?? $dom->documentElement->appendChild($dom->createElement($name));
+            $node->nodeValue = $value;
+        }
+    }
+
     $saltNode = $xpath->query('/config/passwordSalt')->item(0);
     $salt = $saltNode?->nodeValue;
 
