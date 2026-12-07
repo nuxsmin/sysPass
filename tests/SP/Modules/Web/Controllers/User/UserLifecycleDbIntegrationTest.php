@@ -26,18 +26,21 @@ declare(strict_types=1);
 
 namespace SP\Tests\Modules\Web\Controllers\User;
 
+use Klein\Response;
 use PDO;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
 use SP\Core\Acl\Acl;
+use SP\Core\Crypt\Csrf;
 use SP\Domain\Common\Adapters\Serde;
 use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Acl\AclInterface;
 use SP\Domain\Core\Acl\ActionsInterface;
 use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Context\SessionContext;
+use SP\Domain\Core\Crypt\CsrfHandler;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Crypt\Adapters\HashServiceAdapter;
 use SP\Domain\Notification\Ports\MailService;
@@ -557,6 +560,117 @@ final class UserLifecycleDbIntegrationTest extends DatabaseIntegrationTestCase
             'fk_User_userProfileId',
             ['UserProfile' => 'id', 'ItemPreset' => 'userProfileId']
         );
+    }
+
+    #[Test]
+    public function userProfileSaveEditEnforcesAccessPreservesRejectedStateAndAuditsSuccess(): void
+    {
+        $this->configOverrides = ['isLogEnabled' => true, 'getLogEvents' => ['edit.userProfile']];
+        $pdo = getDbHandler()->getConnection();
+        $profileId = 3;
+        $moduleId = AclActionsInterface::PROFILE;
+        $definition = $pdo->prepare(
+            "INSERT INTO CustomFieldDefinition (name, moduleId, typeId, isEncrypted) VALUES ('Synthetic profile field', ?, 1, 0)"
+        );
+        $definition->execute([$moduleId]);
+        $definitionId = (int)$pdo->lastInsertId();
+        $field = $pdo->prepare('INSERT INTO CustomFieldData (moduleId, itemId, definitionId, data) VALUES (?, ?, ?, ?)');
+        $field->execute([$moduleId, $profileId, $definitionId, 'Original profile field']);
+
+        $readState = static fn(): array => [
+            'profiles' => $pdo->query('SELECT id, name, profile FROM UserProfile ORDER BY id')
+                ->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC),
+            'assignments' => $pdo->query('SELECT id, userProfileId FROM User ORDER BY id')->fetchAll(PDO::FETCH_ASSOC),
+            'fields' => $pdo->query(
+                'SELECT itemId, definitionId, data FROM CustomFieldData WHERE moduleId = ' . $moduleId . ' ORDER BY itemId, definitionId'
+            )->fetchAll(PDO::FETCH_ASSOC),
+            'events' => $pdo->query(
+                "SELECT id, action, userId, login, level, description FROM EventLog WHERE action = 'edit.userProfile' ORDER BY id"
+            )->fetchAll(PDO::FETCH_ASSOC),
+        ];
+        $before = $readState();
+        self::assertSame('Usuarios', $before['profiles'][$profileId]['name']);
+
+        $csrf = 'v2.' . bin2hex(random_bytes(32));
+        $admin = $this->getUserDataDto();
+        $active = [
+            'isLoggedIn' => true,
+            'getAuthCompleted' => true,
+            'getCSRF' => $csrf,
+            'getUserData' => $admin,
+            'getUserProfile' => new ProfileData(),
+        ];
+        $authorized = self::createConfiguredStub(SessionContext::class, $active);
+        $overrides = [
+            AclInterface::class => autowire(Acl::class)->constructorParameter('actions', get(ActionsInterface::class)),
+            CsrfHandler::class => autowire(Csrf::class)->constructorParameter('context', get(Context::class)),
+        ];
+        $ajax = ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'];
+        $headers = $ajax + ['HTTP_X_CSRF' => $csrf];
+        $sessionError = ['status' => 10, 'description' => 'Session not started or timed out', 'data' => [], 'messages' => []];
+        $tokenError = ['status' => 'ERROR', 'description' => 'Invalid request token', 'data' => null];
+        $denied = ['status' => 'ERROR', 'description' => "You don't have permission to do this operation", 'data' => null];
+        $route = 'userProfile/saveEdit/' . $profileId;
+        $name = 'Synthetic Updated Profile';
+        $post = [
+            'profile_name' => $name,
+            'profile_accview' => 'on',
+            'profile_tags' => 'on',
+            'customfield' => [$definitionId => 'Updated profile field'],
+        ];
+
+        $unprivileged = self::createConfiguredStub(SessionContext::class, array_replace($active, [
+            'getUserData' => $admin->mutate(['id' => 3, 'login' => 'user_a', 'isAdminApp' => false, 'isAdminAcc' => false]),
+        ]));
+        foreach ([
+            'anonymous' => [self::createConfiguredStub(SessionContext::class, ['getUserData' => new UserDto()]), $headers, 200, $sessionError],
+            'incomplete authentication' => [
+                self::createConfiguredStub(SessionContext::class, ['getAuthCompleted' => false] + $active), $headers, 200, $sessionError,
+            ],
+            'missing profile management permission' => [$unprivileged, $headers, 200, $denied],
+            'missing CSRF' => [$authorized, $ajax, 500, $tokenError],
+            'invalid CSRF' => [$authorized, $ajax + ['HTTP_X_CSRF' => 'v2.synthetic-invalid'], 500, $tokenError],
+        ] as $case => [$context, $requestHeaders, $code, $expected]) {
+            $result = $this->dispatch('post', $route, [], $post, $overrides + [Context::class => $context], $requestHeaders);
+            self::assertSame($code, $result['code'], $case);
+            self::assertSame($expected, $this->decodeJson($result['body']), $case);
+            self::assertSame($before, $readState(), $case);
+        }
+
+        $overrides[Context::class] = $authorized;
+        $rejected = $this->dispatch('post', $route, [], ['profile_name' => 'admin'] + $post, $overrides, $headers);
+        self::assertSame(200, $rejected['code']);
+        self::assertSame(
+            ['status' => 'ERROR', 'description' => 'Duplicated profile name', 'data' => null],
+            $this->decodeJson($rejected['body'])
+        );
+        self::assertSame($before, $readState());
+
+        $response = new Response();
+        $saved = $this->dispatch('post', $route, [], $post, $overrides + [Response::class => $response], $headers);
+        self::assertSame(200, $saved['code']);
+        self::assertSame('application/json; charset=utf-8', $response->headers()->get('Content-Type'));
+        self::assertSame(['status' => 'OK', 'description' => 'Profile updated', 'data' => null], $this->decodeJson($saved['body']));
+
+        $after = $readState();
+        $profile = $after['profiles'][$profileId];
+        self::assertSame($name, $profile['name']);
+        self::assertEquals(
+            (new ProfileData())->setAccView(true)->setMgmTags(true),
+            Serde::deserialize($profile['profile'], ProfileData::class)
+        );
+        unset($before['profiles'][$profileId], $after['profiles'][$profileId]);
+        self::assertSame($before['profiles'], $after['profiles']);
+        self::assertSame($before['assignments'], $after['assignments']);
+        self::assertSame([['itemId' => $profileId, 'definitionId' => $definitionId, 'data' => 'Updated profile field']], $after['fields']);
+        self::assertCount(count($before['events']) + 1, $after['events']);
+        $event = array_pop($after['events']);
+        self::assertSame($before['events'], $after['events']);
+        self::assertSame('edit.userProfile', $event['action']);
+        self::assertSame(1, (int)$event['userId']);
+        self::assertSame('admin', $event['login']);
+        self::assertSame('INFO', $event['level']);
+        self::assertSame(implode(PHP_EOL, ['Profile updated', 'Name: ' . $name]), $event['description']);
     }
 
     /**
