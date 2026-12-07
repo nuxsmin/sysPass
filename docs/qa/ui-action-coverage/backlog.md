@@ -490,31 +490,18 @@ Reviewed WIRING/WRITE and other committed browser specs for userProfile/edit in 
 - Blockers — —
 - Acceptance — Reviewed WIRING/WRITE and other committed browser specs for userProfile/edit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for eventlog/clear
+### TASK-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for eventlog/clear
 
-Resolve the exact missing evidence described for this scenario.
+Confirm intended feedback and resulting state with a maintainer before writing a test.
 
-Reviewed WIRING/WRITE and other committed browser specs for eventlog/clear in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
+The rendered confirmation calls tabs.save, which shows the server error via msg.out and refreshes only on success. Clear has no user input or stale record that can trigger a business rejection. Its action-specific error comes from a clear service exception, and the disposable fixture has no supported trigger. Rejection and unchanged independent readback remain open.
 
-- Category and status — `add_ui_failure_test`, `open`
+- Category and status — `resolve_undefined_contract`, `open`
 - Scope — UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR
 - Traceability — REQ-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-REJECTION-BROWSER-WIRING, GAP-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-REJECTION-BROWSER-WIRING
 - Sources — app/modules/web/Controllers/Eventlog/ClearController.php, public/js/app-actions.js
 - Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for eventlog/clear in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for eventlog/clear
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for eventlog/clear in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR
-- Traceability — REQ-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Eventlog/ClearController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for eventlog/clear in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — The rendered confirmation calls tabs.save, which shows the server error via msg.out and refreshes only on success. Clear has no user input or stale record that can trigger a business rejection. Its action-specific error comes from a clear service exception, and the disposable fixture has no supported trigger. Rejection and unchanged independent readback remain open. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for track/clear
 
@@ -805,19 +792,6 @@ Use the rendered control and assert dispatch, resulting UI and user feedback.
 - Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
 
 ## P1 / functional / browser_write / administration
-
-### TASK-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for eventlog/clear
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed committed browser workflow specs and synthetic setup/cleanup calls for eventlog/clear in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR
-- Traceability — REQ-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-READ-BACK-BROWSER-WRITE, GAP-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/Eventlog/ClearController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed committed browser workflow specs and synthetic setup/cleanup calls for eventlog/clear in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for track/clear
 

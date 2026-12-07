@@ -50333,16 +50333,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-EVENTLOG-CLEAR-RENDERED-WRITE"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-SUCCESS-BROWSER-WIRING-2",
+        "EV-EVENTLOG-CLEAR-RENDERED-WRITE-SOURCE",
+        "EV-EVENTLOG-CLEAR-RENDERED-WRITE-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "d07c194db8580428169e8a5a0004d88f428ae256"
     },
     {
       "id": "REQ-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-REJECTION-BROWSER-WIRING",
@@ -50367,16 +50370,19 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-EVENTLOG-CLEAR-RENDERED-WRITE"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-READ-BACK-BROWSER-WRITE-1",
-        "EV-AUDIT-REQ-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-READ-BACK-BROWSER-WRITE-2"
+        "EV-AUDIT-REQ-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-READ-BACK-BROWSER-WRITE-2",
+        "EV-EVENTLOG-CLEAR-RENDERED-WRITE-SOURCE",
+        "EV-EVENTLOG-CLEAR-RENDERED-WRITE-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "d07c194db8580428169e8a5a0004d88f428ae256"
     },
     {
       "id": "REQ-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-SUCCESS-BROWSER-WIRING",
@@ -67424,6 +67430,24 @@
         "REQ-ACT-GET-ACCOUNT-EDITPASS-SUCCESS-PHP-HTTP",
         "REQ-ACT-GET-ACCOUNT-EDITPASS-REJECTION-PHP-HTTP",
         "REQ-ACT-GET-ACCOUNT-EDITPASS-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-EVENTLOG-CLEAR-RENDERED-WRITE",
+      "locator": {
+        "path": "tests/ui/specs/eventlogClear.write.spec.ts",
+        "line": 27
+      },
+      "case": "rendered Event Log clear removes the synthetic event",
+      "layer": "browser_write",
+      "assertions": "Clicks the rendered Event Log Clear toolbar button and confirms the dialog. Matches the exact POST with the current CSRF header, HTTP 200 OK, returned success toast, and Security Manager refresh. A fresh authorized Event Log search finds the seeded event by action before the clear. The refreshed grid and a separate authorized search after the clear both omit the event.",
+      "mocking": "One synthetic Event Log row on a disposable WRITE instance; live requests and persistence.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "Reporting-only WRITE subset, eventlogClear.write.spec.ts",
+      "requirement_ids": [
+        "REQ-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-READ-BACK-BROWSER-WRITE"
       ]
     }
   ],
@@ -146567,6 +146591,44 @@
       },
       "detail": "All data sets for this case passed in the focused editPass run against the working-tree test file.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-EVENTLOG-CLEAR-RENDERED-WRITE-SOURCE",
+      "type": "source_inspection",
+      "commit": "d07c194db8580428169e8a5a0004d88f428ae256",
+      "test_id": "TEST-EVENTLOG-CLEAR-RENDERED-WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/eventlogClear.write.spec.ts",
+        "line": 27
+      },
+      "detail": "Source-reviewed working-tree assertions. Clicks the rendered Event Log Clear toolbar button and confirms the dialog. Matches the exact POST with the current CSRF header, HTTP 200 OK, returned success toast, and Security Manager refresh. A fresh authorized Event Log search finds the seeded event by action before the clear. The refreshed grid and a separate authorized search after the clear both omit the event.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-EVENTLOG-CLEAR-RENDERED-WRITE-RUN",
+      "type": "local_test_execution",
+      "commit": "d07c194db8580428169e8a5a0004d88f428ae256",
+      "test_id": "TEST-EVENTLOG-CLEAR-RENDERED-WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-UI-WRITE-EVENTLOG-CLEAR-VERIFIED",
+      "locator": {
+        "path": "tests/ui/specs/eventlogClear.write.spec.ts",
+        "line": 27
+      },
+      "detail": "The retained summary and JUnit verify the rendered clear dispatch, success feedback and refresh, plus a separate authorized search showing the seeded event was removed.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "rendered Event Log clear removes the synthetic event"
+      ]
     }
   ],
   "gaps": [
@@ -150441,32 +150503,12 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for eventlog/clear in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-REJECTION-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-REJECTION-BROWSER-WIRING"
       ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for eventlog/clear in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for eventlog/clear in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
+      "category": "resolve_undefined_contract",
+      "description": "The rendered confirmation calls tabs.save, which shows the server error via msg.out and refreshes only on success. Clear has no user input or stale record that can trigger a business rejection. Its action-specific error comes from a clear service exception, and the disposable fixture has no supported trigger. Rejection and unchanged independent readback remain open.",
       "blocking_ids": [],
       "security": false
     },
@@ -163839,6 +163881,61 @@
       "notes": "454 assertions and 13 PHPUnit notices. Working-tree test file SHA-256: 46c317fa8e46b0e2d4d0365f8780ea7161f7db32eff5ff82c3dc0beb327c0176.",
       "artifact": null,
       "commit": "12bb5e95dd45eb95b6414410b2bb4605ee40b28a"
+    },
+    {
+      "id": "RUN-UI-WRITE-EVENTLOG-CLEAR-HARNESS-SETUP",
+      "command": "source .ai-cli/env.sh && export PATH=\"/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH\" && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=eventlogClear.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 358,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "harness checks"
+      },
+      "notes": "The exact WRITE selection check failed because its expected list had not been updated for the registered Event Log spec. No browser case ran. The expected list was updated before rerunning.",
+      "artifact": "tests/ui/summaries/tier-write/ui-smoke.setup-20261207T200259Z-201349/run-summary.json",
+      "commit": "d07c194db8580428169e8a5a0004d88f428ae256",
+      "external_run_id": "ui-smoke.setup-20261207T200259Z-201349",
+      "artifact_sha256": "cc2f0fd558287aa241063ee7f90f0997db7894f5985587e2d318c9ed56898838"
+    },
+    {
+      "id": "RUN-UI-WRITE-EVENTLOG-CLEAR-SELECTOR-FAILURE",
+      "command": "source .ai-cli/env.sh && export PATH=\"/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH\" && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=eventlogClear.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "All 359 harness checks and both synthetic fixture verifications passed. Chromium verified the pre-clear authorized search and visible seeded row, then the menu selector timed out. The Event Log grid renders Clear as a toolbar button. The spec was corrected to target that button directly.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.NET4wl-20261207T200402Z/run-summary.json",
+      "commit": "d07c194db8580428169e8a5a0004d88f428ae256",
+      "external_run_id": "sp-ui-smoke.NET4wl-20261207T200402Z",
+      "artifact_sha256": "43e62134f3ad81933a80a268bec8f27e36122d89c04a0b4796507202a5e70ca9",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.NET4wl-20261207T200402Z/junit.xml",
+      "case_artifact_sha256": "6b2df34bac990fb09314a4444dbda6f04a97ba3eeb9e2a318bed689030b81279"
+    },
+    {
+      "id": "RUN-UI-WRITE-EVENTLOG-CLEAR-VERIFIED",
+      "command": "source .ai-cli/env.sh && export PATH=\"/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH\" && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=eventlogClear.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The exact reporting-only WRITE spec passed in Chromium on its first attempt with zero retries on the working tree. All 359 harness checks and both fixture verifications passed. The runner summary labels the focused selection partial. Removal of the run-owned containers, network, volume and temporary run root was verified.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.4N27M0-20261207T200534Z/run-summary.json",
+      "commit": "d07c194db8580428169e8a5a0004d88f428ae256",
+      "external_run_id": "sp-ui-smoke.4N27M0-20261207T200534Z",
+      "artifact_sha256": "d98ba964861e412fb341c37ad23d4a63d728e0d1c29c9ff9f19a771f3b0a0f9e",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.4N27M0-20261207T200534Z/junit.xml",
+      "case_artifact_sha256": "313f0e7907d270d81df114a539c090771d095a963bbd3393479d4ff9259b2c96"
     }
   ],
   "unmapped_routes": [

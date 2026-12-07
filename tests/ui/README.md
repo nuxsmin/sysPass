@@ -367,6 +367,17 @@ dispatch. The account owner's search and detail requests confirmed persistence.
 TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountRequest.write.spec.ts ./scripts/ui-smoke.sh
 ```
 
+### Event Log clear
+
+`specs/eventlogClear.write.spec.ts` confirms the rendered Event Log clear
+action on the disposable WRITE instance. It checks the authenticated POST,
+success toast, and audit grid refresh. Separate authorized Event Log searches
+before and after the clear verify removal of synthetic events.
+
+```sh
+TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=eventlogClear.write.spec.ts ./scripts/ui-smoke.sh
+```
+
 ### Item Manager file deletion
 
 `specs/accountFileDelete.write.spec.ts` uses the Files grid's rendered row and

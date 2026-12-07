@@ -421,6 +421,7 @@ MASTER_PASSWORD="$(fixture_value credentials.admin.masterPassword)" || fail "Syn
   fi
   if [ "$SEEDED_TIER" = WRITE ]; then
     printf 'SP_UI_SEED_TRACK_UNLOCK=1\n'
+    printf 'SP_UI_SEED_EVENTLOG_CLEAR=1\n'
   fi
   printf 'SP_UI_RUN_ROOT=%s\n' "$RUN_ROOT"
   printf 'SP_UI_RUN_ID=%s\n' "$RUN_ID"

@@ -64,6 +64,7 @@ const DEFAULT_SECOND_CLIENT_NAME = 'E2E_Second_Client';
 const DEFAULT_TAG_ID = 1001;
 const DEFAULT_TAG_NAME = 'E2E_Tag';
 const TRACK_UNLOCK_SOURCES = ['E2E-Track-Unlock', 'E2E-Track-Stale'];
+const EVENTLOG_CLEAR_ACTION = 'e2e.eventlog.clear';
 
 /**
  * @return array<string, mixed>
@@ -871,6 +872,17 @@ function resetFixture(
             }
         }
 
+        if (getenv('SP_UI_SEED_EVENTLOG_CLEAR') === '1') {
+            $pdo->prepare('DELETE FROM EventLog WHERE action = ?')->execute([EVENTLOG_CLEAR_ACTION]);
+            insertRow($pdo, $queryFactory, 'EventLog', [
+                'date' => time(),
+                'ipAddress' => '127.0.0.1',
+                'action' => EVENTLOG_CLEAR_ACTION,
+                'description' => 'Disposable Event Log clear fixture',
+                'level' => 'INFO',
+            ]);
+        }
+
         if (getenv('SP_UI_INFORMATION_BACKUP') === '1') {
             $saveConfig = $pdo->prepare(
                 'INSERT INTO Config (parameter, value) VALUES (?, ?)
@@ -980,6 +992,14 @@ function verifyFixture(
             );
             $check((int)$count === 1, 'Expected one locked synthetic Track for ' . $source);
         }
+    }
+    if (getenv('SP_UI_SEED_EVENTLOG_CLEAR') === '1') {
+        $count = fetchValue(
+            $pdo,
+            'SELECT COUNT(*) FROM EventLog WHERE action = :action',
+            ['action' => EVENTLOG_CLEAR_ACTION]
+        );
+        $check((int)$count === 1, 'Expected one synthetic Event Log clear fixture');
     }
     if (getenv('SP_UI_INFORMATION_BACKUP') === '1') {
         $check(

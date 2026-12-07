@@ -1890,10 +1890,10 @@
     "status": "open"
   },
   {
-    "id": "TASK-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-BROWSER-WIRING-ADD-UI-FAILURE-TEST",
-    "category": "add_ui_failure_test",
+    "id": "TASK-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT",
+    "category": "resolve_undefined_contract",
     "title": "Rejection for eventlog/clear",
-    "description": "Reviewed WIRING/WRITE and other committed browser specs for eventlog/clear in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
+    "description": "The rendered confirmation calls tabs.save, which shows the server error via msg.out and refreshes only on success. Clear has no user input or stale record that can trigger a business rejection. Its action-specific error comes from a clear service exception, and the disposable fixture has no supported trigger. Rejection and unchanged independent readback remain open.",
     "priority": "P1",
     "remediation_priority": "functional",
     "interaction_ids": [
@@ -1918,8 +1918,8 @@
       "EV-AUDIT-REQ-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-REJECTION-BROWSER-WIRING-1",
       "EV-AUDIT-REQ-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-REJECTION-BROWSER-WIRING-2"
     ],
-    "missing": "Reviewed WIRING/WRITE and other committed browser specs for eventlog/clear in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
+    "missing": "The rendered confirmation calls tabs.save, which shows the server error via msg.out and refreshes only on success. Clear has no user input or stale record that can trigger a business rejection. Its action-specific error comes from a clear service exception, and the disposable fixture has no supported trigger. Rejection and unchanged independent readback remain open.",
+    "approach": "Confirm intended feedback and resulting state with a maintainer before writing a test.",
     "testing_layer": "browser_wiring",
     "module": "administration",
     "production_files": [
@@ -1933,57 +1933,7 @@
     "dependencies": [],
     "blockers": [],
     "acceptance_criteria": [
-      "Reviewed WIRING/WRITE and other committed browser specs for eventlog/clear in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-BROWSER-WIRING-ADD-UI-WIRING-TEST",
-    "category": "add_ui_wiring_test",
-    "title": "Success for eventlog/clear",
-    "description": "Reviewed WIRING/WRITE and other committed browser specs for eventlog/clear in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-AUDIT-STATE"
-    ],
-    "binding_ids": [
-      "UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-EVENTLOG-CLEAR"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-SUCCESS-BROWSER-WIRING"
-    ],
-    "gap_ids": [
-      "GAP-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-SUCCESS-BROWSER-WIRING"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-SUCCESS-BROWSER-WIRING-1",
-      "EV-AUDIT-REQ-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-SUCCESS-BROWSER-WIRING-2"
-    ],
-    "missing": "Reviewed WIRING/WRITE and other committed browser specs for eventlog/clear in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_wiring",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/Eventlog/ClearController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Reviewed WIRING/WRITE and other committed browser specs for eventlog/clear in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
+      "The rendered confirmation calls tabs.save, which shows the server error via msg.out and refreshes only on success. Clear has no user input or stale record that can trigger a business rejection. Its action-specific error comes from a clear service exception, and the disposable fixture has no supported trigger. Rejection and unchanged independent readback remain open.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
@@ -3094,56 +3044,6 @@
     "blockers": [],
     "acceptance_criteria": [
       "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-BROWSER-WRITE-ADD-UI-WRITE-TEST",
-    "category": "add_ui_write_test",
-    "title": "Read back for eventlog/clear",
-    "description": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for eventlog/clear in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-AUDIT-STATE"
-    ],
-    "binding_ids": [
-      "UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-EVENTLOG-CLEAR"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-READ-BACK"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-READ-BACK-BROWSER-WRITE"
-    ],
-    "gap_ids": [
-      "GAP-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-READ-BACK-BROWSER-WRITE"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-READ-BACK-BROWSER-WRITE-1",
-      "EV-AUDIT-REQ-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-READ-BACK-BROWSER-WRITE-2"
-    ],
-    "missing": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for eventlog/clear in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_write",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/Eventlog/ClearController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for eventlog/clear in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],

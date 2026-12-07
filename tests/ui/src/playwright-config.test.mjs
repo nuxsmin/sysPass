@@ -82,6 +82,7 @@ test('write wiring is its own reporting-only selection', () => {
     'categoryEdit.write.spec.ts',
     'clientEdit.write.spec.ts',
     'customFieldCreate.write.spec.ts',
+    'eventlogClear.write.spec.ts',
     'itemMetadataDelete.write.spec.ts',
     'itemPresetCreate.write.spec.ts',
     'notificationDelete.write.spec.ts',
