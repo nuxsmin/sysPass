@@ -1,6 +1,6 @@
 // @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 
-body.login {
+body:is(.login, .password-reset-request) {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -121,7 +121,7 @@ body.login {
   }
 }
 
-body.login #box-pub-noheader {
+body:is(.login, .password-reset-request) #box-pub-noheader {
   .sp-auth-brand {
     margin-bottom: var(--sp-space-4);
   }
@@ -129,6 +129,51 @@ body.login #box-pub-noheader {
   .sp-auth-logo {
     width: 140px;
     max-width: 100%;
+  }
+}
+
+body.password-reset-request #box-pub-noheader #box-login {
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  #reset-intro,
+  .sp-reset-feedback {
+    margin: 0 0 var(--sp-space-4);
+  }
+
+  .sp-reset-feedback:empty {
+    margin: 0;
+  }
+
+  .sp-reset-feedback:focus,
+  #box-actions a:focus-visible {
+    outline: 2px solid var(--sp-focus);
+    outline-offset: 3px;
+  }
+
+  #box-data {
+    min-width: 0;
+
+    .form-control {
+      display: block;
+    }
+  }
+
+  .mdl-textfield__label {
+    pointer-events: auto;
+  }
+
+  .sp-reset-field-error {
+    margin: var(--sp-space-2) 0 0;
+    color: var(--sp-error);
+  }
+
+  .mdl-textfield .mdl-textfield__input[aria-invalid="true"] {
+    border-bottom-color: var(--sp-error);
+  }
+
+  .sp-auth-primary[aria-disabled="true"] {
+    cursor: wait;
   }
 }
 

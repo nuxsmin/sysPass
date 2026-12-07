@@ -1026,6 +1026,79 @@ sysPass.Actions = function (log) {
                 }
             });
         },
+        requestPasswordReset: function ($form) {
+            const form = $form[0];
+            const submit = form.querySelector("button[type='submit']");
+            if (form.hidden || submit.hasAttribute("aria-disabled")) {
+                return;
+            }
+
+            const fields = [form.elements.login, form.elements.email];
+            const feedback = document.getElementById("reset-feedback");
+            let firstInvalid;
+
+            for (const field of fields) {
+                const error = document.getElementById(field.getAttribute("aria-describedby"));
+                const invalid = !field.validity.valid || field.value.trim() === "";
+                if (invalid) {
+                    field.setAttribute("aria-invalid", "true");
+                    firstInvalid ??= field;
+                } else {
+                    field.removeAttribute("aria-invalid");
+                }
+                error.hidden = !invalid;
+                field.oninput = invalid ? function () {
+                    if (field.validity.valid && field.value.trim() !== "") {
+                        field.removeAttribute("aria-invalid");
+                        error.hidden = true;
+                        field.oninput = null;
+                    }
+                } : null;
+            }
+
+            if (firstInvalid) {
+                feedback.textContent = "";
+                firstInvalid.focus();
+                return;
+            }
+
+            const opts = sysPassApp.requests.getRequestOpts();
+            opts.url = ajaxUrl.entrypoint + "?r=" + $form.data("action-route");
+            opts.data = $form.serialize();
+            opts.useLoading = false;
+
+            submit.setAttribute("aria-disabled", "true");
+            for (const field of fields) {
+                field.readOnly = true;
+            }
+            feedback.textContent = form.dataset.pending;
+
+            const finish = function (completed) {
+                const keepFocus = form.contains(document.activeElement) || document.activeElement === document.body;
+                submit.removeAttribute("aria-disabled");
+                for (const field of fields) {
+                    field.readOnly = false;
+                }
+                if (completed) {
+                    form.hidden = true;
+                }
+                feedback.textContent = completed ? form.dataset.confirmation : form.dataset.failure;
+                if (keepFocus) {
+                    feedback.focus();
+                }
+            };
+
+            sysPassApp.requests.getActionCall(
+                opts,
+                function (response) {
+                    // Display one outcome for all application results, including identity-dependent errors.
+                    finish([0, 1, 2].includes(response?.status));
+                },
+                function () {
+                    finish(false);
+                }
+            );
+        },
         passreset: function ($obj) {
             log.info("user:passreset");
 

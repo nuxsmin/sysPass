@@ -7766,3 +7766,39 @@ msgstr "Page %1$d of %2$d"
 #: app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc:66
 msgid "Sorted by views"
 msgstr "Sorted by views"
+
+#: app/modules/web/themes/material-blue/views/userPassReset/request.inc
+msgid "Reset password"
+msgstr "Reset password"
+
+#: app/modules/web/themes/material-blue/views/userPassReset/request.inc
+msgid "Requesting password reset…"
+msgstr "Requesting password reset…"
+
+#: app/modules/web/themes/material-blue/views/userPassReset/request.inc
+msgid "If the provided details match an eligible account, password reset instructions will be sent to the associated email address."
+msgstr "If the provided details match an eligible account, password reset instructions will be sent to the associated email address."
+
+#: app/modules/web/themes/material-blue/views/userPassReset/request.inc
+msgid "The request could not be completed. Please try again."
+msgstr "The request could not be completed. Please try again."
+
+#: app/modules/web/themes/material-blue/views/userPassReset/request.inc
+msgid "Enter your username and email address to request a password reset."
+msgstr "Enter your username and email address to request a password reset."
+
+#: app/modules/web/themes/material-blue/views/userPassReset/request.inc
+msgid "Enter your username."
+msgstr "Enter your username."
+
+#: app/modules/web/themes/material-blue/views/userPassReset/request.inc
+msgid "Enter a valid email address."
+msgstr "Enter a valid email address."
+
+#: app/modules/web/themes/material-blue/views/userPassReset/request.inc
+msgid "Request password reset"
+msgstr "Request password reset"
+
+#: app/modules/web/themes/material-blue/views/userPassReset/request.inc
+msgid "Back to sign in"
+msgstr "Back to sign in"

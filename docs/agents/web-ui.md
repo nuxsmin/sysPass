@@ -53,6 +53,14 @@ limitation and needs its own review of secret handling.
 
 ## Input fields and keyboard focus
 
+The sign-in and password-reset request pages share the authentication brand
+partial, compact card styles and footer. The request form shows field errors
+after a submission attempt and displays request progress and feedback inside
+the card. A completed application response shows the same conditional
+confirmation for eligible and ineligible requests. A transport failure leaves
+the entered values available for retry. The email link opens a separate
+password-entry page.
+
 Input fields must preserve the original MDL underlined geometry and animated
 indigo focus indicator. Do not add a redundant outline enclosing the field.
 Keyboard navigation must remain accessible: keep a clearly visible focus

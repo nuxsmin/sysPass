@@ -38,7 +38,7 @@ final class IndexController extends ControllerBase
     #[Action(ResponseType::PLAIN_TEXT)]
     public function indexAction(): ActionResponse
     {
-        $this->layoutHelper->getCustomLayout('request', strtolower($this->routeContextData->actionName));
+        $this->layoutHelper->getCustomLayout('request', 'password-reset-request');
 
         if (!$this->configData->isMailEnabled()) {
             ErrorUtil::showErrorInView($this->view, self::ERR_UNAVAILABLE, true, 'request');

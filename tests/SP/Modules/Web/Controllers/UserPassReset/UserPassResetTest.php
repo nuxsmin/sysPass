@@ -371,6 +371,10 @@ final class UserPassResetTest extends IntegrationTestCase
     public function checkIndex(string $output): void
     {
         self::assertStringContainsString('frmPassReset', $output);
+        self::assertMatchesRegularExpression('/<body class="sp-app password-reset-request"/', $output);
+        self::assertMatchesRegularExpression('/<h1[^>]*>Reset password<\/h1>/', $output);
+        self::assertStringContainsString('aria-describedby="reset-email-error"', $output);
+        self::assertStringContainsString('href="index.php">Back to sign in</a>', $output);
         self::assertStringContainsString('sp-auth-brand', $output);
         self::assertStringContainsString('syspass-stacked-primary.svg', $output);
         self::assertStringContainsString('sp-panel', $output);
