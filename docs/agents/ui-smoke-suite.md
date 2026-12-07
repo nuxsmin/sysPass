@@ -35,6 +35,23 @@ dedicated test authenticator. Save the displayed recovery codes, sign out,
 then sign in again to test the second-factor challenge. Use only synthetic
 data and a separate authenticator entry for the demo.
 
+### Capture demo email
+
+Standard setup starts Mailpit and prints the inbox URL, which defaults to
+`http://127.0.0.1:8025`. Set `MAILPIT_PORT` to change the localhost port.
+The Web and API containers use `mailpit:1025` on the Compose network.
+Mailpit captures messages locally and retains up to 100 messages for up to
+24 hours in temporary storage.
+
+Setup enables mail when the checkout has no SMTP server configured.
+Rerun standard setup to add Mailpit to an existing demo. If you have a
+saved SMTP server or provisioned the demo with `--installer`, set the
+SMTP server to `mailpit`, the port to `1025`, the sender to
+`syspass@demo.example.test`, and the recipient to `inbox@demo.example.test`
+in the sysPass mail settings. Enable mail and leave SMTP authentication
+and encryption disabled. Use **Send test email** and confirm the message
+appears in the Mailpit inbox.
+
 ### Debug the demo with Xdebug
 
 Run `./scripts/setup-demo.sh --xdebug` when provisioning a new demo to enable

@@ -24,7 +24,7 @@
 #   --xdebug        Enable request-triggered Xdebug for the Web and API demo.
 #
 # Environment overrides:
-#   COMPOSE_FILE, PHP_IMAGE, APP_PORT, APP_URL, APP_CONTAINER_NAME,
+#   COMPOSE_FILE, PHP_IMAGE, APP_PORT, APP_URL, MAILPIT_PORT, APP_CONTAINER_NAME,
 #   DB_CONTAINER_NAME, DB_NAME, DB_USER, DB_PASS,
 #   ADMIN_LOGIN, ADMIN_PASSWORD, MASTER_PASSWORD, APP_DEBUG,
 #   APP_SESSION_TIMEOUT, APP_UID, APP_GID, REPO_ROOT, DEMO_XDEBUG_SERVER
@@ -37,6 +37,7 @@ PHP_IMAGE="${PHP_IMAGE:-php-testing-composer:latest}"
 APP_CONTAINER_NAME="${APP_CONTAINER_NAME:-syspass-uw-app}"
 DB_CONTAINER_NAME="${DB_CONTAINER_NAME:-syspass-uw-db}"
 APP_PORT="${APP_PORT:-8080}"
+MAILPIT_PORT="${MAILPIT_PORT:-8025}"
 APP_URL="${APP_URL:-https://localhost:$APP_PORT}"
 APP_URL="${APP_URL%/}"
 DB_NAME="${DB_NAME:-syspass}"
@@ -54,7 +55,7 @@ TLS_DIR="$REPO_ROOT/app/config/demo-tls"
 DOCKER="${DOCKER_BIN:-docker}"
 
 export COMPOSE_FILE PHP_IMAGE APP_CONTAINER_NAME DB_CONTAINER_NAME
-export APP_PORT APP_URL DB_NAME DB_PASS APP_UID APP_GID REPO_ROOT
+export APP_PORT APP_URL MAILPIT_PORT DB_NAME DB_PASS APP_UID APP_GID REPO_ROOT
 
 BUILD_IMAGE=0
 RESET_DB=0
@@ -72,6 +73,7 @@ The stack is defined in build/docker-compose-demo.yml and uses a dedicated
 MariaDB container and volume. A fresh database is installed with the sysPass
 CLI (sp:install). Setup also provisions SQL and LDAP demo fixtures unless
 --no-fixtures is selected.
+The standard stack captures demo email in Mailpit on http://127.0.0.1:8025.
 
 The demo serves HTTPS with a locally generated certificate for localhost and
 127.0.0.1. OpenSSL is required for setup. Use the printed certificate to trust
@@ -93,7 +95,7 @@ Usage:
                   With --start, recreate only the existing demo's PHP services.
 
 Environment overrides:
-  COMPOSE_FILE, PHP_IMAGE, APP_PORT, APP_URL, APP_CONTAINER_NAME,
+  COMPOSE_FILE, PHP_IMAGE, APP_PORT, APP_URL, MAILPIT_PORT, APP_CONTAINER_NAME,
   DB_CONTAINER_NAME, DB_NAME, DB_USER, DB_PASS,
   ADMIN_LOGIN, ADMIN_PASSWORD, MASTER_PASSWORD, APP_DEBUG,
   APP_SESSION_TIMEOUT, APP_UID, APP_GID, REPO_ROOT
@@ -216,6 +218,12 @@ if [ "$ACTION" = down ]; then
   compose down --volumes
   echo "sysPass demo stack and volumes removed"
   exit 0
+fi
+
+COMPOSE_SERVICES="$(compose config --services)"
+DEMO_MAILPIT=0
+if grep -Fxq mailpit <<< "$COMPOSE_SERVICES"; then
+  DEMO_MAILPIT=1
 fi
 
 if [[ ! "$DB_NAME" =~ ^[A-Za-z0-9_]+$ ]]; then
@@ -498,6 +506,7 @@ if [ "$WEB_INSTALLER" -eq 0 ]; then
     -e APP_DEBUG="$APP_DEBUG" \
     -e APP_SESSION_TIMEOUT="$APP_SESSION_TIMEOUT" \
     -e APP_DEMO_LDAP="$LOAD_FIXTURES" \
+    -e APP_DEMO_MAILPIT="$DEMO_MAILPIT" \
     --entrypoint php \
     app scripts/configure-demo.php < /dev/null
 fi
@@ -549,6 +558,10 @@ Database connection
   User:            $DB_USER
   Password:        $DB_PASS
 EOF
+
+if [ "$DEMO_MAILPIT" -eq 1 ]; then
+  printf '\nMailpit inbox:    http://127.0.0.1:%s\n' "$MAILPIT_PORT"
+fi
 
 if [ "$LOAD_FIXTURES" -eq 1 ]; then
   cat <<'EOF'
