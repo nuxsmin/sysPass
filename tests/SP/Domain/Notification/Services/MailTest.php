@@ -27,6 +27,7 @@ namespace SP\Tests\Domain\Notification\Services;
 
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPMailer\PHPMailer\PHPMailer;
@@ -38,7 +39,9 @@ use SP\Domain\Notification\Dtos\MailMessage;
 use SP\Domain\Common\Services\ServiceException;
 use SP\Domain\Config\Ports\ConfigFileService;
 use SP\Domain\Core\Bootstrap\UriContextInterface;
+use SP\Domain\Core\Events\EventDispatcherInterface;
 use SP\Domain\Notification\Dtos\MailParams;
+use SP\Domain\Notification\MailerException;
 use SP\Domain\Notification\Ports\MailerInterface;
 use SP\Domain\Notification\Services\Mail;
 use SP\Domain\Notification\Services\PhpMailerService;
@@ -364,6 +367,68 @@ class MailTest extends UnitaryTestCase
         $this->expectExceptionMessage('Error while sending the email');
 
         $this->mail->send('test', $to, $message);
+    }
+
+    #[Test]
+    #[TestWith([false, 'Transport returned failure'], 'transport returns false')]
+    #[TestWith([true, 'transport code 550'], 'transport throws')]
+    public function sensitiveMailReportsSubmissionFailurePrivately(bool $transportThrows, string $diagnostic): void
+    {
+        $dispatcher = $this->createMock(EventDispatcherInterface::class);
+        $dispatcher->expects(self::never())->method('notify');
+        $send = $this->mailer->expects(self::once())->method('send');
+        if ($transportThrows) {
+            $send->willThrowException(new RuntimeException('Synthetic transport details', 550));
+        } else {
+            $send->willReturn(false);
+        }
+
+        $this->assertSensitiveMailFailure($dispatcher, MailerException::SUBMISSION_FAILED, $diagnostic);
+    }
+
+    #[Test]
+    public function sensitiveMailKeepsAuditFailureDistinctAfterSubmission(): void
+    {
+        $this->mailer->expects(self::once())->method('send')->willReturn(true);
+        $dispatcher = $this->createMock(EventDispatcherInterface::class);
+        $dispatcher->expects(self::once())->method('notify')->with('send.mail')
+            ->willThrowException(new RuntimeException('Synthetic audit details', 551));
+
+        $this->assertSensitiveMailFailure(
+            $dispatcher,
+            MailerException::AUDIT_FAILED,
+            'Mail audit receiver failed (RuntimeException, code 551)'
+        );
+    }
+
+    private function assertSensitiveMailFailure(
+        EventDispatcherInterface $dispatcher,
+        int $code,
+        string $diagnostic
+    ): void {
+        $this->mailer->method('addAddress')->willReturnSelf();
+        $this->mailer->method('isHtml')->willReturnSelf();
+        $this->mailer->method('subject')->willReturnSelf();
+        $this->mailer->method('body')->willReturnSelf();
+        $mail = new Mail(
+            $this->config,
+            $dispatcher,
+            $this->context,
+            $this->mailer,
+            $this->createStub(UriContextInterface::class),
+            new MailMessageFormatter()
+        );
+
+        try {
+            $mail->send('Password Change', 'recipient@example.test', new MailMessage(sensitive: true));
+            self::fail('Expected a mail failure');
+        } catch (MailerException $failure) {
+            self::assertSame($code, $failure->getCode());
+            self::assertSame('Error while sending the email', $failure->getMessage());
+            self::assertNull($failure->getHint());
+            self::assertNull($failure->getPrevious());
+            self::assertSame($diagnostic, $failure->getDiagnosticDetail());
+        }
     }
 
     #[Test]
