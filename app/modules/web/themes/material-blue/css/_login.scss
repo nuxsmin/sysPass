@@ -145,6 +145,11 @@ body.password-reset-request #box-pub-noheader #box-login {
     margin: 0;
   }
 
+  // The confirmation heading receives programmatic focus to announce the new state.
+  #reset-title[tabindex="-1"]:focus {
+    outline: none;
+  }
+
   .sp-reset-feedback:focus,
   #box-actions a:focus-visible {
     outline: 2px solid var(--sp-focus);

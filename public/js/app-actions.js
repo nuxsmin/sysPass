@@ -1074,15 +1074,35 @@ sysPass.Actions = function (log) {
             feedback.textContent = form.dataset.pending;
 
             const finish = function (completed) {
-                const keepFocus = form.contains(document.activeElement) || document.activeElement === document.body;
+                const activeElement = document.activeElement;
+                const keepFocus = form.contains(activeElement) || activeElement === document.body;
                 submit.removeAttribute("aria-disabled");
                 for (const field of fields) {
                     field.readOnly = false;
                 }
                 if (completed) {
+                    const heading = document.getElementById("reset-title");
+                    const message = document.getElementById("reset-confirmation");
+                    const initialActions = document.getElementById("box-actions");
+                    const moveFocus = keepFocus || initialActions.contains(activeElement) || activeElement === feedback;
                     form.hidden = true;
+                    initialActions.hidden = true;
+                    message.hidden = false;
+                    document.getElementById("reset-confirmation-actions").hidden = false;
+                    heading.textContent = heading.dataset.confirmation;
+                    heading.setAttribute("aria-describedby", "reset-confirmation");
+
+                    if (moveFocus) {
+                        feedback.textContent = "";
+                        heading.setAttribute("tabindex", "-1");
+                        heading.focus();
+                    } else {
+                        feedback.classList.add("sp-sr-only");
+                        feedback.textContent = heading.textContent + " " + message.textContent;
+                    }
+                    return;
                 }
-                feedback.textContent = completed ? form.dataset.confirmation : form.dataset.failure;
+                feedback.textContent = form.dataset.failure;
                 if (keepFocus) {
                     feedback.focus();
                 }

@@ -12,12 +12,13 @@ $escape = static fn(string $text): string => htmlspecialchars($text, ENT_QUOTES 
 <div id="box-pub-noheader">
     <?php include $this->includePartial('auth-brand'); ?>
     <main id="box-login" class="box-form sp-panel round" aria-labelledby="reset-title">
-        <h1 id="reset-title" class="sp-auth-title"><?= $escape(__('Reset password')) ?></h1>
+        <h1 id="reset-title" class="sp-auth-title"
+            data-confirmation="<?= $escape(__('Request submitted')) ?>"><?= $escape(__('Reset password')) ?></h1>
         <p id="reset-feedback" class="sp-reset-feedback" role="status" tabindex="-1"></p>
+        <p id="reset-confirmation" class="sp-reset-feedback" hidden><?= $escape(__('If the provided details match an eligible account, password reset instructions will be sent to the associated email address.')) ?></p>
         <form id="frmPassReset" action="index.php?r=userPassReset/saveRequest" method="post" class="form-action"
               data-onsubmit="user/requestPasswordReset" data-action-route="userPassReset/saveRequest"
               data-pending="<?= $escape(__('Requesting password reset…')) ?>"
-              data-confirmation="<?= $escape(__('If the provided details match an eligible account, password reset instructions will be sent to the associated email address.')) ?>"
               data-failure="<?= $escape(__('The request could not be completed. Please try again.')) ?>"
               aria-describedby="reset-intro" novalidate>
             <p id="reset-intro"><?= $escape(__('Enter your username and email address to request a password reset.')) ?></p>
@@ -49,6 +50,9 @@ $escape = static fn(string $text): string => htmlspecialchars($text, ENT_QUOTES 
         </form>
         <div id="box-actions">
             <a href="index.php"><?= $escape(__('Back to sign in')) ?></a>
+        </div>
+        <div id="reset-confirmation-actions" class="sp-auth-actions" hidden>
+            <a class="mdl-button sp-btn-primary sp-auth-primary" href="index.php"><?= $escape(__('Back to sign in')) ?></a>
         </div>
     </main>
 </div>

@@ -370,6 +370,7 @@ final class UserPassResetTest extends IntegrationTestCase
 
     public function checkIndex(string $output): void
     {
+        self::assertMatchesRegularExpression('~r=resource%2Fjs(?:&|&amp;)g=1(?:&|&amp;)v=[a-f0-9]{40}~', $output);
         self::assertStringContainsString('frmPassReset', $output);
         self::assertMatchesRegularExpression('/<body class="sp-app password-reset-request"/', $output);
         self::assertMatchesRegularExpression('/<h1[^>]*>Reset password<\/h1>/', $output);

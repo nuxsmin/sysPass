@@ -57,9 +57,13 @@ The sign-in and password-reset request pages share the authentication brand
 partial, compact card styles and footer. The request form shows field errors
 after a submission attempt and displays request progress and feedback inside
 the card. A completed application response shows the same conditional
-confirmation for eligible and ineligible requests. A transport failure leaves
-the entered values available for retry. The email link opens a separate
-password-entry page.
+confirmation for eligible and ineligible requests. If the currently focused
+control disappears, focus moves to the “Request submitted” heading, which is
+described by the confirmation text. The primary “Back to sign in” link is next
+in the tab order. If focus is already on a control that stays visible, the
+status region announces the confirmation while focus stays in place. A
+transport failure leaves the entered values available for retry. The email
+link opens a separate password-entry page.
 
 Input fields must preserve the original MDL underlined geometry and animated
 indigo focus indicator. Do not add a redundant outline enclosing the field.

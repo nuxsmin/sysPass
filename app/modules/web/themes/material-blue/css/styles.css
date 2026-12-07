@@ -4714,6 +4714,9 @@ body.password-reset-request #box-pub-noheader #box-login .sp-reset-feedback {
 body.password-reset-request #box-pub-noheader #box-login .sp-reset-feedback:empty {
   margin: 0;
 }
+body.password-reset-request #box-pub-noheader #box-login #reset-title[tabindex="-1"]:focus {
+  outline: none;
+}
 body.password-reset-request #box-pub-noheader #box-login .sp-reset-feedback:focus,
 body.password-reset-request #box-pub-noheader #box-login #box-actions a:focus-visible {
   outline: 2px solid var(--sp-focus);

@@ -176,7 +176,7 @@ final class LayoutHelper extends HelperBase
         $this->view->append('jsLinks', $jsUriApp->getUriSigned($this->configData->getPasswordSalt()));
 
         $jsUriVendor = new Uri($baseUrl);
-        $jsUriVendor->addParams(['_r' => 'resource/js', 'g' => 1]);
+        $jsUriVendor->addParams(['_r' => 'resource/js', 'g' => 1, '_v' => sha1($version)]);
 
         $this->view->append('jsLinks', $jsUriVendor->getUriSigned($this->configData->getPasswordSalt()));
 
