@@ -35,6 +35,18 @@ use SP\Domain\Config\Adapters\ConfigData;
 final class ConfigDataTest extends TestCase
 {
     #[Test]
+    public function testBlankStoredEventSelectionsAreIgnored(): void
+    {
+        $config = ConfigData::fromStorage([
+            'logEvents' => '',
+            'mailEvents' => ['create.account', '', 'edit.account'],
+        ]);
+
+        self::assertSame([], $config->getLogEvents());
+        self::assertSame([0 => 'create.account', 2 => 'edit.account'], $config->getMailEvents());
+    }
+
+    #[Test]
     public function testNullLdapUserFilterAttributesReturnAnEmptyArray(): void
     {
         $config = new ConfigData();

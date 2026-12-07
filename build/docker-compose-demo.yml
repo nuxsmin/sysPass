@@ -92,12 +92,22 @@ services:
       - "host.docker.internal:host-gateway"
     command: *demo_php_server
 
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    environment:
+      MP_DISABLE_VERSION_CHECK: "true"
+      MP_MAX_MESSAGES: "100"
+      MP_MAX_AGE: 24h
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
+
   web:
     image: nginx:1.27-alpine
     container_name: ${WEB_CONTAINER_NAME:-syspass-uw-web}
     depends_on:
       - app
       - api
+      - mailpit
     environment:
       REPO_ROOT: ${REPO_ROOT:?REPO_ROOT is required}
     volumes:

@@ -8662,3 +8662,39 @@ msgstr "Página %1$d de %2$d"
 #: app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc:66
 msgid "Sorted by views"
 msgstr "Ordenadas por visitas"
+
+#: app/modules/web/themes/material-blue/views/userPassReset/request.inc
+msgid "Reset password"
+msgstr "Restablecer contraseña"
+
+#: app/modules/web/themes/material-blue/views/userPassReset/request.inc
+msgid "Requesting password reset…"
+msgstr "Solicitando el restablecimiento de la contraseña…"
+
+#: app/modules/web/themes/material-blue/views/userPassReset/request.inc
+msgid "If the provided details match an eligible account, password reset instructions will be sent to the associated email address."
+msgstr "Si los datos proporcionados coinciden con una cuenta que admite el restablecimiento, se enviarán las instrucciones a la dirección de correo electrónico asociada."
+
+#: app/modules/web/themes/material-blue/views/userPassReset/request.inc
+msgid "The request could not be completed. Please try again."
+msgstr "No se pudo completar la solicitud. Inténtalo de nuevo."
+
+#: app/modules/web/themes/material-blue/views/userPassReset/request.inc
+msgid "Enter your username and email address to request a password reset."
+msgstr "Introduce tu nombre de usuario y tu dirección de correo electrónico para solicitar el restablecimiento de la contraseña."
+
+#: app/modules/web/themes/material-blue/views/userPassReset/request.inc
+msgid "Enter your username."
+msgstr "Introduce tu nombre de usuario."
+
+#: app/modules/web/themes/material-blue/views/userPassReset/request.inc
+msgid "Enter a valid email address."
+msgstr "Introduce una dirección de correo electrónico válida."
+
+#: app/modules/web/themes/material-blue/views/userPassReset/request.inc
+msgid "Request password reset"
+msgstr "Solicitar el restablecimiento de la contraseña"
+
+#: app/modules/web/themes/material-blue/views/userPassReset/request.inc
+msgid "Back to sign in"
+msgstr "Volver al inicio de sesión"

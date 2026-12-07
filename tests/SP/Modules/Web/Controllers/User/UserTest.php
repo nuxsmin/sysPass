@@ -28,17 +28,22 @@ namespace SP\Modules\Web\Controllers\User;
 
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use SP\Core\Context\Session;
 use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Database\Dtos\QueryResult;
+use SP\Domain\Notification\Dtos\MailMessage;
+use SP\Domain\Notification\MailerException;
+use SP\Domain\Notification\Ports\MailService;
 use SP\Domain\Totp\Dtos\TotpPolicyState;
 use SP\Domain\Totp\Ports\TotpPolicyRepository;
 use SP\Domain\Totp\Ports\TotpRecoveryService;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\User;
+use SP\Domain\User\Ports\UserPassRecoverService;
 use SP\Infrastructure\Database\QueryData;
 use SP\Tests\BodyChecker;
 use SP\Tests\Generators\UserDataGenerator;
@@ -95,6 +100,47 @@ final class UserTest extends IntegrationTestCase
     public function saveCreate(): void
     {
         $this->runRoute('post', 'user/saveCreate', [], $this->buildUserPayload());
+    }
+
+    #[Test]
+    #[TestWith([false], 'SMTP submission failure')]
+    #[TestWith([true], 'audit receiver failure after submission')]
+    public function saveCreateKeepsPasswordChangeMailDiagnosticsPrivate(bool $auditFailed): void
+    {
+        $recover = $this->createStub(UserPassRecoverService::class);
+        $recover->method('requestForUserId')->willReturn('synthetic-token');
+        $recover->method('getMailMessage')->willReturn(new MailMessage(sensitive: true));
+
+        $mail = $this->createMock(MailService::class);
+        $mail->expects(self::once())->method('send')->willThrowException(
+            $auditFailed
+                ? MailerException::auditFailed(new \RuntimeException('Synthetic receiver details', 551))
+                : MailerException::submissionFailed(550)
+        );
+
+        $request = self::buildRequest(
+            'post',
+            'index.php',
+            ['r' => 'user/saveCreate'],
+            array_merge($this->buildUserPayload(), ['changepass_enabled' => '1'])
+        );
+        $container = $this->buildContainer($request, [
+            UserPassRecoverService::class => $recover,
+            MailService::class => $mail,
+        ]);
+        ob_start();
+        try {
+            self::runApp($container);
+        } finally {
+            ob_end_clean();
+        }
+
+        $response = $container->get(\Klein\Response::class);
+        self::assertSame(200, $response->code());
+        self::assertSame(
+            ['status' => 'ERROR', 'description' => 'Error while sending the email', 'data' => null],
+            json_decode((string)$response->body(), true, flags: JSON_THROW_ON_ERROR)
+        );
     }
 
     #[Test]

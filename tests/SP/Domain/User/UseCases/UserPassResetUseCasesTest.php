@@ -100,7 +100,7 @@ final class UserPassResetUseCasesTest extends TestCase
         self::assertNotNull($event);
         self::assertSame('request.user.passReset', $event['name']);
         self::assertSame(
-            sprintf("Password Recovery\nRequested for: %s (user@example.com)", $this->user->getLogin()),
+            'Password Recovery',
             (new EventMessageFormatter())->composeText($event['message'])
         );
     }

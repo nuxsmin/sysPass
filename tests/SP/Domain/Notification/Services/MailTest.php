@@ -27,8 +27,11 @@ namespace SP\Tests\Domain\Notification\Services;
 
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\PHPMailer\SMTP;
 use RuntimeException;
 use SP\Domain\Core\Context\ContextException;
 use SP\Core\Messages\MailMessageFormatter;
@@ -36,9 +39,12 @@ use SP\Domain\Notification\Dtos\MailMessage;
 use SP\Domain\Common\Services\ServiceException;
 use SP\Domain\Config\Ports\ConfigFileService;
 use SP\Domain\Core\Bootstrap\UriContextInterface;
+use SP\Domain\Core\Events\EventDispatcherInterface;
 use SP\Domain\Notification\Dtos\MailParams;
+use SP\Domain\Notification\MailerException;
 use SP\Domain\Notification\Ports\MailerInterface;
 use SP\Domain\Notification\Services\Mail;
+use SP\Domain\Notification\Services\PhpMailerService;
 use SP\Tests\Generators\ConfigDataGenerator;
 use SP\Tests\UnitaryTestCase;
 
@@ -51,6 +57,79 @@ class MailTest extends UnitaryTestCase
 
     private Mail                       $mail;
     private MailerInterface|MockObject $mailer;
+
+    #[Test]
+    public function consecutiveMessagesKeepTheirRecipientsIsolated(): void
+    {
+        $recipients = new \ArrayObject();
+        $transport = new class ($recipients) extends PHPMailer {
+            public function __construct(private readonly \ArrayObject $recipients)
+            {
+                parent::__construct();
+            }
+
+            public function send(): bool
+            {
+                $this->recipients[] = array_column($this->getToAddresses(), 0);
+
+                return true;
+            }
+        };
+        $mail = new Mail(
+            $this->config,
+            $this->eventDispatcherStub,
+            $this->context,
+            new PhpMailerService($transport),
+            $this->createStub(UriContextInterface::class),
+            new MailMessageFormatter()
+        );
+
+        $mail->send('Tracking notification', 'operator@example.test', new MailMessage());
+        $mail->send('Password Change', 'recipient@example.test', new MailMessage(sensitive: true));
+
+        self::assertSame(
+            [['operator@example.test'], ['recipient@example.test']],
+            $recipients->getArrayCopy()
+        );
+    }
+
+    #[Test]
+    public function sensitiveMailDisablesSmtpDebugOnItsOwnMessage(): void
+    {
+        $debugLevels = new \ArrayObject();
+        $transport = new class ($debugLevels) extends PHPMailer {
+            public function __construct(private readonly \ArrayObject $debugLevels)
+            {
+                parent::__construct();
+            }
+
+            public function send(): bool
+            {
+                $this->debugLevels[] = [$this->SMTPDebug, $this->getSMTPInstance()->getDebugLevel()];
+
+                return true;
+            }
+        };
+        $transport->getSMTPInstance()->setDebugLevel(SMTP::DEBUG_SERVER);
+        $mailer = (new PhpMailerService($transport, debug: true))
+            ->configure(Mail::getParamsFromConfig($this->config->getConfigData()));
+        $mail = new Mail(
+            $this->config,
+            $this->eventDispatcherStub,
+            $this->context,
+            $mailer,
+            $this->createStub(UriContextInterface::class),
+            new MailMessageFormatter()
+        );
+
+        $mail->send('Password Change', 'recipient@example.test', new MailMessage(sensitive: true));
+        $mail->send('Ordinary notification', 'operator@example.test', new MailMessage());
+
+        self::assertSame(
+            [[SMTP::DEBUG_OFF, SMTP::DEBUG_OFF], [SMTP::DEBUG_SERVER, SMTP::DEBUG_SERVER]],
+            $debugLevels->getArrayCopy()
+        );
+    }
 
     /**
      * @throws ServiceException
@@ -87,7 +166,8 @@ class MailTest extends UnitaryTestCase
 
         $this->mailer
             ->expects($this->once())
-            ->method('send');
+            ->method('send')
+            ->willReturn(true);
 
         $this->mail->send('test', $to, $message);
     }
@@ -127,7 +207,8 @@ class MailTest extends UnitaryTestCase
 
         $this->mailer
             ->expects($this->once())
-            ->method('send');
+            ->method('send')
+            ->willReturn(true);
 
         $this->mail->send('test', $to, $message);
     }
@@ -289,6 +370,68 @@ class MailTest extends UnitaryTestCase
     }
 
     #[Test]
+    #[TestWith([false, 'Transport returned failure'], 'transport returns false')]
+    #[TestWith([true, 'transport code 550'], 'transport throws')]
+    public function sensitiveMailReportsSubmissionFailurePrivately(bool $transportThrows, string $diagnostic): void
+    {
+        $dispatcher = $this->createMock(EventDispatcherInterface::class);
+        $dispatcher->expects(self::never())->method('notify');
+        $send = $this->mailer->expects(self::once())->method('send');
+        if ($transportThrows) {
+            $send->willThrowException(new RuntimeException('Synthetic transport details', 550));
+        } else {
+            $send->willReturn(false);
+        }
+
+        $this->assertSensitiveMailFailure($dispatcher, MailerException::SUBMISSION_FAILED, $diagnostic);
+    }
+
+    #[Test]
+    public function sensitiveMailKeepsAuditFailureDistinctAfterSubmission(): void
+    {
+        $this->mailer->expects(self::once())->method('send')->willReturn(true);
+        $dispatcher = $this->createMock(EventDispatcherInterface::class);
+        $dispatcher->expects(self::once())->method('notify')->with('send.mail')
+            ->willThrowException(new RuntimeException('Synthetic audit details', 551));
+
+        $this->assertSensitiveMailFailure(
+            $dispatcher,
+            MailerException::AUDIT_FAILED,
+            'Mail audit receiver failed (RuntimeException, code 551)'
+        );
+    }
+
+    private function assertSensitiveMailFailure(
+        EventDispatcherInterface $dispatcher,
+        int $code,
+        string $diagnostic
+    ): void {
+        $this->mailer->method('addAddress')->willReturnSelf();
+        $this->mailer->method('isHtml')->willReturnSelf();
+        $this->mailer->method('subject')->willReturnSelf();
+        $this->mailer->method('body')->willReturnSelf();
+        $mail = new Mail(
+            $this->config,
+            $dispatcher,
+            $this->context,
+            $this->mailer,
+            $this->createStub(UriContextInterface::class),
+            new MailMessageFormatter()
+        );
+
+        try {
+            $mail->send('Password Change', 'recipient@example.test', new MailMessage(sensitive: true));
+            self::fail('Expected a mail failure');
+        } catch (MailerException $failure) {
+            self::assertSame($code, $failure->getCode());
+            self::assertSame('Error while sending the email', $failure->getMessage());
+            self::assertNull($failure->getHint());
+            self::assertNull($failure->getPrevious());
+            self::assertSame($diagnostic, $failure->getDiagnosticDetail());
+        }
+    }
+
+    #[Test]
     public function testGetParamsFromConfig()
     {
         $configData = $this->config->getConfigData();
@@ -334,6 +477,7 @@ class MailTest extends UnitaryTestCase
         parent::setUp();
 
         $this->mailer = $this->createMock(MailerInterface::class);
+        $this->mailer->method('newMessage')->willReturnSelf();
         $uriContext = $this->createMock(UriContextInterface::class);
         $this->mail = new Mail(
             $this->config,

@@ -39,9 +39,11 @@ use SP\Domain\Core\AppInfoInterface;
 use SP\Domain\Core\Bootstrap\UriContextInterface;
 use SP\Domain\Common\Providers\Html;
 use SP\Domain\Notification\Dtos\MailParams;
+use SP\Domain\Notification\MailerException;
 use SP\Domain\Notification\Ports\MailerInterface;
 use SP\Domain\Notification\Ports\MailMessageFormatterInterface;
 use SP\Domain\Notification\Ports\MailService;
+use Throwable;
 
 use function SP\__u;
 
@@ -123,26 +125,29 @@ final class Mail extends Service implements MailService
      * @param array|string $to
      * @param MailMessage $mailMessage
      *
+     * @throws MailerException
      * @throws ServiceException
      */
     public function send(string $subject, string|array $to, MailMessage $mailMessage): void
     {
+        $mailer = $this->mailer->newMessage($mailMessage->sensitive);
+
         if (!is_array($to)) {
             $to = [$to];
         }
 
         foreach ($to as $addr) {
-            $this->mailer->addAddress($addr);
+            $mailer->addAddress($addr);
         }
 
         $mailMessage->setFooter($this->getEmailFooter());
 
-        $this->mailer
+        $mailer
             ->isHTML()
             ->subject($this->getSubjectForAction($subject))
             ->body($this->mailMessageFormatter->composeHtml($mailMessage));
 
-        $this->sendMail();
+        $this->sendMail($mailer, $mailMessage->sensitive);
     }
 
     /**
@@ -158,33 +163,38 @@ final class Mail extends Service implements MailService
     /**
      * @throws ServiceException
      */
-    private function sendMail(): void
+    private function sendMail(MailerInterface $mailer, bool $sensitive): void
     {
         try {
-            $this->mailer->send();
-
-            $this->eventDispatcher->notify(
-                'send.mail',
-                new Event(
-                    $this,
-                    EventMessage::build()
-                        ->addDescription(__u('Email sent'))
-                        ->addDetail(
-                            __u('Recipient'),
-                            implode(
-                                ',',
-                                array_map(
-                                    static fn($value) => $value[0],
-                                    $this->mailer->getToAddresses()
-                                )
-                            )
-                        )
-                )
-            );
+            if (!$mailer->send()) {
+                throw MailerException::submissionFailed();
+            }
         } catch (Exception $e) {
+            if ($sensitive) {
+                // The caller records a sanitized diagnostic, so avoid forwarding transport text.
+                throw $e instanceof MailerException && $e->getCode() === MailerException::SUBMISSION_FAILED
+                    ? $e
+                    : MailerException::submissionFailed((int)$e->getCode());
+            }
+
             $this->eventDispatcher->notify('exception', new Event($e));
 
             throw ServiceException::error(__u('Error while sending the email'));
+        }
+
+        $event = EventMessage::build()->addDescription(__u('Email sent'));
+
+        if (!$sensitive) {
+            $event->addDetail(
+                __u('Recipient'),
+                implode(',', array_column($mailer->getToAddresses(), 0))
+            );
+        }
+
+        try {
+            $this->eventDispatcher->notify('send.mail', new Event($this, $event));
+        } catch (Throwable $e) {
+            throw MailerException::auditFailed($e);
         }
     }
 }

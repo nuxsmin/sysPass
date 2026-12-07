@@ -267,6 +267,80 @@ function makeForm(dataMap) {
     return element;
 }
 
+test("processed recovery requests replace the form with one accessible confirmation", function () {
+    for (const [status, delayedFocus] of [[0, "submit"], [1, "initialReturn"], [2, "footer"]]) {
+        const {actions, record} = setup();
+        const statusClasses = new Set();
+        const announcements = [];
+        const feedback = {
+            classList: statusClasses,
+            set textContent(value) { announcements.push(value); },
+            focus: () => assert.fail("Status should not receive focus")
+        };
+        const heading = {
+            dataset: {confirmation: "Request submitted"},
+            setAttribute(name, value) { this[name] = value; },
+            focus() { document.activeElement = this; }
+        };
+        const message = {hidden: true, textContent: "Generic confirmation"};
+        const confirmationActions = {hidden: true};
+        const initialReturn = {};
+        const footer = {};
+        const initialActions = {hidden: false, contains: (element) => element === initialReturn};
+        const elements = {
+            "reset-feedback": feedback,
+            "reset-title": heading,
+            "reset-confirmation": message,
+            "reset-confirmation-actions": confirmationActions,
+            "box-actions": initialActions,
+            error: {}
+        };
+        const field = {
+            validity: {valid: true},
+            value: "synthetic",
+            getAttribute: () => "error",
+            removeAttribute() {}
+        };
+        const submit = {
+            hasAttribute: () => false,
+            setAttribute() {},
+            removeAttribute() {}
+        };
+        const form = {
+            hidden: false,
+            elements: {login: field, email: field},
+            dataset: {pending: "Pending"},
+            querySelector: () => submit,
+            contains: (element) => element === submit
+        };
+        document.activeElement = submit;
+        document.getElementById = (id) => elements[id];
+        const $form = makeForm({"action-route": "userPassReset/saveRequest"});
+        $form[0] = form;
+
+        actions.user.requestPasswordReset($form);
+        assert.deepEqual(announcements, ["Pending"]);
+        document.activeElement = {submit, initialReturn, footer}[delayedFocus];
+        record.calls[0].callback({status, message: "Internal result"});
+
+        assert.equal(heading.textContent, "Request submitted");
+        if (delayedFocus === "footer") {
+            assert.equal(document.activeElement, footer);
+            assert.equal(statusClasses.has("sp-sr-only"), true);
+            assert.deepEqual(announcements, ["Pending", "Request submitted Generic confirmation"]);
+        } else {
+            assert.equal(document.activeElement, heading);
+            assert.equal(heading.tabindex, "-1");
+            assert.equal(heading["aria-describedby"], "reset-confirmation");
+            assert.deepEqual(announcements, ["Pending", ""]);
+        }
+        assert.equal(form.hidden, true);
+        assert.equal(initialActions.hidden, true);
+        assert.equal(message.hidden, false);
+        assert.equal(confirmationActions.hidden, false);
+    }
+});
+
 test("history password copy uses the shared copy action without a recursive handler", function () {
     const context = setup();
     const control = makeElement({"action-route": "account/copyPassHistory", "parent-id": 0, "item-id": 5});
