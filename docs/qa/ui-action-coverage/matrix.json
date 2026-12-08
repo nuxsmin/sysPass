@@ -23860,7 +23860,7 @@
       "binding_id": "UI-ADM-ITEMS-SAVE-B-TAG-CREATE",
       "backend_action_id": "ACT-GET-TAG-CREATE",
       "category": "success",
-      "expected_outcome": "200 + form; then `OK` + refresh the active tab",
+      "expected_outcome": "Selecting New Tag in the admin Tags tab sends an Ajax GET tag/create. HTTP 200 with JSON OK opens the empty Tag form bound to appMgmt/save and tag/saveCreate.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -23870,7 +23870,7 @@
       "binding_id": "UI-ADM-ITEMS-SAVE-B-TAG-CREATE",
       "backend_action_id": "ACT-GET-TAG-CREATE",
       "category": "rejection",
-      "expected_outcome": "JSON `ERROR` via `msg.out`; form stays open",
+      "expected_outcome": "Selecting New Tag and receiving HTTP 200 with JSON ERROR displays the returned error toast and keeps the Tags grid visible. No popup, success toast, tag save, or manager refresh follows.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -47354,16 +47354,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ADMIN-TAG-OPEN-SUCCESS-BROWSER"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-TAG-CREATE-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-TAG-CREATE-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-TAG-CREATE-SUCCESS-BROWSER-WIRING-2",
+        "EV-ADMIN-TAG-OPEN-SUCCESS-REVIEWED",
+        "EV-ADMIN-TAG-OPEN-SUCCESS-REVIEWED-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-SAVE-B-TAG-CREATE-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "83d21f0fe2c085fcfcdbe75bdbeb36a28d85e9a4"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-TAG-CREATE-REJECTION-BROWSER-WIRING",
@@ -47371,16 +47374,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ADMIN-TAG-OPEN-REJECTION-BROWSER"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-TAG-CREATE-REJECTION-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-TAG-CREATE-REJECTION-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-TAG-CREATE-REJECTION-BROWSER-WIRING-2",
+        "EV-ADMIN-TAG-OPEN-REJECTION-REVIEWED",
+        "EV-ADMIN-TAG-OPEN-REJECTION-REVIEWED-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-SAVE-B-TAG-CREATE-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "83d21f0fe2c085fcfcdbe75bdbeb36a28d85e9a4"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-TAG-EDIT-SUCCESS-BROWSER-WIRING",
@@ -67489,6 +67495,40 @@
         "REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-REJECTION-BROWSER-WIRING",
         "REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-READ-BACK-BROWSER-WRITE"
+      ]
+    },
+    {
+      "id": "TEST-ADMIN-TAG-OPEN-SUCCESS-BROWSER",
+      "locator": {
+        "path": "tests/ui/specs/tagEdit.write.spec.ts",
+        "line": 171
+      },
+      "case": "New Tag Save creates a tag and rejects a duplicate without changing it",
+      "layer": "browser_wiring",
+      "assertions": "Selecting New Tag in the admin Tags tab sends an Ajax GET tag/create. HTTP 200 with JSON OK opens the empty Tag form bound to appMgmt/save and tag/saveCreate. The same case exercises the rendered Save, active-tab refresh and real duplicate rejection, with independent authorized tag/search readbacks.",
+      "mocking": "Seeded administrator and disposable synthetic tag. The form-opening GET, subsequent saves and independent searches use the live Web server.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "Reporting-only WRITE, tagEdit.write.spec.ts subset",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-CREATE-SUCCESS-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-ADMIN-TAG-OPEN-REJECTION-BROWSER",
+      "locator": {
+        "path": "tests/ui/specs/tagEdit.write.spec.ts",
+        "line": 270
+      },
+      "case": "New Tag open shows the error and keeps the Tags grid",
+      "layer": "browser_wiring",
+      "assertions": "Selecting New Tag and receiving HTTP 200 with JSON ERROR displays the returned error toast and keeps the Tags grid visible. No popup, success toast, tag save, or manager refresh follows.",
+      "mocking": "Seeded administrator. Playwright supplies a synthetic JSON ERROR envelope only for the exact form-opening GET to test the client response handler.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "Reporting-only WRITE, tagEdit.write.spec.ts subset",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-CREATE-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -146962,6 +147002,78 @@
       "case_titles": [
         "New Tag Save creates a tag and rejects a duplicate without changing it"
       ]
+    },
+    {
+      "id": "EV-ADMIN-TAG-OPEN-SUCCESS-REVIEWED",
+      "type": "source_inspection",
+      "commit": "83d21f0fe2c085fcfcdbe75bdbeb36a28d85e9a4",
+      "test_id": "TEST-ADMIN-TAG-OPEN-SUCCESS-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-CREATE-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/tagEdit.write.spec.ts",
+        "line": 171
+      },
+      "run_id": null,
+      "detail": "Selecting New Tag in the admin Tags tab sends an Ajax GET tag/create. HTTP 200 with JSON OK opens the empty Tag form bound to appMgmt/save and tag/saveCreate.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-TAG-OPEN-SUCCESS-REVIEWED-RUN",
+      "type": "local_test_execution",
+      "commit": "83d21f0fe2c085fcfcdbe75bdbeb36a28d85e9a4",
+      "test_id": "TEST-ADMIN-TAG-OPEN-SUCCESS-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-CREATE-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/tagEdit.write.spec.ts",
+        "line": 171
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-TAG-OPEN-20261208",
+      "detail": "Retained JUnit reports this exact Chromium case passed on its first attempt in the reporting-only Tag WRITE subset.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New Tag Save creates a tag and rejects a duplicate without changing it"
+      ]
+    },
+    {
+      "id": "EV-ADMIN-TAG-OPEN-REJECTION-REVIEWED",
+      "type": "source_inspection",
+      "commit": "83d21f0fe2c085fcfcdbe75bdbeb36a28d85e9a4",
+      "test_id": "TEST-ADMIN-TAG-OPEN-REJECTION-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-CREATE-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/tagEdit.write.spec.ts",
+        "line": 270
+      },
+      "run_id": null,
+      "detail": "Selecting New Tag and receiving HTTP 200 with JSON ERROR displays the returned error toast and keeps the Tags grid visible. No popup, success toast, tag save, or manager refresh follows.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-TAG-OPEN-REJECTION-REVIEWED-RUN",
+      "type": "local_test_execution",
+      "commit": "83d21f0fe2c085fcfcdbe75bdbeb36a28d85e9a4",
+      "test_id": "TEST-ADMIN-TAG-OPEN-REJECTION-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-CREATE-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/tagEdit.write.spec.ts",
+        "line": 270
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-TAG-OPEN-20261208",
+      "detail": "Retained JUnit reports this exact Chromium case passed on its first attempt in the reporting-only Tag WRITE subset.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New Tag open shows the error and keeps the Tags grid"
+      ]
     }
   ],
   "gaps": [
@@ -150732,26 +150844,6 @@
       ],
       "category": "add_ui_failure_test",
       "description": "Reviewed WIRING/WRITE and other committed browser specs for client/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-SAVE-B-TAG-CREATE-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-CREATE-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for tag/create in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-SAVE-B-TAG-CREATE-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-CREATE-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for tag/create in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
       "blocking_ids": [],
       "security": false
     },
@@ -164305,6 +164397,35 @@
       "artifact_sha256": "490bcdcfd072705e5a40efead415e702c5c9d56bf90b10686f5ec732ec9b08e8",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.qGxDPe-20261208T050710Z/junit.xml",
       "case_artifact_sha256": "cfaa987731f4090b25d8a0ff3319996b63133ec85991a289627a1904648a0158"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-TAG-OPEN-DOCKER-PREFLIGHT-20261208",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=tagEdit.write.spec.ts .ai-cli/bin/ai-run --timeout 1200 -- ./scripts/ui-smoke.sh",
+      "status": "blocked",
+      "exit_code": 1,
+      "counts": null,
+      "notes": "The sandbox denied Docker socket access, which the runner reported as a missing PHP image. No browser case ran. The same approved runner completed with Docker access.",
+      "artifact": null,
+      "commit": "83d21f0fe2c085fcfcdbe75bdbeb36a28d85e9a4"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-TAG-OPEN-20261208",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=tagEdit.write.spec.ts .ai-cli/bin/ai-run --timeout 1200 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "All four selected Chromium cases and 359 harness tests passed. The report marks the selection partial because only the Tag spec ran. The live success and intercepted error cases ran against a disposable instance with the updated worktree at the recorded base commit. Tested spec SHA-256: dd122eb4f691b9eb41a9ebdb2ee8abc17677d4294896eb643178d2066d23e28a.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.LdwQkP-20261208T051119Z/run-summary.json",
+      "commit": "83d21f0fe2c085fcfcdbe75bdbeb36a28d85e9a4",
+      "external_run_id": "sp-ui-smoke.LdwQkP-20261208T051119Z",
+      "artifact_sha256": "32e87f62884c8383b8cb673ea6e9e77b4a401cf9be6c33ca46718ac1be235573",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.LdwQkP-20261208T051119Z/junit.xml",
+      "case_artifact_sha256": "6759a953876ebbcfb7de5db4c676062863887f0e7be0e4c8901618012277f862"
     }
   ],
   "unmapped_routes": [

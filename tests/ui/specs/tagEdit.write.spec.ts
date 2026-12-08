@@ -206,6 +206,9 @@ test('New Tag Save creates a tag and rejects a duplicate without changing it', a
       ]);
       expect(opened.status()).toBe(200);
       expect((await opened.json()).status).toBe('OK');
+      expect(new URL(opened.url()).searchParams.get('isAjax')).toBe('1');
+      await expect(form).toBeVisible();
+      await expect(input).toHaveValue('');
       await expect(form).toHaveAttribute('data-onsubmit', 'appMgmt/save');
       await expect(form).toHaveAttribute('data-action-route', saveRoute);
       await input.fill(name);
@@ -261,5 +264,61 @@ test('New Tag Save creates a tag and rejects a duplicate without changing it', a
   } finally {
     page.off('request', recordRefresh);
     tracker.dispose();
+  }
+});
+
+test('New Tag open shows the error and keeps the Tags grid', async ({
+  sessionPage: { page, context, session },
+}) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  const matchesOpen = (url: URL) => parseActionRoute(url.href) === 'tag/create';
+  const message = 'Synthetic admin Tag open error';
+  const error = { status: 'ERROR', description: message, data: null };
+  const followUps: string[] = [];
+  let opens = 0;
+  const recordRequest = (request: Request) => {
+    const action = parseActionRoute(request.url());
+    if (action === 'tag/saveCreate' || action === 'itemManager/index') {
+      followUps.push(action);
+    }
+  };
+
+  try {
+    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.itemManager);
+    const grid = page.locator('#data-table-tblTags');
+    const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
+    await page.locator(`[data-tab-list] a[href="#${await panel.getAttribute('id')}"]`).click();
+    await expect(grid).toBeVisible();
+    const managerUrl = page.url();
+
+    await page.route(matchesOpen, async (route) => {
+      if (route.request().method() === 'GET') {
+        opens++;
+        await route.fulfill({ status: 200, json: error });
+      } else {
+        await route.continue();
+      }
+    });
+    page.on('request', recordRequest);
+    const openedAt = Date.now();
+    const [rejected] = await Promise.all([
+      page.waitForResponse((response) =>
+        response.request().method() === 'GET' && matchesOpen(new URL(response.url()))),
+      panel.locator('[data-onclick="appMgmt/show"][data-action-route="tag/create"]').click(),
+    ]);
+    expect(rejected.status()).toBe(200);
+    expect(await rejected.json()).toEqual(error);
+    await expect(page.locator('#toast-container .toast-error .toast-message')).toHaveText(message);
+    await tracker.waitForQuiet(openedAt);
+    await expect(page.locator('#toast-container .toast-success')).toHaveCount(0);
+    await expect(page.locator('#box-popup')).toHaveCount(0);
+    await expect(page).toHaveURL(managerUrl);
+    await expect(grid).toBeVisible();
+    expect(opens).toBe(1);
+    expect(followUps).toEqual([]);
+  } finally {
+    page.off('request', recordRequest);
+    tracker.dispose();
+    await page.unroute(matchesOpen);
   }
 });
