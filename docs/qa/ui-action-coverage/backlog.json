@@ -2103,69 +2103,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-GET-ACCOUNT-EDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Authorization, rejection, success for account/edit",
-    "description": "Assert the response contract and action-specific observable result. GET with edit ACL denied returns HTTP 403 and denial content and leaves the inspected columns unchanged. Extend the remaining requirement only where the cited assertions fall short.",
-    "priority": "P2",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ACC-EDIT-OPEN"
-    ],
-    "binding_ids": [
-      "UI-ACC-EDIT-OPEN-B-ACCOUNT-EDIT"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-ACCOUNT-EDIT"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-ACCOUNT-EDIT-AUTHORIZATION",
-      "SCN-ACT-GET-ACCOUNT-EDIT-REJECTION",
-      "SCN-ACT-GET-ACCOUNT-EDIT-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-ACCOUNT-EDIT-AUTHORIZATION-PHP-HTTP",
-      "REQ-ACT-GET-ACCOUNT-EDIT-REJECTION-PHP-HTTP",
-      "REQ-ACT-GET-ACCOUNT-EDIT-SUCCESS-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-ACCOUNT-EDIT-SUCCESS-PHP-HTTP",
-      "GAP-ACT-GET-ACCOUNT-EDIT-REJECTION-PHP-HTTP",
-      "GAP-ACT-GET-ACCOUNT-EDIT-AUTHORIZATION-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDITED-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-EDITISDENIEDWITH403ANDDOESNOTMUTATEDATA",
-      "EV-AUDITED-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-EDITISDENIEDWITH403ANDDOESNOTMUTATEDATA-RUN",
-      "EV-TEST-ACCOUNTTEST-PHP-EDIT",
-      "EV-TEST-ACCOUNTTEST-PHP-EDIT-CURRENT",
-      "EV-TEST-ACCOUNTTEST-PHP-EDITDIRECTPAGEUSESACCOUNTCONTENTVIEW",
-      "EV-TEST-ACCOUNTTEST-PHP-EDITDIRECTPAGEUSESACCOUNTCONTENTVIEW-CURRENT"
-    ],
-    "missing": "Assert the response contract and action-specific observable result. GET with edit ACL denied returns HTTP 403 and denial content and leaves the inspected columns unchanged. Extend the remaining requirement only where the cited assertions fall short.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "accounts",
-    "production_files": [
-      "app/modules/web/Controllers/Account/EditController.php",
-      "app/modules/web/themes/material-blue/views/account/linkedAccounts.inc",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
-      "tests/SP/Modules/Web/Controllers/Account/AccountTest.php"
-    ],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Assert the response contract and action-specific observable result.",
-      "GET with edit ACL denied returns HTTP 403 and denial content and leaves the inspected columns unchanged. Extend the remaining requirement only where the cited assertions fall short.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-GET-ACCOUNT-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
     "category": "extend_php_integration_assertions",
     "title": "Authorization, success for account/search",

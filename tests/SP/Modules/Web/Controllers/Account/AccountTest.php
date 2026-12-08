@@ -3318,4 +3318,99 @@ class AccountTest extends IntegrationTestCase
             self::assertCount(1, $crawler->filterXPath('//*[@id="access-denied-title"]'));
         }
     }
+
+    #[Test]
+    #[TestWith([false], 'anonymous')]
+    #[TestWith([true], 'incomplete authentication')]
+    public function editRequiresCompletedSession(bool $loggedIn): void
+    {
+        $accountService = $this->createMock(AccountService::class);
+        $accountService->expects(self::never())->method('getByIdEnriched');
+
+        $container = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'account/edit/100', 'isAjax' => '1']),
+            [
+                Context::class => $this->getUnauthenticatedContext($loggedIn),
+                AccountService::class => $accountService,
+            ]
+        );
+
+        self::runApp($container);
+
+        self::assertSame(200, $container->get(\Klein\Response::class)->code());
+        $this->expectOutputString('<script>sysPassApp.actions.main.logout();</script>');
+    }
+
+    #[Test]
+    #[TestWith([true, true, true, 200], 'owner with edit permission')]
+    #[TestWith([true, false, true, 403], 'owner without edit permission')]
+    #[TestWith([false, true, true, 403], 'peer with edit permission')]
+    #[TestWith([true, true, false, 500], 'missing account')]
+    public function editReturnsTheResponseForTheSessionAndAccount(
+        bool $ownsAccount,
+        bool $canEdit,
+        bool $accountExists,
+        int $expectedStatus
+    ): void {
+        $user = $this->getUserDataDto()->mutate(['id' => 7]);
+        $profile = (new ProfileData())->setAccView(true)->setAccEdit($canEdit);
+        $context = self::createConfiguredStub(SessionContext::class, [
+            'isLoggedIn' => true,
+            'getAuthCompleted' => true,
+            'getUserData' => $user,
+            'getUserProfile' => $profile,
+        ]);
+        $name = 'Synthetic Edit Target';
+        $accountView = AccountDataGenerator::factory()->buildAccountDataView()->mutate([
+            'id' => 100,
+            'parentId' => 0,
+            'name' => $name,
+            'userId' => $ownsAccount ? $user->id : 8,
+            'isPrivate' => 1,
+            'isPrivateGroup' => 0,
+        ]);
+        $this->addDatabaseMapperResolver(AccountView::class, new QueryResult($accountExists ? [$accountView] : []));
+
+        $container = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'account/edit/100', 'isAjax' => '1']),
+            [
+                Context::class => $context,
+                AclInterface::class => autowire(Acl::class)
+                    ->constructorParameter('actions', get(ActionsInterface::class)),
+                AccountAclService::class => autowire(AccountAcl::class)
+                    ->constructorParameter('fileCache', null),
+            ]
+        );
+
+        ob_start();
+        try {
+            self::runApp($container);
+        } finally {
+            $output = (string)ob_get_clean();
+        }
+
+        $response = $container->get(\Klein\Response::class);
+        self::assertSame($expectedStatus, $response->code());
+        self::assertSame($output, $response->body());
+        $crawler = new Crawler($output);
+        if ($expectedStatus === 200) {
+            $form = $crawler->filterXPath(
+                '//form[@id="frmAccount" and @data-onsubmit="account/save"'
+                . ' and @data-action-route="account/saveEdit" and @data-item-id="100"]'
+            );
+            self::assertCount(1, $form);
+            self::assertSame($name, $form->filterXPath('.//input[@name="name"]')->attr('value'));
+            return;
+        }
+
+        if ($expectedStatus === 403) {
+            self::assertSame('1', $response->headers()->get('X-SysPass-Access-Denied'));
+            self::assertCount(1, $crawler->filterXPath('//*[@id="access-denied-title"]'));
+        } else {
+            self::assertSame("The account doesn't exist", $output);
+        }
+
+        self::assertCount(0, $crawler->filterXPath('//*[@id="frmAccount"]'));
+        self::assertStringNotContainsString($name, $output);
+    }
 }

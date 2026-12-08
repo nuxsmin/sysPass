@@ -29095,21 +29095,23 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTTEST-PHP-EDITDIRECTPAGEUSESACCOUNTCONTENTVIEW",
-        "TEST-ACCOUNTTEST-PHP-EDIT"
+        "TEST-ACCOUNTTEST-PHP-EDIT",
+        "TEST-ACCOUNT-EDIT-HTTP-RESPONSE"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTTEST-PHP-EDITDIRECTPAGEUSESACCOUNTCONTENTVIEW",
         "EV-TEST-ACCOUNTTEST-PHP-EDIT",
         "EV-TEST-ACCOUNTTEST-PHP-EDITDIRECTPAGEUSESACCOUNTCONTENTVIEW-CURRENT",
-        "EV-TEST-ACCOUNTTEST-PHP-EDIT-CURRENT"
+        "EV-TEST-ACCOUNTTEST-PHP-EDIT-CURRENT",
+        "EV-ACCOUNT-EDIT-HTTP-RESPONSE-SOURCE",
+        "EV-ACCOUNT-EDIT-HTTP-RESPONSE-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNT-EDIT-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "f16428a514ea9124e3309cf453c9153bf16a072b"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNT-EDIT-REJECTION-PHP-HTTP",
@@ -29117,18 +29119,20 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTDBINTEGRATIONTEST-PHP-EDITISDENIEDWITH403ANDDOESNOTMUTATEDATA"
+        "TEST-ACCOUNTDBINTEGRATIONTEST-PHP-EDITISDENIEDWITH403ANDDOESNOTMUTATEDATA",
+        "TEST-ACCOUNT-EDIT-HTTP-RESPONSE"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-EDITISDENIEDWITH403ANDDOESNOTMUTATEDATA",
-        "EV-AUDITED-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-EDITISDENIEDWITH403ANDDOESNOTMUTATEDATA-RUN"
+        "EV-AUDITED-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-EDITISDENIEDWITH403ANDDOESNOTMUTATEDATA-RUN",
+        "EV-ACCOUNT-EDIT-HTTP-RESPONSE-SOURCE",
+        "EV-ACCOUNT-EDIT-HTTP-RESPONSE-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNT-EDIT-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "f16428a514ea9124e3309cf453c9153bf16a072b"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNT-EDIT-AUTHORIZATION-PHP-HTTP",
@@ -29136,18 +29140,23 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTDBINTEGRATIONTEST-PHP-EDITISDENIEDWITH403ANDDOESNOTMUTATEDATA"
+        "TEST-ACCOUNTDBINTEGRATIONTEST-PHP-EDITISDENIEDWITH403ANDDOESNOTMUTATEDATA",
+        "TEST-ACCOUNT-EDIT-HTTP-SESSION",
+        "TEST-ACCOUNT-EDIT-HTTP-RESPONSE"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-EDITISDENIEDWITH403ANDDOESNOTMUTATEDATA",
-        "EV-AUDITED-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-EDITISDENIEDWITH403ANDDOESNOTMUTATEDATA-RUN"
+        "EV-AUDITED-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-EDITISDENIEDWITH403ANDDOESNOTMUTATEDATA-RUN",
+        "EV-ACCOUNT-EDIT-HTTP-SESSION-SOURCE",
+        "EV-ACCOUNT-EDIT-HTTP-SESSION-RUN",
+        "EV-ACCOUNT-EDIT-HTTP-RESPONSE-SOURCE",
+        "EV-ACCOUNT-EDIT-HTTP-RESPONSE-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNT-EDIT-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "f16428a514ea9124e3309cf453c9153bf16a072b"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNT-VIEWHISTORY-SUCCESS-PHP-HTTP",
@@ -68305,6 +68314,42 @@
       "selection": "WIRING",
       "requirement_ids": [
         "REQ-UI-NAV-NEW-ACCOUNT-B-DRAWER-SUCCESS-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-EDIT-HTTP-SESSION",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 3325
+      },
+      "case": "editRequiresCompletedSession",
+      "layer": "php_http",
+      "assertions": "Anonymous and incompletely authenticated AJAX GETs return HTTP 200 and the exact logout script without invoking the account lookup.",
+      "mocking": "Synthetic session and a mock account service used to assert the absence of a lookup. Real production bootstrap and session guard.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration, AccountTest",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-EDIT-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-EDIT-HTTP-RESPONSE",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 3349
+      },
+      "case": "editReturnsTheResponseForTheSessionAndAccount",
+      "layer": "php_http",
+      "assertions": "An owner with the edit action receives HTTP 200 with the account-specific name and bound edit form. An owner lacking the action and a peer with the action accessing a private fixture receive HTTP 403 with the access-denied header and HTML marker. An empty lookup yields HTTP 500 and the exact plain-text missing-account response. Rejections omit the target name and form.",
+      "mocking": "Real production bootstrap, controller, profile ACL, account ACL and account reader. Synthetic authenticated context and fixture-backed mapper results.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration, AccountTest",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-EDIT-SUCCESS-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNT-EDIT-REJECTION-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNT-EDIT-AUTHORIZATION-PHP-HTTP"
       ]
     }
   ],
@@ -150152,6 +150197,74 @@
       "case_titles": [
         "the drawer New Account control requests and renders the account form"
       ]
+    },
+    {
+      "id": "EV-ACCOUNT-EDIT-HTTP-SESSION-SOURCE",
+      "type": "source_inspection",
+      "commit": "f16428a514ea9124e3309cf453c9153bf16a072b",
+      "test_id": "TEST-ACCOUNT-EDIT-HTTP-SESSION",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-EDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 3325
+      },
+      "detail": "Anonymous and incompletely authenticated AJAX GETs return HTTP 200 and the exact logout script without invoking the account lookup.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-EDIT-HTTP-SESSION-RUN",
+      "type": "local_test_execution",
+      "commit": "f16428a514ea9124e3309cf453c9153bf16a072b",
+      "test_id": "TEST-ACCOUNT-EDIT-HTTP-SESSION",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-EDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-EDIT-HTTP-FOCUSED-20261208",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 3325
+      },
+      "detail": "All data sets for this case passed in the focused edit run against the working-tree test file.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-ACCOUNT-EDIT-HTTP-RESPONSE-SOURCE",
+      "type": "source_inspection",
+      "commit": "f16428a514ea9124e3309cf453c9153bf16a072b",
+      "test_id": "TEST-ACCOUNT-EDIT-HTTP-RESPONSE",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-EDIT-SUCCESS-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNT-EDIT-REJECTION-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNT-EDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 3349
+      },
+      "detail": "An owner with the edit action receives HTTP 200 with the account-specific name and bound edit form. An owner lacking the action and a peer with the action accessing a private fixture receive HTTP 403 with the access-denied header and HTML marker. An empty lookup yields HTTP 500 and the exact plain-text missing-account response. Rejections omit the target name and form.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-EDIT-HTTP-RESPONSE-RUN",
+      "type": "local_test_execution",
+      "commit": "f16428a514ea9124e3309cf453c9153bf16a072b",
+      "test_id": "TEST-ACCOUNT-EDIT-HTTP-RESPONSE",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-EDIT-SUCCESS-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNT-EDIT-REJECTION-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNT-EDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-EDIT-HTTP-FOCUSED-20261208",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 3349
+      },
+      "detail": "All data sets for this case passed in the focused edit run against the working-tree test file.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -150512,36 +150625,6 @@
       ],
       "category": "extend_php_integration_assertions",
       "description": "GET with the view action denied returns HTTP 403 and denial content; a separate SQL read verifies view counter preservation. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNT-EDIT-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNT-EDIT-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNT-EDIT-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNT-EDIT-REJECTION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "GET with edit ACL denied returns HTTP 403 and denial content and leaves the inspected columns unchanged. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNT-EDIT-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNT-EDIT-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "GET with edit ACL denied returns HTTP 403 and denial content and leaves the inspected columns unchanged. Extend the remaining requirement only where the cited assertions fall short.",
       "blocking_ids": [],
       "security": true
     },
@@ -167637,6 +167720,21 @@
       "artifact_sha256": "48a028358e42333e970b5314d4af6450394d1792eb2f2aad4698cce9dc3bcc0d",
       "case_artifact": "tests/ui/summaries/tier-wiring/sp-ui-smoke.7ZlmsY-20261208T145535Z/junit.xml",
       "case_artifact_sha256": "609d9e7b042a8724255ec229c117df57e7423b73060efa50c6e1e7e95b67d43f"
+    },
+    {
+      "id": "RUN-ACCOUNT-EDIT-HTTP-FOCUSED-20261208",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --filter '::edit(RequiresCompletedSession|ReturnsTheResponseForTheSessionAndAccount|DirectPageUsesAccountContentView)?($| with data set)' tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHPUnit 12.5.43, PHP 8.3.12. 33 assertions. Working-tree test file SHA-256: 2c26b73af92db2ae99cd0d5d679b72b5c6a39f58c94d9e676318c677e79ea2bb.",
+      "artifact": null,
+      "commit": "f16428a514ea9124e3309cf453c9153bf16a072b"
     }
   ],
   "unmapped_routes": [

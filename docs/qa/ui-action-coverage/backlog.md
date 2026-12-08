@@ -559,19 +559,6 @@ This broad rejection row does not identify a concrete non-authorization failure 
 
 ## P2 / security_review / php_http / accounts
 
-### TASK-ACT-GET-ACCOUNT-EDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for account/edit
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the response contract and action-specific observable result. GET with edit ACL denied returns HTTP 403 and denial content and leaves the inspected columns unchanged. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ACC-EDIT-OPEN-B-ACCOUNT-EDIT
-- Traceability — REQ-ACT-GET-ACCOUNT-EDIT-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-ACCOUNT-EDIT-REJECTION-PHP-HTTP, REQ-ACT-GET-ACCOUNT-EDIT-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCOUNT-EDIT-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCOUNT-EDIT-REJECTION-PHP-HTTP, GAP-ACT-GET-ACCOUNT-EDIT-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Account/EditController.php, app/modules/web/themes/material-blue/views/account/linkedAccounts.inc, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/Account/AccountTest.php
-- Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. GET with edit ACL denied returns HTTP 403 and denial content and leaves the inspected columns unchanged. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-ACCOUNT-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for account/search
 
 Resolve the exact missing evidence described for this scenario.
