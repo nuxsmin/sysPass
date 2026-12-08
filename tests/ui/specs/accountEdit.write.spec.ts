@@ -592,16 +592,10 @@ test('account copy displays a synthetic error without navigating or creating a c
   }
 });
 
-async function openSyntheticAccountHistory(
-  page: Page,
-  tracker: ActionTracker,
-  session: Parameters<typeof openSeededShell>[2],
-) {
-  const id = await test.step('create the disposable account', () => createAccount(page, tracker, session), { timeout: 20_000 });
+async function renameSyntheticAccount(page: Page, tracker: ActionTracker, id: number, currentName: string) {
   await page.goto(`/index.php?r=account/edit/${id}`, { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#frmAccount')).toHaveAttribute('data-item-id', String(id));
   const historicalName = await page.locator('#name').inputValue();
-  const currentName = `Restorable fixture ${Date.now()}`;
   await page.locator('#name').fill(currentName);
   const sinceSave = Date.now();
   const save = page.waitForResponse((response) => response.request().method() === 'POST' && matchesSave(response.url(), id));
@@ -611,6 +605,69 @@ async function openSyntheticAccountHistory(
     await tracker.waitForActions(['account/view'], sinceSave, Date.now() + 15_000);
     await tracker.waitForQuiet(sinceSave);
   }, { timeout: 20_000 });
+  await expect(page.locator('#frmAccount #name')).toHaveValue(currentName);
+  return historicalName;
+}
+
+test('the account history selector opens another snapshot in the shell', async ({
+  sessionPage: { page, context, session },
+}) => {
+  test.setTimeout(90_000);
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  try {
+    const id = await test.step('create the disposable account', () => createAccount(page, tracker, session), { timeout: 20_000 });
+    const firstEditName = `History fixture ${id} first edit`;
+    const historicalName = await renameSyntheticAccount(page, tracker, id, firstEditName);
+    const history = page.locator('#content #history_id[data-action-route="account/viewHistory"]');
+    const control = page.locator('#content #history_id + .selectize-control');
+    const options = control.locator('.selectize-dropdown [data-selectable]');
+    await control.locator('.selectize-input').click();
+    const firstSnapshotId = await options.getAttribute('data-value');
+    expect(firstSnapshotId).toMatch(/^\d+$/);
+
+    await renameSyntheticAccount(page, tracker, id, `History fixture ${id} second edit`);
+    await control.locator('.selectize-input').click();
+    const secondSnapshotId = await options.and(page.locator(`[data-value]:not([data-value="${firstSnapshotId}"])`)).getAttribute('data-value');
+    expect(secondSnapshotId).toMatch(/^\d+$/);
+
+    // Load the second snapshot as setup so the tested control comes from account-history.inc.
+    await page.goto(`/index.php?r=account/viewHistory/${secondSnapshotId}`, { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#content #frmAccount #name')).toHaveValue(firstEditName);
+    await expect(history).toHaveValue(secondSnapshotId!);
+    await expect(history).toHaveAttribute('data-onchange', 'account/viewHistory');
+
+    const shellUrl = page.url();
+    const route = `account/viewHistory/${firstSnapshotId}`;
+    const historyResponse = page.waitForResponse((response) =>
+      new URL(response.url()).searchParams.get('r') === route,
+    );
+    await control.locator('.selectize-input').click();
+    await control.locator(`.selectize-dropdown [data-selectable][data-value="${firstSnapshotId}"]`).click();
+
+    const response = await historyResponse;
+    expect(response.status()).toBe(200);
+    expect(response.request().method()).toBe('GET');
+    const url = new URL(response.url());
+    expect(url.pathname).toBe('/index.php');
+    expect(url.searchParams.get('isAjax')).toBe('1');
+    expect(Boolean(url.searchParams.get('sk'))).toBe(true);
+    await expect(page).toHaveURL(shellUrl);
+    await expect(page.locator('#content #frmAccount')).toHaveAttribute('data-item-id', String(id));
+    await expect(page.locator('#content #frmAccount #name')).toHaveValue(historicalName);
+    await expect(history).toHaveValue(firstSnapshotId!);
+  } finally {
+    tracker.dispose();
+  }
+});
+
+async function openSyntheticAccountHistory(
+  page: Page,
+  tracker: ActionTracker,
+  session: Parameters<typeof openSeededShell>[2],
+) {
+  const id = await test.step('create the disposable account', () => createAccount(page, tracker, session), { timeout: 20_000 });
+  const currentName = `Restorable fixture ${Date.now()}`;
+  const historicalName = await renameSyntheticAccount(page, tracker, id, currentName);
   // Find the generated history row via the manager; this bypasses the account-view history selector.
   await test.step('reopen the authenticated shell', () => openSeededShell(page, tracker, session), { timeout: 20_000 });
   await test.step('open the account history manager', () => navigateTierBIndex(page, tracker, TIER_B_INDEX_CASES.itemManager), { timeout: 20_000 });

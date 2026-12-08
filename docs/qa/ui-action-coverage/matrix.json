@@ -4413,14 +4413,14 @@
       "trigger": "history selector `data-action-route=\"account/viewHistory\"`",
       "event": "change",
       "context": "Open account history",
-      "handler": "`account.viewHistory` `public/js/app-actions.js:170-174`",
+      "handler": "`account.viewHistory` `public/js/app-actions.js:475-479`",
       "backend_action_ids": [
         "ACT-GET-ACCOUNT-VIEWHISTORY"
       ],
       "sources": [
         {
           "path": "public/js/app-actions.js",
-          "line": 170
+          "line": 475
         },
         {
           "path": "app/modules/web/themes/material-blue/views/account/account-history.inc",
@@ -22292,7 +22292,7 @@
       "category": "rejection",
       "expected_outcome": null,
       "applicability": "applicable",
-      "rationale": "Expected outcome requires clarification."
+      "rationale": "HTTP tests establish separate missing-snapshot and access-denied responses. A maintainer needs to identify the browser rejection scenario and specify the resulting view and user feedback."
     },
     {
       "id": "SCN-UI-ACC-FILES-LIST-B-VIEW-SUCCESS",
@@ -44541,17 +44541,21 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNTEDIT-WRITE-HISTORY-SELECTOR"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-SUCCESS-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-SUCCESS-BROWSER-WIRING-2",
-        "EV-AUDIT-REQ-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-SUCCESS-BROWSER-WIRING-3"
+        "EV-AUDIT-REQ-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-SUCCESS-BROWSER-WIRING-3",
+        "EV-ACCOUNT-HISTORY-SELECTOR-SUCCESS-SOURCE",
+        "EV-ACCOUNT-HISTORY-SELECTOR-SUCCESS-INITIAL-20261208",
+        "EV-ACCOUNT-HISTORY-SELECTOR-SUCCESS-RERUN-20261208"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "c0a5bdd936642b85a7da7e272a437b9713bf58ac"
     },
     {
       "id": "REQ-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-REJECTION-BROWSER-WIRING",
@@ -44562,10 +44566,13 @@
       "assessment_status": "undefined",
       "execution_status": "not_run",
       "test_ids": [],
-      "evidence_ids": [],
+      "evidence_ids": [
+        "EV-ACCOUNT-HISTORY-SELECTOR-REJECTION-CONTRACT-AUDIT"
+      ],
       "gap_ids": [
         "GAP-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-REJECTION-BROWSER-WIRING"
-      ]
+      ],
+      "assessment_commit": "c0a5bdd936642b85a7da7e272a437b9713bf58ac"
     },
     {
       "id": "REQ-UI-ACC-FILES-LIST-B-VIEW-SUCCESS-BROWSER-WIRING",
@@ -68817,6 +68824,23 @@
       "requirement_ids": [
         "REQ-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD-SUCCESS-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTEDIT-WRITE-HISTORY-SELECTOR",
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 612
+      },
+      "case": "the account history selector opens another snapshot in the shell",
+      "layer": "browser_wiring",
+      "assertions": "Creates two snapshots by editing a disposable account twice, then opens the second snapshot. Clicks the first snapshot's option in the rendered history view's Selectize control. Checks the exact GET /index.php Action with snapshot ID, AJAX flag and session query parameter, HTTP 200, unchanged shell URL, and the rendered account ID, historical name and selected snapshot.",
+      "mocking": "None. Uses two real snapshots of a disposable synthetic account.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "WRITE, accountEdit.write.spec.ts",
+      "requirement_ids": [
+        "REQ-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-SUCCESS-BROWSER-WIRING"
       ]
     }
   ],
@@ -151721,6 +151745,78 @@
       "case_titles": [
         "the account file row previews and downloads the seeded attachment"
       ]
+    },
+    {
+      "id": "EV-ACCOUNT-HISTORY-SELECTOR-SUCCESS-INITIAL-20261208",
+      "type": "local_test_execution",
+      "commit": "c0a5bdd936642b85a7da7e272a437b9713bf58ac",
+      "test_id": "TEST-ACCOUNTEDIT-WRITE-HISTORY-SELECTOR",
+      "requirement_ids": [
+        "REQ-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-HISTORY-SELECTOR-INITIAL-20261208",
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 612
+      },
+      "detail": "The retained Chromium case failed on its first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "failed",
+      "case_titles": [
+        "the account history selector opens another snapshot in the shell"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-HISTORY-SELECTOR-SUCCESS-RERUN-20261208",
+      "type": "local_test_execution",
+      "commit": "c0a5bdd936642b85a7da7e272a437b9713bf58ac",
+      "test_id": "TEST-ACCOUNTEDIT-WRITE-HISTORY-SELECTOR",
+      "requirement_ids": [
+        "REQ-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-HISTORY-SELECTOR-RERUN-20261208",
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 612
+      },
+      "detail": "The retained Chromium case passed on its first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "the account history selector opens another snapshot in the shell"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-HISTORY-SELECTOR-SUCCESS-SOURCE",
+      "type": "source_inspection",
+      "commit": "c0a5bdd936642b85a7da7e272a437b9713bf58ac",
+      "test_id": "TEST-ACCOUNTEDIT-WRITE-HISTORY-SELECTOR",
+      "requirement_ids": [
+        "REQ-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 612
+      },
+      "detail": "Creates two snapshots by editing a disposable account twice, then opens the second snapshot. Clicks the first snapshot's option in the rendered history view's Selectize control. Checks the exact GET /index.php Action with snapshot ID, AJAX flag and session query parameter, HTTP 200, unchanged shell URL, and the rendered account ID, historical name and selected snapshot.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-HISTORY-SELECTOR-REJECTION-CONTRACT-AUDIT",
+      "type": "source_inspection",
+      "commit": "c0a5bdd936642b85a7da7e272a437b9713bf58ac",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 1104
+      },
+      "detail": "Source review found distinct HTTP responses in the authorization case and the missing-snapshot case at line 1135. The selected browser rejection, resulting view and user feedback require a maintainer decision.",
+      "assertion_status": "scope_reviewed"
     }
   ],
   "gaps": [
@@ -154675,22 +154771,12 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "No reviewed case activates this rendered control and asserts the mapped request and resulting UI. Direct requests, different controls and handler-unit checks cover narrower paths.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-REJECTION-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-REJECTION-BROWSER-WIRING"
       ],
       "category": "resolve_undefined_contract",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
+      "description": "Confirm which server rejection the rendered history selector should exercise and define the expected view and feedback.",
       "blocking_ids": [],
       "security": false
     },
@@ -169192,6 +169278,40 @@
       "artifact_sha256": "518a0f504b52d45bf22c40c02e1361451d916b44b0006d85bbf1a0ba60c34134",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.NsFipz-20261208T181725Z/junit.xml",
       "case_artifact_sha256": "5ab669cc4689be97b98358f155b2cdb3e8e1e990a4282983740de3bb6bbe8a60"
+    },
+    {
+      "id": "RUN-UI-WRITE-ACCOUNT-HISTORY-SELECTOR-INITIAL-20261208",
+      "command": "source .ai-cli/env.sh && export PATH=\"/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH\" && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountEdit.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 1200 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 20,
+        "failed": 2,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Reporting-only WRITE selection. All 359 harness tests passed. The history case failed in setup because Playwright rejected the locator's unknown selector engine. The file-upload MIME rejection case also received HTTP 200 where it expected 500. The history locator was corrected for the rerun.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.BcaW4I-20261208T211450Z/run-summary.json",
+      "commit": "c0a5bdd936642b85a7da7e272a437b9713bf58ac",
+      "external_run_id": "sp-ui-smoke.BcaW4I-20261208T211450Z",
+      "artifact_sha256": "4db5fbd63c263611e091a32d388e37b3d9d80c784b102eac17f55c73703448bd"
+    },
+    {
+      "id": "RUN-UI-WRITE-ACCOUNT-HISTORY-SELECTOR-RERUN-20261208",
+      "command": "source .ai-cli/env.sh && export PATH=\"/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH\" && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountEdit.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 1200 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 21,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Reporting-only WRITE selection. All 359 harness tests passed. First-attempt failures: account file upload shows a live MIME rejection without reloading or persisting. Working-tree spec SHA-256: e2cea0b90ae1383d6a843c45e7fada40fe641a53a4f1bdaf467118cb6cdddb89.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.FZsFwD-20261208T211724Z/run-summary.json",
+      "commit": "c0a5bdd936642b85a7da7e272a437b9713bf58ac",
+      "external_run_id": "sp-ui-smoke.FZsFwD-20261208T211724Z",
+      "artifact_sha256": "901dfd9cafbe4532407d92bb98f63ccb54d39c1d646ea4f3cf4f544c3a09e431"
     }
   ],
   "unmapped_routes": [

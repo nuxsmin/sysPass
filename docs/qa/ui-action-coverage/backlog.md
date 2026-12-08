@@ -814,31 +814,18 @@ Use the rendered control and assert dispatch, resulting UI and user feedback.
 - Blockers — —
 - Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/viewHistory
-
-Resolve the exact missing evidence described for this scenario.
-
-No reviewed case activates this rendered control and asserts the mapped request and resulting UI. Direct requests, different controls and handler-unit checks cover narrower paths.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY
-- Traceability — REQ-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/ViewHistoryController.php, app/modules/web/themes/material-blue/views/account/account-history.inc, public/js/app-actions.js
-- Blockers — —
-- Acceptance — No reviewed case activates this rendered control and asserts the mapped request and resulting UI. Direct requests, different controls and handler-unit checks cover narrower paths. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for account/viewHistory
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.
 
-Use the rendered control and assert dispatch, resulting UI and user feedback.
+Confirm which server rejection the rendered history selector should exercise and define the expected view and feedback.
 
 - Category and status — `resolve_undefined_contract`, `open`
 - Scope — UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY
 - Traceability — REQ-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-REJECTION-BROWSER-WIRING, GAP-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-REJECTION-BROWSER-WIRING
 - Sources — app/modules/web/Controllers/Account/ViewHistoryController.php, app/modules/web/themes/material-blue/views/account/account-history.inc, public/js/app-actions.js
 - Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — Confirm which server rejection the rendered history selector should exercise and define the expected view and feedback. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ACC-SEARCH-CREATE-B-TOOLBAR-BROWSER-WIRING-AUDIT-EXISTING-ASSERTIONS · Success for account/create
 

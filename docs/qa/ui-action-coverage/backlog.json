@@ -3212,62 +3212,10 @@
     "status": "open"
   },
   {
-    "id": "TASK-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-BROWSER-WIRING-ADD-UI-WIRING-TEST",
-    "category": "add_ui_wiring_test",
-    "title": "Success for account/viewHistory",
-    "description": "No reviewed case activates this rendered control and asserts the mapped request and resulting UI. Direct requests, different controls and handler-unit checks cover narrower paths.",
-    "priority": "P2",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ACC-HISTORY-OPEN"
-    ],
-    "binding_ids": [
-      "UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-ACCOUNT-VIEWHISTORY"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-SUCCESS-BROWSER-WIRING"
-    ],
-    "gap_ids": [
-      "GAP-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-SUCCESS-BROWSER-WIRING"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-SUCCESS-BROWSER-WIRING-1",
-      "EV-AUDIT-REQ-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-SUCCESS-BROWSER-WIRING-2",
-      "EV-AUDIT-REQ-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-SUCCESS-BROWSER-WIRING-3"
-    ],
-    "missing": "No reviewed case activates this rendered control and asserts the mapped request and resulting UI. Direct requests, different controls and handler-unit checks cover narrower paths.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_wiring",
-    "module": "accounts",
-    "production_files": [
-      "app/modules/web/Controllers/Account/ViewHistoryController.php",
-      "app/modules/web/themes/material-blue/views/account/account-history.inc",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "No reviewed case activates this rendered control and asserts the mapped request and resulting UI. Direct requests, different controls and handler-unit checks cover narrower paths.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT",
     "category": "resolve_undefined_contract",
     "title": "Rejection for account/viewHistory",
-    "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
+    "description": "Confirm which server rejection the rendered history selector should exercise and define the expected view and feedback.",
     "priority": "P2",
     "remediation_priority": "functional",
     "interaction_ids": [
@@ -3288,8 +3236,10 @@
     "gap_ids": [
       "GAP-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-REJECTION-BROWSER-WIRING"
     ],
-    "existing_evidence": [],
-    "missing": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
+    "existing_evidence": [
+      "EV-ACCOUNT-HISTORY-SELECTOR-REJECTION-CONTRACT-AUDIT"
+    ],
+    "missing": "Confirm which server rejection the rendered history selector should exercise and define the expected view and feedback.",
     "approach": "Confirm intended feedback and resulting state with a maintainer before writing a test.",
     "testing_layer": "browser_wiring",
     "module": "accounts",
@@ -3305,7 +3255,7 @@
     "dependencies": [],
     "blockers": [],
     "acceptance_criteria": [
-      "Use the rendered control and assert dispatch, resulting UI and user feedback.",
+      "Confirm which server rejection the rendered history selector should exercise and define the expected view and feedback.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],

@@ -98,6 +98,13 @@ success toast and refreshed row. A separate authorized `tag/search` finds the
 same tag by name and ID. Submitting the name again exercises the server's
 duplicate rejection and verifies that the draft and persisted row are preserved.
 
+The [account history selector case](../../tests/ui/specs/accountEdit.write.spec.ts)
+creates two snapshots of a disposable account. It opens one snapshot and uses
+the rendered selector to switch to the other, checking the AJAX GET and the
+historical account details rendered in the same shell. Run the account edit
+spec on a fresh instance with
+`TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountEdit.write.spec.ts ./scripts/ui-smoke.sh`.
+
 The [attachment row case](../../tests/ui/specs/accountListFiles.write.spec.ts)
 uses the seeded text attachment on the Account detail page. It checks the
 Preview GET and rendered filename and contents, then checks the Download GET,
