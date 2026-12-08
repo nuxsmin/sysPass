@@ -62,19 +62,6 @@ The AJAX session and CSRF rejection assertions pass. Resource-level authorizatio
 - Blockers — —
 - Acceptance — The AJAX session and CSRF rejection assertions pass. Resource-level authorization remains open. UC-NOTIF-CHECK identifies cross-user denial and authorized override as target behavior. CheckController uses the general NOTIFICATION_CHECK grant, and CheckNotificationUseCase receives only the notification ID. Complete coverage requires a reviewed implementation of the resource access rules and HTTP assertions for denied targets and authorized override. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-TAG-EDIT-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for tag/edit
-
-Resolve the exact missing evidence described for this scenario.
-
-No adequate applicable authorization assertion was identified for the exact GET route tag/edit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-TAG-EDIT
-- Traceability — REQ-ACT-GET-TAG-EDIT-AUTHORIZATION-PHP-HTTP, GAP-ACT-GET-TAG-EDIT-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Tag/EditController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — No adequate applicable authorization assertion was identified for the exact GET route tag/edit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-USER-CREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for user/create
 
 Resolve the exact missing evidence described for this scenario.
@@ -876,19 +863,6 @@ GET notification/create takes no action parameters. An authorized request render
 - Sources — app/modules/web/Controllers/Notification/CreateController.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — GET notification/create takes no action parameters. An authorized request renders a new notification and its recipient options without a route-specific validation or business rejection. Form validation, including a missing target, runs on POST notification/saveCreate. Failures while fetching recipient options or rendering reach shared Web exception handling. To cover this GET requirement, define a route-specific non-authorization failure condition and its expected HTTP status and JSON envelope. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-TAG-EDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for tag/edit
-
-Resolve the exact missing evidence described for this scenario.
-
-The GET request dispatches to tag/edit through the in-process bootstrap. outputCheckerForm at line 214 uses assertCount, assertIsArray, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-TAG-EDIT
-- Traceability — REQ-ACT-GET-TAG-EDIT-SUCCESS-PHP-HTTP, GAP-ACT-GET-TAG-EDIT-SUCCESS-PHP-HTTP
-- Sources — app/modules/web/Controllers/Tag/EditController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Tag/TagTest.php
-- Blockers — —
-- Acceptance — The GET request dispatches to tag/edit through the in-process bootstrap. outputCheckerForm at line 214 uses assertCount, assertIsArray, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-TAG-EDIT-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for tag/edit
 

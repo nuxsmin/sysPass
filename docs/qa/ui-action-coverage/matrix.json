@@ -34383,18 +34383,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-TAGTEST-PHP-EDIT"
+        "TEST-TAGTEST-PHP-EDIT",
+        "TEST-TAG-EDIT-AUTHORIZATION-HTTP"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-TAGTEST-PHP-EDIT",
-        "EV-AUDITED-TEST-TAGTEST-PHP-EDIT-RUN"
+        "EV-AUDITED-TEST-TAGTEST-PHP-EDIT-RUN",
+        "EV-TAG-EDIT-SUCCESS-HTTP-REVIEWED",
+        "EV-TAG-EDIT-SUCCESS-HTTP-REVIEWED-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-TAG-EDIT-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "a7aacbf3dd2ddb9d6d7c5fd9323d318370d779dc"
     },
     {
       "id": "REQ-ACT-GET-TAG-EDIT-REJECTION-PHP-HTTP",
@@ -34419,16 +34421,19 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-TAG-EDIT-AUTHORIZATION-HTTP"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-TAG-EDIT-AUTHORIZATION-PHP-HTTP-1",
-        "EV-AUDIT-REQ-ACT-GET-TAG-EDIT-AUTHORIZATION-PHP-HTTP-2"
+        "EV-AUDIT-REQ-ACT-GET-TAG-EDIT-AUTHORIZATION-PHP-HTTP-2",
+        "EV-TAG-EDIT-AUTHORIZATION-HTTP-REVIEWED",
+        "EV-TAG-EDIT-AUTHORIZATION-HTTP-REVIEWED-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-TAG-EDIT-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "a7aacbf3dd2ddb9d6d7c5fd9323d318370d779dc"
     },
     {
       "id": "REQ-ACT-POST-TAG-SAVECREATE-SUCCESS-PHP-HTTP",
@@ -67552,6 +67557,24 @@
       "requirement_ids": [
         "REQ-ACT-GET-TAG-CREATE-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-TAG-CREATE-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-TAG-EDIT-AUTHORIZATION-HTTP",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1693
+      },
+      "case": "tagEditRequiresCompleteSessionAndTagPermissionBeforeLookup",
+      "layer": "php_http",
+      "assertions": "Dispatches GET tag/edit/100 through the Web bootstrap with the real ACL. All cases return HTTP 200. Anonymous and incomplete sessions receive the exact session-timeout envelope. A fully authenticated non-manager receives the exact permission-denied envelope. All three are denied before tag lookup. A fully authenticated tag manager reads the requested ID exactly once and receives the OK response. The authorized GET tag/edit/100 response has HTTP 200, application/json with UTF-8, and the exact OK envelope with an empty description and string data.html. The popup contains the POST form bound to appMgmt/save and tag/saveEdit/100, with the requested tag name in a required editable field, the hidden Ajax marker, and an enabled associated submit button.",
+      "mocking": "Synthetic session and profile, with a mocked TagRepository to check lookup ordering and ID, through the actual Web bootstrap and ACL.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-TAG-EDIT-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-TAG-EDIT-SUCCESS-PHP-HTTP"
       ]
     }
   ],
@@ -147161,6 +147184,70 @@
       "run_id": "RUN-TAG-CREATE-AUTHORIZATION-SUCCESS-HTTP",
       "detail": "All four exact-route cases passed with 15 assertions across the selection.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-TAG-EDIT-AUTHORIZATION-HTTP-REVIEWED",
+      "type": "source_inspection",
+      "commit": "a7aacbf3dd2ddb9d6d7c5fd9323d318370d779dc",
+      "test_id": "TEST-TAG-EDIT-AUTHORIZATION-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-TAG-EDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1693
+      },
+      "run_id": null,
+      "detail": "Dispatches GET tag/edit/100 through the Web bootstrap with the real ACL. All cases return HTTP 200. Anonymous and incomplete sessions receive the exact session-timeout envelope. A fully authenticated non-manager receives the exact permission-denied envelope. All three are denied before tag lookup. A fully authenticated tag manager reads the requested ID exactly once and receives the OK response.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TAG-EDIT-AUTHORIZATION-HTTP-REVIEWED-RUN",
+      "type": "local_test_execution",
+      "commit": "a7aacbf3dd2ddb9d6d7c5fd9323d318370d779dc",
+      "test_id": "TEST-TAG-EDIT-AUTHORIZATION-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-TAG-EDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1693
+      },
+      "run_id": "RUN-TAG-EDIT-AUTHORIZATION-SUCCESS-HTTP",
+      "detail": "All four exact-route cases passed with 21 assertions across the selection.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-TAG-EDIT-SUCCESS-HTTP-REVIEWED",
+      "type": "source_inspection",
+      "commit": "a7aacbf3dd2ddb9d6d7c5fd9323d318370d779dc",
+      "test_id": "TEST-TAG-EDIT-AUTHORIZATION-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-TAG-EDIT-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1693
+      },
+      "run_id": null,
+      "detail": "The authorized GET tag/edit/100 response has HTTP 200, application/json with UTF-8, and the exact OK envelope with an empty description and string data.html. The popup contains the POST form bound to appMgmt/save and tag/saveEdit/100, with the requested tag name in a required editable field, the hidden Ajax marker, and an enabled associated submit button.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TAG-EDIT-SUCCESS-HTTP-REVIEWED-RUN",
+      "type": "local_test_execution",
+      "commit": "a7aacbf3dd2ddb9d6d7c5fd9323d318370d779dc",
+      "test_id": "TEST-TAG-EDIT-AUTHORIZATION-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-TAG-EDIT-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1693
+      },
+      "run_id": "RUN-TAG-EDIT-AUTHORIZATION-SUCCESS-HTTP",
+      "detail": "All four exact-route cases passed with 21 assertions across the selection.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -148105,16 +148192,6 @@
       "security": false
     },
     {
-      "id": "GAP-ACT-GET-TAG-EDIT-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-TAG-EDIT-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "The GET request dispatches to tag/edit through the in-process bootstrap. outputCheckerForm at line 214 uses assertCount, assertIsArray, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-ACT-GET-TAG-EDIT-REJECTION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-TAG-EDIT-REJECTION-PHP-HTTP"
@@ -148123,16 +148200,6 @@
       "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-TAG-EDIT-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-TAG-EDIT-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "No adequate applicable authorization assertion was identified for the exact GET route tag/edit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-GET-CUSTOMFIELD-CREATE-REJECTION-PHP-HTTP",
@@ -164547,6 +164614,36 @@
       "artifact": null,
       "commit": "f4e0604cda0b06c86c7db1264bae4adeea5d9cf6",
       "notes": "143 tests and 898 assertions passed at the recorded HEAD with the working-tree test addition using the ephemeral PHP wrapper."
+    },
+    {
+      "id": "RUN-TAG-EDIT-AUTHORIZATION-SUCCESS-HTTP",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter tagEditRequiresCompleteSessionAndTagPermissionBeforeLookup tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "a7aacbf3dd2ddb9d6d7c5fd9323d318370d779dc",
+      "notes": "4 tests and 21 assertions passed at the recorded HEAD with the working-tree test addition using the ephemeral PHP wrapper."
+    },
+    {
+      "id": "RUN-TAG-EDIT-HTTP-REGRESSION",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/Tag/TagTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 147,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "a7aacbf3dd2ddb9d6d7c5fd9323d318370d779dc",
+      "notes": "147 tests and 919 assertions passed at the recorded HEAD with the working-tree test addition using the ephemeral PHP wrapper."
     }
   ],
   "unmapped_routes": [
