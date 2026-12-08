@@ -325,13 +325,16 @@ final class AccountFileRoutesAuthorizationTest extends IntegrationTestCase
     }
 
     #[Test]
-    public function downloadReturnsTheSessionTimeoutEnvelopeForTheDownloadClient(): void
+    #[TestWith([false], 'anonymous')]
+    #[TestWith([true], 'incomplete session')]
+    public function downloadReturnsTheSessionTimeoutEnvelopeForTheDownloadClient(bool $loggedIn): void
     {
         $session = $this->createConfiguredStub(SessionContext::class, [
-            'isLoggedIn' => false,
+            'isLoggedIn' => $loggedIn,
             'getAuthCompleted' => false,
             'getSidStartTime' => time(),
             'getUserData' => $this->getUserDataDto(),
+            'getUserProfile' => $this->getUserProfile(),
         ]);
         $request = self::buildRequest(
             'get',

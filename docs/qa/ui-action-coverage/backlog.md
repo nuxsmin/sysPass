@@ -561,19 +561,6 @@ The routed GET incomplete-session check passed and asserts the exact locked time
 
 ## P2 / security_review / php_http / accounts/shared
 
-### TASK-ACT-GET-ACCOUNTFILE-DOWNLOAD-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for accountFile/download
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the response contract and action-specific observable result. Live GET returns the asserted plain denial or application ERROR for the selected file operation without exposing unauthorized file content. Extend the remaining requirement only where the cited assertions fall short. Assert required session, ACL and resource constraints at the request boundary.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD, UI-NEW-ADMIN-FILE-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD
-- Traceability — REQ-ACT-GET-ACCOUNTFILE-DOWNLOAD-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-ACCOUNTFILE-DOWNLOAD-REJECTION-PHP-HTTP, REQ-ACT-GET-ACCOUNTFILE-DOWNLOAD-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCOUNTFILE-DOWNLOAD-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCOUNTFILE-DOWNLOAD-REJECTION-PHP-HTTP, GAP-ACT-GET-ACCOUNTFILE-DOWNLOAD-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/AccountFile/DownloadController.php, app/modules/web/Presenters/Helpers/Grid/FileGrid.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/AccountFile/AccountFileTest.php
-- Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. Live GET returns the asserted plain denial or application ERROR for the selected file operation without exposing unauthorized file content. Extend the remaining requirement only where the cited assertions fall short. Assert required session, ACL and resource constraints at the request boundary. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-ACCOUNTFILE-VIEW-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for accountFile/view
 
 Resolve the exact missing evidence described for this scenario.

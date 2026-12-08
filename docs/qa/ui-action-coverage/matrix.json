@@ -10353,7 +10353,7 @@
         "id"
       ],
       "request_fields": null,
-      "response_type": "PLAIN_TEXT",
+      "response_type": "BINARY",
       "authorization": "`ACCOUNT_FILE_VIEW` 21, `ACCOUNT_FILE_DOWNLOAD` 23",
       "mutation": false,
       "service": null,
@@ -15110,7 +15110,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-ACCOUNTFILE-DOWNLOAD",
       "category": "success",
-      "expected_outcome": "PLAIN_TEXT",
+      "expected_outcome": "BINARY",
       "applicability": "applicable",
       "rationale": null
     },
@@ -15120,7 +15120,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-ACCOUNTFILE-DOWNLOAD",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "A missing file returns the same plain-text account denial as an inaccessible file.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -29396,18 +29396,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTFILETEST-PHP-DOWNLOADFILE"
+        "TEST-ACCOUNTFILETEST-PHP-DOWNLOADFILE",
+        "TEST-ACCOUNTFILE-DOWNLOAD-HTTP-PDF-ATTACHMENT"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTFILETEST-PHP-DOWNLOADFILE",
-        "EV-TEST-ACCOUNTFILETEST-PHP-DOWNLOADFILE-CURRENT"
+        "EV-TEST-ACCOUNTFILETEST-PHP-DOWNLOADFILE-CURRENT",
+        "EV-TEST-ACCOUNTFILE-DOWNLOAD-HTTP-PDF-ATTACHMENT",
+        "EV-TEST-ACCOUNTFILE-DOWNLOAD-HTTP-PDF-ATTACHMENT-EXECUTION"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNTFILE-DOWNLOAD-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "f36b953f5c94385b7df4cb5825b09eacd676a2db"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTFILE-DOWNLOAD-REJECTION-PHP-HTTP",
@@ -29415,18 +29417,23 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION"
+        "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION",
+        "TEST-ACCOUNTFILE-DOWNLOAD-HTTP-INACCESSIBLE-FILE",
+        "TEST-ACCOUNTFILE-DOWNLOAD-HTTP-MISSING-FILE"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION",
-        "EV-AUDITED-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION-RUN"
+        "EV-AUDITED-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION-RUN",
+        "EV-TEST-ACCOUNTFILE-DOWNLOAD-HTTP-INACCESSIBLE-FILE",
+        "EV-TEST-ACCOUNTFILE-DOWNLOAD-HTTP-INACCESSIBLE-FILE-EXECUTION",
+        "EV-TEST-ACCOUNTFILE-DOWNLOAD-HTTP-MISSING-FILE",
+        "EV-TEST-ACCOUNTFILE-DOWNLOAD-HTTP-MISSING-FILE-EXECUTION"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNTFILE-DOWNLOAD-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "f36b953f5c94385b7df4cb5825b09eacd676a2db"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTFILE-DOWNLOAD-AUTHORIZATION-PHP-HTTP",
@@ -29434,18 +29441,29 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION"
+        "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION",
+        "TEST-ACCOUNTFILE-DOWNLOAD-HTTP-SESSION-TIMEOUT",
+        "TEST-ACCOUNTFILE-DOWNLOAD-HTTP-PROFILE-DENIAL",
+        "TEST-ACCOUNTFILE-DOWNLOAD-HTTP-ACCOUNT-VIEW-DENIAL",
+        "TEST-ACCOUNTFILE-DOWNLOAD-HTTP-INACCESSIBLE-FILE"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION",
-        "EV-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION-CURRENT"
+        "EV-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION-CURRENT",
+        "EV-TEST-ACCOUNTFILE-DOWNLOAD-HTTP-SESSION-TIMEOUT",
+        "EV-TEST-ACCOUNTFILE-DOWNLOAD-HTTP-SESSION-TIMEOUT-EXECUTION",
+        "EV-TEST-ACCOUNTFILE-DOWNLOAD-HTTP-PROFILE-DENIAL",
+        "EV-TEST-ACCOUNTFILE-DOWNLOAD-HTTP-PROFILE-DENIAL-EXECUTION",
+        "EV-TEST-ACCOUNTFILE-DOWNLOAD-HTTP-ACCOUNT-VIEW-DENIAL",
+        "EV-TEST-ACCOUNTFILE-DOWNLOAD-HTTP-ACCOUNT-VIEW-DENIAL-EXECUTION",
+        "EV-TEST-ACCOUNTFILE-DOWNLOAD-HTTP-INACCESSIBLE-FILE",
+        "EV-TEST-ACCOUNTFILE-DOWNLOAD-HTTP-INACCESSIBLE-FILE-EXECUTION"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNTFILE-DOWNLOAD-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "f36b953f5c94385b7df4cb5825b09eacd676a2db"
     },
     {
       "id": "REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-SUCCESS-PHP-HTTP",
@@ -68672,6 +68690,109 @@
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
         "REQ-ACT-GET-CONFIGMANAGER-INDEX-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTFILE-DOWNLOAD-HTTP-PDF-ATTACHMENT",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php",
+        "line": 367
+      },
+      "case": "downloadReturnsAPdfAsAnAttachmentWhenTheAccountIsAccessible",
+      "layer": "php_http",
+      "assertions": "GET accountFile/download/55 emits HTTP 200 and exact PDF bytes. Both request variants assert application/pdf and the attachment disposition with ASCII fallback and UTF-8 filenames. Only the non-AJAX request sets the legacy download cookie.",
+      "mocking": "Real Web route dispatch with synthetic session, account and file dependencies as needed.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DOWNLOAD-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTFILE-DOWNLOAD-HTTP-SESSION-TIMEOUT",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php",
+        "line": 330
+      },
+      "case": "downloadReturnsTheSessionTimeoutEnvelopeForTheDownloadClient",
+      "layer": "php_http",
+      "assertions": "AJAX GET accountFile/download/55 with anonymous and incomplete sessions emits JSON status 10 and no Content-Disposition. The file service must never read file contents.",
+      "mocking": "Real Web route dispatch with synthetic session, account and file dependencies as needed.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DOWNLOAD-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTFILE-DOWNLOAD-HTTP-PROFILE-DENIAL",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php",
+        "line": 90
+      },
+      "case": "routeRequiresTheProfilePermissionsBeforeTouchingAnything",
+      "layer": "php_http",
+      "assertions": "GET accountFile/download/55 without the download ACL emits the exact plain-text operation denial. The route must never check account visibility or read file contents.",
+      "mocking": "Real Web route dispatch with synthetic session, account and file dependencies as needed.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DOWNLOAD-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTFILE-DOWNLOAD-HTTP-ACCOUNT-VIEW-DENIAL",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php",
+        "line": 170
+      },
+      "case": "readRoutesRequireViewAccessOnTheAccount",
+      "layer": "php_http",
+      "assertions": "GET accountFile/download/55 with the download ACL and a visible account requires ACCOUNT_VIEW. A denied account view emits the exact plain-text account denial without reading file contents.",
+      "mocking": "Real Web route dispatch with synthetic session, account and file dependencies as needed.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DOWNLOAD-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTFILE-DOWNLOAD-HTTP-INACCESSIBLE-FILE",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php",
+        "line": 195
+      },
+      "case": "fileIdFromAnInaccessibleAccountIsRejectedEvenIfAnotherAccountIsAccessible",
+      "layer": "php_http",
+      "assertions": "GET accountFile/download/55 resolves the file to its inaccessible owning account and emits the exact plain-text account denial even though a different account is visible. The file contents must never be read.",
+      "mocking": "Real Web route dispatch with synthetic session, account and file dependencies as needed.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DOWNLOAD-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNTFILE-DOWNLOAD-REJECTION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTFILE-DOWNLOAD-HTTP-MISSING-FILE",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php",
+        "line": 218
+      },
+      "case": "missingFileIsIndistinguishableFromAForbiddenOne",
+      "layer": "php_http",
+      "assertions": "GET accountFile/download/55 with a missing file emits the same exact plain-text account denial as an inaccessible file and never checks account visibility or reads file contents.",
+      "mocking": "Real Web route dispatch with synthetic session, account and file dependencies as needed.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DOWNLOAD-REJECTION-PHP-HTTP"
       ]
     }
   ],
@@ -151284,6 +151405,226 @@
       "case_titles": [
         "index"
       ]
+    },
+    {
+      "id": "EV-TEST-ACCOUNTFILE-DOWNLOAD-HTTP-PDF-ATTACHMENT",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "GET accountFile/download/55 emits HTTP 200 and exact PDF bytes. Both request variants assert application/pdf and the attachment disposition with ASCII fallback and UTF-8 filenames. Only the non-AJAX request sets the legacy download cookie.",
+      "assertion_status": "asserted",
+      "commit": "f36b953f5c94385b7df4cb5825b09eacd676a2db",
+      "test_id": "TEST-ACCOUNTFILE-DOWNLOAD-HTTP-PDF-ATTACHMENT",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DOWNLOAD-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php",
+        "line": 367
+      }
+    },
+    {
+      "id": "EV-TEST-ACCOUNTFILE-DOWNLOAD-HTTP-PDF-ATTACHMENT-EXECUTION",
+      "type": "local_test_execution",
+      "run_id": "RUN-PHP-ACCOUNTFILE-DOWNLOAD-F36B953F",
+      "detail": "The listed dataset cases passed in the full AccountFileRoutesAuthorizationTest run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "downloadReturnsAPdfAsAnAttachmentWhenTheAccountIsAccessible (#0)",
+        "downloadReturnsAPdfAsAnAttachmentWhenTheAccountIsAccessible (#1)"
+      ],
+      "commit": "f36b953f5c94385b7df4cb5825b09eacd676a2db",
+      "test_id": "TEST-ACCOUNTFILE-DOWNLOAD-HTTP-PDF-ATTACHMENT",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DOWNLOAD-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php",
+        "line": 367
+      }
+    },
+    {
+      "id": "EV-TEST-ACCOUNTFILE-DOWNLOAD-HTTP-SESSION-TIMEOUT",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "AJAX GET accountFile/download/55 with anonymous and incomplete sessions emits JSON status 10 and no Content-Disposition. The file service must never read file contents.",
+      "assertion_status": "asserted",
+      "commit": "f36b953f5c94385b7df4cb5825b09eacd676a2db",
+      "test_id": "TEST-ACCOUNTFILE-DOWNLOAD-HTTP-SESSION-TIMEOUT",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DOWNLOAD-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php",
+        "line": 330
+      }
+    },
+    {
+      "id": "EV-TEST-ACCOUNTFILE-DOWNLOAD-HTTP-SESSION-TIMEOUT-EXECUTION",
+      "type": "local_test_execution",
+      "run_id": "RUN-PHP-ACCOUNTFILE-DOWNLOAD-F36B953F",
+      "detail": "The listed dataset cases passed in the full AccountFileRoutesAuthorizationTest run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "downloadReturnsTheSessionTimeoutEnvelopeForTheDownloadClient (anonymous)",
+        "downloadReturnsTheSessionTimeoutEnvelopeForTheDownloadClient (incomplete session)"
+      ],
+      "commit": "f36b953f5c94385b7df4cb5825b09eacd676a2db",
+      "test_id": "TEST-ACCOUNTFILE-DOWNLOAD-HTTP-SESSION-TIMEOUT",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DOWNLOAD-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php",
+        "line": 330
+      }
+    },
+    {
+      "id": "EV-TEST-ACCOUNTFILE-DOWNLOAD-HTTP-PROFILE-DENIAL",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "GET accountFile/download/55 without the download ACL emits the exact plain-text operation denial. The route must never check account visibility or read file contents.",
+      "assertion_status": "asserted",
+      "commit": "f36b953f5c94385b7df4cb5825b09eacd676a2db",
+      "test_id": "TEST-ACCOUNTFILE-DOWNLOAD-HTTP-PROFILE-DENIAL",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DOWNLOAD-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php",
+        "line": 90
+      }
+    },
+    {
+      "id": "EV-TEST-ACCOUNTFILE-DOWNLOAD-HTTP-PROFILE-DENIAL-EXECUTION",
+      "type": "local_test_execution",
+      "run_id": "RUN-PHP-ACCOUNTFILE-DOWNLOAD-F36B953F",
+      "detail": "The listed dataset cases passed in the full AccountFileRoutesAuthorizationTest run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "routeRequiresTheProfilePermissionsBeforeTouchingAnything (download without files permission)"
+      ],
+      "commit": "f36b953f5c94385b7df4cb5825b09eacd676a2db",
+      "test_id": "TEST-ACCOUNTFILE-DOWNLOAD-HTTP-PROFILE-DENIAL",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DOWNLOAD-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php",
+        "line": 90
+      }
+    },
+    {
+      "id": "EV-TEST-ACCOUNTFILE-DOWNLOAD-HTTP-ACCOUNT-VIEW-DENIAL",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "GET accountFile/download/55 with the download ACL and a visible account requires ACCOUNT_VIEW. A denied account view emits the exact plain-text account denial without reading file contents.",
+      "assertion_status": "asserted",
+      "commit": "f36b953f5c94385b7df4cb5825b09eacd676a2db",
+      "test_id": "TEST-ACCOUNTFILE-DOWNLOAD-HTTP-ACCOUNT-VIEW-DENIAL",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DOWNLOAD-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php",
+        "line": 170
+      }
+    },
+    {
+      "id": "EV-TEST-ACCOUNTFILE-DOWNLOAD-HTTP-ACCOUNT-VIEW-DENIAL-EXECUTION",
+      "type": "local_test_execution",
+      "run_id": "RUN-PHP-ACCOUNTFILE-DOWNLOAD-F36B953F",
+      "detail": "The listed dataset cases passed in the full AccountFileRoutesAuthorizationTest run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "readRoutesRequireViewAccessOnTheAccount (download)"
+      ],
+      "commit": "f36b953f5c94385b7df4cb5825b09eacd676a2db",
+      "test_id": "TEST-ACCOUNTFILE-DOWNLOAD-HTTP-ACCOUNT-VIEW-DENIAL",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DOWNLOAD-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php",
+        "line": 170
+      }
+    },
+    {
+      "id": "EV-TEST-ACCOUNTFILE-DOWNLOAD-HTTP-INACCESSIBLE-FILE",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "GET accountFile/download/55 resolves the file to its inaccessible owning account and emits the exact plain-text account denial even though a different account is visible. The file contents must never be read.",
+      "assertion_status": "asserted",
+      "commit": "f36b953f5c94385b7df4cb5825b09eacd676a2db",
+      "test_id": "TEST-ACCOUNTFILE-DOWNLOAD-HTTP-INACCESSIBLE-FILE",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DOWNLOAD-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNTFILE-DOWNLOAD-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php",
+        "line": 195
+      }
+    },
+    {
+      "id": "EV-TEST-ACCOUNTFILE-DOWNLOAD-HTTP-INACCESSIBLE-FILE-EXECUTION",
+      "type": "local_test_execution",
+      "run_id": "RUN-PHP-ACCOUNTFILE-DOWNLOAD-F36B953F",
+      "detail": "The listed dataset cases passed in the full AccountFileRoutesAuthorizationTest run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "fileIdFromAnInaccessibleAccountIsRejectedEvenIfAnotherAccountIsAccessible (download)"
+      ],
+      "commit": "f36b953f5c94385b7df4cb5825b09eacd676a2db",
+      "test_id": "TEST-ACCOUNTFILE-DOWNLOAD-HTTP-INACCESSIBLE-FILE",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DOWNLOAD-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNTFILE-DOWNLOAD-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php",
+        "line": 195
+      }
+    },
+    {
+      "id": "EV-TEST-ACCOUNTFILE-DOWNLOAD-HTTP-MISSING-FILE",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "GET accountFile/download/55 with a missing file emits the same exact plain-text account denial as an inaccessible file and never checks account visibility or reads file contents.",
+      "assertion_status": "asserted",
+      "commit": "f36b953f5c94385b7df4cb5825b09eacd676a2db",
+      "test_id": "TEST-ACCOUNTFILE-DOWNLOAD-HTTP-MISSING-FILE",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DOWNLOAD-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php",
+        "line": 218
+      }
+    },
+    {
+      "id": "EV-TEST-ACCOUNTFILE-DOWNLOAD-HTTP-MISSING-FILE-EXECUTION",
+      "type": "local_test_execution",
+      "run_id": "RUN-PHP-ACCOUNTFILE-DOWNLOAD-F36B953F",
+      "detail": "The listed dataset cases passed in the full AccountFileRoutesAuthorizationTest run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "missingFileIsIndistinguishableFromAForbiddenOne (download)"
+      ],
+      "commit": "f36b953f5c94385b7df4cb5825b09eacd676a2db",
+      "test_id": "TEST-ACCOUNTFILE-DOWNLOAD-HTTP-MISSING-FILE",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DOWNLOAD-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php",
+        "line": 218
+      }
     }
   ],
   "gaps": [
@@ -151611,36 +151952,6 @@
       "id": "GAP-ACT-GET-ACCOUNTFILE-VIEW-AUTHORIZATION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-ACCOUNTFILE-VIEW-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert required session, ACL and resource constraints at the request boundary.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNTFILE-DOWNLOAD-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNTFILE-DOWNLOAD-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNTFILE-DOWNLOAD-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNTFILE-DOWNLOAD-REJECTION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Live GET returns the asserted plain denial or application ERROR for the selected file operation without exposing unauthorized file content. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNTFILE-DOWNLOAD-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNTFILE-DOWNLOAD-AUTHORIZATION-PHP-HTTP"
       ],
       "category": "extend_php_integration_assertions",
       "description": "Assert required session, ACL and resource constraints at the request boundary.",
@@ -168771,6 +169082,21 @@
       "notes": "PHPUnit 12.5.43, PHP 8.3.12. 160 assertions. The initial invocation could not access the Docker socket. The approved elevated invocation passed. Working-tree test file SHA-256: 98d62c8c28acbac5deb776bea94e6a45ee4406fc33877e5a062f979d12e4981b.",
       "artifact": null,
       "commit": "f708faefc5604fff6df29196103ecbc10c2abb31"
+    },
+    {
+      "id": "RUN-PHP-ACCOUNTFILE-DOWNLOAD-F36B953F",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --display-phpunit-notices --testdox tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 34,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHPUnit 12.5.43, PHP 8.3.12. 128 assertions. Two PHPUnit notices come from existing batch-delete cases with mocks without expectations. The baseline download filter passed 9 cases with 39 assertions. The first run with the incomplete-session case failed with Internal error. Providing the synthetic user profile in the session fixture resolved the failure. Working-tree test file SHA-256: 166ef63aa891ff67c503b2280858671fb230218fa1e7abf5f2ee826e422e9e75. In-process route tests with synthetic stubs. No database or browser was run.",
+      "artifact": null,
+      "commit": "f36b953f5c94385b7df4cb5825b09eacd676a2db"
     }
   ],
   "unmapped_routes": [
