@@ -1783,4 +1783,60 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
         self::assertCount(1, $name);
         self::assertSame($client->getName(), $name->attr('value'));
     }
+
+    #[Test]
+    #[DataProvider('metadataAuthorizationCases')]
+    public function clientSearchRequiresCompleteSessionAndClientPermissionBeforeSearch(
+        bool $loggedIn,
+        bool $authCompleted,
+        bool $manageClients,
+        ?array $expectedError
+    ): void {
+        $this->sessionLoggedIn = $loggedIn;
+        $this->sessionAuthCompleted = $authCompleted;
+        $this->sessionProfile = (new ProfileData())->setMgmCustomers($manageClients);
+
+        $client = new Client([
+            'id' => 100,
+            'name' => 'Synthetic Client',
+            'description' => 'Synthetic client description',
+            'isGlobal' => 1,
+        ]);
+        $clientService = $this->createMock(ClientService::class);
+        if ($expectedError === null) {
+            $clientService->expects(self::once())->method('search')
+                ->with(self::callback(static fn(ItemSearchDto $search): bool =>
+                    $search->getSeachString() === 'Synthetic'
+                    && $search->getLimitStart() === 2
+                    && $search->getLimitCount() === 2
+                ))
+                ->willReturn(QueryResult::withTotalNumRows([$client], 3));
+        } else {
+            $clientService->expects(self::never())->method('search');
+        }
+
+        $response = $this->dispatchWeb(
+            'get',
+            'client/search',
+            overrides: [ClientService::class => $clientService],
+            server: ['HTTP_ACCEPT' => 'application/json'],
+            query: ['search' => 'Synthetic', 'start' => '2', 'count' => '2']
+        );
+        self::assertSame(200, $response['code']);
+        $json = json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR);
+
+        if ($expectedError !== null) {
+            self::assertSame($expectedError, $json);
+            return;
+        }
+
+        $grid = $this->assertHtmlSuccessResponse($response['contentType'], $json);
+        $rows = $grid->filterXPath('//tbody[@id="data-rows-tblClients"]//tr[@data-item-id]');
+        self::assertCount(1, $rows);
+        self::assertSame('100', $rows->attr('data-item-id'));
+        self::assertSame(
+            ['Synthetic Client', 'Synthetic client description', 'YES'],
+            $rows->filterXPath('.//td[@class="cell-data"]')->each(static fn(Crawler $cell): string => $cell->text())
+        );
+    }
 }

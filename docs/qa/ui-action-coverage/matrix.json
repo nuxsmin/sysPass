@@ -39265,18 +39265,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-CLIENTTEST-PHP-SEARCH"
+        "TEST-CLIENTTEST-PHP-SEARCH",
+        "TEST-VAULTMETADATABOUNDARYTEST-PHP-CLIENTSEARCHREQUIRESCOMPLETESESSIONANDCLIENTPERMISSIONBEFORESEARCH"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-CLIENTTEST-PHP-SEARCH",
-        "EV-AUDITED-TEST-CLIENTTEST-PHP-SEARCH-RUN"
+        "EV-AUDITED-TEST-CLIENTTEST-PHP-SEARCH-RUN",
+        "EV-CLIENT-SEARCH-HTTP-SUCCESS-SOURCE",
+        "EV-CLIENT-SEARCH-HTTP-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-CLIENT-SEARCH-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "69230927b355520eb9d5a824cfc5de9036d9772e"
     },
     {
       "id": "REQ-ACT-GET-CLIENT-SEARCH-REJECTION-PHP-HTTP",
@@ -39301,18 +39303,20 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES"
+        "TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES",
+        "TEST-VAULTMETADATABOUNDARYTEST-PHP-CLIENTSEARCHREQUIRESCOMPLETESESSIONANDCLIENTPERMISSIONBEFORESEARCH"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES",
-        "EV-AUDITED-TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES-RUN"
+        "EV-AUDITED-TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES-RUN",
+        "EV-CLIENT-SEARCH-HTTP-AUTHORIZATION-SOURCE",
+        "EV-CLIENT-SEARCH-HTTP-AUTHORIZATION-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-CLIENT-SEARCH-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "69230927b355520eb9d5a824cfc5de9036d9772e"
     },
     {
       "id": "REQ-ACT-GET-CATEGORY-SEARCH-SUCCESS-PHP-HTTP",
@@ -68567,6 +68571,24 @@
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
         "REQ-ACT-GET-ACCOUNT-INDEX-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-VAULTMETADATABOUNDARYTEST-PHP-CLIENTSEARCHREQUIRESCOMPLETESESSIONANDCLIENTPERMISSIONBEFORESEARCH",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1789
+      },
+      "case": "clientSearchRequiresCompleteSessionAndClientPermissionBeforeSearch",
+      "layer": "php_http",
+      "assertions": "Routed GET client/search with real ACL returns HTTP 200 and exact session timeout envelopes for anonymous and incomplete sessions. A complete unprivileged session receives the exact permission error envelope. All three denials prevent the client service search. A non-admin profile with Manage Clients can search. Routed GET client/search with Manage Clients forwards the synthetic search term and pagination to the client service. Asserts HTTP 200, JSON content type, the exact OK envelope, and a single client grid row with the fixture ID, name, description and Global value.",
+      "mocking": "Real Web routing, ACL and rendering with synthetic sessions and a mocked client search service.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-CLIENT-SEARCH-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-CLIENT-SEARCH-SUCCESS-PHP-HTTP"
       ]
     }
   ],
@@ -151000,6 +151022,70 @@
       },
       "detail": "getIndexReturnsAccountSearchMarkup passed in the full AccountTest class.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-CLIENT-SEARCH-HTTP-AUTHORIZATION-SOURCE",
+      "type": "source_inspection",
+      "commit": "69230927b355520eb9d5a824cfc5de9036d9772e",
+      "test_id": "TEST-VAULTMETADATABOUNDARYTEST-PHP-CLIENTSEARCHREQUIRESCOMPLETESESSIONANDCLIENTPERMISSIONBEFORESEARCH",
+      "requirement_ids": [
+        "REQ-ACT-GET-CLIENT-SEARCH-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1789
+      },
+      "detail": "Routed GET client/search with real ACL returns HTTP 200 and exact session timeout envelopes for anonymous and incomplete sessions. A complete unprivileged session receives the exact permission error envelope. All three denials prevent the client service search. A non-admin profile with Manage Clients can search.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CLIENT-SEARCH-HTTP-AUTHORIZATION-RUN",
+      "type": "local_test_execution",
+      "commit": "69230927b355520eb9d5a824cfc5de9036d9772e",
+      "test_id": "TEST-VAULTMETADATABOUNDARYTEST-PHP-CLIENTSEARCHREQUIRESCOMPLETESESSIONANDCLIENTPERMISSIONBEFORESEARCH",
+      "requirement_ids": [
+        "REQ-ACT-GET-CLIENT-SEARCH-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-CLIENT-SEARCH-HTTP-20261208-REGRESSION",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1789
+      },
+      "detail": "The relevant data provider cases passed in the full VaultMetadataBoundaryTest and ClientTest run.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CLIENT-SEARCH-HTTP-SUCCESS-SOURCE",
+      "type": "source_inspection",
+      "commit": "69230927b355520eb9d5a824cfc5de9036d9772e",
+      "test_id": "TEST-VAULTMETADATABOUNDARYTEST-PHP-CLIENTSEARCHREQUIRESCOMPLETESESSIONANDCLIENTPERMISSIONBEFORESEARCH",
+      "requirement_ids": [
+        "REQ-ACT-GET-CLIENT-SEARCH-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1789
+      },
+      "detail": "Routed GET client/search with Manage Clients forwards the synthetic search term and pagination to the client service. Asserts HTTP 200, JSON content type, the exact OK envelope, and a single client grid row with the fixture ID, name, description and Global value.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CLIENT-SEARCH-HTTP-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "69230927b355520eb9d5a824cfc5de9036d9772e",
+      "test_id": "TEST-VAULTMETADATABOUNDARYTEST-PHP-CLIENTSEARCHREQUIRESCOMPLETESESSIONANDCLIENTPERMISSIONBEFORESEARCH",
+      "requirement_ids": [
+        "REQ-ACT-GET-CLIENT-SEARCH-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-CLIENT-SEARCH-HTTP-20261208-REGRESSION",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1789
+      },
+      "detail": "The relevant data provider cases passed in the full VaultMetadataBoundaryTest and ClientTest run.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -151814,16 +151900,6 @@
       "security": true
     },
     {
-      "id": "GAP-ACT-GET-CLIENT-SEARCH-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-CLIENT-SEARCH-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Literal GET request reaches client/search through the Web bootstrap. outputCheckerSearch (line 251) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-ACT-GET-CLIENT-SEARCH-REJECTION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-CLIENT-SEARCH-REJECTION-PHP-HTTP"
@@ -151832,16 +151908,6 @@
       "description": "The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-CLIENT-SEARCH-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-CLIENT-SEARCH-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "The metadataRoutesProvider provider supplies this exact GET route. The asserted common body rejects anonymous and incomplete sessions; it does not assert every logged-in role. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-GET-CATEGORY-SEARCH-REJECTION-PHP-HTTP",
@@ -168492,6 +168558,21 @@
       "notes": "PHPUnit 12.5.43, PHP 8.3.12. 560 assertions and 13 PHPUnit notices. The initial run exited 1 because the default ACL stub rendered a numeric action ID. The rerun used the real ACL route catalog. Working-tree test file SHA-256: d650f307bc0ee10154f6ab71365f3eaae493d13b74cc56d9cc532dbb0a823a8e.",
       "artifact": null,
       "commit": "70df6d66489cb246d43076eba5e1f0b7a6f91489"
+    },
+    {
+      "id": "RUN-CLIENT-SEARCH-HTTP-20261208-REGRESSION",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/Client/ClientTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 161,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHPUnit 12.5.43, PHP 8.3.12. 965 assertions. The four named client search cases ran in the passing class suite. Working-tree test file SHA-256: 18c84c08c19b19d314ffaabf1d28ce1af2f0acd0ee384be09de37ecc1beb6af6.",
+      "artifact": null,
+      "commit": "69230927b355520eb9d5a824cfc5de9036d9772e"
     }
   ],
   "unmapped_routes": [
