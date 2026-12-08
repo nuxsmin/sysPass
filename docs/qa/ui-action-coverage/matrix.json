@@ -32324,18 +32324,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-USERGROUPTEST-PHP-CREATE"
+        "TEST-USERGROUPTEST-PHP-CREATE",
+        "TEST-GET-USERGROUP-CREATE-FORM-ACL"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-USERGROUPTEST-PHP-CREATE",
-        "EV-AUDITED-TEST-USERGROUPTEST-PHP-CREATE-RUN"
+        "EV-AUDITED-TEST-USERGROUPTEST-PHP-CREATE-RUN",
+        "EV-USERGROUP-CREATE-GET-HTTP-SUCCESS-SOURCE",
+        "EV-USERGROUP-CREATE-GET-HTTP-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-USERGROUP-CREATE-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "0c942852c9c8e274622cec1706a6244bbad1cab4"
     },
     {
       "id": "REQ-ACT-GET-USERGROUP-CREATE-REJECTION-PHP-HTTP",
@@ -67898,17 +67900,18 @@
       "id": "TEST-GET-USERGROUP-CREATE-FORM-ACL",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
-        "line": 962
+        "line": 1050
       },
       "case": "userGroupCreateFormEnforcesGroupManagementPermission",
       "layer": "php_http",
-      "assertions": "GET userGroup/create runs through the real ACL. An authenticated user with only the user-management grant receives HTTP 200 and the exact permission-denied ERROR envelope with null data. The user lookup never runs. A delegated group manager and an application administrator without the group grant each receive HTTP 200 and an OK envelope containing the POST form bound to userGroup/saveCreate.",
+      "assertions": "GET userGroup/create runs through the real ACL. An authenticated user with only the user-management grant receives HTTP 200 and the exact permission-denied ERROR envelope with null data. The user lookup never runs. A delegated group manager and an application administrator without the group grant each receive HTTP 200 and an OK envelope containing the POST form bound to userGroup/saveCreate. The authorized cases also verify the exact OK envelope, blank editable fields and the unselected membership fixture.",
       "mocking": "Synthetic session context and substituted user, group and custom-field services. Web dispatch, ACL and form rendering are real.",
       "real_persistence": false,
       "independent_read_back": false,
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
-        "REQ-ACT-GET-USERGROUP-CREATE-AUTHORIZATION-PHP-HTTP"
+        "REQ-ACT-GET-USERGROUP-CREATE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-USERGROUP-CREATE-SUCCESS-PHP-HTTP"
       ]
     },
     {
@@ -149270,6 +149273,43 @@
       "case_titles": [
         "clientEditRequiresCompleteSessionAndClientPermissionBeforeLookup with data set \"authorized manager\""
       ]
+    },
+    {
+      "id": "EV-USERGROUP-CREATE-GET-HTTP-SUCCESS-SOURCE",
+      "type": "source_inspection",
+      "commit": "0c942852c9c8e274622cec1706a6244bbad1cab4",
+      "test_id": "TEST-GET-USERGROUP-CREATE-FORM-ACL",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERGROUP-CREATE-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 1050
+      },
+      "run_id": null,
+      "detail": "The delegated group manager and application administrator cases assert HTTP 200, the exact OK envelope with an HTML string, and a rendered POST form bound to appMgmt/save and userGroup/saveCreate. The form has a blank editable required name, a blank editable description, and an enabled membership selector that contains the synthetic candidate with no members selected.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERGROUP-CREATE-GET-HTTP-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "0c942852c9c8e274622cec1706a6244bbad1cab4",
+      "test_id": "TEST-GET-USERGROUP-CREATE-FORM-ACL",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERGROUP-CREATE-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 1050
+      },
+      "run_id": "RUN-USERGROUP-CREATE-GET-HTTP",
+      "detail": "Both authorized data sets passed in the focused PHPUnit rerun.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "userGroupCreateFormEnforcesGroupManagementPermission with data set #1",
+        "userGroupCreateFormEnforcesGroupManagementPermission with data set #2"
+      ]
     }
   ],
   "gaps": [
@@ -149920,16 +149960,6 @@
       ],
       "category": "resolve_undefined_contract",
       "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-USERGROUP-CREATE-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-USERGROUP-CREATE-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "The GET request dispatches to userGroup/create through the in-process bootstrap. outputCheckerForm at line 223 uses assertCount, assertIsArray, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.",
       "blocking_ids": [],
       "security": false
     },
@@ -166713,6 +166743,21 @@
       "notes": "PHP 8.3.12 and PHPUnit 12.5.43. Eleven tests and 53 assertions passed via the ephemeral PHP wrapper with elevated sandbox permissions. The commit identifies the base of the verified worktree, which includes this batch’s uncommitted ClientTest.php assertions.",
       "artifact": null,
       "commit": "9e54e1d2c086fa59974028b7e1746b955d8157d1"
+    },
+    {
+      "id": "RUN-USERGROUP-CREATE-GET-HTTP",
+      "command": "source .ai-cli/env.sh && .ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --testdox --filter 'userGroupCreateFormEnforcesGroupManagementPermission|::(create|editRendersRequestedGroupAndMembership)( |$)' tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php tests/SP/Modules/Web/Controllers/UserGroup/UserGroupTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHP 8.3.12 and PHPUnit 12.5.43. Five tests and 42 assertions passed through the approved ephemeral PHP wrapper with elevated sandbox permissions. The first attempt failed in both authorized cases due to the test XPath; both passed after correcting the selector. The commit identifies the base of the verified worktree, which includes this batch’s uncommitted test changes.",
+      "artifact": null,
+      "commit": "0c942852c9c8e274622cec1706a6244bbad1cab4"
     }
   ],
   "unmapped_routes": [

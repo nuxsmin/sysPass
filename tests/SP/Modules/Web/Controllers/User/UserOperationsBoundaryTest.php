@@ -1057,7 +1057,9 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
         $this->sessionProfile = (new ProfileData())->setMgmUsers($manageUsers)->setMgmGroups($manageGroups);
 
         $users = $this->createMock(UserService::class);
-        $users->expects($allowed ? self::once() : self::never())->method('getAll')->willReturn([]);
+        $users->expects($allowed ? self::once() : self::never())
+            ->method('getAll')
+            ->willReturn([new User(['id' => 21, 'name' => 'Synthetic candidate', 'login' => 'candidate'])]);
         $response = $this->dispatchWeb('get', 'userGroup/create', [], [
             UserService::class => $users,
             UserGroupService::class => $this->createStub(UserGroupService::class),
@@ -1076,12 +1078,24 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
             return;
         }
 
-        self::assertSame('OK', $body['status']);
-        $form = (new Crawler($body['data']['html']))->filterXPath(
+        $html = $body['data']['html'] ?? null;
+        self::assertIsString($html);
+        self::assertSame(['status' => 'OK', 'description' => '', 'data' => ['html' => $html]], $body);
+        $form = (new Crawler($html))->filterXPath(
             '//form[@id="frmGroups" and @method="post" and @data-onsubmit="appMgmt/save"'
             . ' and @data-action-route="userGroup/saveCreate"]'
         );
         self::assertCount(1, $form);
+        self::assertCount(1, $form->filterXPath(
+            './/input[@name="name" and @type="text" and @value="" and @required and not(@disabled or @readonly)]'
+        ));
+        self::assertCount(1, $form->filterXPath(
+            './/input[@name="description" and @value="" and not(@disabled or @readonly)]'
+        ));
+        $members = $form->filterXPath('.//select[@name="users[]" and @multiple and not(@disabled)]');
+        self::assertCount(1, $members);
+        self::assertCount(1, $members->filterXPath('.//option[@value="21"]'));
+        self::assertCount(0, $members->filterXPath('.//option[@selected]'));
     }
 
     #[Test]

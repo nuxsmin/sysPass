@@ -2350,56 +2350,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-GET-USERGROUP-CREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Success for userGroup/create",
-    "description": "The GET request dispatches to userGroup/create through the in-process bootstrap. outputCheckerForm at line 223 uses assertCount, assertIsArray, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-ACCESS-SAVE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ACCESS-SAVE-B-USERGROUP-CREATE"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-USERGROUP-CREATE"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-USERGROUP-CREATE-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-USERGROUP-CREATE-SUCCESS-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-USERGROUP-CREATE-SUCCESS-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDITED-TEST-USERGROUPTEST-PHP-CREATE",
-      "EV-AUDITED-TEST-USERGROUPTEST-PHP-CREATE-RUN"
-    ],
-    "missing": "The GET request dispatches to userGroup/create through the in-process bootstrap. outputCheckerForm at line 223 uses assertCount, assertIsArray, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/UserGroup/CreateController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/UserGroup/UserGroupTest.php"
-    ],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "The GET request dispatches to userGroup/create through the in-process bootstrap. outputCheckerForm at line 223 uses assertCount, assertIsArray, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-GET-USERGROUP-CREATE-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT",
     "category": "resolve_undefined_contract",
     "title": "Rejection for userGroup/create",
