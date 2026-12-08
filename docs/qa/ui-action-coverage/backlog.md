@@ -62,18 +62,18 @@ This broad rejection row does not identify a concrete non-authorization failure 
 
 ## P1 / security_review / php_http / shell
 
-### TASK-ACT-GET-LOGIN-LOGOUT-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for login/logout
+### TASK-ACT-GET-LOGIN-LOGOUT-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Authorization, rejection for login/logout
 
-Resolve the exact missing evidence described for this scenario.
+Confirm intended feedback and resulting state with a maintainer before writing a test.
 
-No adequate applicable authorization assertion was identified for the exact GET route login/logout. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.
+This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. The route redirects anonymous requests and can cancel a pending sign-in. A completed session follows the sign-out branch. Confirm the intended anonymous and pending-session outcomes and any applicable authorization constraints before closing the exact-route requirement. The verified redirect and old-cookie readback cover completed-session success.
 
-- Category and status — `add_php_integration_test`, `open`
+- Category and status — `resolve_undefined_contract`, `open`
 - Scope — UI-NAV-LOGOUT-B-DRAWER, UI-NAV-LOGOUT-B-HEADER
-- Traceability — REQ-ACT-GET-LOGIN-LOGOUT-AUTHORIZATION-PHP-HTTP, GAP-ACT-GET-LOGIN-LOGOUT-AUTHORIZATION-PHP-HTTP
+- Traceability — REQ-ACT-GET-LOGIN-LOGOUT-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-LOGIN-LOGOUT-REJECTION-PHP-HTTP, GAP-ACT-GET-LOGIN-LOGOUT-REJECTION-PHP-HTTP, GAP-ACT-GET-LOGIN-LOGOUT-AUTHORIZATION-PHP-HTTP
 - Sources — app/modules/web/Controllers/Login/LogoutController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-actions.js
 - Blockers — —
-- Acceptance — No adequate applicable authorization assertion was identified for the exact GET route login/logout. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. The route redirects anonymous requests and can cancel a pending sign-in. A completed session follows the sign-out branch. Confirm the intended anonymous and pending-session outcomes and any applicable authorization constraints before closing the exact-route requirement. The verified redirect and old-cookie readback cover completed-session success. Record inspectable assertion evidence against each requirement ID.
 
 ## P1 / functional / browser_wiring / accounts
 
@@ -868,34 +868,6 @@ This broad rejection row does not identify a concrete non-authorization failure 
 - Scope — UI-ADM-ITEMS-SAVE-B-TAG-CREATE, UI-NEW-ACCOUNT-INLINE-TAG-B-TAG-CREATE
 - Traceability — REQ-ACT-GET-TAG-CREATE-REJECTION-PHP-HTTP, GAP-ACT-GET-TAG-CREATE-REJECTION-PHP-HTTP
 - Sources — app/modules/web/Controllers/Tag/CreateController.php, app/modules/web/themes/material-blue/views/account/account.inc, public/js/app-actions.js
-- Blockers — —
-- Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
-
-## P1 / functional / php_http / shell
-
-### TASK-ACT-GET-LOGIN-LOGOUT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for login/logout
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the response contract and action-specific observable result.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-NAV-LOGOUT-B-DRAWER, UI-NAV-LOGOUT-B-HEADER
-- Traceability — REQ-ACT-GET-LOGIN-LOGOUT-SUCCESS-PHP-HTTP, GAP-ACT-GET-LOGIN-LOGOUT-SUCCESS-PHP-HTTP
-- Sources — app/modules/web/Controllers/Login/LogoutController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Login/LoginTest.php
-- Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-LOGIN-LOGOUT-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for login/logout
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-NAV-LOGOUT-B-DRAWER, UI-NAV-LOGOUT-B-HEADER
-- Traceability — REQ-ACT-GET-LOGIN-LOGOUT-REJECTION-PHP-HTTP, GAP-ACT-GET-LOGIN-LOGOUT-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Login/LogoutController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-actions.js
 - Blockers — —
 - Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
 

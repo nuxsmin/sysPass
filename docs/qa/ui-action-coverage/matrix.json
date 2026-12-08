@@ -28729,18 +28729,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-LOGINTEST-PHP-LOGOUT"
+        "TEST-LOGINTEST-PHP-LOGOUT",
+        "TEST-HTTPINITIALIZATIONREDIRECTTEST-PHP-LOGOUT-SUCCESS"
       ],
       "evidence_ids": [
         "EV-TEST-LOGINTEST-PHP-LOGOUT",
-        "EV-TEST-LOGINTEST-PHP-LOGOUT-CURRENT"
+        "EV-TEST-LOGINTEST-PHP-LOGOUT-CURRENT",
+        "EV-LOGIN-LOGOUT-HTTP-REDIRECT-SOURCE",
+        "EV-LOGIN-LOGOUT-HTTP-REDIRECT-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-LOGIN-LOGOUT-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "b3349cd65b7aeb5173979f3733281c616d9f4447"
     },
     {
       "id": "REQ-ACT-GET-LOGIN-LOGOUT-REJECTION-PHP-HTTP",
@@ -68077,6 +68079,23 @@
       "requirement_ids": [
         "REQ-ACT-GET-USER-EDITPASS-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-USER-EDITPASS-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-HTTPINITIALIZATIONREDIRECTTEST-PHP-LOGOUT-SUCCESS",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Error/HttpInitializationRedirectTest.php",
+        "line": 186
+      },
+      "case": "encryptedLogoutIssuesAFreshCookieAndShowsFeedbackOnce",
+      "layer": "php_http",
+      "assertions": "For encrypted-session logout and the storage fallback, an actual GET login/logout returns 302 with the exact sign-in Location, no-store, an empty body and a fresh session cookie. Following the redirect with the new cookie shows signed-out feedback once. A separate protected GET with the old cookie redirects to sign-in.",
+      "mocking": "Isolated PHP HTTP server with synthetic encrypted sessions. Injected session storage destruction failure for the fallback case.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "tests/SP/Modules/Web/Controllers/Error/HttpInitializationRedirectTest.php --filter encryptedLogoutIssuesAFreshCookieAndShowsFeedbackOnce",
+      "requirement_ids": [
+        "REQ-ACT-GET-LOGIN-LOGOUT-SUCCESS-PHP-HTTP"
       ]
     }
   ],
@@ -148959,6 +148978,38 @@
       },
       "detail": "All 4 datasets passed in the focused run.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-LOGIN-LOGOUT-HTTP-REDIRECT-SOURCE",
+      "type": "source_inspection",
+      "commit": "b3349cd65b7aeb5173979f3733281c616d9f4447",
+      "test_id": "TEST-HTTPINITIALIZATIONREDIRECTTEST-PHP-LOGOUT-SUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-LOGIN-LOGOUT-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Error/HttpInitializationRedirectTest.php",
+        "line": 186
+      },
+      "run_id": null,
+      "detail": "For encrypted-session logout and the storage fallback, an actual GET login/logout returns 302 with the exact sign-in Location, no-store, an empty body and a fresh session cookie. Following the redirect with the new cookie shows signed-out feedback once. A separate protected GET with the old cookie redirects to sign-in.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-LOGIN-LOGOUT-HTTP-REDIRECT-RUN",
+      "type": "local_test_execution",
+      "commit": "b3349cd65b7aeb5173979f3733281c616d9f4447",
+      "test_id": "TEST-HTTPINITIALIZATIONREDIRECTTEST-PHP-LOGOUT-SUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-LOGIN-LOGOUT-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Error/HttpInitializationRedirectTest.php",
+        "line": 186
+      },
+      "run_id": "RUN-LOGIN-LOGOUT-HTTP-REDIRECT",
+      "detail": "Both logout success datasets passed in the full isolated HTTP test class.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -149193,16 +149244,6 @@
       "security": true
     },
     {
-      "id": "GAP-ACT-GET-LOGIN-LOGOUT-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-LOGIN-LOGOUT-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-ACT-GET-LOGIN-LOGOUT-REJECTION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-LOGIN-LOGOUT-REJECTION-PHP-HTTP"
@@ -149217,8 +149258,8 @@
       "requirement_ids": [
         "REQ-ACT-GET-LOGIN-LOGOUT-AUTHORIZATION-PHP-HTTP"
       ],
-      "category": "add_php_integration_test",
-      "description": "No adequate applicable authorization assertion was identified for the exact GET route login/logout. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
+      "category": "resolve_undefined_contract",
+      "description": "The route redirects anonymous requests and can cancel a pending sign-in. A completed session follows the sign-out branch. Confirm the intended anonymous and pending-session outcomes and any applicable authorization constraints before closing the exact-route requirement. The verified redirect and old-cookie readback cover completed-session success.",
       "blocking_ids": [],
       "security": true
     },
@@ -166412,6 +166453,21 @@
       "notes": "PHP 8.3.12 and PHPUnit 12.5.43. 116 tests and 620 assertions passed on the working tree at the recorded base commit.",
       "artifact": null,
       "commit": "65ccebfead87accd6e69d0a840f53c44bde937f2"
+    },
+    {
+      "id": "RUN-LOGIN-LOGOUT-HTTP-REDIRECT",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/Error/HttpInitializationRedirectTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "b3349cd65b7aeb5173979f3733281c616d9f4447",
+      "notes": "PHP 8.3.12 and PHPUnit 12.5.43. All 7 cases passed with 81 assertions, including both logout success datasets and the storage failure regression."
     }
   ],
   "unmapped_routes": [
