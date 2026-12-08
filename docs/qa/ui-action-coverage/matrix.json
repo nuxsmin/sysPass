@@ -5267,28 +5267,30 @@
     {
       "id": "UI-ADM-ACCESS-SAVE-B-USER-EDIT",
       "interaction_id": "UI-ADM-USER-EDIT",
-      "trigger": "`#data-table-tblUsers [data-onclick=\"appMgmt/show\"]`, `#data-table-tblGroups ...`, `#data-table-tblProfiles ...`; forms `#frmUsers`, `#frmGroups`, `#frmProfile`",
+      "trigger": "`#data-table-tblUsers [data-onclick=\"appMgmt/show\"][data-action-route=\"user/edit\"]` on the selected user row",
       "event": "click",
       "context": "Edit a user",
-      "handler": "`appMgmt.show` `public/js/app-actions.js:1221-1263`; `appMgmt.save` `1290-1296` then `tabs.save` `1166-1206`",
+      "handler": "`appMgmt.show`",
       "backend_action_ids": [
         "ACT-GET-USER-EDIT"
       ],
       "sources": [
         {
           "path": "public/js/app-actions.js",
-          "line": 1221
+          "line": 2144
         },
         {
-          "path": "app/modules/web/themes/material-blue/views/_partials/fixed-header.inc",
-          "line": 83
+          "path": "app/modules/web/Presenters/Helpers/Grid/UserGrid.php",
+          "line": 362
         }
       ],
       "observed_at_runtime": null,
-      "preconditions": "`USER_*` 701-707, `USERGROUP_*`, `USERPROFILE_*`; admin app",
-      "request_sequence": null,
-      "success": "200 + form; then `OK` + refresh the active tab",
-      "failure": "JSON `ERROR` via `msg.out`; form stays open",
+      "preconditions": "Active session permitted to edit users and a rendered Edit User row control",
+      "request_sequence": [
+        "GET user/edit/{id}"
+      ],
+      "success": "HTTP 200 opens the selected user's populated, editable #frmUsers bound to appMgmt/save and user/saveEdit/{id}.",
+      "failure": "If the opening GET returns a JSON ERROR, appMgmt.show displays the returned error and does not open the editor.",
       "cancellation": null
     },
     {
@@ -23096,7 +23098,7 @@
       "binding_id": "UI-ADM-ACCESS-SAVE-B-USER-EDIT",
       "backend_action_id": "ACT-GET-USER-EDIT",
       "category": "success",
-      "expected_outcome": "200 + form; then `OK` + refresh the active tab",
+      "expected_outcome": "Click the rendered Edit User row control. GET user/edit/{id} returns HTTP 200 and opens the selected user's populated, editable #frmUsers bound to appMgmt/save and user/saveEdit/{id}.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -23106,7 +23108,7 @@
       "binding_id": "UI-ADM-ACCESS-SAVE-B-USER-EDIT",
       "backend_action_id": "ACT-GET-USER-EDIT",
       "category": "rejection",
-      "expected_outcome": "JSON `ERROR` via `msg.out`; form stays open",
+      "expected_outcome": "If the opening GET returns a JSON ERROR, appMgmt.show displays the returned error and does not open the editor.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -45961,19 +45963,22 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USEREDIT-WRITE-SPEC-TS-SUCCESS-AND-READBACK"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-EDIT-SUCCESS-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-EDIT-SUCCESS-BROWSER-WIRING-2",
         "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-EDIT-SUCCESS-BROWSER-WIRING-3",
         "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-EDIT-SUCCESS-BROWSER-WIRING-4",
-        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-EDIT-SUCCESS-BROWSER-WIRING-5"
+        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-EDIT-SUCCESS-BROWSER-WIRING-5",
+        "EV-USER-EDIT-OPEN-BROWSER-REVIEWED",
+        "EV-USER-EDIT-OPEN-BROWSER-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCESS-SAVE-B-USER-EDIT-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab"
     },
     {
       "id": "REQ-UI-ADM-ACCESS-SAVE-B-USER-EDIT-REJECTION-BROWSER-WIRING",
@@ -65835,14 +65840,15 @@
       },
       "case": "User Save closes the editor, refreshes the tab, and persists the edited fields",
       "layer": "browser_wiring",
-      "assertions": "The fixture administrator opens the disposable synthetic user through the rendered grid Edit control. Clicking the rendered Save button for #frmUsers sends exactly one item-specific POST with the edited name and notes and unchanged login and email. Assert HTTP 200 with the exact OK envelope, a success toast with the returned description, a closed editor, and one refresh of the same Access Manager tab that shows the updated name. Separate authorized GET user/view/{id} requests before and after the Save verify the original fixture values, then the updated name and notes with the original login and email.",
+      "assertions": "The fixture administrator clicks the synthetic user's rendered grid Edit control and asserts HTTP 200 for the item-specific GET user/edit request. The editor displays the fixture name and binds the editable form to appMgmt/save and user/saveEdit/{id}. Clicking the rendered Save button for #frmUsers sends exactly one item-specific POST with the edited name and notes and unchanged login and email. Assert HTTP 200 with the exact OK envelope, a success toast with the returned description, a closed editor, and one refresh of the same Access Manager tab that shows the updated name. Separate authorized GET user/view/{id} requests before and after the Save verify the original fixture values, then the updated name and notes with the original login and email.",
       "mocking": "No request interception. Live Web actions against disposable synthetic data.",
       "real_persistence": true,
       "independent_read_back": true,
       "selection": "WRITE reporting-only userEdit.write.spec.ts",
       "requirement_ids": [
         "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-SUCCESS-BROWSER-WIRING",
-        "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-READ-BACK-BROWSER-WRITE"
+        "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-READ-BACK-BROWSER-WRITE",
+        "REQ-UI-ADM-ACCESS-SAVE-B-USER-EDIT-SUCCESS-BROWSER-WIRING"
       ]
     },
     {
@@ -149364,6 +149370,42 @@
       ]
     },
     {
+      "id": "EV-USER-EDIT-OPEN-BROWSER-REVIEWED",
+      "type": "source_inspection",
+      "commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab",
+      "test_id": "TEST-USEREDIT-WRITE-SPEC-TS-SUCCESS-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USER-EDIT-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/userEdit.write.spec.ts",
+        "line": 34
+      },
+      "run_id": null,
+      "detail": "The test clicks the rendered Edit control on the synthetic user's row, matches GET user/edit/{id}, asserts HTTP 200 and checks the rendered form's submit handler and item-specific save route. It checks the populated name and fills the name and notes.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USER-EDIT-OPEN-BROWSER-RUN",
+      "type": "local_test_execution",
+      "commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab",
+      "test_id": "TEST-USEREDIT-WRITE-SPEC-TS-SUCCESS-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USER-EDIT-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/userEdit.write.spec.ts",
+        "line": 34
+      },
+      "run_id": "RUN-UI-WRITE-USER-SAVEEDIT-SUCCESS",
+      "detail": "Retained JUnit and the sanitized summary record a first-attempt Chromium pass for the case that opens the editor. The overall report is partial because this was a reporting-only subset. The run covered the recorded base plus working-tree changes and predates later authorization changes.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "User Save closes the editor, refreshes the tab, and persists the edited fields"
+      ]
+    },
+    {
       "id": "EV-USERPROFILE-CREATE-GET-HTTP-SUCCESS-SOURCE",
       "type": "source_inspection",
       "commit": "8d4f2926918a1f553397e3f1dc8698733a9d3a07",
@@ -152692,23 +152734,15 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ADM-ACCESS-SAVE-B-USER-EDIT-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCESS-SAVE-B-USER-EDIT-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for user/edit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-UI-ADM-ACCESS-SAVE-B-USER-EDIT-REJECTION-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-ACCESS-SAVE-B-USER-EDIT-REJECTION-BROWSER-WIRING"
       ],
       "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for user/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
+      "description": "Exercise a real rejection of GET user/edit/{id} through the rendered Edit User control and verify the returned error toast and absence of the editor. The existing missing-name case rejects POST user/saveEdit/{id} after the editor opens.",
+      "blocking_ids": [
+        "BLOCK-USER-EDIT-OPEN-REJECTION-FIXTURE"
+      ],
       "security": false
     },
     {
@@ -153741,6 +153775,11 @@
     {
       "id": "BLOCK-USER-CREATE-OPEN-REJECTION-FIXTURE",
       "description": "The current synthetic fixture has no reproducible server rejection for GET user/create while the rendered New User control is available. The duplicate-login case rejects POST user/saveCreate after the form opens.",
+      "run_ids": []
+    },
+    {
+      "id": "BLOCK-USER-EDIT-OPEN-REJECTION-FIXTURE",
+      "description": "No existing disposable fixture exercises a real opening GET rejection through a rendered Edit User control. Establish a reproducible server-side rejection with the control present and verify it on an approved reporting-only browser run.",
       "run_ids": []
     }
   ],

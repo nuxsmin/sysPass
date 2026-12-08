@@ -34,13 +34,13 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 768 | 1197 | 64.2% | 768 | 166 | 0 | 154 | 105 | 0 | 79 | 89 | 4 |
-| Execution-verified requirements | 768 | 1197 | 64.2% | 768 | 166 | 0 | 154 | 105 | 0 | 79 | 89 | 4 |
+| All requirements | 769 | 1197 | 64.2% | 769 | 166 | 0 | 153 | 105 | 0 | 79 | 89 | 4 |
+| Execution-verified requirements | 769 | 1197 | 64.2% | 769 | 166 | 0 | 153 | 105 | 0 | 79 | 89 | 4 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts | 170 | 233 | 73.0% | 170 | 19 | 0 | 19 | 21 | 0 | 17 | 4 | 4 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts/shell | 2 | 3 | 66.7% | 2 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
-| module / administration | 509 | 680 | 74.9% | 509 | 56 | 0 | 88 | 27 | 0 | 37 | 62 | 0 |
+| module / administration | 510 | 680 | 75.0% | 510 | 56 | 0 | 87 | 27 | 0 | 37 | 62 | 0 |
 | module / administration/shared | 24 | 27 | 88.9% | 24 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 2 | 3 | 66.7% | 2 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
@@ -49,10 +49,10 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / shell | 18 | 76 | 23.7% | 18 | 19 | 0 | 12 | 27 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 19 | 145 | 13.1% | 19 | 66 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| priority / P1 | 630 | 686 | 91.8% | 630 | 4 | 0 | 22 | 30 | 0 | 0 | 55 | 0 |
+| priority / P1 | 631 | 686 | 92.0% | 631 | 4 | 0 | 21 | 30 | 0 | 0 | 55 | 0 |
 | priority / P2 | 64 | 225 | 28.4% | 64 | 53 | 0 | 56 | 48 | 0 | 0 | 15 | 4 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
-| testing_layer / browser_wiring | 275 | 426 | 64.6% | 275 | 12 | 0 | 79 | 57 | 0 | 62 | 31 | 3 |
+| testing_layer / browser_wiring | 276 | 426 | 64.8% | 276 | 12 | 0 | 78 | 57 | 0 | 62 | 31 | 3 |
 | testing_layer / browser_write | 67 | 72 | 93.1% | 67 | 1 | 0 | 4 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 6 | 16 | 37.5% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 1 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -89,14 +89,14 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 207 | 347 | 59.7% | 207 | 74 | 0 | 55 | 7 | 0 | 31 | 15 | 4 |
+| scenario_type / success | 208 | 347 | 59.9% | 208 | 74 | 0 | 54 | 7 | 0 | 31 | 15 | 4 |
 | scenario_type / transport | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | php_http / success | 95 | 155 | 61.3% | 95 | 57 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 62 | 152 | 40.8% | 62 | 29 | 0 | 17 | 44 | 0 | 0 | 10 | 0 |
-| browser_wiring / success | 111 | 181 | 61.3% | 111 | 11 | 0 | 49 | 7 | 0 | 31 | 8 | 3 |
+| browser_wiring / success | 112 | 181 | 61.9% | 112 | 11 | 0 | 48 | 7 | 0 | 31 | 8 | 3 |
 | browser_wiring / rejection | 96 | 177 | 54.2% | 96 | 1 | 0 | 30 | 50 | 0 | 31 | 10 | 0 |
 
 ## Execution status by testing layer
@@ -105,7 +105,7 @@ A case result establishes execution of the mapped test. Structural status record
 
 | Layer | Passed | Failed | Skipped | Blocked | Not run | Unknown |
 | --- | --- | --- | --- | --- | --- | --- |
-| browser_wiring | 285 | 0 | 0 | 0 | 234 | 0 |
+| browser_wiring | 286 | 0 | 0 | 0 | 233 | 0 |
 | browser_write | 67 | 0 | 0 | 0 | 26 | 0 |
 | javascript | 10 | 0 | 0 | 0 | 16 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
@@ -201,7 +201,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ADM-ACCESS-SAVE | administration | UI-ADM-ACCESS-SAVE-B-USERPROFILE-EDIT · `#data-table-tblUsers [data-onclick="appMgmt/show"]`, `#data-table-tblGroups ...`, `#data-table-tblProfiles ...`; forms `#frmUsers`, `#frmGroups`, `#frmProfile` | ACT-GET-USERPROFILE-EDIT | covered | partial | missing | missing | partial | P1 | GAP-ACT-GET-USERPROFILE-EDIT-REJECTION-PHP-HTTP GAP-UI-ADM-ACCESS-SAVE-B-USERPROFILE-EDIT-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ACCESS-SAVE-B-USERPROFILE-EDIT-REJECTION-BROWSER-WIRING |
 | UI-ADM-ACCESS-SAVE | administration | UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE · `#data-table-tblUsers [data-onclick="appMgmt/show"]`, `#data-table-tblGroups ...`, `#data-table-tblProfiles ...`; forms `#frmUsers`, `#frmGroups`, `#frmProfile` | ACT-POST-USERPROFILE-SAVECREATE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-ACCESS-SAVE | administration | UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVEEDIT · `#data-table-tblUsers [data-onclick="appMgmt/show"]`, `#data-table-tblGroups ...`, `#data-table-tblProfiles ...`; forms `#frmUsers`, `#frmGroups`, `#frmProfile` | ACT-POST-USERPROFILE-SAVEEDIT | covered | covered | covered | covered | covered | P1 |  |
-| UI-ADM-USER-EDIT | administration | UI-ADM-ACCESS-SAVE-B-USER-EDIT · `#data-table-tblUsers [data-onclick="appMgmt/show"]`, `#data-table-tblGroups ...`, `#data-table-tblProfiles ...`; forms `#frmUsers`, `#frmGroups`, `#frmProfile` | ACT-GET-USER-EDIT | covered | partial | missing | missing | partial | P1 | GAP-ACT-GET-USER-EDIT-REJECTION-PHP-HTTP GAP-UI-ADM-ACCESS-SAVE-B-USER-EDIT-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ACCESS-SAVE-B-USER-EDIT-REJECTION-BROWSER-WIRING |
+| UI-ADM-USER-EDIT | administration | UI-ADM-ACCESS-SAVE-B-USER-EDIT · `#data-table-tblUsers [data-onclick="appMgmt/show"][data-action-route="user/edit"]` on the selected user row | ACT-GET-USER-EDIT | covered | partial | covered | missing | partial | P1 | GAP-ACT-GET-USER-EDIT-REJECTION-PHP-HTTP GAP-UI-ADM-ACCESS-SAVE-B-USER-EDIT-REJECTION-BROWSER-WIRING |
 | UI-ADM-USER-EDIT | administration | UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT · User row Edit control in `#data-table-tblUsers`, then the Save button for `#frmUsers` | ACT-POST-USER-SAVEEDIT | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-ACCESS-DELETE | administration | UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW · grid `[data-onclick="appMgmt/delete"]` [row context] | ACT-GET-USER-DELETE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-ACCESS-DELETE | administration | UI-ADM-ACCESS-DELETE-B-USER-DELETE-SELECTION · grid `[data-onclick="appMgmt/delete"]` [selection context] | ACT-GET-USER-DELETE | covered | covered | covered | covered | covered | P1 |  |
@@ -976,7 +976,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-USER-SAVEEDIT-SUCCESS-PERSISTENCE-AUDIT | [tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php:236](../../../tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php#L236) | PHPUnit modules integration | An application administrator posts valid changed name and notes with the same login and email. Assert HTTP 200 and the exact OK envelope with User updated and null data. Independent SQL reads confirm the updated fields and compare all other user fields except the update timestamp. With edit logging enabled, one new edit.user event is persisted with the actor ID and login, INFO level, and the edited user name, while earlier event rows are unchanged. |
 | TEST-USER-SAVEEDIT-DELEGATED-METADATA-DB | [tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php:280](../../../tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php#L280) | PHPUnit modules integration | With a valid delegated session and CSRF token, real MariaDB confirms that edits to protected access fields and administrator targets are rejected and preserve the rows. A permitted edit updates the ordinary target name and notes while all other fields except the update timestamp are preserved. |
 | TEST-USER-SAVEEDIT-DELEGATED-ADMIN-FLAGS-HTTP | [tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php:370](../../../tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php#L370) | PHPUnit modules integration | Real ACL and the controller reject a delegated request to set administrator flags with the exact HTTP 200 permission error and no update-service call. |
-| TEST-USEREDIT-WRITE-SPEC-TS-SUCCESS-AND-READBACK | [tests/ui/specs/userEdit.write.spec.ts:117](../../../tests/ui/specs/userEdit.write.spec.ts#L117) | WRITE reporting-only userEdit.write.spec.ts | The fixture administrator opens the disposable synthetic user through the rendered grid Edit control. Clicking the rendered Save button for #frmUsers sends exactly one item-specific POST with the edited name and notes and unchanged login and email. Assert HTTP 200 with the exact OK envelope, a success toast with the returned description, a closed editor, and one refresh of the same Access Manager tab that shows the updated name. Separate authorized GET user/view/{id} requests before and after the Save verify the original fixture values, then the updated name and notes with the original login and email. |
+| TEST-USEREDIT-WRITE-SPEC-TS-SUCCESS-AND-READBACK | [tests/ui/specs/userEdit.write.spec.ts:117](../../../tests/ui/specs/userEdit.write.spec.ts#L117) | WRITE reporting-only userEdit.write.spec.ts | The fixture administrator clicks the synthetic user's rendered grid Edit control and asserts HTTP 200 for the item-specific GET user/edit request. The editor displays the fixture name and binds the editable form to appMgmt/save and user/saveEdit/{id}. Clicking the rendered Save button for #frmUsers sends exactly one item-specific POST with the edited name and notes and unchanged login and email. Assert HTTP 200 with the exact OK envelope, a success toast with the returned description, a closed editor, and one refresh of the same Access Manager tab that shows the updated name. Separate authorized GET user/view/{id} requests before and after the Save verify the original fixture values, then the updated name and notes with the original login and email. |
 | TEST-USER-SAVECREATE-SUCCESS-PERSISTENCE-AUDIT | [tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php:712](../../../tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php#L712) | PHPUnit modules integration with disposable MariaDB | The fixture administrator posts valid fields to user/saveCreate through production Web routing, ACL and form validation. Assert HTTP 200 and the exact OK envelope with description User added and null data. Independent SQL reads confirm the synthetic login is absent before the POST and identifies one new user afterwards. Verify the generated ID, name, login, email, notes, group and profile, both administrator flags disabled, and a stored hash that verifies the synthetic password. With create logging enabled, independent SQL reads confirm exactly one new create.user event, unchanged earlier events, the actor ID and login, INFO level, and the created user name in the event description. |
 | TEST-USER-SAVECREATE-DUPLICATE-LOGIN-REJECTION-PRESERVATION | [tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php:786](../../../tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php#L786) | PHPUnit modules integration with disposable MariaDB | The synthetic administrator posts a case variant of an existing login with an unused email and matching passwords. The production Web route and repository return HTTP 200 with the exact JSON ERROR envelope, description Duplicated user login/email, and null data. With create logging enabled, independent ordered SQL reads compare every row in User and EventLog before and after the real duplicate-login rejection. All rows are unchanged. |
 | TEST-USERCREATE-WRITE-SPEC-TS-DUPLICATE-LOGIN-REJECTION-PRESERVATION | [tests/ui/specs/userCreate.write.spec.ts:91](../../../tests/ui/specs/userCreate.write.spec.ts#L91) | WRITE reporting-only userCreate.write.spec.ts | The fixture administrator opens the rendered New User control and clicks Save in #frmUsers. Assert one POST to user/saveCreate with the case-variant duplicate login, synthetic name and email, selected group and profile, and one encrypted RSA block for each password field. The real backend returns HTTP 200 and the exact duplicate-login ERROR envelope. Assert the returned error toast, retained form and values, and no success toast or Access Manager refresh. Independent authorized user/search reads show the same single original row and displayed fields before and after the rejection and no row under the attempted name. |
@@ -1769,6 +1769,7 @@ A case result establishes execution of the mapped test. Structural status record
 
 - **BLOCK-PLUGIN** Seeded fixture has an empty plugin list; rendered item controls need an isolated installed-plugin fixture.
 - **BLOCK-USER-CREATE-OPEN-REJECTION-FIXTURE** The current synthetic fixture has no reproducible server rejection for GET user/create while the rendered New User control is available. The duplicate-login case rejects POST user/saveCreate after the form opens.
+- **BLOCK-USER-EDIT-OPEN-REJECTION-FIXTURE** No existing disposable fixture exercises a real opening GET rejection through a rendered Edit User control. Establish a reproducible server-side rejection with the control present and verify it on an approved reporting-only browser run.
 
 The audit classifies the catalogued requirements. Full action discovery and mapping across all controller, repository, domain and Playwright tests remain bounded by the reviewed sources and fixtures. Some trigger splits retain grouped historical wording and require field-level source verification. Undefined outcomes need contract decisions. Browser scope exclusions are limited to the ADR-defined layers. Runtime matching is conservative. Test outcomes and fixture roles do not resolve unobserved controls, additional configuration states or the remaining assertion audit.
 

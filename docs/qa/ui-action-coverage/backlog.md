@@ -94,27 +94,14 @@ Exercise a real rejection of GET user/create through the rendered New User contr
 
 Resolve the exact missing evidence described for this scenario.
 
-Reviewed WIRING/WRITE and other committed browser specs for user/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
+Exercise a real rejection of GET user/edit/{id} through the rendered Edit User control and verify the returned error toast and absence of the editor. The existing missing-name case rejects POST user/saveEdit/{id} after the editor opens.
 
 - Category and status — `add_ui_failure_test`, `open`
 - Scope — UI-ADM-ACCESS-SAVE-B-USER-EDIT
 - Traceability — REQ-UI-ADM-ACCESS-SAVE-B-USER-EDIT-REJECTION-BROWSER-WIRING, GAP-UI-ADM-ACCESS-SAVE-B-USER-EDIT-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/User/EditController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for user/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-ACCESS-SAVE-B-USER-EDIT-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for user/edit
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for user/edit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ADM-ACCESS-SAVE-B-USER-EDIT
-- Traceability — REQ-UI-ADM-ACCESS-SAVE-B-USER-EDIT-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-ACCESS-SAVE-B-USER-EDIT-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/User/EditController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for user/edit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
+- Sources — app/modules/web/Controllers/User/EditController.php, app/modules/web/Presenters/Helpers/Grid/UserGrid.php, public/js/app-actions.js
+- Blockers — BLOCK-USER-EDIT-OPEN-REJECTION-FIXTURE
+- Acceptance — Exercise a real rejection of GET user/edit/{id} through the rendered Edit User control and verify the returned error toast and absence of the editor. The existing missing-name case rejects POST user/saveEdit/{id} after the editor opens. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ADM-ACCESS-SAVE-B-USERGROUP-CREATE-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for userGroup/create
 
@@ -603,7 +590,7 @@ This broad rejection row does not identify a concrete non-authorization failure 
 - Category and status — `resolve_undefined_contract`, `open`
 - Scope — UI-ADM-ACCESS-SAVE-B-USER-EDIT
 - Traceability — REQ-ACT-GET-USER-EDIT-REJECTION-PHP-HTTP, GAP-ACT-GET-USER-EDIT-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/User/EditController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-actions.js
+- Sources — app/modules/web/Controllers/User/EditController.php, app/modules/web/Presenters/Helpers/Grid/UserGrid.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
 
@@ -3675,6 +3662,19 @@ The current synthetic fixture has no reproducible server rejection for GET user/
 - Traceability — —
 - Sources — —
 - Blockers — BLOCK-USER-CREATE-OPEN-REJECTION-FIXTURE
+- Acceptance — The approved run completes and the sanitized result is recorded against the assessed commit.
+
+### TASK-BLOCK-USER-EDIT-OPEN-REJECTION-FIXTURE · No existing disposable fixture exercises a real opening GET rejection through a rendered Edit User control. Establish a reproducible server-side rejection with the control present and verify it on an approved reporting-only browser run.
+
+Arrange the documented isolated fixture or runner, then retain current run evidence.
+
+No existing disposable fixture exercises a real opening GET rejection through a rendered Edit User control. Establish a reproducible server-side rejection with the control present and verify it on an approved reporting-only browser run.
+
+- Category and status — `resolve_environment_blocker`, `open`
+- Scope — environment
+- Traceability — —
+- Sources — —
+- Blockers — BLOCK-USER-EDIT-OPEN-REJECTION-FIXTURE
 - Acceptance — The approved run completes and the sanitized result is recorded against the assessed commit.
 
 ## Unassigned / functional / browser_wiring / authentication
