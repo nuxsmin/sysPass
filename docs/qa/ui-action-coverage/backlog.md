@@ -484,21 +484,6 @@ Use the rendered control and assert dispatch, resulting UI and user feedback.
 - Blockers — —
 - Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
 
-## P1 / functional / php_db / administration
-
-### TASK-ACT-POST-EVENTLOG-CLEAR-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence for eventlog/clear
-
-Resolve the exact missing evidence described for this scenario.
-
-The routed test verifies an actual event-log table count change. This characterizes the database effect and does not supply an approved authorization contract. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR
-- Traceability — REQ-ACT-POST-EVENTLOG-CLEAR-PERSISTENCE-PHP-DB, GAP-ACT-POST-EVENTLOG-CLEAR-PERSISTENCE-PHP-DB
-- Sources — app/modules/web/Controllers/Eventlog/ClearController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php
-- Blockers — —
-- Acceptance — The routed test verifies an actual event-log table count change. This characterizes the database effect and does not supply an approved authorization contract. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ## P1 / functional / php_http / accounts
 
 ### TASK-ACT-GET-ACCOUNT-COPY-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for account/copy

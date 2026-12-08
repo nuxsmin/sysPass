@@ -38550,18 +38550,20 @@
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-SECURITYANDPLUGINDBINTEGRATIONTEST-PHP-EVENTLOGCLEARDELETESALLROWSEVENFORBLANKPROFILEUSER"
+        "TEST-SECURITYANDPLUGINDBINTEGRATIONTEST-PHP-EVENTLOGCLEARDELETESALLROWSEVENFORBLANKPROFILEUSER",
+        "TEST-EVENTLOG-CLEAR-DB"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-SECURITYANDPLUGINDBINTEGRATIONTEST-PHP-EVENTLOGCLEARDELETESALLROWSEVENFORBLANKPROFILEUSER",
-        "EV-AUDITED-TEST-SECURITYANDPLUGINDBINTEGRATIONTEST-PHP-EVENTLOGCLEARDELETESALLROWSEVENFORBLANKPROFILEUSER-RUN"
+        "EV-AUDITED-TEST-SECURITYANDPLUGINDBINTEGRATIONTEST-PHP-EVENTLOGCLEARDELETESALLROWSEVENFORBLANKPROFILEUSER-RUN",
+        "EV-EVENTLOG-CLEAR-PERSISTENCE-DB-SOURCE",
+        "EV-EVENTLOG-CLEAR-PERSISTENCE-DB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-EVENTLOG-CLEAR-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "997aa48bdf99941e21241bd2ad02c288d812edd3"
     },
     {
       "id": "REQ-ACT-POST-EVENTLOG-CLEAR-PRESERVATION-PHP-DB",
@@ -67494,14 +67496,15 @@
       },
       "case": "eventlogClearPreservesRowsOnInvalidTokenAndPersistsAuditOnSuccess",
       "layer": "php_db",
-      "assertions": "Verify the real invalid-token response and unchanged EventLog rows, then verify the persisted clear event and actor after successful dispatch.",
+      "assertions": "Verify the real invalid-token response and unchanged EventLog rows. On HTTP 200 and JSON OK, independent SQL returns exactly the original valid offline TOTP reset receipt, unchanged, and the new clear.eventlog entry with the expected actor and level.",
       "mocking": "Synthetic session and logging configuration; real Web bootstrap, CSRF check, event handling and database.",
       "real_persistence": true,
       "independent_read_back": true,
       "selection": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php --filter eventlogClearPreservesRowsOnInvalidTokenAndPersistsAuditOnSuccess",
       "requirement_ids": [
         "REQ-ACT-POST-EVENTLOG-CLEAR-PRESERVATION-PHP-DB",
-        "REQ-ACT-POST-EVENTLOG-CLEAR-AUDIT-PHP-DB"
+        "REQ-ACT-POST-EVENTLOG-CLEAR-AUDIT-PHP-DB",
+        "REQ-ACT-POST-EVENTLOG-CLEAR-PERSISTENCE-PHP-DB"
       ]
     },
     {
@@ -149010,6 +149013,42 @@
       "run_id": "RUN-LOGIN-LOGOUT-HTTP-REDIRECT",
       "detail": "Both logout success datasets passed in the full isolated HTTP test class.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-EVENTLOG-CLEAR-PERSISTENCE-DB-SOURCE",
+      "type": "source_inspection",
+      "commit": "997aa48bdf99941e21241bd2ad02c288d812edd3",
+      "test_id": "TEST-EVENTLOG-CLEAR-DB",
+      "requirement_ids": [
+        "REQ-ACT-POST-EVENTLOG-CLEAR-PERSISTENCE-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php",
+        "line": 91
+      },
+      "detail": "Source inspection of the working-tree test. The complete ordered SQL readback after POST eventlog/clear leaves exactly the original receipt and the scoped new audit row. The same test independently compares all rows after the real invalid-token rejection.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-EVENTLOG-CLEAR-PERSISTENCE-DB-RUN",
+      "type": "local_test_execution",
+      "commit": "997aa48bdf99941e21241bd2ad02c288d812edd3",
+      "test_id": "TEST-EVENTLOG-CLEAR-DB",
+      "requirement_ids": [
+        "REQ-ACT-POST-EVENTLOG-CLEAR-PERSISTENCE-PHP-DB"
+      ],
+      "run_id": "RUN-EVENTLOG-CLEAR-PERSISTENCE-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php",
+        "line": 91
+      },
+      "detail": "The exact routed readback case and the existing Event Log clear regression passed with synthetic fixtures in the disposable MariaDB instance.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "eventlogClearPreservesRowsOnInvalidTokenAndPersistsAuditOnSuccess"
+      ]
     }
   ],
   "gaps": [
@@ -149882,16 +149921,6 @@
       "description": "Anonymous and incomplete session rejection is verified. For a completed session, the current handler lacks the recorded EVENTLOG_CLEAR check. Maintainer security review is needed to resolve the authorization discrepancy before asserting denial and absence of mutation for a profile without the grant.",
       "blocking_ids": [],
       "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-EVENTLOG-CLEAR-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-EVENTLOG-CLEAR-PERSISTENCE-PHP-DB"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "The routed test verifies an actual event-log table count change. This characterizes the database effect and does not supply an approved authorization contract. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
     },
     {
       "id": "GAP-ACT-POST-TRACK-CLEAR-REJECTION-PHP-HTTP",
@@ -166468,6 +166497,21 @@
       "artifact": null,
       "commit": "b3349cd65b7aeb5173979f3733281c616d9f4447",
       "notes": "PHP 8.3.12 and PHPUnit 12.5.43. All 7 cases passed with 81 assertions, including both logout success datasets and the storage failure regression."
+    },
+    {
+      "id": "RUN-EVENTLOG-CLEAR-PERSISTENCE-DB",
+      "command": "source .ai-cli/env.sh && .ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-warning --filter eventlogClear tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHP 8.3.12 and PHPUnit 12.5.43. Both selected cases passed with 25 assertions against a dedicated MariaDB 10.3 container. The schema was initialized from schemas/dbstructure.sql and fixtures reloaded before each test. The changed test ran from the working tree on the recorded base commit. The disposable container was stopped and removed after execution.",
+      "artifact": null,
+      "commit": "997aa48bdf99941e21241bd2ad02c288d812edd3"
     }
   ],
   "unmapped_routes": [

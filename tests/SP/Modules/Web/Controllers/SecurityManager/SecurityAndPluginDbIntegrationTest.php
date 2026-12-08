@@ -93,8 +93,23 @@ final class SecurityAndPluginDbIntegrationTest extends DatabaseIntegrationTestCa
         $pdo = getDbHandler()->getConnection();
         $readEvents = static fn(): array => $pdo->query('SELECT * FROM EventLog ORDER BY id')
             ->fetchAll(\PDO::FETCH_ASSOC);
+        self::assertNotEmpty($readEvents());
+        $insertReceipt = $pdo->prepare(
+            "INSERT INTO EventLog (date, ipAddress, action, level, description)
+             VALUES (0, '', 'totp.reset', 'INFO', :description)"
+        );
+        $insertReceipt->execute(['description' => json_encode([
+            'authorization' => 'master_password',
+            'reason' => 'offline_last_administrator_recovery',
+            'result' => 'reset_pending',
+            'targetUserId' => 1,
+            'operationId' => str_repeat('a', 32),
+            'caseRevision' => str_repeat('b', 32),
+        ], JSON_THROW_ON_ERROR)]);
+        $receiptId = $pdo->lastInsertId();
         $before = $readEvents();
-        self::assertNotEmpty($before);
+        $expectedReceipt = $before[array_key_last($before)];
+        self::assertSame($receiptId, (string)$expectedReceipt['id']);
 
         $token = 'v2.synthetic-eventlog-token';
         $context = self::createConfiguredStub(SessionContext::class, [
@@ -131,13 +146,16 @@ final class SecurityAndPluginDbIntegrationTest extends DatabaseIntegrationTestCa
         );
         self::assertSame($before, $readEvents());
 
-        $this->assertJsonOk($clear($token), 'Event log cleared. Valid offline TOTP reset receipts are kept.');
+        $success = $clear($token);
+        self::assertSame(200, $success['code']);
+        $this->assertJsonOk($success, 'Event log cleared. Valid offline TOTP reset receipts are kept.');
         $after = $readEvents();
-        self::assertCount(1, $after);
-        self::assertSame('clear.eventlog', $after[0]['action']);
-        self::assertSame(1, (int)$after[0]['userId']);
-        self::assertSame('admin', $after[0]['login']);
-        self::assertSame('INFO', $after[0]['level']);
+        self::assertCount(2, $after);
+        self::assertSame($expectedReceipt, $after[0]);
+        self::assertSame('clear.eventlog', $after[1]['action']);
+        self::assertSame(1, (int)$after[1]['userId']);
+        self::assertSame('admin', $after[1]['login']);
+        self::assertSame('INFO', $after[1]['level']);
     }
 
     #[Test]
