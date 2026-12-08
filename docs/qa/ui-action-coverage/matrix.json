@@ -38009,7 +38009,7 @@
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
       "assessment_status": "partial",
-      "execution_status": "passed",
+      "execution_status": "not_run",
       "test_ids": [
         "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CHECKGETPRESERVESROWSONREJECTIONANDPERSISTSAUDITONSUCCESS"
       ],
@@ -38022,12 +38022,14 @@
         "EV-NOTIFICATION-CHECK-GET-HTTP-AUTHORIZATION-OVERRIDE-CONTRACT",
         "EV-NOTIFICATION-CHECK-GET-HTTP-AUTHORIZATION-MISSING-PROFILE-FIXTURE",
         "EV-NOTIFICATION-CHECK-GET-HTTP-AUTHORIZATION-RUN",
-        "EV-NOTIFICATION-CHECK-GET-HTTP-AUTHORIZATION-REGRESSION"
+        "EV-NOTIFICATION-CHECK-GET-HTTP-AUTHORIZATION-REGRESSION",
+        "EV-NOTIFICATION-CHECK-GET-HTTP-AUTHORIZATION-CURRENT-ASSERTIONS",
+        "EV-NOTIFICATION-CHECK-GET-HTTP-AUTHORIZATION-CURRENT-ACL"
       ],
       "gap_ids": [
         "GAP-ACT-GET-NOTIFICATION-CHECK-AUTHORIZATION-PHP-HTTP"
       ],
-      "assessment_commit": "115ece59ea34fbae11e37ef34f653fcb3c172827"
+      "assessment_commit": "c28d52984ee4a455b0706363586cc97f796134d1"
     },
     {
       "id": "REQ-ACT-GET-NOTIFICATION-CHECK-PERSISTENCE-PHP-DB",
@@ -144182,6 +144184,38 @@
       "run_id": "RUN-NOTIFICATION-CHECK-GET-HTTP-AUTHORIZATION-REGRESSION",
       "detail": "All 20 notification controller tests passed with 576 assertions.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-NOTIFICATION-CHECK-GET-HTTP-AUTHORIZATION-CURRENT-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "c28d52984ee4a455b0706363586cc97f796134d1",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CHECKGETPRESERVESROWSONREJECTIONANDPERSISTSAUDITONSUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-CHECK-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 327
+      },
+      "run_id": null,
+      "detail": "The current GET test compares notification and audit snapshots after session, token and missing-target rejection. Owner success changes only the target's checked flag and appends one audit event attributed to the owner. The separate POST characterization asserts current cross-recipient and admin-only marking and shared broadcast read state. The browser test asserts rendered GET dispatch and independent search readback for an eligible row. Neither supplies the resource-denial or authorized override GET assertions. Historical execution records are retained. The current review was source-only because the documented disposable MariaDB setup requires separate approval.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-CHECK-GET-HTTP-AUTHORIZATION-CURRENT-ACL",
+      "type": "source_inspection",
+      "commit": "c28d52984ee4a455b0706363586cc97f796134d1",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-CHECK-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "lib/SP/Core/Acl/Acl.php",
+        "line": 289
+      },
+      "run_id": null,
+      "detail": "The NOTIFICATION_CHECK switch branch returns true independently of profile flags. CheckController sends only the notification ID to the use case, and the repository updates one shared checked flag by ID. The grant, broadcast override recipient selection and resource denial response still require a maintainer decision.",
+      "assertion_status": "scope_reviewed"
     },
     {
       "id": "EV-NOTIFICATION-CHECK-GET-HTTP-MISSING-NOTIFICATION",

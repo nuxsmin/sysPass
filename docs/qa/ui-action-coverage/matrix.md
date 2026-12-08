@@ -110,7 +110,7 @@ A case result establishes execution of the mapped test. Structural status record
 | javascript | 11 | 0 | 0 | 0 | 15 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
 | php_db | 188 | 0 | 0 | 0 | 49 | 0 |
-| php_http | 390 | 0 | 0 | 0 | 98 | 0 |
+| php_http | 389 | 0 | 0 | 0 | 99 | 0 |
 | php_unit | 1 | 0 | 0 | 0 | 0 | 0 |
 
 | Discovery/traceability metric | Numerator | Denominator | Denominator definition |
