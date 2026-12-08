@@ -116,32 +116,6 @@ Exercise a real rejection of GET userGroup/create through the rendered New Group
 - Blockers — BLOCK-USERGROUP-CREATE-OPEN-REJECTION-FIXTURE
 - Acceptance — Exercise a real rejection of GET userGroup/create through the rendered New Group control. Assert the returned error toast and absence of the editor. The existing duplicate-member case rejects POST userGroup/saveCreate after the form opens. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for userProfile/create
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for userProfile/create in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE
-- Traceability — REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-REJECTION-BROWSER-WIRING, GAP-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/UserProfile/CreateController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for userProfile/create in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for userProfile/create
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for userProfile/create in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE
-- Traceability — REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/UserProfile/CreateController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for userProfile/create in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ADM-ACCESS-SAVE-B-USERPROFILE-EDIT-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for userProfile/edit
 
 Resolve the exact missing evidence described for this scenario.

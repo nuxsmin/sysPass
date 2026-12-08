@@ -46347,16 +46347,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USERPROFILEEDIT-WRITE-SPEC-TS-DUPLICATE-REJECTION-AND-READBACK"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-SUCCESS-BROWSER-WIRING-2",
+        "EV-USERPROFILE-CREATE-SUCCESS-BROWSER-REVIEWED",
+        "EV-USERPROFILE-CREATE-SUCCESS-BROWSER-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "c8eeb4a54422db13b479656479d9e70c9ad2f613"
     },
     {
       "id": "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-REJECTION-BROWSER-WIRING",
@@ -46364,16 +46367,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USERPROFILEEDIT-WRITE-SPEC-TS-DUPLICATE-REJECTION-AND-READBACK"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-REJECTION-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-REJECTION-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-REJECTION-BROWSER-WIRING-2",
+        "EV-USERPROFILE-CREATE-REJECTION-BROWSER-REVIEWED",
+        "EV-USERPROFILE-CREATE-REJECTION-BROWSER-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "c8eeb4a54422db13b479656479d9e70c9ad2f613"
     },
     {
       "id": "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-EDIT-SUCCESS-BROWSER-WIRING",
@@ -55139,7 +55145,7 @@
       },
       "case": "Edit Profile Save rejects a duplicate name and persists a corrected edit",
       "layer": "browser_wiring",
-      "assertions": "Clicking Save in the rendered profile editor sends one authenticated POST to the exact profile ID with the corrected name and selected permission. HTTP 200 OK renders the success toast, closes the editor, updates the row, and refreshes the same tab once. Submitting the seeded profile name on the synthetic copy receives the live HTTP 200 ERROR envelope. The error toast appears and Save stays enabled with the name and permission draft retained and no tab refresh. Independent authorized reads confirm preservation of both profiles. After the rendered Save, a fresh authorized userProfile/edit GET for the same ID shows the corrected name and enabled account-view permission. A separate read confirms the other profile is unchanged. Clicking Save in the rendered New Profile form sends one authenticated POST with the unique name and tag management permission. The exact HTTP 200 OK response produces the matching toast, closes the form and refreshes the same tab once. Submitting the seeded profile name sends one live POST and receives HTTP 200 ERROR with Duplicated profile name and null data. The error toast appears, draft name and permission are preserved, and Save stays enabled without a success toast or tab refresh. An independent search finds the original ID only and a fresh authorized read confirms its settings. An independent search confirms the synthetic name is absent before submission, then finds exactly one new ID after Save. A fresh authorized edit GET for that ID verifies the submitted name and tag management permission.",
+      "assertions": "Clicking Save in the rendered profile editor sends one authenticated POST to the exact profile ID with the corrected name and selected permission. HTTP 200 OK renders the success toast, closes the editor, updates the row, and refreshes the same tab once. Submitting the seeded profile name on the synthetic copy receives the live HTTP 200 ERROR envelope. The error toast appears and Save stays enabled with the name and permission draft retained and no tab refresh. Independent authorized reads confirm preservation of both profiles. After the rendered Save, a fresh authorized userProfile/edit GET for the same ID shows the corrected name and enabled account-view permission. A separate read confirms the other profile is unchanged. Clicking Save in the rendered New Profile form sends one authenticated POST with the unique name and tag management permission. The exact HTTP 200 OK response produces the matching toast, closes the form and refreshes the same tab once. Submitting the seeded profile name sends one live POST and receives HTTP 200 ERROR with Duplicated profile name and null data. The error toast appears, draft name and permission are preserved, and Save stays enabled without a success toast or tab refresh. An independent search finds the original ID only and a fresh authorized read confirms its settings. An independent search confirms the synthetic name is absent before submission, then finds exactly one new ID after Save. A fresh authorized edit GET for that ID verifies the submitted name and tag management permission. Clicking the rendered New Profile control in the Profiles tab dispatches GET userProfile/create, returns HTTP 200 with application status OK, and renders #frmProfile bound to appMgmt/save and POST userProfile/saveCreate.",
       "mocking": "Live Web requests with an administrator and a disposable synthetic profile. Direct APIRequestContext calls handle cleanup and independent reads.",
       "real_persistence": true,
       "independent_read_back": true,
@@ -55150,7 +55156,9 @@
         "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVEEDIT-READ-BACK-BROWSER-WRITE",
         "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-REJECTION-BROWSER-WIRING",
-        "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-READ-BACK-BROWSER-WRITE"
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-READ-BACK-BROWSER-WRITE",
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-REJECTION-BROWSER-WIRING"
       ]
     },
     {
@@ -149610,6 +149618,78 @@
       "case_titles": [
         "New Group Save rejects duplicate member IDs and preserves groups and memberships"
       ]
+    },
+    {
+      "id": "EV-USERPROFILE-CREATE-SUCCESS-BROWSER-REVIEWED",
+      "type": "source_inspection",
+      "commit": "c8eeb4a54422db13b479656479d9e70c9ad2f613",
+      "test_id": "TEST-USERPROFILEEDIT-WRITE-SPEC-TS-DUPLICATE-REJECTION-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/userProfileEdit.write.spec.ts",
+        "line": 89
+      },
+      "run_id": null,
+      "detail": "Clicks the rendered New Profile control and verifies the GET response and form binding. Corrected Save sends one authenticated form POST, shows Profile added, closes the form, and refreshes the active tab once. Independent authorized search and edit reads verify the new ID, name, and tag management permission.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERPROFILE-CREATE-SUCCESS-BROWSER-RUN",
+      "type": "local_test_execution",
+      "commit": "c8eeb4a54422db13b479656479d9e70c9ad2f613",
+      "test_id": "TEST-USERPROFILEEDIT-WRITE-SPEC-TS-DUPLICATE-REJECTION-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/userProfileEdit.write.spec.ts",
+        "line": 11
+      },
+      "run_id": "RUN-UI-WRITE-USERPROFILE-CREATE-20261208",
+      "detail": "The sanitized summary and JUnit record a first-attempt Chromium pass of the case containing this assertion.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Edit Profile Save rejects a duplicate name and persists a corrected edit"
+      ]
+    },
+    {
+      "id": "EV-USERPROFILE-CREATE-REJECTION-BROWSER-REVIEWED",
+      "type": "source_inspection",
+      "commit": "c8eeb4a54422db13b479656479d9e70c9ad2f613",
+      "test_id": "TEST-USERPROFILEEDIT-WRITE-SPEC-TS-DUPLICATE-REJECTION-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/userProfileEdit.write.spec.ts",
+        "line": 99
+      },
+      "run_id": null,
+      "detail": "Submits the existing fixture name through the rendered New Profile form. One live POST returns HTTP 200 ERROR with Duplicated profile name and null data. The error toast appears and Save stays enabled with the draft name and permission intact, without a success toast or tab refresh. Independent authorized search and edit reads show the same existing ID and unchanged settings.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERPROFILE-CREATE-REJECTION-BROWSER-RUN",
+      "type": "local_test_execution",
+      "commit": "c8eeb4a54422db13b479656479d9e70c9ad2f613",
+      "test_id": "TEST-USERPROFILEEDIT-WRITE-SPEC-TS-DUPLICATE-REJECTION-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/userProfileEdit.write.spec.ts",
+        "line": 11
+      },
+      "run_id": "RUN-UI-WRITE-USERPROFILE-CREATE-20261208",
+      "detail": "The sanitized summary and JUnit record a first-attempt Chromium pass of the case containing this assertion.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Edit Profile Save rejects a duplicate name and persists a corrected edit"
+      ]
     }
   ],
   "gaps": [
@@ -152887,26 +152967,6 @@
       "blocking_ids": [
         "BLOCK-USERGROUP-CREATE-OPEN-REJECTION-FIXTURE"
       ],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for userProfile/create in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for userProfile/create in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
       "security": false
     },
     {
@@ -167055,6 +167115,25 @@
       "artifact_sha256": "dad550de7435133f936bf90ff63d3e493aa0d6118e20104a3730ce18bae7848b",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.WiZ5ea-20261208T142139Z/junit.xml",
       "case_artifact_sha256": "1344b8397890a8b2f03bea0b6e2479f0db8282c66269f7a032d5387ecaeec900"
+    },
+    {
+      "id": "RUN-UI-WRITE-USERPROFILE-CREATE-20261208",
+      "command": "source .ai-cli/env.sh && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=userProfileEdit.write.spec.ts taskset -c 0-3 .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The approved reporting-only run used a disposable instance with elevated sandbox permissions for Docker. The single selected Chromium case passed on its first attempt. The WRITE selection is partial by design. Only unrelated untracked files were present during the run.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.lNmKet-20261208T142549Z/run-summary.json",
+      "commit": "c8eeb4a54422db13b479656479d9e70c9ad2f613",
+      "external_run_id": "sp-ui-smoke.lNmKet-20261208T142549Z",
+      "artifact_sha256": "cf1b65af0eaf046b4be82cad5eea40929a5a78ba9673b154e6c2f52c24cfa82a",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.lNmKet-20261208T142549Z/junit.xml",
+      "case_artifact_sha256": "d5df6f5d915976fcdeae54d8bf5bc01518adac2d58f67e2b4253b53c7dbdb20b"
     }
   ],
   "unmapped_routes": [
