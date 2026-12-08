@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 59 original inventory entries, 43 additional entries, 237 binding records and 162 resolved controller mappings out of 162 action records.
 
-1365 scenarios, 1365 verification requirements and 766 assertion-mapped test cases.
+1365 scenarios, 1365 verification requirements and 767 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,10 +34,10 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 805 | 1197 | 67.3% | 805 | 149 | 0 | 138 | 104 | 0 | 79 | 89 | 1 |
-| Execution-verified requirements | 805 | 1197 | 67.3% | 805 | 149 | 0 | 138 | 104 | 0 | 79 | 89 | 1 |
+| All requirements | 806 | 1197 | 67.3% | 806 | 149 | 0 | 138 | 104 | 0 | 79 | 89 | 0 |
+| Execution-verified requirements | 806 | 1197 | 67.3% | 806 | 149 | 0 | 138 | 104 | 0 | 79 | 89 | 0 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| module / accounts | 186 | 233 | 79.8% | 186 | 10 | 0 | 16 | 20 | 0 | 17 | 4 | 1 |
+| module / accounts | 187 | 233 | 80.3% | 187 | 10 | 0 | 16 | 20 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 21 | 24 | 87.5% | 21 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts/shell | 2 | 3 | 66.7% | 2 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / administration | 523 | 680 | 76.9% | 523 | 54 | 0 | 76 | 27 | 0 | 37 | 62 | 0 |
@@ -50,9 +50,9 @@ Requirement denominators include all applicable and undetermined candidates in t
 | priority / unassigned | 19 | 145 | 13.1% | 19 | 66 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | priority / P1 | 645 | 686 | 94.0% | 645 | 3 | 0 | 9 | 29 | 0 | 0 | 55 | 0 |
-| priority / P2 | 86 | 225 | 38.2% | 86 | 37 | 0 | 53 | 48 | 0 | 0 | 15 | 1 |
+| priority / P2 | 87 | 225 | 38.7% | 87 | 37 | 0 | 53 | 48 | 0 | 0 | 15 | 0 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
-| testing_layer / browser_wiring | 293 | 426 | 68.8% | 293 | 12 | 0 | 63 | 57 | 0 | 62 | 31 | 1 |
+| testing_layer / browser_wiring | 294 | 426 | 69.0% | 294 | 12 | 0 | 63 | 57 | 0 | 62 | 31 | 0 |
 | testing_layer / browser_write | 67 | 72 | 93.1% | 67 | 1 | 0 | 4 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 7 | 16 | 43.8% | 7 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -89,14 +89,14 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 230 | 347 | 66.3% | 230 | 66 | 0 | 43 | 7 | 0 | 31 | 15 | 1 |
+| scenario_type / success | 231 | 347 | 66.6% | 231 | 66 | 0 | 43 | 7 | 0 | 31 | 15 | 0 |
 | scenario_type / transport | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | php_http / success | 103 | 155 | 66.5% | 103 | 49 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 67 | 152 | 44.1% | 67 | 25 | 0 | 17 | 43 | 0 | 0 | 10 | 0 |
-| browser_wiring / success | 125 | 181 | 69.1% | 125 | 11 | 0 | 37 | 7 | 0 | 31 | 8 | 1 |
+| browser_wiring / success | 126 | 181 | 69.6% | 126 | 11 | 0 | 37 | 7 | 0 | 31 | 8 | 0 |
 | browser_wiring / rejection | 100 | 177 | 56.5% | 100 | 1 | 0 | 26 | 50 | 0 | 31 | 10 | 0 |
 
 ## Execution status by testing layer
@@ -105,7 +105,7 @@ A case result establishes execution of the mapped test. Structural status record
 
 | Layer | Passed | Failed | Skipped | Blocked | Not run | Unknown |
 | --- | --- | --- | --- | --- | --- | --- |
-| browser_wiring | 301 | 0 | 0 | 0 | 218 | 0 |
+| browser_wiring | 302 | 0 | 0 | 0 | 217 | 0 |
 | browser_write | 67 | 0 | 0 | 0 | 26 | 0 |
 | javascript | 11 | 0 | 0 | 0 | 15 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
@@ -359,7 +359,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-NEW-PASSWORD-TOGGLE | shared | UI-NEW-PASSWORD-TOGGLE-B-CONTROL · .showpass |  | not_applicable | not_applicable | partial | not_applicable | partial | — | GAP-UI-NEW-PASSWORD-TOGGLE-B-CONTROL-SUCCESS-JAVASCRIPT |
 | UI-NEW-PASSWORD-COMPLEXITY | shared | UI-NEW-PASSWORD-COMPLEXITY-B-CONTROL · .passComplexity |  | not_applicable | not_applicable | missing | not_applicable | missing | — | GAP-UI-NEW-PASSWORD-COMPLEXITY-B-CONTROL-SUCCESS-JAVASCRIPT |
 | UI-NEW-PUBLICLINK-GRID-SAVECREATE | shared | UI-NEW-PUBLICLINK-GRID-SAVECREATE-B-PUBLICLINK-SAVECREATE · form#frmPublickLink[data-action-route="publicLink/saveCreate"] | ACT-POST-PUBLICLINK-SAVECREATE | covered | covered | excluded | excluded | covered | P3 |  |
-| UI-ACC-SEARCH-CREATE | accounts | UI-ACC-SEARCH-CREATE-B-TOOLBAR · #btn-search-create | ACT-GET-ACCOUNT-CREATE | covered | partial | unknown | not_applicable | partial | P2 | GAP-ACT-GET-ACCOUNT-CREATE-REJECTION-PHP-HTTP GAP-UI-ACC-SEARCH-CREATE-B-TOOLBAR-SUCCESS-BROWSER-WIRING |
+| UI-ACC-SEARCH-CREATE | accounts | UI-ACC-SEARCH-CREATE-B-TOOLBAR · #btn-search-create | ACT-GET-ACCOUNT-CREATE | covered | partial | covered | not_applicable | partial | P2 | GAP-ACT-GET-ACCOUNT-CREATE-REJECTION-PHP-HTTP |
 | UI-ACC-SEARCH-TAGS | accounts | UI-ACC-SEARCH-TAGS-B-TOGGLE · #btn-filters |  | not_applicable | not_applicable | covered | not_applicable | covered | P2 |  |
 | UI-ACC-SEARCH-TAGS | accounts | UI-ACC-SEARCH-TAGS-B-REMOVE · #search-selected-tags .sp-selected-tag | ACT-GET-ACCOUNT-SEARCH | covered | partial | partial | not_applicable | partial | P2 | GAP-ACT-GET-ACCOUNT-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-SEARCH-TAGS-B-REMOVE-SUCCESS-BROWSER-WIRING |
 | UI-ACC-SEARCH-TAGS | accounts | UI-ACC-SEARCH-TAGS-B-ADD · #search-rows button.tag | ACT-GET-ACCOUNT-SEARCH | covered | partial | partial | not_applicable | partial | P2 | GAP-ACT-GET-ACCOUNT-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-SEARCH-TAGS-B-ADD-SUCCESS-BROWSER-WIRING |
@@ -1134,6 +1134,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-ACCOUNTFILE-DOWNLOAD-HTTP-MISSING-FILE | [tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php:218](../../../tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php#L218) | PHPUnit modules integration | GET accountFile/download/55 with a missing file emits the same exact plain-text account denial as an inaccessible file and never checks account visibility or reads file contents. |
 | TEST-ACCOUNTLISTFILES-WRITE-ATTACHMENT-PREVIEW-DOWNLOAD | [tests/ui/specs/accountListFiles.write.spec.ts:431](../../../tests/ui/specs/accountListFiles.write.spec.ts#L431) | WRITE, accountListFiles.write.spec.ts | Clicks the rendered row Preview for the seeded text attachment. Checks the file ID, GET route, session query parameter, AJAX header, HTTP 200 OK JSON HTML response and the rendered dialog filename and exact text. Clicks the rendered row Download for the same seeded text attachment. Checks the file ID, GET route and query shape, AJAX header, HTTP 200 text attachment response, adjacent download status, native browser filename and exact downloaded bytes. |
 | TEST-ACCOUNTEDIT-WRITE-HISTORY-SELECTOR | [tests/ui/specs/accountEdit.write.spec.ts:612](../../../tests/ui/specs/accountEdit.write.spec.ts#L612) | WRITE, accountEdit.write.spec.ts | Creates two snapshots by editing a disposable account twice, then opens the second snapshot. Clicks the first snapshot's option in the rendered history view's Selectize control. Checks the exact GET /index.php Action with snapshot ID, AJAX flag and session query parameter, HTTP 200, unchanged shell URL, and the rendered account ID, historical name and selected snapshot. |
+| TEST-ADMINNAVIGATION-WIRING-NEW-ACCOUNT-SEARCH-TOOLBAR | [tests/ui/specs/adminNavigation.wiring.spec.ts:50](../../../tests/ui/specs/adminNavigation.wiring.spec.ts#L50) | WIRING | Click the rendered #btn-search-create and assert exactly one GET account/create with HTTP 200. The in-shell contract checks the returned HTML, New Account title, create form routing attributes, and seeded linked-account option. |
 
 ## Execution
 
@@ -1819,6 +1820,8 @@ A case result establishes execution of the mapped test. Structural status record
 | sp-ui-smoke.BcaW4I-20261208T211450Z | `source .ai-cli/env.sh && export PATH="/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH" && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountEdit.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 1200 -- ./scripts/ui-smoke.sh` | failed | 1 | {'passed': 20, 'failed': 2, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.BcaW4I-20261208T211450Z/run-summary.json | Reporting-only WRITE selection. All 359 harness tests passed. The history case failed in setup because Playwright rejected the locator's unknown selector engine. The file-upload MIME rejection case also received HTTP 200 where it expected 500. The history locator was corrected for the rerun. |
 | sp-ui-smoke.FZsFwD-20261208T211724Z | `source .ai-cli/env.sh && export PATH="/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH" && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountEdit.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 1200 -- ./scripts/ui-smoke.sh` | failed | 1 | {'passed': 21, 'failed': 1, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.FZsFwD-20261208T211724Z/run-summary.json | Reporting-only WRITE selection. All 359 harness tests passed. First-attempt failures: account file upload shows a live MIME rejection without reloading or persisting. Working-tree spec SHA-256: e2cea0b90ae1383d6a843c45e7fada40fe641a53a4f1bdaf467118cb6cdddb89. |
 | sp-ui-smoke.bu76w7-20261208T212645Z | `source .ai-cli/env.sh && export PATH="/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH" && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountEdit.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 1200 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 22, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.bu76w7-20261208T212645Z/run-summary.json | Reporting-only single-spec WRITE selection. All 22 Chromium cases passed on their first attempt, all 359 harness tests passed, and the runner verified both sanitized artifacts. The run started at the recorded base commit with the HTTP 200 assertion later committed as cfdc24818160cfb41e0e46caa6b8f73631aae104. Working-tree spec SHA-256: 0685a8bba7accbd13936c17b95000a82ea492fef100fb4ef8abb96f9ff025b42. |
+| ui-smoke.setup-20261208T214200Z-7 | `TESTS_UI_ENABLED=true SP_UI_TIER=WIRING .ai-cli/bin/ai-run --timeout 900 -- ./scripts/ui-smoke.sh` | blocked | 1 | — | tests/ui/summaries/tier-wiring/ui-smoke.setup-20261208T214200Z-7/run-summary.json | Sandboxed Docker socket access was denied during image inspection. Playwright did not start. Retried with Docker access. |
+| sp-ui-smoke.vrxHmf-20261208T214252Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WIRING .ai-cli/bin/ai-run --timeout 900 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 7, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-wiring/sp-ui-smoke.vrxHmf-20261208T214252Z/run-summary.json | Reporting-only run with Docker access on the recorded revision plus the working-tree test change. All seven Chromium cases and 359 harness checks passed. |
 
 ## Blockers and limits
 

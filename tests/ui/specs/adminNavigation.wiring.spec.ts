@@ -47,6 +47,7 @@ for (const entry of ADMIN_NAVIGATION_ENTRIES) {
 for (const { location, selector } of [
   { location: 'header', selector: '#btn-4' },
   { location: 'drawer', selector: '#btn-drawer-4' },
+  { location: 'search toolbar', selector: '#btn-search-create' },
 ]) {
   test(`the ${location} New Account control requests and renders the account form`, async ({
     sessionPage: { page, context, session },

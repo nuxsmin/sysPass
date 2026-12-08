@@ -3264,54 +3264,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-UI-ACC-SEARCH-CREATE-B-TOOLBAR-BROWSER-WIRING-AUDIT-EXISTING-ASSERTIONS",
-    "category": "audit_existing_assertions",
-    "title": "Success for account/create",
-    "description": "Added by the merged inventory. Audit the referenced source and tests against this specific control.",
-    "priority": "P2",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ACC-SEARCH-CREATE"
-    ],
-    "binding_ids": [
-      "UI-ACC-SEARCH-CREATE-B-TOOLBAR"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-ACCOUNT-CREATE"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ACC-SEARCH-CREATE-B-TOOLBAR-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ACC-SEARCH-CREATE-B-TOOLBAR-SUCCESS-BROWSER-WIRING"
-    ],
-    "gap_ids": [
-      "GAP-UI-ACC-SEARCH-CREATE-B-TOOLBAR-SUCCESS-BROWSER-WIRING"
-    ],
-    "existing_evidence": [],
-    "missing": "Added by the merged inventory. Audit the referenced source and tests against this specific control.",
-    "approach": "Inspect the cited binding and existing assertions before adding coverage.",
-    "testing_layer": "browser_wiring",
-    "module": "accounts",
-    "production_files": [
-      "app/modules/web/Controllers/Account/CreateController.php",
-      "app/modules/web/themes/material-blue/js/app-theme.js",
-      "app/modules/web/themes/material-blue/views/account/search-searchbox.inc"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Added by the merged inventory. Audit the referenced source and tests against this specific control.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "needs_audit"
-  },
-  {
     "id": "TASK-UI-ACC-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH-BROWSER-WIRING-ADD-UI-WIRING-TEST",
     "category": "add_ui_wiring_test",
     "title": "Success for account/search",

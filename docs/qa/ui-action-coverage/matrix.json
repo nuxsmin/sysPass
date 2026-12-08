@@ -55131,13 +55131,17 @@
       "layer": "browser_wiring",
       "assertion": "Dispatch account/create and render the account form.",
       "applicability": "applicable",
-      "assessment_status": "unknown",
-      "execution_status": "not_run",
-      "test_ids": [],
-      "evidence_ids": [],
-      "gap_ids": [
-        "GAP-UI-ACC-SEARCH-CREATE-B-TOOLBAR-SUCCESS-BROWSER-WIRING"
-      ]
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ADMINNAVIGATION-WIRING-NEW-ACCOUNT-SEARCH-TOOLBAR"
+      ],
+      "evidence_ids": [
+        "EV-NEW-ACCOUNT-SEARCH-TOOLBAR-WIRING-SOURCE",
+        "EV-NEW-ACCOUNT-SEARCH-TOOLBAR-WIRING-RUN-20261208"
+      ],
+      "gap_ids": [],
+      "assessment_commit": "a0e8d2797551aa9c20baac82ecc062fc009d1bdf"
     },
     {
       "id": "REQ-UI-ACC-SEARCH-TAGS-B-TOGGLE-SUCCESS-JAVASCRIPT",
@@ -68845,6 +68849,23 @@
       "selection": "WRITE, accountEdit.write.spec.ts",
       "requirement_ids": [
         "REQ-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-SUCCESS-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-ADMINNAVIGATION-WIRING-NEW-ACCOUNT-SEARCH-TOOLBAR",
+      "locator": {
+        "path": "tests/ui/specs/adminNavigation.wiring.spec.ts",
+        "line": 50
+      },
+      "case": "the search toolbar New Account control requests and renders the account form",
+      "layer": "browser_wiring",
+      "assertions": "Click the rendered #btn-search-create and assert exactly one GET account/create with HTTP 200. The in-shell contract checks the returned HTML, New Account title, create form routing attributes, and seeded linked-account option.",
+      "mocking": "Seeded disposable instance with real responses.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "WIRING",
+      "requirement_ids": [
+        "REQ-UI-ACC-SEARCH-CREATE-B-TOOLBAR-SUCCESS-BROWSER-WIRING"
       ]
     }
   ],
@@ -151889,6 +151910,42 @@
       "case_titles": [
         "account file upload shows a live MIME rejection without reloading or persisting"
       ]
+    },
+    {
+      "id": "EV-NEW-ACCOUNT-SEARCH-TOOLBAR-WIRING-SOURCE",
+      "type": "source_inspection",
+      "commit": "a0e8d2797551aa9c20baac82ecc062fc009d1bdf",
+      "test_id": "TEST-ADMINNAVIGATION-WIRING-NEW-ACCOUNT-SEARCH-TOOLBAR",
+      "requirement_ids": [
+        "REQ-UI-ACC-SEARCH-CREATE-B-TOOLBAR-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/adminNavigation.wiring.spec.ts",
+        "line": 50
+      },
+      "run_id": null,
+      "detail": "Click the rendered #btn-search-create and assert exactly one GET account/create with HTTP 200. The in-shell contract checks the returned HTML, New Account title, create form routing attributes, and seeded linked-account option. Reviewed in the working tree.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-NEW-ACCOUNT-SEARCH-TOOLBAR-WIRING-RUN-20261208",
+      "type": "local_test_execution",
+      "commit": "a0e8d2797551aa9c20baac82ecc062fc009d1bdf",
+      "test_id": "TEST-ADMINNAVIGATION-WIRING-NEW-ACCOUNT-SEARCH-TOOLBAR",
+      "requirement_ids": [
+        "REQ-UI-ACC-SEARCH-CREATE-B-TOOLBAR-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/adminNavigation.wiring.spec.ts",
+        "line": 50
+      },
+      "run_id": "RUN-UI-WIRING-NEW-ACCOUNT-SEARCH-TOOLBAR-20261208",
+      "detail": "The exact rendered-binding case passed on its first Chromium attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "the search toolbar New Account control requests and renders the account form"
+      ]
     }
   ],
   "gaps": [
@@ -155791,16 +155848,6 @@
       ],
       "category": "resolve_undefined_contract",
       "description": "Clarify and assert the error contract when upload is missing, including user-visible feedback.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ACC-SEARCH-CREATE-B-TOOLBAR-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-SEARCH-CREATE-B-TOOLBAR-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "audit_existing_assertions",
-      "description": "Added by the merged inventory. Audit the referenced source and tests against this specific control.",
       "blocking_ids": [],
       "security": false
     },
@@ -169403,6 +169450,37 @@
       "artifact_sha256": "6883dc8766494898be0783876420fcf4992a41c9018b0e536eebabd2641a3be8",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.bu76w7-20261208T212645Z/junit.xml",
       "case_artifact_sha256": "1c13206e8b588a8de8d374ed35f831221db2ad543741a221a760444f31d66414"
+    },
+    {
+      "id": "RUN-UI-WIRING-NEW-ACCOUNT-SEARCH-TOOLBAR-20261208-DOCKER-PREFLIGHT",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WIRING .ai-cli/bin/ai-run --timeout 900 -- ./scripts/ui-smoke.sh",
+      "status": "blocked",
+      "exit_code": 1,
+      "counts": null,
+      "notes": "Sandboxed Docker socket access was denied during image inspection. Playwright did not start. Retried with Docker access.",
+      "artifact": "tests/ui/summaries/tier-wiring/ui-smoke.setup-20261208T214200Z-7/run-summary.json",
+      "commit": "a0e8d2797551aa9c20baac82ecc062fc009d1bdf",
+      "external_run_id": "ui-smoke.setup-20261208T214200Z-7",
+      "artifact_sha256": "45ee7f5d6e8532632f0c65bbf18b3536cd17df30ffce67e1d40d9a2f30babadb"
+    },
+    {
+      "id": "RUN-UI-WIRING-NEW-ACCOUNT-SEARCH-TOOLBAR-20261208",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WIRING .ai-cli/bin/ai-run --timeout 900 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Reporting-only run with Docker access on the recorded revision plus the working-tree test change. All seven Chromium cases and 359 harness checks passed.",
+      "artifact": "tests/ui/summaries/tier-wiring/sp-ui-smoke.vrxHmf-20261208T214252Z/run-summary.json",
+      "commit": "a0e8d2797551aa9c20baac82ecc062fc009d1bdf",
+      "external_run_id": "sp-ui-smoke.vrxHmf-20261208T214252Z",
+      "artifact_sha256": "c356c500fe25d06db68cd98a287ccd5e3ea784b15b7ae77041ab85dbd6855e44",
+      "case_artifact": "tests/ui/summaries/tier-wiring/sp-ui-smoke.vrxHmf-20261208T214252Z/junit.xml",
+      "case_artifact_sha256": "7680bc8a302b04f4ebd31cd176841922a165ca82de0aa49eb5a86352d3d91318"
     }
   ],
   "unmapped_routes": [

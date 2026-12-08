@@ -827,19 +827,6 @@ Confirm which server rejection the rendered history selector should exercise and
 - Blockers — —
 - Acceptance — Confirm which server rejection the rendered history selector should exercise and define the expected view and feedback. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-UI-ACC-SEARCH-CREATE-B-TOOLBAR-BROWSER-WIRING-AUDIT-EXISTING-ASSERTIONS · Success for account/create
-
-Inspect the cited binding and existing assertions before adding coverage.
-
-Added by the merged inventory. Audit the referenced source and tests against this specific control.
-
-- Category and status — `audit_existing_assertions`, `needs_audit`
-- Scope — UI-ACC-SEARCH-CREATE-B-TOOLBAR
-- Traceability — REQ-UI-ACC-SEARCH-CREATE-B-TOOLBAR-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-SEARCH-CREATE-B-TOOLBAR-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/CreateController.php, app/modules/web/themes/material-blue/js/app-theme.js, app/modules/web/themes/material-blue/views/account/search-searchbox.inc
-- Blockers — —
-- Acceptance — Added by the merged inventory. Audit the referenced source and tests against this specific control. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ACC-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/search
 
 Resolve the exact missing evidence described for this scenario.
