@@ -644,31 +644,18 @@ Browser calls to this create route are fixture setup via page.request.post. The 
 - Blockers — —
 - Acceptance — Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for userSettingsGeneral/save
+### TASK-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for userSettingsGeneral/save
 
-Resolve the exact missing evidence described for this scenario.
+Confirm intended feedback and resulting state with a maintainer before writing a test.
 
-Reviewed WIRING/WRITE and other committed browser specs for userSettingsGeneral/save in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
+The rendered binding displays JSON ERROR feedback when the preferences write throws. The action defines no concrete, reproducible non-authorization rejection through this form. Define the failure and fixture before testing feedback and preservation of the saved preference.
 
-- Category and status — `add_ui_failure_test`, `open`
+- Category and status — `resolve_undefined_contract`, `open`
 - Scope — UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE
 - Traceability — REQ-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-REJECTION-BROWSER-WIRING, GAP-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-REJECTION-BROWSER-WIRING
 - Sources — app/modules/web/Controllers/UserSettingsGeneral/SaveController.php, public/js/app-actions.js
 - Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for userSettingsGeneral/save in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for userSettingsGeneral/save
-
-Resolve the exact missing evidence described for this scenario.
-
-Changes the account-link preference via the rendered settings form, checks POST fields and OK, and independently fetches fresh settings to verify the checkbox persisted. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE
-- Traceability — REQ-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/UserSettingsGeneral/SaveController.php, public/js/app-actions.js, tests/ui/specs/settingsPersistence.write.spec.ts
-- Blockers — —
-- Acceptance — Changes the account-link preference via the rendered settings form, checks POST fields and OK, and independently fetches fresh settings to verify the checkbox persisted. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — The rendered binding displays JSON ERROR feedback when the preferences write throws. The action defines no concrete, reproducible non-authorization rejection through this form. Define the failure and fixture before testing feedback and preservation of the saved preference. Record inspectable assertion evidence against each requirement ID.
 
 ## P1 / functional / browser_wiring / shell
 
@@ -803,19 +790,6 @@ Browser calls to this create route are fixture setup via page.request.post. The 
 - Sources — app/modules/web/Controllers/Tag/SaveCreateController.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for userSettingsGeneral/save
-
-Resolve the exact missing evidence described for this scenario.
-
-Changes the account-link preference via the rendered settings form, checks POST fields and OK, and independently fetches fresh settings to verify the checkbox persisted. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE
-- Traceability — REQ-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-READ-BACK-BROWSER-WRITE, GAP-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/UserSettingsGeneral/SaveController.php, public/js/app-actions.js, tests/ui/specs/settingsPersistence.write.spec.ts
-- Blockers — —
-- Acceptance — Changes the account-link preference via the rendered settings form, checks POST fields and OK, and independently fetches fresh settings to verify the checkbox persisted. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
 ## P1 / functional / browser_write / shell
 

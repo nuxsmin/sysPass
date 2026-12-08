@@ -3,7 +3,10 @@ import { test, expect } from '../src/session';
 import { ActionTracker, parseActionRoute } from '../src/readiness';
 import { navigateTierBIndex, openSeededShell, TIER_B_INDEX_CASES } from '../src/tier-b';
 
-test('configuration and preference saves preserve settings and layout', async ({ sessionPage: { page, context, session } }) => {
+test('configuration and preference saves preserve settings and layout', async ({
+  sessionPage: { page, context, session },
+  isolatedPage,
+}) => {
   test.setTimeout(120_000);
   const tracker = new ActionTracker(page, context, { sessionEstablished: false });
   try {
@@ -61,19 +64,27 @@ test('configuration and preference saves preserve settings and layout', async ({
     await page.locator('button[form="frmPreferences"]').click();
     const saved = await prefsResponse;
     expect(new URLSearchParams(saved.request().postData() ?? '').has('account_link')).toBe(!original);
-    expect((await saved.json()).status).toBe('OK');
-    const freshView = await page.request.get('/index.php?r=userSettingsManager/index');
-    expect(freshView.ok()).toBe(true);
-    const markup = await freshView.text();
-    const savedChecked = await page.evaluate(html => {
-      const doc = new DOMParser().parseFromString(html, 'text/html');
-      const field = doc.querySelector<HTMLInputElement>('.sp-config-tabs #account_link');
-      return field?.checked;
-    }, markup);
-    expect(savedChecked).toBe(!original);
+    expect(saved.ok()).toBe(true);
+    const result = await saved.json();
+    expect(result.status).toBe('OK');
+    expect(result.description).toBeTruthy();
+    await expect(page.locator('#toast-container .toast-success')
+      .getByText(result.description, { exact: true })).toBeVisible();
     await reload;
     await expect(page.locator('#content')).toBeVisible();
     expect(pageErrors).toEqual([]);
+
+    // The settings view reads session preferences, so sign in again without
+    // the writer's cookies to read the preferences loaded from storage.
+    const readTracker = new ActionTracker(isolatedPage.page, isolatedPage.context, { sessionEstablished: false });
+    try {
+      await openSeededShell(isolatedPage.page, readTracker, { cookies: [], authenticated: false });
+      await isolatedPage.page.locator('#users-menu-lower-right').click();
+      await navigateTierBIndex(isolatedPage.page, readTracker, TIER_B_INDEX_CASES.userSettingsManager);
+      await expect(isolatedPage.page.locator('#frmPreferences #account_link')).toBeChecked({ checked: !original });
+    } finally {
+      readTracker.dispose();
+    }
   } finally {
     tracker.dispose();
   }

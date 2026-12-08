@@ -50501,17 +50501,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "partial",
-      "execution_status": "not_run",
+      "assessment_status": "covered",
+      "execution_status": "passed",
       "test_ids": [
         "TEST-SETTINGSPERSISTENCE-WRITE-SPEC-TS-CONFIGURATION-AND-PREFERENCE-CHANGES-SURVIVE-A-FRESH-VIEW"
       ],
       "evidence_ids": [
-        "EV-AUDITED-TEST-SETTINGSPERSISTENCE-WRITE-SPEC-TS-CONFIGURATION-AND-PREFERENCE-CHANGES-SURVIVE-A-FRESH-VIEW"
+        "EV-AUDITED-TEST-SETTINGSPERSISTENCE-WRITE-SPEC-TS-CONFIGURATION-AND-PREFERENCE-CHANGES-SURVIVE-A-FRESH-VIEW",
+        "EV-PREFERENCES-ISOLATED-SUCCESS-BROWSER-WIRING-SOURCE",
+        "EV-SETTINGS-WRITE-TOAST-LOCATOR",
+        "EV-SETTINGS-WRITE-VERIFIED"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "a84e9ff1360f50f727d05fd27501b9be0dbeaaa2"
     },
     {
       "id": "REQ-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-REJECTION-BROWSER-WIRING",
@@ -50538,17 +50540,19 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "partial",
-      "execution_status": "not_run",
+      "assessment_status": "covered",
+      "execution_status": "passed",
       "test_ids": [
         "TEST-SETTINGSPERSISTENCE-WRITE-SPEC-TS-CONFIGURATION-AND-PREFERENCE-CHANGES-SURVIVE-A-FRESH-VIEW"
       ],
       "evidence_ids": [
-        "EV-AUDITED-TEST-SETTINGSPERSISTENCE-WRITE-SPEC-TS-CONFIGURATION-AND-PREFERENCE-CHANGES-SURVIVE-A-FRESH-VIEW"
+        "EV-AUDITED-TEST-SETTINGSPERSISTENCE-WRITE-SPEC-TS-CONFIGURATION-AND-PREFERENCE-CHANGES-SURVIVE-A-FRESH-VIEW",
+        "EV-PREFERENCES-ISOLATED-READ-BACK-BROWSER-WRITE-SOURCE",
+        "EV-SETTINGS-WRITE-TOAST-LOCATOR",
+        "EV-SETTINGS-WRITE-VERIFIED"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "a84e9ff1360f50f727d05fd27501b9be0dbeaaa2"
     },
     {
       "id": "REQ-UI-ADM-GRID-SEARCH-NAV-B-USER-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING",
@@ -59545,12 +59549,12 @@
       "id": "TEST-SETTINGSPERSISTENCE-WRITE-SPEC-TS-CONFIGURATION-AND-PREFERENCE-CHANGES-SURVIVE-A-FRESH-VIEW",
       "locator": {
         "path": "tests/ui/specs/settingsPersistence.write.spec.ts",
-        "line": 5
+        "line": 6
       },
-      "case": "configuration and preference changes survive a fresh view",
+      "case": "configuration and preference saves preserve settings and layout",
       "layer": "browser_wiring",
-      "assertions": "Changes the account-link preference via the rendered settings form, checks POST fields and OK, and independently fetches fresh settings to verify the checkbox persisted.",
-      "mocking": "Live synthetic fixture; controller dependencies vary.",
+      "assertions": "Toggles account_link through the rendered preferences form, checks the POST field, HTTP and JSON success, matches the visible toast to the response description, waits for reload, then checks the saved preference in a newly authenticated browser context.",
+      "mocking": "Live synthetic fixture and a second real login in a clean browser context.",
       "real_persistence": true,
       "independent_read_back": true,
       "selection": "Explicit spec only; absent from WRITE selection",
@@ -146668,6 +146672,80 @@
       "case_titles": [
         "requestAccess"
       ]
+    },
+    {
+      "id": "EV-PREFERENCES-ISOLATED-SUCCESS-BROWSER-WIRING-SOURCE",
+      "type": "source_inspection",
+      "commit": "a84e9ff1360f50f727d05fd27501b9be0dbeaaa2",
+      "test_id": "TEST-SETTINGSPERSISTENCE-WRITE-SPEC-TS-CONFIGURATION-AND-PREFERENCE-CHANGES-SURVIVE-A-FRESH-VIEW",
+      "requirement_ids": [
+        "REQ-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/settingsPersistence.write.spec.ts",
+        "line": 62
+      },
+      "detail": "The rendered submit button dispatches the POST with the checkbox field matching the requested value. The test asserts HTTP success, JSON OK, the visible toast and the main-frame reload.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-PREFERENCES-ISOLATED-READ-BACK-BROWSER-WRITE-SOURCE",
+      "type": "source_inspection",
+      "commit": "a84e9ff1360f50f727d05fd27501b9be0dbeaaa2",
+      "test_id": "TEST-SETTINGSPERSISTENCE-WRITE-SPEC-TS-CONFIGURATION-AND-PREFERENCE-CHANGES-SURVIVE-A-FRESH-VIEW",
+      "requirement_ids": [
+        "REQ-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/settingsPersistence.write.spec.ts",
+        "line": 77
+      },
+      "detail": "The writer session is updated by the save handler. The test signs in from a clean browser context and opens userSettingsManager/index through the menu to verify the persisted preference.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-SETTINGS-WRITE-TOAST-LOCATOR",
+      "type": "local_test_execution",
+      "commit": "a84e9ff1360f50f727d05fd27501b9be0dbeaaa2",
+      "test_id": "TEST-SETTINGSPERSISTENCE-WRITE-SPEC-TS-CONFIGURATION-AND-PREFERENCE-CHANGES-SURVIVE-A-FRESH-VIEW",
+      "requirement_ids": [
+        "REQ-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-SETTINGS-WRITE-TOAST-LOCATOR",
+      "locator": {
+        "path": "tests/ui/specs/settingsPersistence.write.spec.ts",
+        "line": 6
+      },
+      "detail": "Chromium observed the successful preferences POST and rendered both success toasts. The assertion failed because the selector matched the earlier configuration toast as well. The spec was updated to match the exact preferences response text; fresh-session readback was not reached.",
+      "assertion_status": null,
+      "case_execution_status": "failed",
+      "case_titles": [
+        "configuration and preference saves preserve settings and layout"
+      ]
+    },
+    {
+      "id": "EV-SETTINGS-WRITE-VERIFIED",
+      "type": "local_test_execution",
+      "commit": "a84e9ff1360f50f727d05fd27501b9be0dbeaaa2",
+      "test_id": "TEST-SETTINGSPERSISTENCE-WRITE-SPEC-TS-CONFIGURATION-AND-PREFERENCE-CHANGES-SURVIVE-A-FRESH-VIEW",
+      "requirement_ids": [
+        "REQ-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-SETTINGS-WRITE-VERIFIED",
+      "locator": {
+        "path": "tests/ui/specs/settingsPersistence.write.spec.ts",
+        "line": 6
+      },
+      "detail": "The focused reporting-only WRITE spec passed in Chromium on its first attempt with zero retries. The runner labels the single-spec selection partial. The spec verified the rendered POST and payload, HTTP and JSON success, exact visible feedback, main-frame reload and account-link readback in a newly authenticated browser context. All 359 harness checks and both synthetic fixture verifications passed.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "configuration and preference saves preserve settings and layout"
+      ]
     }
   ],
   "gaps": [
@@ -150552,32 +150630,12 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Changes the account-link preference via the rendered settings form, checks POST fields and OK, and independently fetches fresh settings to verify the checkbox persisted. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-REJECTION-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-REJECTION-BROWSER-WIRING"
       ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for userSettingsGeneral/save in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "Changes the account-link preference via the rendered settings form, checks POST fields and OK, and independently fetches fresh settings to verify the checkbox persisted. Extend the remaining requirement only where the cited assertions fall short.",
+      "category": "resolve_undefined_contract",
+      "description": "The rendered binding displays JSON ERROR feedback when the preferences write throws. The action defines no concrete, reproducible non-authorization rejection through this form. Define the failure and fixture before testing feedback and preservation of the saved preference.",
       "blocking_ids": [],
       "security": false
     },
@@ -163960,6 +164018,58 @@
       "notes": "Stub-backed HTTP integration on the working tree with the enhanced assertions. PHP 8.3.12 and PHPUnit 12.5.43. Two tests, eight assertions. Database environment variables were unset.",
       "artifact": null,
       "commit": "5c75d641a8806bbf1012d167113aaee51faee423"
+    },
+    {
+      "id": "RUN-SETTINGS-WRITE-DOCKER-PREFLIGHT",
+      "command": "source .ai-cli/env.sh && export PATH=\"/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH\" && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=settingsPersistence.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "blocked",
+      "exit_code": 1,
+      "counts": null,
+      "notes": "The sandbox denied Docker socket access. Image inspection failed and the runner reported the image missing before Playwright started. Retried with Docker access.",
+      "artifact": "tests/ui/summaries/tier-write/ui-smoke.setup-20261207T223931Z-7/run-summary.json",
+      "commit": "a84e9ff1360f50f727d05fd27501b9be0dbeaaa2",
+      "external_run_id": "ui-smoke.setup-20261207T223931Z-7",
+      "artifact_sha256": "da079efbf7cb5055d0a01dc51b6071ad396fe6fbca5bb0e0fbc8443738ca9708",
+      "case_artifact": "tests/ui/summaries/tier-write/ui-smoke.setup-20261207T223931Z-7/junit.xml",
+      "case_artifact_sha256": "99cd9d15e82d16129a2d3665938363d46128bee52383a8bb63810d664591f93c"
+    },
+    {
+      "id": "RUN-SETTINGS-WRITE-TOAST-LOCATOR",
+      "command": "source .ai-cli/env.sh && export PATH=\"/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH\" && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=settingsPersistence.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Chromium observed the successful preferences POST and rendered both success toasts. The assertion failed because the selector matched the earlier configuration toast as well. The spec was updated to match the exact preferences response text; fresh-session readback was not reached.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.Z9RWM8-20261207T224027Z/run-summary.json",
+      "commit": "a84e9ff1360f50f727d05fd27501b9be0dbeaaa2",
+      "external_run_id": "sp-ui-smoke.Z9RWM8-20261207T224027Z",
+      "artifact_sha256": "5760ae7eb5e78237471ceda5a36eda1873dff6c75e5eada645698dcf2327edd3",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.Z9RWM8-20261207T224027Z/junit.xml",
+      "case_artifact_sha256": "337182fa1dafef800f598affa8c0db2f513be63d00d46e1625a8b1c2604ddc0b"
+    },
+    {
+      "id": "RUN-SETTINGS-WRITE-VERIFIED",
+      "command": "source .ai-cli/env.sh && export PATH=\"/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH\" && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=settingsPersistence.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The focused reporting-only WRITE spec passed in Chromium on its first attempt with zero retries. The runner labels the single-spec selection partial. The spec verified the rendered POST and payload, HTTP and JSON success, exact visible feedback, main-frame reload and account-link readback in a newly authenticated browser context. All 359 harness checks and both synthetic fixture verifications passed.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.BRbbNC-20261207T224205Z/run-summary.json",
+      "commit": "a84e9ff1360f50f727d05fd27501b9be0dbeaaa2",
+      "external_run_id": "sp-ui-smoke.BRbbNC-20261207T224205Z",
+      "artifact_sha256": "be10b9214bf65bb64e993cf47a62b64c2154e8c1a6a900bf203feb7a68859c6d",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.BRbbNC-20261207T224205Z/junit.xml",
+      "case_artifact_sha256": "500c6ef517edcc2bb7055158f9247bfb398e18141d0d4b514203063d223fc03e"
     }
   ],
   "unmapped_routes": [
