@@ -38,7 +38,6 @@
     "phpseclib/phpseclib": "^3.0.57",
     "klein/klein": "^2.1",
     "php-di/php-di": "^7.0",
-    "doctrine/common": "^v2.7",
     "guzzlehttp/guzzle": "^7.0",
     "monolog/monolog": "^3.11",
     "vlucas/phpdotenv": "^v4.1",
@@ -76,7 +75,6 @@
     "phpstan-test": "vendor/bin/phpstan analyse --level 6 tests"
   },
   "suggest": {
-    "syspass/plugin-authenticator": "^v2.2",
     "ext-ldap": "*",
     "ext-curl": "*",
     "ext-xdebug": "*"
