@@ -561,19 +561,6 @@ The routed GET incomplete-session check passed and asserts the exact locked time
 
 ## P2 / security_review / php_http / administration
 
-### TASK-ACT-GET-AUTHTOKEN-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for authToken/search
-
-Resolve the exact missing evidence described for this scenario.
-
-Literal GET request reaches authToken/search through the Web bootstrap. outputCheckerSearch (line 675) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. Assert required session, ACL and resource constraints at the request boundary.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-GRID-SEARCH-NAV-B-AUTHTOKEN-SEARCH-PAGER, UI-ADM-GRID-SEARCH-NAV-B-AUTHTOKEN-SEARCH-SEARCH
-- Traceability — REQ-ACT-GET-AUTHTOKEN-SEARCH-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-AUTHTOKEN-SEARCH-SUCCESS-PHP-HTTP, GAP-ACT-GET-AUTHTOKEN-SEARCH-SUCCESS-PHP-HTTP, GAP-ACT-GET-AUTHTOKEN-SEARCH-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/SearchGridControllerBase.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenTest.php
-- Blockers — —
-- Acceptance — Literal GET request reaches authToken/search through the Web bootstrap. outputCheckerSearch (line 675) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. Assert required session, ACL and resource constraints at the request boundary. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-EVENTLOG-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for eventlog/search
 
 Resolve the exact missing evidence described for this scenario.

@@ -39554,18 +39554,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-AUTHTOKENTEST-PHP-SEARCH"
+        "TEST-AUTHTOKENTEST-PHP-SEARCH",
+        "TEST-AUTHTOKEN-SEARCH-AUTHORIZATION-SUCCESS-HTTP"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-AUTHTOKENTEST-PHP-SEARCH",
-        "EV-AUDITED-TEST-AUTHTOKENTEST-PHP-SEARCH-RUN"
+        "EV-AUDITED-TEST-AUTHTOKENTEST-PHP-SEARCH-RUN",
+        "EV-AUTHTOKEN-SEARCH-HTTP-SUCCESS-REVIEWED",
+        "EV-AUTHTOKEN-SEARCH-HTTP-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-AUTHTOKEN-SEARCH-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "b2db1802cd7ab4d818a43faabf8f145d5dd1501c"
     },
     {
       "id": "REQ-ACT-GET-AUTHTOKEN-SEARCH-REJECTION-PHP-HTTP",
@@ -39591,18 +39593,20 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-NONADMINISSCOPEDANDDENIEDCROSSUSERACCESSWHILEADMINCANMANAGEANYTOKENINMARIADB"
+        "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-NONADMINISSCOPEDANDDENIEDCROSSUSERACCESSWHILEADMINCANMANAGEANYTOKENINMARIADB",
+        "TEST-AUTHTOKEN-SEARCH-AUTHORIZATION-SUCCESS-HTTP"
       ],
       "evidence_ids": [
         "EV-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-NONADMINISSCOPEDANDDENIEDCROSSUSERACCESSWHILEADMINCANMANAGEANYTOKENINMARIADB",
-        "EV-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-NONADMINISSCOPEDANDDENIEDCROSSUSERACCESSWHILEADMINCANMANAGEANYTOKENINMARIADB-CURRENT"
+        "EV-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-NONADMINISSCOPEDANDDENIEDCROSSUSERACCESSWHILEADMINCANMANAGEANYTOKENINMARIADB-CURRENT",
+        "EV-AUTHTOKEN-SEARCH-HTTP-AUTHORIZATION-REVIEWED",
+        "EV-AUTHTOKEN-SEARCH-HTTP-AUTHORIZATION-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-AUTHTOKEN-SEARCH-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "b2db1802cd7ab4d818a43faabf8f145d5dd1501c"
     },
     {
       "id": "REQ-ACT-GET-ITEMPRESET-SEARCH-SUCCESS-PHP-HTTP",
@@ -69009,6 +69013,24 @@
       "requirement_ids": [
         "REQ-ACT-GET-ACCOUNTFILE-VIEW-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-ACCOUNTFILE-VIEW-REJECTION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-AUTHTOKEN-SEARCH-AUTHORIZATION-SUCCESS-HTTP",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1361
+      },
+      "case": "authTokenSearchRequiresCompleteSessionAndApiTokenPermission",
+      "layer": "php_http",
+      "assertions": "Literal GET authToken/search through the Web bootstrap and real ACL returns HTTP 200 with the exact timeout envelope for anonymous and incomplete sessions even with API token management enabled. A complete non-admin session missing that permission receives the exact permission-denied ERROR envelope with null data. Denials never invoke search. A non-admin manager with the permission can search. The existing MariaDB case independently checks owner scoping, including a search for another user, and bearer-value omission. Its recorded run is historical. Authorized GET authToken/search forwards the search string, start and count to the token search service. It returns HTTP 200 with application/json; charset=utf-8 and exactly an OK status, empty description and string data.html. The rendered token grid contains one fixture row with the expected token ID and owner login. The existing AuthTokenTest search case also checks multiple rows and expiration labels.",
+      "mocking": "Synthetic sessions and profiles through the real Web bootstrap and ACL, with a token search service fixture.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-AUTHTOKEN-SEARCH-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-AUTHTOKEN-SEARCH-SUCCESS-PHP-HTTP"
       ]
     }
   ],
@@ -152380,6 +152402,70 @@
       "case_titles": [
         "fileIdFromAnInaccessibleAccountIsRejectedEvenIfAnotherAccountIsAccessible (view)"
       ]
+    },
+    {
+      "id": "EV-AUTHTOKEN-SEARCH-HTTP-AUTHORIZATION-REVIEWED",
+      "type": "source_inspection",
+      "commit": "b2db1802cd7ab4d818a43faabf8f145d5dd1501c",
+      "test_id": "TEST-AUTHTOKEN-SEARCH-AUTHORIZATION-SUCCESS-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-AUTHTOKEN-SEARCH-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1361
+      },
+      "run_id": null,
+      "detail": "Literal GET authToken/search through the Web bootstrap and real ACL returns HTTP 200 with the exact timeout envelope for anonymous and incomplete sessions even with API token management enabled. A complete non-admin session missing that permission receives the exact permission-denied ERROR envelope with null data. Denials never invoke search. A non-admin manager with the permission can search. The existing MariaDB case independently checks owner scoping, including a search for another user, and bearer-value omission. Its recorded run is historical.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-AUTHTOKEN-SEARCH-HTTP-AUTHORIZATION-RUN",
+      "type": "local_test_execution",
+      "commit": "b2db1802cd7ab4d818a43faabf8f145d5dd1501c",
+      "test_id": "TEST-AUTHTOKEN-SEARCH-AUTHORIZATION-SUCCESS-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-AUTHTOKEN-SEARCH-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1361
+      },
+      "run_id": "RUN-AUTHTOKEN-SEARCH-AUTHORIZATION-SUCCESS-HTTP",
+      "detail": "All four focused HTTP cases passed with 18 assertions in Docker PHP.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-AUTHTOKEN-SEARCH-HTTP-SUCCESS-REVIEWED",
+      "type": "source_inspection",
+      "commit": "b2db1802cd7ab4d818a43faabf8f145d5dd1501c",
+      "test_id": "TEST-AUTHTOKEN-SEARCH-AUTHORIZATION-SUCCESS-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-AUTHTOKEN-SEARCH-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1361
+      },
+      "run_id": null,
+      "detail": "Authorized GET authToken/search forwards the search string, start and count to the token search service. It returns HTTP 200 with application/json; charset=utf-8 and exactly an OK status, empty description and string data.html. The rendered token grid contains one fixture row with the expected token ID and owner login. The existing AuthTokenTest search case also checks multiple rows and expiration labels.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-AUTHTOKEN-SEARCH-HTTP-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "b2db1802cd7ab4d818a43faabf8f145d5dd1501c",
+      "test_id": "TEST-AUTHTOKEN-SEARCH-AUTHORIZATION-SUCCESS-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-AUTHTOKEN-SEARCH-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1361
+      },
+      "run_id": "RUN-AUTHTOKEN-SEARCH-AUTHORIZATION-SUCCESS-HTTP",
+      "detail": "All four focused HTTP cases passed with 18 assertions in Docker PHP.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -153184,16 +153270,6 @@
       "security": false
     },
     {
-      "id": "GAP-ACT-GET-AUTHTOKEN-SEARCH-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-AUTHTOKEN-SEARCH-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Literal GET request reaches authToken/search through the Web bootstrap. outputCheckerSearch (line 675) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-ACT-GET-AUTHTOKEN-SEARCH-REJECTION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-AUTHTOKEN-SEARCH-REJECTION-PHP-HTTP"
@@ -153202,16 +153278,6 @@
       "description": "The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-AUTHTOKEN-SEARCH-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-AUTHTOKEN-SEARCH-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert required session, ACL and resource constraints at the request boundary.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-GET-ITEMPRESET-SEARCH-REJECTION-PHP-HTTP",
@@ -169900,6 +169966,51 @@
       "notes": "PHPUnit 12.5.43, PHP 8.3.12. Baseline: 38 cases, 169 assertions. Final: 40 cases, 177 assertions. Both runs reported two existing PHPUnit mock notices in batch-delete cases. Executed using the Docker PHP wrapper with elevated access after a sandboxed version probe could not access the socket. In-process Web dispatch with synthetic dependencies. Working-tree route test SHA-256: dbc41a2e8f0ce88a499c576ac2afc8eda5c271d71f5cc1a19daa3589c243ab64.",
       "artifact": null,
       "commit": "85b2fcf25dc84fcf5bbdb5932585a9676ad7c3ec"
+    },
+    {
+      "id": "RUN-AUTHTOKEN-SEARCH-AUTHORIZATION-SUCCESS-HTTP",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice --filter authTokenSearchRequiresCompleteSessionAndApiTokenPermission tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "b2db1802cd7ab4d818a43faabf8f145d5dd1501c",
+      "notes": "4 tests and 18 assertions passed. Executed via the ephemeral Docker PHP wrapper with the working-tree test addition."
+    },
+    {
+      "id": "RUN-AUTHTOKEN-SEARCH-AUTHORIZATION-SUCCESS-HTTP-WIDER-REGRESSION",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenTest.php",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 173,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "b2db1802cd7ab4d818a43faabf8f145d5dd1501c",
+      "notes": "All 173 cases completed with 989 assertions. Strict verification exited 1 because AuthTokenTest::saveCreateForActionWithoutPermissionIsDenied has an existing PHPUnit notice about a mock without expectations. Executed via the ephemeral Docker PHP wrapper with the working-tree test addition."
+    },
+    {
+      "id": "RUN-AUTHTOKEN-SEARCH-AUTHORIZATION-SUCCESS-HTTP-REGRESSION",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice --filter 'VaultMetadataBoundaryTest|AuthTokenTest::search$' tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 152,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "b2db1802cd7ab4d818a43faabf8f145d5dd1501c",
+      "notes": "152 tests and 941 assertions passed. Executed via the ephemeral Docker PHP wrapper with the working-tree test addition."
     }
   ],
   "unmapped_routes": [

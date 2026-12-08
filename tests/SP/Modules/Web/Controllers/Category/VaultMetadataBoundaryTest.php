@@ -34,6 +34,8 @@ use PHPUnit\Framework\Attributes\TestWith;
 use Psr\Container\ContainerInterface;
 use SP\Core\Acl\Acl;
 use SP\Core\Bootstrap\Path;
+use SP\Domain\Auth\Models\AuthToken;
+use SP\Domain\Auth\Ports\AuthTokenService;
 use SP\Domain\Category\Models\Category;
 use SP\Domain\Category\Ports\CategoryRepository;
 use SP\Domain\Category\Ports\CategoryService;
@@ -78,7 +80,8 @@ use function DI\factory;
 
 /**
  * Boundary & HTTP dispatch characterization tests for Vault Metadata & ItemManager controllers
- * (Category, Client, Tag, CustomField, ItemPreset, ItemManager) plus Notification\DeleteController ACL gap:
+ * (Category, Client, Tag, CustomField, ItemPreset, ItemManager, AuthToken search)
+ * plus Notification\DeleteController ACL gap:
  * - Anonymous & incomplete-session rejection across all routes
  * - Real Acl gating (including CUSTOMFIELD_VIEW_PASS checking isAccViewPass without isAdminApp)
  * - Category\DeleteController & Client\DeleteController lacking try/catch -> SPException returns HTTP 500
@@ -1351,6 +1354,59 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
             '//*[@id="btn-pager-prev" and @data-action-form="frmSearchCustomField"'
             . ' and @data-onclick="appMgmt/nav" and @data-start="0" and @data-count="2"]'
         ));
+    }
+
+    #[Test]
+    #[DataProvider('metadataAuthorizationCases')]
+    public function authTokenSearchRequiresCompleteSessionAndApiTokenPermission(
+        bool $loggedIn,
+        bool $authCompleted,
+        bool $manageApiTokens,
+        ?array $expectedError
+    ): void {
+        $this->sessionLoggedIn = $loggedIn;
+        $this->sessionAuthCompleted = $authCompleted;
+        $this->sessionProfile = (new ProfileData())->setMgmApiTokens($manageApiTokens);
+
+        $tokenService = $this->createMock(AuthTokenService::class);
+        if ($expectedError === null) {
+            $token = new AuthToken([
+                'id' => 17,
+                'login' => 'synthetic_owner',
+                'actionId' => AclActionsInterface::CLIENT_SEARCH,
+                'expireDate' => null,
+            ]);
+            $tokenService->expects(self::once())->method('search')
+                ->with(self::callback(static fn(ItemSearchDto $search): bool =>
+                    $search->getSeachString() === 'synthetic'
+                    && $search->getLimitStart() === 2
+                    && $search->getLimitCount() === 2
+                ))
+                ->willReturn(QueryResult::withTotalNumRows([$token], 3));
+        } else {
+            $tokenService->expects(self::never())->method('search');
+        }
+
+        $response = $this->dispatchWeb(
+            'get',
+            'authToken/search',
+            overrides: [AuthTokenService::class => $tokenService],
+            server: ['HTTP_ACCEPT' => 'application/json'],
+            query: ['search' => 'synthetic', 'start' => '2', 'count' => '2']
+        );
+        self::assertSame(200, $response['code']);
+        $json = json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR);
+
+        if ($expectedError !== null) {
+            self::assertSame($expectedError, $json);
+            return;
+        }
+
+        $grid = $this->assertHtmlSuccessResponse($response['contentType'], $json);
+        $rows = $grid->filterXPath('//tbody[@id="data-rows-tblTokens"]//tr[@data-item-id]');
+        self::assertCount(1, $rows);
+        self::assertSame('17', $rows->attr('data-item-id'));
+        self::assertStringContainsString('synthetic_owner', $rows->text());
     }
 
     protected function getConfigData(): array
