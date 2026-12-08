@@ -430,7 +430,7 @@ test('account file upload shows a live MIME rejection without reloading or persi
     }, rejectedName);
 
     const response = await upload;
-    expect(response.status()).toBe(500);
+    expect(response.status()).toBe(200);
     expect(response.request().headers()['content-type']).toContain('multipart/form-data');
     expect(Boolean(response.request().headers()['x-csrf'])).toBe(true);
     const envelope = await response.json();
