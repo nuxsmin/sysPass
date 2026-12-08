@@ -559,18 +559,18 @@ This broad rejection row does not identify a concrete non-authorization failure 
 
 ## P2 / security_review / php_http / accounts
 
-### TASK-ACT-GET-ACCOUNT-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for account/search
+### TASK-ACT-GET-ACCOUNT-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization for account/search
 
 Resolve the exact missing evidence described for this scenario.
 
-Exact GET account search asserts JSON OK for the scoped active-session fixture. The richer POST search tests do not establish the GET request boundary. Extend the remaining requirement only where the cited assertions fall short. The routed GET case uses an incomplete session, asserts the locked timeout envelope and requires ACL checking not to run. Extend the remaining requirement only where the cited assertions fall short.
+The routed GET incomplete-session check passed and asserts the exact locked timeout envelope before ACL checking. SearchController and AccountControllerBase enforce the completed session but show no explicit ACCOUNT_SEARCH action check. The search repository applies account visibility filtering, and the scoped HTTP test uses a fixture mapper. Maintainer security review is needed to confirm the intended route-level grant and corresponding denied response before closing this requirement.
 
 - Category and status — `extend_php_integration_assertions`, `open`
 - Scope — UI-ACC-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH, UI-ACC-SEARCH-FILTERS-B-FILTER, UI-ACC-SEARCH-FILTERS-B-RPP, UI-ACC-SEARCH-GLOBAL-B-ACCOUNT-SEARCH, UI-ACC-SEARCH-PAGE-B-ACCOUNT-SEARCH, UI-ACC-SEARCH-RESET-B-CLEAR, UI-ACC-SEARCH-RESET-B-RESET, UI-ACC-SEARCH-SORT-B-DOWN, UI-ACC-SEARCH-SORT-B-UP, UI-ACC-SEARCH-SUBMIT-B-ACCOUNT-SEARCH, UI-ACC-SEARCH-TAGS-B-ADD, UI-ACC-SEARCH-TAGS-B-REMOVE
-- Traceability — REQ-ACT-GET-ACCOUNT-SEARCH-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-ACCOUNT-SEARCH-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCOUNT-SEARCH-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCOUNT-SEARCH-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Account/SearchController.php, app/modules/web/themes/material-blue/js/app-theme.js, app/modules/web/themes/material-blue/views/account/search-rows.inc, app/modules/web/themes/material-blue/views/account/search-searchbox.inc, public/js/app-actions.js, public/js/app-triggers.js, tests/SP/Modules/Web/Controllers/Login/LoginDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/Login/LoginTest.php
+- Traceability — REQ-ACT-GET-ACCOUNT-SEARCH-AUTHORIZATION-PHP-HTTP, GAP-ACT-GET-ACCOUNT-SEARCH-AUTHORIZATION-PHP-HTTP
+- Sources — app/modules/web/Controllers/Account/SearchController.php, app/modules/web/themes/material-blue/js/app-theme.js, app/modules/web/themes/material-blue/views/account/search-rows.inc, app/modules/web/themes/material-blue/views/account/search-searchbox.inc, public/js/app-actions.js, public/js/app-triggers.js, tests/SP/Modules/Web/Controllers/Login/LoginTest.php
 - Blockers — —
-- Acceptance — Exact GET account search asserts JSON OK for the scoped active-session fixture. The richer POST search tests do not establish the GET request boundary. Extend the remaining requirement only where the cited assertions fall short. The routed GET case uses an incomplete session, asserts the locked timeout envelope and requires ACL checking not to run. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — The routed GET incomplete-session check passed and asserts the exact locked timeout envelope before ACL checking. SearchController and AccountControllerBase enforce the completed session but show no explicit ACCOUNT_SEARCH action check. The search repository applies account visibility filtering, and the scoped HTTP test uses a fixture mapper. Maintainer security review is needed to confirm the intended route-level grant and corresponding denied response before closing this requirement. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-ACCOUNT-VIEW-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for account/view
 

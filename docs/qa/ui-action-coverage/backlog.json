@@ -2105,8 +2105,8 @@
   {
     "id": "TASK-ACT-GET-ACCOUNT-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
     "category": "extend_php_integration_assertions",
-    "title": "Authorization, success for account/search",
-    "description": "Exact GET account search asserts JSON OK for the scoped active-session fixture. The richer POST search tests do not establish the GET request boundary. Extend the remaining requirement only where the cited assertions fall short. The routed GET case uses an incomplete session, asserts the locked timeout envelope and requires ACL checking not to run. Extend the remaining requirement only where the cited assertions fall short.",
+    "title": "Authorization for account/search",
+    "description": "The routed GET incomplete-session check passed and asserts the exact locked timeout envelope before ACL checking. SearchController and AccountControllerBase enforce the completed session but show no explicit ACCOUNT_SEARCH action check. The search repository applies account visibility filtering, and the scoped HTTP test uses a fixture mapper. Maintainer security review is needed to confirm the intended route-level grant and corresponding denied response before closing this requirement.",
     "priority": "P2",
     "remediation_priority": "security_review",
     "interaction_ids": [
@@ -2137,24 +2137,21 @@
       "ACT-GET-ACCOUNT-SEARCH"
     ],
     "scenario_ids": [
-      "SCN-ACT-GET-ACCOUNT-SEARCH-AUTHORIZATION",
-      "SCN-ACT-GET-ACCOUNT-SEARCH-SUCCESS"
+      "SCN-ACT-GET-ACCOUNT-SEARCH-AUTHORIZATION"
     ],
     "requirement_ids": [
-      "REQ-ACT-GET-ACCOUNT-SEARCH-AUTHORIZATION-PHP-HTTP",
-      "REQ-ACT-GET-ACCOUNT-SEARCH-SUCCESS-PHP-HTTP"
+      "REQ-ACT-GET-ACCOUNT-SEARCH-AUTHORIZATION-PHP-HTTP"
     ],
     "gap_ids": [
-      "GAP-ACT-GET-ACCOUNT-SEARCH-SUCCESS-PHP-HTTP",
       "GAP-ACT-GET-ACCOUNT-SEARCH-AUTHORIZATION-PHP-HTTP"
     ],
     "existing_evidence": [
-      "EV-AUDITED-TEST-LOGINDBINTEGRATIONTEST-PHP-DISABLEDUSERACTIVESESSIONSUCCEEDSANDCHANGEPASSPERSISTSRECOVERTOKEN",
-      "EV-AUDITED-TEST-LOGINDBINTEGRATIONTEST-PHP-DISABLEDUSERACTIVESESSIONSUCCEEDSANDCHANGEPASSPERSISTSRECOVERTOKEN-RUN",
+      "EV-ACCOUNT-SEARCH-GET-HTTP-SESSION-RUN",
+      "EV-ACCOUNT-SEARCH-GET-HTTP-SESSION-SOURCE",
       "EV-AUDITED-TEST-LOGINTEST-PHP-INCOMPLETESESSIONISREJECTEDONPROTECTEDWEBROUTES",
       "EV-AUDITED-TEST-LOGINTEST-PHP-INCOMPLETESESSIONISREJECTEDONPROTECTEDWEBROUTES-RUN"
     ],
-    "missing": "Exact GET account search asserts JSON OK for the scoped active-session fixture. The richer POST search tests do not establish the GET request boundary. Extend the remaining requirement only where the cited assertions fall short. The routed GET case uses an incomplete session, asserts the locked timeout envelope and requires ACL checking not to run. Extend the remaining requirement only where the cited assertions fall short.",
+    "missing": "The routed GET incomplete-session check passed and asserts the exact locked timeout envelope before ACL checking. SearchController and AccountControllerBase enforce the completed session but show no explicit ACCOUNT_SEARCH action check. The search repository applies account visibility filtering, and the scoped HTTP test uses a fixture mapper. Maintainer security review is needed to confirm the intended route-level grant and corresponding denied response before closing this requirement.",
     "approach": "Resolve the exact missing evidence described for this scenario.",
     "testing_layer": "php_http",
     "module": "accounts",
@@ -2167,15 +2164,13 @@
       "public/js/app-triggers.js"
     ],
     "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/Login/LoginDbIntegrationTest.php",
       "tests/SP/Modules/Web/Controllers/Login/LoginTest.php"
     ],
     "fixtures": [],
     "dependencies": [],
     "blockers": [],
     "acceptance_criteria": [
-      "Exact GET account search asserts JSON OK for the scoped active-session fixture. The richer POST search tests do not establish the GET request boundary. Extend the remaining requirement only where the cited assertions fall short.",
-      "The routed GET case uses an incomplete session, asserts the locked timeout envelope and requires ACL checking not to run. Extend the remaining requirement only where the cited assertions fall short.",
+      "The routed GET incomplete-session check passed and asserts the exact locked timeout envelope before ACL checking. SearchController and AccountControllerBase enforce the completed session but show no explicit ACCOUNT_SEARCH action check. The search repository applies account visibility filtering, and the scoped HTTP test uses a fixture mapper. Maintainer security review is needed to confirm the intended route-level grant and corresponding denied response before closing this requirement.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],

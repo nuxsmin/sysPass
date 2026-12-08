@@ -3413,4 +3413,35 @@ class AccountTest extends IntegrationTestCase
         self::assertCount(0, $crawler->filterXPath('//*[@id="frmAccount"]'));
         self::assertStringNotContainsString($name, $output);
     }
+
+    #[Test]
+    public function getSearchReturnsTheRenderedAccountResult(): void
+    {
+        $name = 'Synthetic Search Result';
+        $account = AccountDataGenerator::factory()->buildAccountSearchView()->mutate(['name' => $name]);
+        $this->addDatabaseMapperResolver(AccountSearchView::class, QueryResult::withTotalNumRows([$account], 1));
+
+        $container = $this->buildContainer(self::buildRequest('get', 'index.php', [
+            'r' => 'account/search',
+            'search' => $name,
+        ]));
+
+        ob_start();
+        try {
+            self::runApp($container);
+        } finally {
+            $output = (string)ob_get_clean();
+        }
+
+        $response = $container->get(\Klein\Response::class);
+        self::assertSame(200, $response->code());
+        self::assertSame($output, $response->body());
+        $json = json_decode($output, true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('OK', $json['status']);
+        $result = (new Crawler($json['data']['html']))->filterXPath(
+            '//*[@id="search-rows"]//*[contains(concat(" ", normalize-space(@class), " "), " sp-account-title ")]'
+        );
+        self::assertCount(1, $result);
+        self::assertSame($name, $result->text());
+    }
 }
