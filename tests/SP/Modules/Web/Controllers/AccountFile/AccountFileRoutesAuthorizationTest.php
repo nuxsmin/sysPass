@@ -329,6 +329,19 @@ final class AccountFileRoutesAuthorizationTest extends IntegrationTestCase
     #[TestWith([true], 'incomplete session')]
     public function downloadReturnsTheSessionTimeoutEnvelopeForTheDownloadClient(bool $loggedIn): void
     {
+        $this->assertFileReadSessionTimeout('accountFile/download/55', $loggedIn);
+    }
+
+    #[Test]
+    #[TestWith([false], 'anonymous')]
+    #[TestWith([true], 'incomplete session')]
+    public function viewReturnsTheSessionTimeoutEnvelopeForTheAjaxClient(bool $loggedIn): void
+    {
+        $this->assertFileReadSessionTimeout('accountFile/view/55', $loggedIn);
+    }
+
+    private function assertFileReadSessionTimeout(string $route, bool $loggedIn): void
+    {
         $session = $this->createConfiguredStub(SessionContext::class, [
             'isLoggedIn' => $loggedIn,
             'getAuthCompleted' => false,
@@ -339,7 +352,7 @@ final class AccountFileRoutesAuthorizationTest extends IntegrationTestCase
         $request = self::buildRequest(
             'get',
             'index.php',
-            ['r' => 'accountFile/download/55'],
+            ['r' => $route],
             server: ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']
         );
         $container = $this->buildContainer($request, [
@@ -356,8 +369,13 @@ final class AccountFileRoutesAuthorizationTest extends IntegrationTestCase
         }
 
         $response = $container->get(Response::class);
-        self::assertStringStartsWith('{', $body);
-        self::assertSame(10, json_decode($body, true, flags: JSON_THROW_ON_ERROR)['status']);
+        self::assertSame(200, $response->code());
+        self::assertSame([
+            'status' => 10,
+            'description' => 'Session not started or timed out',
+            'data' => [],
+            'messages' => [],
+        ], json_decode($body, true, flags: JSON_THROW_ON_ERROR));
         self::assertNull($response->headers()->get('Content-Disposition'));
     }
 

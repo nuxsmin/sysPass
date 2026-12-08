@@ -10325,7 +10325,7 @@
       ],
       "request_fields": null,
       "response_type": "JSON",
-      "authorization": "`ACCOUNT_FILE_VIEW` 21, `ACCOUNT_FILE_DOWNLOAD` 23",
+      "authorization": "Completed session, ACCOUNT_FILE_VIEW (21), and visibility and view access on the attachment’s owning account.",
       "mutation": false,
       "service": null,
       "audit_effects": [
@@ -15080,7 +15080,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-ACCOUNTFILE-VIEW",
       "category": "success",
-      "expected_outcome": "JSON",
+      "expected_outcome": "A supported image or text attachment returns an OK JSON body with rendered preview HTML.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -15090,7 +15090,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-ACCOUNTFILE-VIEW",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "Unsupported MIME returns WARNING without preview HTML. A missing file returns the same JSON account denial as an inaccessible file.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -15100,7 +15100,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-ACCOUNTFILE-VIEW",
       "category": "authorization",
-      "expected_outcome": null,
+      "expected_outcome": "AJAX anonymous or incomplete sessions receive the session-timeout envelope. Missing file profile permission, account visibility or account view access denies the preview before reading its content.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -29339,18 +29339,22 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTFILETEST-PHP-VIEWIMAGERENDERSACCESSIBLEPREVIEWDIALOGVALIDDATAURIANDESCAPEDFILENAME"
+        "TEST-ACCOUNTFILETEST-PHP-VIEWIMAGERENDERSACCESSIBLEPREVIEWDIALOGVALIDDATAURIANDESCAPEDFILENAME",
+        "TEST-ACCOUNTFILE-VIEW-HTTP-TEXT"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTFILETEST-PHP-VIEWIMAGERENDERSACCESSIBLEPREVIEWDIALOGVALIDDATAURIANDESCAPEDFILENAME",
-        "EV-TEST-ACCOUNTFILETEST-PHP-VIEWIMAGERENDERSACCESSIBLEPREVIEWDIALOGVALIDDATAURIANDESCAPEDFILENAME-CURRENT"
+        "EV-TEST-ACCOUNTFILETEST-PHP-VIEWIMAGERENDERSACCESSIBLEPREVIEWDIALOGVALIDDATAURIANDESCAPEDFILENAME-CURRENT",
+        "EV-ACCOUNTFILE-VIEW-HTTP-IMAGE-SOURCE",
+        "EV-ACCOUNTFILE-VIEW-HTTP-IMAGE-EXECUTION",
+        "EV-ACCOUNTFILE-VIEW-HTTP-TEXT-SOURCE",
+        "EV-ACCOUNTFILE-VIEW-HTTP-TEXT-EXECUTION"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNTFILE-VIEW-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "85b2fcf25dc84fcf5bbdb5932585a9676ad7c3ec"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTFILE-VIEW-REJECTION-PHP-HTTP",
@@ -29358,18 +29362,26 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION"
+        "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION",
+        "TEST-ACCOUNTFILE-VIEW-HTTP-UNSUPPORTED-MIME",
+        "TEST-ACCOUNTFILE-VIEW-HTTP-MISSING-FILE",
+        "TEST-ACCOUNTFILE-VIEW-HTTP-INACCESSIBLE-FILE"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION",
-        "EV-AUDITED-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION-RUN"
+        "EV-AUDITED-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION-RUN",
+        "EV-ACCOUNTFILE-VIEW-HTTP-UNSUPPORTED-MIME-SOURCE",
+        "EV-ACCOUNTFILE-VIEW-HTTP-UNSUPPORTED-MIME-EXECUTION",
+        "EV-ACCOUNTFILE-VIEW-HTTP-MISSING-FILE-SOURCE",
+        "EV-ACCOUNTFILE-VIEW-HTTP-MISSING-FILE-EXECUTION",
+        "EV-ACCOUNTFILE-VIEW-HTTP-INACCESSIBLE-FILE-SOURCE",
+        "EV-ACCOUNTFILE-VIEW-HTTP-INACCESSIBLE-FILE-EXECUTION"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNTFILE-VIEW-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "85b2fcf25dc84fcf5bbdb5932585a9676ad7c3ec"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTFILE-VIEW-AUTHORIZATION-PHP-HTTP",
@@ -29377,18 +29389,29 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION"
+        "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION",
+        "TEST-ACCOUNTFILE-VIEW-HTTP-SESSION-TIMEOUT",
+        "TEST-ACCOUNTFILE-VIEW-HTTP-PROFILE-DENIAL",
+        "TEST-ACCOUNTFILE-VIEW-HTTP-ACCOUNT-VIEW-DENIAL",
+        "TEST-ACCOUNTFILE-VIEW-HTTP-INACCESSIBLE-FILE"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION",
-        "EV-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION-CURRENT"
+        "EV-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION-CURRENT",
+        "EV-ACCOUNTFILE-VIEW-HTTP-SESSION-TIMEOUT-SOURCE",
+        "EV-ACCOUNTFILE-VIEW-HTTP-SESSION-TIMEOUT-EXECUTION",
+        "EV-ACCOUNTFILE-VIEW-HTTP-PROFILE-DENIAL-SOURCE",
+        "EV-ACCOUNTFILE-VIEW-HTTP-PROFILE-DENIAL-EXECUTION",
+        "EV-ACCOUNTFILE-VIEW-HTTP-ACCOUNT-VIEW-DENIAL-SOURCE",
+        "EV-ACCOUNTFILE-VIEW-HTTP-ACCOUNT-VIEW-DENIAL-EXECUTION",
+        "EV-ACCOUNTFILE-VIEW-HTTP-INACCESSIBLE-FILE-SOURCE",
+        "EV-ACCOUNTFILE-VIEW-HTTP-INACCESSIBLE-FILE-EXECUTION"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNTFILE-VIEW-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "85b2fcf25dc84fcf5bbdb5932585a9676ad7c3ec"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTFILE-DOWNLOAD-SUCCESS-PHP-HTTP",
@@ -68866,6 +68889,126 @@
       "selection": "WIRING",
       "requirement_ids": [
         "REQ-UI-ACC-SEARCH-CREATE-B-TOOLBAR-SUCCESS-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTFILE-VIEW-HTTP-TEXT",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileTest.php",
+        "line": 625
+      },
+      "case": "viewTextRendersAccessiblePreviewDialogWithEscapedFilenameAndPreContent",
+      "layer": "php_http",
+      "assertions": "GET accountFile/view/302 returns JSON OK with a preview dialog, escaped filename and escaped text rendered in a pre element.",
+      "mocking": "Real Web route dispatch with synthetic dependencies.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-VIEW-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTFILE-VIEW-HTTP-UNSUPPORTED-MIME",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileTest.php",
+        "line": 684
+      },
+      "case": "viewUnsupportedMimeReturnsWarningWithoutPreviewHtml",
+      "layer": "php_http",
+      "assertions": "GET accountFile/view/303 for a synthetic ZIP returns JSON WARNING, File not supported for preview and null data.",
+      "mocking": "Real Web route dispatch with synthetic dependencies.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-VIEW-REJECTION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTFILE-VIEW-HTTP-MISSING-FILE",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php",
+        "line": 218
+      },
+      "case": "missingFileIsIndistinguishableFromAForbiddenOne",
+      "layer": "php_http",
+      "assertions": "The view dataset asserts the exact JSON account denial and null data for a missing ID, before account visibility checks or reading attachment contents.",
+      "mocking": "Real Web route dispatch with synthetic dependencies.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-VIEW-REJECTION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTFILE-VIEW-HTTP-SESSION-TIMEOUT",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php",
+        "line": 338
+      },
+      "case": "viewReturnsTheSessionTimeoutEnvelopeForTheAjaxClient",
+      "layer": "php_http",
+      "assertions": "AJAX GET accountFile/view/55 with anonymous and incomplete sessions emits HTTP 200 and the exact JSON status 10 timeout envelope. The synthetic file service must never read file contents.",
+      "mocking": "Real Web route dispatch with synthetic dependencies.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-VIEW-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTFILE-VIEW-HTTP-PROFILE-DENIAL",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php",
+        "line": 90
+      },
+      "case": "routeRequiresTheProfilePermissionsBeforeTouchingAnything",
+      "layer": "php_http",
+      "assertions": "The view dataset denies ACCOUNT_FILE_VIEW with the exact JSON operation denial, before checking account visibility or reading file contents.",
+      "mocking": "Real Web route dispatch with synthetic dependencies.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-VIEW-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTFILE-VIEW-HTTP-ACCOUNT-VIEW-DENIAL",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php",
+        "line": 170
+      },
+      "case": "readRoutesRequireViewAccessOnTheAccount",
+      "layer": "php_http",
+      "assertions": "The view dataset denies preview of a file whose owning account is visible but lacks ACCOUNT_VIEW access. It asserts the exact account-denial JSON and no file-content read.",
+      "mocking": "Real Web route dispatch with synthetic dependencies.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-VIEW-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTFILE-VIEW-HTTP-INACCESSIBLE-FILE",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php",
+        "line": 195
+      },
+      "case": "fileIdFromAnInaccessibleAccountIsRejectedEvenIfAnotherAccountIsAccessible",
+      "layer": "php_http",
+      "assertions": "The view dataset checks the file’s owning account even when a different account is visible. It asserts the same exact JSON account denial as a missing ID and no file-content read.",
+      "mocking": "Real Web route dispatch with synthetic dependencies.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-VIEW-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNTFILE-VIEW-REJECTION-PHP-HTTP"
       ]
     }
   ],
@@ -151946,6 +152089,297 @@
       "case_titles": [
         "the search toolbar New Account control requests and renders the account form"
       ]
+    },
+    {
+      "id": "EV-ACCOUNTFILE-VIEW-HTTP-IMAGE-SOURCE",
+      "type": "source_inspection",
+      "commit": "85b2fcf25dc84fcf5bbdb5932585a9676ad7c3ec",
+      "test_id": "TEST-ACCOUNTFILETEST-PHP-VIEWIMAGERENDERSACCESSIBLEPREVIEWDIALOGVALIDDATAURIANDESCAPEDFILENAME",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-VIEW-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileTest.php",
+        "line": 562
+      },
+      "run_id": null,
+      "detail": "GET accountFile/view/301 returns JSON OK with a preview dialog, the escaped attachment name and the exact image data URI for the synthetic bytes.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNTFILE-VIEW-HTTP-IMAGE-EXECUTION",
+      "type": "local_test_execution",
+      "commit": "85b2fcf25dc84fcf5bbdb5932585a9676ad7c3ec",
+      "test_id": "TEST-ACCOUNTFILETEST-PHP-VIEWIMAGERENDERSACCESSIBLEPREVIEWDIALOGVALIDDATAURIANDESCAPEDFILENAME",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-VIEW-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileTest.php",
+        "line": 562
+      },
+      "run_id": "RUN-PHP-ACCOUNTFILE-VIEW-85B2FCF2",
+      "detail": "The named routed PHPUnit case or datasets passed.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "viewImageRendersAccessiblePreviewDialogValidDataUriAndEscapedFilename"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNTFILE-VIEW-HTTP-TEXT-SOURCE",
+      "type": "source_inspection",
+      "commit": "85b2fcf25dc84fcf5bbdb5932585a9676ad7c3ec",
+      "test_id": "TEST-ACCOUNTFILE-VIEW-HTTP-TEXT",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-VIEW-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileTest.php",
+        "line": 625
+      },
+      "run_id": null,
+      "detail": "GET accountFile/view/302 returns JSON OK with a preview dialog, escaped filename and escaped text rendered in a pre element.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNTFILE-VIEW-HTTP-TEXT-EXECUTION",
+      "type": "local_test_execution",
+      "commit": "85b2fcf25dc84fcf5bbdb5932585a9676ad7c3ec",
+      "test_id": "TEST-ACCOUNTFILE-VIEW-HTTP-TEXT",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-VIEW-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileTest.php",
+        "line": 625
+      },
+      "run_id": "RUN-PHP-ACCOUNTFILE-VIEW-85B2FCF2",
+      "detail": "The named routed PHPUnit case or datasets passed.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "viewTextRendersAccessiblePreviewDialogWithEscapedFilenameAndPreContent"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNTFILE-VIEW-HTTP-UNSUPPORTED-MIME-SOURCE",
+      "type": "source_inspection",
+      "commit": "85b2fcf25dc84fcf5bbdb5932585a9676ad7c3ec",
+      "test_id": "TEST-ACCOUNTFILE-VIEW-HTTP-UNSUPPORTED-MIME",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-VIEW-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileTest.php",
+        "line": 684
+      },
+      "run_id": null,
+      "detail": "GET accountFile/view/303 for a synthetic ZIP returns JSON WARNING, File not supported for preview and null data.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNTFILE-VIEW-HTTP-UNSUPPORTED-MIME-EXECUTION",
+      "type": "local_test_execution",
+      "commit": "85b2fcf25dc84fcf5bbdb5932585a9676ad7c3ec",
+      "test_id": "TEST-ACCOUNTFILE-VIEW-HTTP-UNSUPPORTED-MIME",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-VIEW-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileTest.php",
+        "line": 684
+      },
+      "run_id": "RUN-PHP-ACCOUNTFILE-VIEW-85B2FCF2",
+      "detail": "The named routed PHPUnit case or datasets passed.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "viewUnsupportedMimeReturnsWarningWithoutPreviewHtml"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNTFILE-VIEW-HTTP-MISSING-FILE-SOURCE",
+      "type": "source_inspection",
+      "commit": "85b2fcf25dc84fcf5bbdb5932585a9676ad7c3ec",
+      "test_id": "TEST-ACCOUNTFILE-VIEW-HTTP-MISSING-FILE",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-VIEW-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php",
+        "line": 218
+      },
+      "run_id": null,
+      "detail": "The view dataset asserts the exact JSON account denial and null data for a missing ID, before account visibility checks or reading attachment contents.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNTFILE-VIEW-HTTP-MISSING-FILE-EXECUTION",
+      "type": "local_test_execution",
+      "commit": "85b2fcf25dc84fcf5bbdb5932585a9676ad7c3ec",
+      "test_id": "TEST-ACCOUNTFILE-VIEW-HTTP-MISSING-FILE",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-VIEW-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php",
+        "line": 218
+      },
+      "run_id": "RUN-PHP-ACCOUNTFILE-VIEW-85B2FCF2",
+      "detail": "The named routed PHPUnit case or datasets passed.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "missingFileIsIndistinguishableFromAForbiddenOne (view)"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNTFILE-VIEW-HTTP-SESSION-TIMEOUT-SOURCE",
+      "type": "source_inspection",
+      "commit": "85b2fcf25dc84fcf5bbdb5932585a9676ad7c3ec",
+      "test_id": "TEST-ACCOUNTFILE-VIEW-HTTP-SESSION-TIMEOUT",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-VIEW-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php",
+        "line": 338
+      },
+      "run_id": null,
+      "detail": "AJAX GET accountFile/view/55 with anonymous and incomplete sessions emits HTTP 200 and the exact JSON status 10 timeout envelope. The synthetic file service must never read file contents.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNTFILE-VIEW-HTTP-SESSION-TIMEOUT-EXECUTION",
+      "type": "local_test_execution",
+      "commit": "85b2fcf25dc84fcf5bbdb5932585a9676ad7c3ec",
+      "test_id": "TEST-ACCOUNTFILE-VIEW-HTTP-SESSION-TIMEOUT",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-VIEW-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php",
+        "line": 338
+      },
+      "run_id": "RUN-PHP-ACCOUNTFILE-VIEW-85B2FCF2",
+      "detail": "The named routed PHPUnit case or datasets passed.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "viewReturnsTheSessionTimeoutEnvelopeForTheAjaxClient (anonymous)",
+        "viewReturnsTheSessionTimeoutEnvelopeForTheAjaxClient (incomplete session)"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNTFILE-VIEW-HTTP-PROFILE-DENIAL-SOURCE",
+      "type": "source_inspection",
+      "commit": "85b2fcf25dc84fcf5bbdb5932585a9676ad7c3ec",
+      "test_id": "TEST-ACCOUNTFILE-VIEW-HTTP-PROFILE-DENIAL",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-VIEW-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php",
+        "line": 90
+      },
+      "run_id": null,
+      "detail": "The view dataset denies ACCOUNT_FILE_VIEW with the exact JSON operation denial, before checking account visibility or reading file contents.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNTFILE-VIEW-HTTP-PROFILE-DENIAL-EXECUTION",
+      "type": "local_test_execution",
+      "commit": "85b2fcf25dc84fcf5bbdb5932585a9676ad7c3ec",
+      "test_id": "TEST-ACCOUNTFILE-VIEW-HTTP-PROFILE-DENIAL",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-VIEW-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php",
+        "line": 90
+      },
+      "run_id": "RUN-PHP-ACCOUNTFILE-VIEW-85B2FCF2",
+      "detail": "The named routed PHPUnit case or datasets passed.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "routeRequiresTheProfilePermissionsBeforeTouchingAnything (view without files permission)"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNTFILE-VIEW-HTTP-ACCOUNT-VIEW-DENIAL-SOURCE",
+      "type": "source_inspection",
+      "commit": "85b2fcf25dc84fcf5bbdb5932585a9676ad7c3ec",
+      "test_id": "TEST-ACCOUNTFILE-VIEW-HTTP-ACCOUNT-VIEW-DENIAL",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-VIEW-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php",
+        "line": 170
+      },
+      "run_id": null,
+      "detail": "The view dataset denies preview of a file whose owning account is visible but lacks ACCOUNT_VIEW access. It asserts the exact account-denial JSON and no file-content read.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNTFILE-VIEW-HTTP-ACCOUNT-VIEW-DENIAL-EXECUTION",
+      "type": "local_test_execution",
+      "commit": "85b2fcf25dc84fcf5bbdb5932585a9676ad7c3ec",
+      "test_id": "TEST-ACCOUNTFILE-VIEW-HTTP-ACCOUNT-VIEW-DENIAL",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-VIEW-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php",
+        "line": 170
+      },
+      "run_id": "RUN-PHP-ACCOUNTFILE-VIEW-85B2FCF2",
+      "detail": "The named routed PHPUnit case or datasets passed.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "readRoutesRequireViewAccessOnTheAccount (view)"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNTFILE-VIEW-HTTP-INACCESSIBLE-FILE-SOURCE",
+      "type": "source_inspection",
+      "commit": "85b2fcf25dc84fcf5bbdb5932585a9676ad7c3ec",
+      "test_id": "TEST-ACCOUNTFILE-VIEW-HTTP-INACCESSIBLE-FILE",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-VIEW-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNTFILE-VIEW-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php",
+        "line": 195
+      },
+      "run_id": null,
+      "detail": "The view dataset checks the file’s owning account even when a different account is visible. It asserts the same exact JSON account denial as a missing ID and no file-content read.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNTFILE-VIEW-HTTP-INACCESSIBLE-FILE-EXECUTION",
+      "type": "local_test_execution",
+      "commit": "85b2fcf25dc84fcf5bbdb5932585a9676ad7c3ec",
+      "test_id": "TEST-ACCOUNTFILE-VIEW-HTTP-INACCESSIBLE-FILE",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-VIEW-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNTFILE-VIEW-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php",
+        "line": 195
+      },
+      "run_id": "RUN-PHP-ACCOUNTFILE-VIEW-85B2FCF2",
+      "detail": "The named routed PHPUnit case or datasets passed.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "fileIdFromAnInaccessibleAccountIsRejectedEvenIfAnotherAccountIsAccessible (view)"
+      ]
     }
   ],
   "gaps": [
@@ -152246,36 +152680,6 @@
       ],
       "category": "extend_php_integration_assertions",
       "description": "The routed GET incomplete-session check passed and asserts the exact locked timeout envelope before ACL checking. SearchController and AccountControllerBase enforce the completed session but show no explicit ACCOUNT_SEARCH action check. The search repository applies account visibility filtering, and the scoped HTTP test uses a fixture mapper. Maintainer security review is needed to confirm the intended route-level grant and corresponding denied response before closing this requirement.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNTFILE-VIEW-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNTFILE-VIEW-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNTFILE-VIEW-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNTFILE-VIEW-REJECTION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Live GET returns the asserted plain denial or application ERROR for the selected file operation without exposing unauthorized file content. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNTFILE-VIEW-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNTFILE-VIEW-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert required session, ACL and resource constraints at the request boundary.",
       "blocking_ids": [],
       "security": true
     },
@@ -169481,6 +169885,21 @@
       "artifact_sha256": "c356c500fe25d06db68cd98a287ccd5e3ea784b15b7ae77041ab85dbd6855e44",
       "case_artifact": "tests/ui/summaries/tier-wiring/sp-ui-smoke.vrxHmf-20261208T214252Z/junit.xml",
       "case_artifact_sha256": "7680bc8a302b04f4ebd31cd176841922a165ca82de0aa49eb5a86352d3d91318"
+    },
+    {
+      "id": "RUN-PHP-ACCOUNTFILE-VIEW-85B2FCF2",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --display-phpunit-notices --testdox --filter 'view(Image|Text|Unsupported|Unavailable)|AccountFileRoutesAuthorizationTest' tests/SP/Modules/Web/Controllers/AccountFile",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 40,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHPUnit 12.5.43, PHP 8.3.12. Baseline: 38 cases, 169 assertions. Final: 40 cases, 177 assertions. Both runs reported two existing PHPUnit mock notices in batch-delete cases. Executed using the Docker PHP wrapper with elevated access after a sandboxed version probe could not access the socket. In-process Web dispatch with synthetic dependencies. Working-tree route test SHA-256: dbc41a2e8f0ce88a499c576ac2afc8eda5c271d71f5cc1a19daa3589c243ab64.",
+      "artifact": null,
+      "commit": "85b2fcf25dc84fcf5bbdb5932585a9676ad7c3ec"
     }
   ],
   "unmapped_routes": [

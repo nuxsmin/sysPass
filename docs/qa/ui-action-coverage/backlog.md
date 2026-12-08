@@ -559,21 +559,6 @@ The routed GET incomplete-session check passed and asserts the exact locked time
 - Blockers — —
 - Acceptance — The routed GET incomplete-session check passed and asserts the exact locked timeout envelope before ACL checking. SearchController and AccountControllerBase enforce the completed session but show no explicit ACCOUNT_SEARCH action check. The search repository applies account visibility filtering, and the scoped HTTP test uses a fixture mapper. Maintainer security review is needed to confirm the intended route-level grant and corresponding denied response before closing this requirement. Record inspectable assertion evidence against each requirement ID.
 
-## P2 / security_review / php_http / accounts/shared
-
-### TASK-ACT-GET-ACCOUNTFILE-VIEW-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for accountFile/view
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the response contract and action-specific observable result. Live GET returns the asserted plain denial or application ERROR for the selected file operation without exposing unauthorized file content. Extend the remaining requirement only where the cited assertions fall short. Assert required session, ACL and resource constraints at the request boundary.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW, UI-NEW-ADMIN-FILE-VIEW-B-ACCOUNTFILE-VIEW
-- Traceability — REQ-ACT-GET-ACCOUNTFILE-VIEW-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-ACCOUNTFILE-VIEW-REJECTION-PHP-HTTP, REQ-ACT-GET-ACCOUNTFILE-VIEW-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCOUNTFILE-VIEW-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCOUNTFILE-VIEW-REJECTION-PHP-HTTP, GAP-ACT-GET-ACCOUNTFILE-VIEW-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/AccountFile/ViewController.php, app/modules/web/Presenters/Helpers/Grid/FileGrid.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/AccountFile/AccountFileTest.php
-- Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. Live GET returns the asserted plain denial or application ERROR for the selected file operation without exposing unauthorized file content. Extend the remaining requirement only where the cited assertions fall short. Assert required session, ACL and resource constraints at the request boundary. Record inspectable assertion evidence against each requirement ID.
-
 ## P2 / security_review / php_http / administration
 
 ### TASK-ACT-GET-AUTHTOKEN-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for authToken/search

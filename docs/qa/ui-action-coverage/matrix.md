@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 59 original inventory entries, 43 additional entries, 237 binding records and 162 resolved controller mappings out of 162 action records.
 
-1365 scenarios, 1365 verification requirements and 767 assertion-mapped test cases.
+1365 scenarios, 1365 verification requirements and 774 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,11 +34,11 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 806 | 1197 | 67.3% | 806 | 149 | 0 | 138 | 104 | 0 | 79 | 89 | 0 |
-| Execution-verified requirements | 806 | 1197 | 67.3% | 806 | 149 | 0 | 138 | 104 | 0 | 79 | 89 | 0 |
+| All requirements | 809 | 1197 | 67.6% | 809 | 146 | 0 | 138 | 104 | 0 | 79 | 89 | 0 |
+| Execution-verified requirements | 809 | 1197 | 67.6% | 809 | 146 | 0 | 138 | 104 | 0 | 79 | 89 | 0 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts | 187 | 233 | 80.3% | 187 | 10 | 0 | 16 | 20 | 0 | 17 | 4 | 0 |
-| module / accounts/shared | 21 | 24 | 87.5% | 21 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| module / accounts/shared | 24 | 24 | 100.0% | 24 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts/shell | 2 | 3 | 66.7% | 2 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / administration | 523 | 680 | 76.9% | 523 | 54 | 0 | 76 | 27 | 0 | 37 | 62 | 0 |
 | module / administration/shared | 24 | 27 | 88.9% | 24 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 0 |
@@ -50,19 +50,19 @@ Requirement denominators include all applicable and undetermined candidates in t
 | priority / unassigned | 19 | 145 | 13.1% | 19 | 66 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | priority / P1 | 645 | 686 | 94.0% | 645 | 3 | 0 | 9 | 29 | 0 | 0 | 55 | 0 |
-| priority / P2 | 87 | 225 | 38.7% | 87 | 37 | 0 | 53 | 48 | 0 | 0 | 15 | 0 |
+| priority / P2 | 90 | 225 | 40.0% | 90 | 34 | 0 | 53 | 48 | 0 | 0 | 15 | 0 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
 | testing_layer / browser_wiring | 294 | 426 | 69.0% | 294 | 12 | 0 | 63 | 57 | 0 | 62 | 31 | 0 |
 | testing_layer / browser_write | 67 | 72 | 93.1% | 67 | 1 | 0 | 4 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 7 | 16 | 43.8% | 7 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 172 | 217 | 79.3% | 172 | 11 | 0 | 31 | 3 | 0 | 0 | 20 | 0 |
-| testing_layer / php_http | 264 | 464 | 56.9% | 264 | 119 | 0 | 37 | 44 | 0 | 0 | 24 | 0 |
+| testing_layer / php_http | 267 | 464 | 57.5% | 267 | 116 | 0 | 37 | 44 | 0 | 0 | 24 | 0 |
 | testing_layer / php_unit | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_fields | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_stored_credential | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / audit | 53 | 68 | 77.9% | 53 | 0 | 0 | 12 | 3 | 0 | 0 | 8 | 0 |
-| scenario_type / authorization | 93 | 155 | 60.0% | 93 | 45 | 0 | 17 | 0 | 0 | 0 | 7 | 0 |
+| scenario_type / authorization | 94 | 155 | 60.6% | 94 | 44 | 0 | 17 | 0 | 0 | 0 | 7 | 0 |
 | scenario_type / cancel | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 |
 | scenario_type / client_error | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / client_payload | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -77,7 +77,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / persistence | 55 | 70 | 78.6% | 55 | 6 | 0 | 9 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / preservation | 55 | 70 | 78.6% | 55 | 5 | 0 | 10 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / read_back | 67 | 72 | 93.1% | 67 | 1 | 0 | 4 | 0 | 0 | 17 | 4 | 0 |
-| scenario_type / rejection | 167 | 329 | 50.8% | 167 | 26 | 0 | 43 | 93 | 0 | 31 | 30 | 0 |
+| scenario_type / rejection | 168 | 329 | 51.1% | 168 | 25 | 0 | 43 | 93 | 0 | 31 | 30 | 0 |
 | scenario_type / search_pagination | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_all | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_any | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -89,13 +89,13 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 231 | 347 | 66.6% | 231 | 66 | 0 | 43 | 7 | 0 | 31 | 15 | 0 |
+| scenario_type / success | 232 | 347 | 66.9% | 232 | 65 | 0 | 43 | 7 | 0 | 31 | 15 | 0 |
 | scenario_type / transport | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| php_http / success | 103 | 155 | 66.5% | 103 | 49 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
-| php_http / rejection | 67 | 152 | 44.1% | 67 | 25 | 0 | 17 | 43 | 0 | 0 | 10 | 0 |
+| php_http / success | 104 | 155 | 67.1% | 104 | 48 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
+| php_http / rejection | 68 | 152 | 44.7% | 68 | 24 | 0 | 17 | 43 | 0 | 0 | 10 | 0 |
 | browser_wiring / success | 126 | 181 | 69.6% | 126 | 11 | 0 | 37 | 7 | 0 | 31 | 8 | 0 |
 | browser_wiring / rejection | 100 | 177 | 56.5% | 100 | 1 | 0 | 26 | 50 | 0 | 31 | 10 | 0 |
 
@@ -165,7 +165,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ACC-HISTORY-OPEN | accounts | UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY · history selector `data-action-route="account/viewHistory"` | ACT-GET-ACCOUNT-VIEWHISTORY | covered | covered | covered | undefined | partial | P2 | GAP-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-REJECTION-BROWSER-WIRING |
 | UI-ACC-FILES-LIST | accounts | UI-ACC-FILES-LIST-B-VIEW · #list-account-files on account view | ACT-GET-ACCOUNTFILE-LIST | covered | covered | covered | covered | covered | P2 |  |
 | UI-ACC-FILES-LIST | accounts | UI-ACC-FILES-LIST-B-EDIT · #list-account-files on edit | ACT-GET-ACCOUNTFILE-LIST | covered | covered | covered | covered | covered | P2 |  |
-| UI-ACC-FILE-VIEW-DOWNLOAD | accounts | UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW · `.list-actions [data-onclick="file/view"]`, `[data-onclick="file/download"]` | ACT-GET-ACCOUNTFILE-VIEW | partial | partial | covered | undefined | partial | P2 | GAP-ACT-GET-ACCOUNTFILE-VIEW-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNTFILE-VIEW-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNTFILE-VIEW-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW-REJECTION-BROWSER-WIRING |
+| UI-ACC-FILE-VIEW-DOWNLOAD | accounts | UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW · `.list-actions [data-onclick="file/view"]`, `[data-onclick="file/download"]` | ACT-GET-ACCOUNTFILE-VIEW | covered | covered | covered | undefined | partial | P2 | GAP-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW-REJECTION-BROWSER-WIRING |
 | UI-ACC-FILE-VIEW-DOWNLOAD | accounts | UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD · `.list-actions [data-onclick="file/view"]`, `[data-onclick="file/download"]` | ACT-GET-ACCOUNTFILE-DOWNLOAD | covered | covered | covered | undefined | partial | P2 | GAP-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD-REJECTION-BROWSER-WIRING |
 | UI-ACC-PUBLIC-LINK | accounts | UI-ACC-PUBLIC-LINK-B-PUBLICLINK-SAVECREATEFROMACCOUNT · `.item-actions [data-onclick="link/save"]`, `link/delete`, `link/refresh` | ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT | covered | covered | excluded | excluded | covered | P3 |  |
 | UI-ACC-PUBLIC-LINK | accounts | UI-ACC-PUBLIC-LINK-B-PUBLICLINK-DELETE · `.item-actions [data-onclick="link/save"]`, `link/delete`, `link/refresh` | ACT-GET-PUBLICLINK-DELETE | covered | covered | excluded | excluded | covered | P3 |  |
@@ -351,7 +351,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-NEW-PUBLICLINK-GRID-REFRESH | shared | UI-NEW-PUBLICLINK-GRID-REFRESH-B-PUBLICLINK-REFRESH · [data-action-route="publicLink/refresh"] | ACT-GET-PUBLICLINK-REFRESH | covered | covered | excluded | excluded | covered | — |  |
 | UI-NEW-PUBLICLINK-GRID-DELETE | shared | UI-NEW-PUBLICLINK-GRID-DELETE-B-PUBLICLINK-DELETE · [data-action-route="publicLink/delete"] | ACT-GET-PUBLICLINK-DELETE | covered | covered | excluded | excluded | covered | — |  |
 | UI-NEW-ADMIN-FILE-SEARCH | shared | UI-NEW-ADMIN-FILE-SEARCH-B-ACCOUNTFILE-SEARCH · [data-action-route="accountFile/search"] | ACT-GET-ACCOUNTFILE-SEARCH | partial | missing | undefined | undefined | partial | — | GAP-ACT-GET-ACCOUNTFILE-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNTFILE-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNTFILE-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-NEW-ADMIN-FILE-SEARCH-B-ACCOUNTFILE-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-NEW-ADMIN-FILE-SEARCH-B-ACCOUNTFILE-SEARCH-REJECTION-BROWSER-WIRING |
-| UI-NEW-ADMIN-FILE-VIEW | shared | UI-NEW-ADMIN-FILE-VIEW-B-ACCOUNTFILE-VIEW · [data-action-route="accountFile/view"] | ACT-GET-ACCOUNTFILE-VIEW | partial | partial | undefined | undefined | partial | — | GAP-ACT-GET-ACCOUNTFILE-VIEW-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNTFILE-VIEW-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNTFILE-VIEW-AUTHORIZATION-PHP-HTTP GAP-UI-NEW-ADMIN-FILE-VIEW-B-ACCOUNTFILE-VIEW-SUCCESS-BROWSER-WIRING GAP-UI-NEW-ADMIN-FILE-VIEW-B-ACCOUNTFILE-VIEW-REJECTION-BROWSER-WIRING |
+| UI-NEW-ADMIN-FILE-VIEW | shared | UI-NEW-ADMIN-FILE-VIEW-B-ACCOUNTFILE-VIEW · [data-action-route="accountFile/view"] | ACT-GET-ACCOUNTFILE-VIEW | covered | covered | undefined | undefined | partial | — | GAP-UI-NEW-ADMIN-FILE-VIEW-B-ACCOUNTFILE-VIEW-SUCCESS-BROWSER-WIRING GAP-UI-NEW-ADMIN-FILE-VIEW-B-ACCOUNTFILE-VIEW-REJECTION-BROWSER-WIRING |
 | UI-NEW-ADMIN-FILE-DOWNLOAD | shared | UI-NEW-ADMIN-FILE-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD · [data-action-route="accountFile/download"] | ACT-GET-ACCOUNTFILE-DOWNLOAD | covered | covered | undefined | undefined | partial | — | GAP-UI-NEW-ADMIN-FILE-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD-SUCCESS-BROWSER-WIRING GAP-UI-NEW-ADMIN-FILE-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD-REJECTION-BROWSER-WIRING |
 | UI-NEW-ADMIN-FILE-DELETE | shared | UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE · [data-action-route="accountFile/delete"] | ACT-GET-ACCOUNTFILE-DELETE | covered | covered | covered | covered | covered | — |  |
 | UI-NEW-FILE-PICKER-KEYBOARD | shared | UI-NEW-FILE-PICKER-KEYBOARD-B-CONTROL · #drop-account-files |  | not_applicable | not_applicable | covered | not_applicable | covered | — |  |
@@ -1135,6 +1135,13 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-ACCOUNTLISTFILES-WRITE-ATTACHMENT-PREVIEW-DOWNLOAD | [tests/ui/specs/accountListFiles.write.spec.ts:431](../../../tests/ui/specs/accountListFiles.write.spec.ts#L431) | WRITE, accountListFiles.write.spec.ts | Clicks the rendered row Preview for the seeded text attachment. Checks the file ID, GET route, session query parameter, AJAX header, HTTP 200 OK JSON HTML response and the rendered dialog filename and exact text. Clicks the rendered row Download for the same seeded text attachment. Checks the file ID, GET route and query shape, AJAX header, HTTP 200 text attachment response, adjacent download status, native browser filename and exact downloaded bytes. |
 | TEST-ACCOUNTEDIT-WRITE-HISTORY-SELECTOR | [tests/ui/specs/accountEdit.write.spec.ts:612](../../../tests/ui/specs/accountEdit.write.spec.ts#L612) | WRITE, accountEdit.write.spec.ts | Creates two snapshots by editing a disposable account twice, then opens the second snapshot. Clicks the first snapshot's option in the rendered history view's Selectize control. Checks the exact GET /index.php Action with snapshot ID, AJAX flag and session query parameter, HTTP 200, unchanged shell URL, and the rendered account ID, historical name and selected snapshot. |
 | TEST-ADMINNAVIGATION-WIRING-NEW-ACCOUNT-SEARCH-TOOLBAR | [tests/ui/specs/adminNavigation.wiring.spec.ts:50](../../../tests/ui/specs/adminNavigation.wiring.spec.ts#L50) | WIRING | Click the rendered #btn-search-create and assert exactly one GET account/create with HTTP 200. The in-shell contract checks the returned HTML, New Account title, create form routing attributes, and seeded linked-account option. |
+| TEST-ACCOUNTFILE-VIEW-HTTP-TEXT | [tests/SP/Modules/Web/Controllers/AccountFile/AccountFileTest.php:625](../../../tests/SP/Modules/Web/Controllers/AccountFile/AccountFileTest.php#L625) | PHPUnit modules integration | GET accountFile/view/302 returns JSON OK with a preview dialog, escaped filename and escaped text rendered in a pre element. |
+| TEST-ACCOUNTFILE-VIEW-HTTP-UNSUPPORTED-MIME | [tests/SP/Modules/Web/Controllers/AccountFile/AccountFileTest.php:684](../../../tests/SP/Modules/Web/Controllers/AccountFile/AccountFileTest.php#L684) | PHPUnit modules integration | GET accountFile/view/303 for a synthetic ZIP returns JSON WARNING, File not supported for preview and null data. |
+| TEST-ACCOUNTFILE-VIEW-HTTP-MISSING-FILE | [tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php:218](../../../tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php#L218) | PHPUnit modules integration | The view dataset asserts the exact JSON account denial and null data for a missing ID, before account visibility checks or reading attachment contents. |
+| TEST-ACCOUNTFILE-VIEW-HTTP-SESSION-TIMEOUT | [tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php:338](../../../tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php#L338) | PHPUnit modules integration | AJAX GET accountFile/view/55 with anonymous and incomplete sessions emits HTTP 200 and the exact JSON status 10 timeout envelope. The synthetic file service must never read file contents. |
+| TEST-ACCOUNTFILE-VIEW-HTTP-PROFILE-DENIAL | [tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php:90](../../../tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php#L90) | PHPUnit modules integration | The view dataset denies ACCOUNT_FILE_VIEW with the exact JSON operation denial, before checking account visibility or reading file contents. |
+| TEST-ACCOUNTFILE-VIEW-HTTP-ACCOUNT-VIEW-DENIAL | [tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php:170](../../../tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php#L170) | PHPUnit modules integration | The view dataset denies preview of a file whose owning account is visible but lacks ACCOUNT_VIEW access. It asserts the exact account-denial JSON and no file-content read. |
+| TEST-ACCOUNTFILE-VIEW-HTTP-INACCESSIBLE-FILE | [tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php:195](../../../tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php#L195) | PHPUnit modules integration | The view dataset checks the file’s owning account even when a different account is visible. It asserts the same exact JSON account denial as a missing ID and no file-content read. |
 
 ## Execution
 
@@ -1822,6 +1829,7 @@ A case result establishes execution of the mapped test. Structural status record
 | sp-ui-smoke.bu76w7-20261208T212645Z | `source .ai-cli/env.sh && export PATH="/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH" && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountEdit.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 1200 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 22, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.bu76w7-20261208T212645Z/run-summary.json | Reporting-only single-spec WRITE selection. All 22 Chromium cases passed on their first attempt, all 359 harness tests passed, and the runner verified both sanitized artifacts. The run started at the recorded base commit with the HTTP 200 assertion later committed as cfdc24818160cfb41e0e46caa6b8f73631aae104. Working-tree spec SHA-256: 0685a8bba7accbd13936c17b95000a82ea492fef100fb4ef8abb96f9ff025b42. |
 | ui-smoke.setup-20261208T214200Z-7 | `TESTS_UI_ENABLED=true SP_UI_TIER=WIRING .ai-cli/bin/ai-run --timeout 900 -- ./scripts/ui-smoke.sh` | blocked | 1 | — | tests/ui/summaries/tier-wiring/ui-smoke.setup-20261208T214200Z-7/run-summary.json | Sandboxed Docker socket access was denied during image inspection. Playwright did not start. Retried with Docker access. |
 | sp-ui-smoke.vrxHmf-20261208T214252Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WIRING .ai-cli/bin/ai-run --timeout 900 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 7, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-wiring/sp-ui-smoke.vrxHmf-20261208T214252Z/run-summary.json | Reporting-only run with Docker access on the recorded revision plus the working-tree test change. All seven Chromium cases and 359 harness checks passed. |
+| RUN-PHP-ACCOUNTFILE-VIEW-85B2FCF2 | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --display-phpunit-notices --testdox --filter 'view(Image&#124;Text&#124;Unsupported&#124;Unavailable)&#124;AccountFileRoutesAuthorizationTest' tests/SP/Modules/Web/Controllers/AccountFile` | passed | 0 | {'passed': 40, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHPUnit 12.5.43, PHP 8.3.12. Baseline: 38 cases, 169 assertions. Final: 40 cases, 177 assertions. Both runs reported two existing PHPUnit mock notices in batch-delete cases. Executed using the Docker PHP wrapper with elevated access after a sandboxed version probe could not access the socket. In-process Web dispatch with synthetic dependencies. Working-tree route test SHA-256: dbc41a2e8f0ce88a499c576ac2afc8eda5c271d71f5cc1a19daa3589c243ab64. |
 
 ## Blockers and limits
 
