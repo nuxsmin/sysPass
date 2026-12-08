@@ -155,16 +155,20 @@ the run-owned network. The runner removes it with the other run resources.
 
 Set `SP_UI_RECOVERY_NOTICE_SCREENSHOTS` to an absolute output directory outside
 the checkout to capture the recovery sign-in banner, its Security action and
-the view after remediation. The dark preview applies the reference brand
-tokens in the browser test. The shipped application shell uses the light theme.
+the view after remediation. The banner preview applies the reference brand
+tokens in the browser test. Tier A checks System appearance on the sign-in
+page. Run [appearance.spec.ts](../../tests/ui/specs/appearance.spec.ts) with
+`SP_UI_SPECS=appearance.spec.ts` to verify saved site and user appearance in
+the shell.
 Set `SP_UI_RECOVERY_NOTICE_ZOOM=1` to check reflow at 200% and 400% browser zoom
 with longer sample translations.
 
 Set `SP_UI_RECOVERY_CODES_SCREENSHOTS` to an absolute output directory outside
 the checkout to capture the enrollment completion view, Security preferences
 copy feedback, and the authenticated destination. The captures mask issued
-codes. The dark preview applies reference brand tokens and the reversed logo
-in the browser test.
+codes. The enrollment check emulates a dark system preference before sign-in
+completes. The completion view uses the authenticated user's appearance and the
+test exercises its dark palette and reversed logo.
 
 AI sessions source `.ai-cli/env.sh` and run the same command through
 `.ai-cli/bin/ai-run --timeout 900 --`, following the Docker approval rules below.

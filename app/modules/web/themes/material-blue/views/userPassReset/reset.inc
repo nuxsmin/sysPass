@@ -38,12 +38,11 @@ use function SP\__;
 ?>
 
 <div id="box-pub-noheader">
-    <div class="sp-auth-brand">
-        <img class="sp-auth-logo"
-             src="<?php echo $_getvar('logo_stacked_primary'); ?>"
-             alt="<?php echo htmlspecialchars($_getvar('app_name'), ENT_QUOTES); ?>"/>
-        <h1 class="sp-auth-title"><?php echo __('Request Password Change'); ?></h1>
-    </div>
+    <?php
+    $authBrandHeading = __('Request Password Change');
+    include $this->includePartial('auth-brand');
+    unset($authBrandHeading);
+    ?>
     <div id="box-passreset" class="box-form sp-panel round">
         <form id="frmUserPassReset" action="" method="post" class="form-action"
               data-onsubmit="user/passreset"

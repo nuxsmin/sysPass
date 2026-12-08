@@ -1,11 +1,7 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+
 $font-stack: Inter, Roboto, system-ui, sans-serif;
 $font-stack-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
-$color-teal-bg: #EBF5EE;
-$color-teal-fg: #2E7D32;
-$color-red-bg: #FDECEC;
-$color-red-fg: #C62828;
-$color-amber-bg: #FFF6E5;
-$color-amber-fg: #8A5800;
 $color-indigo-bg: #E8EAF6;
 $color-indigo-fg: #5C6BC0;
 $color-indigo-fg-accent: #3949AB;
@@ -46,21 +42,21 @@ $public-path: 'public';
 }
 
 @mixin color-red() {
-  color: $color-red-fg;
-  background-color: $color-red-bg;
-  border: 1px solid $color-red-fg;
+  color: var(--sp-error);
+  background-color: var(--sp-error-bg);
+  border: 1px solid var(--sp-error);
 }
 
 @mixin color-teal() {
-  color: $color-teal-fg;
-  background-color: $color-teal-bg;
-  border: 1px solid $color-teal-fg;
+  color: var(--sp-success);
+  background-color: var(--sp-success-bg);
+  border: 1px solid var(--sp-success);
 }
 
 @mixin color-amber() {
-  color: $color-amber-fg;
-  background-color: $color-amber-bg;
-  border: 1px solid $color-amber-fg;
+  color: var(--sp-warning);
+  background-color: var(--sp-warning-bg);
+  border: 1px solid var(--sp-warning);
 }
 
 @mixin color-blue() {

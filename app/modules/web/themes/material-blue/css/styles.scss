@@ -13,8 +13,8 @@
   vertical-align: middle;
   margin: 10px auto;
   padding: 3px;
-  background-color: $color-red-fg;
-  color: white;
+  background-color: var(--sp-error-bg);
+  color: var(--sp-error);
   font-weight: bold;
   font-size: 14px;
 }
@@ -133,7 +133,7 @@ body.maintenance {
   top: 50%;
   left: 50%;
   padding: 1em;
-  background-color: rgba(255, 255, 255, 0.8);
+  background-color: color-mix(in srgb, var(--sp-background) 80%, transparent);
   display: none;
   @include border-radius(5px);
 
@@ -142,7 +142,7 @@ body.maintenance {
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(255, 255, 255, 0.5);
+    background-color: color-mix(in srgb, var(--sp-background) 50%, transparent);
 
     #loading {
       position: absolute;
@@ -162,8 +162,8 @@ body.maintenance {
     top: 55%;
     width: 100%;
     text-align: center;
-    color: white;
-    background-color: rgba(0, 0, 0, 0.5);
+    color: var(--sp-text);
+    background-color: var(--sp-background);
     padding: 1em 0;
   }
 }
@@ -280,7 +280,7 @@ body.maintenance {
     td {
       width: 100%;
       padding: 7px;
-      background-color: $color-bluegrey-bg;
+      background-color: var(--sp-surface);
       color: var(--sp-muted);
       font-size: 17px;
       letter-spacing: .2em;
@@ -434,7 +434,7 @@ body.maintenance {
 
     &.titleNormal {
       background-color: var(--sp-accent);
-      color: #fff;
+      color: var(--sp-on-accent);
     }
   }
 
@@ -805,7 +805,7 @@ body.maintenance {
         min-height: 96px;
         padding: var(--sp-space-4);
         box-sizing: border-box;
-        border: 1.5px dashed #7889A0;
+        border: 1.5px dashed var(--sp-control-border);
         border-radius: var(--sp-radius-md);
         background-color: var(--sp-surface);
         color: var(--sp-text);
@@ -1482,7 +1482,7 @@ body.maintenance {
 
       width: 100%;
       padding: 1em;
-      border: 2px dashed $color-teal-fg;
+      border: 2px dashed var(--sp-success);
       text-align: center;
       opacity: .85;
 
@@ -1544,8 +1544,8 @@ body.maintenance {
 
     .option-disabled {
       text-align: center;
-      background-color: $color-amber-bg;
-      color: $color-amber-fg;
+      background-color: var(--sp-warning-bg);
+      color: var(--sp-warning);
       font-weight: bold;
     }
   }
@@ -1554,7 +1554,7 @@ body.maintenance {
     width: 100%;
     height: 1.5em;
     font-size: 18px;
-    color: white;
+    color: var(--sp-on-accent);
     background-color: var(--sp-accent);
     margin: 0;
     padding-top: 0.1em;
@@ -1574,7 +1574,7 @@ body.maintenance {
   }
 
   .row_odd > td {
-    background-color: white;
+    background-color: var(--sp-background);
   }
 
   .data-header {
@@ -1590,11 +1590,11 @@ body.maintenance {
       padding: .2em .5em;
       font-weight: bold;
       letter-spacing: .2em;
-      color: #fff;
+      color: var(--sp-text);
       text-align: center;
 
       a {
-        color: #777;
+        color: var(--sp-muted);
       }
 
       img {
@@ -2421,8 +2421,8 @@ body.maintenance {
       height: 14px;
       width: 36px;
       border-radius: 14px;
-      background: #D0D8E8;
-      border: 1px solid #9AA8BE;
+      background: var(--sp-surface-alt);
+      border: 1px solid var(--sp-control-border);
       box-sizing: border-box;
     }
 
@@ -2431,15 +2431,15 @@ body.maintenance {
       left: 0;
       height: 20px;
       width: 20px;
-      background: #FFFFFF;
-      border: 2px solid #526977;
+      background: var(--sp-background);
+      border: 2px solid var(--sp-control-border);
       box-sizing: border-box;
       box-shadow: 0 1px 2px rgba(38, 53, 68, 0.2);
     }
 
     &.is-checked {
       .mdl-switch__track {
-        background: rgba(57, 73, 171, 0.38);
+        background: var(--sp-surface-alt);
         border-color: var(--sp-accent);
       }
 
@@ -2447,7 +2447,7 @@ body.maintenance {
         left: 16px;
         background: var(--sp-accent);
         border-color: var(--sp-accent);
-        box-shadow: inset 0 0 0 2px #FFFFFF, 0 1px 3px rgba(57, 73, 171, 0.35);
+        box-shadow: inset 0 0 0 2px var(--sp-on-accent);
       }
     }
 
@@ -3004,7 +3004,7 @@ body.maintenance {
   width: 100%;
   min-height: 10em;
   padding: 1em;
-  background-color: $color-amber-bg;
+  background-color: var(--sp-warning-bg);
   text-align: left;
   line-height: 1.5em;
 
@@ -3156,8 +3156,8 @@ footer {
   width: 60%;
   padding: 15px;
   background-color: var(--sp-surface);
-  color: #a9a9a9;
-  border: #c9c9c9 1px solid;
+  color: var(--sp-muted);
+  border: 1px solid var(--sp-border);
   margin: 20px auto;
   text-align: center;
   font-size: 16px;
@@ -3165,7 +3165,7 @@ footer {
 
 .header-grey {
   background-color: var(--sp-accent);
-  color: #fff;
+  color: var(--sp-on-accent);
   min-height: 2em;
 }
 
@@ -3309,19 +3309,19 @@ h5.datagrid-header-title {
 
 .password-level {
   &.strongest {
-    color: $color-teal-fg;
+    color: var(--sp-success);
   }
 
   &.strong {
-    color: $color-blue-fg;
+    color: var(--sp-info);
   }
 
   &.good {
-    color: $color-amber-fg;
+    color: var(--sp-warning);
   }
 
   &.weak {
-    color: $color-red-fg;
+    color: var(--sp-error);
   }
 }
 
@@ -3374,9 +3374,18 @@ h5.datagrid-header-title {
   line-height: 2.5em;
 }
 
+.sp-app .dialog-clip-button:enabled {
+  color: var(--sp-text);
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--sp-surface-alt);
+  }
+}
+
 .dialog-clip-copy {
-  color: $color-teal-fg;
-  background-color: $color-teal-bg;
+  color: var(--sp-success);
+  background-color: var(--sp-success-bg);
 }
 
 .mdl-tooltip {
@@ -3459,7 +3468,7 @@ h5.datagrid-header-title {
   min-height: 36px;
   padding: var(--sp-space-1) var(--sp-space-6) var(--sp-space-1) 0;
   border: 0;
-  border-bottom: 1px solid var(--sp-border);
+  border-bottom: 1px solid var(--sp-control-border);
   border-radius: 0;
   background: transparent;
   color: var(--sp-text);
@@ -3549,7 +3558,7 @@ h5.datagrid-header-title {
       min-height: 36px;
       padding: var(--sp-space-1) 0;
       border: 0;
-      border-bottom: 1px solid var(--sp-border);
+      border-bottom: 1px solid var(--sp-control-border);
       border-radius: 0;
       background-color: transparent;
       color: var(--sp-text);
@@ -3597,7 +3606,7 @@ h5.datagrid-header-title {
     min-height: 44px;
     margin-bottom: var(--sp-space-2);
     padding: var(--sp-space-2) var(--sp-space-3);
-    border: 1px dashed var(--sp-border);
+    border: 1px dashed var(--sp-control-border);
     border-radius: var(--sp-radius-sm);
     background: var(--sp-surface);
     color: var(--sp-accent);
@@ -3773,11 +3782,11 @@ fieldset.warning {
   @include color-red();
 
   legend {
-    color: $color-red-fg !important;
+    color: var(--sp-error) !important;
   }
 
   a {
-    color: $color-red-fg !important;
+    color: var(--sp-error) !important;
     font-weight: bold;
   }
 }
@@ -3828,7 +3837,6 @@ fieldset.warning {
 
       &.msg-warning {
         @include color-amber();
-        color: var(--sp-text);
       }
 
       &.msg-ok {
@@ -3856,7 +3864,7 @@ fieldset.warning {
 
       legend {
         width: 100%;
-        color: #fff;
+        color: var(--sp-on-accent);
         font-size: 14px;
         font-weight: bold;
         text-align: center;
@@ -3934,7 +3942,7 @@ div.tag-list-box, div.tags-box {
     margin: 0 3px 3px 0;
     padding: 3px;
     background: var(--sp-accent);
-    color: #fff;
+    color: var(--sp-on-accent);
     border: none;
     @include border-radius(3px);
   }

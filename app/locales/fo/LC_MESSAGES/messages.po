@@ -7643,3 +7643,27 @@ msgstr "Síða %1$d av %2$d"
 #: app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc:66
 msgid "Sorted by views"
 msgstr "Raðað eftir vísingum"
+
+msgid "Appearance"
+msgstr "Útsjónd"
+
+msgid "Light"
+msgstr "Ljóst"
+
+msgid "Dark"
+msgstr "Myrkt"
+
+msgid "System"
+msgstr "Skipan"
+
+msgid "Invalid appearance mode"
+msgstr "Ógild útsjóndarstøða"
+
+msgid "Default appearance"
+msgstr "Vanlig útsjónd"
+
+msgid "Use site appearance"
+msgstr "Nýt útsjóndina á síðuni"
+
+msgid "Saving settings…"
+msgstr "Goymir stillingar…"

@@ -33,6 +33,7 @@ use SP\Domain\Common\Models\DataCollection;
 use SP\Domain\Common\Adapters\Serde;
 use SP\Domain\Common\Providers\Version;
 use SP\Domain\Config\Ports\ConfigDataInterface;
+use SP\Domain\Core\UI\AppearanceMode;
 
 /**
  * Class ConfigData
@@ -797,6 +798,18 @@ final class ConfigData extends DataCollection implements ConfigDataInterface
     public function setSiteTheme(?string $siteTheme): ConfigDataInterface
     {
         $this->set(ConfigDataInterface::SITE_THEME, $siteTheme);
+
+        return $this;
+    }
+
+    public function getSiteThemeMode(): ?string
+    {
+        return AppearanceMode::parse($this->get(ConfigDataInterface::SITE_THEME_MODE))?->value;
+    }
+
+    public function setSiteThemeMode(?string $siteThemeMode): ConfigDataInterface
+    {
+        $this->set(ConfigDataInterface::SITE_THEME_MODE, $siteThemeMode);
 
         return $this;
     }

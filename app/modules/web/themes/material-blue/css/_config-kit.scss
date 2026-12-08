@@ -169,7 +169,7 @@
       min-height: var(--sp-cfg-control-height);
       padding: var(--sp-space-1) 0;
       border: 0;
-      border-bottom: 1px solid var(--sp-border);
+      border-bottom: 1px solid var(--sp-control-border);
       border-radius: 0;
       background-color: transparent;
       color: var(--sp-text);
@@ -318,7 +318,7 @@
     min-height: var(--sp-cfg-control-height);
     padding: var(--sp-space-1) var(--sp-space-6) var(--sp-space-1) 0;
     border: 0;
-    border-bottom: 1px solid var(--sp-border);
+    border-bottom: 1px solid var(--sp-control-border);
     border-radius: 0;
     background: transparent;
     color: var(--sp-text);
@@ -617,7 +617,7 @@
 
     .sp-cfg-icon { flex: none; font-size: 18px; }
 
-    &.sp-btn-secondary { border: 1px solid var(--sp-border); }
+    &.sp-btn-secondary { border: 1px solid var(--sp-control-border); }
 
     &.sp-btn-destructive {
       background-color: var(--sp-error) !important;

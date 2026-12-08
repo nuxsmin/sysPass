@@ -36,6 +36,7 @@ use SP\Domain\Core\AppInfoInterface;
 use SP\Domain\Core\Bootstrap\UriContextInterface;
 use SP\Domain\Core\Crypt\CryptPKIHandler;
 use SP\Domain\Core\Exceptions\SPException;
+use SP\Domain\Core\UI\AppearanceMode;
 use SP\Domain\Core\UI\ThemeInterface;
 use SP\Domain\Http\Ports\RequestService;
 use SP\Domain\Http\Providers\Uri;
@@ -129,6 +130,7 @@ final class LayoutHelper extends HelperBase
         $this->view->assign('logo_horizontal_primary', $brandUrl . '/syspass-horizontal-primary.svg');
         $this->view->assign('logo_horizontal_reversed', $brandUrl . '/syspass-horizontal-reversed.svg');
         $this->view->assign('logo_stacked_primary', $brandUrl . '/syspass-stacked-primary.svg');
+        $this->view->assign('logo_stacked_reversed', $brandUrl . '/syspass-stacked-reversed.svg');
         $this->view->assign('logo_symbol_primary', $brandUrl . '/syspass-symbol-primary.svg');
         $this->view->assign('logo_symbol_reversed', $brandUrl . '/syspass-symbol-reversed.svg');
         $this->view->assign('favicon_svg', $brandUrl . '/favicon.svg');
@@ -139,8 +141,14 @@ final class LayoutHelper extends HelperBase
         $this->view->assign('homeRoute', $this->acl->getRouteFor(AclActionsInterface::ACCOUNT));
 
         $this->loggedIn = $this->context->isLoggedIn();
+        $authenticated = $this->loggedIn && $this->context->getAuthCompleted();
+        $userThemeMode = $authenticated ? $this->context->getUserData()->preferences?->getThemeMode() : null;
 
         $this->view->assign('loggedIn', $this->loggedIn);
+        $this->view->assign(
+            'themeMode',
+            AppearanceMode::resolve($userThemeMode, $this->configData->getSiteThemeMode(), $authenticated)->value
+        );
 
         $resolvedLang = ($this->loggedIn ? Language::$userLang : Language::$globalLang)
             ?: Language::$globalLang
@@ -157,21 +165,24 @@ final class LayoutHelper extends HelperBase
             processException($e);
         }
 
-        $this->getResourcesLinks();
+        $themeInfo = $this->theme->getInfo();
+        $this->view->assign('themeColors', $themeInfo['themeColors'] ?? []);
+        $this->getResourcesLinks($themeInfo);
         $this->setResponseHeaders();
     }
 
     /**
      * Obtener los datos para la cabcera de la página
      */
-    protected function getResourcesLinks(): void
+    protected function getResourcesLinks(array $themeInfo): void
     {
         $version = Version::getVersionStringNormalized();
+        $themeVersion = sha1($version . ':' . ($themeInfo['version'] ?? ''));
         $baseUrl = ($this->configData->getApplicationUrl() ?? $this->uriContext->getWebUri()) .
                    $this->uriContext->getSubUri();
 
         $jsUriApp = new Uri($baseUrl);
-        $jsUriApp->addParams(['_r' => 'resource/js', '_v' => sha1($version)]);
+        $jsUriApp->addParams(['_r' => 'resource/js', '_v' => $themeVersion]);
 
         $this->view->append('jsLinks', $jsUriApp->getUriSigned($this->configData->getPasswordSalt()));
 
@@ -180,13 +191,12 @@ final class LayoutHelper extends HelperBase
 
         $this->view->append('jsLinks', $jsUriVendor->getUriSigned($this->configData->getPasswordSalt()));
 
-        $themeInfo = $this->theme->getInfo();
-
         if (isset($themeInfo['js'])) {
             $jsUriTheme = new Uri($baseUrl);
             $jsUriTheme->addParams(
                 [
                     '_r' => 'resource/js',
+                    '_v' => $themeVersion,
                     'b' => implode(DIRECTORY_SEPARATOR, [$this->theme->getPath(), 'js']),
                     'f' => implode(',', $themeInfo['js'])
                 ]
@@ -224,7 +234,7 @@ final class LayoutHelper extends HelperBase
             $cssUriTheme->addParams(
                 [
                     '_r' => 'resource/css',
-                    '_v' => sha1($version . ':' . ($themeInfo['version'] ?? '')),
+                    '_v' => $themeVersion,
                     'b' => implode(DIRECTORY_SEPARATOR, [$this->theme->getPath(), 'css']),
                     'f' => implode(',', $themeInfo['css'])
                 ]

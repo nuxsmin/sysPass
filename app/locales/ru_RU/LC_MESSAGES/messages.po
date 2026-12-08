@@ -7958,3 +7958,27 @@ msgstr "Страница %1$d из %2$d"
 #: app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc:66
 msgid "Sorted by views"
 msgstr "Сортировка по просмотрам"
+
+msgid "Appearance"
+msgstr "Внешний вид"
+
+msgid "Light"
+msgstr "Светлая"
+
+msgid "Dark"
+msgstr "Тёмная"
+
+msgid "System"
+msgstr "Системная"
+
+msgid "Invalid appearance mode"
+msgstr "Недопустимый режим оформления"
+
+msgid "Default appearance"
+msgstr "Оформление по умолчанию"
+
+msgid "Use site appearance"
+msgstr "Использовать оформление сайта"
+
+msgid "Saving settings…"
+msgstr "Сохранение настроек…"

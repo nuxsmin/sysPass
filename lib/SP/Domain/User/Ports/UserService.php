@@ -159,6 +159,9 @@ interface UserService
      */
     public function updatePreferencesById(int $userId, UserPreferences $userPreferences): int;
 
+    /** @param array<string, mixed> $changes */
+    public function patchPreferencesById(int $userId, array $changes): UserPreferences;
+
     /**
      * @throws ConstraintException
      * @throws QueryException

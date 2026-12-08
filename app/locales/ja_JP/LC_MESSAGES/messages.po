@@ -7764,3 +7764,27 @@ msgstr "%2$d ページ中 %1$d ページ目"
 #: app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc:66
 msgid "Sorted by views"
 msgstr "閲覧回数順"
+
+msgid "Appearance"
+msgstr "外観"
+
+msgid "Light"
+msgstr "ライト"
+
+msgid "Dark"
+msgstr "ダーク"
+
+msgid "System"
+msgstr "システム"
+
+msgid "Invalid appearance mode"
+msgstr "無効な外観モード"
+
+msgid "Default appearance"
+msgstr "既定の外観"
+
+msgid "Use site appearance"
+msgstr "サイトの外観を使用"
+
+msgid "Saving settings…"
+msgstr "設定を保存しています…"

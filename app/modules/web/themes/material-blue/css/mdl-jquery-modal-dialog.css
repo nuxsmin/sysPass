@@ -23,7 +23,8 @@
   margin: 5vh auto;
   padding: 24px;
   background-color: var(--sp-background, #FFFFFF);
-  border: 1px solid var(--sp-border, #D7DEEC);
+  color: var(--sp-text);
+  border: 1px solid var(--sp-control-border);
   border-radius: var(--sp-radius-md, 10px);
   box-shadow: 0 12px 32px rgba(38, 53, 68, 0.16);
   z-index: 9999;
@@ -76,7 +77,7 @@
 .dialog-button-bar #neutral {
   background-color: var(--sp-background, #FFFFFF) !important;
   color: var(--sp-text, #263544) !important;
-  border: 1px solid var(--sp-border, #D7DEEC);
+  border: 1px solid var(--sp-control-border);
 }
 .dialog-button-bar #negative:hover, .dialog-button-bar #negative:focus-visible,
 .dialog-button-bar #neutral:hover,

@@ -557,7 +557,7 @@ body.upgrade {
       width: 18px;
       height: 18px;
       margin-top: -9px;
-      border-color: #526977;
+      border-color: var(--sp-control-border);
     }
 
     &.is-checked .mdl-checkbox__box-outline {

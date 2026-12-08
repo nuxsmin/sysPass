@@ -47,6 +47,22 @@ final class ConfigDataTest extends TestCase
     }
 
     #[Test]
+    public function testSiteAppearanceRoundTripsIndependentlyOfVisualTheme(): void
+    {
+        $config = ConfigData::fromStorage(['siteTheme' => 'material-blue']);
+        self::assertNull($config->getSiteThemeMode());
+
+        $config->setSiteThemeMode('dark');
+        $stored = ConfigData::fromStorage($config->getAttributes());
+        self::assertSame('dark', $stored->getSiteThemeMode());
+        self::assertSame('material-blue', $stored->getSiteTheme());
+
+        $stored->setSiteThemeMode(null);
+        self::assertNull(ConfigData::fromStorage($stored->getAttributes())->getSiteThemeMode());
+        self::assertNull(ConfigData::fromStorage(['siteThemeMode' => 'unsupported'])->getSiteThemeMode());
+    }
+
+    #[Test]
     public function testNullLdapUserFilterAttributesReturnAnEmptyArray(): void
     {
         $config = new ConfigData();

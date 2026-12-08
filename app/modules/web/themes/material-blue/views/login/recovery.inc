@@ -21,10 +21,7 @@ $heading = match (true) {
 };
 ?>
 <div id="box-pub-noheader">
-    <div class="sp-auth-brand">
-        <img class="sp-auth-logo" src="public/images/brand/syspass-stacked-primary.svg"
-             alt="<?= $escape($_getvar('app_name')) ?>">
-    </div>
+    <?php include $this->includePartial('auth-brand'); ?>
     <main id="box-login" class="box-form sp-panel round sp-recovery">
         <h1 class="sp-auth-title"><?= $escape($heading) ?></h1>
         <?php if ($error !== null): ?>

@@ -32,6 +32,7 @@ use SP\Domain\Core\Exceptions\DuplicatedItemException;
 use SP\Domain\Core\Exceptions\QueryException;
 use SP\Domain\User\Exceptions\UserUpdateException;
 use SP\Domain\User\Models\User as UserModel;
+use SP\Domain\User\Models\UserPreferences;
 use SP\Infrastructure\User\Repositories\User;
 use SP\Tests\DatabaseRepositoryTestCase;
 
@@ -113,6 +114,26 @@ final class UserDbTest extends DatabaseRepositoryTestCase
     {
         self::assertTrue($this->user->checkExistsByLogin('user_a'));
         self::assertFalse($this->user->checkExistsByLogin('nobody'));
+    }
+
+    #[Test]
+    public function patchesLegacyPreferencesAndPreservesFieldsAcrossSubsequentSaves(): void
+    {
+        $legacy = 'O:37:"SP\Domain\User\Models\UserPreferences":2:{s:4:"lang";s:5:"en_US";s:14:"resultsPerPage";i:24;}';
+        $statement = $this->dbHandler->getConnection()->prepare('UPDATE User SET preferences = :preferences WHERE id = 3');
+        $statement->execute(['preferences' => $legacy]);
+
+        $appearance = $this->user->patchPreferencesById(3, ['themeMode' => 'dark']);
+        self::assertSame('dark', $appearance->getThemeMode());
+        self::assertSame(24, $appearance->getResultsPerPage());
+        self::assertSame('en_US', $appearance->getLang());
+
+        $this->user->patchPreferencesById(3, ['resultsPerPage' => 27]);
+        $stored = $this->user->getById(3)->getData(UserModel::class)->hydrate(UserPreferences::class);
+        self::assertInstanceOf(UserPreferences::class, $stored);
+        self::assertSame('dark', $stored->getThemeMode());
+        self::assertSame(27, $stored->getResultsPerPage());
+        self::assertSame('en_US', $stored->getLang());
     }
 
     #[Test]

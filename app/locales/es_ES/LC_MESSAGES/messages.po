@@ -8702,3 +8702,27 @@ msgstr "Solicitar el restablecimiento de la contraseña"
 #: app/modules/web/themes/material-blue/views/userPassReset/request.inc
 msgid "Back to sign in"
 msgstr "Volver al inicio de sesión"
+
+msgid "Appearance"
+msgstr "Apariencia"
+
+msgid "Light"
+msgstr "Claro"
+
+msgid "Dark"
+msgstr "Oscuro"
+
+msgid "System"
+msgstr "Sistema"
+
+msgid "Invalid appearance mode"
+msgstr "Modo de apariencia no válido"
+
+msgid "Default appearance"
+msgstr "Apariencia predeterminada"
+
+msgid "Use site appearance"
+msgstr "Usar la apariencia del sitio"
+
+msgid "Saving settings…"
+msgstr "Guardando la configuración…"

@@ -28,6 +28,7 @@ namespace SP\Tests\Domain\Common\Models;
 
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\User\Models\ProfileData;
@@ -57,14 +58,58 @@ final class SerializedModelTest extends TestCase
     #[Test]
     public function hydratesJsonPreferences(): void
     {
-        $preferences = new UserPreferences(['lang' => 'en_US', 'resultsPerPage' => 12]);
-        $model = new User(['preferences' => $preferences->toJson()]);
+        $model = new User(['preferences' => '{"lang":"en_US","resultsPerPage":12}']);
 
         $hydrated = $model->hydrate(UserPreferences::class);
 
         self::assertInstanceOf(UserPreferences::class, $hydrated);
         self::assertSame('en_US', $hydrated->getLang());
         self::assertSame(12, $hydrated->getResultsPerPage());
+        self::assertNull($hydrated->getThemeMode());
+    }
+
+    #[Test]
+    #[TestWith(['dark', 'dark'])]
+    #[TestWith(['unsupported', null])]
+    public function roundTripsJsonPreferencesWithAppearanceMode(string $storedMode, ?string $expectedMode): void
+    {
+        $preferences = new UserPreferences(['theme' => 'material-blue', 'themeMode' => $storedMode]);
+        $model = new User(['preferences' => $preferences->toJson()]);
+
+        $hydrated = $model->hydrate(UserPreferences::class);
+
+        self::assertInstanceOf(UserPreferences::class, $hydrated);
+        self::assertSame('material-blue', $hydrated->getTheme());
+        self::assertSame($expectedMode, $hydrated->getThemeMode());
+    }
+
+    #[Test]
+    #[TestWith(['true'])]
+    #[TestWith(['42'])]
+    #[TestWith(['["light"]'])]
+    public function fallsBackWhenJsonAppearanceModeHasTheWrongType(string $storedMode): void
+    {
+        $model = new User(['preferences' => '{"themeMode":' . $storedMode . ',"lang":"es_ES"}']);
+
+        $hydrated = $model->hydrate(UserPreferences::class);
+
+        self::assertInstanceOf(UserPreferences::class, $hydrated);
+        self::assertNull($hydrated->getThemeMode());
+        self::assertSame('es_ES', $hydrated->getLang());
+    }
+
+    #[Test]
+    public function fallsBackWhenSerializedAppearanceModeHasTheWrongType(): void
+    {
+        $payload = 'O:37:"SP\Domain\User\Models\UserPreferences":2:{s:12:"'
+            . "\0*\0" . 'themeMode";b:1;s:4:"lang";s:5:"es_ES";}';
+        $model = new User(['preferences' => $payload]);
+
+        $hydrated = $model->hydrate(UserPreferences::class);
+
+        self::assertInstanceOf(UserPreferences::class, $hydrated);
+        self::assertNull($hydrated->getThemeMode());
+        self::assertSame('es_ES', $hydrated->getLang());
     }
 
     #[Test]
@@ -82,14 +127,15 @@ final class SerializedModelTest extends TestCase
     #[Test]
     public function hydratesSerializedPreferences(): void
     {
-        $preferences = new UserPreferences(['lang' => 'es_ES', 'resultsPerPage' => 6]);
-        $model = new User(['preferences' => serialize($preferences)]);
+        $model = new User(['preferences' =>
+            'O:37:"SP\Domain\User\Models\UserPreferences":2:{s:4:"lang";s:5:"es_ES";s:14:"resultsPerPage";i:6;}']);
 
         $hydrated = $model->hydrate(UserPreferences::class);
 
         self::assertInstanceOf(UserPreferences::class, $hydrated);
         self::assertSame('es_ES', $hydrated->getLang());
         self::assertSame(6, $hydrated->getResultsPerPage());
+        self::assertNull($hydrated->getThemeMode());
     }
 
     #[Test]

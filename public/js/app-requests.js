@@ -55,11 +55,13 @@ sysPass.Requests = function (sysPassApp) {
         contentType: "application/x-www-form-urlencoded; charset=UTF-8",
         timeout: 0,
         addHistory: false,
+        beforeSend: null,
         beforeApply: null,
         hash: "",
         useLoading: true,
         useFullLoading: false,
         useStructuredErrors: false,
+        preserveFocus: false,
         updateTheme: true
     };
 
@@ -225,6 +227,7 @@ sysPass.Requests = function (sysPassApp) {
             timeout: opts.timeout,
             headers: headers,
             beforeSend: function () {
+                opts.beforeSend?.();
                 if (opts.useLoading === true) {
                     sysPassApp.theme.loading.show(opts.useFullLoading);
                 }
@@ -315,7 +318,7 @@ sysPass.Requests = function (sysPassApp) {
                             && typeof data === "object"
                             && data.html !== undefined))
                 ) {
-                    sysPassApp.theme.ajax.complete();
+                    sysPassApp.theme.ajax.complete(opts.preserveFocus);
                 }
             }
         });

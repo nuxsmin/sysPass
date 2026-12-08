@@ -22,11 +22,17 @@
  * along with sysPass.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+$tokens = json_decode((string)file_get_contents(__DIR__ . '/tokens/tokens.json'), true, flags: JSON_THROW_ON_ERROR);
+
 return [
     'name' => 'Material Blue',
     'creator' => 'nuxsmin',
-    'version' => '3.0.12',
+    'version' => '3.0.15',
     'targetversion' => '3.0.0',
+    'themeColors' => [
+        'light' => $tokens['themes']['light']['background'],
+        'dark' => $tokens['themes']['dark']['background'],
+    ],
     'js' => [
         'bootstrap-material-datetimepicker.min.js',
         'material.min.js',

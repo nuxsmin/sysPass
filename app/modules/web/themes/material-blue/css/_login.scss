@@ -4,7 +4,6 @@ body:is(.login, .password-reset-request) {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background: #F5F6FC;
 
   #wrap {
     display: flex;
@@ -37,7 +36,6 @@ body:is(.login, .password-reset-request) {
 
     .box-form {
       padding: var(--sp-space-6);
-      border-color: #DDE3EF;
       border-radius: var(--sp-radius-md) !important;
       box-shadow: none;
     }
@@ -236,7 +234,7 @@ body.password-reset-request #box-pub-noheader #box-login {
       height: 44px;
       padding: 0 var(--sp-space-3);
       box-sizing: border-box;
-      border: 1px solid var(--sp-border);
+      border: 1px solid var(--sp-control-border);
       border-radius: var(--sp-radius-sm);
       background-color: var(--sp-background);
       color: var(--sp-text) !important;

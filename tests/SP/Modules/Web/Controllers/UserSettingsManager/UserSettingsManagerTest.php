@@ -30,6 +30,9 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use SP\Domain\Core\Context\Context;
+use SP\Domain\Core\Context\SessionContext;
+use SP\Domain\User\Models\UserPreferences;
 use SP\Tests\BodyChecker;
 use SP\Tests\IntegrationTestCase;
 use Symfony\Component\DomCrawler\Crawler;
@@ -44,8 +47,16 @@ final class UserSettingsManagerTest extends IntegrationTestCase
     #[BodyChecker('outputCheckerIndex')]
     public function index(): void
     {
+        $user = $this->getUserDataDto()->mutate(['preferences' => new UserPreferences(['themeMode' => 'auto'])]);
+        $context = $this->createConfiguredStub(SessionContext::class, [
+            'getUserData' => $user,
+            'isLoggedIn' => true,
+            'getAuthCompleted' => true,
+            'getUserProfile' => $this->getUserProfile(),
+        ]);
         $container = $this->buildContainer(
-            IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'userSettingsManager/index'])
+            IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'userSettingsManager/index']),
+            [Context::class => $context]
         );
 
         IntegrationTestCase::runApp($container);
@@ -59,5 +70,10 @@ final class UserSettingsManagerTest extends IntegrationTestCase
         $themeOption = $crawler->filterXPath('//select[@id="sel-usertheme"]/option[@value="material-blue"]');
         self::assertCount(1, $themeOption);
         self::assertSame('Material Blue', trim($themeOption->text()));
+        $appearance = $crawler->filterXPath('//select[@name="themeMode"]');
+        self::assertCount(1, $appearance);
+        self::assertCount(4, $appearance->filterXPath('//option'));
+        self::assertCount(1, $appearance->filterXPath('//option[@value=""]'));
+        self::assertCount(1, $appearance->filterXPath('//option[@value="auto" and @selected]'));
     }
 }

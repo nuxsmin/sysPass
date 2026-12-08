@@ -69,6 +69,21 @@ $ui->select([
     'help' => __('Sets the global application visual theme. You can set a per user visual theme on preferences.'),
 ]);
 
+$ui->select([
+    'id' => 'sel-site-theme-mode',
+    'name' => 'site_theme_mode',
+    'label' => __('Appearance'),
+    'options' => [
+        'default' => __('Default appearance'),
+        'light' => __('Light'),
+        'dark' => __('Dark'),
+        'auto' => __('System'),
+    ],
+    'selected' => [$configData->getSiteThemeMode() ?? 'default'],
+    'class' => 'sel-chosen-ns',
+    'width' => 'md',
+]);
+
 $ui->field([
     'id' => 'session_timeout',
     'name' => 'session_timeout',

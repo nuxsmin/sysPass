@@ -7361,3 +7361,27 @@ msgstr "Página %1$d de %2$d"
 #: app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc:66
 msgid "Sorted by views"
 msgstr "Ordenadas por visualizações"
+
+msgid "Appearance"
+msgstr "Aparência"
+
+msgid "Light"
+msgstr "Claro"
+
+msgid "Dark"
+msgstr "Escuro"
+
+msgid "System"
+msgstr "Sistema"
+
+msgid "Invalid appearance mode"
+msgstr "Modo de aparência inválido"
+
+msgid "Default appearance"
+msgstr "Aparência padrão"
+
+msgid "Use site appearance"
+msgstr "Usar a aparência do site"
+
+msgid "Saving settings…"
+msgstr "Salvando configurações…"

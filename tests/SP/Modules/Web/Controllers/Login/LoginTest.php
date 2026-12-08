@@ -195,7 +195,12 @@ final class LoginTest extends IntegrationTestCase
     #[BodyChecker('outputCheckerIndex')]
     public function index(): void
     {
-        $this->runRoute('get', 'login/index');
+        $context = $this->createConfiguredStub(SessionContext::class, [
+            'getUserData' => new UserDto(),
+            'isLoggedIn' => false,
+            'getAuthCompleted' => false,
+        ]);
+        $this->runRoute('get', 'login/index', definitions: [Context::class => $context]);
     }
 
     #[Test]
@@ -702,8 +707,17 @@ final class LoginTest extends IntegrationTestCase
         $crawler = new Crawler($output);
 
         self::assertCount(1, $crawler->filterXPath('//form[@id="frmLogin"]'));
-        self::assertCount(1, $crawler->filterXPath('//body[contains(@class, "sp-app") and @data-theme="light"]'));
+        self::assertCount(1, $crawler->filterXPath('//body[contains(@class, "sp-app") and @data-theme="auto"]'));
+        self::assertCount(1, $crawler->filterXPath(
+            '//meta[@name="theme-color" and @content="#FFFFFF" and @media="(prefers-color-scheme: light)"]'
+        ));
+        self::assertCount(1, $crawler->filterXPath(
+            '//meta[@name="theme-color" and @content="#131B2B" and @media="(prefers-color-scheme: dark)"]'
+        ));
         self::assertCount(1, $crawler->filterXPath('//div[@id="box-pub-noheader"]//img[contains(@src, "syspass-stacked-primary.svg")]'));
+        self::assertCount(1, $crawler->filterXPath(
+            '//div[@id="box-pub-noheader"]//img[contains(@src, "syspass-stacked-reversed.svg")]'
+        ));
         self::assertCount(1, $crawler->filterXPath('//div[@id="box-login"]/h1'));
         self::assertCount(1, $crawler->filterXPath('//form[@id="frmLogin"]//input[@name="user" and @autocomplete="username"]'));
         self::assertCount(1, $crawler->filterXPath('//form[@id="frmLogin"]//input[@name="pass" and @autocomplete="current-password"]'));

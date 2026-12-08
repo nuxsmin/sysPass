@@ -7727,3 +7727,27 @@ msgstr "Seite %1$d von %2$d"
 #: app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc:66
 msgid "Sorted by views"
 msgstr "Nach Aufrufen sortiert"
+
+msgid "Appearance"
+msgstr "Erscheinungsbild"
+
+msgid "Light"
+msgstr "Hell"
+
+msgid "Dark"
+msgstr "Dunkel"
+
+msgid "System"
+msgstr "System"
+
+msgid "Invalid appearance mode"
+msgstr "Ungültiger Darstellungsmodus"
+
+msgid "Default appearance"
+msgstr "Standarddarstellung"
+
+msgid "Use site appearance"
+msgstr "Darstellung der Website verwenden"
+
+msgid "Saving settings…"
+msgstr "Einstellungen werden gespeichert…"

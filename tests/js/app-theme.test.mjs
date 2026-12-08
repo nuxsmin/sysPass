@@ -1423,3 +1423,30 @@ test("viewsTriggers.search avoids duplicate title attributes on tooltipped favor
     assert.equal(favRowBtn.getAttribute("title"), undefined);
     assert.equal(favRowTooltip.textContent, "Delete Favorite");
 });
+
+test("appearance updates the selected mode and restores system media queries", function () {
+    const {theme} = setupThemeEnv();
+    const elements = {
+        '[data-theme-color="light"]': {},
+        '[data-theme-color="dark"]': {}
+    };
+    const previousDocument = globalThis.document;
+    globalThis.document = {
+        body: {dataset: {theme: "light"}},
+        querySelector: (selector) => elements[selector] ?? null
+    };
+
+    try {
+        theme.setAppearanceMode("dark");
+        assert.equal(document.body.dataset.theme, "dark");
+        assert.equal(elements['[data-theme-color="light"]'].media, "not all");
+        assert.equal(elements['[data-theme-color="dark"]'].media, "all");
+
+        theme.setAppearanceMode("auto");
+        assert.equal(document.body.dataset.theme, "auto");
+        assert.equal(elements['[data-theme-color="light"]'].media, "(prefers-color-scheme: light)");
+        assert.equal(elements['[data-theme-color="dark"]'].media, "(prefers-color-scheme: dark)");
+    } finally {
+        globalThis.document = previousDocument;
+    }
+});

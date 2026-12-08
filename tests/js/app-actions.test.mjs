@@ -1,5 +1,6 @@
 // Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 import assert from "node:assert/strict";
+import {createHash} from "node:crypto";
 import {createRequire} from "node:module";
 import {readFileSync} from "node:fs";
 import {Script} from "node:vm";
@@ -146,6 +147,7 @@ function setup(options) {
         "#res-content": resContent,
         "#content": contentEl,
         "#list-account-files": listAccountFiles,
+        "form[data-appearance-save]": makeCollection([]),
         "select.select-box-tags[data-hash][data-updated=true]": makeCollection([]),
         ".notifications-badge": makeCollection([badge]),
         ".notifications-tooltip": tooltip,
@@ -180,6 +182,7 @@ function setup(options) {
             }
         },
         util: {
+            hash: {md5: (value) => createHash("md5").update(value).digest("hex")},
             buildRoute: function (parts) {
                 return parts.filter(function (part) {
                     return part !== undefined && part !== null && part !== "";
@@ -214,6 +217,7 @@ function setup(options) {
                 const promise = new Promise(function (resolve) {
                     resolveFn = resolve;
                 });
+                promise.always = (callback) => promise.then(callback);
                 record.calls.push({
                     opts: opts,
                     callback: callback,
@@ -2492,4 +2496,289 @@ test("tabs.save redirects immediately when response data includes a url", functi
     });
 
     assert.deepEqual(redirected, ["index.php?r=login/index"]);
+});
+
+test("user preferences submit once while pending, then apply the confirmed mode and reload", async function (t) {
+    const {actions, record} = setup();
+    const form = Object.assign(makeElement({"action-route": "userSettingsGeneral/save", reload: 1}), {
+        serialize: () => "themeMode="
+    });
+    const appliedModes = [];
+    const redirects = [];
+    const pendingReloads = [];
+    const originalTimeout = globalThis.setTimeout;
+    t.after(() => { globalThis.setTimeout = originalTimeout; });
+    globalThis.setTimeout = (reload) => pendingReloads.push(reload);
+    sysPassApp.theme.setAppearanceMode = (mode) => appliedModes.push(mode);
+    sysPassApp.util.redirect = (url) => redirects.push(url);
+
+    actions.user.saveSettings(form);
+    assert.equal(record.calls[0].opts.data, "themeMode=&sk=sk");
+    actions.user.saveSettings(form);
+    assert.equal(record.calls.length, 1);
+    assert.equal(form.attr("aria-busy"), "true");
+    record.calls[0].callback({status: "ERROR", description: "Save rejected"});
+    await record.calls[0].resolve();
+    assert.equal(form.attr("aria-busy"), undefined);
+    assert.deepEqual(appliedModes, []);
+    assert.deepEqual(pendingReloads, []);
+
+    actions.user.saveSettings(form);
+    record.calls[1].callback({status: "OK", data: {themeMode: "dark"}});
+    assert.deepEqual(appliedModes, ["dark"]);
+    assert.equal(pendingReloads.length, 1);
+    pendingReloads[0]();
+    assert.deepEqual(redirects, ["index.php"]);
+});
+
+test("general configuration submits once while pending, then applies the confirmed mode and refreshes", async function () {
+    const {actions, record} = setup({activeTab: {"tab-route": "configManager/index", "tab-index": 0}});
+    const form = Object.assign(makeElement({"action-route": "configGeneral/save"}), {
+        serialize: () => "site_theme_mode=dark"
+    });
+    const appliedModes = [];
+    sysPassApp.theme.setAppearanceMode = (mode) => appliedModes.push(mode);
+
+    actions.config.save(form);
+    assert.equal(record.calls[0].opts.data, "site_theme_mode=dark&sk=sk");
+    actions.config.save(form);
+    assert.equal(record.calls.length, 1);
+    assert.equal(form.attr("aria-busy"), "true");
+    record.calls[0].callback({status: "ERROR", data: {themeMode: "auto"}});
+    await record.calls[0].resolve();
+    assert.equal(form.attr("aria-busy"), undefined);
+    assert.deepEqual(appliedModes, []);
+    assert.equal(record.calls.length, 1);
+
+    actions.config.save(form);
+    record.calls[1].callback({status: "OK", data: {themeMode: "light"}});
+    assert.deepEqual(appliedModes, ["light"], "the server resolves a user override before applying the site default");
+    assert.equal(record.calls.length, 3, "the current tab refreshes after saving");
+});
+
+test("a pending appearance save survives form replacement and blocks both appearance forms", async function () {
+    const {actions, record} = setup({activeTab: {"tab-route": "configManager/index", "tab-index": 0}});
+    const original = Object.assign(makeElement({"action-route": "configGeneral/save"}), {
+        0: {isConnected: true},
+        serialize: () => "site_theme_mode=dark"
+    });
+    const reopened = Object.assign(makeElement({"action-route": "configGeneral/save"}), {
+        0: {isConnected: true},
+        serialize: () => "site_theme_mode=auto"
+    });
+    const preferences = makeElement({"action-route": "userSettingsGeneral/save"});
+    const appliedModes = [];
+    sysPassApp.theme.setAppearanceMode = (mode) => appliedModes.push(mode);
+
+    actions.config.save(original);
+    original[0].isConnected = false;
+    actions.config.save(reopened);
+    actions.user.saveSettings(preferences);
+    assert.equal(record.calls.length, 1, "replacement and personal forms must wait for the pending site save");
+
+    record.calls[0].callback({status: "OK", data: {themeMode: "dark"}});
+    await record.calls[0].resolve();
+    assert.equal(record.calls.length, 1, "the original save must not refresh the replacement form");
+    assert.deepEqual(appliedModes, ["dark"]);
+
+    actions.config.save(reopened);
+    assert.equal(record.calls[1].opts.data, "site_theme_mode=auto&sk=sk");
+    record.calls[1].callback({status: "OK", data: {themeMode: "auto"}});
+    assert.deepEqual(appliedModes, ["dark", "auto"]);
+});
+
+test("a delayed preferences response leaves the reopened draft in place", async function (t) {
+    const {actions, record} = setup();
+    const origin = Object.assign(makeElement({"action-route": "userSettingsGeneral/save", reload: 1}), {
+        0: {isConnected: true},
+        serialize: () => "themeMode=dark"
+    });
+    const reloads = [];
+    const redirects = [];
+    t.mock.method(globalThis, "setTimeout", (callback) => reloads.push(callback));
+    sysPassApp.util.redirect = (url) => redirects.push(url);
+
+    actions.user.saveSettings(origin);
+    origin[0].isConnected = false;
+    record.calls[0].callback({status: "OK", data: {themeMode: "dark"}});
+    await record.calls[0].resolve();
+    reloads.forEach(reload => reload());
+
+    assert.deepEqual(redirects, []);
+});
+
+test("a delayed General save leaves a different active Configuration tab alone", function () {
+    const {actions, record} = setup({activeTab: {"tab-route": "configManager/index", "tab-index": 0}});
+    const panel = {hidden: false};
+    const form = Object.assign(makeElement({"action-route": "configGeneral/save"}), {
+        0: {isConnected: true, closest: () => panel},
+        serialize: () => "site_theme_mode=dark"
+    });
+
+    actions.config.save(form);
+    panel.hidden = true;
+    record.calls[0].callback({status: "OK", data: {themeMode: "dark"}});
+
+    assert.equal(record.calls.length, 1, "the save must not reload the hidden General panel or other tabs");
+});
+
+test("a General refresh in flight is discarded when the user switches tabs", function () {
+    const {actions, record} = setup({activeTab: {"tab-route": "configManager/index", "tab-index": 0}});
+    const panel = {hidden: false};
+    const form = Object.assign(makeElement({"action-route": "configGeneral/save"}), {
+        0: {isConnected: true, closest: () => panel},
+        serialize: () => "site_theme_mode=dark&session_timeout=600"
+    });
+
+    actions.config.save(form);
+    record.calls[0].callback({status: "OK", data: {themeMode: "dark"}});
+    const refresh = record.calls[1].opts;
+    assert.equal(refresh.addHistory, false);
+    assert.equal(refresh.preserveFocus, true);
+    assert.equal(refresh.beforeApply(), true);
+    panel.hidden = true;
+    assert.equal(refresh.beforeApply(), false);
+});
+
+test("the confirmed mode reconciles an untouched replacement without losing its other draft fields", async function () {
+    const mounted = [];
+    const forms = makeCollection(mounted);
+    const {actions, record} = setup({elements: {"form[data-appearance-save]": forms}});
+    const makePreferences = () => {
+        const mode = {value: ""};
+        const form = Object.assign(makeElement({"action-route": "userSettingsGeneral/save", reload: 1}), {
+            0: {isConnected: true, elements: Object.assign([], {namedItem: () => mode})},
+            results: 12,
+            serialize: () => `resultsperpage=${form.results}&themeMode=${mode.value}`
+        });
+        form.attr("data-appearance-save", "themeMode");
+        mounted.splice(0, mounted.length, form);
+        actions.initAppearanceSaveForms({find: () => forms});
+        return {form, mode};
+    };
+
+    const original = makePreferences();
+    original.mode.value = "dark";
+    actions.user.saveSettings(original.form);
+    original.form[0].isConnected = false;
+    const reopened = makePreferences();
+    reopened.form.results = 18;
+
+    record.calls[0].callback({status: "OK", data: {themeMode: "dark"}});
+    await record.calls[0].resolve();
+    assert.equal(reopened.mode.value, "dark");
+    assert.equal(reopened.form.results, 18);
+
+    actions.user.saveSettings(reopened.form);
+    assert.equal(record.calls[1].opts.data, "resultsperpage=18&sk=sk");
+});
+
+test("a settings fragment arriving after the acknowledgement receives the confirmed mode", function () {
+    const mounted = [];
+    const forms = makeCollection(mounted);
+    const {actions, content, record} = setup({elements: {
+        "form[data-appearance-save]": forms,
+        ".mdl-layout__content": {scrollTop: () => 0}
+    }});
+    content.find = () => forms;
+    sysPassApp.triggers.views.common = actions.initAppearanceSaveForms;
+
+    const original = Object.assign(makeElement({"action-route": "userSettingsGeneral/save", reload: 1}), {
+        0: {isConnected: true}, serialize: () => "themeMode=dark"
+    });
+    original.attr("data-appearance-save", "themeMode");
+    actions.user.saveSettings(original);
+    actions.user.showSettings(makeElement({"action-route": "userSettingsManager/index"}));
+    record.calls[1].opts.beforeSend();
+    original[0].isConnected = false;
+    record.calls[0].callback({status: "OK", data: {themeMode: "dark"}});
+
+    const mode = {value: ""};
+    const reopened = Object.assign(makeElement(), {
+        0: {isConnected: true, elements: {namedItem: () => mode}},
+        serialize: () => `themeMode=${mode.value}`
+    });
+    reopened.attr("data-appearance-save", "themeMode");
+    mounted.push(reopened);
+    record.calls[1].callback("settings rendered before the write");
+
+    assert.equal(mode.value, "dark");
+    assert.equal(reopened.attr("data-hash"), sysPassApp.util.hash.md5("themeMode=dark"));
+});
+
+test("a General refresh replaces only its panel content and restores focus and scroll", function () {
+    const {actions, content, record} = setup({activeTab: {"tab-route": "configManager/index", "tab-index": 0}});
+    const focused = {id: "btnSave-general"};
+    const focusCalls = [];
+    const focusReplacement = {focus: options => focusCalls.push(options)};
+    const panelContent = Object.assign(makeElement(), {
+        find: () => makeCollection([]),
+        contains: element => element === focused || element === focusReplacement
+    });
+    const scrollCalls = [];
+    const scroller = {scrollLeft: 0, scrollTop: 180, scrollTo: (...position) => scrollCalls.push(position)};
+    const panel = {hidden: false, querySelector: () => panelContent, closest: () => scroller};
+    const fragment = {childNodes: [{id: "frmConfig"}]};
+    document.activeElement = focused;
+    document.querySelector = () => null;
+    document.getElementById = () => focusReplacement;
+    document.createElement = () => ({
+        content: {getElementById: () => ({closest: () => fragment})}
+    });
+    const form = Object.assign(makeElement({"action-route": "configGeneral/save"}), {
+        0: {id: "frmConfig", isConnected: true, elements: [], closest: () => panel},
+        serialize: () => "site_theme_mode=dark&session_timeout=600"
+    });
+
+    actions.config.save(form);
+    record.calls[0].callback({status: "OK", data: {themeMode: "dark"}});
+    record.calls[1].callback("fresh General markup");
+
+    assert.equal(content.emptied, false);
+    assert.equal(panelContent.emptied, true);
+    assert.deepEqual(panelContent.children, fragment.childNodes);
+    assert.deepEqual(focusCalls, [{preventScroll: true}]);
+    assert.deepEqual(scrollCalls, [[0, 180]]);
+});
+
+test("an appearance-only Preferences change uses the patch and keeps the current page", function (t) {
+    const {actions, record} = setup();
+    const form = Object.assign(makeElement({"action-route": "userSettingsGeneral/save", reload: 1}), {
+        0: {isConnected: true},
+        serialize: () => `userlang=en_US&themeMode=${mode}`
+    });
+    let mode = "";
+    form.attr("data-appearance-save", "themeMode");
+    const forms = makeCollection([form]);
+    actions.initAppearanceSaveForms({find: () => forms});
+    mode = "dark";
+    const reload = t.mock.method(globalThis, "setTimeout", () => {});
+
+    actions.user.saveSettings(form);
+    assert.equal(record.calls[0].opts.data, "userlang=en_US&themeMode=dark&appearanceOnly=1&sk=sk");
+    record.calls[0].callback({status: "OK", data: {themeMode: "dark"}});
+
+    assert.equal(reload.mock.callCount(), 0);
+});
+
+test("the scheduled Preferences reload leaves a newer edit in place", async function (t) {
+    const {actions, record} = setup();
+    let lang = "en_US";
+    const form = Object.assign(makeElement({"action-route": "userSettingsGeneral/save", reload: 1}), {
+        0: {isConnected: true},
+        serialize: () => `userlang=${lang}&themeMode=dark`
+    });
+    const reloads = [];
+    const redirects = [];
+    t.mock.method(globalThis, "setTimeout", (callback) => reloads.push(callback));
+    sysPassApp.util.redirect = (url) => redirects.push(url);
+
+    actions.user.saveSettings(form);
+    record.calls[0].callback({status: "OK", data: {themeMode: "dark"}});
+    await record.calls[0].resolve();
+    assert.equal(reloads.length, 1);
+    lang = "es_ES";
+    reloads[0]();
+
+    assert.deepEqual(redirects, []);
 });

@@ -222,6 +222,10 @@ sysPass.Triggers = function (log) {
     const handleFormAction = function ($obj) {
         log.info("formAction");
 
+        if ($obj.attr("data-appearance-save") && $obj.attr("aria-busy") === "true") {
+            return false;
+        }
+
         const lastHash = $obj.attr("data-hash");
         const currentHash = sysPassApp.util.hash.md5($obj.serialize());
 
@@ -1352,8 +1356,12 @@ sysPass.Triggers = function (log) {
             $this.submit();
         }).on("click", ".btn-popup-close", function (e) {
             $.magnificPopup.close();
-        }).on("theme:update", function () {
+        }).on("theme:update", function (event, preserveFocus) {
             log.debug("on:theme:update");
+
+            if (preserveFocus) {
+                return;
+            }
 
             const $box = $("#box-popup");
 
@@ -1527,6 +1535,7 @@ sysPass.Triggers = function (log) {
             initializeTags($container);
 
             sysPassApp.triggers.updateFormHash($container);
+            sysPassApp.actions?.initAppearanceSaveForms?.($container);
         },
         datatabs: function () {
             log.info("views:datatabs");

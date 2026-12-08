@@ -28,11 +28,17 @@ namespace SP\Tests\Modules\Web\Controllers\ConfigGeneral;
 
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\MockObject\Exception;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use SP\Core\Bootstrap\Path;
 use SP\Core\Bootstrap\PathsContext;
+use SP\Domain\Config\Ports\ConfigDataInterface;
+use SP\Domain\Config\Ports\ConfigFileService;
+use SP\Domain\Core\Context\Context;
+use SP\Domain\Core\Context\SessionContext;
+use SP\Domain\User\Models\UserPreferences;
 use SP\Tests\InjectConfigParam;
 use SP\Tests\IntegrationTestCase;
 
@@ -117,6 +123,73 @@ class ConfigGeneralTest extends IntegrationTestCase
         );
 
         $this->expectOutputString('{"status":"OK","description":"Configuration updated","data":null}');
+
+        IntegrationTestCase::runApp($container);
+    }
+
+    #[Test]
+    #[TestWith(['dark', 'dark', 'dark'])]
+    #[TestWith(['default', null, 'light'])]
+    #[TestWith(['auto', 'auto', 'light', 'light'])]
+    public function savesGlobalAppearanceAndReturnsEffectiveMode(
+        string $submittedMode,
+        ?string $storedMode,
+        string $effectiveMode,
+        ?string $userMode = null
+    ): void {
+        $configData = $this->createMock(ConfigDataInterface::class);
+        foreach ($this->getConfigData() as $getter => $value) {
+            $configData->method($getter)->willReturn($value);
+        }
+        $configData->expects(self::once())->method('setSiteThemeMode')->with($storedMode)->willReturnSelf();
+        $configService = $this->createMock(ConfigFileService::class);
+        $configService->method('getConfigData')->willReturn($configData);
+        $configService->expects(self::once())->method('save')->with($configData)->willReturnSelf();
+        $request = IntegrationTestCase::buildRequest(
+            'post',
+            'index.php',
+            ['r' => 'configGeneral/save'],
+            array_replace($this->getConfigParams(), ['site_theme_mode' => $submittedMode])
+        );
+        $context = self::createConfiguredStub(SessionContext::class, [
+            'isLoggedIn' => true,
+            'getAuthCompleted' => true,
+            'getUserData' => $this->getUserDataDto()->mutate([
+                'preferences' => new UserPreferences(['themeMode' => $userMode]),
+            ]),
+            'getUserProfile' => $this->getUserProfile(),
+        ]);
+        $container = $this->buildContainer($request, [
+            ConfigFileService::class => $configService,
+            Context::class => $context,
+        ]);
+
+        $this->expectOutputString(
+            '{"status":"OK","description":"Configuration updated","data":{"themeMode":"' . $effectiveMode . '"}}'
+        );
+
+        IntegrationTestCase::runApp($container);
+    }
+
+    #[Test]
+    #[TestWith(['sepia'])]
+    #[TestWith([['dark']])]
+    public function rejectsInvalidGlobalAppearanceWithoutSaving(string|array $mode): void
+    {
+        $configService = $this->createMock(ConfigFileService::class);
+        $configService->method('getConfigData')->willReturn(
+            self::createConfiguredStub(ConfigDataInterface::class, $this->getConfigData())
+        );
+        $configService->expects(self::never())->method('save');
+        $request = IntegrationTestCase::buildRequest(
+            'post',
+            'index.php',
+            ['r' => 'configGeneral/save'],
+            array_replace($this->getConfigParams(), ['site_theme_mode' => $mode])
+        );
+        $container = $this->buildContainer($request, [ConfigFileService::class => $configService]);
+
+        $this->expectOutputRegex('/"status":"ERROR".*"description":"Invalid appearance mode"/');
 
         IntegrationTestCase::runApp($container);
     }

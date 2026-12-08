@@ -4,7 +4,7 @@
 
 Apply these guidelines when updating the sysPass Web interface, static assets, documentation, or public-facing materials in this repository. The approved identity is **Logo A — Primary (version 1.0.1, 21 November 2026)**. Its brand idea is: **Your passwords. Your infrastructure. Your control.**
 
-> **Implementation status:** This document defines the target brand contract derived from the official sysPass brand identity package (v1.0.1). Existing `material-blue` theme files may still reflect legacy Material Design Lite styling until migrated; do not describe target rules or future dark-mode support as already shipped unless verified in code.
+> **Implementation status:** Material Blue supports Light, Dark and System appearance modes. The application still uses Material Design Lite components alongside the brand styles.
 
 ## Non-Negotiable Constraints
 
@@ -63,9 +63,28 @@ The canonical machine-readable palette is `tokens.json` from the brand package. 
 | `brand.mist` | `#E8EAF6` | Mist — subtle selection / alternate surface |
 | `brand.white` | `#FFFFFF` | White — light surfaces and reversed wordmark |
 
+### Appearance modes
+
+Configuration Management → General sets the site appearance below Visual Theme.
+The site appearance applies to public pages and to signed-in users who inherit
+it. User Preferences lets a signed-in user choose Light, Dark, System, or
+**Use site appearance**. Appearance is independent of the theme directory.
+With the site appearance set to **Default appearance**, signed-in users who
+inherit it use Light and public pages use System. System follows the browser's
+color-scheme preference live.
+
+When an Appearance save is pending, both settings forms show progress and
+pause submission. Once a save succeeds, any reopened form updates its
+unchanged Appearance selector to the saved value. Changes the user made after
+opening the form remain available to save.
+
+The initial layout renders the mode on `body.sp-app` and supplies matching
+browser theme colors. Centered authentication pages use the approved logo
+variant for their surface. The core-indigo masthead retains its reversed logo.
+
 ### Semantic Theme Roles
 
-| CSS Variable | Light (Phase 1 target) | Dark (Future phase) |
+| CSS Variable | Light | Dark |
 |---|---|---|
 | `--sp-background` | `#FFFFFF` | `#131B2B` |
 | `--sp-surface` | `#F5F7FC` | `#1C2940` |

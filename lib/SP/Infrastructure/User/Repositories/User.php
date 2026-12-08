@@ -37,6 +37,7 @@ use SP\Domain\Account\Models\PublicLink as PublicLinkModel;
 use SP\Domain\Client\Models\Client as ClientModel;
 use SP\Domain\Core\Dtos\ItemSearchDto;
 use SP\Domain\Core\Exceptions\ConstraintException;
+use SP\Domain\Core\Exceptions\NoSuchItemException;
 use SP\Domain\Core\Exceptions\QueryException;
 use SP\Domain\User\Models\User as UserModel;
 use SP\Domain\User\Models\UserGroup as UserGroupModel;
@@ -575,6 +576,32 @@ final class User extends BaseRepository implements UserRepository
             ->where('id = :id', ['id' => $id]);
 
         return $this->db->runQuery(QueryData::build($query))->getAffectedNumRows();
+    }
+
+    public function patchPreferencesById(int $id, array $changes): UserPreferences
+    {
+        return $this->transactionAware(function () use ($id, $changes): UserPreferences {
+            $query = $this->queryFactory
+                ->newSelect()
+                ->cols(['preferences'])
+                ->from(UserModel::TABLE)
+                ->where('id = :id', ['id' => $id])
+                ->forUpdate();
+            /** @var UserModel|null $user */
+            $user = $this->db->runQuery(QueryData::buildWithMapper($query, UserModel::class))
+                ->getData(UserModel::class);
+
+            if ($user === null) {
+                throw NoSuchItemException::error(__u('User does not exist'));
+            }
+
+            /** @var UserPreferences $preferences */
+            $preferences = $user->hydrate(UserPreferences::class) ?? new UserPreferences();
+            $updated = $preferences->mutate($changes);
+            $this->updatePreferencesById($id, $updated);
+
+            return $updated;
+        }, $this);
     }
 
     /**

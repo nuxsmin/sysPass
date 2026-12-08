@@ -14,7 +14,9 @@
 }
 
 .dtp > .dtp-content {
-  background: #fff;
+  background: var(--sp-background);
+  color: var(--sp-text);
+  border: 1px solid var(--sp-control-border);
   max-width: 300px;
   box-shadow: 0 2px 5px 0 rgba(0, 0, 0, 0.16), 0 2px 10px 0 rgba(0, 0, 0, 0.12);
   max-height: 520px;
@@ -23,16 +25,16 @@
 }
 
 .dtp > .dtp-content > .dtp-date-view > header.dtp-header {
-  background: #3949AB;
-  color: #FFFFFF;
+  background: var(--sp-accent);
+  color: var(--sp-on-accent);
   text-align: center;
   padding: 0.3em;
 }
 
 .dtp div.dtp-date, .dtp div.dtp-time {
-  background: #3949AB;
+  background: var(--sp-accent);
   text-align: center;
-  color: #FFFFFF;
+  color: var(--sp-on-accent);
   padding: 10px;
 }
 
@@ -57,7 +59,6 @@
 
 .dtp div.dtp-actual-year {
   font-size: 1.5em;
-  color: #fff;
 }
 
 .dtp div.dtp-picker {
@@ -82,7 +83,13 @@
 }
 
 .dtp .dtp-close > a {
-  color: #fff;
+  color: var(--sp-on-accent);
+}
+
+.dtp .dtp-close > a:focus-visible,
+.dtp .p10 > a:focus-visible {
+  outline-color: var(--sp-on-accent);
+  outline-offset: 0;
 }
 
 .dtp .dtp-close > a > i {
@@ -105,31 +112,38 @@
 }
 
 .dtp table.dtp-picker-days tr > td > span.dtp-select-day {
-  color: #526977 !important;
+  color: var(--sp-muted);
   padding: 0.4em 0.5em 0.5em 0.6em;
 }
 
 .dtp table.dtp-picker-days tr > td > a, .dtp .dtp-picker-time > a {
-  color: #263544;
+  color: var(--sp-text);
   text-decoration: none;
   padding: 0.4em;
   border-radius: 5px !important;
 }
 
-.dtp table.dtp-picker-days tr > td > a.selected {
-  background: #3949AB;
-  color: #FFFFFF;
+.dtp table.dtp-picker-days tr > td > a:hover,
+.dtp a.dtp-meridien-am:hover,
+.dtp a.dtp-meridien-pm:hover {
+  background-color: var(--sp-surface-alt);
+}
+
+.dtp table.dtp-picker-days tr > td > a.selected,
+.dtp .dtp-actual-meridien a.selected {
+  background: var(--sp-accent);
+  color: var(--sp-on-accent);
 }
 
 .dtp table.dtp-picker-days tr > th {
-  color: #526977;
+  color: var(--sp-muted);
   text-align: center;
   font-weight: 700;
   padding: 0.4em 0.3em;
 }
 
 .dtp .p10 > a {
-  color: #fff;
+  color: var(--sp-on-accent);
   text-decoration: none;
 }
 
@@ -156,18 +170,14 @@
 .dtp a.dtp-meridien-am, .dtp a.dtp-meridien-pm {
   position: relative;
   top: 10px;
-  color: #263544;
+  color: var(--sp-text);
   font-weight: 500;
   padding: 0.7em 0.5em;
   border-radius: 50% !important;
   text-decoration: none;
-  background: #eee;
+  background: var(--sp-surface-alt);
+  border: 1px solid var(--sp-control-border);
   font-size: 1em;
-}
-
-.dtp .dtp-actual-meridien a.selected {
-  background: #3949AB;
-  color: #FFFFFF;
 }
 
 .dtp .dtp-picker-time > .dtp-select-hour {
@@ -183,12 +193,36 @@
   text-align: right;
 }
 
-/*.dtp .dtp-buttons .btn-flat {*/
-/*border: none;*/
-/*padding: .5em;*/
-/*color: #fff;*/
-/*background-color: #607D8B;*/
-/*}*/
+.dtp .svg-clock circle[r="192"] {
+  fill: var(--sp-surface);
+  stroke: var(--sp-control-border);
+}
+.dtp .svg-clock circle[r="15"] {
+  fill: var(--sp-muted);
+}
+.dtp .svg-clock :is(.hour-hand, .minute-hand)[stroke="#bdbdbd" i] {
+  stroke: var(--sp-muted);
+}
+.dtp .svg-clock :is(.hour-hand, .minute-hand)[stroke="#8bc34a" i] {
+  stroke: var(--sp-accent);
+}
+.dtp .svg-clock :is(.dtp-select-hour, .dtp-select-minute)[fill="#8bc34a" i] {
+  fill: var(--sp-accent);
+}
+.dtp .svg-clock :is(.dtp-select-hour, .dtp-select-minute)[fill=transparent]:hover {
+  fill: var(--sp-surface-alt);
+}
+.dtp .svg-clock text[fill="#000" i] {
+  fill: var(--sp-text);
+}
+.dtp .svg-clock text[fill="#fff" i] {
+  fill: var(--sp-on-accent);
+}
+.dtp .svg-clock text[fill="#bdbdbd" i] {
+  fill: var(--sp-muted);
+  opacity: 0.7;
+}
+
 .dtp.hidden, .dtp .hidden {
   display: none;
 }

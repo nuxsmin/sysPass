@@ -78,7 +78,7 @@ test('notifications do not move the login composition', async ({ isolatedPage: {
   for (const [width, height] of [[375, 812], [768, 812], [1440, 900], [375, 500]] as const) {
     await page.setViewportSize({ width, height });
     const card = page.locator('#box-login');
-    const logo = page.locator('.sp-auth-logo');
+    const logo = page.locator('.sp-auth-logo:visible');
     const before = { card: await card.boundingBox(), logo: await logo.boundingBox() };
     await page.evaluate(() => {
       const toast = document.createElement('div');
@@ -97,7 +97,7 @@ test('notifications do not move the login composition', async ({ isolatedPage: {
 
 test('login logo is centered and balanced at supported viewport sizes', async ({ isolatedPage: { page } }) => {
   await page.goto(`/index.php?r=${LOGIN_ROUTE}`, { waitUntil: 'domcontentloaded' });
-  const logo = page.locator('.sp-auth-logo');
+  const logo = page.locator('.sp-auth-logo:visible');
   const card = page.locator('#box-login');
 
   const geometry = await logo.evaluate(async (image: HTMLImageElement) => {
@@ -393,5 +393,34 @@ test('anonymous login page loads with its current boot contract', async ({ baseU
     expect((boot?.data?.pki_key as string).length).toBeGreaterThan(0);
   } finally {
     tracker.dispose();
+  }
+});
+
+test('anonymous sign-in follows the system appearance without reloading', async ({
+  isolatedPage: { page },
+}) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto(`/index.php?r=${LOGIN_ROUTE}`);
+  const body = page.locator('body.sp-app');
+  const logo = page.locator('.sp-auth-logo:visible');
+  await expect(body).toHaveAttribute('data-theme', 'auto');
+  await expect(body).toHaveCSS('color-scheme', 'dark');
+  await expect(body).toHaveCSS('--sp-background', '#131B2B');
+  await expect(body).toHaveCSS('background-color', 'rgb(19, 27, 43)');
+  await expect(logo).toHaveAttribute('src', /syspass-stacked-reversed\.svg$/);
+  await expect(page.locator('meta[data-theme-color="dark"]')).toHaveAttribute('content', '#131B2B');
+
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(body).toHaveCSS('color-scheme', 'light');
+  await expect(body).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(logo).toHaveAttribute('src', /syspass-stacked-primary\.svg$/);
+
+  await page.emulateMedia({ colorScheme: 'dark' });
+  for (const route of ['userPassReset', 'userPassReset/reset']) {
+    await page.goto(`/index.php?r=${route}`);
+    const warning = page.locator('li.msg-warning').first();
+    await expect(warning).toBeVisible();
+    await expect(warning).toHaveCSS('background-color', 'rgb(51, 39, 18)');
+    await expect(warning.locator('strong')).toHaveCSS('color', 'rgb(255, 210, 122)');
   }
 });

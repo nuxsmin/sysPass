@@ -27,16 +27,20 @@ namespace SP\Domain\User\Models;
 
 use SP\Domain\Common\Models\Model;
 use SP\Domain\Common\Models\SerializesModelProperties;
+use SP\Domain\Core\UI\AppearanceMode;
 
 /**
  * Class UserPreferences
  */
 class UserPreferences extends Model
 {
-    use SerializesModelProperties;
+    use SerializesModelProperties {
+        __unserialize as private unserializeProperties;
+    }
 
     protected ?string $lang                     = null;
     protected ?string $theme                    = null;
+    protected ?string $themeMode                = null;
     protected int     $resultsPerPage           = 0;
     protected bool    $accountLink              = false;
     protected bool    $sortViews                = false;
@@ -47,6 +51,26 @@ class UserPreferences extends Model
     protected bool    $showAccountSearchFilters = false;
     protected ?int    $user_id                  = null;
 
+    public function __construct(?array $properties = [])
+    {
+        if (isset($properties['themeMode'])) {
+            $properties['themeMode'] = AppearanceMode::parse($properties['themeMode'])?->value;
+        }
+
+        parent::__construct($properties);
+    }
+
+    public function __unserialize(array $data): void
+    {
+        foreach ($data as $name => $value) {
+            if (self::normaliseSerializedPropertyName((string)$name) === 'themeMode') {
+                $data[$name] = AppearanceMode::parse($value)?->value;
+            }
+        }
+
+        $this->unserializeProperties($data);
+    }
+
     public function getLang(): ?string
     {
         return $this->lang;
@@ -55,6 +79,11 @@ class UserPreferences extends Model
     public function getTheme(): ?string
     {
         return $this->theme !== null && trim($this->theme) !== '' ? $this->theme : null;
+    }
+
+    public function getThemeMode(): ?string
+    {
+        return $this->themeMode;
     }
 
     public function getResultsPerPage(): int

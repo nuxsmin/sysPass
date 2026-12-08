@@ -29,6 +29,7 @@ namespace SP\Tests\Modules\Web\Presenters\Helpers;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
+use SP\Domain\Common\Providers\Version;
 use SP\Domain\Core\Acl\AclInterface;
 use SP\Domain\Core\Bootstrap\UriContextInterface;
 use SP\Domain\Core\Context\SessionContext;
@@ -49,11 +50,17 @@ final class LayoutHelperTest extends UnitaryTestCase
     public function initBodyAssignsApprovedBrandAssetsAndRemovesLegacyPngVars(): void
     {
         $assigned = [];
+        $links = [];
 
-        $template = $this->createMock(TemplateInterface::class);
+        $template = $this->createStub(TemplateInterface::class);
         $template->method('assign')
                  ->willReturnCallback(static function (string $name, mixed $value) use (&$assigned): void {
                      $assigned[$name] = $value;
+                 });
+        $template->method('append')
+                 ->willReturnCallback(static function (string $name, string $url) use (&$links): void {
+                     parse_str((string)parse_url($url, PHP_URL_QUERY), $query);
+                     $links[$name][] = $query;
                  });
 
         $configData = $this->config->getConfigData();
@@ -72,7 +79,12 @@ final class LayoutHelperTest extends UnitaryTestCase
         $uriContext->method('getSubUri')->willReturn('/index.php');
 
         $theme = $this->createStub(ThemeInterface::class);
-        $theme->method('getInfo')->willReturn([]);
+        $theme->method('getInfo')->willReturn([
+            'version' => '4.0.0-test',
+            'themeColors' => ['light' => '#123456', 'dark' => '#789ABC'],
+            'js' => ['app-theme.min.js'],
+            'css' => ['styles.min.css'],
+        ]);
         $theme->method('getPath')->willReturn('app/modules/web/themes/material-blue');
 
         $cryptPKI = $this->createStub(CryptPKIHandler::class);
@@ -110,6 +122,19 @@ final class LayoutHelperTest extends UnitaryTestCase
             'https://vault.example.test/syspass/public/images/brand/syspass-stacked-primary.svg',
             $assigned['logo_stacked_primary'] ?? null
         );
+        self::assertSame(
+            'https://vault.example.test/syspass/public/images/brand/syspass-stacked-reversed.svg',
+            $assigned['logo_stacked_reversed'] ?? null
+        );
+        self::assertSame('auto', $assigned['themeMode'] ?? null);
+        self::assertSame(
+            ['light' => '#123456', 'dark' => '#789ABC'],
+            $assigned['themeColors'] ?? null
+        );
+        $themeVersion = sha1(Version::getVersionStringNormalized() . ':4.0.0-test');
+        self::assertSame($themeVersion, $links['jsLinks'][0]['v']);
+        self::assertSame($themeVersion, $links['jsLinks'][2]['v']);
+        self::assertSame($themeVersion, $links['cssLinks'][1]['v']);
         self::assertSame(
             'https://vault.example.test/syspass/public/images/brand/syspass-symbol-reversed.svg',
             $assigned['logo_symbol_reversed'] ?? null
@@ -149,7 +174,7 @@ final class LayoutHelperTest extends UnitaryTestCase
 
         $assigned = [];
 
-        $template = $this->createMock(TemplateInterface::class);
+        $template = $this->createStub(TemplateInterface::class);
         $template->method('assign')
                  ->willReturnCallback(static function (string $name, mixed $value) use (&$assigned): void {
                      $assigned[$name] = $value;

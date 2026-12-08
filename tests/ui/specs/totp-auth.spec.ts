@@ -2056,9 +2056,9 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
   await expect(page.getByRole('heading', { name: 'Two-factor verification' })).toBeVisible();
   await expectRecoveryStylesheets(page);
   await expect(page.locator('#box-login')).toBeVisible();
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(245, 246, 252)');
-  await expect(page.locator('.sp-auth-logo')).toHaveJSProperty('complete', true);
-  await expect.poll(() => page.locator('.sp-auth-logo').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(page.locator('.sp-auth-logo:visible')).toHaveJSProperty('complete', true);
+  await expect.poll(() => page.locator('.sp-auth-logo:visible').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
   await expect(page.locator('input[name="user"]')).toHaveCount(provider === 'ldap' ? 1 : 0);
   await expect(page.locator('input[name="pass"]')).toHaveCount(provider === 'ldap' ? 1 : 0);
   await expect(page.getByText('Additional unlock credentials')).toHaveCount(0);
@@ -2560,6 +2560,12 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
     await submitRecoveryForm(enrollmentPage, 'Set up a new authenticator', {}, DEMO_CREDENTIALS);
     await expectRecoveryStylesheets(enrollmentPage);
     await expect(enrollmentPage.locator('script')).toHaveCount(0);
+    const enrollmentBody = enrollmentPage.locator('body.sp-app');
+    const enrollmentLogo = enrollmentPage.locator('.sp-auth-logo:visible');
+    await expect(enrollmentBody).toHaveAttribute('data-theme', 'auto');
+    await enrollmentPage.emulateMedia({ colorScheme: 'dark' });
+    await expect(enrollmentLogo).toHaveAttribute('src', /syspass-stacked-reversed\.svg$/);
+    await enrollmentPage.emulateMedia({ colorScheme: null });
     await expect(enrollmentPage.locator('input[name="pass"]')).toHaveCount(0);
     await expect(enrollmentPage.locator('main code')).toHaveCount(0);
     const resetSeed = await scanAuthenticatorQr(enrollmentPage);
@@ -2643,34 +2649,17 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
     await expect(continueLink).toHaveCSS('outline-width', '3px');
     await captureRecoveryCodes(enrollmentPage, '05-keyboard-focus');
 
-    const tokensPath = join(import.meta.dirname, '../../../app/modules/web/themes/material-blue/tokens/tokens.json');
-    const { themes: { dark } } = JSON.parse(await readFile(tokensPath, 'utf8'));
-    const preview = await enrollmentPage.addStyleTag({ content: `
-      body.login.sp-app[data-theme="dark"] {
-        ${Object.entries(dark).map(([name, value]) => `--sp-${name.replaceAll('_', '-')}: ${value};`).join('\n')}
-        background-color: var(--sp-background);
-      }
-      body.login[data-theme="dark"] #box-pub-noheader .box-form {
-        background-color: var(--sp-background);
-        border-color: var(--sp-border);
-      }
-    ` });
-    const logo = enrollmentPage.locator('.sp-auth-logo');
-    const lightLogo = (await logo.getAttribute('src'))!;
-    await enrollmentPage.locator('body').evaluate(body => { body.dataset.theme = 'dark'; });
-    await logo.evaluate((image: HTMLImageElement) => {
-      image.src = image.src.replace('stacked-primary.svg', 'stacked-reversed.svg');
-      return image.decode();
-    });
+    await expect(enrollmentBody).toHaveAttribute('data-theme', 'light');
+    await enrollmentBody.evaluate(body => { body.dataset.theme = 'dark'; });
+    await expect(enrollmentLogo).toHaveAttribute('src', /syspass-stacked-reversed\.svg$/);
     await enrollmentPage.setViewportSize({ width: 1440, height: 900 });
     await expect(recoveryList).toHaveCSS('background-color', 'rgb(28, 41, 64)');
     await expect(continueLink).toBeFocused();
-    await expect(continueLink).toHaveCSS('background-color', 'rgb(184, 195, 255)');
+    await expect(continueLink).toHaveCSS('background-color', 'rgb(199, 209, 255)');
+    await expect(continueLink).toHaveCSS('outline-color', 'rgb(184, 195, 255)');
     await expect(continueLink).toHaveCSS('color', 'rgb(19, 27, 43)');
     await captureRecoveryCodes(enrollmentPage, '02-enrollment-dark-token-preview');
-    await logo.evaluate((image: HTMLImageElement, src) => { image.src = src; }, lightLogo);
-    await enrollmentPage.locator('body').evaluate(body => { body.dataset.theme = 'light'; });
-    await preview.evaluate(style => style.parentNode?.removeChild(style));
+    await enrollmentBody.evaluate(body => { body.dataset.theme = 'light'; });
     await enrollmentPage.setViewportSize(originalViewport);
 
     await enrollmentPage.keyboard.press('Enter');

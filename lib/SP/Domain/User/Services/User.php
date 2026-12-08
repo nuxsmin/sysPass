@@ -293,6 +293,11 @@ final class User extends Service implements UserService
         return $this->userRepository->updatePreferencesById($userId, $userPreferences);
     }
 
+    public function patchPreferencesById(int $userId, array $changes): UserPreferences
+    {
+        return $this->userRepository->patchPreferencesById($userId, $changes);
+    }
+
     /**
      * @throws ConstraintException
      * @throws QueryException
