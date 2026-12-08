@@ -33618,16 +33618,19 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-GET-CLIENT-CREATE-AUTHORIZATION"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-CLIENT-CREATE-AUTHORIZATION-PHP-HTTP-1",
-        "EV-AUDIT-REQ-ACT-GET-CLIENT-CREATE-AUTHORIZATION-PHP-HTTP-2"
+        "EV-AUDIT-REQ-ACT-GET-CLIENT-CREATE-AUTHORIZATION-PHP-HTTP-2",
+        "EV-GET-CLIENT-CREATE-AUTHORIZATION-SOURCE",
+        "EV-GET-CLIENT-CREATE-AUTHORIZATION-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-CLIENT-CREATE-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "e2d5a987e3f5b0f12eef3e5be599b4d6a20ad8c3"
     },
     {
       "id": "REQ-ACT-GET-CLIENT-EDIT-SUCCESS-PHP-HTTP",
@@ -67961,6 +67964,23 @@
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
         "REQ-ACT-GET-USERPROFILE-EDIT-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-GET-CLIENT-CREATE-AUTHORIZATION",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Client/ClientTest.php",
+        "line": 64
+      },
+      "case": "createFormEnforcesSessionAndClientManagementPermission",
+      "layer": "php_http",
+      "assertions": "AJAX GET client/create returns HTTP 200 in all five cases. Anonymous and incomplete sessions receive session-error status 10 with empty data. An authenticated account creator without client management receives the permission-denied ERROR with null data. A delegated client manager and an application administrator without the client-management grant each receive OK with a rendered POST form bound to client/saveCreate.",
+      "mocking": "Synthetic session context and shared in-process HTTP fixtures. Web dispatch, session gates, ACL and form rendering are real.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-CLIENT-CREATE-AUTHORIZATION-PHP-HTTP"
       ]
     }
   ],
@@ -148519,6 +148539,46 @@
         "userProfileEditEnforcesProfileManagementPermission with data set \"delegated profile manager\"",
         "userProfileEditEnforcesProfileManagementPermission with data set \"application administrator\""
       ]
+    },
+    {
+      "id": "EV-GET-CLIENT-CREATE-AUTHORIZATION-SOURCE",
+      "type": "source_inspection",
+      "commit": "e2d5a987e3f5b0f12eef3e5be599b4d6a20ad8c3",
+      "test_id": "TEST-GET-CLIENT-CREATE-AUTHORIZATION",
+      "requirement_ids": [
+        "REQ-ACT-GET-CLIENT-CREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Client/ClientTest.php",
+        "line": 64
+      },
+      "run_id": null,
+      "detail": "AJAX GET client/create returns HTTP 200 in all five cases. Anonymous and incomplete sessions receive session-error status 10 with empty data. An authenticated account creator without client management receives the permission-denied ERROR with null data. A delegated client manager and an application administrator without the client-management grant each receive OK with a rendered POST form bound to client/saveCreate.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-GET-CLIENT-CREATE-AUTHORIZATION-RUN",
+      "type": "local_test_execution",
+      "commit": "e2d5a987e3f5b0f12eef3e5be599b4d6a20ad8c3",
+      "test_id": "TEST-GET-CLIENT-CREATE-AUTHORIZATION",
+      "requirement_ids": [
+        "REQ-ACT-GET-CLIENT-CREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Client/ClientTest.php",
+        "line": 64
+      },
+      "run_id": "RUN-PHP-HTTP-GET-CLIENT-CREATE-20261208",
+      "detail": "All five authorization datasets passed in the Client HTTP integration test class.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "createFormEnforcesSessionAndClientManagementPermission with data set \"anonymous\"",
+        "createFormEnforcesSessionAndClientManagementPermission with data set \"authentication incomplete\"",
+        "createFormEnforcesSessionAndClientManagementPermission with data set \"account creator without client management\"",
+        "createFormEnforcesSessionAndClientManagementPermission with data set \"delegated client manager\"",
+        "createFormEnforcesSessionAndClientManagementPermission with data set \"application administrator\""
+      ]
     }
   ],
   "gaps": [
@@ -149301,16 +149361,6 @@
       "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-CLIENT-CREATE-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-CLIENT-CREATE-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "No adequate applicable authorization assertion was identified for the exact GET route client/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-GET-CLIENT-EDIT-SUCCESS-PHP-HTTP",
@@ -165956,6 +166006,21 @@
       "notes": "PHP 8.3.12 and PHPUnit 12.5.43 passed 103 tests with 539 assertions at the recorded base revision plus the working-tree test changes. The first sandboxed attempt was denied access to the Docker socket. The same ephemeral PHP wrapper succeeded with elevated sandbox permissions.",
       "artifact": null,
       "commit": "9fc496269b9e28bad952877a370eb8ef1336965b"
+    },
+    {
+      "id": "RUN-PHP-HTTP-GET-CLIENT-CREATE-20261208",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/Client/ClientTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHP 8.3.12 and PHPUnit 12.5.43 passed 14 tests with 40 assertions at the recorded base revision plus the working-tree test changes. The first sandboxed attempt was denied access to the Docker socket. The ephemeral PHP wrapper succeeded with elevated sandbox permissions.",
+      "artifact": null,
+      "commit": "e2d5a987e3f5b0f12eef3e5be599b4d6a20ad8c3"
     }
   ],
   "unmapped_routes": [

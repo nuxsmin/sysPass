@@ -26,14 +26,24 @@ declare(strict_types=1);
 
 namespace SP\Modules\Web\Controllers\Client;
 
+use function DI\autowire;
+use function DI\get;
+
 use Klein\Response;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\MockObject\Exception;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use SP\Core\Acl\Acl;
 use SP\Domain\Client\Models\Client;
+use SP\Domain\Core\Acl\AclInterface;
+use SP\Domain\Core\Acl\ActionsInterface;
+use SP\Domain\Core\Context\Context;
+use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Database\Dtos\QueryResult;
+use SP\Domain\User\Models\ProfileData;
 use SP\Tests\BodyChecker;
 use SP\Tests\Generators\ClientGenerator;
 use SP\Tests\IntegrationTestCase;
@@ -45,6 +55,67 @@ use Symfony\Component\DomCrawler\Crawler;
 #[Group('integration')]
 class ClientTest extends IntegrationTestCase
 {
+    #[Test]
+    #[TestWith([false, false, true, false, 10], 'anonymous')]
+    #[TestWith([true, false, true, false, 10], 'authentication incomplete')]
+    #[TestWith([true, true, false, false, 'ERROR'], 'account creator without client management')]
+    #[TestWith([true, true, true, false, 'OK'], 'delegated client manager')]
+    #[TestWith([true, true, false, true, 'OK'], 'application administrator')]
+    public function createFormEnforcesSessionAndClientManagementPermission(
+        bool $loggedIn,
+        bool $authCompleted,
+        bool $manageClients,
+        bool $appAdmin,
+        int|string $expectedStatus
+    ): void {
+        $context = self::createConfiguredStub(SessionContext::class, [
+            'isLoggedIn' => $loggedIn,
+            'getAuthCompleted' => $authCompleted,
+            'getUserData' => $this->getUserDataDto()->mutate(['isAdminApp' => $appAdmin]),
+            'getUserProfile' => (new ProfileData())->setAccAdd(true)->setMgmCustomers($manageClients),
+            'getLocale' => 'en_US',
+            'getLastActivity' => time(),
+            'getSessionTimeout' => 3600,
+        ]);
+        $container = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'client/create'], server: [
+                'HTTP_ACCEPT' => 'application/json',
+                'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+            ]),
+            [
+                Context::class => $context,
+                AclInterface::class => autowire(Acl::class)
+                    ->constructorParameter('actions', get(ActionsInterface::class)),
+            ]
+        );
+
+        ob_start();
+        try {
+            self::runApp($container);
+        } finally {
+            $output = (string)ob_get_clean();
+        }
+
+        $response = $container->get(Response::class);
+        self::assertSame(200, $response->code());
+        $body = json_decode((string)$response->body() ?: $output, true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame($expectedStatus, $body['status']);
+
+        if ($expectedStatus === 10) {
+            self::assertSame('Session not started or timed out', $body['description']);
+            self::assertSame([], $body['data']);
+        } elseif ($expectedStatus === 'ERROR') {
+            self::assertSame("You don't have permission to do this operation", $body['description']);
+            self::assertNull($body['data']);
+        } else {
+            $form = (new Crawler($body['data']['html']))->filterXPath(
+                '//form[@id="frmClients" and @method="post" and @data-onsubmit="appMgmt/save"'
+                . ' and @data-action-route="client/saveCreate"]'
+            );
+            self::assertCount(1, $form);
+        }
+    }
+
     /**
      * @throws ContainerExceptionInterface
      * @throws Exception

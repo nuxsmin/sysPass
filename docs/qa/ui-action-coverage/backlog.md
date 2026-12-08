@@ -58,21 +58,6 @@ Assert the response contract and action-specific observable result. Explicit ide
 - Blockers — —
 - Acceptance — Assert the response contract and action-specific observable result. Explicit identityAndItemsRoutesProvider cases at line 103 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
-## P1 / security_review / php_http / administration/shared
-
-### TASK-ACT-GET-CLIENT-CREATE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for client/create
-
-Resolve the exact missing evidence described for this scenario.
-
-No adequate applicable authorization assertion was identified for the exact GET route client/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE, UI-NEW-ACCOUNT-INLINE-CLIENT-B-CLIENT-CREATE
-- Traceability — REQ-ACT-GET-CLIENT-CREATE-AUTHORIZATION-PHP-HTTP, GAP-ACT-GET-CLIENT-CREATE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Client/CreateController.php, app/modules/web/themes/material-blue/views/account/account.inc, public/js/app-actions.js
-- Blockers — —
-- Acceptance — No adequate applicable authorization assertion was identified for the exact GET route client/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
-
 ## P1 / security_review / php_http / administration/shell
 
 ### TASK-ACT-GET-USER-EDITPASS-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for user/editPass
