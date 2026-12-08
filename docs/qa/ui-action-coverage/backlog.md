@@ -6,18 +6,18 @@ Unknown results require an assertion audit before test implementation. Existing 
 
 ## P1 / security_review / php_http / administration
 
-### TASK-ACT-GET-NOTIFICATION-CHECK-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization for notification/check
+### TASK-ACT-GET-NOTIFICATION-CHECK-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Authorization for notification/check
 
-Resolve the exact missing evidence described for this scenario.
+Confirm intended feedback and resulting state with a maintainer before writing a test.
 
-The AJAX session and CSRF rejection assertions pass. Resource-level authorization remains open. UC-NOTIF-CHECK identifies cross-user denial and authorized override as target behavior. CheckController uses the general NOTIFICATION_CHECK grant, and CheckNotificationUseCase receives only the notification ID. Complete coverage requires a reviewed implementation of the resource access rules and HTTP assertions for denied targets and authorized override.
+Existing AJAX tests cover session and CSRF rejection and owner success. A maintainer needs to define the explicit grant for cross-user and admin-only marking, how an override selects a broadcast recipient without changing other recipients' read state, and the resource denial response. Complete coverage requires implementation with maintainer security review, then HTTP assertions for denied targets, authorized overrides and state preservation.
 
-- Category and status — `extend_php_integration_assertions`, `open`
+- Category and status — `resolve_undefined_contract`, `open`
 - Scope — UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK
 - Traceability — REQ-ACT-GET-NOTIFICATION-CHECK-AUTHORIZATION-PHP-HTTP, GAP-ACT-GET-NOTIFICATION-CHECK-AUTHORIZATION-PHP-HTTP
 - Sources — app/modules/web/Controllers/Notification/CheckController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php
 - Blockers — —
-- Acceptance — The AJAX session and CSRF rejection assertions pass. Resource-level authorization remains open. UC-NOTIF-CHECK identifies cross-user denial and authorized override as target behavior. CheckController uses the general NOTIFICATION_CHECK grant, and CheckNotificationUseCase receives only the notification ID. Complete coverage requires a reviewed implementation of the resource access rules and HTTP assertions for denied targets and authorized override. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — Existing AJAX tests cover session and CSRF rejection and owner success. A maintainer needs to define the explicit grant for cross-user and admin-only marking, how an override selects a broadcast recipient without changing other recipients' read state, and the resource denial response. Complete coverage requires implementation with maintainer security review, then HTTP assertions for denied targets, authorized overrides and state preservation. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-USERGROUP-CREATE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for userGroup/create
 

@@ -18952,7 +18952,7 @@
       "category": "authorization",
       "expected_outcome": "For the exact AJAX GET notification/check/{id}, anonymous and incomplete sessions receive HTTP 200 with JSON status 10, Session not started or timed out, and empty data and messages arrays. A signed-in owner with a missing or invalid token receives HTTP 500 and the exact ERROR envelope with Invalid request token and null data. All these responses have the JSON content type, and all notification rows and matching audit entries are unchanged. The owner with a valid token succeeds.",
       "applicability": "applicable",
-      "rationale": "Resource-level authorization remains open. UC-NOTIF-CHECK identifies cross-user denial and authorized override as target behavior. CheckController uses the general NOTIFICATION_CHECK grant, and CheckNotificationUseCase receives only the notification ID. Complete coverage requires a reviewed implementation of the resource access rules and HTTP assertions for denied targets and authorized override."
+      "rationale": "Resource-level authorization remains open. UC-NOTIF-CHECK requires an explicit administrative grant for cross-user marking and admin-only notices, and per-recipient broadcast read state. A maintainer needs to specify the grant, how an override identifies a broadcast recipient, and the denial response before the resource-level HTTP contract can be tested."
     },
     {
       "id": "SCN-ACT-GET-NOTIFICATION-CHECK-PERSISTENCE",
@@ -37878,6 +37878,7 @@
         "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-CHECK-AUTHORIZATION-PHP-HTTP-3",
         "EV-NOTIFICATION-CHECK-GET-HTTP-AUTHORIZATION",
         "EV-NOTIFICATION-CHECK-GET-HTTP-AUTHORIZATION-RESOURCE-SCOPE",
+        "EV-NOTIFICATION-CHECK-GET-HTTP-AUTHORIZATION-OVERRIDE-CONTRACT",
         "EV-NOTIFICATION-CHECK-GET-HTTP-AUTHORIZATION-MISSING-PROFILE-FIXTURE",
         "EV-NOTIFICATION-CHECK-GET-HTTP-AUTHORIZATION-RUN",
         "EV-NOTIFICATION-CHECK-GET-HTTP-AUTHORIZATION-REGRESSION"
@@ -143088,6 +143089,22 @@
       "assertion_status": "scope_reviewed"
     },
     {
+      "id": "EV-NOTIFICATION-CHECK-GET-HTTP-AUTHORIZATION-OVERRIDE-CONTRACT",
+      "type": "source_inspection",
+      "commit": "e1be59b255cb1895205246cdfcf0304ae367bbb4",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-CHECK-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "docs/agents/use-case-inventory.md",
+        "line": 133
+      },
+      "run_id": null,
+      "detail": "The inventory requires explicit administrative permission and recipient-specific broadcast reads but leaves the permission, override recipient selection and resource denial response unspecified. The GET controller accepts a notification ID and the existing model stores a single checked flag. The historical GET test covers the session and token gates and owner success only.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
       "id": "EV-NOTIFICATION-CHECK-GET-HTTP-AUTHORIZATION-MISSING-PROFILE-FIXTURE",
       "type": "local_test_execution",
       "commit": "115ece59ea34fbae11e37ef34f653fcb3c172827",
@@ -148981,8 +148998,8 @@
       "requirement_ids": [
         "REQ-ACT-GET-NOTIFICATION-CHECK-AUTHORIZATION-PHP-HTTP"
       ],
-      "category": "extend_php_integration_assertions",
-      "description": "The AJAX session and CSRF rejection assertions pass. Resource-level authorization remains open. UC-NOTIF-CHECK identifies cross-user denial and authorized override as target behavior. CheckController uses the general NOTIFICATION_CHECK grant, and CheckNotificationUseCase receives only the notification ID. Complete coverage requires a reviewed implementation of the resource access rules and HTTP assertions for denied targets and authorized override.",
+      "category": "resolve_undefined_contract",
+      "description": "Existing AJAX tests cover session and CSRF rejection and owner success. A maintainer needs to define the explicit grant for cross-user and admin-only marking, how an override selects a broadcast recipient without changing other recipients' read state, and the resource denial response. Complete coverage requires implementation with maintainer security review, then HTTP assertions for denied targets, authorized overrides and state preservation.",
       "blocking_ids": [],
       "security": true
     },

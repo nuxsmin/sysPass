@@ -1,9 +1,9 @@
 [
   {
-    "id": "TASK-ACT-GET-NOTIFICATION-CHECK-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
+    "id": "TASK-ACT-GET-NOTIFICATION-CHECK-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT",
+    "category": "resolve_undefined_contract",
     "title": "Authorization for notification/check",
-    "description": "The AJAX session and CSRF rejection assertions pass. Resource-level authorization remains open. UC-NOTIF-CHECK identifies cross-user denial and authorized override as target behavior. CheckController uses the general NOTIFICATION_CHECK grant, and CheckNotificationUseCase receives only the notification ID. Complete coverage requires a reviewed implementation of the resource access rules and HTTP assertions for denied targets and authorized override.",
+    "description": "Existing AJAX tests cover session and CSRF rejection and owner success. A maintainer needs to define the explicit grant for cross-user and admin-only marking, how an override selects a broadcast recipient without changing other recipients' read state, and the resource denial response. Complete coverage requires implementation with maintainer security review, then HTTP assertions for denied targets, authorized overrides and state preservation.",
     "priority": "P1",
     "remediation_priority": "security_review",
     "interaction_ids": [
@@ -30,12 +30,13 @@
       "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-CHECK-AUTHORIZATION-PHP-HTTP-3",
       "EV-NOTIFICATION-CHECK-GET-HTTP-AUTHORIZATION",
       "EV-NOTIFICATION-CHECK-GET-HTTP-AUTHORIZATION-MISSING-PROFILE-FIXTURE",
+      "EV-NOTIFICATION-CHECK-GET-HTTP-AUTHORIZATION-OVERRIDE-CONTRACT",
       "EV-NOTIFICATION-CHECK-GET-HTTP-AUTHORIZATION-REGRESSION",
       "EV-NOTIFICATION-CHECK-GET-HTTP-AUTHORIZATION-RESOURCE-SCOPE",
       "EV-NOTIFICATION-CHECK-GET-HTTP-AUTHORIZATION-RUN"
     ],
-    "missing": "The AJAX session and CSRF rejection assertions pass. Resource-level authorization remains open. UC-NOTIF-CHECK identifies cross-user denial and authorized override as target behavior. CheckController uses the general NOTIFICATION_CHECK grant, and CheckNotificationUseCase receives only the notification ID. Complete coverage requires a reviewed implementation of the resource access rules and HTTP assertions for denied targets and authorized override.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
+    "missing": "Existing AJAX tests cover session and CSRF rejection and owner success. A maintainer needs to define the explicit grant for cross-user and admin-only marking, how an override selects a broadcast recipient without changing other recipients' read state, and the resource denial response. Complete coverage requires implementation with maintainer security review, then HTTP assertions for denied targets, authorized overrides and state preservation.",
+    "approach": "Confirm intended feedback and resulting state with a maintainer before writing a test.",
     "testing_layer": "php_http",
     "module": "administration",
     "production_files": [
@@ -49,7 +50,7 @@
     "dependencies": [],
     "blockers": [],
     "acceptance_criteria": [
-      "The AJAX session and CSRF rejection assertions pass. Resource-level authorization remains open. UC-NOTIF-CHECK identifies cross-user denial and authorized override as target behavior. CheckController uses the general NOTIFICATION_CHECK grant, and CheckNotificationUseCase receives only the notification ID. Complete coverage requires a reviewed implementation of the resource access rules and HTTP assertions for denied targets and authorized override.",
+      "Existing AJAX tests cover session and CSRF rejection and owner success. A maintainer needs to define the explicit grant for cross-user and admin-only marking, how an override selects a broadcast recipient without changing other recipients' read state, and the resource denial response. Complete coverage requires implementation with maintainer security review, then HTTP assertions for denied targets, authorized overrides and state preservation.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
