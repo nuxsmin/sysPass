@@ -1129,12 +1129,17 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
             return;
         }
 
-        self::assertSame('OK', $body['status']);
-        $form = (new Crawler($body['data']['html']))->filterXPath(
+        $html = $body['data']['html'] ?? null;
+        self::assertIsString($html);
+        self::assertSame(['status' => 'OK', 'description' => '', 'data' => ['html' => $html]], $body);
+        $form = (new Crawler($html))->filterXPath(
             '//form[@id="frmProfile" and @method="post" and @data-onsubmit="appMgmt/save"'
             . ' and @data-action-route="userProfile/saveCreate"]'
         );
         self::assertCount(1, $form);
+        self::assertCount(1, $form->filterXPath(
+            './/input[@name="profile_name" and @type="text" and @value="" and @required and not(@disabled or @readonly)]'
+        ));
     }
 
     #[Test]
@@ -1205,13 +1210,19 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
             return;
         }
 
-        self::assertSame('OK', $body['status']);
-        $form = (new Crawler($body['data']['html']))->filterXPath(
+        $html = $body['data']['html'] ?? null;
+        self::assertIsString($html);
+        self::assertSame(['status' => 'OK', 'description' => '', 'data' => ['html' => $html]], $body);
+        $form = (new Crawler($html))->filterXPath(
             '//form[@id="frmProfile" and @method="post" and @data-onsubmit="appMgmt/save"'
             . ' and @data-action-route="userProfile/saveEdit/100"]'
         );
         self::assertCount(1, $form);
-        self::assertSame('Synthetic profile', $form->filterXPath('.//input[@name="profile_name"]')->attr('value'));
+        $name = $form->filterXPath(
+            './/input[@name="profile_name" and @type="text" and @required and not(@disabled or @readonly)]'
+        );
+        self::assertCount(1, $name);
+        self::assertSame('Synthetic profile', $name->attr('value'));
     }
 
     /**

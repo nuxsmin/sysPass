@@ -32711,18 +32711,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-USERPROFILETEST-PHP-CREATE"
+        "TEST-USERPROFILETEST-PHP-CREATE",
+        "TEST-GET-USERPROFILE-CREATE-FORM-ACL"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-USERPROFILETEST-PHP-CREATE",
-        "EV-AUDITED-TEST-USERPROFILETEST-PHP-CREATE-RUN"
+        "EV-AUDITED-TEST-USERPROFILETEST-PHP-CREATE-RUN",
+        "EV-USERPROFILE-CREATE-GET-HTTP-SUCCESS-SOURCE",
+        "EV-USERPROFILE-CREATE-GET-HTTP-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-USERPROFILE-CREATE-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "8d4f2926918a1f553397e3f1dc8698733a9d3a07"
     },
     {
       "id": "REQ-ACT-GET-USERPROFILE-CREATE-REJECTION-PHP-HTTP",
@@ -32770,18 +32772,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-USERPROFILETEST-PHP-EDIT"
+        "TEST-USERPROFILETEST-PHP-EDIT",
+        "TEST-GET-USERPROFILE-EDIT-ACL"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-USERPROFILETEST-PHP-EDIT",
-        "EV-AUDITED-TEST-USERPROFILETEST-PHP-EDIT-RUN"
+        "EV-AUDITED-TEST-USERPROFILETEST-PHP-EDIT-RUN",
+        "EV-USERPROFILE-EDIT-GET-HTTP-SUCCESS-SOURCE",
+        "EV-USERPROFILE-EDIT-GET-HTTP-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-USERPROFILE-EDIT-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "8d4f2926918a1f553397e3f1dc8698733a9d3a07"
     },
     {
       "id": "REQ-ACT-GET-USERPROFILE-EDIT-REJECTION-PHP-HTTP",
@@ -67979,17 +67983,18 @@
       "id": "TEST-GET-USERPROFILE-CREATE-FORM-ACL",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
-        "line": 1004
+        "line": 1105
       },
       "case": "userProfileCreateFormEnforcesProfileManagementPermission",
       "layer": "php_http",
-      "assertions": "GET userProfile/create runs through the real ACL. An authenticated user with only the user-management grant receives HTTP 200 and the exact permission-denied ERROR envelope with null data. The custom-field lookup never runs. A delegated profile manager and an application administrator without the profile grant each receive HTTP 200 and an OK envelope containing the POST form bound to userProfile/saveCreate.",
+      "assertions": "GET userProfile/create runs through the real ACL. An authenticated user with only the user-management grant receives HTTP 200 and the exact permission-denied ERROR envelope with null data. The custom-field lookup never runs. A delegated profile manager and an application administrator without the profile grant each receive HTTP 200 and an OK envelope containing the POST form bound to userProfile/saveCreate. Authorized responses have the exact OK envelope with an HTML string and a blank, required, editable profile name.",
       "mocking": "Synthetic session context and substituted custom-field service. Web dispatch, ACL and form rendering are real.",
       "real_persistence": false,
       "independent_read_back": false,
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
-        "REQ-ACT-GET-USERPROFILE-CREATE-AUTHORIZATION-PHP-HTTP"
+        "REQ-ACT-GET-USERPROFILE-CREATE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-USERPROFILE-CREATE-SUCCESS-PHP-HTTP"
       ]
     },
     {
@@ -68013,17 +68018,18 @@
       "id": "TEST-GET-USERPROFILE-EDIT-ACL",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
-        "line": 1071
+        "line": 1177
       },
       "case": "userProfileEditEnforcesProfileManagementPermission",
       "layer": "php_http",
-      "assertions": "A completed non-admin session with user management but without profile management gets HTTP 200 and the exact permission-denied ERROR envelope with null data before profile lookup. A delegated profile manager and an application administrator without the profile grant each get HTTP 200 OK. Each successful request loads profile ID 100 exactly once and renders the synthetic name in the POST form bound to userProfile/saveEdit/100.",
+      "assertions": "A completed non-admin session with user management but without profile management gets HTTP 200 and the exact permission-denied ERROR envelope with null data before profile lookup. A delegated profile manager and an application administrator without the profile grant each get HTTP 200 OK. Each successful request loads profile ID 100 exactly once and renders the synthetic name in the POST form bound to userProfile/saveEdit/100. Authorized responses have the exact OK envelope with an HTML string and a required, editable profile name populated from synthetic profile ID 100.",
       "mocking": "Synthetic session context and substituted profile service. Web dispatch, session gates, ACL and form rendering are real.",
       "real_persistence": false,
       "independent_read_back": false,
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
-        "REQ-ACT-GET-USERPROFILE-EDIT-AUTHORIZATION-PHP-HTTP"
+        "REQ-ACT-GET-USERPROFILE-EDIT-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-USERPROFILE-EDIT-SUCCESS-PHP-HTTP"
       ]
     },
     {
@@ -149356,6 +149362,80 @@
       "case_titles": [
         "New User Save closes the editor, refreshes the tab, and creates the user"
       ]
+    },
+    {
+      "id": "EV-USERPROFILE-CREATE-GET-HTTP-SUCCESS-SOURCE",
+      "type": "source_inspection",
+      "commit": "8d4f2926918a1f553397e3f1dc8698733a9d3a07",
+      "test_id": "TEST-GET-USERPROFILE-CREATE-FORM-ACL",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERPROFILE-CREATE-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 1105
+      },
+      "run_id": null,
+      "detail": "The delegated profile manager and application administrator cases assert HTTP 200, the exact OK envelope with an HTML string, and the rendered POST form bound to appMgmt/save and userProfile/saveCreate, with a blank, required, editable profile name.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERPROFILE-CREATE-GET-HTTP-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "8d4f2926918a1f553397e3f1dc8698733a9d3a07",
+      "test_id": "TEST-GET-USERPROFILE-CREATE-FORM-ACL",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERPROFILE-CREATE-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 1105
+      },
+      "run_id": "RUN-USERPROFILE-FORMS-GET-HTTP-SUCCESS",
+      "detail": "Both authorized data sets passed in the scoped PHPUnit regression.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "userProfileCreateFormEnforcesProfileManagementPermission with data set \"delegated profile manager\"",
+        "userProfileCreateFormEnforcesProfileManagementPermission with data set \"application administrator\""
+      ]
+    },
+    {
+      "id": "EV-USERPROFILE-EDIT-GET-HTTP-SUCCESS-SOURCE",
+      "type": "source_inspection",
+      "commit": "8d4f2926918a1f553397e3f1dc8698733a9d3a07",
+      "test_id": "TEST-GET-USERPROFILE-EDIT-ACL",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERPROFILE-EDIT-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 1177
+      },
+      "run_id": null,
+      "detail": "The delegated profile manager and application administrator cases assert HTTP 200, the exact OK envelope with an HTML string, and the rendered POST form bound to appMgmt/save and userProfile/saveEdit/100, with a required, editable profile name populated from synthetic profile ID 100.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERPROFILE-EDIT-GET-HTTP-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "8d4f2926918a1f553397e3f1dc8698733a9d3a07",
+      "test_id": "TEST-GET-USERPROFILE-EDIT-ACL",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERPROFILE-EDIT-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 1177
+      },
+      "run_id": "RUN-USERPROFILE-FORMS-GET-HTTP-SUCCESS",
+      "detail": "Both authorized data sets passed in the scoped PHPUnit regression.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "userProfileEditEnforcesProfileManagementPermission with data set \"delegated profile manager\"",
+        "userProfileEditEnforcesProfileManagementPermission with data set \"application administrator\""
+      ]
     }
   ],
   "gaps": [
@@ -150030,32 +150110,12 @@
       "security": false
     },
     {
-      "id": "GAP-ACT-GET-USERPROFILE-CREATE-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-USERPROFILE-CREATE-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "The GET request dispatches to userProfile/create through the in-process bootstrap. outputCheckerForm at line 230 uses assertCount, assertIsArray, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-ACT-GET-USERPROFILE-CREATE-REJECTION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-USERPROFILE-CREATE-REJECTION-PHP-HTTP"
       ],
       "category": "resolve_undefined_contract",
       "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-USERPROFILE-EDIT-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-USERPROFILE-EDIT-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "The GET request dispatches to userProfile/edit through the in-process bootstrap. outputCheckerForm at line 230 uses assertCount, assertIsArray, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.",
       "blocking_ids": [],
       "security": false
     },
@@ -166801,6 +166861,21 @@
       "notes": "PHP 8.3.12 and PHPUnit 12.5.43. Five tests and 42 assertions passed through the approved ephemeral PHP wrapper with elevated sandbox permissions. The first attempt failed in both authorized cases due to the test XPath; both passed after correcting the selector. The commit identifies the base of the verified worktree, which includes this batch’s uncommitted test changes.",
       "artifact": null,
       "commit": "0c942852c9c8e274622cec1706a6244bbad1cab4"
+    },
+    {
+      "id": "RUN-USERPROFILE-FORMS-GET-HTTP-SUCCESS",
+      "command": "source .ai-cli/env.sh && .ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-risky --fail-on-notice --testdox tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php tests/SP/Modules/Web/Controllers/UserProfile/UserProfileTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 110,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHP 8.3.12 and PHPUnit 12.5.43 passed 110 tests with 598 assertions against the recorded base plus the working-tree test changes. The first sandboxed invocation was denied access to the Docker socket. The same ephemeral PHP wrapper passed with elevated sandbox permissions.",
+      "artifact": null,
+      "commit": "8d4f2926918a1f553397e3f1dc8698733a9d3a07"
     }
   ],
   "unmapped_routes": [

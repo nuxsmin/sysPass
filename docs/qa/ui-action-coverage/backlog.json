@@ -2402,56 +2402,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-GET-USERPROFILE-CREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Success for userProfile/create",
-    "description": "The GET request dispatches to userProfile/create through the in-process bootstrap. outputCheckerForm at line 230 uses assertCount, assertIsArray, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-ACCESS-SAVE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-USERPROFILE-CREATE"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-USERPROFILE-CREATE-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-USERPROFILE-CREATE-SUCCESS-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-USERPROFILE-CREATE-SUCCESS-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDITED-TEST-USERPROFILETEST-PHP-CREATE",
-      "EV-AUDITED-TEST-USERPROFILETEST-PHP-CREATE-RUN"
-    ],
-    "missing": "The GET request dispatches to userProfile/create through the in-process bootstrap. outputCheckerForm at line 230 uses assertCount, assertIsArray, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/UserProfile/CreateController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/UserProfile/UserProfileTest.php"
-    ],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "The GET request dispatches to userProfile/create through the in-process bootstrap. outputCheckerForm at line 230 uses assertCount, assertIsArray, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-GET-USERPROFILE-CREATE-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT",
     "category": "resolve_undefined_contract",
     "title": "Rejection for userProfile/create",
@@ -2494,56 +2444,6 @@
     "blockers": [],
     "acceptance_criteria": [
       "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-ACT-GET-USERPROFILE-EDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Success for userProfile/edit",
-    "description": "The GET request dispatches to userProfile/edit through the in-process bootstrap. outputCheckerForm at line 230 uses assertCount, assertIsArray, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-ACCESS-SAVE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ACCESS-SAVE-B-USERPROFILE-EDIT"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-USERPROFILE-EDIT"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-USERPROFILE-EDIT-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-USERPROFILE-EDIT-SUCCESS-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-USERPROFILE-EDIT-SUCCESS-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDITED-TEST-USERPROFILETEST-PHP-EDIT",
-      "EV-AUDITED-TEST-USERPROFILETEST-PHP-EDIT-RUN"
-    ],
-    "missing": "The GET request dispatches to userProfile/edit through the in-process bootstrap. outputCheckerForm at line 230 uses assertCount, assertIsArray, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/UserProfile/EditController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/UserProfile/UserProfileTest.php"
-    ],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "The GET request dispatches to userProfile/edit through the in-process bootstrap. outputCheckerForm at line 230 uses assertCount, assertIsArray, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
