@@ -32724,16 +32724,22 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES",
+        "TEST-GET-USERPROFILE-CREATE-FORM-ACL"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-USERPROFILE-CREATE-AUTHORIZATION-PHP-HTTP-1",
-        "EV-AUDIT-REQ-ACT-GET-USERPROFILE-CREATE-AUTHORIZATION-PHP-HTTP-2"
+        "EV-AUDIT-REQ-ACT-GET-USERPROFILE-CREATE-AUTHORIZATION-PHP-HTTP-2",
+        "EV-GET-USERPROFILE-CREATE-FORM-ACL-SOURCE",
+        "EV-GET-USERPROFILE-CREATE-FORM-ACL-RUN",
+        "EV-GET-USERPROFILE-CREATE-SESSION-SOURCE",
+        "EV-GET-USERPROFILE-CREATE-SESSION-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-USERPROFILE-CREATE-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "faeae5a0ecde267098d84b93aec5d2fb6eb232a4"
     },
     {
       "id": "REQ-ACT-GET-USERPROFILE-EDIT-SUCCESS-PHP-HTTP",
@@ -60836,7 +60842,8 @@
         "REQ-ACT-GET-USERGROUP-SEARCH-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-USERPROFILE-SEARCH-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-USERSETTINGSMANAGER-INDEX-AUTHORIZATION-PHP-HTTP",
-        "REQ-ACT-GET-USERGROUP-CREATE-AUTHORIZATION-PHP-HTTP"
+        "REQ-ACT-GET-USERGROUP-CREATE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-USERPROFILE-CREATE-AUTHORIZATION-PHP-HTTP"
       ]
     },
     {
@@ -67897,6 +67904,23 @@
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
         "REQ-ACT-GET-USERGROUP-EDIT-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-GET-USERPROFILE-CREATE-FORM-ACL",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 1004
+      },
+      "case": "userProfileCreateFormEnforcesProfileManagementPermission",
+      "layer": "php_http",
+      "assertions": "GET userProfile/create runs through the real ACL. An authenticated user with only the user-management grant receives HTTP 200 and the exact permission-denied ERROR envelope with null data. The custom-field lookup never runs. A delegated profile manager and an application administrator without the profile grant each receive HTTP 200 and an OK envelope containing the POST form bound to userProfile/saveCreate.",
+      "mocking": "Synthetic session context and substituted custom-field service. Web dispatch, ACL and form rendering are real.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERPROFILE-CREATE-AUTHORIZATION-PHP-HTTP"
       ]
     }
   ],
@@ -148316,6 +148340,70 @@
       "case_titles": [
         "editRejectsMissingGroup"
       ]
+    },
+    {
+      "id": "EV-GET-USERPROFILE-CREATE-FORM-ACL-SOURCE",
+      "type": "source_inspection",
+      "commit": "faeae5a0ecde267098d84b93aec5d2fb6eb232a4",
+      "test_id": "TEST-GET-USERPROFILE-CREATE-FORM-ACL",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERPROFILE-CREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 1004
+      },
+      "detail": "GET userProfile/create runs through the real ACL. An authenticated user with only the user-management grant receives HTTP 200 and the exact permission-denied ERROR envelope with null data. The custom-field lookup never runs. A delegated profile manager and an application administrator without the profile grant each receive HTTP 200 and an OK envelope containing the POST form bound to userProfile/saveCreate.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-GET-USERPROFILE-CREATE-FORM-ACL-RUN",
+      "type": "local_test_execution",
+      "commit": "faeae5a0ecde267098d84b93aec5d2fb6eb232a4",
+      "test_id": "TEST-GET-USERPROFILE-CREATE-FORM-ACL",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERPROFILE-CREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-HTTP-GET-USERPROFILE-CREATE-20261208",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 1004
+      },
+      "detail": "All three active-role datasets passed.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-GET-USERPROFILE-CREATE-SESSION-SOURCE",
+      "type": "source_inspection",
+      "commit": "faeae5a0ecde267098d84b93aec5d2fb6eb232a4",
+      "test_id": "TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERPROFILE-CREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 292
+      },
+      "detail": "The exact GET userProfile/create dataset is declared at line 276. The shared session test asserts an empty response body for anonymous and incomplete authentication fixtures.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-GET-USERPROFILE-CREATE-SESSION-RUN",
+      "type": "local_test_execution",
+      "commit": "faeae5a0ecde267098d84b93aec5d2fb6eb232a4",
+      "test_id": "TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERPROFILE-CREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-HTTP-GET-USERPROFILE-CREATE-20261208",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 292
+      },
+      "detail": "The exact userProfile/create dataset passed for both anonymous and incomplete authentication fixtures.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -149058,16 +149146,6 @@
       "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-USERPROFILE-CREATE-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-USERPROFILE-CREATE-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "No adequate applicable authorization assertion was identified for the exact GET route userProfile/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-GET-USERPROFILE-EDIT-SUCCESS-PHP-HTTP",
@@ -165743,6 +165821,21 @@
       "notes": "PHP 8.3.12 and PHPUnit 12.5.43 passed all 12 cases and 62 assertions, including the seven existing User Group HTTP regressions. Execution used the base revision plus the working-tree test changes. Two earlier attempts failed on a fixture class name and a crawler XPath; both were corrected in the test.",
       "artifact": null,
       "commit": "8f1b63ec11f0087e2e342c96d6894406e100d08e"
+    },
+    {
+      "id": "RUN-PHP-HTTP-GET-USERPROFILE-CREATE-20261208",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-risky --fail-on-notice tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php tests/SP/Modules/Web/Controllers/UserProfile/UserProfileTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 98,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHP 8.3.12 and PHPUnit 12.5.43. The edited working tree at the recorded base commit passed 98 cases with 518 assertions. The initial sandboxed attempt could not access the Docker socket. The same ephemeral PHP wrapper succeeded with elevated sandbox permissions.",
+      "artifact": null,
+      "commit": "faeae5a0ecde267098d84b93aec5d2fb6eb232a4"
     }
   ],
   "unmapped_routes": [

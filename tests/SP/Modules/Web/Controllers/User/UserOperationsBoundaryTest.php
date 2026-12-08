@@ -273,6 +273,7 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
             'userGroup/search' => ['get', 'userGroup/search'],
             'userGroup/view/2' => ['get', 'userGroup/view/2'],
             'userGroup/delete/2' => ['post', 'userGroup/delete/2'],
+            'userProfile/create' => ['get', 'userProfile/create'],
             'userProfile/search' => ['get', 'userProfile/search'],
             'userProfile/view/2' => ['get', 'userProfile/view/2'],
             'userProfile/delete/2' => ['post', 'userProfile/delete/2'],
@@ -992,6 +993,45 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
         $form = (new Crawler($body['data']['html']))->filterXPath(
             '//form[@id="frmGroups" and @method="post" and @data-onsubmit="appMgmt/save"'
             . ' and @data-action-route="userGroup/saveCreate"]'
+        );
+        self::assertCount(1, $form);
+    }
+
+    #[Test]
+    #[TestWith([true, false, false, false], 'user manager without profile management')]
+    #[TestWith([false, true, false, true], 'delegated profile manager')]
+    #[TestWith([false, false, true, true], 'application administrator')]
+    public function userProfileCreateFormEnforcesProfileManagementPermission(
+        bool $manageUsers,
+        bool $manageProfiles,
+        bool $appAdmin,
+        bool $allowed
+    ): void {
+        $this->sessionUser = $this->makeUserDto(25, $appAdmin);
+        $this->sessionProfile = (new ProfileData())->setMgmUsers($manageUsers)->setMgmProfiles($manageProfiles);
+
+        $customFields = $this->createMock(CustomFieldDataService::class);
+        $customFields->expects($allowed ? self::once() : self::never())->method('getBy')->willReturn([]);
+        $response = $this->dispatchWeb('get', 'userProfile/create', [], [
+            CustomFieldDataService::class => $customFields,
+        ]);
+
+        self::assertSame(200, $response['code']);
+        $body = json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR);
+        if (!$allowed) {
+            self::assertSame([
+                'status' => 'ERROR',
+                'description' => "You don't have permission to do this operation",
+                'data' => null,
+            ], $body);
+
+            return;
+        }
+
+        self::assertSame('OK', $body['status']);
+        $form = (new Crawler($body['data']['html']))->filterXPath(
+            '//form[@id="frmProfile" and @method="post" and @data-onsubmit="appMgmt/save"'
+            . ' and @data-action-route="userProfile/saveCreate"]'
         );
         self::assertCount(1, $form);
     }
