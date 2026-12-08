@@ -28381,18 +28381,17 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-INDEXCONTROLLERTEST-PHP-INDEX"
+        "TEST-CONFIGMANAGER-INDEXCONTROLLERTEST-PHP-INDEX"
       ],
       "evidence_ids": [
-        "EV-TEST-INDEXCONTROLLERTEST-PHP-INDEX",
-        "EV-TEST-INDEXCONTROLLERTEST-PHP-INDEX-CURRENT"
+        "EV-TEST-CONFIGMANAGER-INDEXCONTROLLERTEST-PHP-INDEX",
+        "EV-TEST-CONFIGMANAGER-INDEXCONTROLLERTEST-PHP-INDEX-EXECUTION"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-CONFIGMANAGER-INDEX-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "f708faefc5604fff6df29196103ecbc10c2abb31"
     },
     {
       "id": "REQ-ACT-GET-CONFIGMANAGER-INDEX-REJECTION-PHP-HTTP",
@@ -57487,8 +57486,7 @@
       "independent_read_back": false,
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
-        "REQ-ACT-GET-ACCESSMANAGER-INDEX-SUCCESS-PHP-HTTP",
-        "REQ-ACT-GET-CONFIGMANAGER-INDEX-SUCCESS-PHP-HTTP"
+        "REQ-ACT-GET-ACCESSMANAGER-INDEX-SUCCESS-PHP-HTTP"
       ]
     },
     {
@@ -68658,6 +68656,23 @@
       "requirement_ids": [
         "REQ-UI-ACC-SEARCH-TAGS-B-REMOVE-SUCCESS-BROWSER-WIRING"
       ]
+    },
+    {
+      "id": "TEST-CONFIGMANAGER-INDEXCONTROLLERTEST-PHP-INDEX",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ConfigManager/IndexControllerTest.php",
+        "line": 219
+      },
+      "case": "index",
+      "layer": "php_http",
+      "assertions": "Dispatches GET configManager/index with isAjax=1 through the Web bootstrap, asserts HTTP 200, and parses the emitted HTML to verify eight configuration tabs and panels and the expected form IDs.",
+      "mocking": "Stub-backed IntegrationTestCase with real Web route dispatch.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-CONFIGMANAGER-INDEX-SUCCESS-PHP-HTTP"
+      ]
     }
   ],
   "evidence": [
@@ -73003,8 +73018,7 @@
       "commit": "7e6ab643568feef8c2e6103f117eec0a7f364920",
       "test_id": "TEST-INDEXCONTROLLERTEST-PHP-INDEX",
       "requirement_ids": [
-        "REQ-ACT-GET-ACCESSMANAGER-INDEX-SUCCESS-PHP-HTTP",
-        "REQ-ACT-GET-CONFIGMANAGER-INDEX-SUCCESS-PHP-HTTP"
+        "REQ-ACT-GET-ACCESSMANAGER-INDEX-SUCCESS-PHP-HTTP"
       ],
       "run_id": null,
       "locator": {
@@ -77512,8 +77526,7 @@
       "commit": "7e6ab643568feef8c2e6103f117eec0a7f364920",
       "test_id": "TEST-INDEXCONTROLLERTEST-PHP-INDEX",
       "requirement_ids": [
-        "REQ-ACT-GET-ACCESSMANAGER-INDEX-SUCCESS-PHP-HTTP",
-        "REQ-ACT-GET-CONFIGMANAGER-INDEX-SUCCESS-PHP-HTTP"
+        "REQ-ACT-GET-ACCESSMANAGER-INDEX-SUCCESS-PHP-HTTP"
       ],
       "run_id": "RUN-PHP-MARIADB-MODULES",
       "locator": {
@@ -151235,6 +151248,42 @@
       },
       "detail": "Activates the rendered selected chips, waits for account/search HTTP 200 after each activation, and asserts chip removal and focus recovery.",
       "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-CONFIGMANAGER-INDEXCONTROLLERTEST-PHP-INDEX",
+      "type": "source_inspection",
+      "commit": "f708faefc5604fff6df29196103ecbc10c2abb31",
+      "test_id": "TEST-CONFIGMANAGER-INDEXCONTROLLERTEST-PHP-INDEX",
+      "requirement_ids": [
+        "REQ-ACT-GET-CONFIGMANAGER-INDEX-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ConfigManager/IndexControllerTest.php",
+        "line": 234
+      },
+      "detail": "Dispatches GET configManager/index with isAjax=1 through the Web bootstrap, asserts HTTP 200, and parses the emitted HTML to verify eight configuration tabs and panels and the expected form IDs.",
+      "assertion_status": "asserted"
+    },
+    {
+      "id": "EV-TEST-CONFIGMANAGER-INDEXCONTROLLERTEST-PHP-INDEX-EXECUTION",
+      "type": "local_test_execution",
+      "commit": "f708faefc5604fff6df29196103ecbc10c2abb31",
+      "test_id": "TEST-CONFIGMANAGER-INDEXCONTROLLERTEST-PHP-INDEX",
+      "requirement_ids": [
+        "REQ-ACT-GET-CONFIGMANAGER-INDEX-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-CONFIGMANAGER-INDEX-F708FAEF",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ConfigManager/IndexControllerTest.php",
+        "line": 219
+      },
+      "detail": "The focused class run passed all 15 tests, including index.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "index"
+      ]
     }
   ],
   "gaps": [
@@ -151327,16 +151376,6 @@
       "description": "The securityRoutesProvider provider supplies this exact GET route. The asserted common body rejects anonymous and incomplete sessions; it does not assert every logged-in role. Extend the remaining requirement only where the cited assertions fall short.",
       "blocking_ids": [],
       "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-CONFIGMANAGER-INDEX-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-CONFIGMANAGER-INDEX-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
     },
     {
       "id": "GAP-ACT-GET-CONFIGMANAGER-INDEX-REJECTION-PHP-HTTP",
@@ -168717,6 +168756,21 @@
       "notes": "Executed against the working-tree test with new assertions for drawer visibility after each toggle.",
       "artifact": null,
       "commit": "08b50aba9fdfa000f91cdd07e44b42f984c625e2"
+    },
+    {
+      "id": "RUN-PHP-CONFIGMANAGER-INDEX-F708FAEF",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/ConfigManager/IndexControllerTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHPUnit 12.5.43, PHP 8.3.12. 160 assertions. The initial invocation could not access the Docker socket. The approved elevated invocation passed. Working-tree test file SHA-256: 98d62c8c28acbac5deb776bea94e6a45ee4406fc33877e5a062f979d12e4981b.",
+      "artifact": null,
+      "commit": "f708faefc5604fff6df29196103ecbc10c2abb31"
     }
   ],
   "unmapped_routes": [

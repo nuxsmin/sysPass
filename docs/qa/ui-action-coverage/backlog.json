@@ -8545,58 +8545,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-GET-CONFIGMANAGER-INDEX-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Success for configManager/index",
-    "description": "Assert the response contract and action-specific observable result.",
-    "priority": "P2",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-NAV-ADMIN-MENU"
-    ],
-    "binding_ids": [
-      "UI-NAV-ADMIN-MENU-B-CONFIGMANAGER-INDEX",
-      "UI-NAV-ADMIN-MENU-B-CONFIGMANAGER-INDEX-DRAWER"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-CONFIGMANAGER-INDEX"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-CONFIGMANAGER-INDEX-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-CONFIGMANAGER-INDEX-SUCCESS-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-CONFIGMANAGER-INDEX-SUCCESS-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-TEST-INDEXCONTROLLERTEST-PHP-INDEX",
-      "EV-TEST-INDEXCONTROLLERTEST-PHP-INDEX-CURRENT"
-    ],
-    "missing": "Assert the response contract and action-specific observable result.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "shell",
-    "production_files": [
-      "app/modules/web/Controllers/ConfigManager/IndexController.php",
-      "app/modules/web/themes/material-blue/views/_partials/fixed-header.inc",
-      "public/js/app-triggers.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/AccessManager/IndexControllerTest.php"
-    ],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Assert the response contract and action-specific observable result.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-GET-CONFIGMANAGER-INDEX-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT",
     "category": "resolve_undefined_contract",
     "title": "Rejection for configManager/index",

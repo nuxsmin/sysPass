@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace Controllers\ConfigManager;
 
+use Klein\Response;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
@@ -40,7 +41,6 @@ use SP\Domain\User\Models\ProfileData;
 use SP\Modules\Web\Html\ConfigKit;
 use SP\Modules\Web\Mvc\View\TemplateInterface;
 use SP\Modules\Web\Presenters\ConfigManagerPresenter;
-use SP\Tests\BodyChecker;
 use SP\Tests\IntegrationTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 
@@ -216,15 +216,23 @@ class IndexControllerTest extends IntegrationTestCase
      * @throws NotFoundExceptionInterface
      */
     #[Test]
-    #[BodyChecker('outputCheckerIndex')]
-    public function index()
+    public function index(): void
     {
         $_SERVER['SERVER_SOFTWARE'] ??= 'synthetic';
         $container = $this->buildContainer(
-            IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'configManager/index'])
+            self::buildRequest('get', 'index.php', ['r' => 'configManager/index', 'isAjax' => '1'])
         );
 
-        IntegrationTestCase::runApp($container);
+        ob_start();
+        try {
+            self::runApp($container);
+            $output = (string) ob_get_contents();
+        } finally {
+            ob_end_clean();
+        }
+
+        self::assertSame(200, $container->get(Response::class)->status()->getCode());
+        $this->outputCheckerIndex($output);
     }
 
     #[Test]
