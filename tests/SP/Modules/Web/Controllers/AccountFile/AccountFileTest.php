@@ -27,12 +27,14 @@ declare(strict_types=1);
 namespace SP\Tests\Modules\Web\Controllers\AccountFile;
 
 use PHPUnit\Framework\Attributes\Group;
+use Klein\Response;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use SP\Domain\Account\Models\File;
 use SP\Domain\Account\Ports\AccountFileRepository;
+use SP\Domain\Account\Ports\AccountFileService;
 use SP\Domain\Account\Ports\AccountService;
 use SP\Domain\Core\Events\Event;
 use SP\Domain\Core\Events\EventDispatcherInterface;
@@ -291,6 +293,30 @@ class AccountFileTest extends IntegrationTestCase
         }
     }
 
+    #[Test]
+    public function unsupportedUploadReturnsADisplayableValidationError(): void
+    {
+        $file = dirname(__DIR__, 5) . '/res/imgs/add.png';
+        $request = self::buildRequest('post', 'index.php', ['r' => 'accountFile/upload/100'], [], [
+            'inFile' => [
+                'name' => 'add.png',
+                'tmp_name' => $file,
+                'size' => filesize($file),
+                'type' => 'image/png',
+            ],
+        ]);
+        $files = $this->createMock(AccountFileService::class);
+        $files->expects(self::never())->method('create');
+        $container = $this->buildContainer($request, $this->accessibleAccount() + [
+            AccountFileService::class => $files,
+        ]);
+
+        $this->expectOutputString('{"status":"ERROR","description":"File type not allowed","data":null}');
+        self::runApp($container);
+
+        self::assertSame(200, $container->get(Response::class)->code());
+    }
+
     /**
      * @return void
      * @throws ContainerExceptionInterface
@@ -364,11 +390,17 @@ class AccountFileTest extends IntegrationTestCase
      */
     private function outputCheckerSearch(string $output): void
     {
-        $crawler = new Crawler($output);
+        $crawler = new Crawler(json_decode($output, true, flags: JSON_THROW_ON_ERROR)['data']['html']);
         $filter = $crawler->filterXPath('//table/tbody//tr[string-length(@data-item-id) > 0]')
                           ->extract(['class']);
 
         self::assertCount(2, $filter);
+        $downloadStatuses = $crawler->filterXPath(
+            '//table/tbody//button[@data-onclick="file/download"]'
+            . '/following-sibling::*[1][@data-file-download-status and @role="status" and @aria-atomic="true"]'
+        );
+        self::assertCount(2, $downloadStatuses);
+        self::assertSame(['', ''], $downloadStatuses->each(static fn(Crawler $status): string => $status->text()));
     }
 
     /**
@@ -445,6 +477,12 @@ class AccountFileTest extends IntegrationTestCase
         $pdfDownloadBtn = $pdfRow->filterXPath('.//button[@type="button" and @data-onclick="file/download"]');
         self::assertCount(1, $pdfDownloadBtn);
         self::assertSame('Download File: ' . $longName, $pdfDownloadBtn->attr('aria-label'));
+        $downloadStatus = $pdfRow->filterXPath(
+            './/button[@data-onclick="file/download"]'
+            . '/following-sibling::*[1][@data-file-download-status and @role="status" and @aria-atomic="true"]'
+        );
+        self::assertCount(1, $downloadStatus);
+        self::assertSame('', $downloadStatus->text());
         self::assertCount(1, $pdfRow->filterXPath('.//button[@type="button" and @data-onclick="file/delete"]'));
 
         $txtRow = $rows->eq(1);

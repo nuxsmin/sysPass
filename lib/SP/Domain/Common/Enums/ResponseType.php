@@ -30,6 +30,7 @@ namespace SP\Domain\Common\Enums;
 enum ResponseType
 {
     case PLAIN_TEXT;
+    case BINARY;
     case JSON;
     case JSON_RPC;
     case CALLBACK;

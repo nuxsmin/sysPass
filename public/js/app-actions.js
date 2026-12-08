@@ -1808,6 +1808,8 @@ sysPass.Actions = function (log) {
         }
     };
 
+    const downloadStatusTimers = new WeakMap();
+
     /**
      * Objeto con las acciones de los archivos
      */
@@ -1839,33 +1841,38 @@ sysPass.Actions = function (log) {
                 showImageBox($obj, response.data.html);
             });
         },
-        download: function ($obj) {
+        download: async function ($obj) {
             log.info("file:download");
 
-            const fileType = $obj.data("item-type");
-            const url = sysPassApp.requests.getUrl(sysPassApp.util.getUrl(ajaxUrl.entrypoint,
-                {
-                    r: [$obj.data("action-route"), $obj.data("item-id")],
-                    sk: sysPassApp.sk.get()
-                }));
-
-            if (fileType.toUpperCase() === 'PDF') {
-                log.info("Opening PDF file in new window/tab");
-
-                window.open(url, '_blank');
+            if ($obj.attr("aria-busy") === "true") {
                 return;
             }
 
-            log.info("Downloading file");
-
-            $.fileDownload(url,
+            const url = sysPassApp.util.getUrl(ajaxUrl.entrypoint,
                 {
-                    httpMethod: "GET",
-                    successCallback: function (url) {
-                        sysPassApp.msg.ok(sysPassApp.config.LANG[72]);
-                    }
+                    r: [$obj.data("action-route"), $obj.data("item-id")]
+                });
+
+            $obj.attr("aria-busy", "true").attr("aria-disabled", "true");
+            const $status = $obj.next("[data-file-download-status]");
+            const status = $status[0];
+            clearTimeout(downloadStatusTimers.get(status));
+            downloadStatusTimers.delete(status);
+            $status.text(sysPassApp.config.LANG[79]);
+            let started;
+
+            try {
+                started = await sysPassApp.requests.downloadAttachment(url);
+            } finally {
+                $obj.removeAttr("aria-busy").removeAttr("aria-disabled");
+                $status.text(started ? sysPassApp.config.LANG[80] : "");
+                if (started && status) {
+                    downloadStatusTimers.set(status, setTimeout(() => {
+                        $status.text("");
+                        downloadStatusTimers.delete(status);
+                    }, 5000));
                 }
-            );
+            }
         },
         delete: function ($obj) {
             log.info("file:delete");

@@ -39,6 +39,84 @@ test("HTML page denial renders the server denial view without leaking the error 
 const require = createRequire(import.meta.url);
 require("../../public/js/app-requests.js");
 
+test("attachment download saves PDF bytes through a link in the current page", async function (t) {
+    const {requests} = setupRequests();
+    const pdf = new Blob(["%PDF-1.7"], {type: "application/pdf"});
+    const link = {click: t.mock.fn(), remove: t.mock.fn()};
+    const append = t.mock.fn();
+    const originalDocument = globalThis.document;
+    globalThis.document = {createElement: () => link, body: {append}};
+    t.after(() => { globalThis.document = originalDocument; });
+    const createUrl = t.mock.method(URL, "createObjectURL", () => "blob:local/pdf");
+    const revokeUrl = t.mock.method(URL, "revokeObjectURL", () => {});
+    t.mock.method(globalThis, "setTimeout", (callback) => callback());
+    const fetch = t.mock.method(globalThis, "fetch", async () => new Response(pdf, {
+        headers: {
+            "Content-Disposition": "attachment; filename=\"report;filename*=UTF-8''decoy.pdf\"; "
+                + "filename*=UTF-8''caf%C3%A9%20%26%20%22%E5%A0%B1%E5%91%8A%22%3B%20l%27%C3%A9t%C3%A9%20100%25.pdf"
+        }
+    }));
+
+    assert.equal(await requests.downloadAttachment("/index.php?r=accountFile/download/3"), true);
+
+    const [url, options] = fetch.mock.calls[0].arguments;
+    assert.equal(url, "https://localhost/index.php?r=accountFile/download/3");
+    assert.equal(options.headers["X-CSRF"], "csrf-token");
+    assert.equal(options.headers["X-Requested-With"], "XMLHttpRequest");
+    assert.equal(options.headers.Accept, "application/json");
+    assert.equal(options.cache, "no-store");
+    const downloadBlob = createUrl.mock.calls[0].arguments[0];
+    assert.equal(downloadBlob.type, "application/octet-stream");
+    assert.equal(await downloadBlob.text(), "%PDF-1.7");
+    assert.equal(link.href, "blob:local/pdf");
+    assert.equal(link.download, 'café & "報告"; l\'été 100%.pdf');
+    assert.deepEqual(append.mock.calls[0].arguments, [link]);
+    assert.equal(link.click.mock.callCount(), 1);
+    assert.equal(link.remove.mock.callCount(), 1);
+    assert.deepEqual(revokeUrl.mock.calls[0].arguments, ["blob:local/pdf"]);
+
+    fetch.mock.mockImplementationOnce(async () => new Response(pdf, {
+        headers: {
+            "Content-Disposition": "attachment; filename*=UTF-8''%ZZ; "
+                + "filename=\"report;filename*=UTF-8''decoy.pdf\""
+        }
+    }));
+    assert.equal(await requests.downloadAttachment("/index.php?r=accountFile/download/3"), true);
+    assert.equal(link.download, "report;filename*=UTF-8''decoy.pdf");
+});
+
+test("attachment download reports denied, unexpected and failed responses", async function (t) {
+    const {requests, record} = setupRequests();
+    const fetch = t.mock.method(globalThis, "fetch");
+    const save = t.mock.method(URL, "createObjectURL");
+    fetch.mock.mockImplementationOnce(async () => new Response("Permission denied"), 0);
+    fetch.mock.mockImplementationOnce(async () => new Response("Internal error", {
+        status: 500,
+        headers: {"Content-Disposition": 'attachment; filename="report.pdf"'}
+    }), 1);
+    fetch.mock.mockImplementationOnce(async () => { throw new TypeError("Connection lost"); }, 2);
+
+    for (let attempt = 0; attempt < 3; attempt++) {
+        assert.equal(await requests.downloadAttachment("/index.php?r=accountFile/download/3"), false);
+    }
+
+    assert.equal(save.mock.callCount(), 0);
+    assert.deepEqual(record.errorToasts, Array(3).fill("Unable to download the file"));
+    assert.equal(record.logoutCalls, 0);
+});
+
+test("attachment download delegates session expiry to the normal sign-in flow", async function (t) {
+    const {requests, record} = setupRequests();
+    const fetch = t.mock.method(globalThis, "fetch", async () => Response.json({status: 10}));
+
+    assert.equal(await requests.downloadAttachment("/index.php?r=accountFile/download/3"), false);
+    assert.equal(await requests.downloadAttachment("/index.php?r=accountFile/download/3"), false);
+
+    assert.equal(fetch.mock.callCount(), 1);
+    assert.equal(record.logoutCalls, 1);
+    assert.deepEqual(record.errorToasts, []);
+});
+
 function setupRequests(options) {
     const opts = options || {};
     const record = {
@@ -98,7 +176,7 @@ function setupRequests(options) {
         config: {
             APP_ROOT: "https://localhost",
             CSRF: "csrf-token",
-            LANG: {1: "An error occurred"}
+            LANG: {1: "An error occurred", 78: "Unable to download the file"}
         },
         util: {
             hash: {

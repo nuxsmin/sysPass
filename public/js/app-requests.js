@@ -331,6 +331,80 @@ sysPass.Requests = function (sysPassApp) {
         });
     };
 
+    const getAttachmentFilename = function (disposition) {
+        const parameters = disposition.matchAll(/;\s*([^=;\s]+)\s*=\s*(?:"((?:[^"\\]|\\.)*)"|([^;]*))/g);
+        let fallback = "";
+
+        for (const [, name, quoted, token] of parameters) {
+            const parameter = name.toLowerCase();
+            if (parameter === "filename") {
+                fallback = quoted === undefined ? token.trim() : quoted.replace(/\\(.)/g, "$1");
+            } else if (parameter === "filename*" && token !== undefined) {
+                const encoded = /^UTF-8'[^']*'([^\s]+)$/i.exec(token.trim());
+                if (encoded) {
+                    try {
+                        return decodeURIComponent(encoded[1]);
+                    } catch {
+                        // Continue looking for the fallback if the extended filename is malformed.
+                    }
+                }
+            }
+        }
+
+        return fallback;
+    };
+
+    const downloadAttachment = async function (url) {
+        if (loggingOut) {
+            return false;
+        }
+
+        const headers = {Accept: "application/json", "X-Requested-With": "XMLHttpRequest"};
+        if (sysPassApp.config.CSRF) {
+            headers["X-CSRF"] = sysPassApp.config.CSRF;
+        }
+
+        try {
+            const response = await fetch(getUrl(url), {headers, mode: "same-origin", cache: "no-store"});
+            const disposition = response.headers.get("Content-Disposition") || "";
+
+            if (!response.ok || !/^attachment(?:;|$)/i.test(disposition)) {
+                if (isSessionTimeoutResponse(await response.text())) {
+                    triggerLogout();
+                    return false;
+                }
+            } else {
+                const file = await response.blob();
+                if (loggingOut) {
+                    return false;
+                }
+
+                const link = document.createElement("a");
+                // iOS Safari can preview a PDF Blob even when the link has a download attribute.
+                const objectUrl = URL.createObjectURL(file.slice(0, file.size, "application/octet-stream"));
+                link.href = objectUrl;
+                link.download = getAttachmentFilename(disposition);
+                link.hidden = true;
+                try {
+                    document.body.append(link);
+                    link.click();
+                } finally {
+                    link.remove();
+                    // Give the browser time to consume the URL after dispatching the click.
+                    setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+                }
+                return true;
+            }
+        } catch {
+            // Report request, response and browser download errors through the same toast.
+        }
+
+        if (!loggingOut) {
+            sysPassApp.msg.error(sysPassApp.config.LANG[78] || sysPassApp.config.LANG[1]);
+        }
+        return false;
+    };
+
     /**
      * Realizar una acción mediante envío de eventos
      * @param opts
@@ -371,6 +445,7 @@ sysPass.Requests = function (sysPassApp) {
     return {
         getRequestOpts: getRequestOpts,
         getActionCall: getActionCall,
+        downloadAttachment: downloadAttachment,
         getActionEvent: getActionEvent,
         getUrl: getUrl,
         history: history
