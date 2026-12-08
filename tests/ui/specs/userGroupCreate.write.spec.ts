@@ -278,6 +278,42 @@ test('New Group Save rejects duplicate member IDs and preserves groups and membe
       expect(await readGroupRows(page, sk, existingName)).toEqual([]);
       expect(await readMemberIds(page, sk, id)).toEqual(editedMembers);
     });
+
+    await test.step('Opening the editor for a deleted group displays the server error', async () => {
+      const row = grid.locator(`tr[data-item-id="${id}"]`);
+      const edit = row.locator('[data-onclick="appMgmt/show"][data-action-route="userGroup/edit"]');
+      const removed = await page.request.get('/index.php', {
+        headers: { 'X-CSRF': csrf },
+        params: { r: `userGroup/delete/${id}`, sk, isAjax: '1' },
+      });
+      expect(removed.status()).toBe(200);
+      expect((await removed.json()).status).toBe('OK');
+      groupId = null;
+      const groupsAfterRemoval = await readGroupRows(page, sk);
+      expect(groupsAfterRemoval.some((group) => group.id === id)).toBe(false);
+
+      await expect(edit).toBeVisible();
+      await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
+      const openedAt = Date.now();
+      const [rejected] = await Promise.all([
+        page.waitForResponse((response) =>
+          response.request().method() === 'GET' && new URL(response.url()).searchParams.get('r') === `userGroup/edit/${id}`),
+        edit.click(),
+      ]);
+      const url = new URL(rejected.url());
+      expect(url.pathname).toBe('/index.php');
+      expect(url.searchParams.get('isAjax')).toBe('1');
+      expect(url.searchParams.get('sk') === sk, 'Edit must use the active session key').toBe(true);
+      expect(rejected.status()).toBe(200);
+      const error = await rejected.json();
+      expect(error).toEqual({ status: 'ERROR', description: 'Group not found', data: null });
+      await expect(page.locator('#toast-container .toast-error .toast-message')).toHaveText(error.description);
+      await tracker.waitForQuiet(openedAt);
+      await expect(form).toHaveCount(0);
+      await expect(edit).toBeVisible();
+      expect(tracker.actionCount('accessManager/index', openedAt)).toBe(0);
+      expect(await readGroupRows(page, sk)).toEqual(groupsAfterRemoval);
+    });
   } finally {
     page.off('request', recordRequest);
     tracker.dispose();

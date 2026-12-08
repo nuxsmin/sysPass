@@ -530,106 +530,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-BROWSER-WIRING-ADD-UI-FAILURE-TEST",
-    "category": "add_ui_failure_test",
-    "title": "Rejection for userGroup/edit",
-    "description": "Reviewed WIRING/WRITE and other committed browser specs for userGroup/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-ACCESS-SAVE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-USERGROUP-EDIT"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-REJECTION"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-REJECTION-BROWSER-WIRING"
-    ],
-    "gap_ids": [
-      "GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-REJECTION-BROWSER-WIRING"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-REJECTION-BROWSER-WIRING-1",
-      "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-REJECTION-BROWSER-WIRING-2"
-    ],
-    "missing": "Reviewed WIRING/WRITE and other committed browser specs for userGroup/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_wiring",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/UserGroup/EditController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Reviewed WIRING/WRITE and other committed browser specs for userGroup/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-BROWSER-WIRING-ADD-UI-WIRING-TEST",
-    "category": "add_ui_wiring_test",
-    "title": "Success for userGroup/edit",
-    "description": "Reviewed WIRING/WRITE and other committed browser specs for userGroup/edit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-ACCESS-SAVE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-USERGROUP-EDIT"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-SUCCESS-BROWSER-WIRING"
-    ],
-    "gap_ids": [
-      "GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-SUCCESS-BROWSER-WIRING"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-SUCCESS-BROWSER-WIRING-1",
-      "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-SUCCESS-BROWSER-WIRING-2"
-    ],
-    "missing": "Reviewed WIRING/WRITE and other committed browser specs for userGroup/edit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_wiring",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/UserGroup/EditController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Reviewed WIRING/WRITE and other committed browser specs for userGroup/edit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-BROWSER-WIRING-ADD-UI-FAILURE-TEST",
     "category": "add_ui_failure_test",
     "title": "Rejection for userProfile/create",
@@ -2290,6 +2190,7 @@
     "module": "administration",
     "production_files": [
       "app/modules/web/Controllers/UserGroup/EditController.php",
+      "app/modules/web/Presenters/Helpers/Grid/UserGroupGrid.php",
       "public/js/app-actions.js"
     ],
     "existing_test_files": [],

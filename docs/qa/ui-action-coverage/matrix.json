@@ -5393,24 +5393,30 @@
     {
       "id": "UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT",
       "interaction_id": "UI-ADM-ACCESS-SAVE",
-      "trigger": "`#data-table-tblUsers [data-onclick=\"appMgmt/show\"]`, `#data-table-tblGroups ...`, `#data-table-tblProfiles ...`; forms `#frmUsers`, `#frmGroups`, `#frmProfile`",
+      "trigger": "Rendered Edit Group row control in the Groups tab with data-onclick=\"appMgmt/show\" and data-action-route=\"userGroup/edit\"",
       "event": "click",
-      "context": "Create or edit a user, group or profile",
-      "handler": "`appMgmt.show` `public/js/app-actions.js:1221-1263`; `appMgmt.save` `1290-1296` then `tabs.save` `1166-1206`",
+      "context": "Open the editor for a User Group through Users and Accesses",
+      "handler": "`appMgmt.show`",
       "backend_action_ids": [
         "ACT-GET-USERGROUP-EDIT"
       ],
       "sources": [
         {
+          "path": "app/modules/web/Presenters/Helpers/Grid/UserGroupGrid.php",
+          "line": 204
+        },
+        {
           "path": "public/js/app-actions.js",
-          "line": 1221
+          "line": 2144
         }
       ],
       "observed_at_runtime": null,
-      "preconditions": "`USER_*` 701-707, `USERGROUP_*`, `USERPROFILE_*`; admin app",
-      "request_sequence": null,
-      "success": "200 + form; then `OK` + refresh the active tab",
-      "failure": "JSON `ERROR` via `msg.out`; form stays open",
+      "preconditions": "Active session with `GROUP_EDIT`",
+      "request_sequence": [
+        "GET userGroup/edit/{id}"
+      ],
+      "success": "Clicking the rendered Edit Group control sends GET userGroup/edit/{id} and receives HTTP 200 OK. The editor displays the stored group name and binds the POST form to appMgmt/save and userGroup/saveEdit/{id}.",
+      "failure": "Clicking Edit on the stale row for a deleted synthetic group sends GET userGroup/edit/{id} and receives HTTP 200 with a Group not found ERROR. The returned error toast appears, no editor opens, and the manager does not refresh. A fresh authorized search confirms the group stays absent and the remaining group list is unchanged.",
       "cancellation": null
     },
     {
@@ -23204,7 +23210,7 @@
       "binding_id": "UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT",
       "backend_action_id": "ACT-GET-USERGROUP-EDIT",
       "category": "success",
-      "expected_outcome": "200 + form; then `OK` + refresh the active tab",
+      "expected_outcome": "Clicking the rendered Edit Group control sends GET userGroup/edit/{id} and receives HTTP 200 OK. The editor displays the stored group name and binds the POST form to appMgmt/save and userGroup/saveEdit/{id}.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -23214,7 +23220,7 @@
       "binding_id": "UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT",
       "backend_action_id": "ACT-GET-USERGROUP-EDIT",
       "category": "rejection",
-      "expected_outcome": "JSON `ERROR` via `msg.out`; form stays open",
+      "expected_outcome": "Clicking Edit on the stale row for a deleted synthetic group sends GET userGroup/edit/{id} and receives HTTP 200 with a Group not found ERROR. The returned error toast appears, no editor opens, and the manager does not refresh. A fresh authorized search confirms the group stays absent and the remaining group list is unchanged.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -46180,16 +46186,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USERGROUPCREATE-WRITE-SPEC-TS-DUPLICATE-MEMBER-REJECTION-PRESERVATION"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-SUCCESS-BROWSER-WIRING-2",
+        "EV-USERGROUP-EDIT-OPEN-SUCCESS-REVIEWED",
+        "EV-USERGROUP-EDIT-OPEN-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "40693ba24fbe778cbcbcc6c8aa5e6a4321ffb1ac"
     },
     {
       "id": "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-REJECTION-BROWSER-WIRING",
@@ -46197,16 +46206,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USERGROUPCREATE-WRITE-SPEC-TS-DUPLICATE-MEMBER-REJECTION-PRESERVATION"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-REJECTION-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-REJECTION-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-REJECTION-BROWSER-WIRING-2",
+        "EV-USERGROUP-EDIT-OPEN-REJECTION-REVIEWED",
+        "EV-USERGROUP-EDIT-OPEN-REJECTION-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "40693ba24fbe778cbcbcc6c8aa5e6a4321ffb1ac"
     },
     {
       "id": "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-SUCCESS-BROWSER-WIRING",
@@ -65977,7 +65989,7 @@
       },
       "case": "New Group Save rejects duplicate member IDs and preserves groups and memberships",
       "layer": "browser_wiring",
-      "assertions": "Click the rendered New Group control in the Groups tab. GET userGroup/create returns HTTP 200 with application status OK and opens an editable #frmGroups bound to appMgmt/save and userGroup/saveCreate. The fixture administrator opens the rendered New Group control and selects a member. Since Selectize keeps selections unique, the test appends one hidden duplicate users[] field before clicking the rendered Save button for #frmGroups. Assert one POST with both copies of the member ID and the real HTTP 200 ERROR envelope with Integrity constraint and a duplicate-membership detail. Assert the returned error toast, retained form values, and no success toast or Access Manager refresh. Independent authorized userGroup/search and userGroup/edit requests verify the same group list and synthetic control group membership, and no group with the rejected name. Clicking Save in the rendered group editor sends one authenticated POST to the exact group ID with its corrected name, description and members. HTTP 200 OK renders the success toast, closes the editor, and refreshes the same tab once. Submitting the name of a different existing group sends one live POST and receives HTTP 200 ERROR with Duplicated group name and null data. The error toast appears, draft fields and members are retained, and Save stays enabled without a success toast or tab refresh. Independent group and membership reads confirm preservation. After the rendered Save, independent authorized group search finds the same ID under the new name with the updated description and no result for the prior name. A fresh authorized edit GET shows the added member and existing member. The rendered New Group Save submits exactly one authenticated form POST with name, description and one selected member. The exact HTTP 200 OK response produces the matching toast, closes the editor, and refreshes the same tab once. An independent authorized search finds no group under the synthetic name before submission. After rendered Save, a fresh search returns exactly one matching group with the requested name and description. The refreshed grid contains that same ID and an independent authorized edit GET confirms the selected membership.",
+      "assertions": "Click the rendered New Group control in the Groups tab. GET userGroup/create returns HTTP 200 with application status OK and opens an editable #frmGroups bound to appMgmt/save and userGroup/saveCreate. The fixture administrator opens the rendered New Group control and selects a member. Since Selectize keeps selections unique, the test appends one hidden duplicate users[] field before clicking the rendered Save button for #frmGroups. Assert one POST with both copies of the member ID and the real HTTP 200 ERROR envelope with Integrity constraint and a duplicate-membership detail. Assert the returned error toast, retained form values, and no success toast or Access Manager refresh. Independent authorized userGroup/search and userGroup/edit requests verify the same group list and synthetic control group membership, and no group with the rejected name. Clicking Save in the rendered group editor sends one authenticated POST to the exact group ID with its corrected name, description and members. HTTP 200 OK renders the success toast, closes the editor, and refreshes the same tab once. Submitting the name of a different existing group sends one live POST and receives HTTP 200 ERROR with Duplicated group name and null data. The error toast appears, draft fields and members are retained, and Save stays enabled without a success toast or tab refresh. Independent group and membership reads confirm preservation. After the rendered Save, independent authorized group search finds the same ID under the new name with the updated description and no result for the prior name. A fresh authorized edit GET shows the added member and existing member. The rendered New Group Save submits exactly one authenticated form POST with name, description and one selected member. The exact HTTP 200 OK response produces the matching toast, closes the editor, and refreshes the same tab once. An independent authorized search finds no group under the synthetic name before submission. After rendered Save, a fresh search returns exactly one matching group with the requested name and description. The refreshed grid contains that same ID and an independent authorized edit GET confirms the selected membership. Clicking the rendered Edit Group control sends GET userGroup/edit/{id} and receives HTTP 200 OK. The editor displays the stored group name and binds the POST form to appMgmt/save and userGroup/saveEdit/{id}. Clicking Edit on the stale row for a deleted synthetic group sends GET userGroup/edit/{id} and receives HTTP 200 with a Group not found ERROR. The returned error toast appears, no editor opens, and the manager does not refresh. A fresh authorized search confirms the group stays absent and the remaining group list is unchanged.",
       "mocking": "No request interception. The test form adds a duplicate member field; requests and responses use the live Web app and disposable synthetic data.",
       "real_persistence": true,
       "independent_read_back": true,
@@ -65989,7 +66001,9 @@
         "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT-READ-BACK-BROWSER-WRITE",
         "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-READ-BACK-BROWSER-WRITE",
-        "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-CREATE-SUCCESS-BROWSER-WIRING"
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-CREATE-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-REJECTION-BROWSER-WIRING"
       ]
     },
     {
@@ -149524,6 +149538,78 @@
       "case_titles": [
         "New Group Save rejects duplicate member IDs and preserves groups and memberships"
       ]
+    },
+    {
+      "id": "EV-USERGROUP-EDIT-OPEN-SUCCESS-REVIEWED",
+      "type": "source_inspection",
+      "commit": "40693ba24fbe778cbcbcc6c8aa5e6a4321ffb1ac",
+      "test_id": "TEST-USERGROUPCREATE-WRITE-SPEC-TS-DUPLICATE-MEMBER-REJECTION-PRESERVATION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/userGroupCreate.write.spec.ts",
+        "line": 196
+      },
+      "run_id": null,
+      "detail": "Clicking the rendered Edit Group control sends GET userGroup/edit/{id} and receives HTTP 200 OK. The editor displays the stored group name and binds the POST form to appMgmt/save and userGroup/saveEdit/{id}.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERGROUP-EDIT-OPEN-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "40693ba24fbe778cbcbcc6c8aa5e6a4321ffb1ac",
+      "test_id": "TEST-USERGROUPCREATE-WRITE-SPEC-TS-DUPLICATE-MEMBER-REJECTION-PRESERVATION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/userGroupCreate.write.spec.ts",
+        "line": 48
+      },
+      "run_id": "RUN-UI-WRITE-USERGROUP-EDIT-OPEN-20261208",
+      "detail": "Sanitized summary and JUnit show a first-attempt Chromium pass of the case containing this assertion.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New Group Save rejects duplicate member IDs and preserves groups and memberships"
+      ]
+    },
+    {
+      "id": "EV-USERGROUP-EDIT-OPEN-REJECTION-REVIEWED",
+      "type": "source_inspection",
+      "commit": "40693ba24fbe778cbcbcc6c8aa5e6a4321ffb1ac",
+      "test_id": "TEST-USERGROUPCREATE-WRITE-SPEC-TS-DUPLICATE-MEMBER-REJECTION-PRESERVATION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/userGroupCreate.write.spec.ts",
+        "line": 282
+      },
+      "run_id": null,
+      "detail": "Clicking Edit on the stale row for a deleted synthetic group sends GET userGroup/edit/{id} and receives HTTP 200 with a Group not found ERROR. The returned error toast appears, no editor opens, and the manager does not refresh. A fresh authorized search confirms the group stays absent and the remaining group list is unchanged.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERGROUP-EDIT-OPEN-REJECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "40693ba24fbe778cbcbcc6c8aa5e6a4321ffb1ac",
+      "test_id": "TEST-USERGROUPCREATE-WRITE-SPEC-TS-DUPLICATE-MEMBER-REJECTION-PRESERVATION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/userGroupCreate.write.spec.ts",
+        "line": 48
+      },
+      "run_id": "RUN-UI-WRITE-USERGROUP-EDIT-OPEN-20261208",
+      "detail": "Sanitized summary and JUnit show a first-attempt Chromium pass of the case containing this assertion.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New Group Save rejects duplicate member IDs and preserves groups and memberships"
+      ]
     }
   ],
   "gaps": [
@@ -152801,26 +152887,6 @@
       "blocking_ids": [
         "BLOCK-USERGROUP-CREATE-OPEN-REJECTION-FIXTURE"
       ],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for userGroup/edit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for userGroup/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
       "security": false
     },
     {
@@ -166958,6 +167024,37 @@
       "notes": "PHP 8.3.12 and PHPUnit 12.5.43 passed 110 tests with 598 assertions against the recorded base plus the working-tree test changes. The first sandboxed invocation was denied access to the Docker socket. The same ephemeral PHP wrapper passed with elevated sandbox permissions.",
       "artifact": null,
       "commit": "8d4f2926918a1f553397e3f1dc8698733a9d3a07"
+    },
+    {
+      "id": "RUN-UI-WRITE-USERGROUP-EDIT-OPEN-SETUP-20261208",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=userGroupCreate.write.spec.ts taskset -c 0-3 .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": null,
+      "notes": "The sandbox could not access the Docker socket. Setup reported the PHP image unavailable before any browser cases ran. Docker image listing confirmed the socket permission error.",
+      "artifact": "tests/ui/summaries/tier-write/ui-smoke.setup-20261208T142048Z-8/run-summary.json",
+      "commit": "40693ba24fbe778cbcbcc6c8aa5e6a4321ffb1ac",
+      "external_run_id": "ui-smoke.setup-20261208T142048Z-8",
+      "artifact_sha256": "534baf30c8a036714283348fa40e1202b3025f353fc59ec0c4c16980c25ad242"
+    },
+    {
+      "id": "RUN-UI-WRITE-USERGROUP-EDIT-OPEN-20261208",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=userGroupCreate.write.spec.ts taskset -c 0-3 .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The approved reporting-only run used a disposable instance and the recorded base plus the working-tree spec changes. The single selected Chromium case passed on its first attempt. The WRITE selection is partial by design.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.WiZ5ea-20261208T142139Z/run-summary.json",
+      "commit": "40693ba24fbe778cbcbcc6c8aa5e6a4321ffb1ac",
+      "external_run_id": "sp-ui-smoke.WiZ5ea-20261208T142139Z",
+      "artifact_sha256": "dad550de7435133f936bf90ff63d3e493aa0d6118e20104a3730ce18bae7848b",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.WiZ5ea-20261208T142139Z/junit.xml",
+      "case_artifact_sha256": "1344b8397890a8b2f03bea0b6e2479f0db8282c66269f7a032d5387ecaeec900"
     }
   ],
   "unmapped_routes": [

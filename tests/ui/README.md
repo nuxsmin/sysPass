@@ -207,7 +207,11 @@ are unchanged. The Edit Group step uses that same group. It submits a name
 already assigned to another group and checks the live error, retained form
 values, and preserved stored state. It then saves a unique name, checks the
 active-tab refresh, and reads the new description and membership through
-fresh authorized requests. Set `SP_UI_SPECS=userGroupCreate.write.spec.ts` to
+fresh authorized requests. The test then deletes the synthetic group and
+clicks Edit on its stale row. It checks the live error toast, verifies that
+the editor stays closed, and uses a fresh authorized search to confirm the
+group remains absent and the remaining group list is unchanged.
+Set `SP_UI_SPECS=userGroupCreate.write.spec.ts` to
 run this spec alone.
 
 The Profile spec creates a disposable profile through the rendered New

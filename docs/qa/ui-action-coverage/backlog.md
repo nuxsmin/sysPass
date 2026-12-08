@@ -116,32 +116,6 @@ Exercise a real rejection of GET userGroup/create through the rendered New Group
 - Blockers — BLOCK-USERGROUP-CREATE-OPEN-REJECTION-FIXTURE
 - Acceptance — Exercise a real rejection of GET userGroup/create through the rendered New Group control. Assert the returned error toast and absence of the editor. The existing duplicate-member case rejects POST userGroup/saveCreate after the form opens. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for userGroup/edit
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for userGroup/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT
-- Traceability — REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-REJECTION-BROWSER-WIRING, GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/UserGroup/EditController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for userGroup/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for userGroup/edit
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for userGroup/edit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT
-- Traceability — REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/UserGroup/EditController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for userGroup/edit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for userProfile/create
 
 Resolve the exact missing evidence described for this scenario.
@@ -603,7 +577,7 @@ This broad rejection row does not identify a concrete non-authorization failure 
 - Category and status — `resolve_undefined_contract`, `open`
 - Scope — UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT
 - Traceability — REQ-ACT-GET-USERGROUP-EDIT-REJECTION-PHP-HTTP, GAP-ACT-GET-USERGROUP-EDIT-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/UserGroup/EditController.php, public/js/app-actions.js
+- Sources — app/modules/web/Controllers/UserGroup/EditController.php, app/modules/web/Presenters/Helpers/Grid/UserGroupGrid.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
 
