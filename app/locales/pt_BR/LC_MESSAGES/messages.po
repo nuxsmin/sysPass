@@ -1540,13 +1540,17 @@ msgstr "Campo actualizado"
 msgid "View Field"
 msgstr "View Field"
 
-#: app/modules/web/Controllers/ErrorController.php:107
-msgid "Application on maintenance"
-msgstr "Application on maintenance"
+#: app/modules/web/themes/material-blue/views/error/error-maintenance.inc
+msgid "Under maintenance"
+msgstr "Em manutenção"
 
-#: app/modules/web/Controllers/ErrorController.php:108
-msgid "It will be running shortly"
-msgstr "It will be running shortly"
+#: app/modules/web/themes/material-blue/views/error/error-maintenance.inc
+msgid "sysPass is temporarily unavailable. Please try again later."
+msgstr "O sysPass está temporariamente indisponível. Tente novamente mais tarde."
+
+#: app/modules/web/themes/material-blue/views/error/error-maintenance.inc
+msgid "Try again"
+msgstr "Tentar novamente"
 
 #: app/modules/web/Controllers/ErrorController.php:123
 #: lib/SP/Services/Install/MySQL.php:363

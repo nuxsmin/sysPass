@@ -1546,13 +1546,17 @@ msgstr "項目を更新"
 msgid "View Field"
 msgstr "項目を表示"
 
-#: app/modules/web/Controllers/ErrorController.php:107
-msgid "Application on maintenance"
-msgstr "現在メンテナンス中です"
+#: app/modules/web/themes/material-blue/views/error/error-maintenance.inc
+msgid "Under maintenance"
+msgstr "メンテナンス中"
 
-#: app/modules/web/Controllers/ErrorController.php:108
-msgid "It will be running shortly"
-msgstr "もうしばらくお待ちください"
+#: app/modules/web/themes/material-blue/views/error/error-maintenance.inc
+msgid "sysPass is temporarily unavailable. Please try again later."
+msgstr "sysPass は一時的にご利用いただけません。しばらくしてからもう一度お試しください。"
+
+#: app/modules/web/themes/material-blue/views/error/error-maintenance.inc
+msgid "Try again"
+msgstr "再試行"
 
 #: app/modules/web/Controllers/ErrorController.php:123
 #: lib/SP/Services/Install/MySQL.php:363

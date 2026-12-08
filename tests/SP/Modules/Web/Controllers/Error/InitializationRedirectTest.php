@@ -52,7 +52,7 @@ final class InitializationRedirectTest extends IntegrationTestCase
         }
 
         self::assertSame(200, $container->get(Response::class)->code());
-        self::assertStringContainsString('Application on maintenance', $output);
+        self::assertStringContainsString('Under maintenance', $output);
     }
 
     public static function databaseFailures(): array

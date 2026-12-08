@@ -1581,14 +1581,17 @@ msgstr "Felt opdateret"
 msgid "View Field"
 msgstr "Vis felt"
 
-#: app/modules/web/Controllers/ErrorController.php:107
-#, fuzzy
-msgid "Application on maintenance"
-msgstr "Applikationen er i vedligeholdelsestilstand"
+#: app/modules/web/themes/material-blue/views/error/error-maintenance.inc
+msgid "Under maintenance"
+msgstr "Under vedligeholdelse"
 
-#: app/modules/web/Controllers/ErrorController.php:108
-msgid "It will be running shortly"
-msgstr "Den er snart i drift"
+#: app/modules/web/themes/material-blue/views/error/error-maintenance.inc
+msgid "sysPass is temporarily unavailable. Please try again later."
+msgstr "sysPass er midlertidigt utilgængelig. Prøv igen senere."
+
+#: app/modules/web/themes/material-blue/views/error/error-maintenance.inc
+msgid "Try again"
+msgstr "Prøv igen"
 
 #: app/modules/web/Controllers/ErrorController.php:123
 #: lib/SP/Services/Install/MySQL.php:363

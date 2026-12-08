@@ -124,6 +124,20 @@ The current checkout's [`getContent`](../../public/js/app-actions.js) replaces
 in-app Back control. Verify browser history separately for any new or changed
 addressable view.
 
+## Maintenance page
+
+The public maintenance page uses the shared header and footer. **Try again**
+submits an empty native GET form to the current deployment path, clearing the
+maintenance route query and entering the normal application flow. The form
+can run with JavaScript disabled and carries no previous route or payload.
+The [HTTP integration test](../../tests/SP/Modules/Web/Controllers/Error/HttpInitializationRedirectTest.php)
+exercises the initialization paths with maintenance enabled and disabled.
+
+The existing maintenance redirect returns HTTP 302 and the status page
+returns HTTP 200. Its public layout allows storage but requires revalidation.
+Review maintenance signaling (HTTP 503 and cache policy) separately from the
+page presentation. The page has no reliable recovery estimate.
+
 ## Implement tabs within one screen
 
 1. Use tabs for related, peer panels where the user needs one panel at a time.
