@@ -39936,18 +39936,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-EVENTLOGDBINTEGRATIONTEST-PHP-SEARCHFILTERSANDHYDRATESFIXTUREROWS"
+        "TEST-EVENTLOGDBINTEGRATIONTEST-PHP-SEARCHFILTERSANDHYDRATESFIXTUREROWS",
+        "TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-AUTHORIZEDEVENTLOGSEARCHRENDERSTHERETURNEDEVENT"
       ],
       "evidence_ids": [
         "EV-TEST-EVENTLOGDBINTEGRATIONTEST-PHP-SEARCHFILTERSANDHYDRATESFIXTUREROWS",
-        "EV-TEST-EVENTLOGDBINTEGRATIONTEST-PHP-SEARCHFILTERSANDHYDRATESFIXTUREROWS-CURRENT"
+        "EV-TEST-EVENTLOGDBINTEGRATIONTEST-PHP-SEARCHFILTERSANDHYDRATESFIXTUREROWS-CURRENT",
+        "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-AUTHORIZEDEVENTLOGSEARCHRENDERSTHERETURNEDEVENT-SOURCE-EVENTLOG-SEARCH-BOUNDARY",
+        "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-AUTHORIZEDEVENTLOGSEARCHRENDERSTHERETURNEDEVENT-RUN-EVENTLOG-SEARCH-BOUNDARY"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-EVENTLOG-SEARCH-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "de904e338e50a216efd9c7528503ce6fadcb470f"
     },
     {
       "id": "REQ-ACT-GET-EVENTLOG-SEARCH-REJECTION-PHP-HTTP",
@@ -39974,18 +39976,23 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-EVENTLOGDBINTEGRATIONTEST-PHP-SEARCHISDENIEDWITHOUTEVENTLOGSEARCHACCESS"
+        "TEST-EVENTLOGDBINTEGRATIONTEST-PHP-SEARCHISDENIEDWITHOUTEVENTLOGSEARCHACCESS",
+        "TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSSECURITYROUTES",
+        "TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDEVENTLOGINDEXSEARCHANDTRACKACTIONSUNDERREALACL"
       ],
       "evidence_ids": [
         "EV-TEST-EVENTLOGDBINTEGRATIONTEST-PHP-SEARCHISDENIEDWITHOUTEVENTLOGSEARCHACCESS",
-        "EV-TEST-EVENTLOGDBINTEGRATIONTEST-PHP-SEARCHISDENIEDWITHOUTEVENTLOGSEARCHACCESS-CURRENT"
+        "EV-TEST-EVENTLOGDBINTEGRATIONTEST-PHP-SEARCHISDENIEDWITHOUTEVENTLOGSEARCHACCESS-CURRENT",
+        "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSSECURITYROUTES-SOURCE-EVENTLOG-SEARCH-BOUNDARY",
+        "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSSECURITYROUTES-RUN-EVENTLOG-SEARCH-BOUNDARY",
+        "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDEVENTLOGINDEXSEARCHANDTRACKACTIONSUNDERREALACL-SOURCE-EVENTLOG-SEARCH-BOUNDARY",
+        "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDEVENTLOGINDEXSEARCHANDTRACKACTIONSUNDERREALACL-RUN-EVENTLOG-SEARCH-BOUNDARY"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-EVENTLOG-SEARCH-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "de904e338e50a216efd9c7528503ce6fadcb470f"
     },
     {
       "id": "REQ-ACT-GET-TRACK-SEARCH-SUCCESS-PHP-HTTP",
@@ -60377,7 +60384,8 @@
         "REQ-ACT-POST-TRACK-CLEAR-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-TRACK-SEARCH-REJECTION-PHP-HTTP",
         "REQ-ACT-GET-TRACK-SEARCH-AUTHORIZATION-PHP-HTTP",
-        "REQ-ACT-GET-EVENTLOG-SEARCH-REJECTION-PHP-HTTP"
+        "REQ-ACT-GET-EVENTLOG-SEARCH-REJECTION-PHP-HTTP",
+        "REQ-ACT-GET-EVENTLOG-SEARCH-AUTHORIZATION-PHP-HTTP"
       ]
     },
     {
@@ -61083,7 +61091,8 @@
       "requirement_ids": [
         "REQ-ACT-POST-EVENTLOG-CLEAR-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-SECURITYMANAGER-INDEX-AUTHORIZATION-PHP-HTTP",
-        "REQ-ACT-POST-TRACK-CLEAR-AUTHORIZATION-PHP-HTTP"
+        "REQ-ACT-POST-TRACK-CLEAR-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-EVENTLOG-SEARCH-AUTHORIZATION-PHP-HTTP"
       ]
     },
     {
@@ -69031,6 +69040,23 @@
       "requirement_ids": [
         "REQ-ACT-GET-AUTHTOKEN-SEARCH-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-AUTHTOKEN-SEARCH-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-AUTHORIZEDEVENTLOGSEARCHRENDERSTHERETURNEDEVENT",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php",
+        "line": 166
+      },
+      "case": "authorizedEventlogSearchRendersTheReturnedEvent",
+      "layer": "php_http",
+      "assertions": "A completed non-admin session with event-log permission passes the real ACL. The service receives the GET search term and default pagination exactly once. HTTP 200 returns JSON OK with data.html containing the event-log grid and the synthetic event action, login and description.",
+      "mocking": "Synthetic session and substituted EventlogService with real ACL and rendering.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-EVENTLOG-SEARCH-SUCCESS-PHP-HTTP"
       ]
     }
   ],
@@ -152466,6 +152492,114 @@
       "run_id": "RUN-AUTHTOKEN-SEARCH-AUTHORIZATION-SUCCESS-HTTP",
       "detail": "All four focused HTTP cases passed with 18 assertions in Docker PHP.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSSECURITYROUTES-SOURCE-EVENTLOG-SEARCH-BOUNDARY",
+      "type": "source_inspection",
+      "commit": "de904e338e50a216efd9c7528503ce6fadcb470f",
+      "test_id": "TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSSECURITYROUTES",
+      "requirement_ids": [
+        "REQ-ACT-GET-EVENTLOG-SEARCH-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php",
+        "line": 102
+      },
+      "detail": "The explicit GET eventlog/search dataset dispatches anonymous and incomplete sessions. Both produce an empty response body and neither invokes EventlogService::search.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSSECURITYROUTES-RUN-EVENTLOG-SEARCH-BOUNDARY",
+      "type": "local_test_execution",
+      "commit": "de904e338e50a216efd9c7528503ce6fadcb470f",
+      "test_id": "TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSSECURITYROUTES",
+      "requirement_ids": [
+        "REQ-ACT-GET-EVENTLOG-SEARCH-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-HTTP-EVENTLOG-SEARCH-BOUNDARY",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php",
+        "line": 102
+      },
+      "detail": "Passed in SecurityOperationsBoundaryTest.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "anonymousAndIncompleteSessionsAreBlockedAcrossSecurityRoutes with data set \"eventlog/search\""
+      ]
+    },
+    {
+      "id": "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDEVENTLOGINDEXSEARCHANDTRACKACTIONSUNDERREALACL-SOURCE-EVENTLOG-SEARCH-BOUNDARY",
+      "type": "source_inspection",
+      "commit": "de904e338e50a216efd9c7528503ce6fadcb470f",
+      "test_id": "TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDEVENTLOGINDEXSEARCHANDTRACKACTIONSUNDERREALACL",
+      "requirement_ids": [
+        "REQ-ACT-GET-EVENTLOG-SEARCH-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php",
+        "line": 127
+      },
+      "detail": "The exact GET route with a completed non-admin session and blank profile uses the real ACL, returns a JSON ERROR permission denial, and never invokes EventlogService::search. The list route has no individual resource identifier.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDEVENTLOGINDEXSEARCHANDTRACKACTIONSUNDERREALACL-RUN-EVENTLOG-SEARCH-BOUNDARY",
+      "type": "local_test_execution",
+      "commit": "de904e338e50a216efd9c7528503ce6fadcb470f",
+      "test_id": "TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDEVENTLOGINDEXSEARCHANDTRACKACTIONSUNDERREALACL",
+      "requirement_ids": [
+        "REQ-ACT-GET-EVENTLOG-SEARCH-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-HTTP-EVENTLOG-SEARCH-BOUNDARY",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php",
+        "line": 127
+      },
+      "detail": "Passed in SecurityOperationsBoundaryTest.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "unprivilegedUserIsDeniedEventlogIndexSearchAndTrackActionsUnderRealAcl"
+      ]
+    },
+    {
+      "id": "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-AUTHORIZEDEVENTLOGSEARCHRENDERSTHERETURNEDEVENT-SOURCE-EVENTLOG-SEARCH-BOUNDARY",
+      "type": "source_inspection",
+      "commit": "de904e338e50a216efd9c7528503ce6fadcb470f",
+      "test_id": "TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-AUTHORIZEDEVENTLOGSEARCHRENDERSTHERETURNEDEVENT",
+      "requirement_ids": [
+        "REQ-ACT-GET-EVENTLOG-SEARCH-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php",
+        "line": 166
+      },
+      "detail": "A completed non-admin session with event-log permission passes the real ACL. The service receives the GET search term and default pagination exactly once. HTTP 200 returns JSON OK with data.html containing the event-log grid and the synthetic event action, login and description.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-AUTHORIZEDEVENTLOGSEARCHRENDERSTHERETURNEDEVENT-RUN-EVENTLOG-SEARCH-BOUNDARY",
+      "type": "local_test_execution",
+      "commit": "de904e338e50a216efd9c7528503ce6fadcb470f",
+      "test_id": "TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-AUTHORIZEDEVENTLOGSEARCHRENDERSTHERETURNEDEVENT",
+      "requirement_ids": [
+        "REQ-ACT-GET-EVENTLOG-SEARCH-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-HTTP-EVENTLOG-SEARCH-BOUNDARY",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php",
+        "line": 166
+      },
+      "detail": "Passed in SecurityOperationsBoundaryTest.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "authorizedEventlogSearchRendersTheReturnedEvent"
+      ]
     }
   ],
   "gaps": [
@@ -153310,16 +153444,6 @@
       "security": true
     },
     {
-      "id": "GAP-ACT-GET-EVENTLOG-SEARCH-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-EVENTLOG-SEARCH-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-ACT-GET-EVENTLOG-SEARCH-REJECTION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-EVENTLOG-SEARCH-REJECTION-PHP-HTTP"
@@ -153328,16 +153452,6 @@
       "description": "Explicit GET case uses the real ACL, asserts an ERROR denial response and requires the substituted search service not to run. Extend the remaining requirement only where the cited assertions fall short.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-EVENTLOG-SEARCH-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-EVENTLOG-SEARCH-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert required session, ACL and resource constraints at the request boundary.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-GET-TRACK-SEARCH-SUCCESS-PHP-HTTP",
@@ -170011,6 +170125,21 @@
       "artifact": null,
       "commit": "b2db1802cd7ab4d818a43faabf8f145d5dd1501c",
       "notes": "152 tests and 941 assertions passed. Executed via the ephemeral Docker PHP wrapper with the working-tree test addition."
+    },
+    {
+      "id": "RUN-PHP-HTTP-EVENTLOG-SEARCH-BOUNDARY",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHP 8.3.12 and PHPUnit 12.5.43. Fifteen tests and 93 assertions passed on the working tree at the recorded base commit. Synthetic sessions and substituted search service. MariaDB and browser tests were not rerun.",
+      "artifact": null,
+      "commit": "de904e338e50a216efd9c7528503ce6fadcb470f"
     }
   ],
   "unmapped_routes": [

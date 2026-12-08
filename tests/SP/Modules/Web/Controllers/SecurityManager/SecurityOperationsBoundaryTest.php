@@ -38,9 +38,11 @@ use SP\Domain\Core\Acl\AclInterface;
 use SP\Domain\Core\Acl\ActionsInterface;
 use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Context\SessionContext;
+use SP\Domain\Core\Dtos\ItemSearchDto;
 use SP\Domain\Core\Events\EventDispatcherInterface;
 use SP\Domain\Core\Exceptions\NoSuchItemException;
 use SP\Domain\Database\Dtos\QueryResult;
+use SP\Domain\Security\Models\Eventlog;
 use SP\Domain\Security\Ports\EventlogService;
 use SP\Domain\Security\Ports\TrackService;
 use SP\Domain\User\Dtos\UserDto;
@@ -158,6 +160,38 @@ final class SecurityOperationsBoundaryTest extends IntegrationTestCase
             self::assertSame('ERROR', $json['status'] ?? null, $route);
             self::assertSame('You don\'t have permission to do this operation', $json['description'] ?? null, $route);
         }
+    }
+
+    #[Test]
+    public function authorizedEventlogSearchRendersTheReturnedEvent(): void
+    {
+        $event = new Eventlog([
+            'id' => 42,
+            'date' => 1527720053,
+            'level' => 'INFO',
+            'action' => 'fixture.eventlog.search',
+            'login' => 'fixture-log-user',
+            'ipAddress' => '192.0.2.42',
+            'description' => 'Synthetic event log search result',
+        ]);
+        $eventlog = $this->createMock(EventlogService::class);
+        $eventlog->expects(self::once())
+            ->method('search')
+            ->with(new ItemSearchDto('fixture', 0, 10))
+            ->willReturn(QueryResult::withTotalNumRows([$event], 1));
+
+        $result = $this->dispatchWeb('get', 'eventlog/search', [], [
+            EventlogService::class => $eventlog,
+        ], ['search' => 'fixture']);
+
+        self::assertSame(200, $result['code']);
+        $json = json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame('OK', $json['status']);
+        self::assertIsString($json['data']['html']);
+        self::assertStringContainsString('tblEventLog', $json['data']['html']);
+        self::assertStringContainsString('fixture.eventlog.search', $json['data']['html']);
+        self::assertStringContainsString('fixture-log-user', $json['data']['html']);
+        self::assertStringContainsString('Synthetic event log search result', $json['data']['html']);
     }
 
     #[Test]
@@ -332,11 +366,17 @@ final class SecurityOperationsBoundaryTest extends IntegrationTestCase
     /**
      * @param array<string, mixed> $post
      * @param array<class-string, mixed> $overrides
+     * @param array<string, mixed> $query
      * @return array{body: string, code: int}
      */
-    private function dispatchWeb(string $method, string $route, array $post = [], array $overrides = []): array
-    {
-        $request = IntegrationTestCase::buildRequest($method, 'index.php', ['r' => $route], $post);
+    private function dispatchWeb(
+        string $method,
+        string $route,
+        array $post = [],
+        array $overrides = [],
+        array $query = []
+    ): array {
+        $request = IntegrationTestCase::buildRequest($method, 'index.php', ['r' => $route] + $query, $post);
 
         $user = $this->sessionUser ?? $this->makeUserDto(1, false);
         $profile = $this->sessionProfile ?? new ProfileData();

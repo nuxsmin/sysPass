@@ -561,19 +561,6 @@ The routed GET incomplete-session check passed and asserts the exact locked time
 
 ## P2 / security_review / php_http / administration
 
-### TASK-ACT-GET-EVENTLOG-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for eventlog/search
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the response contract and action-specific observable result. Explicit GET case uses the real ACL, asserts an ERROR denial response and requires the substituted search service not to run. Extend the remaining requirement only where the cited assertions fall short. Assert required session, ACL and resource constraints at the request boundary.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-AUDIT-REFRESH-B-EVENTLOG-SEARCH, UI-ADM-GRID-SEARCH-NAV-B-EVENTLOG-SEARCH-PAGER, UI-ADM-GRID-SEARCH-NAV-B-EVENTLOG-SEARCH-SEARCH
-- Traceability — REQ-ACT-GET-EVENTLOG-SEARCH-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-EVENTLOG-SEARCH-REJECTION-PHP-HTTP, REQ-ACT-GET-EVENTLOG-SEARCH-SUCCESS-PHP-HTTP, GAP-ACT-GET-EVENTLOG-SEARCH-SUCCESS-PHP-HTTP, GAP-ACT-GET-EVENTLOG-SEARCH-REJECTION-PHP-HTTP, GAP-ACT-GET-EVENTLOG-SEARCH-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Eventlog/SearchController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Eventlog/EventlogDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php
-- Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. Explicit GET case uses the real ACL, asserts an ERROR denial response and requires the substituted search service not to run. Extend the remaining requirement only where the cited assertions fall short. Assert required session, ACL and resource constraints at the request boundary. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-NOTIFICATION-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization for notification/search
 
 Resolve the exact missing evidence described for this scenario.
@@ -1963,6 +1950,19 @@ GET customField/search defines no non-authorization validation or business rejec
 - Sources — app/modules/web/Controllers/SearchGridControllerBase.php, app/modules/web/Presenters/Helpers/Grid/CustomFieldGrid.php, app/modules/web/themes/material-blue/views/grid/datagrid-grid.inc, app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc, public/js/app-actions.js
 - Blockers — —
 - Acceptance — GET customField/search defines no non-authorization validation or business rejection. After the session and CUSTOMFIELD_SEARCH checks, it reads filter and paging parameters, runs the read query and returns JSON OK with a grid, including when no fields match. Unexpected query, input or rendering failures use shared exception handling. A defined validation or business-rejection trigger and expected HTTP response are needed before adding a test. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-ACT-GET-EVENTLOG-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Rejection for eventlog/search
+
+Resolve the exact missing evidence described for this scenario.
+
+Explicit GET case uses the real ACL, asserts an ERROR denial response and requires the substituted search service not to run. Extend the remaining requirement only where the cited assertions fall short.
+
+- Category and status — `extend_php_integration_assertions`, `open`
+- Scope — UI-ADM-AUDIT-REFRESH-B-EVENTLOG-SEARCH, UI-ADM-GRID-SEARCH-NAV-B-EVENTLOG-SEARCH-PAGER, UI-ADM-GRID-SEARCH-NAV-B-EVENTLOG-SEARCH-SEARCH
+- Traceability — REQ-ACT-GET-EVENTLOG-SEARCH-REJECTION-PHP-HTTP, GAP-ACT-GET-EVENTLOG-SEARCH-REJECTION-PHP-HTTP
+- Sources — app/modules/web/Controllers/Eventlog/SearchController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php
+- Blockers — —
+- Acceptance — Explicit GET case uses the real ACL, asserts an ERROR denial response and requires the substituted search service not to run. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-ITEMPRESET-SEARCH-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for itemPreset/search
 

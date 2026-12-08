@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 59 original inventory entries, 43 additional entries, 237 binding records and 162 resolved controller mappings out of 162 action records.
 
-1365 scenarios, 1365 verification requirements and 775 assertion-mapped test cases.
+1365 scenarios, 1365 verification requirements and 776 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,13 +34,13 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 811 | 1197 | 67.8% | 811 | 144 | 0 | 138 | 104 | 0 | 79 | 89 | 0 |
-| Execution-verified requirements | 811 | 1197 | 67.8% | 811 | 144 | 0 | 138 | 104 | 0 | 79 | 89 | 0 |
+| All requirements | 813 | 1197 | 67.9% | 813 | 142 | 0 | 138 | 104 | 0 | 79 | 89 | 0 |
+| Execution-verified requirements | 813 | 1197 | 67.9% | 813 | 142 | 0 | 138 | 104 | 0 | 79 | 89 | 0 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts | 187 | 233 | 80.3% | 187 | 10 | 0 | 16 | 20 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 24 | 24 | 100.0% | 24 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts/shell | 2 | 3 | 66.7% | 2 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
-| module / administration | 525 | 680 | 77.2% | 525 | 52 | 0 | 76 | 27 | 0 | 37 | 62 | 0 |
+| module / administration | 527 | 680 | 77.5% | 527 | 50 | 0 | 76 | 27 | 0 | 37 | 62 | 0 |
 | module / administration/shared | 24 | 27 | 88.9% | 24 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 2 | 3 | 66.7% | 2 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
@@ -50,19 +50,19 @@ Requirement denominators include all applicable and undetermined candidates in t
 | priority / unassigned | 19 | 145 | 13.1% | 19 | 66 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | priority / P1 | 645 | 686 | 94.0% | 645 | 3 | 0 | 9 | 29 | 0 | 0 | 55 | 0 |
-| priority / P2 | 92 | 225 | 40.9% | 92 | 32 | 0 | 53 | 48 | 0 | 0 | 15 | 0 |
+| priority / P2 | 94 | 225 | 41.8% | 94 | 30 | 0 | 53 | 48 | 0 | 0 | 15 | 0 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
 | testing_layer / browser_wiring | 294 | 426 | 69.0% | 294 | 12 | 0 | 63 | 57 | 0 | 62 | 31 | 0 |
 | testing_layer / browser_write | 67 | 72 | 93.1% | 67 | 1 | 0 | 4 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 7 | 16 | 43.8% | 7 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 172 | 217 | 79.3% | 172 | 11 | 0 | 31 | 3 | 0 | 0 | 20 | 0 |
-| testing_layer / php_http | 269 | 464 | 58.0% | 269 | 114 | 0 | 37 | 44 | 0 | 0 | 24 | 0 |
+| testing_layer / php_http | 271 | 464 | 58.4% | 271 | 112 | 0 | 37 | 44 | 0 | 0 | 24 | 0 |
 | testing_layer / php_unit | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_fields | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_stored_credential | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / audit | 53 | 68 | 77.9% | 53 | 0 | 0 | 12 | 3 | 0 | 0 | 8 | 0 |
-| scenario_type / authorization | 95 | 155 | 61.3% | 95 | 43 | 0 | 17 | 0 | 0 | 0 | 7 | 0 |
+| scenario_type / authorization | 96 | 155 | 61.9% | 96 | 42 | 0 | 17 | 0 | 0 | 0 | 7 | 0 |
 | scenario_type / cancel | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 |
 | scenario_type / client_error | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / client_payload | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -89,12 +89,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 233 | 347 | 67.1% | 233 | 64 | 0 | 43 | 7 | 0 | 31 | 15 | 0 |
+| scenario_type / success | 234 | 347 | 67.4% | 234 | 63 | 0 | 43 | 7 | 0 | 31 | 15 | 0 |
 | scenario_type / transport | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| php_http / success | 105 | 155 | 67.7% | 105 | 47 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
+| php_http / success | 106 | 155 | 68.4% | 106 | 46 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 68 | 152 | 44.7% | 68 | 24 | 0 | 17 | 43 | 0 | 0 | 10 | 0 |
 | browser_wiring / success | 126 | 181 | 69.6% | 126 | 11 | 0 | 37 | 7 | 0 | 31 | 8 | 0 |
 | browser_wiring / rejection | 100 | 177 | 56.5% | 100 | 1 | 0 | 26 | 50 | 0 | 31 | 10 | 0 |
@@ -296,11 +296,11 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-PAGER · .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-NOTIFICATION-SEARCH | covered | partial | covered | covered | partial | P2 | GAP-ACT-GET-NOTIFICATION-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-NOTIFICATION-SEARCH-AUTHORIZATION-PHP-HTTP |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-SEARCH · #frmSearchPlugin | ACT-GET-PLUGIN-SEARCH | not_applicable | not_applicable | not_applicable | not_applicable | not_applicable | P2 |  |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-PAGER · .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-PLUGIN-SEARCH | not_applicable | not_applicable | not_applicable | not_applicable | not_applicable | P2 |  |
-| UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-EVENTLOG-SEARCH-SEARCH · #frmSearchEvent | ACT-GET-EVENTLOG-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-EVENTLOG-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-EVENTLOG-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-EVENTLOG-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-EVENTLOG-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-EVENTLOG-SEARCH-SEARCH-REJECTION-BROWSER-WIRING |
-| UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-EVENTLOG-SEARCH-PAGER · .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-EVENTLOG-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-EVENTLOG-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-EVENTLOG-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-EVENTLOG-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-EVENTLOG-SEARCH-PAGER-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-EVENTLOG-SEARCH-PAGER-REJECTION-BROWSER-WIRING |
+| UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-EVENTLOG-SEARCH-SEARCH · #frmSearchEvent | ACT-GET-EVENTLOG-SEARCH | covered | partial | missing | missing | partial | P2 | GAP-ACT-GET-EVENTLOG-SEARCH-REJECTION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-EVENTLOG-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-EVENTLOG-SEARCH-SEARCH-REJECTION-BROWSER-WIRING |
+| UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-EVENTLOG-SEARCH-PAGER · .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-EVENTLOG-SEARCH | covered | partial | missing | missing | partial | P2 | GAP-ACT-GET-EVENTLOG-SEARCH-REJECTION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-EVENTLOG-SEARCH-PAGER-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-EVENTLOG-SEARCH-PAGER-REJECTION-BROWSER-WIRING |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-TRACK-SEARCH-SEARCH · #frmSearchTrack | ACT-GET-TRACK-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-TRACK-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-TRACK-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-TRACK-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-TRACK-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-TRACK-SEARCH-SEARCH-REJECTION-BROWSER-WIRING |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-TRACK-SEARCH-PAGER · .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-TRACK-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-TRACK-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-TRACK-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-TRACK-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-TRACK-SEARCH-PAGER-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-TRACK-SEARCH-PAGER-REJECTION-BROWSER-WIRING |
-| UI-ADM-AUDIT-REFRESH | administration | UI-ADM-AUDIT-REFRESH-B-EVENTLOG-SEARCH · `[data-onclick="eventlog/refresh"]`, `[data-onclick="track/refresh"]` | ACT-GET-EVENTLOG-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-EVENTLOG-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-EVENTLOG-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-EVENTLOG-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-AUDIT-REFRESH-B-EVENTLOG-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-AUDIT-REFRESH-B-EVENTLOG-SEARCH-REJECTION-BROWSER-WIRING |
+| UI-ADM-AUDIT-REFRESH | administration | UI-ADM-AUDIT-REFRESH-B-EVENTLOG-SEARCH · `[data-onclick="eventlog/refresh"]`, `[data-onclick="track/refresh"]` | ACT-GET-EVENTLOG-SEARCH | covered | partial | missing | missing | partial | P2 | GAP-ACT-GET-EVENTLOG-SEARCH-REJECTION-PHP-HTTP GAP-UI-ADM-AUDIT-REFRESH-B-EVENTLOG-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-AUDIT-REFRESH-B-EVENTLOG-SEARCH-REJECTION-BROWSER-WIRING |
 | UI-ADM-AUDIT-REFRESH | administration | UI-ADM-AUDIT-REFRESH-B-TRACK-SEARCH · `[data-onclick="eventlog/refresh"]`, `[data-onclick="track/refresh"]` | ACT-GET-TRACK-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-TRACK-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-TRACK-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-TRACK-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-AUDIT-REFRESH-B-TRACK-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-AUDIT-REFRESH-B-TRACK-SEARCH-REJECTION-BROWSER-WIRING |
 | UI-ADM-CONFIG-GENERAL-ACCOUNT-WIKI | administration | UI-ADM-CONFIG-GENERAL-ACCOUNT-WIKI-B-CONFIGGENERAL-SAVE · `#frmConfig`, `#frmAccounts`, `#frmWiki`; `[data-onsubmit="config/save"]` with `data-action-route="configGeneral/save"`, `configAccount/save`, `configWiki/save` | ACT-POST-CONFIGGENERAL-SAVE | partial | partial | excluded | excluded | partial | P3 | GAP-ACT-POST-CONFIGGENERAL-SAVE-SUCCESS-PHP-HTTP GAP-ACT-POST-CONFIGGENERAL-SAVE-REJECTION-PHP-HTTP GAP-ACT-POST-CONFIGGENERAL-SAVE-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-CONFIGGENERAL-SAVE-PERSISTENCE-PHP-DB GAP-ACT-POST-CONFIGGENERAL-SAVE-PRESERVATION-PHP-DB GAP-ACT-POST-CONFIGGENERAL-SAVE-AUDIT-PHP-DB |
 | UI-ADM-CONFIG-GENERAL-ACCOUNT-WIKI | administration | UI-ADM-CONFIG-GENERAL-ACCOUNT-WIKI-B-CONFIGACCOUNT-SAVE · `#frmConfig`, `#frmAccounts`, `#frmWiki`; `[data-onsubmit="config/save"]` with `data-action-route="configGeneral/save"`, `configAccount/save`, `configWiki/save` | ACT-POST-CONFIGACCOUNT-SAVE | partial | partial | excluded | excluded | partial | P3 | GAP-ACT-POST-CONFIGACCOUNT-SAVE-SUCCESS-PHP-HTTP GAP-ACT-POST-CONFIGACCOUNT-SAVE-REJECTION-PHP-HTTP GAP-ACT-POST-CONFIGACCOUNT-SAVE-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-CONFIGACCOUNT-SAVE-PERSISTENCE-PHP-DB GAP-ACT-POST-CONFIGACCOUNT-SAVE-PRESERVATION-PHP-DB GAP-ACT-POST-CONFIGACCOUNT-SAVE-AUDIT-PHP-DB |
@@ -1143,6 +1143,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-ACCOUNTFILE-VIEW-HTTP-ACCOUNT-VIEW-DENIAL | [tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php:170](../../../tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php#L170) | PHPUnit modules integration | The view dataset denies preview of a file whose owning account is visible but lacks ACCOUNT_VIEW access. It asserts the exact account-denial JSON and no file-content read. |
 | TEST-ACCOUNTFILE-VIEW-HTTP-INACCESSIBLE-FILE | [tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php:195](../../../tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php#L195) | PHPUnit modules integration | The view dataset checks the file’s owning account even when a different account is visible. It asserts the same exact JSON account denial as a missing ID and no file-content read. |
 | TEST-AUTHTOKEN-SEARCH-AUTHORIZATION-SUCCESS-HTTP | [tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php:1361](../../../tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php#L1361) | PHPUnit modules integration | Literal GET authToken/search through the Web bootstrap and real ACL returns HTTP 200 with the exact timeout envelope for anonymous and incomplete sessions even with API token management enabled. A complete non-admin session missing that permission receives the exact permission-denied ERROR envelope with null data. Denials never invoke search. A non-admin manager with the permission can search. The existing MariaDB case independently checks owner scoping, including a search for another user, and bearer-value omission. Its recorded run is historical. Authorized GET authToken/search forwards the search string, start and count to the token search service. It returns HTTP 200 with application/json; charset=utf-8 and exactly an OK status, empty description and string data.html. The rendered token grid contains one fixture row with the expected token ID and owner login. The existing AuthTokenTest search case also checks multiple rows and expiration labels. |
+| TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-AUTHORIZEDEVENTLOGSEARCHRENDERSTHERETURNEDEVENT | [tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php:166](../../../tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php#L166) | PHPUnit modules integration | A completed non-admin session with event-log permission passes the real ACL. The service receives the GET search term and default pagination exactly once. HTTP 200 returns JSON OK with data.html containing the event-log grid and the synthetic event action, login and description. |
 
 ## Execution
 
@@ -1834,6 +1835,7 @@ A case result establishes execution of the mapped test. Structural status record
 | RUN-AUTHTOKEN-SEARCH-AUTHORIZATION-SUCCESS-HTTP | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice --filter authTokenSearchRequiresCompleteSessionAndApiTokenPermission tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php` | passed | 0 | {'passed': 4, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | 4 tests and 18 assertions passed. Executed via the ephemeral Docker PHP wrapper with the working-tree test addition. |
 | RUN-AUTHTOKEN-SEARCH-AUTHORIZATION-SUCCESS-HTTP-WIDER-REGRESSION | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenTest.php` | failed | 1 | {'passed': 173, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | All 173 cases completed with 989 assertions. Strict verification exited 1 because AuthTokenTest::saveCreateForActionWithoutPermissionIsDenied has an existing PHPUnit notice about a mock without expectations. Executed via the ephemeral Docker PHP wrapper with the working-tree test addition. |
 | RUN-AUTHTOKEN-SEARCH-AUTHORIZATION-SUCCESS-HTTP-REGRESSION | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice --filter 'VaultMetadataBoundaryTest&#124;AuthTokenTest::search$' tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenTest.php` | passed | 0 | {'passed': 152, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | 152 tests and 941 assertions passed. Executed via the ephemeral Docker PHP wrapper with the working-tree test addition. |
+| RUN-PHP-HTTP-EVENTLOG-SEARCH-BOUNDARY | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php` | passed | 0 | {'passed': 15, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43. Fifteen tests and 93 assertions passed on the working tree at the recorded base commit. Synthetic sessions and substituted search service. MariaDB and browser tests were not rerun. |
 
 ## Blockers and limits
 

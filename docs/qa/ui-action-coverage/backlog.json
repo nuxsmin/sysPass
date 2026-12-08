@@ -2131,72 +2131,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-GET-EVENTLOG-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Authorization, rejection, success for eventlog/search",
-    "description": "Assert the response contract and action-specific observable result. Explicit GET case uses the real ACL, asserts an ERROR denial response and requires the substituted search service not to run. Extend the remaining requirement only where the cited assertions fall short. Assert required session, ACL and resource constraints at the request boundary.",
-    "priority": "P2",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ADM-AUDIT-REFRESH",
-      "UI-ADM-GRID-SEARCH-NAV"
-    ],
-    "binding_ids": [
-      "UI-ADM-AUDIT-REFRESH-B-EVENTLOG-SEARCH",
-      "UI-ADM-GRID-SEARCH-NAV-B-EVENTLOG-SEARCH-PAGER",
-      "UI-ADM-GRID-SEARCH-NAV-B-EVENTLOG-SEARCH-SEARCH"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-EVENTLOG-SEARCH"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-EVENTLOG-SEARCH-AUTHORIZATION",
-      "SCN-ACT-GET-EVENTLOG-SEARCH-REJECTION",
-      "SCN-ACT-GET-EVENTLOG-SEARCH-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-EVENTLOG-SEARCH-AUTHORIZATION-PHP-HTTP",
-      "REQ-ACT-GET-EVENTLOG-SEARCH-REJECTION-PHP-HTTP",
-      "REQ-ACT-GET-EVENTLOG-SEARCH-SUCCESS-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-EVENTLOG-SEARCH-SUCCESS-PHP-HTTP",
-      "GAP-ACT-GET-EVENTLOG-SEARCH-REJECTION-PHP-HTTP",
-      "GAP-ACT-GET-EVENTLOG-SEARCH-AUTHORIZATION-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDITED-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDEVENTLOGINDEXSEARCHANDTRACKACTIONSUNDERREALACL",
-      "EV-AUDITED-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDEVENTLOGINDEXSEARCHANDTRACKACTIONSUNDERREALACL-RUN",
-      "EV-TEST-EVENTLOGDBINTEGRATIONTEST-PHP-SEARCHFILTERSANDHYDRATESFIXTUREROWS",
-      "EV-TEST-EVENTLOGDBINTEGRATIONTEST-PHP-SEARCHFILTERSANDHYDRATESFIXTUREROWS-CURRENT",
-      "EV-TEST-EVENTLOGDBINTEGRATIONTEST-PHP-SEARCHISDENIEDWITHOUTEVENTLOGSEARCHACCESS",
-      "EV-TEST-EVENTLOGDBINTEGRATIONTEST-PHP-SEARCHISDENIEDWITHOUTEVENTLOGSEARCHACCESS-CURRENT"
-    ],
-    "missing": "Assert the response contract and action-specific observable result. Explicit GET case uses the real ACL, asserts an ERROR denial response and requires the substituted search service not to run. Extend the remaining requirement only where the cited assertions fall short. Assert required session, ACL and resource constraints at the request boundary.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/Eventlog/SearchController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/Eventlog/EventlogDbIntegrationTest.php",
-      "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php"
-    ],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Assert the response contract and action-specific observable result.",
-      "Explicit GET case uses the real ACL, asserts an ERROR denial response and requires the substituted search service not to run. Extend the remaining requirement only where the cited assertions fall short.",
-      "Assert required session, ACL and resource constraints at the request boundary.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-GET-NOTIFICATION-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
     "category": "extend_php_integration_assertions",
     "title": "Authorization for notification/search",
@@ -7735,6 +7669,59 @@
     "blockers": [],
     "acceptance_criteria": [
       "GET customField/search defines no non-authorization validation or business rejection. After the session and CUSTOMFIELD_SEARCH checks, it reads filter and paging parameters, runs the read query and returns JSON OK with a grid, including when no fields match. Unexpected query, input or rendering failures use shared exception handling. A defined validation or business-rejection trigger and expected HTTP response are needed before adding a test.",
+      "Record inspectable assertion evidence against each requirement ID."
+    ],
+    "verification_commands": [],
+    "status": "open"
+  },
+  {
+    "id": "TASK-ACT-GET-EVENTLOG-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
+    "category": "extend_php_integration_assertions",
+    "title": "Rejection for eventlog/search",
+    "description": "Explicit GET case uses the real ACL, asserts an ERROR denial response and requires the substituted search service not to run. Extend the remaining requirement only where the cited assertions fall short.",
+    "priority": "P2",
+    "remediation_priority": "functional",
+    "interaction_ids": [
+      "UI-ADM-AUDIT-REFRESH",
+      "UI-ADM-GRID-SEARCH-NAV"
+    ],
+    "binding_ids": [
+      "UI-ADM-AUDIT-REFRESH-B-EVENTLOG-SEARCH",
+      "UI-ADM-GRID-SEARCH-NAV-B-EVENTLOG-SEARCH-PAGER",
+      "UI-ADM-GRID-SEARCH-NAV-B-EVENTLOG-SEARCH-SEARCH"
+    ],
+    "backend_action_ids": [
+      "ACT-GET-EVENTLOG-SEARCH"
+    ],
+    "scenario_ids": [
+      "SCN-ACT-GET-EVENTLOG-SEARCH-REJECTION"
+    ],
+    "requirement_ids": [
+      "REQ-ACT-GET-EVENTLOG-SEARCH-REJECTION-PHP-HTTP"
+    ],
+    "gap_ids": [
+      "GAP-ACT-GET-EVENTLOG-SEARCH-REJECTION-PHP-HTTP"
+    ],
+    "existing_evidence": [
+      "EV-AUDITED-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDEVENTLOGINDEXSEARCHANDTRACKACTIONSUNDERREALACL",
+      "EV-AUDITED-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDEVENTLOGINDEXSEARCHANDTRACKACTIONSUNDERREALACL-RUN"
+    ],
+    "missing": "Explicit GET case uses the real ACL, asserts an ERROR denial response and requires the substituted search service not to run. Extend the remaining requirement only where the cited assertions fall short.",
+    "approach": "Resolve the exact missing evidence described for this scenario.",
+    "testing_layer": "php_http",
+    "module": "administration",
+    "production_files": [
+      "app/modules/web/Controllers/Eventlog/SearchController.php",
+      "public/js/app-actions.js"
+    ],
+    "existing_test_files": [
+      "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php"
+    ],
+    "fixtures": [],
+    "dependencies": [],
+    "blockers": [],
+    "acceptance_criteria": [
+      "Explicit GET case uses the real ACL, asserts an ERROR denial response and requires the substituted search service not to run. Extend the remaining requirement only where the cited assertions fall short.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
