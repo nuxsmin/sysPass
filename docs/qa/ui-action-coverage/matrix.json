@@ -32368,18 +32368,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-USERGROUPDBINTEGRATIONTEST-PHP-EDITRENDERSFIXTUREGROUPFORM"
+        "TEST-USERGROUPDBINTEGRATIONTEST-PHP-EDITRENDERSFIXTUREGROUPFORM",
+        "TEST-USERGROUPTEST-PHP-EDITRENDERSREQUESTEDGROUPANDMEMBERSHIP"
       ],
       "evidence_ids": [
         "EV-TEST-USERGROUPDBINTEGRATIONTEST-PHP-EDITRENDERSFIXTUREGROUPFORM",
-        "EV-TEST-USERGROUPDBINTEGRATIONTEST-PHP-EDITRENDERSFIXTUREGROUPFORM-CURRENT"
+        "EV-TEST-USERGROUPDBINTEGRATIONTEST-PHP-EDITRENDERSFIXTUREGROUPFORM-CURRENT",
+        "EV-TEST-USERGROUPTEST-PHP-EDITRENDERSREQUESTEDGROUPANDMEMBERSHIP",
+        "EV-TEST-USERGROUPTEST-PHP-EDITRENDERSREQUESTEDGROUPANDMEMBERSHIP-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-USERGROUP-EDIT-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "8f1b63ec11f0087e2e342c96d6894406e100d08e"
     },
     {
       "id": "REQ-ACT-GET-USERGROUP-EDIT-REJECTION-PHP-HTTP",
@@ -32406,18 +32408,23 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-USERGROUPDBINTEGRATIONTEST-PHP-EDITISDENIEDWITHOUTGROUPEDITACCESS"
+        "TEST-USERGROUPDBINTEGRATIONTEST-PHP-EDITISDENIEDWITHOUTGROUPEDITACCESS",
+        "TEST-USERGROUPTEST-PHP-EDITREQUIRESCOMPLETEDSESSIONANDGROUPPERMISSION",
+        "TEST-USERGROUPTEST-PHP-EDITREJECTSMISSINGGROUP"
       ],
       "evidence_ids": [
         "EV-TEST-USERGROUPDBINTEGRATIONTEST-PHP-EDITISDENIEDWITHOUTGROUPEDITACCESS",
-        "EV-TEST-USERGROUPDBINTEGRATIONTEST-PHP-EDITISDENIEDWITHOUTGROUPEDITACCESS-CURRENT"
+        "EV-TEST-USERGROUPDBINTEGRATIONTEST-PHP-EDITISDENIEDWITHOUTGROUPEDITACCESS-CURRENT",
+        "EV-TEST-USERGROUPTEST-PHP-EDITREQUIRESCOMPLETEDSESSIONANDGROUPPERMISSION",
+        "EV-TEST-USERGROUPTEST-PHP-EDITREQUIRESCOMPLETEDSESSIONANDGROUPPERMISSION-RUN",
+        "EV-TEST-USERGROUPTEST-PHP-EDITREJECTSMISSINGGROUP",
+        "EV-TEST-USERGROUPTEST-PHP-EDITREJECTSMISSINGGROUP-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-USERGROUP-EDIT-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "8f1b63ec11f0087e2e342c96d6894406e100d08e"
     },
     {
       "id": "REQ-ACT-POST-USERGROUP-SAVECREATE-SUCCESS-PHP-HTTP",
@@ -67839,6 +67846,57 @@
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
         "REQ-ACT-GET-USERGROUP-CREATE-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-USERGROUPTEST-PHP-EDITRENDERSREQUESTEDGROUPANDMEMBERSHIP",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/UserGroup/UserGroupTest.php",
+        "line": 117
+      },
+      "case": "editRendersRequestedGroupAndMembership",
+      "layer": "php_http",
+      "assertions": "GET userGroup/edit/100 with a completed non-admin group-manager session returns HTTP 200 and the exact OK envelope with an HTML fragment. Group and membership lookups receive ID 100. The fragment contains the POST edit form, save binding and group-specific route, exact name and description values, an enabled membership selector, the selected member and an unselected nonmember.",
+      "mocking": "Synthetic session and data-layer fixtures. Production Web dispatch, ACL and group read use case.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERGROUP-EDIT-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-USERGROUPTEST-PHP-EDITREQUIRESCOMPLETEDSESSIONANDGROUPPERMISSION",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/UserGroup/UserGroupTest.php",
+        "line": 166
+      },
+      "case": "editRequiresCompletedSessionAndGroupPermission",
+      "layer": "php_http",
+      "assertions": "Anonymous and incomplete sessions return HTTP 200 with the exact session-expiry envelope. A completed non-admin session without the group-management profile grant returns HTTP 200 with the exact ACL error and null data. None of these requests reaches the group repository.",
+      "mocking": "Synthetic session and data-layer fixtures. Production Web dispatch, ACL and group read use case.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERGROUP-EDIT-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-USERGROUPTEST-PHP-EDITREJECTSMISSINGGROUP",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/UserGroup/UserGroupTest.php",
+        "line": 181
+      },
+      "case": "editRejectsMissingGroup",
+      "layer": "php_http",
+      "assertions": "A completed non-admin group-manager session requests an absent ID. The repository receives that exact ID and the real service maps the empty result to HTTP 200 with the exact Group not found error envelope and null data.",
+      "mocking": "Synthetic session and data-layer fixtures. Production Web dispatch, ACL and group read use case.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERGROUP-EDIT-AUTHORIZATION-PHP-HTTP"
       ]
     }
   ],
@@ -148148,6 +148206,116 @@
       },
       "detail": "The exact userGroup/create session dataset passed in the full boundary test class run.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-TEST-USERGROUPTEST-PHP-EDITRENDERSREQUESTEDGROUPANDMEMBERSHIP",
+      "type": "source_inspection",
+      "commit": "8f1b63ec11f0087e2e342c96d6894406e100d08e",
+      "test_id": "TEST-USERGROUPTEST-PHP-EDITRENDERSREQUESTEDGROUPANDMEMBERSHIP",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERGROUP-EDIT-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/UserGroup/UserGroupTest.php",
+        "line": 117
+      },
+      "run_id": null,
+      "detail": "GET userGroup/edit/100 with a completed non-admin group-manager session returns HTTP 200 and the exact OK envelope with an HTML fragment. Group and membership lookups receive ID 100. The fragment contains the POST edit form, save binding and group-specific route, exact name and description values, an enabled membership selector, the selected member and an unselected nonmember.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-USERGROUPTEST-PHP-EDITRENDERSREQUESTEDGROUPANDMEMBERSHIP-RUN",
+      "type": "local_test_execution",
+      "commit": "8f1b63ec11f0087e2e342c96d6894406e100d08e",
+      "test_id": "TEST-USERGROUPTEST-PHP-EDITRENDERSREQUESTEDGROUPANDMEMBERSHIP",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERGROUP-EDIT-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/UserGroup/UserGroupTest.php",
+        "line": 117
+      },
+      "run_id": "RUN-PHP-HTTP-USERGROUP-EDIT-20261208",
+      "detail": "The exact case and all listed datasets passed in the User Group HTTP suite.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "editRendersRequestedGroupAndMembership"
+      ]
+    },
+    {
+      "id": "EV-TEST-USERGROUPTEST-PHP-EDITREQUIRESCOMPLETEDSESSIONANDGROUPPERMISSION",
+      "type": "source_inspection",
+      "commit": "8f1b63ec11f0087e2e342c96d6894406e100d08e",
+      "test_id": "TEST-USERGROUPTEST-PHP-EDITREQUIRESCOMPLETEDSESSIONANDGROUPPERMISSION",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERGROUP-EDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/UserGroup/UserGroupTest.php",
+        "line": 166
+      },
+      "run_id": null,
+      "detail": "Anonymous and incomplete sessions return HTTP 200 with the exact session-expiry envelope. A completed non-admin session without the group-management profile grant returns HTTP 200 with the exact ACL error and null data. None of these requests reaches the group repository.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-USERGROUPTEST-PHP-EDITREQUIRESCOMPLETEDSESSIONANDGROUPPERMISSION-RUN",
+      "type": "local_test_execution",
+      "commit": "8f1b63ec11f0087e2e342c96d6894406e100d08e",
+      "test_id": "TEST-USERGROUPTEST-PHP-EDITREQUIRESCOMPLETEDSESSIONANDGROUPPERMISSION",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERGROUP-EDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/UserGroup/UserGroupTest.php",
+        "line": 166
+      },
+      "run_id": "RUN-PHP-HTTP-USERGROUP-EDIT-20261208",
+      "detail": "The exact case and all listed datasets passed in the User Group HTTP suite.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "editRequiresCompletedSessionAndGroupPermission with data set \"anonymous\"",
+        "editRequiresCompletedSessionAndGroupPermission with data set \"authentication incomplete\"",
+        "editRequiresCompletedSessionAndGroupPermission with data set \"group management denied\""
+      ]
+    },
+    {
+      "id": "EV-TEST-USERGROUPTEST-PHP-EDITREJECTSMISSINGGROUP",
+      "type": "source_inspection",
+      "commit": "8f1b63ec11f0087e2e342c96d6894406e100d08e",
+      "test_id": "TEST-USERGROUPTEST-PHP-EDITREJECTSMISSINGGROUP",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERGROUP-EDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/UserGroup/UserGroupTest.php",
+        "line": 181
+      },
+      "run_id": null,
+      "detail": "A completed non-admin group-manager session requests an absent ID. The repository receives that exact ID and the real service maps the empty result to HTTP 200 with the exact Group not found error envelope and null data.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-USERGROUPTEST-PHP-EDITREJECTSMISSINGGROUP-RUN",
+      "type": "local_test_execution",
+      "commit": "8f1b63ec11f0087e2e342c96d6894406e100d08e",
+      "test_id": "TEST-USERGROUPTEST-PHP-EDITREJECTSMISSINGGROUP",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERGROUP-EDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/UserGroup/UserGroupTest.php",
+        "line": 181
+      },
+      "run_id": "RUN-PHP-HTTP-USERGROUP-EDIT-20261208",
+      "detail": "The exact case and all listed datasets passed in the User Group HTTP suite.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "editRejectsMissingGroup"
+      ]
     }
   ],
   "gaps": [
@@ -148862,16 +149030,6 @@
       "security": false
     },
     {
-      "id": "GAP-ACT-GET-USERGROUP-EDIT-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-USERGROUP-EDIT-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-ACT-GET-USERGROUP-EDIT-REJECTION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-USERGROUP-EDIT-REJECTION-PHP-HTTP"
@@ -148880,16 +149038,6 @@
       "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-USERGROUP-EDIT-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-USERGROUP-EDIT-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert required session, ACL and resource constraints at the request boundary.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-GET-USERPROFILE-CREATE-SUCCESS-PHP-HTTP",
@@ -165580,6 +165728,21 @@
       "notes": "PHP 8.3.12 and PHPUnit 12.5.43. The edited working tree at the recorded base commit passed all 86 cases with 461 assertions. Docker socket access was denied by the sandbox on the initial attempt. The same ephemeral PHP wrapper succeeded with elevated sandbox permissions.",
       "artifact": null,
       "commit": "f2a4cc28e50879c8967c789eed80fc6ef5772dc3"
+    },
+    {
+      "id": "RUN-PHP-HTTP-USERGROUP-EDIT-20261208",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning tests/SP/Modules/Web/Controllers/UserGroup/UserGroupTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHP 8.3.12 and PHPUnit 12.5.43 passed all 12 cases and 62 assertions, including the seven existing User Group HTTP regressions. Execution used the base revision plus the working-tree test changes. Two earlier attempts failed on a fixture class name and a crawler XPath; both were corrected in the test.",
+      "artifact": null,
+      "commit": "8f1b63ec11f0087e2e342c96d6894406e100d08e"
     }
   ],
   "unmapped_routes": [

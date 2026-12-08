@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 59 original inventory entries, 43 additional entries, 237 binding records and 162 resolved controller mappings out of 162 action records.
 
-1365 scenarios, 1365 verification requirements and 723 assertion-mapped test cases.
+1365 scenarios, 1365 verification requirements and 726 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,13 +34,13 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 747 | 1197 | 62.4% | 747 | 183 | 0 | 158 | 105 | 0 | 79 | 89 | 4 |
-| Execution-verified requirements | 747 | 1197 | 62.4% | 747 | 183 | 0 | 158 | 105 | 0 | 79 | 89 | 4 |
+| All requirements | 749 | 1197 | 62.6% | 749 | 181 | 0 | 158 | 105 | 0 | 79 | 89 | 4 |
+| Execution-verified requirements | 749 | 1197 | 62.6% | 749 | 181 | 0 | 158 | 105 | 0 | 79 | 89 | 4 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts | 168 | 233 | 72.1% | 168 | 21 | 0 | 19 | 21 | 0 | 17 | 4 | 4 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts/shell | 1 | 3 | 33.3% | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
-| module / administration | 496 | 680 | 72.9% | 496 | 66 | 0 | 91 | 27 | 0 | 37 | 62 | 0 |
+| module / administration | 498 | 680 | 73.2% | 498 | 64 | 0 | 91 | 27 | 0 | 37 | 62 | 0 |
 | module / administration/shared | 22 | 27 | 81.5% | 22 | 1 | 0 | 1 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
@@ -49,7 +49,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / shell | 17 | 76 | 22.4% | 17 | 20 | 0 | 12 | 27 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 19 | 145 | 13.1% | 19 | 66 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| priority / P1 | 609 | 686 | 88.8% | 609 | 21 | 0 | 26 | 30 | 0 | 0 | 55 | 0 |
+| priority / P1 | 611 | 686 | 89.1% | 611 | 19 | 0 | 26 | 30 | 0 | 0 | 55 | 0 |
 | priority / P2 | 64 | 225 | 28.4% | 64 | 53 | 0 | 56 | 48 | 0 | 0 | 15 | 4 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
 | testing_layer / browser_wiring | 272 | 426 | 63.8% | 272 | 14 | 0 | 80 | 57 | 0 | 62 | 31 | 3 |
@@ -57,12 +57,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 | testing_layer / javascript | 6 | 16 | 37.5% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 1 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 171 | 217 | 78.8% | 171 | 12 | 0 | 31 | 3 | 0 | 0 | 20 | 0 |
-| testing_layer / php_http | 229 | 464 | 49.4% | 229 | 150 | 0 | 40 | 45 | 0 | 0 | 24 | 0 |
+| testing_layer / php_http | 231 | 464 | 49.8% | 231 | 148 | 0 | 40 | 45 | 0 | 0 | 24 | 0 |
 | testing_layer / php_unit | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_fields | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_stored_credential | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / audit | 53 | 68 | 77.9% | 53 | 0 | 0 | 12 | 3 | 0 | 0 | 8 | 0 |
-| scenario_type / authorization | 82 | 155 | 52.9% | 82 | 53 | 0 | 20 | 0 | 0 | 0 | 7 | 0 |
+| scenario_type / authorization | 83 | 155 | 53.5% | 83 | 52 | 0 | 20 | 0 | 0 | 0 | 7 | 0 |
 | scenario_type / cancel | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 |
 | scenario_type / client_error | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / client_payload | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -89,12 +89,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 193 | 347 | 55.6% | 193 | 87 | 0 | 56 | 7 | 0 | 31 | 15 | 4 |
+| scenario_type / success | 194 | 347 | 55.9% | 194 | 86 | 0 | 56 | 7 | 0 | 31 | 15 | 4 |
 | scenario_type / transport | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| php_http / success | 84 | 155 | 54.2% | 84 | 68 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
+| php_http / success | 85 | 155 | 54.8% | 85 | 67 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 62 | 152 | 40.8% | 62 | 29 | 0 | 17 | 44 | 0 | 0 | 10 | 0 |
 | browser_wiring / success | 108 | 181 | 59.7% | 108 | 13 | 0 | 50 | 7 | 0 | 31 | 8 | 3 |
 | browser_wiring / rejection | 96 | 177 | 54.2% | 96 | 1 | 0 | 30 | 50 | 0 | 31 | 10 | 0 |
@@ -194,7 +194,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ADM-ACCESS-SAVE | administration | UI-ADM-ACCESS-SAVE-B-USER-CREATE · `#data-table-tblUsers [data-onclick="appMgmt/show"]`, `#data-table-tblGroups ...`, `#data-table-tblProfiles ...`; forms `#frmUsers`, `#frmGroups`, `#frmProfile` | ACT-GET-USER-CREATE | covered | partial | missing | missing | partial | P1 | GAP-ACT-GET-USER-CREATE-REJECTION-PHP-HTTP GAP-UI-ADM-ACCESS-SAVE-B-USER-CREATE-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ACCESS-SAVE-B-USER-CREATE-REJECTION-BROWSER-WIRING |
 | UI-ADM-ACCESS-SAVE | administration | UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE · New User control in the Users tab, then the Save button for `#frmUsers` | ACT-POST-USER-SAVECREATE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-ACCESS-SAVE | administration | UI-ADM-ACCESS-SAVE-B-USERGROUP-CREATE · `#data-table-tblUsers [data-onclick="appMgmt/show"]`, `#data-table-tblGroups ...`, `#data-table-tblProfiles ...`; forms `#frmUsers`, `#frmGroups`, `#frmProfile` | ACT-GET-USERGROUP-CREATE | partial | partial | missing | missing | partial | P1 | GAP-ACT-GET-USERGROUP-CREATE-SUCCESS-PHP-HTTP GAP-ACT-GET-USERGROUP-CREATE-REJECTION-PHP-HTTP GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-CREATE-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-CREATE-REJECTION-BROWSER-WIRING |
-| UI-ADM-ACCESS-SAVE | administration | UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT · `#data-table-tblUsers [data-onclick="appMgmt/show"]`, `#data-table-tblGroups ...`, `#data-table-tblProfiles ...`; forms `#frmUsers`, `#frmGroups`, `#frmProfile` | ACT-GET-USERGROUP-EDIT | partial | partial | missing | missing | partial | P1 | GAP-ACT-GET-USERGROUP-EDIT-SUCCESS-PHP-HTTP GAP-ACT-GET-USERGROUP-EDIT-REJECTION-PHP-HTTP GAP-ACT-GET-USERGROUP-EDIT-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-REJECTION-BROWSER-WIRING |
+| UI-ADM-ACCESS-SAVE | administration | UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT · `#data-table-tblUsers [data-onclick="appMgmt/show"]`, `#data-table-tblGroups ...`, `#data-table-tblProfiles ...`; forms `#frmUsers`, `#frmGroups`, `#frmProfile` | ACT-GET-USERGROUP-EDIT | covered | partial | missing | missing | partial | P1 | GAP-ACT-GET-USERGROUP-EDIT-REJECTION-PHP-HTTP GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-REJECTION-BROWSER-WIRING |
 | UI-ADM-ACCESS-SAVE | administration | UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE · New Group control in the Groups tab, then the Save button for `#frmGroups` | ACT-POST-USERGROUP-SAVECREATE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-ACCESS-SAVE | administration | UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT · `#data-table-tblUsers [data-onclick="appMgmt/show"]`, `#data-table-tblGroups ...`, `#data-table-tblProfiles ...`; forms `#frmUsers`, `#frmGroups`, `#frmProfile` | ACT-POST-USERGROUP-SAVEEDIT | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-ACCESS-SAVE | administration | UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE · `#data-table-tblUsers [data-onclick="appMgmt/show"]`, `#data-table-tblGroups ...`, `#data-table-tblProfiles ...`; forms `#frmUsers`, `#frmGroups`, `#frmProfile` | ACT-GET-USERPROFILE-CREATE | partial | missing / undefined | missing | missing | partial | P1 | GAP-ACT-GET-USERPROFILE-CREATE-SUCCESS-PHP-HTTP GAP-ACT-GET-USERPROFILE-CREATE-REJECTION-PHP-HTTP GAP-ACT-GET-USERPROFILE-CREATE-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-REJECTION-BROWSER-WIRING |
@@ -1091,6 +1091,9 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-GET-USER-EDIT-STORED-ACTOR | [tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php:552](../../../tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php#L552) | PHPUnit modules integration | An active session with administrator privileges requests GET user/edit/30. A stored actor without the user-management grant and a disabled stored administrator both receive HTTP 200 with the exact permission-error envelope and no data. The only user lookup is for the actor, before the target is loaded. |
 | TEST-GET-USER-EDIT-FORM | [tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php:581](../../../tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php#L581) | PHPUnit modules integration | A stored application administrator and a stored delegated manager with opposite session roles each receive HTTP 200 with OK status and an empty description. The HTML contains one POST form bound to appMgmt/save for user/saveEdit/30, with the requested user name prefilled. The administrator receives the prefilled login and administrator control, and both controls are absent for the delegated manager. |
 | TEST-GET-USERGROUP-CREATE-FORM-ACL | [tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php:962](../../../tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php#L962) | PHPUnit modules integration | GET userGroup/create runs through the real ACL. An authenticated user with only the user-management grant receives HTTP 200 and the exact permission-denied ERROR envelope with null data. The user lookup never runs. A delegated group manager and an application administrator without the group grant each receive HTTP 200 and an OK envelope containing the POST form bound to userGroup/saveCreate. |
+| TEST-USERGROUPTEST-PHP-EDITRENDERSREQUESTEDGROUPANDMEMBERSHIP | [tests/SP/Modules/Web/Controllers/UserGroup/UserGroupTest.php:117](../../../tests/SP/Modules/Web/Controllers/UserGroup/UserGroupTest.php#L117) | PHPUnit modules integration | GET userGroup/edit/100 with a completed non-admin group-manager session returns HTTP 200 and the exact OK envelope with an HTML fragment. Group and membership lookups receive ID 100. The fragment contains the POST edit form, save binding and group-specific route, exact name and description values, an enabled membership selector, the selected member and an unselected nonmember. |
+| TEST-USERGROUPTEST-PHP-EDITREQUIRESCOMPLETEDSESSIONANDGROUPPERMISSION | [tests/SP/Modules/Web/Controllers/UserGroup/UserGroupTest.php:166](../../../tests/SP/Modules/Web/Controllers/UserGroup/UserGroupTest.php#L166) | PHPUnit modules integration | Anonymous and incomplete sessions return HTTP 200 with the exact session-expiry envelope. A completed non-admin session without the group-management profile grant returns HTTP 200 with the exact ACL error and null data. None of these requests reaches the group repository. |
+| TEST-USERGROUPTEST-PHP-EDITREJECTSMISSINGGROUP | [tests/SP/Modules/Web/Controllers/UserGroup/UserGroupTest.php:181](../../../tests/SP/Modules/Web/Controllers/UserGroup/UserGroupTest.php#L181) | PHPUnit modules integration | A completed non-admin group-manager session requests an absent ID. The repository receives that exact ID and the real service maps the empty result to HTTP 200 with the exact Group not found error envelope and null data. |
 
 ## Execution
 
@@ -1737,6 +1740,7 @@ A case result establishes execution of the mapped test. Structural status record
 | RUN-PHP-HTTP-GET-USER-EDIT-20261208 | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --display-phpunit-notices --filter 'userEditForm&#124;anonymousAndIncompleteSessionsAreBlockedAcrossIdentityAndItemsRoutes.*user/edit/2&#124;UserTest::edit$'` | passed | 0 | {'passed': 7, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43. Seven tests and 37 assertions passed without notices on the working tree at the recorded base commit. The first run exposed two test errors due to the unavailable optional CSS selector component. Switching the form assertions to XPath resolved both errors. |
 | RUN-PHP-HTTP-GET-USER-EDIT-20261208-REGRESSION | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --display-phpunit-notices --filter 'UserOperationsBoundaryTest&#124;UserTest'` | passed | 0 | {'passed': 179, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43. The working-tree regression run reported 179 tests, 873 assertions and 57 PHPUnit notices, matching the notice count recorded in the preceding user/create regression. |
 | RUN-PHP-HTTP-GET-USERGROUP-CREATE-20261208 | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-risky --fail-on-notice tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php` | passed | 0 | {'passed': 86, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43. The edited working tree at the recorded base commit passed all 86 cases with 461 assertions. Docker socket access was denied by the sandbox on the initial attempt. The same ephemeral PHP wrapper succeeded with elevated sandbox permissions. |
+| RUN-PHP-HTTP-USERGROUP-EDIT-20261208 | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning tests/SP/Modules/Web/Controllers/UserGroup/UserGroupTest.php` | passed | 0 | {'passed': 12, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43 passed all 12 cases and 62 assertions, including the seven existing User Group HTTP regressions. Execution used the base revision plus the working-tree test changes. Two earlier attempts failed on a fixture class name and a crawler XPath; both were corrected in the test. |
 
 ## Blockers and limits
 

@@ -26,17 +26,32 @@ declare(strict_types=1);
 
 namespace SP\Modules\Web\Controllers\UserGroup;
 
+use Klein\Response;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use SP\Core\Acl\Acl;
+use SP\Domain\Core\Acl\AclInterface;
+use SP\Domain\Core\Acl\ActionsInterface;
+use SP\Domain\Core\Context\Context;
+use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Database\Dtos\QueryResult;
+use SP\Domain\User\Models\ProfileData;
+use SP\Domain\User\Models\User;
 use SP\Domain\User\Models\UserGroup;
+use SP\Domain\User\Ports\UserGroupRepository;
+use SP\Domain\User\Ports\UserService;
+use SP\Domain\User\Ports\UserToUserGroupService;
 use SP\Tests\BodyChecker;
 use SP\Tests\Generators\UserGroupGenerator;
 use SP\Tests\IntegrationTestCase;
 use Symfony\Component\DomCrawler\Crawler;
+
+use function DI\autowire;
+use function DI\get;
 
 /**
  * Characterisation tests for the UserGroup web area.
@@ -98,25 +113,119 @@ class UserGroupTest extends IntegrationTestCase
         IntegrationTestCase::runApp($container);
     }
 
-    /**
-     * @throws ContainerExceptionInterface
-     * @throws Exception
-     * @throws NotFoundExceptionInterface
-     */
     #[Test]
-    #[BodyChecker('outputCheckerForm')]
-    public function edit()
+    public function editRendersRequestedGroupAndMembership(): void
     {
-        $this->addDatabaseMapperResolver(
-            UserGroup::class,
-            new QueryResult([UserGroupGenerator::factory()->buildUserGroupData()])
-        );
+        $group = new UserGroup(['id' => 100, 'name' => 'Synthetic group', 'description' => 'Fixture description']);
+        $groups = $this->createMock(UserGroupRepository::class);
+        $groups->expects(self::once())->method('getById')->with(100)->willReturn(new QueryResult([$group]));
+        $memberships = $this->createMock(UserToUserGroupService::class);
+        $memberships->expects(self::once())->method('getUsersByGroupId')->with(100)->willReturn([21]);
+        $users = self::createConfiguredStub(UserService::class, [
+            'getAll' => [
+                new User(['id' => 21, 'name' => 'Synthetic member', 'login' => 'member']),
+                new User(['id' => 22, 'name' => 'Synthetic nonmember', 'login' => 'nonmember']),
+            ],
+        ]);
 
+        $json = $this->dispatchGroupEdit(100, true, true, true, [
+            UserGroupRepository::class => $groups,
+            UserToUserGroupService::class => $memberships,
+            UserService::class => $users,
+        ]);
+
+        self::assertIsString($json['data']['html'] ?? null);
+        self::assertSame(['status' => 'OK', 'description' => '', 'data' => ['html' => $json['data']['html']]], $json);
+        $form = (new Crawler($json['data']['html']))->filterXPath(
+            '//div[@id="box-popup"]//form[@id="frmGroups"][@method="post"]'
+        );
+        self::assertCount(1, $form);
+        self::assertSame('userGroup/saveEdit/100', $form->attr('data-action-route'));
+        self::assertSame('appMgmt/save', $form->attr('data-onsubmit'));
+        self::assertSame('Synthetic group', $form->filterXPath('.//input[@name="name"]')->attr('value'));
+        self::assertSame('Fixture description', $form->filterXPath('.//input[@name="description"]')->attr('value'));
+        $options = './/select[@name="users[]"][@multiple][not(@disabled)]/option';
+        self::assertCount(1, $form->filterXPath($options . '[@value="22"][not(@selected)]'));
+        self::assertSame(['21'], $form->filterXPath($options . '[@selected]')->extract(['value']));
+    }
+
+    public static function editDenialCases(): iterable
+    {
+        $sessionError = ['status' => 10, 'description' => 'Session not started or timed out', 'data' => [], 'messages' => []];
+        yield 'anonymous' => [false, false, false, $sessionError];
+        yield 'authentication incomplete' => [true, false, true, $sessionError];
+        yield 'group management denied' => [true, true, false, [
+            'status' => 'ERROR',
+            'description' => "You don't have permission to do this operation",
+            'data' => null,
+        ]];
+    }
+
+    #[Test]
+    #[DataProvider('editDenialCases')]
+    public function editRequiresCompletedSessionAndGroupPermission(
+        bool $loggedIn,
+        bool $authCompleted,
+        bool $manageGroups,
+        array $expected
+    ): void {
+        $groups = $this->createMock(UserGroupRepository::class);
+        $groups->expects(self::never())->method('getById');
+
+        self::assertSame($expected, $this->dispatchGroupEdit(100, $loggedIn, $authCompleted, $manageGroups, [
+            UserGroupRepository::class => $groups,
+        ]));
+    }
+
+    #[Test]
+    public function editRejectsMissingGroup(): void
+    {
+        $groups = $this->createMock(UserGroupRepository::class);
+        $groups->expects(self::once())->method('getById')->with(404)->willReturn(new QueryResult([]));
+
+        self::assertSame(
+            ['status' => 'ERROR', 'description' => 'Group not found', 'data' => null],
+            $this->dispatchGroupEdit(404, true, true, true, [UserGroupRepository::class => $groups])
+        );
+    }
+
+    private function dispatchGroupEdit(
+        int $id,
+        bool $loggedIn,
+        bool $authCompleted,
+        bool $manageGroups,
+        array $overrides
+    ): array {
+        $context = self::createConfiguredStub(SessionContext::class, [
+            'isLoggedIn' => $loggedIn,
+            'getAuthCompleted' => $authCompleted,
+            'getUserData' => $this->getUserDataDto(),
+            'getUserProfile' => new ProfileData(['mgmGroups' => $manageGroups]),
+        ]);
+        $response = new Response();
         $container = $this->buildContainer(
-            IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'userGroup/edit/100'])
+            self::buildRequest('get', 'index.php', ['r' => 'userGroup/edit/' . $id], [], [], [
+                'HTTP_ACCEPT' => 'application/json',
+                'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+            ]),
+            $overrides + [
+                Context::class => $context,
+                SessionContext::class => $context,
+                AclInterface::class => autowire(Acl::class)->constructorParameter('actions', get(ActionsInterface::class)),
+                Response::class => $response,
+            ]
         );
 
-        IntegrationTestCase::runApp($container);
+        ob_start();
+        try {
+            self::runApp($container);
+        } finally {
+            ob_end_clean();
+        }
+
+        self::assertSame(200, $response->code());
+
+        return json_decode((string)$response->body(), true, 512, JSON_THROW_ON_ERROR);
     }
 
     /**

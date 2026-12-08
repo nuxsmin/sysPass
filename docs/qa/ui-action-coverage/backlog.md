@@ -19,19 +19,6 @@ Existing AJAX tests cover session and CSRF rejection and owner success. A mainta
 - Blockers — —
 - Acceptance — Existing AJAX tests cover session and CSRF rejection and owner success. A maintainer needs to define the explicit grant for cross-user and admin-only marking, how an override selects a broadcast recipient without changing other recipients' read state, and the resource denial response. Complete coverage requires implementation with maintainer security review, then HTTP assertions for denied targets, authorized overrides and state preservation. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-USERGROUP-EDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for userGroup/edit
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the response contract and action-specific observable result. Assert required session, ACL and resource constraints at the request boundary.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT
-- Traceability — REQ-ACT-GET-USERGROUP-EDIT-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-USERGROUP-EDIT-SUCCESS-PHP-HTTP, GAP-ACT-GET-USERGROUP-EDIT-SUCCESS-PHP-HTTP, GAP-ACT-GET-USERGROUP-EDIT-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/UserGroup/EditController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/UserGroup/UserGroupDbIntegrationTest.php
-- Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. Assert required session, ACL and resource constraints at the request boundary. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-USERPROFILE-CREATE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for userProfile/create
 
 Resolve the exact missing evidence described for this scenario.
