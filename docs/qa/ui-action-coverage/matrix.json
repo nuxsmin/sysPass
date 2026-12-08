@@ -38426,18 +38426,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-SECURITYANDPLUGINDBINTEGRATIONTEST-PHP-EVENTLOGCLEARDELETESALLROWSEVENFORBLANKPROFILEUSER"
+        "TEST-SECURITYANDPLUGINDBINTEGRATIONTEST-PHP-EVENTLOGCLEARDELETESALLROWSEVENFORBLANKPROFILEUSER",
+        "TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-EVENTLOGCLEARRETURNSSUCCESSANDEMITSAUDITFOREVENTLOGPROFILE"
       ],
       "evidence_ids": [
         "EV-TEST-SECURITYANDPLUGINDBINTEGRATIONTEST-PHP-EVENTLOGCLEARDELETESALLROWSEVENFORBLANKPROFILEUSER",
-        "EV-TEST-SECURITYANDPLUGINDBINTEGRATIONTEST-PHP-EVENTLOGCLEARDELETESALLROWSEVENFORBLANKPROFILEUSER-CURRENT"
+        "EV-TEST-SECURITYANDPLUGINDBINTEGRATIONTEST-PHP-EVENTLOGCLEARDELETESALLROWSEVENFORBLANKPROFILEUSER-CURRENT",
+        "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-EVENTLOGCLEARRETURNSSUCCESSANDEMITSAUDITFOREVENTLOGPROFILE-SOURCE-EVENTLOG-CLEAR-BOUNDARY",
+        "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-EVENTLOGCLEARRETURNSSUCCESSANDEMITSAUDITFOREVENTLOGPROFILE-RUN-EVENTLOG-CLEAR-BOUNDARY"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-EVENTLOG-CLEAR-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "6f64ad3956e071b0bae5285e2abef952620714d3"
     },
     {
       "id": "REQ-ACT-POST-EVENTLOG-CLEAR-REJECTION-PHP-HTTP",
@@ -38466,15 +38468,21 @@
       "assessment_status": "partial",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSSECURITYROUTES"
+        "TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSSECURITYROUTES",
+        "TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-EVENTLOGCLEARLACKSACLCHECKANDPERMITSBLANKPROFILEUSERANDEMPTYNOOP"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSSECURITYROUTES",
-        "EV-AUDITED-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSSECURITYROUTES-RUN"
+        "EV-AUDITED-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSSECURITYROUTES-RUN",
+        "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSSECURITYROUTES-SOURCE-EVENTLOG-CLEAR-BOUNDARY",
+        "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSSECURITYROUTES-RUN-EVENTLOG-CLEAR-BOUNDARY",
+        "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-EVENTLOGCLEARLACKSACLCHECKANDPERMITSBLANKPROFILEUSERANDEMPTYNOOP-SOURCE-EVENTLOG-CLEAR-BOUNDARY",
+        "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-EVENTLOGCLEARLACKSACLCHECKANDPERMITSBLANKPROFILEUSERANDEMPTYNOOP-RUN-EVENTLOG-CLEAR-BOUNDARY"
       ],
       "gap_ids": [
         "GAP-ACT-POST-EVENTLOG-CLEAR-AUTHORIZATION-PHP-HTTP"
-      ]
+      ],
+      "assessment_commit": "6f64ad3956e071b0bae5285e2abef952620714d3"
     },
     {
       "id": "REQ-ACT-POST-EVENTLOG-CLEAR-PERSISTENCE-PHP-DB",
@@ -67636,6 +67644,40 @@
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
         "REQ-ACT-GET-CLIENT-EDIT-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-EVENTLOGCLEARRETURNSSUCCESSANDEMITSAUDITFOREVENTLOGPROFILE",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php",
+        "line": 190
+      },
+      "case": "eventlogClearReturnsSuccessAndEmitsAuditForEventlogProfile",
+      "layer": "php_http",
+      "assertions": "POST eventlog/clear under an event-log profile returns HTTP 200 and the complete OK JSON envelope. The real use case calls the event-log clear port exactly once and emits clear.eventlog. This run checks the routed response and service effect; separate retained DB evidence checks persisted rows.",
+      "mocking": "Synthetic session; mocked event-log service and stubbed dispatcher; actual Web dispatch and clear use case.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit SecurityOperationsBoundaryTest",
+      "requirement_ids": [
+        "REQ-ACT-POST-EVENTLOG-CLEAR-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-EVENTLOGCLEARLACKSACLCHECKANDPERMITSBLANKPROFILEUSERANDEMPTYNOOP",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php",
+        "line": 164
+      },
+      "case": "eventlogClearLacksAclCheckAndPermitsBlankProfileUserAndEmptyNoOp",
+      "layer": "php_http",
+      "assertions": "Characterization only: the exact POST dispatch with a completed session and blank profile calls the clear port, returns OK and emits clear.eventlog. This does not establish a denial contract.",
+      "mocking": "Synthetic session; mocked event-log service and stubbed dispatcher; actual Web dispatch and clear use case.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit SecurityOperationsBoundaryTest",
+      "requirement_ids": [
+        "REQ-ACT-POST-EVENTLOG-CLEAR-AUTHORIZATION-PHP-HTTP"
       ]
     }
   ],
@@ -147421,6 +147463,114 @@
       "run_id": "RUN-CLIENT-EDIT-AUTHORIZATION-HTTP-REGRESSION",
       "detail": "Vault metadata boundary and Client controller regressions passed with 919 assertions, including the four exact GET cases.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-EVENTLOGCLEARRETURNSSUCCESSANDEMITSAUDITFOREVENTLOGPROFILE-SOURCE-EVENTLOG-CLEAR-BOUNDARY",
+      "type": "source_inspection",
+      "commit": "6f64ad3956e071b0bae5285e2abef952620714d3",
+      "test_id": "TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-EVENTLOGCLEARRETURNSSUCCESSANDEMITSAUDITFOREVENTLOGPROFILE",
+      "requirement_ids": [
+        "REQ-ACT-POST-EVENTLOG-CLEAR-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php",
+        "line": 190
+      },
+      "detail": "POST eventlog/clear under an event-log profile returns HTTP 200 and the complete OK JSON envelope. The real use case calls the event-log clear port exactly once and emits clear.eventlog. This run checks the routed response and service effect; separate retained DB evidence checks persisted rows.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-EVENTLOGCLEARRETURNSSUCCESSANDEMITSAUDITFOREVENTLOGPROFILE-RUN-EVENTLOG-CLEAR-BOUNDARY",
+      "type": "local_test_execution",
+      "commit": "6f64ad3956e071b0bae5285e2abef952620714d3",
+      "test_id": "TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-EVENTLOGCLEARRETURNSSUCCESSANDEMITSAUDITFOREVENTLOGPROFILE",
+      "requirement_ids": [
+        "REQ-ACT-POST-EVENTLOG-CLEAR-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-HTTP-EVENTLOG-CLEAR-BOUNDARY",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php",
+        "line": 190
+      },
+      "detail": "Passed in SecurityOperationsBoundaryTest.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "eventlogClearReturnsSuccessAndEmitsAuditForEventlogProfile"
+      ]
+    },
+    {
+      "id": "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSSECURITYROUTES-SOURCE-EVENTLOG-CLEAR-BOUNDARY",
+      "type": "source_inspection",
+      "commit": "6f64ad3956e071b0bae5285e2abef952620714d3",
+      "test_id": "TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSSECURITYROUTES",
+      "requirement_ids": [
+        "REQ-ACT-POST-EVENTLOG-CLEAR-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php",
+        "line": 100
+      },
+      "detail": "The named eventlog/clear POST case verifies an empty response and zero clear calls for anonymous and incomplete sessions.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSSECURITYROUTES-RUN-EVENTLOG-CLEAR-BOUNDARY",
+      "type": "local_test_execution",
+      "commit": "6f64ad3956e071b0bae5285e2abef952620714d3",
+      "test_id": "TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSSECURITYROUTES",
+      "requirement_ids": [
+        "REQ-ACT-POST-EVENTLOG-CLEAR-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-HTTP-EVENTLOG-CLEAR-BOUNDARY",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php",
+        "line": 100
+      },
+      "detail": "Passed in SecurityOperationsBoundaryTest.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "anonymousAndIncompleteSessionsAreBlockedAcrossSecurityRoutes with data set \"eventlog/clear\""
+      ]
+    },
+    {
+      "id": "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-EVENTLOGCLEARLACKSACLCHECKANDPERMITSBLANKPROFILEUSERANDEMPTYNOOP-SOURCE-EVENTLOG-CLEAR-BOUNDARY",
+      "type": "source_inspection",
+      "commit": "6f64ad3956e071b0bae5285e2abef952620714d3",
+      "test_id": "TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-EVENTLOGCLEARLACKSACLCHECKANDPERMITSBLANKPROFILEUSERANDEMPTYNOOP",
+      "requirement_ids": [
+        "REQ-ACT-POST-EVENTLOG-CLEAR-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php",
+        "line": 164
+      },
+      "detail": "Characterization only: the exact POST dispatch with a completed session and blank profile calls the clear port, returns OK and emits clear.eventlog. This does not establish a denial contract.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-EVENTLOGCLEARLACKSACLCHECKANDPERMITSBLANKPROFILEUSERANDEMPTYNOOP-RUN-EVENTLOG-CLEAR-BOUNDARY",
+      "type": "local_test_execution",
+      "commit": "6f64ad3956e071b0bae5285e2abef952620714d3",
+      "test_id": "TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-EVENTLOGCLEARLACKSACLCHECKANDPERMITSBLANKPROFILEUSERANDEMPTYNOOP",
+      "requirement_ids": [
+        "REQ-ACT-POST-EVENTLOG-CLEAR-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-HTTP-EVENTLOG-CLEAR-BOUNDARY",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php",
+        "line": 164
+      },
+      "detail": "Passed in SecurityOperationsBoundaryTest.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "eventlogClearLacksAclCheckAndPermitsBlankProfileUserAndEmptyNoOp"
+      ]
     }
   ],
   "gaps": [
@@ -148405,16 +148555,6 @@
       "security": true
     },
     {
-      "id": "GAP-ACT-POST-EVENTLOG-CLEAR-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-EVENTLOG-CLEAR-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-ACT-POST-EVENTLOG-CLEAR-REJECTION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-POST-EVENTLOG-CLEAR-REJECTION-PHP-HTTP"
@@ -148430,7 +148570,7 @@
         "REQ-ACT-POST-EVENTLOG-CLEAR-AUTHORIZATION-PHP-HTTP"
       ],
       "category": "extend_php_integration_assertions",
-      "description": "Explicit securityRoutesProvider cases at line 84 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short.",
+      "description": "Anonymous and incomplete session rejection is verified. For a completed session, the current handler lacks the recorded EVENTLOG_CLEAR check. Maintainer security review is needed to resolve the authorization discrepancy before asserting denial and absence of mutation for a profile without the grant.",
       "blocking_ids": [],
       "security": true
     },
@@ -164857,6 +164997,21 @@
       "notes": "Vault metadata boundary and Client controller regressions passed with 919 assertions, including the four exact GET cases. PHP 8.3.12 through the Docker PHP wrapper on the working tree based on the recorded commit.",
       "artifact": null,
       "commit": "d8c6e86af20bcd32b6db2de86c19594eac4aa594"
+    },
+    {
+      "id": "RUN-PHP-HTTP-EVENTLOG-CLEAR-BOUNDARY",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHP 8.3.12 and PHPUnit 12.5.43. Fourteen tests and 84 assertions passed on the working tree at the recorded base commit. Non-DB dispatch uses synthetic session and service fixtures. MariaDB and browser tests were not rerun.",
+      "artifact": null,
+      "commit": "6f64ad3956e071b0bae5285e2abef952620714d3"
     }
   ],
   "unmapped_routes": [

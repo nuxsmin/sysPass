@@ -112,18 +112,18 @@ No adequate applicable authorization assertion was identified for the exact GET 
 - Blockers — —
 - Acceptance — No adequate applicable authorization assertion was identified for the exact GET route userProfile/edit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-EVENTLOG-CLEAR-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for eventlog/clear
+### TASK-ACT-POST-EVENTLOG-CLEAR-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization for eventlog/clear
 
 Resolve the exact missing evidence described for this scenario.
 
-Assert the response contract and action-specific observable result. Explicit securityRoutesProvider cases at line 84 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short.
+Anonymous and incomplete session rejection is verified. For a completed session, the current handler lacks the recorded EVENTLOG_CLEAR check. Maintainer security review is needed to resolve the authorization discrepancy before asserting denial and absence of mutation for a profile without the grant.
 
 - Category and status — `extend_php_integration_assertions`, `open`
 - Scope — UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR
-- Traceability — REQ-ACT-POST-EVENTLOG-CLEAR-AUTHORIZATION-PHP-HTTP, REQ-ACT-POST-EVENTLOG-CLEAR-SUCCESS-PHP-HTTP, GAP-ACT-POST-EVENTLOG-CLEAR-SUCCESS-PHP-HTTP, GAP-ACT-POST-EVENTLOG-CLEAR-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Eventlog/ClearController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php
+- Traceability — REQ-ACT-POST-EVENTLOG-CLEAR-AUTHORIZATION-PHP-HTTP, GAP-ACT-POST-EVENTLOG-CLEAR-AUTHORIZATION-PHP-HTTP
+- Sources — app/modules/web/Controllers/Eventlog/ClearController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php
 - Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. Explicit securityRoutesProvider cases at line 84 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — Anonymous and incomplete session rejection is verified. For a completed session, the current handler lacks the recorded EVENTLOG_CLEAR check. Maintainer security review is needed to resolve the authorization discrepancy before asserting denial and absence of mutation for a profile without the grant. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-POST-TRACK-CLEAR-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for track/clear
 

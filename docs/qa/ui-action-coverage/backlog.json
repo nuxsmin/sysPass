@@ -428,8 +428,8 @@
   {
     "id": "TASK-ACT-POST-EVENTLOG-CLEAR-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
     "category": "extend_php_integration_assertions",
-    "title": "Authorization, success for eventlog/clear",
-    "description": "Assert the response contract and action-specific observable result. Explicit securityRoutesProvider cases at line 84 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short.",
+    "title": "Authorization for eventlog/clear",
+    "description": "Anonymous and incomplete session rejection is verified. For a completed session, the current handler lacks the recorded EVENTLOG_CLEAR check. Maintainer security review is needed to resolve the authorization discrepancy before asserting denial and absence of mutation for a profile without the grant.",
     "priority": "P1",
     "remediation_priority": "security_review",
     "interaction_ids": [
@@ -442,24 +442,23 @@
       "ACT-POST-EVENTLOG-CLEAR"
     ],
     "scenario_ids": [
-      "SCN-ACT-POST-EVENTLOG-CLEAR-AUTHORIZATION",
-      "SCN-ACT-POST-EVENTLOG-CLEAR-SUCCESS"
+      "SCN-ACT-POST-EVENTLOG-CLEAR-AUTHORIZATION"
     ],
     "requirement_ids": [
-      "REQ-ACT-POST-EVENTLOG-CLEAR-AUTHORIZATION-PHP-HTTP",
-      "REQ-ACT-POST-EVENTLOG-CLEAR-SUCCESS-PHP-HTTP"
+      "REQ-ACT-POST-EVENTLOG-CLEAR-AUTHORIZATION-PHP-HTTP"
     ],
     "gap_ids": [
-      "GAP-ACT-POST-EVENTLOG-CLEAR-SUCCESS-PHP-HTTP",
       "GAP-ACT-POST-EVENTLOG-CLEAR-AUTHORIZATION-PHP-HTTP"
     ],
     "existing_evidence": [
       "EV-AUDITED-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSSECURITYROUTES",
       "EV-AUDITED-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSSECURITYROUTES-RUN",
-      "EV-TEST-SECURITYANDPLUGINDBINTEGRATIONTEST-PHP-EVENTLOGCLEARDELETESALLROWSEVENFORBLANKPROFILEUSER",
-      "EV-TEST-SECURITYANDPLUGINDBINTEGRATIONTEST-PHP-EVENTLOGCLEARDELETESALLROWSEVENFORBLANKPROFILEUSER-CURRENT"
+      "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSSECURITYROUTES-RUN-EVENTLOG-CLEAR-BOUNDARY",
+      "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSSECURITYROUTES-SOURCE-EVENTLOG-CLEAR-BOUNDARY",
+      "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-EVENTLOGCLEARLACKSACLCHECKANDPERMITSBLANKPROFILEUSERANDEMPTYNOOP-RUN-EVENTLOG-CLEAR-BOUNDARY",
+      "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-EVENTLOGCLEARLACKSACLCHECKANDPERMITSBLANKPROFILEUSERANDEMPTYNOOP-SOURCE-EVENTLOG-CLEAR-BOUNDARY"
     ],
-    "missing": "Assert the response contract and action-specific observable result. Explicit securityRoutesProvider cases at line 84 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short.",
+    "missing": "Anonymous and incomplete session rejection is verified. For a completed session, the current handler lacks the recorded EVENTLOG_CLEAR check. Maintainer security review is needed to resolve the authorization discrepancy before asserting denial and absence of mutation for a profile without the grant.",
     "approach": "Resolve the exact missing evidence described for this scenario.",
     "testing_layer": "php_http",
     "module": "administration",
@@ -468,15 +467,13 @@
       "public/js/app-actions.js"
     ],
     "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php",
       "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php"
     ],
     "fixtures": [],
     "dependencies": [],
     "blockers": [],
     "acceptance_criteria": [
-      "Assert the response contract and action-specific observable result.",
-      "Explicit securityRoutesProvider cases at line 84 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short.",
+      "Anonymous and incomplete session rejection is verified. For a completed session, the current handler lacks the recorded EVENTLOG_CLEAR check. Maintainer security review is needed to resolve the authorization discrepancy before asserting denial and absence of mutation for a profile without the grant.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],

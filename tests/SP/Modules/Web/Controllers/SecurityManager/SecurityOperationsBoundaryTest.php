@@ -187,6 +187,35 @@ final class SecurityOperationsBoundaryTest extends IntegrationTestCase
     }
 
     #[Test]
+    public function eventlogClearReturnsSuccessAndEmitsAuditForEventlogProfile(): void
+    {
+        $eventlog = $this->createMock(EventlogService::class);
+        $eventlog->expects(self::once())->method('clear')->willReturn(true);
+
+        $emitted = [];
+        $dispatcher = $this->createStub(EventDispatcherInterface::class);
+        $dispatcher->method('notify')->willReturnCallback(static function (string $eventName) use (&$emitted): void {
+            $emitted[] = $eventName;
+        });
+
+        $result = $this->dispatchWeb('post', 'eventlog/clear', ['sk' => 'csrf-token-test'], [
+            EventlogService::class => $eventlog,
+            EventDispatcherInterface::class => $dispatcher,
+        ]);
+
+        self::assertSame(200, $result['code']);
+        self::assertSame(
+            [
+                'status' => 'OK',
+                'description' => 'Event log cleared. Valid offline TOTP reset receipts are kept.',
+                'data' => null,
+            ],
+            json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR)
+        );
+        self::assertContains('clear.eventlog', $emitted);
+    }
+
+    #[Test]
     public function trackClearWithEmptyTableStillEmitsAuditEventAndReturnsOk(): void
     {
         $this->sessionUser = $this->makeUserDto(21, false);
