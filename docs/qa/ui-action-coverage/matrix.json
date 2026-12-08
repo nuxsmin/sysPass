@@ -33597,18 +33597,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-CLIENTTEST-PHP-CREATE"
+        "TEST-CLIENTTEST-PHP-CREATE",
+        "TEST-GET-CLIENT-CREATE-AUTHORIZATION"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-CLIENTTEST-PHP-CREATE",
-        "EV-AUDITED-TEST-CLIENTTEST-PHP-CREATE-RUN"
+        "EV-AUDITED-TEST-CLIENTTEST-PHP-CREATE-RUN",
+        "EV-CLIENT-CREATE-GET-HTTP-SUCCESS-SOURCE",
+        "EV-CLIENT-CREATE-GET-HTTP-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-CLIENT-CREATE-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "9e54e1d2c086fa59974028b7e1746b955d8157d1"
     },
     {
       "id": "REQ-ACT-GET-CLIENT-CREATE-REJECTION-PHP-HTTP",
@@ -33653,18 +33655,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-CLIENTTEST-PHP-EDIT"
+        "TEST-CLIENTTEST-PHP-EDIT",
+        "TEST-CLIENT-EDIT-AUTHORIZATION-HTTP"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-CLIENTTEST-PHP-EDIT",
-        "EV-AUDITED-TEST-CLIENTTEST-PHP-EDIT-RUN"
+        "EV-AUDITED-TEST-CLIENTTEST-PHP-EDIT-RUN",
+        "EV-CLIENT-EDIT-GET-HTTP-SUCCESS-SOURCE",
+        "EV-CLIENT-EDIT-GET-HTTP-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-CLIENT-EDIT-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "9e54e1d2c086fa59974028b7e1746b955d8157d1"
     },
     {
       "id": "REQ-ACT-GET-CLIENT-EDIT-REJECTION-PHP-HTTP",
@@ -67746,7 +67750,8 @@
       "independent_read_back": false,
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
-        "REQ-ACT-GET-CLIENT-EDIT-AUTHORIZATION-PHP-HTTP"
+        "REQ-ACT-GET-CLIENT-EDIT-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-CLIENT-EDIT-SUCCESS-PHP-HTTP"
       ]
     },
     {
@@ -68016,13 +68021,14 @@
       },
       "case": "createFormEnforcesSessionAndClientManagementPermission",
       "layer": "php_http",
-      "assertions": "AJAX GET client/create returns HTTP 200 in all five cases. Anonymous and incomplete sessions receive session-error status 10 with empty data. An authenticated account creator without client management receives the permission-denied ERROR with null data. A delegated client manager and an application administrator without the client-management grant each receive OK with a rendered POST form bound to client/saveCreate.",
+      "assertions": "AJAX GET client/create returns HTTP 200 in all five cases. Anonymous and incomplete sessions receive session-error status 10 with empty data. An authenticated account creator without client management receives the permission-denied ERROR with null data. A delegated client manager and an application administrator without the client-management grant each receive OK with a rendered POST form bound to client/saveCreate. The two success cases also verify the exact OK envelope and blank creation defaults.",
       "mocking": "Synthetic session context and shared in-process HTTP fixtures. Web dispatch, session gates, ACL and form rendering are real.",
       "real_persistence": false,
       "independent_read_back": false,
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
-        "REQ-ACT-GET-CLIENT-CREATE-AUTHORIZATION-PHP-HTTP"
+        "REQ-ACT-GET-CLIENT-CREATE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-CLIENT-CREATE-SUCCESS-PHP-HTTP"
       ]
     },
     {
@@ -149191,6 +149197,79 @@
         "createEnforcesProfilePermission with data set \"AJAX with account-create permission\"",
         "createEnforcesProfilePermission with data set \"direct page with account-create permission\""
       ]
+    },
+    {
+      "id": "EV-CLIENT-CREATE-GET-HTTP-SUCCESS-SOURCE",
+      "type": "source_inspection",
+      "commit": "9e54e1d2c086fa59974028b7e1746b955d8157d1",
+      "test_id": "TEST-GET-CLIENT-CREATE-AUTHORIZATION",
+      "requirement_ids": [
+        "REQ-ACT-GET-CLIENT-CREATE-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Client/ClientTest.php",
+        "line": 64
+      },
+      "detail": "The two authorized AJAX GET client/create cases assert HTTP 200, the exact OK envelope with an HTML string, and a POST form bound to appMgmt/save and client/saveCreate with a blank editable required name, a blank description, and an unchecked global checkbox.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CLIENT-CREATE-GET-HTTP-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "9e54e1d2c086fa59974028b7e1746b955d8157d1",
+      "test_id": "TEST-GET-CLIENT-CREATE-AUTHORIZATION",
+      "requirement_ids": [
+        "REQ-ACT-GET-CLIENT-CREATE-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-CLIENT-FORM-OPENING-GET-HTTP",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Client/ClientTest.php",
+        "line": 64
+      },
+      "detail": "The authorized data set(s) passed in the scoped PHPUnit run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "createFormEnforcesSessionAndClientManagementPermission with data set \"delegated client manager\"",
+        "createFormEnforcesSessionAndClientManagementPermission with data set \"application administrator\""
+      ]
+    },
+    {
+      "id": "EV-CLIENT-EDIT-GET-HTTP-SUCCESS-SOURCE",
+      "type": "source_inspection",
+      "commit": "9e54e1d2c086fa59974028b7e1746b955d8157d1",
+      "test_id": "TEST-CLIENT-EDIT-AUTHORIZATION-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-CLIENT-EDIT-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1745
+      },
+      "detail": "The authorized GET client/edit/100 case asserts one lookup of ID 100, HTTP 200, the JSON content type and exact OK envelope, and a form bound to client/saveEdit/100 with the requested Client name in an editable input.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CLIENT-EDIT-GET-HTTP-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "9e54e1d2c086fa59974028b7e1746b955d8157d1",
+      "test_id": "TEST-CLIENT-EDIT-AUTHORIZATION-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-CLIENT-EDIT-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-CLIENT-FORM-OPENING-GET-HTTP",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1745
+      },
+      "detail": "The authorized data set(s) passed in the scoped PHPUnit run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "clientEditRequiresCompleteSessionAndClientPermissionBeforeLookup with data set \"authorized manager\""
+      ]
     }
   ],
   "gaps": [
@@ -149915,32 +149994,12 @@
       "security": false
     },
     {
-      "id": "GAP-ACT-GET-CLIENT-CREATE-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-CLIENT-CREATE-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "The GET request dispatches to client/create through the in-process bootstrap. outputCheckerCreate at line 218 uses assertCount on the rendered body or response payload. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-ACT-GET-CLIENT-CREATE-REJECTION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-CLIENT-CREATE-REJECTION-PHP-HTTP"
       ],
       "category": "resolve_undefined_contract",
       "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-CLIENT-EDIT-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-CLIENT-EDIT-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "The GET request dispatches to client/edit through the in-process bootstrap. outputCheckerEdit at line 234 uses assertCount, assertEquals on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.",
       "blocking_ids": [],
       "security": false
     },
@@ -166639,6 +166698,21 @@
       "notes": "PHP 8.3.12 and PHPUnit 12.5.43. Eight tests and 23 assertions passed, covering the create form, full-page binder, both allowed and denied profile cases, and anonymous and incomplete sessions. The default sandbox could not reach Docker. The approved ephemeral PHP wrapper ran with elevated sandbox permissions.",
       "artifact": null,
       "commit": "c47913750265c112bdf460f6d6b4df9fd955f2a6"
+    },
+    {
+      "id": "RUN-CLIENT-FORM-OPENING-GET-HTTP",
+      "command": "source .ai-cli/env.sh && .ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter '::(create|edit|createFormEnforcesSessionAndClientManagementPermission|clientEditRequiresCompleteSessionAndClientPermissionBeforeLookup)( |$)' tests/SP/Modules/Web/Controllers/Client/ClientTest.php tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHP 8.3.12 and PHPUnit 12.5.43. Eleven tests and 53 assertions passed via the ephemeral PHP wrapper with elevated sandbox permissions. The commit identifies the base of the verified worktree, which includes this batch’s uncommitted ClientTest.php assertions.",
+      "artifact": null,
+      "commit": "9e54e1d2c086fa59974028b7e1746b955d8157d1"
     }
   ],
   "unmapped_routes": [

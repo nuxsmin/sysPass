@@ -529,19 +529,6 @@ GET authToken/create accepts no resource ID or submitted fields. The create perm
 - Blockers — —
 - Acceptance — GET authToken/create accepts no resource ID or submitted fields. The create permission denial is already covered by the authorization requirement, and draft validation and duplicate scope are handled by POST authToken/saveCreate. Shared lookup and rendering failures follow Web Bootstrap's error handling. To add focused coverage, define an applicable non-authorization failure trigger and its intended HTTP status and JSON response for this GET. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-CLIENT-EDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for client/edit
-
-Resolve the exact missing evidence described for this scenario.
-
-The GET request dispatches to client/edit through the in-process bootstrap. outputCheckerEdit at line 234 uses assertCount, assertEquals on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CLIENT-EDIT
-- Traceability — REQ-ACT-GET-CLIENT-EDIT-SUCCESS-PHP-HTTP, GAP-ACT-GET-CLIENT-EDIT-SUCCESS-PHP-HTTP
-- Sources — app/modules/web/Controllers/Client/EditController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Client/ClientTest.php
-- Blockers — —
-- Acceptance — The GET request dispatches to client/edit through the in-process bootstrap. outputCheckerEdit at line 234 uses assertCount, assertEquals on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-CLIENT-EDIT-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for client/edit
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.
@@ -777,19 +764,6 @@ No non-authorization validation or business rejection is defined for this form-o
 - Sources — app/modules/web/Controllers/Category/CreateController.php, app/modules/web/Presenters/Helpers/Grid/CategoryGrid.php, app/modules/web/themes/material-blue/views/account/account.inc, public/js/app-actions.js
 - Blockers — —
 - Acceptance — No non-authorization validation or business rejection is defined for this form-opening GET. After the session and CATEGORY_CREATE checks, the action takes no form input or category ID, builds an empty Category, and loads custom-field metadata for rendering. Shared HTTP 500 exception handling applies to infrastructure failures. A concrete non-authorization rejection and expected response would be needed for this requirement. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-CLIENT-CREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for client/create
-
-Resolve the exact missing evidence described for this scenario.
-
-The GET request dispatches to client/create through the in-process bootstrap. outputCheckerCreate at line 218 uses assertCount on the rendered body or response payload. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE, UI-NEW-ACCOUNT-INLINE-CLIENT-B-CLIENT-CREATE
-- Traceability — REQ-ACT-GET-CLIENT-CREATE-SUCCESS-PHP-HTTP, GAP-ACT-GET-CLIENT-CREATE-SUCCESS-PHP-HTTP
-- Sources — app/modules/web/Controllers/Client/CreateController.php, app/modules/web/themes/material-blue/views/account/account.inc, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Client/ClientTest.php
-- Blockers — —
-- Acceptance — The GET request dispatches to client/create through the in-process bootstrap. outputCheckerCreate at line 218 uses assertCount on the rendered body or response payload. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-CLIENT-CREATE-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for client/create
 

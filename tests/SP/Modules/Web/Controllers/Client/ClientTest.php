@@ -108,11 +108,19 @@ class ClientTest extends IntegrationTestCase
             self::assertSame("You don't have permission to do this operation", $body['description']);
             self::assertNull($body['data']);
         } else {
-            $form = (new Crawler($body['data']['html']))->filterXPath(
+            $html = $body['data']['html'] ?? null;
+            self::assertIsString($html);
+            self::assertSame(['status' => 'OK', 'description' => '', 'data' => ['html' => $html]], $body);
+            $form = (new Crawler($html))->filterXPath(
                 '//form[@id="frmClients" and @method="post" and @data-onsubmit="appMgmt/save"'
                 . ' and @data-action-route="client/saveCreate"]'
             );
             self::assertCount(1, $form);
+            self::assertCount(1, $form->filterXPath(
+                './/input[@name="name" and @type="text" and @required and @value="" and not(@disabled or @readonly)]'
+            ));
+            self::assertCount(1, $form->filterXPath('.//input[@name="description" and @value=""]'));
+            self::assertCount(1, $form->filterXPath('.//input[@name="isglobal" and @type="checkbox" and not(@checked)]'));
         }
     }
 

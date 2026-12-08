@@ -1992,56 +1992,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-GET-CLIENT-EDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Success for client/edit",
-    "description": "The GET request dispatches to client/edit through the in-process bootstrap. outputCheckerEdit at line 234 uses assertCount, assertEquals on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-ITEMS-SAVE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ITEMS-SAVE-B-CLIENT-EDIT"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-CLIENT-EDIT"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-CLIENT-EDIT-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-CLIENT-EDIT-SUCCESS-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-CLIENT-EDIT-SUCCESS-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDITED-TEST-CLIENTTEST-PHP-EDIT",
-      "EV-AUDITED-TEST-CLIENTTEST-PHP-EDIT-RUN"
-    ],
-    "missing": "The GET request dispatches to client/edit through the in-process bootstrap. outputCheckerEdit at line 234 uses assertCount, assertEquals on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/Client/EditController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/Client/ClientTest.php"
-    ],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "The GET request dispatches to client/edit through the in-process bootstrap. outputCheckerEdit at line 234 uses assertCount, assertEquals on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-GET-CLIENT-EDIT-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT",
     "category": "resolve_undefined_contract",
     "title": "Rejection for client/edit",
@@ -2942,59 +2892,6 @@
     "blockers": [],
     "acceptance_criteria": [
       "No non-authorization validation or business rejection is defined for this form-opening GET. After the session and CATEGORY_CREATE checks, the action takes no form input or category ID, builds an empty Category, and loads custom-field metadata for rendering. Shared HTTP 500 exception handling applies to infrastructure failures. A concrete non-authorization rejection and expected response would be needed for this requirement.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-ACT-GET-CLIENT-CREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Success for client/create",
-    "description": "The GET request dispatches to client/create through the in-process bootstrap. outputCheckerCreate at line 218 uses assertCount on the rendered body or response payload. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-ITEMS-SAVE",
-      "UI-NEW-ACCOUNT-INLINE-CLIENT"
-    ],
-    "binding_ids": [
-      "UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE",
-      "UI-NEW-ACCOUNT-INLINE-CLIENT-B-CLIENT-CREATE"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-CLIENT-CREATE"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-CLIENT-CREATE-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-CLIENT-CREATE-SUCCESS-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-CLIENT-CREATE-SUCCESS-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDITED-TEST-CLIENTTEST-PHP-CREATE",
-      "EV-AUDITED-TEST-CLIENTTEST-PHP-CREATE-RUN"
-    ],
-    "missing": "The GET request dispatches to client/create through the in-process bootstrap. outputCheckerCreate at line 218 uses assertCount on the rendered body or response payload. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "administration/shared",
-    "production_files": [
-      "app/modules/web/Controllers/Client/CreateController.php",
-      "app/modules/web/themes/material-blue/views/account/account.inc",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/Client/ClientTest.php"
-    ],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "The GET request dispatches to client/create through the in-process bootstrap. outputCheckerCreate at line 218 uses assertCount on the rendered body or response payload. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
