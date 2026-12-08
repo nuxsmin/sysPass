@@ -5197,7 +5197,7 @@
         "On OK, GET accountFile/list in the current account"
       ],
       "success": "Upload: 200 + `OK` (`File saved`), display `.toast-success` via `msg.out`, reload `#list-account-files` (`GET accountFile/list/{accountId}`). Delete: confirm `#orrsDiag`, 200 + `OK` (`File deleted`), display `.toast-success` via `msg.out`, reload `#list-account-files`.",
-      "failure": "Upload: HTTP 200 `ERROR` (permission checks) or synthetic `WARNING` displays returned status via `msg.out` without reloading `#list-account-files`; `UploadController` throws `SPException` (HTTP 500 JSON `ERROR`) and does not emit `WARNING`; transport abort displays `.toast-error` via `getActionCall` without reload. Delete: dialog cancel displays error (`LANG[44]`) with no request; HTTP 200 `ERROR` or synthetic `WARNING` displays returned status via `msg.out` without reloading `#list-account-files`; transport abort (or HTTP 500 `SPException`) displays `.toast-error` without reload.",
+      "failure": "Upload: HTTP 200 `ERROR` (permission checks or unsupported MIME type) or synthetic `WARNING` displays returned status via `msg.out` without reloading `#list-account-files`; `UploadController` throws `SPException` (HTTP 500 JSON `ERROR`) and does not emit `WARNING`; transport abort displays `.toast-error` via `getActionCall` without reload. Delete: dialog cancel displays error (`LANG[44]`) with no request; HTTP 200 `ERROR` or synthetic `WARNING` displays returned status via `msg.out` without reloading `#list-account-files`; transport abort (or HTTP 500 `SPException`) displays `.toast-error` without reload.",
       "cancellation": "For confirmed deletes, dismissing the dialog should prevent mutation; UI feedback is assessed by the cancellation scenario."
     },
     {
@@ -23020,7 +23020,7 @@
       "binding_id": "UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD",
       "backend_action_id": "ACT-POST-ACCOUNTFILE-UPLOAD",
       "category": "rejection",
-      "expected_outcome": "Dropping a file with an unsupported content type on the rendered upload control dispatches a real multipart upload. The server returns HTTP 500 JSON ERROR with File type not allowed and null data. The UI shows the error, keeps the displayed file list without reloading it, and an independent file-list read confirms the rejected file is absent and the existing file is preserved.",
+      "expected_outcome": "Dropping a file with an unsupported content type on the rendered upload control dispatches a real multipart upload. The server returns HTTP 200 JSON ERROR with File type not allowed and null data. The UI shows the error, keeps the displayed file list without reloading it, and an independent file-list read confirms the rejected file is absent and the existing file is preserved.",
       "applicability": "applicable",
       "rationale": "The rendered client accepts an unknown MIME type and the server applies the fixture MIME allowlist to the uploaded binary content. Intercepted application-error and transport behavior have separate assertions."
     },
@@ -45904,10 +45904,12 @@
         "EV-P1-REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-REJECTION-BROWSER-WIRING",
         "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-UPLOAD-HANDLES-A-ERROR-CURRENT",
         "EV-ACCOUNT-FILE-UPLOAD-LIVE-REJECTION-REVIEWED",
-        "EV-ACCOUNT-FILE-UPLOAD-LIVE-REJECTION-RUN"
+        "EV-ACCOUNT-FILE-UPLOAD-LIVE-REJECTION-RUN",
+        "EV-ACCOUNT-FILE-UPLOAD-LIVE-REJECTION-HTTP200-REVIEWED",
+        "EV-ACCOUNT-FILE-UPLOAD-LIVE-REJECTION-HTTP200-RUN-20261208"
       ],
       "gap_ids": [],
-      "assessment_commit": "675eba9b54aa9c8233e1773cf1fe6de5f9931233"
+      "assessment_commit": "0b026cc070bf132140cf87ac9c41a49be7a24e2e"
     },
     {
       "id": "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-READ-BACK-BROWSER-WRITE",
@@ -65311,7 +65313,7 @@
       },
       "case": "account file upload shows a live MIME rejection without reloading or persisting",
       "layer": "browser_wiring",
-      "assertions": "Drops a small untyped synthetic binary file onto the rendered #drop-account-files binding. Asserts the actual multipart POST targets the exact accountFile/upload route with the fixture Account ID and includes the active CSRF header. The server returns the exact HTTP 500 MIME rejection envelope. The browser renders the returned message as an error toast with no success toast or list reload. Independent authorized before-and-after reads verify the existing file and ID are preserved and the rejected file is absent.",
+      "assertions": "Drops a small untyped synthetic binary file onto the rendered #drop-account-files binding. Asserts the actual multipart POST targets the exact accountFile/upload route with the fixture Account ID and includes the active CSRF header. The server returns the exact HTTP 200 MIME rejection envelope. The browser renders the returned message as an error toast with no success toast or list reload. Independent authorized before-and-after reads verify the existing file and ID are preserved and the rejected file is absent.",
       "mocking": null,
       "real_persistence": true,
       "independent_read_back": true,
@@ -151817,6 +151819,42 @@
       },
       "detail": "Source review found distinct HTTP responses in the authorization case and the missing-snapshot case at line 1135. The selected browser rejection, resulting view and user feedback require a maintainer decision.",
       "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-FILE-UPLOAD-LIVE-REJECTION-HTTP200-REVIEWED",
+      "type": "source_inspection",
+      "commit": "0b026cc070bf132140cf87ac9c41a49be7a24e2e",
+      "test_id": "TEST-ACCOUNTEDIT-WRITE-ACCOUNT-FILE-UPLOAD-LIVE-MIME-REJECTION",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 433
+      },
+      "detail": "Drops a small untyped synthetic binary file onto the rendered #drop-account-files binding. Asserts the actual multipart POST targets the exact accountFile/upload route with the fixture Account ID and includes the active CSRF header. The server returns the exact HTTP 200 MIME rejection envelope. The browser renders the returned message as an error toast with no success toast or list reload. Independent authorized before-and-after reads verify the existing file and ID are preserved and the rejected file is absent.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-FILE-UPLOAD-LIVE-REJECTION-HTTP200-RUN-20261208",
+      "type": "local_test_execution",
+      "commit": "0b026cc070bf132140cf87ac9c41a49be7a24e2e",
+      "test_id": "TEST-ACCOUNTEDIT-WRITE-ACCOUNT-FILE-UPLOAD-LIVE-MIME-REJECTION",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-FILE-UPLOAD-LIVE-REJECTION-20261208",
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 389
+      },
+      "detail": "The live MIME rejection case passed on its first Chromium attempt with the HTTP 200 assertion.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "account file upload shows a live MIME rejection without reloading or persisting"
+      ]
     }
   ],
   "gaps": [
@@ -169312,6 +169350,25 @@
       "commit": "c0a5bdd936642b85a7da7e272a437b9713bf58ac",
       "external_run_id": "sp-ui-smoke.FZsFwD-20261208T211724Z",
       "artifact_sha256": "901dfd9cafbe4532407d92bb98f63ccb54d39c1d646ea4f3cf4f544c3a09e431"
+    },
+    {
+      "id": "RUN-UI-WRITE-ACCOUNT-FILE-UPLOAD-LIVE-REJECTION-20261208",
+      "command": "source .ai-cli/env.sh && export PATH=\"/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH\" && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountEdit.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 1200 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Reporting-only single-spec WRITE selection. All 22 Chromium cases passed on their first attempt, all 359 harness tests passed, and the runner verified both sanitized artifacts. The run started at the recorded base commit with the HTTP 200 assertion later committed as cfdc24818160cfb41e0e46caa6b8f73631aae104. Working-tree spec SHA-256: 0685a8bba7accbd13936c17b95000a82ea492fef100fb4ef8abb96f9ff025b42.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.bu76w7-20261208T212645Z/run-summary.json",
+      "commit": "0b026cc070bf132140cf87ac9c41a49be7a24e2e",
+      "external_run_id": "sp-ui-smoke.bu76w7-20261208T212645Z",
+      "artifact_sha256": "6883dc8766494898be0783876420fcf4992a41c9018b0e536eebabd2641a3be8",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.bu76w7-20261208T212645Z/junit.xml",
+      "case_artifact_sha256": "1c13206e8b588a8de8d374ed35f831221db2ad543741a221a760444f31d66414"
     }
   ],
   "unmapped_routes": [
