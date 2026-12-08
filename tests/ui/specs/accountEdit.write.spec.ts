@@ -1,3 +1,5 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+
 import type { Page, Request as PlaywrightRequest } from '@playwright/test';
 import { accountCreateContract } from '../src/contracts';
 import { FIXTURE, RESTRICTED_CREDENTIALS } from '../src/fixture';
@@ -40,6 +42,20 @@ async function createAccount(page: Page, tracker: ActionTracker, session: Parame
 
 function matchesSave(url: string, id: number): boolean {
   return new URL(url).searchParams.get('r') === `account/saveEdit/${id}`;
+}
+
+async function openAccountEditForSave(page: Page, tracker: ActionTracker, id: number): Promise<void> {
+  const since = Date.now();
+  await page.goto(`/index.php?r=account/edit/${id}`, { waitUntil: 'domcontentloaded' });
+  // The parent-account lookup refreshes the form hash used to detect changes.
+  await tracker.waitForReady({
+    name: 'account edit ready for changes',
+    actions: [{ route: 'items/accountsUser', format: 'json' }],
+    conditions: [
+      { kind: 'attribute', selector: '#frmAccount', name: 'data-item-id', value: String(id) },
+      { kind: 'visible', selector: '#frmAccount[data-hash]:not([data-hash=""])' },
+    ],
+  }, since);
 }
 
 test('account file upload dispatches and persists a synthetic file', async ({ sessionPage: { page, context, session } }) => {
@@ -462,8 +478,7 @@ test('account history restore displays a synthetic error without navigating or c
   let failure: unknown;
   try {
     const id = await test.step('create the disposable account', () => createAccount(page, tracker, session), { timeout: 20_000 });
-    await page.goto(`/index.php?r=account/edit/${id}`, { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#frmAccount')).toHaveAttribute('data-item-id', String(id));
+    await openAccountEditForSave(page, tracker, id);
     const historicalName = await page.locator('#name').inputValue();
     const currentName = `Restorable fixture ${Date.now()}`;
     await page.locator('#name').fill(currentName);
@@ -605,8 +620,7 @@ test('account edit displays a synthetic warning without navigating or persisting
   try {
     const id = await createAccount(page, tracker, session);
     const envelope = { status: 'WARNING', description: message, messages: [], data: { itemId: id, nextAction: 'account/view' } };
-    await page.goto(`/index.php?r=account/edit/${id}`, { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#frmAccount')).toHaveAttribute('data-item-id', String(id));
+    await openAccountEditForSave(page, tracker, id);
     const oldName = await page.locator('#name').inputValue();
     const newName = `Synthetic warning edit ${Date.now()}`;
     await page.locator('#name').fill(newName);
@@ -649,8 +663,7 @@ test('account edit displays a synthetic error without navigating or persisting',
   const tracker = new ActionTracker(page, context, { sessionEstablished: false });
   try {
     const id = await createAccount(page, tracker, session);
-    await page.goto(`/index.php?r=account/edit/${id}`, { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#frmAccount')).toHaveAttribute('data-item-id', String(id));
+    await openAccountEditForSave(page, tracker, id);
     const oldName = await page.locator('#name').inputValue();
     const newName = `Synthetic edit ${Date.now()}`;
     await page.locator('#name').fill(newName);
@@ -682,11 +695,10 @@ test('account edit dispatches and persists the changed name', async ({ sessionPa
   const tracker = new ActionTracker(page, context, { sessionEstablished: false });
   try {
     const id = await createAccount(page, tracker, session);
-    const since = Date.now();
-    await page.goto(`/index.php?r=account/edit/${id}`, { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#frmAccount')).toHaveAttribute('data-item-id', String(id));
+    await openAccountEditForSave(page, tracker, id);
     const name = `Synthetic edit ${Date.now()}`;
     await page.locator('#name').fill(name);
+    const since = Date.now();
     const responsePromise = page.waitForResponse((response) => response.request().method() === 'POST' && matchesSave(response.url(), id));
     await page.locator('.item-actions button[type="submit"][form="frmAccount"]').first().click();
     const response = await responsePromise;
@@ -713,8 +725,7 @@ test('single account history delete displays a synthetic ERROR and reloads the a
   let failure: unknown;
   try {
     const accountId = await createAccount(page, tracker, session);
-    await page.goto(`/index.php?r=account/edit/${accountId}`, { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#frmAccount')).toHaveAttribute('data-item-id', String(accountId));
+    await openAccountEditForSave(page, tracker, accountId);
     const historyName = await page.locator('#name').inputValue();
     await page.locator('#name').fill(`Edited ${historyName}`);
     const sinceSave = Date.now();
