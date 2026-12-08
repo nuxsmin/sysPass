@@ -3596,4 +3596,36 @@ class AccountTest extends IntegrationTestCase
         self::assertCount(1, $result);
         self::assertSame($name, $result->text());
     }
+
+    #[Test]
+    public function getIndexReturnsAccountSearchMarkup(): void
+    {
+        $name = 'Synthetic Account Index Result';
+        $account = AccountDataGenerator::factory()->buildAccountSearchView()->mutate(['name' => $name]);
+        $this->addDatabaseMapperResolver(AccountSearchView::class, QueryResult::withTotalNumRows([$account], 1));
+
+        $container = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'account/index', 'isAjax' => '1']),
+            [
+                AclInterface::class => autowire(Acl::class)
+                    ->constructorParameter('actions', get(ActionsInterface::class)),
+            ]
+        );
+        self::runApp($container);
+
+        $response = $container->get(\Klein\Response::class);
+        $body = $response->body();
+        $this->expectOutputString($body);
+        self::assertSame(200, $response->code());
+
+        $crawler = new Crawler($body);
+        self::assertCount(1, $crawler->filterXPath(
+            '//div[@id="searchbox"]/form[@id="frmSearch" and @data-onsubmit="account/search" and @data-action-route="account/search"]'
+        ));
+        $result = $crawler->filterXPath(
+            '//*[@id="res-content"]//*[@id="search-rows"]//*[contains(concat(" ", normalize-space(@class), " "), " sp-account-title ")]'
+        );
+        self::assertCount(1, $result);
+        self::assertSame($name, $result->text());
+    }
 }

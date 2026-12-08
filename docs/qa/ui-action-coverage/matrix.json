@@ -28435,18 +28435,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTTEST-PHP-INDEX"
+        "TEST-ACCOUNTTEST-PHP-INDEX",
+        "TEST-ACCOUNTTEST-PHP-GETINDEXRETURNSACCOUNTSEARCHMARKUP"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-ACCOUNTTEST-PHP-INDEX",
-        "EV-AUDITED-TEST-ACCOUNTTEST-PHP-INDEX-RUN"
+        "EV-AUDITED-TEST-ACCOUNTTEST-PHP-INDEX-RUN",
+        "EV-ACCOUNT-INDEX-HTTP-SUCCESS-SOURCE",
+        "EV-ACCOUNT-INDEX-HTTP-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNT-INDEX-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "70df6d66489cb246d43076eba5e1f0b7a6f91489"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNT-INDEX-REJECTION-PHP-HTTP",
@@ -68548,6 +68550,23 @@
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
         "REQ-ACT-GET-ACCOUNT-VIEWHISTORY-REJECTION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTTEST-PHP-GETINDEXRETURNSACCOUNTSEARCHMARKUP",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 3601
+      },
+      "case": "getIndexReturnsAccountSearchMarkup",
+      "layer": "php_http",
+      "assertions": "AJAX GET account/index returns HTTP 200 with a raw HTML body containing the search form bound to account/search and exactly one result with the synthetic account name.",
+      "mocking": "Real Web routing, ACL route catalog and rendering with a synthetic session and fixture-backed account query.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-INDEX-SUCCESS-PHP-HTTP"
       ]
     }
   ],
@@ -150949,6 +150968,38 @@
       },
       "detail": "viewHistoryRejectsMalformedEditDateBeforeAcl passed.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-ACCOUNT-INDEX-HTTP-SUCCESS-SOURCE",
+      "type": "source_inspection",
+      "commit": "70df6d66489cb246d43076eba5e1f0b7a6f91489",
+      "test_id": "TEST-ACCOUNTTEST-PHP-GETINDEXRETURNSACCOUNTSEARCHMARKUP",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-INDEX-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 3601
+      },
+      "detail": "AJAX GET account/index returns HTTP 200 with a raw HTML body containing the search form bound to account/search and exactly one result with the synthetic account name.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-INDEX-HTTP-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "70df6d66489cb246d43076eba5e1f0b7a6f91489",
+      "test_id": "TEST-ACCOUNTTEST-PHP-GETINDEXRETURNSACCOUNTSEARCHMARKUP",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-INDEX-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-INDEX-HTTP-20261208-REGRESSION",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 3601
+      },
+      "detail": "getIndexReturnsAccountSearchMarkup passed in the full AccountTest class.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -151071,16 +151122,6 @@
       "description": "The reviewed cases do not establish authorization for this exact GET boundary. A successful fixture request, a different route, or a rendered menu does not assert the applicable session or profile decision.",
       "blocking_ids": [],
       "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNT-INDEX-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNT-INDEX-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "The shorthand account route resolves to index through the Web bootstrap. BodyChecker counts the search form and results container. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
     },
     {
       "id": "GAP-ACT-GET-ACCOUNT-INDEX-REJECTION-PHP-HTTP",
@@ -168436,6 +168477,21 @@
       "notes": "PHPUnit 12.5.43, PHP 8.3.12. 555 assertions and 13 PHPUnit notices. Working-tree test file SHA-256: 7f538fadf07a3c3d99f382ebb5d9afc2a74b3344c52b4c78bcf1f3a6e4759e62.",
       "artifact": null,
       "commit": "0fc2623c4590a1512cb9770946c3d372c190025f"
+    },
+    {
+      "id": "RUN-ACCOUNT-INDEX-HTTP-20261208-REGRESSION",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 116,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHPUnit 12.5.43, PHP 8.3.12. 560 assertions and 13 PHPUnit notices. The initial run exited 1 because the default ACL stub rendered a numeric action ID. The rerun used the real ACL route catalog. Working-tree test file SHA-256: d650f307bc0ee10154f6ab71365f3eaae493d13b74cc56d9cc532dbb0a823a8e.",
+      "artifact": null,
+      "commit": "70df6d66489cb246d43076eba5e1f0b7a6f91489"
     }
   ],
   "unmapped_routes": [

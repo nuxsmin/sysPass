@@ -2191,19 +2191,6 @@ The broad rejection scenario does not specify a non-authorization trigger or exp
 - Blockers — —
 - Acceptance — The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-ACCOUNT-INDEX-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for account/index
-
-Resolve the exact missing evidence described for this scenario.
-
-The shorthand account route resolves to index through the Web bootstrap. BodyChecker counts the search form and results container. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-NAV-HOME-SEARCH-B-DRAWER, UI-NAV-HOME-SEARCH-B-LOGO, UI-NAV-HOME-SEARCH-B-MENU
-- Traceability — REQ-ACT-GET-ACCOUNT-INDEX-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCOUNT-INDEX-SUCCESS-PHP-HTTP
-- Sources — app/modules/web/Controllers/Account/IndexController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-triggers.js, tests/SP/Modules/Web/Controllers/Account/AccountTest.php
-- Blockers — —
-- Acceptance — The shorthand account route resolves to index through the Web bootstrap. BodyChecker counts the search form and results container. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-ACCOUNT-INDEX-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for account/index
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.
