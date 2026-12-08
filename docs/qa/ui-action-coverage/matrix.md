@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 59 original inventory entries, 43 additional entries, 237 binding records and 162 resolved controller mappings out of 162 action records.
 
-1365 scenarios, 1365 verification requirements and 754 assertion-mapped test cases.
+1365 scenarios, 1365 verification requirements and 757 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,10 +34,10 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 797 | 1197 | 66.6% | 797 | 151 | 0 | 141 | 104 | 0 | 79 | 89 | 4 |
-| Execution-verified requirements | 797 | 1197 | 66.6% | 797 | 151 | 0 | 141 | 104 | 0 | 79 | 89 | 4 |
+| All requirements | 798 | 1197 | 66.7% | 798 | 153 | 0 | 141 | 104 | 0 | 79 | 89 | 1 |
+| Execution-verified requirements | 798 | 1197 | 66.7% | 798 | 153 | 0 | 141 | 104 | 0 | 79 | 89 | 1 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| module / accounts | 182 | 233 | 78.1% | 182 | 8 | 0 | 19 | 20 | 0 | 17 | 4 | 4 |
+| module / accounts | 183 | 233 | 78.5% | 183 | 10 | 0 | 19 | 20 | 0 | 17 | 4 | 1 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts/shell | 2 | 3 | 66.7% | 2 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / administration | 523 | 680 | 76.9% | 523 | 54 | 0 | 76 | 27 | 0 | 37 | 62 | 0 |
@@ -50,11 +50,11 @@ Requirement denominators include all applicable and undetermined candidates in t
 | priority / unassigned | 19 | 145 | 13.1% | 19 | 66 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | priority / P1 | 645 | 686 | 94.0% | 645 | 3 | 0 | 9 | 29 | 0 | 0 | 55 | 0 |
-| priority / P2 | 78 | 225 | 34.7% | 78 | 39 | 0 | 56 | 48 | 0 | 0 | 15 | 4 |
+| priority / P2 | 79 | 225 | 35.1% | 79 | 41 | 0 | 56 | 48 | 0 | 0 | 15 | 1 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
-| testing_layer / browser_wiring | 290 | 426 | 68.1% | 290 | 10 | 0 | 66 | 57 | 0 | 62 | 31 | 3 |
+| testing_layer / browser_wiring | 290 | 426 | 68.1% | 290 | 12 | 0 | 66 | 57 | 0 | 62 | 31 | 1 |
 | testing_layer / browser_write | 67 | 72 | 93.1% | 67 | 1 | 0 | 4 | 0 | 0 | 17 | 4 | 0 |
-| testing_layer / javascript | 6 | 16 | 37.5% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 1 |
+| testing_layer / javascript | 7 | 16 | 43.8% | 7 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 172 | 217 | 79.3% | 172 | 11 | 0 | 31 | 3 | 0 | 0 | 20 | 0 |
 | testing_layer / php_http | 260 | 464 | 56.0% | 260 | 123 | 0 | 37 | 44 | 0 | 0 | 24 | 0 |
@@ -89,14 +89,14 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 224 | 347 | 64.6% | 224 | 66 | 0 | 46 | 7 | 0 | 31 | 15 | 4 |
+| scenario_type / success | 225 | 347 | 64.8% | 225 | 68 | 0 | 46 | 7 | 0 | 31 | 15 | 1 |
 | scenario_type / transport | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | php_http / success | 101 | 155 | 65.2% | 101 | 51 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 66 | 152 | 43.4% | 66 | 26 | 0 | 17 | 43 | 0 | 0 | 10 | 0 |
-| browser_wiring / success | 122 | 181 | 67.4% | 122 | 9 | 0 | 40 | 7 | 0 | 31 | 8 | 3 |
+| browser_wiring / success | 122 | 181 | 67.4% | 122 | 11 | 0 | 40 | 7 | 0 | 31 | 8 | 1 |
 | browser_wiring / rejection | 100 | 177 | 56.5% | 100 | 1 | 0 | 26 | 50 | 0 | 31 | 10 | 0 |
 
 ## Execution status by testing layer
@@ -107,7 +107,7 @@ A case result establishes execution of the mapped test. Structural status record
 | --- | --- | --- | --- | --- | --- | --- |
 | browser_wiring | 298 | 0 | 0 | 0 | 221 | 0 |
 | browser_write | 67 | 0 | 0 | 0 | 26 | 0 |
-| javascript | 10 | 0 | 0 | 0 | 16 | 0 |
+| javascript | 11 | 0 | 0 | 0 | 15 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
 | php_db | 188 | 0 | 0 | 0 | 49 | 0 |
 | php_http | 390 | 0 | 0 | 0 | 98 | 0 |
@@ -119,7 +119,7 @@ A case result establishes execution of the mapped test. Structural status record
 | New static entries | 43 | — | Total discoverable actions is unknown |
 | Runtime observation | 54 | 231 | Catalogued non-background bindings conservatively matched by runtime selectors |
 | Controller traceability | 226 | 226 | Catalogued bindings assigned a candidate backend action |
-| Full contract | 82 | 237 | Catalogued bindings including excluded/background scope |
+| Full contract | 83 | 237 | Catalogued bindings including excluded/background scope |
 
 ## Interaction matrix
 
@@ -360,9 +360,9 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-NEW-PASSWORD-COMPLEXITY | shared | UI-NEW-PASSWORD-COMPLEXITY-B-CONTROL · .passComplexity |  | not_applicable | not_applicable | missing | not_applicable | missing | — | GAP-UI-NEW-PASSWORD-COMPLEXITY-B-CONTROL-SUCCESS-JAVASCRIPT |
 | UI-NEW-PUBLICLINK-GRID-SAVECREATE | shared | UI-NEW-PUBLICLINK-GRID-SAVECREATE-B-PUBLICLINK-SAVECREATE · form#frmPublickLink[data-action-route="publicLink/saveCreate"] | ACT-POST-PUBLICLINK-SAVECREATE | covered | covered | excluded | excluded | covered | P3 |  |
 | UI-ACC-SEARCH-CREATE | accounts | UI-ACC-SEARCH-CREATE-B-TOOLBAR · #btn-search-create | ACT-GET-ACCOUNT-CREATE | covered | partial | unknown | not_applicable | partial | P2 | GAP-ACT-GET-ACCOUNT-CREATE-REJECTION-PHP-HTTP GAP-UI-ACC-SEARCH-CREATE-B-TOOLBAR-SUCCESS-BROWSER-WIRING |
-| UI-ACC-SEARCH-TAGS | accounts | UI-ACC-SEARCH-TAGS-B-TOGGLE · #btn-filters |  | not_applicable | not_applicable | unknown | not_applicable | unknown | P2 | GAP-UI-ACC-SEARCH-TAGS-B-TOGGLE-SUCCESS-JAVASCRIPT |
-| UI-ACC-SEARCH-TAGS | accounts | UI-ACC-SEARCH-TAGS-B-REMOVE · #search-selected-tags .sp-selected-tag | ACT-GET-ACCOUNT-SEARCH | covered | partial | unknown | not_applicable | partial | P2 | GAP-ACT-GET-ACCOUNT-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-SEARCH-TAGS-B-REMOVE-SUCCESS-BROWSER-WIRING |
-| UI-ACC-SEARCH-TAGS | accounts | UI-ACC-SEARCH-TAGS-B-ADD · #search-rows button.tag | ACT-GET-ACCOUNT-SEARCH | covered | partial | unknown | not_applicable | partial | P2 | GAP-ACT-GET-ACCOUNT-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-SEARCH-TAGS-B-ADD-SUCCESS-BROWSER-WIRING |
+| UI-ACC-SEARCH-TAGS | accounts | UI-ACC-SEARCH-TAGS-B-TOGGLE · #btn-filters |  | not_applicable | not_applicable | covered | not_applicable | covered | P2 |  |
+| UI-ACC-SEARCH-TAGS | accounts | UI-ACC-SEARCH-TAGS-B-REMOVE · #search-selected-tags .sp-selected-tag | ACT-GET-ACCOUNT-SEARCH | covered | partial | partial | not_applicable | partial | P2 | GAP-ACT-GET-ACCOUNT-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-SEARCH-TAGS-B-REMOVE-SUCCESS-BROWSER-WIRING |
+| UI-ACC-SEARCH-TAGS | accounts | UI-ACC-SEARCH-TAGS-B-ADD · #search-rows button.tag | ACT-GET-ACCOUNT-SEARCH | covered | partial | partial | not_applicable | partial | P2 | GAP-ACT-GET-ACCOUNT-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-SEARCH-TAGS-B-ADD-SUCCESS-BROWSER-WIRING |
 
 ## Assertion evidence
 
@@ -1122,6 +1122,9 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-ACCOUNTTEST-PHP-VIEWHISTORYREJECTSMALFORMEDEDITDATEBEFOREACL | [tests/SP/Modules/Web/Controllers/Account/AccountTest.php:1156](../../../tests/SP/Modules/Web/Controllers/Account/AccountTest.php#L1156) | PHPUnit modules integration | Malformed snapshot dates return HTTP 403 and denial markup before the account ACL runs. AJAX receives a fragment and non-AJAX receives the full page. |
 | TEST-ACCOUNTTEST-PHP-GETINDEXRETURNSACCOUNTSEARCHMARKUP | [tests/SP/Modules/Web/Controllers/Account/AccountTest.php:3601](../../../tests/SP/Modules/Web/Controllers/Account/AccountTest.php#L3601) | PHPUnit modules integration | AJAX GET account/index returns HTTP 200 with a raw HTML body containing the search form bound to account/search and exactly one result with the synthetic account name. |
 | TEST-VAULTMETADATABOUNDARYTEST-PHP-CLIENTSEARCHREQUIRESCOMPLETESESSIONANDCLIENTPERMISSIONBEFORESEARCH | [tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php:1789](../../../tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php#L1789) | PHPUnit modules integration | Routed GET client/search with real ACL returns HTTP 200 and exact session timeout envelopes for anonymous and incomplete sessions. A complete unprivileged session receives the exact permission error envelope. All three denials prevent the client service search. A non-admin profile with Manage Clients can search. Routed GET client/search with Manage Clients forwards the synthetic search term and pagination to the client service. Asserts HTTP 200, JSON content type, the exact OK envelope, and a single client grid row with the fixture ID, name, description and Global value. |
+| TEST-UI-ACC-SEARCH-TAGS-B-TOGGLE-SUCCESS-JAVASCRIPT | [tests/js/app-theme.test.mjs:1143](../../../tests/js/app-theme.test.mjs#L1143) | node tests/js/app-theme.test.mjs | Clicks the Tags toggle twice and asserts both drawer visibility and aria-expanded after opening and closing. |
+| TEST-UI-ACC-SEARCH-TAGS-B-ADD-SUCCESS-BROWSER-WIRING | [tests/ui/specs/accountVisual.write.spec.ts:431](../../../tests/ui/specs/accountVisual.write.spec.ts#L431) | TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountVisual.write.spec.ts ./scripts/ui-smoke.sh | Activates the rendered row tag with Enter, waits for account/search HTTP 200, and asserts the matching chip and selected tag ID while the drawer stays closed. |
+| TEST-UI-ACC-SEARCH-TAGS-B-REMOVE-SUCCESS-BROWSER-WIRING | [tests/ui/specs/accountVisual.write.spec.ts:431](../../../tests/ui/specs/accountVisual.write.spec.ts#L431) | TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountVisual.write.spec.ts ./scripts/ui-smoke.sh | Activates the rendered selected chips, waits for account/search HTTP 200 after each activation, and asserts chip removal and focus recovery. |
 
 ## Execution
 
@@ -1800,6 +1803,7 @@ A case result establishes execution of the mapped test. Structural status record
 | RUN-ACCOUNT-VIEW-HISTORY-HTTP-20261208-REGRESSION | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning tests/SP/Modules/Web/Controllers/Account/AccountTest.php` | passed | 0 | {'passed': 115, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHPUnit 12.5.43, PHP 8.3.12. 555 assertions and 13 PHPUnit notices. Working-tree test file SHA-256: 7f538fadf07a3c3d99f382ebb5d9afc2a74b3344c52b4c78bcf1f3a6e4759e62. |
 | RUN-ACCOUNT-INDEX-HTTP-20261208-REGRESSION | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning tests/SP/Modules/Web/Controllers/Account/AccountTest.php` | passed | 0 | {'passed': 116, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHPUnit 12.5.43, PHP 8.3.12. 560 assertions and 13 PHPUnit notices. The initial run exited 1 because the default ACL stub rendered a numeric action ID. The rerun used the real ACL route catalog. Working-tree test file SHA-256: d650f307bc0ee10154f6ab71365f3eaae493d13b74cc56d9cc532dbb0a823a8e. |
 | RUN-CLIENT-SEARCH-HTTP-20261208-REGRESSION | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/Client/ClientTest.php` | passed | 0 | {'passed': 161, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHPUnit 12.5.43, PHP 8.3.12. 965 assertions. The four named client search cases ran in the passing class suite. Working-tree test file SHA-256: 18c84c08c19b19d314ffaabf1d28ce1af2f0acd0ee384be09de37ecc1beb6af6. |
+| RUN-JS-ACCOUNT-SEARCH-TAG-DRAWER-20261208 | `node tests/js/app-theme.test.mjs` | passed | 0 | {'passed': 14, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | Executed against the working-tree test with new assertions for drawer visibility after each toggle. |
 
 ## Blockers and limits
 

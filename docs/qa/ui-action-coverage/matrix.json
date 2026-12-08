@@ -55111,13 +55111,17 @@
       "layer": "javascript",
       "assertion": "Toggle the tag drawer and update aria-expanded.",
       "applicability": "applicable",
-      "assessment_status": "unknown",
-      "execution_status": "not_run",
-      "test_ids": [],
-      "evidence_ids": [],
-      "gap_ids": [
-        "GAP-UI-ACC-SEARCH-TAGS-B-TOGGLE-SUCCESS-JAVASCRIPT"
-      ]
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-UI-ACC-SEARCH-TAGS-B-TOGGLE-SUCCESS-JAVASCRIPT"
+      ],
+      "evidence_ids": [
+        "EV-UI-ACC-SEARCH-TAGS-B-TOGGLE-SUCCESS-JAVASCRIPT-SOURCE",
+        "EV-UI-ACC-SEARCH-TAGS-B-TOGGLE-SUCCESS-JAVASCRIPT-RUN"
+      ],
+      "gap_ids": [],
+      "assessment_commit": "08b50aba9fdfa000f91cdd07e44b42f984c625e2"
     },
     {
       "id": "REQ-UI-ACC-SEARCH-TAGS-B-REMOVE-SUCCESS-BROWSER-WIRING",
@@ -55125,13 +55129,18 @@
       "layer": "browser_wiring",
       "assertion": "Remove the selected tag and refresh search.",
       "applicability": "applicable",
-      "assessment_status": "unknown",
+      "assessment_status": "partial",
       "execution_status": "not_run",
-      "test_ids": [],
-      "evidence_ids": [],
+      "test_ids": [
+        "TEST-UI-ACC-SEARCH-TAGS-B-REMOVE-SUCCESS-BROWSER-WIRING"
+      ],
+      "evidence_ids": [
+        "EV-UI-ACC-SEARCH-TAGS-B-REMOVE-SUCCESS-BROWSER-WIRING-SOURCE"
+      ],
       "gap_ids": [
         "GAP-UI-ACC-SEARCH-TAGS-B-REMOVE-SUCCESS-BROWSER-WIRING"
-      ]
+      ],
+      "assessment_commit": "08b50aba9fdfa000f91cdd07e44b42f984c625e2"
     },
     {
       "id": "REQ-UI-ACC-SEARCH-TAGS-B-ADD-SUCCESS-BROWSER-WIRING",
@@ -55139,13 +55148,18 @@
       "layer": "browser_wiring",
       "assertion": "Add the row tag to the search filter and refresh search.",
       "applicability": "applicable",
-      "assessment_status": "unknown",
+      "assessment_status": "partial",
       "execution_status": "not_run",
-      "test_ids": [],
-      "evidence_ids": [],
+      "test_ids": [
+        "TEST-UI-ACC-SEARCH-TAGS-B-ADD-SUCCESS-BROWSER-WIRING"
+      ],
+      "evidence_ids": [
+        "EV-UI-ACC-SEARCH-TAGS-B-ADD-SUCCESS-BROWSER-WIRING-SOURCE"
+      ],
       "gap_ids": [
         "GAP-UI-ACC-SEARCH-TAGS-B-ADD-SUCCESS-BROWSER-WIRING"
-      ]
+      ],
+      "assessment_commit": "08b50aba9fdfa000f91cdd07e44b42f984c625e2"
     }
   ],
   "tests": [
@@ -68592,6 +68606,57 @@
       "requirement_ids": [
         "REQ-ACT-GET-CLIENT-SEARCH-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-CLIENT-SEARCH-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-UI-ACC-SEARCH-TAGS-B-TOGGLE-SUCCESS-JAVASCRIPT",
+      "locator": {
+        "path": "tests/js/app-theme.test.mjs",
+        "line": 1143
+      },
+      "case": "viewsTriggers.search syncs #rpp readout, #btn-favorite state, button.show-filter aria-expanded, and button.icon-favorite",
+      "layer": "javascript",
+      "assertions": "Clicks the Tags toggle twice and asserts both drawer visibility and aria-expanded after opening and closing.",
+      "mocking": "Simulated DOM and client dependencies.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "node tests/js/app-theme.test.mjs",
+      "requirement_ids": [
+        "REQ-UI-ACC-SEARCH-TAGS-B-TOGGLE-SUCCESS-JAVASCRIPT"
+      ]
+    },
+    {
+      "id": "TEST-UI-ACC-SEARCH-TAGS-B-ADD-SUCCESS-BROWSER-WIRING",
+      "locator": {
+        "path": "tests/ui/specs/accountVisual.write.spec.ts",
+        "line": 431
+      },
+      "case": "populated account listing handles long values, multiple tags, properties, pagination, card mode, and responsive viewports",
+      "layer": "browser_wiring",
+      "assertions": "Activates the rendered row tag with Enter, waits for account/search HTTP 200, and asserts the matching chip and selected tag ID while the drawer stays closed.",
+      "mocking": "None for these assertions.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountVisual.write.spec.ts ./scripts/ui-smoke.sh",
+      "requirement_ids": [
+        "REQ-UI-ACC-SEARCH-TAGS-B-ADD-SUCCESS-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-UI-ACC-SEARCH-TAGS-B-REMOVE-SUCCESS-BROWSER-WIRING",
+      "locator": {
+        "path": "tests/ui/specs/accountVisual.write.spec.ts",
+        "line": 431
+      },
+      "case": "populated account listing handles long values, multiple tags, properties, pagination, card mode, and responsive viewports",
+      "layer": "browser_wiring",
+      "assertions": "Activates the rendered selected chips, waits for account/search HTTP 200 after each activation, and asserts chip removal and focus recovery.",
+      "mocking": "None for these assertions.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountVisual.write.spec.ts ./scripts/ui-smoke.sh",
+      "requirement_ids": [
+        "REQ-UI-ACC-SEARCH-TAGS-B-REMOVE-SUCCESS-BROWSER-WIRING"
       ]
     }
   ],
@@ -151106,6 +151171,70 @@
       },
       "detail": "Clicks the rendered Edit control, waits for the exact GET account/edit/{itemId} and asserts HTTP 200. The case then opens the editable detail menu and its confirmation and verifies the edit-only Delete control still carries the same account ID. The retained Tier A case independently asserts the rendered edit form. The WRITE run recorded the shared test block as a worktree change relative to its base commit.",
       "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-UI-ACC-SEARCH-TAGS-B-TOGGLE-SUCCESS-JAVASCRIPT-SOURCE",
+      "type": "source_inspection",
+      "commit": "08b50aba9fdfa000f91cdd07e44b42f984c625e2",
+      "test_id": "TEST-UI-ACC-SEARCH-TAGS-B-TOGGLE-SUCCESS-JAVASCRIPT",
+      "requirement_ids": [
+        "REQ-UI-ACC-SEARCH-TAGS-B-TOGGLE-SUCCESS-JAVASCRIPT"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/js/app-theme.test.mjs",
+        "line": 1282
+      },
+      "detail": "Clicks the Tags toggle twice and asserts both drawer visibility and aria-expanded after opening and closing.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-UI-ACC-SEARCH-TAGS-B-TOGGLE-SUCCESS-JAVASCRIPT-RUN",
+      "type": "local_test_execution",
+      "commit": "08b50aba9fdfa000f91cdd07e44b42f984c625e2",
+      "test_id": "TEST-UI-ACC-SEARCH-TAGS-B-TOGGLE-SUCCESS-JAVASCRIPT",
+      "requirement_ids": [
+        "REQ-UI-ACC-SEARCH-TAGS-B-TOGGLE-SUCCESS-JAVASCRIPT"
+      ],
+      "run_id": "RUN-JS-ACCOUNT-SEARCH-TAG-DRAWER-20261208",
+      "locator": {
+        "path": "tests/js/app-theme.test.mjs",
+        "line": 1282
+      },
+      "detail": "The named JavaScript case passed in the 14-case file run.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-UI-ACC-SEARCH-TAGS-B-ADD-SUCCESS-BROWSER-WIRING-SOURCE",
+      "type": "source_inspection",
+      "commit": "08b50aba9fdfa000f91cdd07e44b42f984c625e2",
+      "test_id": "TEST-UI-ACC-SEARCH-TAGS-B-ADD-SUCCESS-BROWSER-WIRING",
+      "requirement_ids": [
+        "REQ-UI-ACC-SEARCH-TAGS-B-ADD-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountVisual.write.spec.ts",
+        "line": 697
+      },
+      "detail": "Activates the rendered row tag with Enter, waits for account/search HTTP 200, and asserts the matching chip and selected tag ID while the drawer stays closed.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-UI-ACC-SEARCH-TAGS-B-REMOVE-SUCCESS-BROWSER-WIRING-SOURCE",
+      "type": "source_inspection",
+      "commit": "08b50aba9fdfa000f91cdd07e44b42f984c625e2",
+      "test_id": "TEST-UI-ACC-SEARCH-TAGS-B-REMOVE-SUCCESS-BROWSER-WIRING",
+      "requirement_ids": [
+        "REQ-UI-ACC-SEARCH-TAGS-B-REMOVE-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountVisual.write.spec.ts",
+        "line": 722
+      },
+      "detail": "Activates the rendered selected chips, waits for account/search HTTP 200 after each activation, and asserts chip removal and focus recovery.",
+      "assertion_status": "reviewed"
     }
   ],
   "gaps": [
@@ -155092,22 +155221,12 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ACC-SEARCH-TAGS-B-TOGGLE-SUCCESS-JAVASCRIPT",
-      "requirement_ids": [
-        "REQ-UI-ACC-SEARCH-TAGS-B-TOGGLE-SUCCESS-JAVASCRIPT"
-      ],
-      "category": "audit_existing_assertions",
-      "description": "Added by the merged inventory. Audit the referenced source and tests against this specific control.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-UI-ACC-SEARCH-TAGS-B-REMOVE-SUCCESS-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ACC-SEARCH-TAGS-B-REMOVE-SUCCESS-BROWSER-WIRING"
       ],
       "category": "audit_existing_assertions",
-      "description": "Added by the merged inventory. Audit the referenced source and tests against this specific control.",
+      "description": "The existing browser case has the relevant dispatch and UI assertions. A reporting-only run on the isolated synthetic fixture is still needed. The local Docker-backed runner requires explicit approval.",
       "blocking_ids": [],
       "security": false
     },
@@ -155117,7 +155236,7 @@
         "REQ-UI-ACC-SEARCH-TAGS-B-ADD-SUCCESS-BROWSER-WIRING"
       ],
       "category": "audit_existing_assertions",
-      "description": "Added by the merged inventory. Audit the referenced source and tests against this specific control.",
+      "description": "The existing browser case has the relevant dispatch and UI assertions. A reporting-only run on the isolated synthetic fixture is still needed. The local Docker-backed runner requires explicit approval.",
       "blocking_ids": [],
       "security": false
     }
@@ -168583,6 +168702,21 @@
       "notes": "PHPUnit 12.5.43, PHP 8.3.12. 965 assertions. The four named client search cases ran in the passing class suite. Working-tree test file SHA-256: 18c84c08c19b19d314ffaabf1d28ce1af2f0acd0ee384be09de37ecc1beb6af6.",
       "artifact": null,
       "commit": "69230927b355520eb9d5a824cfc5de9036d9772e"
+    },
+    {
+      "id": "RUN-JS-ACCOUNT-SEARCH-TAG-DRAWER-20261208",
+      "command": "node tests/js/app-theme.test.mjs",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Executed against the working-tree test with new assertions for drawer visibility after each toggle.",
+      "artifact": null,
+      "commit": "08b50aba9fdfa000f91cdd07e44b42f984c625e2"
     }
   ],
   "unmapped_routes": [

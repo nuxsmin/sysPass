@@ -1280,11 +1280,13 @@ test("viewsTriggers.search syncs #rpp readout, #btn-favorite state, button.show-
     assert.equal(searchFavBtn.getAttribute("aria-pressed"), "false");
 
     dom.$fn(showFilterBtn).trigger("click");
+    assert.equal(dom.$fn(tagsBar).is(":hidden"), false);
     assert.equal(showFilterBtn.getAttribute("aria-expanded"), "true");
     assert.equal(showFilterIcon.textContent, "local_offer");
     assert.equal(showFilterChevron.textContent, "expand_less");
     assert.equal(showFilterLabel.textContent, "Tags");
     dom.$fn(showFilterBtn).trigger("click");
+    assert.equal(dom.$fn(tagsBar).is(":hidden"), true);
     assert.equal(showFilterBtn.getAttribute("aria-expanded"), "false");
     assert.equal(showFilterChevron.textContent, "expand_more");
 

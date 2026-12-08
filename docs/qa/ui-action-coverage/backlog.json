@@ -4566,7 +4566,7 @@
     "id": "TASK-UI-ACC-SEARCH-TAGS-B-ADD-BROWSER-WIRING-AUDIT-EXISTING-ASSERTIONS",
     "category": "audit_existing_assertions",
     "title": "Success for account/search",
-    "description": "Added by the merged inventory. Audit the referenced source and tests against this specific control.",
+    "description": "The existing browser case has the relevant dispatch and UI assertions. A reporting-only run on the isolated synthetic fixture is still needed. The local Docker-backed runner requires explicit approval.",
     "priority": "P2",
     "remediation_priority": "functional",
     "interaction_ids": [
@@ -4587,9 +4587,11 @@
     "gap_ids": [
       "GAP-UI-ACC-SEARCH-TAGS-B-ADD-SUCCESS-BROWSER-WIRING"
     ],
-    "existing_evidence": [],
-    "missing": "Added by the merged inventory. Audit the referenced source and tests against this specific control.",
-    "approach": "Inspect the cited binding and existing assertions before adding coverage.",
+    "existing_evidence": [
+      "EV-UI-ACC-SEARCH-TAGS-B-ADD-SUCCESS-BROWSER-WIRING-SOURCE"
+    ],
+    "missing": "The existing browser case has the relevant dispatch and UI assertions. A reporting-only run on the isolated synthetic fixture is still needed. The local Docker-backed runner requires explicit approval.",
+    "approach": "Resolve the exact missing evidence described for this scenario.",
     "testing_layer": "browser_wiring",
     "module": "accounts",
     "production_files": [
@@ -4597,24 +4599,26 @@
       "app/modules/web/themes/material-blue/js/app-theme.js",
       "app/modules/web/themes/material-blue/views/account/search-rows.inc"
     ],
-    "existing_test_files": [],
+    "existing_test_files": [
+      "tests/ui/specs/accountVisual.write.spec.ts"
+    ],
     "fixtures": [
       "Disposable synthetic state and authorized fixture role"
     ],
     "dependencies": [],
     "blockers": [],
     "acceptance_criteria": [
-      "Added by the merged inventory. Audit the referenced source and tests against this specific control.",
+      "The existing browser case has the relevant dispatch and UI assertions. A reporting-only run on the isolated synthetic fixture is still needed. The local Docker-backed runner requires explicit approval.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
-    "status": "needs_audit"
+    "status": "open"
   },
   {
     "id": "TASK-UI-ACC-SEARCH-TAGS-B-REMOVE-BROWSER-WIRING-AUDIT-EXISTING-ASSERTIONS",
     "category": "audit_existing_assertions",
     "title": "Success for account/search",
-    "description": "Added by the merged inventory. Audit the referenced source and tests against this specific control.",
+    "description": "The existing browser case has the relevant dispatch and UI assertions. A reporting-only run on the isolated synthetic fixture is still needed. The local Docker-backed runner requires explicit approval.",
     "priority": "P2",
     "remediation_priority": "functional",
     "interaction_ids": [
@@ -4635,9 +4639,11 @@
     "gap_ids": [
       "GAP-UI-ACC-SEARCH-TAGS-B-REMOVE-SUCCESS-BROWSER-WIRING"
     ],
-    "existing_evidence": [],
-    "missing": "Added by the merged inventory. Audit the referenced source and tests against this specific control.",
-    "approach": "Inspect the cited binding and existing assertions before adding coverage.",
+    "existing_evidence": [
+      "EV-UI-ACC-SEARCH-TAGS-B-REMOVE-SUCCESS-BROWSER-WIRING-SOURCE"
+    ],
+    "missing": "The existing browser case has the relevant dispatch and UI assertions. A reporting-only run on the isolated synthetic fixture is still needed. The local Docker-backed runner requires explicit approval.",
+    "approach": "Resolve the exact missing evidence described for this scenario.",
     "testing_layer": "browser_wiring",
     "module": "accounts",
     "production_files": [
@@ -4645,18 +4651,20 @@
       "app/modules/web/themes/material-blue/js/app-theme.js",
       "app/modules/web/themes/material-blue/views/account/search-searchbox.inc"
     ],
-    "existing_test_files": [],
+    "existing_test_files": [
+      "tests/ui/specs/accountVisual.write.spec.ts"
+    ],
     "fixtures": [
       "Disposable synthetic state and authorized fixture role"
     ],
     "dependencies": [],
     "blockers": [],
     "acceptance_criteria": [
-      "Added by the merged inventory. Audit the referenced source and tests against this specific control.",
+      "The existing browser case has the relevant dispatch and UI assertions. A reporting-only run on the isolated synthetic fixture is still needed. The local Docker-backed runner requires explicit approval.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
-    "status": "needs_audit"
+    "status": "open"
   },
   {
     "id": "TASK-UI-ACC-VIEW-B-ACCOUNT-VIEW-BROWSER-WIRING-ADD-UI-WIRING-TEST",
@@ -7831,51 +7839,6 @@
     ],
     "verification_commands": [],
     "status": "open"
-  },
-  {
-    "id": "TASK-UI-ACC-SEARCH-TAGS-B-TOGGLE-JAVASCRIPT-AUDIT-EXISTING-ASSERTIONS",
-    "category": "audit_existing_assertions",
-    "title": "Success for UI-ACC-SEARCH-TAGS-B-TOGGLE",
-    "description": "Added by the merged inventory. Audit the referenced source and tests against this specific control.",
-    "priority": "P2",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ACC-SEARCH-TAGS"
-    ],
-    "binding_ids": [
-      "UI-ACC-SEARCH-TAGS-B-TOGGLE"
-    ],
-    "backend_action_ids": [],
-    "scenario_ids": [
-      "SCN-UI-ACC-SEARCH-TAGS-B-TOGGLE-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ACC-SEARCH-TAGS-B-TOGGLE-SUCCESS-JAVASCRIPT"
-    ],
-    "gap_ids": [
-      "GAP-UI-ACC-SEARCH-TAGS-B-TOGGLE-SUCCESS-JAVASCRIPT"
-    ],
-    "existing_evidence": [],
-    "missing": "Added by the merged inventory. Audit the referenced source and tests against this specific control.",
-    "approach": "Inspect the cited binding and existing assertions before adding coverage.",
-    "testing_layer": "javascript",
-    "module": "accounts",
-    "production_files": [
-      "app/modules/web/themes/material-blue/js/app-theme.js",
-      "app/modules/web/themes/material-blue/views/account/search-searchbox.inc"
-    ],
-    "existing_test_files": [],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Added by the merged inventory. Audit the referenced source and tests against this specific control.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [
-      "npm run test:js"
-    ],
-    "status": "needs_audit"
   },
   {
     "id": "TASK-ACT-GET-ACCOUNT-SEARCH-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT",

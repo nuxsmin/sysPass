@@ -1154,29 +1154,29 @@ Use the rendered control and assert dispatch, resulting UI and user feedback.
 
 ### TASK-UI-ACC-SEARCH-TAGS-B-ADD-BROWSER-WIRING-AUDIT-EXISTING-ASSERTIONS · Success for account/search
 
-Inspect the cited binding and existing assertions before adding coverage.
+Resolve the exact missing evidence described for this scenario.
 
-Added by the merged inventory. Audit the referenced source and tests against this specific control.
+The existing browser case has the relevant dispatch and UI assertions. A reporting-only run on the isolated synthetic fixture is still needed. The local Docker-backed runner requires explicit approval.
 
-- Category and status — `audit_existing_assertions`, `needs_audit`
+- Category and status — `audit_existing_assertions`, `open`
 - Scope — UI-ACC-SEARCH-TAGS-B-ADD
 - Traceability — REQ-UI-ACC-SEARCH-TAGS-B-ADD-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-SEARCH-TAGS-B-ADD-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/SearchController.php, app/modules/web/themes/material-blue/js/app-theme.js, app/modules/web/themes/material-blue/views/account/search-rows.inc
+- Sources — app/modules/web/Controllers/Account/SearchController.php, app/modules/web/themes/material-blue/js/app-theme.js, app/modules/web/themes/material-blue/views/account/search-rows.inc, tests/ui/specs/accountVisual.write.spec.ts
 - Blockers — —
-- Acceptance — Added by the merged inventory. Audit the referenced source and tests against this specific control. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — The existing browser case has the relevant dispatch and UI assertions. A reporting-only run on the isolated synthetic fixture is still needed. The local Docker-backed runner requires explicit approval. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ACC-SEARCH-TAGS-B-REMOVE-BROWSER-WIRING-AUDIT-EXISTING-ASSERTIONS · Success for account/search
 
-Inspect the cited binding and existing assertions before adding coverage.
+Resolve the exact missing evidence described for this scenario.
 
-Added by the merged inventory. Audit the referenced source and tests against this specific control.
+The existing browser case has the relevant dispatch and UI assertions. A reporting-only run on the isolated synthetic fixture is still needed. The local Docker-backed runner requires explicit approval.
 
-- Category and status — `audit_existing_assertions`, `needs_audit`
+- Category and status — `audit_existing_assertions`, `open`
 - Scope — UI-ACC-SEARCH-TAGS-B-REMOVE
 - Traceability — REQ-UI-ACC-SEARCH-TAGS-B-REMOVE-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-SEARCH-TAGS-B-REMOVE-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/SearchController.php, app/modules/web/themes/material-blue/js/app-theme.js, app/modules/web/themes/material-blue/views/account/search-searchbox.inc
+- Sources — app/modules/web/Controllers/Account/SearchController.php, app/modules/web/themes/material-blue/js/app-theme.js, app/modules/web/themes/material-blue/views/account/search-searchbox.inc, tests/ui/specs/accountVisual.write.spec.ts
 - Blockers — —
-- Acceptance — Added by the merged inventory. Audit the referenced source and tests against this specific control. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — The existing browser case has the relevant dispatch and UI assertions. A reporting-only run on the isolated synthetic fixture is still needed. The local Docker-backed runner requires explicit approval. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ACC-VIEW-B-ACCOUNT-VIEW-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/view
 
@@ -1987,21 +1987,6 @@ Use the rendered control and assert dispatch, resulting UI and user feedback.
 - Sources — app/modules/web/Controllers/UserSettingsManager/IndexController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-actions.js
 - Blockers — —
 - Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
-## P2 / functional / javascript / accounts
-
-### TASK-UI-ACC-SEARCH-TAGS-B-TOGGLE-JAVASCRIPT-AUDIT-EXISTING-ASSERTIONS · Success for UI-ACC-SEARCH-TAGS-B-TOGGLE
-
-Inspect the cited binding and existing assertions before adding coverage.
-
-Added by the merged inventory. Audit the referenced source and tests against this specific control.
-
-- Category and status — `audit_existing_assertions`, `needs_audit`
-- Scope — UI-ACC-SEARCH-TAGS-B-TOGGLE
-- Traceability — REQ-UI-ACC-SEARCH-TAGS-B-TOGGLE-SUCCESS-JAVASCRIPT, GAP-UI-ACC-SEARCH-TAGS-B-TOGGLE-SUCCESS-JAVASCRIPT
-- Sources — app/modules/web/themes/material-blue/js/app-theme.js, app/modules/web/themes/material-blue/views/account/search-searchbox.inc
-- Blockers — —
-- Acceptance — Added by the merged inventory. Audit the referenced source and tests against this specific control. Record inspectable assertion evidence against each requirement ID.
 
 ## P2 / functional / php_http / accounts
 
