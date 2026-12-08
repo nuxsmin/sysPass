@@ -21,19 +21,6 @@ The action defines no action-specific persisted event. A maintainer decision is 
 
 ## P1 / security_review / php_http / administration
 
-### TASK-ACT-GET-CLIENT-EDIT-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for client/edit
-
-Resolve the exact missing evidence described for this scenario.
-
-No adequate applicable authorization assertion was identified for the exact GET route client/edit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CLIENT-EDIT
-- Traceability — REQ-ACT-GET-CLIENT-EDIT-AUTHORIZATION-PHP-HTTP, GAP-ACT-GET-CLIENT-EDIT-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Client/EditController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — No adequate applicable authorization assertion was identified for the exact GET route client/edit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-NOTIFICATION-CHECK-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization for notification/check
 
 Resolve the exact missing evidence described for this scenario.

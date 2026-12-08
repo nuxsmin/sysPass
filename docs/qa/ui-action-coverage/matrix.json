@@ -33624,16 +33624,20 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CLIENT-EDIT-AUTHORIZATION-HTTP"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-CLIENT-EDIT-AUTHORIZATION-PHP-HTTP-1",
-        "EV-AUDIT-REQ-ACT-GET-CLIENT-EDIT-AUTHORIZATION-PHP-HTTP-2"
+        "EV-AUDIT-REQ-ACT-GET-CLIENT-EDIT-AUTHORIZATION-PHP-HTTP-2",
+        "EV-CLIENT-EDIT-AUTHORIZATION-HTTP-REVIEWED",
+        "EV-CLIENT-EDIT-AUTHORIZATION-HTTP-FOCUSED",
+        "EV-CLIENT-EDIT-AUTHORIZATION-HTTP-REGRESSION"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-CLIENT-EDIT-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "d8c6e86af20bcd32b6db2de86c19594eac4aa594"
     },
     {
       "id": "REQ-ACT-POST-CLIENT-SAVECREATE-SUCCESS-PHP-HTTP",
@@ -67615,6 +67619,23 @@
       "selection": "PHPUnit modules integration, AccountTest",
       "requirement_ids": [
         "REQ-ACT-GET-ACCOUNT-CREATE-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-CLIENT-EDIT-AUTHORIZATION-HTTP",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1745
+      },
+      "case": "clientEditRequiresCompleteSessionAndClientPermissionBeforeLookup",
+      "layer": "php_http",
+      "assertions": "Dispatches GET client/edit/100 through the Web bootstrap with the real ACL. All four cases return HTTP 200. Anonymous and incomplete sessions with the client management permission receive the exact session-timeout JSON envelope. An authenticated user without that permission receives the exact permission-error envelope. All three denials precede client lookup. A fully authenticated manager looks up ID 100 exactly once and receives an OK JSON response containing the client edit form bound to client/saveEdit/100 with the fixture name in an editable input.",
+      "mocking": "Synthetic session and substituted ClientService lookup with real Web routing, ACL, response and renderer.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-CLIENT-EDIT-AUTHORIZATION-PHP-HTTP"
       ]
     }
   ],
@@ -147352,6 +147373,54 @@
       },
       "detail": "All 4 data sets for this case passed in the focused create run against the working-tree test file.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-CLIENT-EDIT-AUTHORIZATION-HTTP-REVIEWED",
+      "type": "source_inspection",
+      "commit": "d8c6e86af20bcd32b6db2de86c19594eac4aa594",
+      "test_id": "TEST-CLIENT-EDIT-AUTHORIZATION-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-CLIENT-EDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1745
+      },
+      "run_id": null,
+      "detail": "Dispatches GET client/edit/100 through the Web bootstrap with the real ACL. All four cases return HTTP 200. Anonymous and incomplete sessions with the client management permission receive the exact session-timeout JSON envelope. An authenticated user without that permission receives the exact permission-error envelope. All three denials precede client lookup. A fully authenticated manager looks up ID 100 exactly once and receives an OK JSON response containing the client edit form bound to client/saveEdit/100 with the fixture name in an editable input.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CLIENT-EDIT-AUTHORIZATION-HTTP-FOCUSED",
+      "type": "local_test_execution",
+      "commit": "d8c6e86af20bcd32b6db2de86c19594eac4aa594",
+      "test_id": "TEST-CLIENT-EDIT-AUTHORIZATION-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-CLIENT-EDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1745
+      },
+      "run_id": "RUN-CLIENT-EDIT-AUTHORIZATION-HTTP-FOCUSED",
+      "detail": "All four client edit authorization cases passed with 18 assertions.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CLIENT-EDIT-AUTHORIZATION-HTTP-REGRESSION",
+      "type": "local_test_execution",
+      "commit": "d8c6e86af20bcd32b6db2de86c19594eac4aa594",
+      "test_id": "TEST-CLIENT-EDIT-AUTHORIZATION-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-CLIENT-EDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1745
+      },
+      "run_id": "RUN-CLIENT-EDIT-AUTHORIZATION-HTTP-REGRESSION",
+      "detail": "Vault metadata boundary and Client controller regressions passed with 919 assertions, including the four exact GET cases.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -148254,16 +148323,6 @@
       "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-CLIENT-EDIT-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-CLIENT-EDIT-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "No adequate applicable authorization assertion was identified for the exact GET route client/edit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-GET-CATEGORY-CREATE-REJECTION-PHP-HTTP",
@@ -164768,6 +164827,36 @@
       "notes": "PHPUnit 12.5.43, PHP 8.3.12. 474 assertions and 13 PHPUnit notices, matching the prior regression notice count. Working-tree test file SHA-256: 947f57c6dd19e0941e31730f620a873aab2af1bc84149dd87f8ca2b4d66b7e4a.",
       "artifact": null,
       "commit": "13bf488bd9a42a2bd62695e28b522bde796fdd1e"
+    },
+    {
+      "id": "RUN-CLIENT-EDIT-AUTHORIZATION-HTTP-FOCUSED",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --filter clientEditRequiresCompleteSessionAndClientPermissionBeforeLookup tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "All four client edit authorization cases passed with 18 assertions. PHP 8.3.12 through the Docker PHP wrapper on the working tree based on the recorded commit.",
+      "artifact": null,
+      "commit": "d8c6e86af20bcd32b6db2de86c19594eac4aa594"
+    },
+    {
+      "id": "RUN-CLIENT-EDIT-AUTHORIZATION-HTTP-REGRESSION",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/Client",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 152,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Vault metadata boundary and Client controller regressions passed with 919 assertions, including the four exact GET cases. PHP 8.3.12 through the Docker PHP wrapper on the working tree based on the recorded commit.",
+      "artifact": null,
+      "commit": "d8c6e86af20bcd32b6db2de86c19594eac4aa594"
     }
   ],
   "unmapped_routes": [

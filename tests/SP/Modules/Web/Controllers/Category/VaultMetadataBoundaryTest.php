@@ -1739,4 +1739,48 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
             './/button[@form="frmTags" and not(@disabled) and (not(@type) or @type="submit")]'
         ));
     }
+
+    #[Test]
+    #[DataProvider('metadataAuthorizationCases')]
+    public function clientEditRequiresCompleteSessionAndClientPermissionBeforeLookup(
+        bool $loggedIn,
+        bool $authCompleted,
+        bool $manageClients,
+        ?array $expectedError
+    ): void {
+        $this->sessionLoggedIn = $loggedIn;
+        $this->sessionAuthCompleted = $authCompleted;
+        $this->sessionProfile = (new ProfileData())->setMgmCustomers($manageClients);
+
+        $id = 100;
+        $client = new Client(['id' => $id, 'name' => 'Synthetic Client']);
+        $clientService = $this->createMock(ClientService::class);
+        if ($expectedError === null) {
+            $clientService->expects(self::once())->method('getById')->with($id)->willReturn($client);
+        } else {
+            $clientService->expects(self::never())->method('getById');
+        }
+
+        $response = $this->dispatchWeb(
+            'get',
+            'client/edit/' . $id,
+            overrides: [ClientService::class => $clientService],
+            server: ['HTTP_ACCEPT' => 'application/json']
+        );
+        self::assertSame(200, $response['code']);
+        $json = json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR);
+
+        if ($expectedError !== null) {
+            self::assertSame($expectedError, $json);
+            return;
+        }
+
+        $form = $this->assertHtmlSuccessResponse($response['contentType'], $json)->filterXPath(
+            '//form[@id="frmClients" and @data-action-route="client/saveEdit/' . $id . '"]'
+        );
+        self::assertCount(1, $form);
+        $name = $form->filterXPath('.//input[@name="name" and not(@disabled or @readonly)]');
+        self::assertCount(1, $name);
+        self::assertSame($client->getName(), $name->attr('value'));
+    }
 }
