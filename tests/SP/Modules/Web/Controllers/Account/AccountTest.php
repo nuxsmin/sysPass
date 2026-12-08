@@ -43,6 +43,7 @@ use SP\Domain\Account\Dtos\AccountAclDto;
 use SP\Domain\Account\Ports\AccountRepository;
 use SP\Domain\Account\Ports\AccountService;
 use SP\Domain\Account\Ports\AccountAclService;
+use SP\Domain\Account\Ports\AccountHistoryService;
 use SP\Domain\Account\Services\AccountAcl;
 use SP\Domain\Account\Adapters\AccountPermission;
 use SP\Domain\Account\Ports\PublicLinkService;
@@ -1030,12 +1031,12 @@ class AccountTest extends IntegrationTestCase
     }
 
     #[Test]
-    #[BodyChecker('outputCheckerViewHistory')]
     public function viewHistoryPassesValidEditDateToAcl(): void
     {
         $date = '2024-02-10 12:34:56';
         $history = AccountDataGenerator::factory()->buildAccountHistoryData()->mutate([
             'dateEdit' => $date,
+            'name' => 'Synthetic History Snapshot',
             'isDeleted' => 1,
             'parentId' => 0,
             'userName' => self::$faker->userName(),
@@ -1056,10 +1057,93 @@ class AccountTest extends IntegrationTestCase
             true
         )->willReturn($permission);
         $container = $this->buildContainer(
-            IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'account/viewHistory/id/1']),
+            IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'account/viewHistory/1', 'isAjax' => '1']),
             [AccountAclService::class => $acl]
         );
         IntegrationTestCase::runApp($container);
+
+        $response = $container->get(\Klein\Response::class);
+        self::assertSame(200, $response->code());
+        $this->outputCheckerViewHistory($response->body());
+        self::assertStringContainsString('Synthetic History Snapshot', $response->body());
+        $this->expectOutputString($response->body());
+    }
+
+    #[Test]
+    #[TestWith([false], 'anonymous')]
+    #[TestWith([true], 'incomplete authentication')]
+    public function viewHistoryRequiresCompletedSession(bool $loggedIn): void
+    {
+        $historyService = $this->createMock(AccountHistoryService::class);
+        $historyService->expects(self::never())->method('getById');
+
+        $request = self::buildRequest(
+            'get',
+            'index.php',
+            ['r' => 'account/viewHistory/1', 'isAjax' => '1'],
+            [],
+            [],
+            ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']
+        );
+        $container = $this->buildContainer($request, [
+            Context::class => $this->getUnauthenticatedContext($loggedIn),
+            AccountHistoryService::class => $historyService,
+        ]);
+        self::runApp($container);
+
+        $response = $container->get(\Klein\Response::class);
+        self::assertSame(200, $response->code());
+        self::assertSame([
+            'status' => 10,
+            'description' => 'Session not started or timed out',
+            'data' => [],
+            'messages' => [],
+        ], json_decode($response->body(), true, 512, JSON_THROW_ON_ERROR));
+        $this->expectOutputString($response->body());
+    }
+
+    #[Test]
+    public function viewHistoryRequiresHistoryPermission(): void
+    {
+        $context = self::createConfiguredStub(SessionContext::class, [
+            'isLoggedIn' => true,
+            'getAuthCompleted' => true,
+            'getUserData' => $this->getUserDataDto()->mutate(['isAdminAcc' => false, 'isAdminApp' => false]),
+            'getUserProfile' => (new ProfileData())->setAccView(true)->setAccViewHistory(false),
+        ]);
+        $historyService = $this->createMock(AccountHistoryService::class);
+        $historyService->expects(self::never())->method('getById');
+
+        $container = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'account/viewHistory/42', 'isAjax' => '1']),
+            [
+                Context::class => $context,
+                AclInterface::class => autowire(Acl::class),
+                AccountHistoryService::class => $historyService,
+            ]
+        );
+        self::runApp($container);
+
+        $response = $container->get(\Klein\Response::class);
+        self::assertSame(403, $response->code());
+        self::assertSame('1', $response->headers()->get('X-SysPass-Access-Denied'));
+        self::assertStringContainsString('access-denied-title', $response->body());
+        $this->expectOutputString($response->body());
+    }
+
+    #[Test]
+    public function viewHistoryRejectsMissingSnapshot(): void
+    {
+        $this->addDatabaseMapperResolver(AccountHistory::class, new QueryResult([]));
+        $container = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'account/viewHistory/42', 'isAjax' => '1'])
+        );
+        self::runApp($container);
+
+        $response = $container->get(\Klein\Response::class);
+        self::assertSame(500, $response->code());
+        self::assertSame("Error while retrieving account's data", $response->body());
+        $this->expectOutputString($response->body());
     }
 
     public static function malformedHistoryEditDates(): array

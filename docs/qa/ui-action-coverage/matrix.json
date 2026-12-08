@@ -29185,7 +29185,7 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTTEST-PHP-VIEWHISTORYWITHNOEDITDATE",
@@ -29198,11 +29198,13 @@
         "EV-TEST-ACCOUNTTEST-PHP-VIEWHISTORY",
         "EV-TEST-ACCOUNTTEST-PHP-VIEWHISTORYWITHNOEDITDATE-CURRENT",
         "EV-TEST-ACCOUNTTEST-PHP-VIEWHISTORYPASSESVALIDEDITDATETOACL-CURRENT",
-        "EV-TEST-ACCOUNTTEST-PHP-VIEWHISTORY-CURRENT"
+        "EV-TEST-ACCOUNTTEST-PHP-VIEWHISTORY-CURRENT",
+        "EV-ACCOUNT-VIEW-HISTORY-VIEWHISTORYPASSESVALIDEDITDATETOACL-SOURCE",
+        "EV-ACCOUNT-VIEW-HISTORY-VIEWHISTORYPASSESVALIDEDITDATETOACL-RUN",
+        "EV-ACCOUNT-VIEW-HISTORY-VIEWHISTORYPASSESVALIDEDITDATETOACL-REGRESSION-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNT-VIEWHISTORY-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "0fc2623c4590a1512cb9770946c3d372c190025f"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNT-VIEWHISTORY-REJECTION-PHP-HTTP",
@@ -29210,18 +29212,25 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-VIEWDROPDOWNUSESACCOUNTIDANDVIEWHISTORYENFORCESLIVEVSDELETEDAUTHORIZATION"
+        "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-VIEWDROPDOWNUSESACCOUNTIDANDVIEWHISTORYENFORCESLIVEVSDELETEDAUTHORIZATION",
+        "TEST-ACCOUNTTEST-PHP-VIEWHISTORYREJECTSMISSINGSNAPSHOT",
+        "TEST-ACCOUNTTEST-PHP-VIEWHISTORYREJECTSMALFORMEDEDITDATEBEFOREACL"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-VIEWDROPDOWNUSESACCOUNTIDANDVIEWHISTORYENFORCESLIVEVSDELETEDAUTHORIZATION",
-        "EV-AUDITED-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-VIEWDROPDOWNUSESACCOUNTIDANDVIEWHISTORYENFORCESLIVEVSDELETEDAUTHORIZATION-RUN"
+        "EV-AUDITED-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-VIEWDROPDOWNUSESACCOUNTIDANDVIEWHISTORYENFORCESLIVEVSDELETEDAUTHORIZATION-RUN",
+        "EV-ACCOUNT-VIEW-HISTORY-VIEWHISTORYREJECTSMISSINGSNAPSHOT-SOURCE",
+        "EV-ACCOUNT-VIEW-HISTORY-VIEWHISTORYREJECTSMISSINGSNAPSHOT-RUN",
+        "EV-ACCOUNT-VIEW-HISTORY-VIEWHISTORYREJECTSMISSINGSNAPSHOT-REGRESSION-RUN",
+        "EV-ACCOUNT-VIEW-HISTORY-VIEWHISTORYREJECTSMALFORMEDEDITDATEBEFOREACL-SOURCE",
+        "EV-ACCOUNT-VIEW-HISTORY-VIEWHISTORYREJECTSMALFORMEDEDITDATEBEFOREACL-RUN",
+        "EV-ACCOUNT-VIEW-HISTORY-VIEWHISTORYREJECTSMALFORMEDEDITDATEBEFOREACL-REGRESSION-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNT-VIEWHISTORY-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "0fc2623c4590a1512cb9770946c3d372c190025f"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNT-VIEWHISTORY-AUTHORIZATION-PHP-HTTP",
@@ -29229,18 +29238,25 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-VIEWDROPDOWNUSESACCOUNTIDANDVIEWHISTORYENFORCESLIVEVSDELETEDAUTHORIZATION"
+        "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-VIEWDROPDOWNUSESACCOUNTIDANDVIEWHISTORYENFORCESLIVEVSDELETEDAUTHORIZATION",
+        "TEST-ACCOUNTTEST-PHP-VIEWHISTORYREQUIRESCOMPLETEDSESSION",
+        "TEST-ACCOUNTTEST-PHP-VIEWHISTORYREQUIRESHISTORYPERMISSION"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-VIEWDROPDOWNUSESACCOUNTIDANDVIEWHISTORYENFORCESLIVEVSDELETEDAUTHORIZATION",
-        "EV-AUDITED-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-VIEWDROPDOWNUSESACCOUNTIDANDVIEWHISTORYENFORCESLIVEVSDELETEDAUTHORIZATION-RUN"
+        "EV-AUDITED-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-VIEWDROPDOWNUSESACCOUNTIDANDVIEWHISTORYENFORCESLIVEVSDELETEDAUTHORIZATION-RUN",
+        "EV-ACCOUNT-VIEW-HISTORY-VIEWHISTORYREQUIRESCOMPLETEDSESSION-SOURCE",
+        "EV-ACCOUNT-VIEW-HISTORY-VIEWHISTORYREQUIRESCOMPLETEDSESSION-RUN",
+        "EV-ACCOUNT-VIEW-HISTORY-VIEWHISTORYREQUIRESCOMPLETEDSESSION-REGRESSION-RUN",
+        "EV-ACCOUNT-VIEW-HISTORY-VIEWHISTORYREQUIRESHISTORYPERMISSION-SOURCE",
+        "EV-ACCOUNT-VIEW-HISTORY-VIEWHISTORYREQUIRESHISTORYPERMISSION-RUN",
+        "EV-ACCOUNT-VIEW-HISTORY-VIEWHISTORYREQUIRESHISTORYPERMISSION-REGRESSION-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNT-VIEWHISTORY-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "0fc2623c4590a1512cb9770946c3d372c190025f"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTFILE-LIST-SUCCESS-PHP-HTTP",
@@ -57610,12 +57626,12 @@
       "id": "TEST-ACCOUNTTEST-PHP-VIEWHISTORYPASSESVALIDEDITDATETOACL",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
-        "line": 887
+        "line": 1034
       },
       "case": "viewHistoryPassesValidEditDateToAcl",
       "layer": "php_http",
-      "assertions": "Literal GET route through the in-process bootstrap. Delegated outputCheckerViewHistory checks the output with assertCount. Case covers only asserted response content.",
-      "mocking": "Stub-backed IntegrationTestCase with literal route dispatch.",
+      "assertions": "AJAX GET account/viewHistory/1 passes the parsed snapshot date to the history ACL, returns HTTP 200 and renders the synthetic snapshot name and history controls.",
+      "mocking": "Fixture-backed snapshot and mocked account ACL; Web routing and rendering execute normally.",
       "real_persistence": false,
       "independent_read_back": false,
       "selection": "PHPUnit modules integration",
@@ -68464,6 +68480,74 @@
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
         "REQ-ACT-GET-ACCOUNT-COPY-REJECTION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTTEST-PHP-VIEWHISTORYREQUIRESCOMPLETEDSESSION",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 1075
+      },
+      "case": "viewHistoryRequiresCompletedSession",
+      "layer": "php_http",
+      "assertions": "Anonymous and incompletely authenticated AJAX requests return HTTP 200 and the exact locked-session JSON envelope without a snapshot lookup.",
+      "mocking": "Synthetic session and a history service mock that forbids snapshot reads.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-VIEWHISTORY-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTTEST-PHP-VIEWHISTORYREQUIRESHISTORYPERMISSION",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 1106
+      },
+      "case": "viewHistoryRequiresHistoryPermission",
+      "layer": "php_http",
+      "assertions": "A completed non-admin session with ordinary account view permission but without history view permission receives HTTP 403, the access-denied header and markup, without a snapshot lookup.",
+      "mocking": "Synthetic session, real user ACL and a history service mock that forbids snapshot reads. Recorded DB cases complement this with live and deleted resource access checks.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-VIEWHISTORY-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTTEST-PHP-VIEWHISTORYREJECTSMISSINGSNAPSHOT",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 1135
+      },
+      "case": "viewHistoryRejectsMissingSnapshot",
+      "layer": "php_http",
+      "assertions": "AJAX GET account/viewHistory/42 with no matching snapshot returns HTTP 500 and the exact plain-text body \"Error while retrieving account's data\".",
+      "mocking": "Fixture mapper returns no snapshot. Routing, history service and response handling execute normally.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-VIEWHISTORY-REJECTION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTTEST-PHP-VIEWHISTORYREJECTSMALFORMEDEDITDATEBEFOREACL",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 1156
+      },
+      "case": "viewHistoryRejectsMalformedEditDateBeforeAcl",
+      "layer": "php_http",
+      "assertions": "Malformed snapshot dates return HTTP 403 and denial markup before the account ACL runs. AJAX receives a fragment and non-AJAX receives the full page.",
+      "mocking": "Fixture-backed malformed dates and a mock that forbids account ACL evaluation.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-VIEWHISTORY-REJECTION-PHP-HTTP"
       ]
     }
   ],
@@ -150625,6 +150709,246 @@
       },
       "detail": "The rendered Copy Account handler passes the action route and source ID to getContent. The existing POST save-rejection assertions do not exercise a failure of this GET.",
       "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-VIEW-HISTORY-VIEWHISTORYPASSESVALIDEDITDATETOACL-SOURCE",
+      "type": "source_inspection",
+      "commit": "0fc2623c4590a1512cb9770946c3d372c190025f",
+      "test_id": "TEST-ACCOUNTTEST-PHP-VIEWHISTORYPASSESVALIDEDITDATETOACL",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-VIEWHISTORY-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 1034
+      },
+      "detail": "AJAX GET account/viewHistory/1 passes the parsed snapshot date to the history ACL, returns HTTP 200 and renders the synthetic snapshot name and history controls.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-VIEW-HISTORY-VIEWHISTORYPASSESVALIDEDITDATETOACL-RUN",
+      "type": "local_test_execution",
+      "commit": "0fc2623c4590a1512cb9770946c3d372c190025f",
+      "test_id": "TEST-ACCOUNTTEST-PHP-VIEWHISTORYPASSESVALIDEDITDATETOACL",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-VIEWHISTORY-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-VIEW-HISTORY-HTTP-20261208",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 1034
+      },
+      "detail": "viewHistoryPassesValidEditDateToAcl passed.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-ACCOUNT-VIEW-HISTORY-VIEWHISTORYPASSESVALIDEDITDATETOACL-REGRESSION-RUN",
+      "type": "local_test_execution",
+      "commit": "0fc2623c4590a1512cb9770946c3d372c190025f",
+      "test_id": "TEST-ACCOUNTTEST-PHP-VIEWHISTORYPASSESVALIDEDITDATETOACL",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-VIEWHISTORY-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-VIEW-HISTORY-HTTP-20261208-REGRESSION",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 1034
+      },
+      "detail": "viewHistoryPassesValidEditDateToAcl passed.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-ACCOUNT-VIEW-HISTORY-VIEWHISTORYREQUIRESCOMPLETEDSESSION-SOURCE",
+      "type": "source_inspection",
+      "commit": "0fc2623c4590a1512cb9770946c3d372c190025f",
+      "test_id": "TEST-ACCOUNTTEST-PHP-VIEWHISTORYREQUIRESCOMPLETEDSESSION",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-VIEWHISTORY-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 1075
+      },
+      "detail": "Anonymous and incompletely authenticated AJAX requests return HTTP 200 and the exact locked-session JSON envelope without a snapshot lookup.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-VIEW-HISTORY-VIEWHISTORYREQUIRESCOMPLETEDSESSION-RUN",
+      "type": "local_test_execution",
+      "commit": "0fc2623c4590a1512cb9770946c3d372c190025f",
+      "test_id": "TEST-ACCOUNTTEST-PHP-VIEWHISTORYREQUIRESCOMPLETEDSESSION",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-VIEWHISTORY-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-VIEW-HISTORY-HTTP-20261208",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 1075
+      },
+      "detail": "viewHistoryRequiresCompletedSession passed.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-ACCOUNT-VIEW-HISTORY-VIEWHISTORYREQUIRESCOMPLETEDSESSION-REGRESSION-RUN",
+      "type": "local_test_execution",
+      "commit": "0fc2623c4590a1512cb9770946c3d372c190025f",
+      "test_id": "TEST-ACCOUNTTEST-PHP-VIEWHISTORYREQUIRESCOMPLETEDSESSION",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-VIEWHISTORY-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-VIEW-HISTORY-HTTP-20261208-REGRESSION",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 1075
+      },
+      "detail": "viewHistoryRequiresCompletedSession passed.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-ACCOUNT-VIEW-HISTORY-VIEWHISTORYREQUIRESHISTORYPERMISSION-SOURCE",
+      "type": "source_inspection",
+      "commit": "0fc2623c4590a1512cb9770946c3d372c190025f",
+      "test_id": "TEST-ACCOUNTTEST-PHP-VIEWHISTORYREQUIRESHISTORYPERMISSION",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-VIEWHISTORY-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 1106
+      },
+      "detail": "A completed non-admin session with ordinary account view permission but without history view permission receives HTTP 403, the access-denied header and markup, without a snapshot lookup.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-VIEW-HISTORY-VIEWHISTORYREQUIRESHISTORYPERMISSION-RUN",
+      "type": "local_test_execution",
+      "commit": "0fc2623c4590a1512cb9770946c3d372c190025f",
+      "test_id": "TEST-ACCOUNTTEST-PHP-VIEWHISTORYREQUIRESHISTORYPERMISSION",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-VIEWHISTORY-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-VIEW-HISTORY-HTTP-20261208",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 1106
+      },
+      "detail": "viewHistoryRequiresHistoryPermission passed.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-ACCOUNT-VIEW-HISTORY-VIEWHISTORYREQUIRESHISTORYPERMISSION-REGRESSION-RUN",
+      "type": "local_test_execution",
+      "commit": "0fc2623c4590a1512cb9770946c3d372c190025f",
+      "test_id": "TEST-ACCOUNTTEST-PHP-VIEWHISTORYREQUIRESHISTORYPERMISSION",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-VIEWHISTORY-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-VIEW-HISTORY-HTTP-20261208-REGRESSION",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 1106
+      },
+      "detail": "viewHistoryRequiresHistoryPermission passed.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-ACCOUNT-VIEW-HISTORY-VIEWHISTORYREJECTSMISSINGSNAPSHOT-SOURCE",
+      "type": "source_inspection",
+      "commit": "0fc2623c4590a1512cb9770946c3d372c190025f",
+      "test_id": "TEST-ACCOUNTTEST-PHP-VIEWHISTORYREJECTSMISSINGSNAPSHOT",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-VIEWHISTORY-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 1135
+      },
+      "detail": "AJAX GET account/viewHistory/42 with no matching snapshot returns HTTP 500 and the exact plain-text body \"Error while retrieving account's data\".",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-VIEW-HISTORY-VIEWHISTORYREJECTSMISSINGSNAPSHOT-RUN",
+      "type": "local_test_execution",
+      "commit": "0fc2623c4590a1512cb9770946c3d372c190025f",
+      "test_id": "TEST-ACCOUNTTEST-PHP-VIEWHISTORYREJECTSMISSINGSNAPSHOT",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-VIEWHISTORY-REJECTION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-VIEW-HISTORY-HTTP-20261208",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 1135
+      },
+      "detail": "viewHistoryRejectsMissingSnapshot passed.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-ACCOUNT-VIEW-HISTORY-VIEWHISTORYREJECTSMISSINGSNAPSHOT-REGRESSION-RUN",
+      "type": "local_test_execution",
+      "commit": "0fc2623c4590a1512cb9770946c3d372c190025f",
+      "test_id": "TEST-ACCOUNTTEST-PHP-VIEWHISTORYREJECTSMISSINGSNAPSHOT",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-VIEWHISTORY-REJECTION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-VIEW-HISTORY-HTTP-20261208-REGRESSION",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 1135
+      },
+      "detail": "viewHistoryRejectsMissingSnapshot passed.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-ACCOUNT-VIEW-HISTORY-VIEWHISTORYREJECTSMALFORMEDEDITDATEBEFOREACL-SOURCE",
+      "type": "source_inspection",
+      "commit": "0fc2623c4590a1512cb9770946c3d372c190025f",
+      "test_id": "TEST-ACCOUNTTEST-PHP-VIEWHISTORYREJECTSMALFORMEDEDITDATEBEFOREACL",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-VIEWHISTORY-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 1156
+      },
+      "detail": "Malformed snapshot dates return HTTP 403 and denial markup before the account ACL runs. AJAX receives a fragment and non-AJAX receives the full page.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-VIEW-HISTORY-VIEWHISTORYREJECTSMALFORMEDEDITDATEBEFOREACL-RUN",
+      "type": "local_test_execution",
+      "commit": "0fc2623c4590a1512cb9770946c3d372c190025f",
+      "test_id": "TEST-ACCOUNTTEST-PHP-VIEWHISTORYREJECTSMALFORMEDEDITDATEBEFOREACL",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-VIEWHISTORY-REJECTION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-VIEW-HISTORY-HTTP-20261208",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 1156
+      },
+      "detail": "viewHistoryRejectsMalformedEditDateBeforeAcl passed.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-ACCOUNT-VIEW-HISTORY-VIEWHISTORYREJECTSMALFORMEDEDITDATEBEFOREACL-REGRESSION-RUN",
+      "type": "local_test_execution",
+      "commit": "0fc2623c4590a1512cb9770946c3d372c190025f",
+      "test_id": "TEST-ACCOUNTTEST-PHP-VIEWHISTORYREJECTSMALFORMEDEDITDATEBEFOREACL",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-VIEWHISTORY-REJECTION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-VIEW-HISTORY-HTTP-20261208-REGRESSION",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 1156
+      },
+      "detail": "viewHistoryRejectsMalformedEditDateBeforeAcl passed.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -150945,36 +151269,6 @@
       ],
       "category": "extend_php_integration_assertions",
       "description": "The routed GET incomplete-session check passed and asserts the exact locked timeout envelope before ACL checking. SearchController and AccountControllerBase enforce the completed session but show no explicit ACCOUNT_SEARCH action check. The search repository applies account visibility filtering, and the scoped HTTP test uses a fixture mapper. Maintainer security review is needed to confirm the intended route-level grant and corresponding denied response before closing this requirement.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNT-VIEWHISTORY-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNT-VIEWHISTORY-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNT-VIEWHISTORY-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNT-VIEWHISTORY-REJECTION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "GET history cases assert denial and omission of concealed snapshot content, including missing or ambiguous history state. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNT-VIEWHISTORY-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNT-VIEWHISTORY-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "GET history cases assert denial and omission of concealed snapshot content, including missing or ambiguous history state. Extend the remaining requirement only where the cited assertions fall short.",
       "blocking_ids": [],
       "security": true
     },
@@ -168112,6 +168406,36 @@
       "notes": "PHPUnit 12.5.43, PHP 8.3.12. 4 tests and 16 assertions. Working-tree test file SHA-256: 3fedd69482a8510256e5c8d90fdb200ff17cf521d96afa57870fa7cf5422754b.",
       "artifact": null,
       "commit": "6701f1bf2b0a5c164f192b379a4d9f575aa0a371"
+    },
+    {
+      "id": "RUN-ACCOUNT-VIEW-HISTORY-HTTP-20261208",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --filter '::viewHistory' tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHPUnit 12.5.43, PHP 8.3.12. 48 assertions. Working-tree test file SHA-256: 7f538fadf07a3c3d99f382ebb5d9afc2a74b3344c52b4c78bcf1f3a6e4759e62.",
+      "artifact": null,
+      "commit": "0fc2623c4590a1512cb9770946c3d372c190025f"
+    },
+    {
+      "id": "RUN-ACCOUNT-VIEW-HISTORY-HTTP-20261208-REGRESSION",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 115,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHPUnit 12.5.43, PHP 8.3.12. 555 assertions and 13 PHPUnit notices. Working-tree test file SHA-256: 7f538fadf07a3c3d99f382ebb5d9afc2a74b3344c52b4c78bcf1f3a6e4759e62.",
+      "artifact": null,
+      "commit": "0fc2623c4590a1512cb9770946c3d372c190025f"
     }
   ],
   "unmapped_routes": [
