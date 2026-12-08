@@ -32345,16 +32345,22 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES",
+        "TEST-GET-USERGROUP-CREATE-FORM-ACL"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-USERGROUP-CREATE-AUTHORIZATION-PHP-HTTP-1",
-        "EV-AUDIT-REQ-ACT-GET-USERGROUP-CREATE-AUTHORIZATION-PHP-HTTP-2"
+        "EV-AUDIT-REQ-ACT-GET-USERGROUP-CREATE-AUTHORIZATION-PHP-HTTP-2",
+        "EV-GET-USERGROUP-CREATE-FORM-ACL-SOURCE",
+        "EV-GET-USERGROUP-CREATE-FORM-ACL-RUN",
+        "EV-GET-USERGROUP-CREATE-SESSION-SOURCE",
+        "EV-GET-USERGROUP-CREATE-SESSION-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-USERGROUP-CREATE-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "f2a4cc28e50879c8967c789eed80fc6ef5772dc3"
     },
     {
       "id": "REQ-ACT-GET-USERGROUP-EDIT-SUCCESS-PHP-HTTP",
@@ -60822,7 +60828,8 @@
         "REQ-ACT-GET-USER-SEARCH-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-USERGROUP-SEARCH-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-USERPROFILE-SEARCH-AUTHORIZATION-PHP-HTTP",
-        "REQ-ACT-GET-USERSETTINGSMANAGER-INDEX-AUTHORIZATION-PHP-HTTP"
+        "REQ-ACT-GET-USERSETTINGSMANAGER-INDEX-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-USERGROUP-CREATE-AUTHORIZATION-PHP-HTTP"
       ]
     },
     {
@@ -67815,6 +67822,23 @@
       "requirement_ids": [
         "REQ-ACT-GET-USER-EDIT-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-USER-EDIT-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-GET-USERGROUP-CREATE-FORM-ACL",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 962
+      },
+      "case": "userGroupCreateFormEnforcesGroupManagementPermission",
+      "layer": "php_http",
+      "assertions": "GET userGroup/create runs through the real ACL. An authenticated user with only the user-management grant receives HTTP 200 and the exact permission-denied ERROR envelope with null data. The user lookup never runs. A delegated group manager and an application administrator without the group grant each receive HTTP 200 and an OK envelope containing the POST form bound to userGroup/saveCreate.",
+      "mocking": "Synthetic session context and substituted user, group and custom-field services. Web dispatch, ACL and form rendering are real.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERGROUP-CREATE-AUTHORIZATION-PHP-HTTP"
       ]
     }
   ],
@@ -148060,6 +148084,70 @@
       },
       "detail": "The existing edit characterisation case passed.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-GET-USERGROUP-CREATE-FORM-ACL-SOURCE",
+      "type": "source_inspection",
+      "commit": "f2a4cc28e50879c8967c789eed80fc6ef5772dc3",
+      "test_id": "TEST-GET-USERGROUP-CREATE-FORM-ACL",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERGROUP-CREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 962
+      },
+      "detail": "GET userGroup/create runs through the real ACL. An authenticated user with only the user-management grant receives HTTP 200 and the exact permission-denied ERROR envelope with null data. The user lookup never runs. A delegated group manager and an application administrator without the group grant each receive HTTP 200 and an OK envelope containing the POST form bound to userGroup/saveCreate.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-GET-USERGROUP-CREATE-FORM-ACL-RUN",
+      "type": "local_test_execution",
+      "commit": "f2a4cc28e50879c8967c789eed80fc6ef5772dc3",
+      "test_id": "TEST-GET-USERGROUP-CREATE-FORM-ACL",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERGROUP-CREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-HTTP-GET-USERGROUP-CREATE-20261208",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 962
+      },
+      "detail": "All three active-role datasets passed in the full boundary test class run.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-GET-USERGROUP-CREATE-SESSION-SOURCE",
+      "type": "source_inspection",
+      "commit": "f2a4cc28e50879c8967c789eed80fc6ef5772dc3",
+      "test_id": "TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERGROUP-CREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 291
+      },
+      "detail": "The exact GET userGroup/create dataset is declared at line 272. The common test asserts an empty response body for both anonymous and incomplete authentication fixtures.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-GET-USERGROUP-CREATE-SESSION-RUN",
+      "type": "local_test_execution",
+      "commit": "f2a4cc28e50879c8967c789eed80fc6ef5772dc3",
+      "test_id": "TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERGROUP-CREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-HTTP-GET-USERGROUP-CREATE-20261208",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 291
+      },
+      "detail": "The exact userGroup/create session dataset passed in the full boundary test class run.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -148772,16 +148860,6 @@
       "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-USERGROUP-CREATE-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-USERGROUP-CREATE-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "No adequate applicable authorization assertion was identified for the exact GET route userGroup/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-GET-USERGROUP-EDIT-SUCCESS-PHP-HTTP",
@@ -165487,6 +165565,21 @@
       "notes": "PHP 8.3.12 and PHPUnit 12.5.43. The working-tree regression run reported 179 tests, 873 assertions and 57 PHPUnit notices, matching the notice count recorded in the preceding user/create regression.",
       "artifact": null,
       "commit": "72ccb3ae1e6b94ff293af3fd9d5763b39ae9b7da"
+    },
+    {
+      "id": "RUN-PHP-HTTP-GET-USERGROUP-CREATE-20261208",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-risky --fail-on-notice tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 86,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHP 8.3.12 and PHPUnit 12.5.43. The edited working tree at the recorded base commit passed all 86 cases with 461 assertions. Docker socket access was denied by the sandbox on the initial attempt. The same ephemeral PHP wrapper succeeded with elevated sandbox permissions.",
+      "artifact": null,
+      "commit": "f2a4cc28e50879c8967c789eed80fc6ef5772dc3"
     }
   ],
   "unmapped_routes": [

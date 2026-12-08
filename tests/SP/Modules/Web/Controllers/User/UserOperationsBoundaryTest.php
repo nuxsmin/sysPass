@@ -269,6 +269,7 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
             'user/saveEditPass/2' => ['post', 'user/saveEditPass/2'],
             'user/delete/2' => ['post', 'user/delete/2'],
             'user/delete' => ['post', 'user/delete'],
+            'userGroup/create' => ['get', 'userGroup/create'],
             'userGroup/search' => ['get', 'userGroup/search'],
             'userGroup/view/2' => ['get', 'userGroup/view/2'],
             'userGroup/delete/2' => ['post', 'userGroup/delete/2'],
@@ -952,6 +953,47 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
         }
         self::assertSame($code, $result['code']);
         self::assertSame($expected, json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR));
+    }
+
+    #[Test]
+    #[TestWith([true, false, false, false])]
+    #[TestWith([false, true, false, true])]
+    #[TestWith([false, false, true, true])]
+    public function userGroupCreateFormEnforcesGroupManagementPermission(
+        bool $manageUsers,
+        bool $manageGroups,
+        bool $appAdmin,
+        bool $allowed
+    ): void {
+        $this->sessionUser = $this->makeUserDto(25, $appAdmin);
+        $this->sessionProfile = (new ProfileData())->setMgmUsers($manageUsers)->setMgmGroups($manageGroups);
+
+        $users = $this->createMock(UserService::class);
+        $users->expects($allowed ? self::once() : self::never())->method('getAll')->willReturn([]);
+        $response = $this->dispatchWeb('get', 'userGroup/create', [], [
+            UserService::class => $users,
+            UserGroupService::class => $this->createStub(UserGroupService::class),
+            CustomFieldDataService::class => $this->createStub(CustomFieldDataService::class),
+        ]);
+
+        self::assertSame(200, $response['code']);
+        $body = json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR);
+        if (!$allowed) {
+            self::assertSame([
+                'status' => 'ERROR',
+                'description' => "You don't have permission to do this operation",
+                'data' => null,
+            ], $body);
+
+            return;
+        }
+
+        self::assertSame('OK', $body['status']);
+        $form = (new Crawler($body['data']['html']))->filterXPath(
+            '//form[@id="frmGroups" and @method="post" and @data-onsubmit="appMgmt/save"'
+            . ' and @data-action-route="userGroup/saveCreate"]'
+        );
+        self::assertCount(1, $form);
     }
 
     /**
