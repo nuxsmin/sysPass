@@ -25440,7 +25440,7 @@
       "binding_id": "UI-ADM-AUDIT-STATE-B-TRACK-CLEAR",
       "backend_action_id": "ACT-POST-TRACK-CLEAR",
       "category": "rejection",
-      "expected_outcome": "JSON error via `msg.out`; `track/unlock` refreshes regardless",
+      "expected_outcome": "Display returned JSON ERROR feedback and leave the Track grid in place. A concrete failure trigger and persistence contract remain undefined.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -50390,16 +50390,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-TRACK-UNLOCK-RENDERED-WRITE"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-SUCCESS-BROWSER-WIRING-2",
+        "EV-TRACK-CLEAR-SUCCESS-BROWSER-WIRING-SOURCE",
+        "EV-TRACK-CLEAR-SUCCESS-BROWSER-WIRING-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "af13dae230df7f859f2e1ff7fe575385a92e0699"
     },
     {
       "id": "REQ-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-REJECTION-BROWSER-WIRING",
@@ -50424,16 +50427,19 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-TRACK-UNLOCK-RENDERED-WRITE"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-READ-BACK-BROWSER-WRITE-1",
-        "EV-AUDIT-REQ-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-READ-BACK-BROWSER-WRITE-2"
+        "EV-AUDIT-REQ-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-READ-BACK-BROWSER-WRITE-2",
+        "EV-TRACK-CLEAR-READ-BACK-BROWSER-WRITE-SOURCE",
+        "EV-TRACK-CLEAR-READ-BACK-BROWSER-WRITE-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "af13dae230df7f859f2e1ff7fe575385a92e0699"
     },
     {
       "id": "REQ-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-SUCCESS-BROWSER-WIRING",
@@ -67332,11 +67338,11 @@
       "id": "TEST-TRACK-UNLOCK-RENDERED-WRITE",
       "locator": {
         "path": "tests/ui/specs/trackUnlock.write.spec.ts",
-        "line": 43
+        "line": 78
       },
       "case": "rendered Track Unlock persists and a stale row reports real rejection",
       "layer": "browser_write",
-      "assertions": "Clicks the rendered row action and matches the exact GET with its item ID, AJAX flag and CSRF header. Checks HTTP 200 OK, the returned success toast, and a successful grid refresh with the same row unlocked and its Unlock control removed. Leaves a rendered second row stale after a real authorized Track Clear on the disposable instance, then clicks Unlock. Checks the exact GET, HTTP 200 ERROR with Track not found, error toast, grid refresh removing the stale row and no success toast. Sends a separate authenticated GET track/search after the browser write, checks HTTP 200 OK, parses the returned Track grid and locates the same item ID with the updated nonblank unlock date and no Unlock control.",
+      "assertions": "Clicks the rendered row action and matches the exact GET with its item ID, AJAX flag and CSRF header. Checks HTTP 200 OK, the returned success toast, and a successful grid refresh with the same row unlocked and its Unlock control removed. Leaves a rendered second row stale after a real authorized Track Clear on the disposable instance, then clicks Unlock. Checks the exact GET, HTTP 200 ERROR with Track not found, error toast, grid refresh removing the stale row and no success toast. Sends a separate authenticated GET track/search after the browser write, checks HTTP 200 OK, parses the returned Track grid and locates the same item ID with the updated nonblank unlock date and no Unlock control. The Clear now goes through the rendered toolbar and confirmation in a second tab, with independent authorized readback confirming an empty Track grid.",
       "mocking": "Synthetic Tracks on a disposable WRITE runner; live browser requests, server responses and persistence.",
       "real_persistence": true,
       "independent_read_back": true,
@@ -67344,7 +67350,9 @@
       "requirement_ids": [
         "REQ-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-REJECTION-BROWSER-WIRING",
-        "REQ-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-READ-BACK-BROWSER-WRITE"
+        "REQ-UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK-READ-BACK-BROWSER-WRITE",
+        "REQ-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-READ-BACK-BROWSER-WRITE"
       ]
     },
     {
@@ -146746,6 +146754,78 @@
       "case_titles": [
         "configuration and preference saves preserve settings and layout"
       ]
+    },
+    {
+      "id": "EV-TRACK-CLEAR-SUCCESS-BROWSER-WIRING-SOURCE",
+      "type": "source_inspection",
+      "commit": "af13dae230df7f859f2e1ff7fe575385a92e0699",
+      "test_id": "TEST-TRACK-UNLOCK-RENDERED-WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/trackUnlock.write.spec.ts",
+        "line": 21
+      },
+      "detail": "Confirms the rendered Track Clear button, matches POST track/clear with the active CSRF header, verifies HTTP 200 OK and the returned success toast, and checks that the refreshed Track grid is empty.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TRACK-CLEAR-SUCCESS-BROWSER-WIRING-RUN",
+      "type": "local_test_execution",
+      "commit": "af13dae230df7f859f2e1ff7fe575385a92e0699",
+      "test_id": "TEST-TRACK-UNLOCK-RENDERED-WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-TRACK-CLEAR-VERIFIED",
+      "locator": {
+        "path": "tests/ui/specs/trackUnlock.write.spec.ts",
+        "line": 21
+      },
+      "detail": "The combined Track Unlock and Clear Chromium case passed on its first attempt with zero retries on the working tree. All 359 preflight checks and both fixture verifications passed. The runner summary marks the reporting-only subset partial.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "rendered Track Unlock persists and a stale row reports real rejection"
+      ]
+    },
+    {
+      "id": "EV-TRACK-CLEAR-READ-BACK-BROWSER-WRITE-SOURCE",
+      "type": "source_inspection",
+      "commit": "af13dae230df7f859f2e1ff7fe575385a92e0699",
+      "test_id": "TEST-TRACK-UNLOCK-RENDERED-WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/trackUnlock.write.spec.ts",
+        "line": 129
+      },
+      "detail": "Shows both synthetic Tracks in the grid before the write, then sends a separate authenticated GET track/search after the write. Requires HTTP 200 OK and the Track results body with zero persisted rows.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TRACK-CLEAR-READ-BACK-BROWSER-WRITE-RUN",
+      "type": "local_test_execution",
+      "commit": "af13dae230df7f859f2e1ff7fe575385a92e0699",
+      "test_id": "TEST-TRACK-UNLOCK-RENDERED-WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-UI-WRITE-TRACK-CLEAR-VERIFIED",
+      "locator": {
+        "path": "tests/ui/specs/trackUnlock.write.spec.ts",
+        "line": 129
+      },
+      "detail": "The combined Track Unlock and Clear Chromium case passed on its first attempt with zero retries on the working tree. All 359 preflight checks and both fixture verifications passed. The runner summary marks the reporting-only subset partial.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "rendered Track Unlock persists and a stale row reports real rejection"
+      ]
     }
   ],
   "gaps": [
@@ -150600,32 +150680,12 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for track/clear in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-REJECTION-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-REJECTION-BROWSER-WIRING"
       ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for track/clear in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for track/clear in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
+      "category": "resolve_undefined_contract",
+      "description": "Track Clear displays a server ERROR through msg.out and refreshes on success. No supported disposable fixture triggers a real non-authorization failure; define a reproducible failure and expected preserved state before verifying rejection.",
       "blocking_ids": [],
       "security": false
     },
@@ -164070,6 +164130,37 @@
       "artifact_sha256": "be10b9214bf65bb64e993cf47a62b64c2154e8c1a6a900bf203feb7a68859c6d",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.BRbbNC-20261207T224205Z/junit.xml",
       "case_artifact_sha256": "500c6ef517edcc2bb7055158f9247bfb398e18141d0d4b514203063d223fc03e"
+    },
+    {
+      "id": "RUN-UI-WRITE-TRACK-CLEAR-SANDBOX-SETUP",
+      "command": "source .ai-cli/env.sh && export PATH=\"/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH\" && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=trackUnlock.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": null,
+      "notes": "The sandbox denied Docker socket access. Image inspection failed at setup, before any browser case ran. The same approved runner was retried with Docker access.",
+      "artifact": "tests/ui/summaries/tier-write/ui-smoke.setup-20261208T050022Z-7/run-summary.json",
+      "commit": "af13dae230df7f859f2e1ff7fe575385a92e0699",
+      "external_run_id": "ui-smoke.setup-20261208T050022Z-7",
+      "artifact_sha256": "1e90e3acedb4d8a5b95f487dc6e6bf4e4b0b1993eb0939ff66e40225264f6606"
+    },
+    {
+      "id": "RUN-UI-WRITE-TRACK-CLEAR-VERIFIED",
+      "command": "source .ai-cli/env.sh && export PATH=\"/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH\" && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=trackUnlock.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The combined Track Unlock and Clear Chromium case passed on its first attempt with zero retries on the working tree. All 359 preflight checks and both fixture verifications passed. The runner summary marks the reporting-only subset partial.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.Sw81ue-20261208T050055Z/run-summary.json",
+      "commit": "af13dae230df7f859f2e1ff7fe575385a92e0699",
+      "external_run_id": "sp-ui-smoke.Sw81ue-20261208T050055Z",
+      "artifact_sha256": "31dd7f6fd3bed19955993a1617ea89e74bc4c7610bf9aa5d71147fe33ce62c8a",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.Sw81ue-20261208T050055Z/junit.xml",
+      "case_artifact_sha256": "697d513df7cace45cf5e3f040c3d136daeac8a9302eafce4638896dfdfd00489"
     }
   ],
   "unmapped_routes": [

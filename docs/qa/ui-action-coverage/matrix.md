@@ -34,13 +34,13 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 724 | 1198 | 60.4% | 724 | 190 | 2 | 172 | 106 | 0 | 79 | 88 | 4 |
-| Execution-verified requirements | 724 | 1198 | 60.4% | 724 | 190 | 2 | 172 | 106 | 0 | 79 | 88 | 4 |
+| All requirements | 726 | 1198 | 60.6% | 726 | 190 | 2 | 170 | 106 | 0 | 79 | 88 | 4 |
+| Execution-verified requirements | 726 | 1198 | 60.6% | 726 | 190 | 2 | 170 | 106 | 0 | 79 | 88 | 4 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts | 168 | 233 | 72.1% | 168 | 21 | 0 | 19 | 21 | 0 | 17 | 4 | 4 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts/shell | 0 | 3 | 0.0% | 0 | 1 | 0 | 1 | 1 | 0 | 0 | 0 | 0 |
-| module / administration | 480 | 681 | 70.5% | 480 | 72 | 0 | 101 | 28 | 0 | 37 | 61 | 0 |
+| module / administration | 482 | 681 | 70.8% | 482 | 72 | 0 | 99 | 28 | 0 | 37 | 61 | 0 |
 | module / administration/shared | 20 | 27 | 74.1% | 20 | 2 | 0 | 2 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
@@ -49,11 +49,11 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / shell | 13 | 76 | 17.1% | 13 | 20 | 2 | 14 | 27 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 19 | 145 | 13.1% | 19 | 66 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| priority / P1 | 586 | 687 | 85.3% | 586 | 28 | 2 | 40 | 31 | 0 | 0 | 54 | 0 |
+| priority / P1 | 588 | 687 | 85.6% | 588 | 28 | 2 | 38 | 31 | 0 | 0 | 54 | 0 |
 | priority / P2 | 64 | 225 | 28.4% | 64 | 53 | 0 | 56 | 48 | 0 | 0 | 15 | 4 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
-| testing_layer / browser_wiring | 265 | 426 | 62.2% | 265 | 14 | 2 | 85 | 57 | 0 | 62 | 31 | 3 |
-| testing_layer / browser_write | 63 | 72 | 87.5% | 63 | 1 | 0 | 8 | 0 | 0 | 17 | 4 | 0 |
+| testing_layer / browser_wiring | 266 | 426 | 62.4% | 266 | 14 | 2 | 84 | 57 | 0 | 62 | 31 | 3 |
+| testing_layer / browser_write | 64 | 72 | 88.9% | 64 | 1 | 0 | 7 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 6 | 16 | 37.5% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 1 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 171 | 218 | 78.4% | 171 | 12 | 0 | 31 | 4 | 0 | 0 | 19 | 0 |
@@ -76,7 +76,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / metadata_and_tags | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / persistence | 54 | 70 | 77.1% | 54 | 7 | 0 | 9 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / preservation | 55 | 70 | 78.6% | 55 | 5 | 0 | 10 | 0 | 0 | 0 | 6 | 0 |
-| scenario_type / read_back | 63 | 72 | 87.5% | 63 | 1 | 0 | 8 | 0 | 0 | 17 | 4 | 0 |
+| scenario_type / read_back | 64 | 72 | 88.9% | 64 | 1 | 0 | 7 | 0 | 0 | 17 | 4 | 0 |
 | scenario_type / rejection | 156 | 329 | 47.4% | 156 | 30 | 0 | 49 | 94 | 0 | 31 | 30 | 0 |
 | scenario_type / search_pagination | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_all | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -89,14 +89,14 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 183 | 347 | 52.7% | 183 | 92 | 2 | 59 | 7 | 0 | 31 | 15 | 4 |
+| scenario_type / success | 184 | 347 | 53.0% | 184 | 92 | 2 | 58 | 7 | 0 | 31 | 15 | 4 |
 | scenario_type / transport | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | php_http / success | 79 | 155 | 51.0% | 79 | 73 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 62 | 152 | 40.8% | 62 | 29 | 0 | 17 | 44 | 0 | 0 | 10 | 0 |
-| browser_wiring / success | 103 | 181 | 56.9% | 103 | 13 | 2 | 53 | 7 | 0 | 31 | 8 | 3 |
+| browser_wiring / success | 104 | 181 | 57.5% | 104 | 13 | 2 | 52 | 7 | 0 | 31 | 8 | 3 |
 | browser_wiring / rejection | 94 | 177 | 53.1% | 94 | 1 | 0 | 32 | 50 | 0 | 31 | 10 | 0 |
 
 ## Execution status by testing layer
@@ -105,8 +105,8 @@ A case result establishes execution of the mapped test. Structural status record
 
 | Layer | Passed | Failed | Skipped | Blocked | Not run | Unknown |
 | --- | --- | --- | --- | --- | --- | --- |
-| browser_wiring | 279 | 0 | 0 | 0 | 240 | 0 |
-| browser_write | 63 | 0 | 0 | 0 | 30 | 0 |
+| browser_wiring | 280 | 0 | 0 | 0 | 239 | 0 |
+| browser_write | 64 | 0 | 0 | 0 | 29 | 0 |
 | javascript | 10 | 0 | 0 | 0 | 16 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
 | php_db | 188 | 0 | 0 | 0 | 49 | 0 |
@@ -267,7 +267,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ADM-ACCOUNT-HISTORY-MGR-STATE | administration | UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE · `#data-table-tblAccountsHistory` row control `[data-onclick="accountManager/restore"][data-action-route="accountHistoryManager/restore"]`. | ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-ACCOUNT-HISTORY-MGR-STATE | administration | UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT · `#data-table-tblAccounts [data-onclick="appMgmt/show"][data-action-route="accountManager/bulkEdit"]`, `[data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` via `#menu-tblAccounts-menu-lower-right`); `#data-table-tblAccountsHistory [data-onclick="accountManager/restore"]`, `[data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` via `#menu-tblAccountsHistory-menu-lower-right`) | ACT-POST-ACCOUNTMANAGER-SAVEBULKEDIT | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-AUDIT-STATE | administration | UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR · `#data-table-tblEventLog [data-onclick="eventlog/clear"]`; `#data-table-tblTracks [data-onclick="track/clear"]`, `track/unlock` | ACT-POST-EVENTLOG-CLEAR | partial | partial | covered | missing | partial | P1 | GAP-ACT-POST-EVENTLOG-CLEAR-SUCCESS-PHP-HTTP GAP-ACT-POST-EVENTLOG-CLEAR-REJECTION-PHP-HTTP GAP-ACT-POST-EVENTLOG-CLEAR-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-EVENTLOG-CLEAR-PERSISTENCE-PHP-DB GAP-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-REJECTION-BROWSER-WIRING |
-| UI-ADM-AUDIT-STATE | administration | UI-ADM-AUDIT-STATE-B-TRACK-CLEAR · `#data-table-tblEventLog [data-onclick="eventlog/clear"]`; `#data-table-tblTracks [data-onclick="track/clear"]`, `track/unlock` | ACT-POST-TRACK-CLEAR | partial | partial | missing | missing | partial | P1 | GAP-ACT-POST-TRACK-CLEAR-SUCCESS-PHP-HTTP GAP-ACT-POST-TRACK-CLEAR-REJECTION-PHP-HTTP GAP-ACT-POST-TRACK-CLEAR-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-SUCCESS-BROWSER-WIRING GAP-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-REJECTION-BROWSER-WIRING GAP-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-READ-BACK-BROWSER-WRITE |
+| UI-ADM-AUDIT-STATE | administration | UI-ADM-AUDIT-STATE-B-TRACK-CLEAR · `#data-table-tblEventLog [data-onclick="eventlog/clear"]`; `#data-table-tblTracks [data-onclick="track/clear"]`, `track/unlock` | ACT-POST-TRACK-CLEAR | partial | partial | covered | missing | partial | P1 | GAP-ACT-POST-TRACK-CLEAR-SUCCESS-PHP-HTTP GAP-ACT-POST-TRACK-CLEAR-REJECTION-PHP-HTTP GAP-ACT-POST-TRACK-CLEAR-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-REJECTION-BROWSER-WIRING |
 | UI-ADM-AUDIT-STATE | administration | UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK · `#data-table-tblEventLog [data-onclick="eventlog/clear"]`; `#data-table-tblTracks [data-onclick="track/clear"]`, `track/unlock` | ACT-GET-TRACK-UNLOCK | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-USER-SETTINGS-SAVE | administration | UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE · `#frmPreferences` submit | ACT-POST-USERSETTINGSGENERAL-SAVE | partial | partial | covered | missing | partial | P1 | GAP-ACT-POST-USERSETTINGSGENERAL-SAVE-SUCCESS-PHP-HTTP GAP-ACT-POST-USERSETTINGSGENERAL-SAVE-REJECTION-PHP-HTTP GAP-ACT-POST-USERSETTINGSGENERAL-SAVE-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-USERSETTINGSGENERAL-SAVE-AUDIT-PHP-DB GAP-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-REJECTION-BROWSER-WIRING |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-USER-SEARCH-SEARCH · #frmSearchUser | ACT-GET-USER-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-USER-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-USER-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-USER-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-USER-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-USER-SEARCH-SEARCH-REJECTION-BROWSER-WIRING |
@@ -1067,7 +1067,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-ACCOUNT-FAVORITE-ACTION-AND-TARGET-AUTH-HTTP | [tests/SP/Modules/Web/Controllers/AccountFavorite/AccountFavoriteTest.php:109](../../../tests/SP/Modules/Web/Controllers/AccountFavorite/AccountFavoriteTest.php#L109) | PHPUnit AccountFavoriteTest | Each exact POST uses the real profile ACL. A read-only profile with target view access gets HTTP 200 and writes only for the session user. A profile denial, nonvisible target, or account-level view denial gets the exact HTTP 403 JSON error without reaching either mutation method. The ordinary visibility check disables global discovery. |
 | TEST-TRACK-UNLOCK-GET-DB | [tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php:91](../../../tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php#L91) | PHPUnit SecurityAndPluginDbIntegrationTest filtered to Track Unlock | Dispatches the rendered GET route with the production ACL, repositories and event listener. Compares Track and EventLog snapshots after a profile denial and a nonexistent Track ID. Verifies the unlocked row and the single persisted unlock.track event after success. Checks HTTP 200 and exact JSON for success, a missing Track ID, and profile denial. |
 | TEST-TRACK-UNLOCK-GET-SESSION-GUARDS | [tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php:100](../../../tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php#L100) | PHPUnit SecurityOperationsBoundaryTest | GET track/unlock/1 goes through Web bootstrap for both anonymous and incomplete sessions. Each case returns an empty body and requires zero unlock calls. |
-| TEST-TRACK-UNLOCK-RENDERED-WRITE | [tests/ui/specs/trackUnlock.write.spec.ts:43](../../../tests/ui/specs/trackUnlock.write.spec.ts#L43) | Reporting-only WRITE subset, trackUnlock.write.spec.ts | Clicks the rendered row action and matches the exact GET with its item ID, AJAX flag and CSRF header. Checks HTTP 200 OK, the returned success toast, and a successful grid refresh with the same row unlocked and its Unlock control removed. Leaves a rendered second row stale after a real authorized Track Clear on the disposable instance, then clicks Unlock. Checks the exact GET, HTTP 200 ERROR with Track not found, error toast, grid refresh removing the stale row and no success toast. Sends a separate authenticated GET track/search after the browser write, checks HTTP 200 OK, parses the returned Track grid and locates the same item ID with the updated nonblank unlock date and no Unlock control. |
+| TEST-TRACK-UNLOCK-RENDERED-WRITE | [tests/ui/specs/trackUnlock.write.spec.ts:78](../../../tests/ui/specs/trackUnlock.write.spec.ts#L78) | Reporting-only WRITE subset, trackUnlock.write.spec.ts | Clicks the rendered row action and matches the exact GET with its item ID, AJAX flag and CSRF header. Checks HTTP 200 OK, the returned success toast, and a successful grid refresh with the same row unlocked and its Unlock control removed. Leaves a rendered second row stale after a real authorized Track Clear on the disposable instance, then clicks Unlock. Checks the exact GET, HTTP 200 ERROR with Track not found, error toast, grid refresh removing the stale row and no success toast. Sends a separate authenticated GET track/search after the browser write, checks HTTP 200 OK, parses the returned Track grid and locates the same item ID with the updated nonblank unlock date and no Unlock control. The Clear now goes through the rendered toolbar and confirmation in a second tab, with independent authorized readback confirming an empty Track grid. |
 | TEST-EVENTLOG-CLEAR-DB | [tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php:91](../../../tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php#L91) | tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php --filter eventlogClearPreservesRowsOnInvalidTokenAndPersistsAuditOnSuccess | Verify the real invalid-token response and unchanged EventLog rows, then verify the persisted clear event and actor after successful dispatch. |
 | TEST-TRACK-CLEAR-DB | [tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php:308](../../../tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php#L308) | tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php --filter trackClearPreservesRejectedWritesAndPersistsClearAudit | Verify the denied response and preservation of Track and EventLog rows, then verify track deletion and the appended audit event after authorized dispatch. |
 | TEST-LOGIN-LOGOUT-AUDIT-DB | [tests/SP/Modules/Web/Controllers/Login/LoginDbIntegrationTest.php:76](../../../tests/SP/Modules/Web/Controllers/Login/LoginDbIntegrationTest.php#L76) | tests/SP/Modules/Web/Controllers/Login/LoginDbIntegrationTest.php --filter authenticatedLogoutPersistsAuditForTheSignedOutUser | Dispatch authenticated GET login/logout and independently read new EventLog rows to assert a single INFO logout event attributed to the fixture actor by user ID and login. |
@@ -1699,6 +1699,8 @@ A case result establishes execution of the mapped test. Structural status record
 | ui-smoke.setup-20261207T223931Z-7 | `source .ai-cli/env.sh && export PATH="/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH" && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=settingsPersistence.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh` | blocked | 1 | — | tests/ui/summaries/tier-write/ui-smoke.setup-20261207T223931Z-7/run-summary.json | The sandbox denied Docker socket access. Image inspection failed and the runner reported the image missing before Playwright started. Retried with Docker access. |
 | sp-ui-smoke.Z9RWM8-20261207T224027Z | `source .ai-cli/env.sh && export PATH="/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH" && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=settingsPersistence.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh` | failed | 1 | {'passed': 0, 'failed': 1, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.Z9RWM8-20261207T224027Z/run-summary.json | Chromium observed the successful preferences POST and rendered both success toasts. The assertion failed because the selector matched the earlier configuration toast as well. The spec was updated to match the exact preferences response text; fresh-session readback was not reached. |
 | sp-ui-smoke.BRbbNC-20261207T224205Z | `source .ai-cli/env.sh && export PATH="/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH" && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=settingsPersistence.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.BRbbNC-20261207T224205Z/run-summary.json | The focused reporting-only WRITE spec passed in Chromium on its first attempt with zero retries. The runner labels the single-spec selection partial. The spec verified the rendered POST and payload, HTTP and JSON success, exact visible feedback, main-frame reload and account-link readback in a newly authenticated browser context. All 359 harness checks and both synthetic fixture verifications passed. |
+| ui-smoke.setup-20261208T050022Z-7 | `source .ai-cli/env.sh && export PATH="/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH" && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=trackUnlock.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh` | failed | 1 | — | tests/ui/summaries/tier-write/ui-smoke.setup-20261208T050022Z-7/run-summary.json | The sandbox denied Docker socket access. Image inspection failed at setup, before any browser case ran. The same approved runner was retried with Docker access. |
+| sp-ui-smoke.Sw81ue-20261208T050055Z | `source .ai-cli/env.sh && export PATH="/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH" && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=trackUnlock.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.Sw81ue-20261208T050055Z/run-summary.json | The combined Track Unlock and Clear Chromium case passed on its first attempt with zero retries on the working tree. All 359 preflight checks and both fixture verifications passed. The runner summary marks the reporting-only subset partial. |
 
 ## Blockers and limits
 

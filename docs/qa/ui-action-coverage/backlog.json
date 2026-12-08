@@ -1875,10 +1875,10 @@
     "status": "open"
   },
   {
-    "id": "TASK-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-BROWSER-WIRING-ADD-UI-FAILURE-TEST",
-    "category": "add_ui_failure_test",
+    "id": "TASK-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT",
+    "category": "resolve_undefined_contract",
     "title": "Rejection for track/clear",
-    "description": "Reviewed WIRING/WRITE and other committed browser specs for track/clear in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
+    "description": "Track Clear displays a server ERROR through msg.out and refreshes on success. No supported disposable fixture triggers a real non-authorization failure; define a reproducible failure and expected preserved state before verifying rejection.",
     "priority": "P1",
     "remediation_priority": "functional",
     "interaction_ids": [
@@ -1903,8 +1903,8 @@
       "EV-AUDIT-REQ-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-REJECTION-BROWSER-WIRING-1",
       "EV-AUDIT-REQ-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-REJECTION-BROWSER-WIRING-2"
     ],
-    "missing": "Reviewed WIRING/WRITE and other committed browser specs for track/clear in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
+    "missing": "Track Clear displays a server ERROR through msg.out and refreshes on success. No supported disposable fixture triggers a real non-authorization failure; define a reproducible failure and expected preserved state before verifying rejection.",
+    "approach": "Confirm intended feedback and resulting state with a maintainer before writing a test.",
     "testing_layer": "browser_wiring",
     "module": "administration",
     "production_files": [
@@ -1918,57 +1918,7 @@
     "dependencies": [],
     "blockers": [],
     "acceptance_criteria": [
-      "Reviewed WIRING/WRITE and other committed browser specs for track/clear in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-BROWSER-WIRING-ADD-UI-WIRING-TEST",
-    "category": "add_ui_wiring_test",
-    "title": "Success for track/clear",
-    "description": "Reviewed WIRING/WRITE and other committed browser specs for track/clear in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-AUDIT-STATE"
-    ],
-    "binding_ids": [
-      "UI-ADM-AUDIT-STATE-B-TRACK-CLEAR"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-TRACK-CLEAR"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-SUCCESS-BROWSER-WIRING"
-    ],
-    "gap_ids": [
-      "GAP-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-SUCCESS-BROWSER-WIRING"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-SUCCESS-BROWSER-WIRING-1",
-      "EV-AUDIT-REQ-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-SUCCESS-BROWSER-WIRING-2"
-    ],
-    "missing": "Reviewed WIRING/WRITE and other committed browser specs for track/clear in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_wiring",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/Track/ClearController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Reviewed WIRING/WRITE and other committed browser specs for track/clear in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
+      "Track Clear displays a server ERROR through msg.out and refreshes on success. No supported disposable fixture triggers a real non-authorization failure; define a reproducible failure and expected preserved state before verifying rejection.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
@@ -2928,56 +2878,6 @@
     "blockers": [],
     "acceptance_criteria": [
       "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-BROWSER-WRITE-ADD-UI-WRITE-TEST",
-    "category": "add_ui_write_test",
-    "title": "Read back for track/clear",
-    "description": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for track/clear in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-AUDIT-STATE"
-    ],
-    "binding_ids": [
-      "UI-ADM-AUDIT-STATE-B-TRACK-CLEAR"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-TRACK-CLEAR"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-READ-BACK"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-READ-BACK-BROWSER-WRITE"
-    ],
-    "gap_ids": [
-      "GAP-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-READ-BACK-BROWSER-WRITE"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-READ-BACK-BROWSER-WRITE-1",
-      "EV-AUDIT-REQ-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-READ-BACK-BROWSER-WRITE-2"
-    ],
-    "missing": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for track/clear in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_write",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/Track/ClearController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for track/clear in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],

@@ -94,8 +94,10 @@ view open. The independent search requests check absence or preservation.
 
 The [Track Unlock case](../../tests/ui/specs/trackUnlock.write.spec.ts) uses two
 locked Tracks seeded by the disposable WRITE runner. It independently searches
-for the successfully unlocked Track, then clears the disposable instance's
-Tracks to produce a stale row and exercise a real missing-Track rejection.
+for the successfully unlocked Track, then confirms the rendered Track Clear
+action in a second tab. The test checks the POST, success toast and refreshed
+grid, and independently searches for remaining Tracks. The first tab retains
+a stale row to exercise a real missing-Track rejection when Unlock is clicked.
 Run a focused observation on a fresh instance with
 `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=trackUnlock.write.spec.ts ./scripts/ui-smoke.sh`.
 
