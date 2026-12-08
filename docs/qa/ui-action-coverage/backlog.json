@@ -273,6 +273,58 @@
     "status": "open"
   },
   {
+    "id": "TASK-UI-ACC-COPY-B-ACCOUNT-COPY-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT",
+    "category": "resolve_undefined_contract",
+    "title": "Rejection for account/copy",
+    "description": "Exercise a real rejection of GET account/copy/{id} through the rendered Copy Account control. Assert the request, visible feedback and absence of the copy form. Existing browser rejection cases cover the later POST account/saveCopy. The HTTP test establishes the missing-source response. The expected browser feedback and a disposable stale-control fixture still need confirmation.",
+    "priority": "P1",
+    "remediation_priority": "functional",
+    "interaction_ids": [
+      "UI-ACC-COPY"
+    ],
+    "binding_ids": [
+      "UI-ACC-COPY-B-ACCOUNT-COPY"
+    ],
+    "backend_action_ids": [
+      "ACT-GET-ACCOUNT-COPY"
+    ],
+    "scenario_ids": [
+      "SCN-UI-ACC-COPY-B-ACCOUNT-COPY-REJECTION"
+    ],
+    "requirement_ids": [
+      "REQ-UI-ACC-COPY-B-ACCOUNT-COPY-REJECTION-BROWSER-WIRING"
+    ],
+    "gap_ids": [
+      "GAP-UI-ACC-COPY-B-ACCOUNT-COPY-REJECTION-BROWSER-WIRING"
+    ],
+    "existing_evidence": [
+      "EV-ACCOUNT-COPY-FORM-BROWSER-REJECTION-SCOPE"
+    ],
+    "missing": "Exercise a real rejection of GET account/copy/{id} through the rendered Copy Account control. Assert the request, visible feedback and absence of the copy form. Existing browser rejection cases cover the later POST account/saveCopy. The HTTP test establishes the missing-source response. The expected browser feedback and a disposable stale-control fixture still need confirmation.",
+    "approach": "Confirm intended feedback and resulting state with a maintainer before writing a test.",
+    "testing_layer": "browser_wiring",
+    "module": "accounts",
+    "production_files": [
+      "app/modules/web/Controllers/Account/CopyController.php",
+      "app/modules/web/themes/material-blue/views/account/account-link.inc",
+      "public/js/app-actions.js"
+    ],
+    "existing_test_files": [],
+    "fixtures": [
+      "Disposable synthetic state and authorized fixture role"
+    ],
+    "dependencies": [],
+    "blockers": [
+      "BLOCK-ACCOUNT-COPY-OPEN-REJECTION-FIXTURE"
+    ],
+    "acceptance_criteria": [
+      "Exercise a real rejection of GET account/copy/{id} through the rendered Copy Account control. Assert the request, visible feedback and absence of the copy form. Existing browser rejection cases cover the later POST account/saveCopy. The HTTP test establishes the missing-source response. The expected browser feedback and a disposable stale-control fixture still need confirmation.",
+      "Record inspectable assertion evidence against each requirement ID."
+    ],
+    "verification_commands": [],
+    "status": "open"
+  },
+  {
     "id": "TASK-UI-ADM-ACCESS-SAVE-B-USER-CREATE-BROWSER-WIRING-ADD-UI-FAILURE-TEST",
     "category": "add_ui_failure_test",
     "title": "Rejection for user/create",
@@ -533,54 +585,6 @@
     ],
     "acceptance_criteria": [
       "Exercise a real rejection of GET client/create through the rendered New Client control and confirm the feedback and resulting form state. The duplicate-name case rejects POST client/saveCreate after the form opens.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-UI-ACC-COPY-B-ACCOUNT-COPY-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT",
-    "category": "resolve_undefined_contract",
-    "title": "Rejection for account/copy",
-    "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ACC-COPY"
-    ],
-    "binding_ids": [
-      "UI-ACC-COPY-B-ACCOUNT-COPY"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-ACCOUNT-COPY"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ACC-COPY-B-ACCOUNT-COPY-REJECTION"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ACC-COPY-B-ACCOUNT-COPY-REJECTION-BROWSER-WIRING"
-    ],
-    "gap_ids": [
-      "GAP-UI-ACC-COPY-B-ACCOUNT-COPY-REJECTION-BROWSER-WIRING"
-    ],
-    "existing_evidence": [],
-    "missing": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-    "approach": "Confirm intended feedback and resulting state with a maintainer before writing a test.",
-    "testing_layer": "browser_wiring",
-    "module": "accounts",
-    "production_files": [
-      "app/modules/web/Controllers/Account/CopyController.php",
-      "app/modules/web/themes/material-blue/views/account/account-link.inc",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
@@ -972,58 +976,6 @@
     "blockers": [],
     "acceptance_criteria": [
       "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-ACT-GET-ACCOUNT-COPY-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT",
-    "category": "resolve_undefined_contract",
-    "title": "Rejection for account/copy",
-    "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ACC-COPY"
-    ],
-    "binding_ids": [
-      "UI-ACC-COPY-B-ACCOUNT-COPY"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-ACCOUNT-COPY"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-ACCOUNT-COPY-REJECTION"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-ACCOUNT-COPY-REJECTION-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-ACCOUNT-COPY-REJECTION-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNT-COPY-REJECTION-PHP-HTTP-1",
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNT-COPY-REJECTION-PHP-HTTP-2",
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNT-COPY-REJECTION-PHP-HTTP-3",
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNT-COPY-REJECTION-PHP-HTTP-4",
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNT-COPY-REJECTION-PHP-HTTP-5"
-    ],
-    "missing": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
-    "approach": "Confirm intended feedback and resulting state with a maintainer before writing a test.",
-    "testing_layer": "php_http",
-    "module": "accounts",
-    "production_files": [
-      "app/modules/web/Controllers/Account/CopyController.php",
-      "app/modules/web/themes/material-blue/views/account/account-link.inc",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
@@ -14027,6 +13979,39 @@
       "No reviewed case verifies the applicable rejection response for this exact routed action and method.",
       "No reviewed case establishes the applicable authorization decision for this exact request boundary. Different-method, nominal and direct-call evidence remain separate.",
       "Record inspectable assertion evidence against each requirement ID."
+    ],
+    "verification_commands": [],
+    "status": "open"
+  },
+  {
+    "id": "TASK-BLOCK-ACCOUNT-COPY-OPEN-REJECTION-FIXTURE",
+    "category": "resolve_environment_blocker",
+    "title": "Confirm the browser feedback contract for a missing Account and arrange a disposable stale Copy Account control. Local execution through scripts/ui-smoke.sh requires explicit approval for runner-owned Docker resources.",
+    "description": "Confirm the browser feedback contract for a missing Account and arrange a disposable stale Copy Account control. Local execution through scripts/ui-smoke.sh requires explicit approval for runner-owned Docker resources.",
+    "priority": null,
+    "remediation_priority": "dependency",
+    "interaction_ids": [],
+    "binding_ids": [],
+    "backend_action_ids": [],
+    "scenario_ids": [],
+    "requirement_ids": [],
+    "gap_ids": [],
+    "existing_evidence": [],
+    "missing": "Confirm the browser feedback contract for a missing Account and arrange a disposable stale Copy Account control. Local execution through scripts/ui-smoke.sh requires explicit approval for runner-owned Docker resources.",
+    "approach": "Arrange the documented isolated fixture or runner, then retain current run evidence.",
+    "testing_layer": "environment",
+    "module": "shared",
+    "production_files": [],
+    "existing_test_files": [],
+    "fixtures": [
+      "Isolated synthetic fixtures"
+    ],
+    "dependencies": [],
+    "blockers": [
+      "BLOCK-ACCOUNT-COPY-OPEN-REJECTION-FIXTURE"
+    ],
+    "acceptance_criteria": [
+      "The approved run completes and the sanitized result is recorded against the assessed commit."
     ],
     "verification_commands": [],
     "status": "open"

@@ -2040,6 +2040,28 @@ class AccountTest extends IntegrationTestCase
         IntegrationTestCase::runApp($container);
     }
 
+    #[Test]
+    public function copyFormRejectsMissingSourceAccount(): void
+    {
+        $sourceId = 42;
+        $accountRepository = $this->createMock(AccountRepository::class);
+        $accountRepository->expects(self::once())
+            ->method('getByIdEnriched')
+            ->with($sourceId)
+            ->willReturn(new QueryResult([]));
+
+        $container = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'account/copy/' . $sourceId, 'isAjax' => '1']),
+            [AccountRepository::class => $accountRepository]
+        );
+        self::runApp($container);
+
+        $response = $container->get(\Klein\Response::class);
+        self::assertSame(500, $response->code());
+        self::assertSame("The account doesn't exist", $response->body());
+        $this->expectOutputString($response->body());
+    }
+
     /**
      * @throws ContainerExceptionInterface
      * @throws Exception

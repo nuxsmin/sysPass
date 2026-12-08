@@ -15840,9 +15840,9 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-ACCOUNT-COPY",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "When the authorized copy form request references a missing source Account, the current shared Web error handler returns HTTP 500 with the plain-text body \"The account doesn't exist\".",
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "AccountReader::getByIdEnriched throws NoSuchItemException on an empty result. CopyController declares a plain-text response and Web Bootstrap handles this exception through its SPException branch."
     },
     {
       "id": "SCN-ACT-GET-ACCOUNT-COPY-AUTHORIZATION",
@@ -31058,19 +31058,22 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "undefined",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNT-COPY-FORM-REJECTS-MISSING-SOURCE"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-ACCOUNT-COPY-REJECTION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-GET-ACCOUNT-COPY-REJECTION-PHP-HTTP-2",
         "EV-AUDIT-REQ-ACT-GET-ACCOUNT-COPY-REJECTION-PHP-HTTP-3",
         "EV-AUDIT-REQ-ACT-GET-ACCOUNT-COPY-REJECTION-PHP-HTTP-4",
-        "EV-AUDIT-REQ-ACT-GET-ACCOUNT-COPY-REJECTION-PHP-HTTP-5"
+        "EV-AUDIT-REQ-ACT-GET-ACCOUNT-COPY-REJECTION-PHP-HTTP-5",
+        "EV-ACCOUNT-COPY-FORM-MISSING-SOURCE-SOURCE",
+        "EV-ACCOUNT-COPY-FORM-MISSING-SOURCE-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNT-COPY-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "6701f1bf2b0a5c164f192b379a4d9f575aa0a371"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNT-COPY-AUTHORIZATION-PHP-HTTP",
@@ -45522,10 +45525,13 @@
       "assessment_status": "undefined",
       "execution_status": "not_run",
       "test_ids": [],
-      "evidence_ids": [],
+      "evidence_ids": [
+        "EV-ACCOUNT-COPY-FORM-BROWSER-REJECTION-SCOPE"
+      ],
       "gap_ids": [
         "GAP-UI-ACC-COPY-B-ACCOUNT-COPY-REJECTION-BROWSER-WIRING"
-      ]
+      ],
+      "assessment_commit": "6701f1bf2b0a5c164f192b379a4d9f575aa0a371"
     },
     {
       "id": "REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-SUCCESS-BROWSER-WIRING",
@@ -68441,6 +68447,23 @@
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
         "REQ-ACT-GET-ACCOUNT-VIEW-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-COPY-FORM-REJECTS-MISSING-SOURCE",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 2044
+      },
+      "case": "copyFormRejectsMissingSourceAccount",
+      "layer": "php_http",
+      "assertions": "An authorized AJAX GET account/copy/42 performs the enriched lookup for ID 42. A zero-row repository result returns HTTP 500 and the exact plain-text body \"The account doesn't exist\".",
+      "mocking": "Repository mock returns an empty QueryResult. Web routing, controller, AccountReader and response handling execute normally.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-COPY-REJECTION-PHP-HTTP"
       ]
     }
   ],
@@ -150554,6 +150577,54 @@
       },
       "detail": "viewIsDeniedWith403AndDoesNotMutateData passed in the focused run.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-ACCOUNT-COPY-FORM-MISSING-SOURCE-SOURCE",
+      "type": "source_inspection",
+      "commit": "6701f1bf2b0a5c164f192b379a4d9f575aa0a371",
+      "test_id": "TEST-ACCOUNT-COPY-FORM-REJECTS-MISSING-SOURCE",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-COPY-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 2044
+      },
+      "detail": "An authorized AJAX GET account/copy/42 performs the enriched lookup for ID 42. A zero-row repository result returns HTTP 500 and the exact plain-text body \"The account doesn't exist\".",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-COPY-FORM-MISSING-SOURCE-RUN",
+      "type": "local_test_execution",
+      "commit": "6701f1bf2b0a5c164f192b379a4d9f575aa0a371",
+      "test_id": "TEST-ACCOUNT-COPY-FORM-REJECTS-MISSING-SOURCE",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-COPY-REJECTION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-COPY-FORM-HTTP-20261208",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 2044
+      },
+      "detail": "copyFormRejectsMissingSourceAccount passed alongside the successful form and session rejection cases.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-ACCOUNT-COPY-FORM-BROWSER-REJECTION-SCOPE",
+      "type": "source_inspection",
+      "commit": "6701f1bf2b0a5c164f192b379a4d9f575aa0a371",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-UI-ACC-COPY-B-ACCOUNT-COPY-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "public/js/app-actions.js",
+        "line": 593
+      },
+      "detail": "The rendered Copy Account handler passes the action route and source ID to getContent. The existing POST save-rejection assertions do not exercise a failure of this GET.",
+      "assertion_status": "scope_reviewed"
     }
   ],
   "gaps": [
@@ -151086,16 +151157,6 @@
       "description": "No adequate authorization assertion was found at the exact GET request boundary for this route. A direct controller case or a different request method cannot establish that boundary.",
       "blocking_ids": [],
       "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNT-COPY-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNT-COPY-REJECTION-PHP-HTTP"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
-      "blocking_ids": [],
-      "security": false
     },
     {
       "id": "GAP-ACT-POST-ACCOUNTFAVORITE-MARK-REJECTION-PHP-HTTP",
@@ -153693,8 +153754,10 @@
         "REQ-UI-ACC-COPY-B-ACCOUNT-COPY-REJECTION-BROWSER-WIRING"
       ],
       "category": "resolve_undefined_contract",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
+      "description": "Exercise a real rejection of GET account/copy/{id} through the rendered Copy Account control. Assert the request, visible feedback and absence of the copy form. Existing browser rejection cases cover the later POST account/saveCopy. The HTTP test establishes the missing-source response. The expected browser feedback and a disposable stale-control fixture still need confirmation.",
+      "blocking_ids": [
+        "BLOCK-ACCOUNT-COPY-OPEN-REJECTION-FIXTURE"
+      ],
       "security": false
     },
     {
@@ -154677,6 +154740,11 @@
     {
       "id": "BLOCK-CLIENT-CREATE-OPEN-REJECTION-FIXTURE",
       "description": "GET client/create takes no resource ID or draft fields. The current disposable fixture has no reproducible non-authorization rejection through the rendered New Client control. Confirm the form-opening error contract and supply a supported synthetic trigger.",
+      "run_ids": []
+    },
+    {
+      "id": "BLOCK-ACCOUNT-COPY-OPEN-REJECTION-FIXTURE",
+      "description": "Confirm the browser feedback contract for a missing Account and arrange a disposable stale Copy Account control. Local execution through scripts/ui-smoke.sh requires explicit approval for runner-owned Docker resources.",
       "run_ids": []
     }
   ],
@@ -168029,6 +168097,21 @@
       "notes": "PHPUnit 12.5.43, PHP 8.3.12. 9 assertions on disposable MariaDB 10.3. The first run without --display-phpunit-notices also exited 0 with the same counts. Both runs reported one existing PHPUnit notice because the denial case uses an ACL mock without expectations. Working-tree test file SHA-256: 5118002982add6cbbc5d905596d196f462a6b1849e96ab24ff8b06f537b21b55.",
       "artifact": null,
       "commit": "0f4527cfc65a15c69594d9355d4766ec4d2bd54f"
+    },
+    {
+      "id": "RUN-ACCOUNT-COPY-FORM-HTTP-20261208",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --filter '::(copyFormRejectsMissingSourceAccount|copyFormRequiresCompletedSession|copy)( |$)' tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHPUnit 12.5.43, PHP 8.3.12. 4 tests and 16 assertions. Working-tree test file SHA-256: 3fedd69482a8510256e5c8d90fdb200ff17cf521d96afa57870fa7cf5422754b.",
+      "artifact": null,
+      "commit": "6701f1bf2b0a5c164f192b379a4d9f575aa0a371"
     }
   ],
   "unmapped_routes": [

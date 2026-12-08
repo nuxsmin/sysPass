@@ -75,6 +75,34 @@ This broad rejection row does not identify a concrete non-authorization failure 
 - Blockers — —
 - Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. The route redirects anonymous requests and can cancel a pending sign-in. A completed session follows the sign-out branch. Confirm the intended anonymous and pending-session outcomes and any applicable authorization constraints before closing the exact-route requirement. The verified redirect and old-cookie readback cover completed-session success. Record inspectable assertion evidence against each requirement ID.
 
+## P1 / functional / browser_wiring / accounts
+
+### TASK-UI-ACC-COPY-B-ACCOUNT-COPY-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for account/copy
+
+Confirm intended feedback and resulting state with a maintainer before writing a test.
+
+Exercise a real rejection of GET account/copy/{id} through the rendered Copy Account control. Assert the request, visible feedback and absence of the copy form. Existing browser rejection cases cover the later POST account/saveCopy. The HTTP test establishes the missing-source response. The expected browser feedback and a disposable stale-control fixture still need confirmation.
+
+- Category and status — `resolve_undefined_contract`, `open`
+- Scope — UI-ACC-COPY-B-ACCOUNT-COPY
+- Traceability — REQ-UI-ACC-COPY-B-ACCOUNT-COPY-REJECTION-BROWSER-WIRING, GAP-UI-ACC-COPY-B-ACCOUNT-COPY-REJECTION-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/Account/CopyController.php, app/modules/web/themes/material-blue/views/account/account-link.inc, public/js/app-actions.js
+- Blockers — BLOCK-ACCOUNT-COPY-OPEN-REJECTION-FIXTURE
+- Acceptance — Exercise a real rejection of GET account/copy/{id} through the rendered Copy Account control. Assert the request, visible feedback and absence of the copy form. Existing browser rejection cases cover the later POST account/saveCopy. The HTTP test establishes the missing-source response. The expected browser feedback and a disposable stale-control fixture still need confirmation. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for account/requestAccess
+
+Confirm intended feedback and resulting state with a maintainer before writing a test.
+
+Use the rendered control and assert dispatch, resulting UI and user feedback.
+
+- Category and status — `resolve_undefined_contract`, `open`
+- Scope — UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS
+- Traceability — REQ-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-REJECTION-BROWSER-WIRING, GAP-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-REJECTION-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/Account/RequestAccessController.php, public/js/app-actions.js
+- Blockers — —
+- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
+
 ## P1 / functional / browser_wiring / administration
 
 ### TASK-UI-ADM-ACCESS-SAVE-B-USER-CREATE-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for user/create
@@ -181,34 +209,6 @@ The rendered binding displays JSON ERROR feedback when the preferences write thr
 - Blockers — —
 - Acceptance — The rendered binding displays JSON ERROR feedback when the preferences write throws. The action defines no concrete, reproducible non-authorization rejection through this form. Define the failure and fixture before testing feedback and preservation of the saved preference. Record inspectable assertion evidence against each requirement ID.
 
-## P1 / functional / browser_wiring / accounts
-
-### TASK-UI-ACC-COPY-B-ACCOUNT-COPY-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for account/copy
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-ACC-COPY-B-ACCOUNT-COPY
-- Traceability — REQ-UI-ACC-COPY-B-ACCOUNT-COPY-REJECTION-BROWSER-WIRING, GAP-UI-ACC-COPY-B-ACCOUNT-COPY-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/CopyController.php, app/modules/web/themes/material-blue/views/account/account-link.inc, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for account/requestAccess
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS
-- Traceability — REQ-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-REJECTION-BROWSER-WIRING, GAP-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/RequestAccessController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
 ## P1 / functional / browser_wiring / shell
 
 ### TASK-UI-NAV-LOGOUT-B-DRAWER-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for login/logout
@@ -264,19 +264,6 @@ Use the rendered control and assert dispatch, resulting UI and user feedback.
 - Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
 
 ## P1 / functional / php_http / accounts
-
-### TASK-ACT-GET-ACCOUNT-COPY-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for account/copy
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-ACC-COPY-B-ACCOUNT-COPY
-- Traceability — REQ-ACT-GET-ACCOUNT-COPY-REJECTION-PHP-HTTP, GAP-ACT-GET-ACCOUNT-COPY-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Account/CopyController.php, app/modules/web/themes/material-blue/views/account/account-link.inc, public/js/app-actions.js
-- Blockers — —
-- Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-POST-ACCOUNTFAVORITE-MARK-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for accountFavorite/mark
 
@@ -3442,6 +3429,19 @@ No reviewed case verifies the applicable rejection response for this exact route
 - Acceptance — No reviewed case verifies the applicable rejection response for this exact routed action and method. No reviewed case establishes the applicable authorization decision for this exact request boundary. Different-method, nominal and direct-call evidence remain separate. Record inspectable assertion evidence against each requirement ID.
 
 ## Unassigned / dependency / environment / shared
+
+### TASK-BLOCK-ACCOUNT-COPY-OPEN-REJECTION-FIXTURE · Confirm the browser feedback contract for a missing Account and arrange a disposable stale Copy Account control. Local execution through scripts/ui-smoke.sh requires explicit approval for runner-owned Docker resources.
+
+Arrange the documented isolated fixture or runner, then retain current run evidence.
+
+Confirm the browser feedback contract for a missing Account and arrange a disposable stale Copy Account control. Local execution through scripts/ui-smoke.sh requires explicit approval for runner-owned Docker resources.
+
+- Category and status — `resolve_environment_blocker`, `open`
+- Scope — environment
+- Traceability — —
+- Sources — —
+- Blockers — BLOCK-ACCOUNT-COPY-OPEN-REJECTION-FIXTURE
+- Acceptance — The approved run completes and the sanitized result is recorded against the assessed commit.
 
 ### TASK-BLOCK-CLIENT-CREATE-OPEN-REJECTION-FIXTURE · GET client/create takes no resource ID or draft fields. The current disposable fixture has no reproducible non-authorization rejection through the rendered New Client control. Confirm the form-opening error contract and supply a supported synthetic trigger.
 
