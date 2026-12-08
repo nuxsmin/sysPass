@@ -4,21 +4,6 @@
 
 Unknown results require an assertion audit before test implementation. Existing tests may close these tasks without a new test. Each backend requirement is shared across its UI bindings. Priorities reproduce the original ADR inventory where assigned.
 
-## P1 / security_review / php_db / administration
-
-### TASK-ACT-POST-USERSETTINGSGENERAL-SAVE-PHP-DB-RESOLVE-UNDEFINED-CONTRACT · Audit for userSettingsGeneral/save
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-The action defines no action-specific persisted event. A maintainer decision is pending on whether an audit event is required and, if so, its trigger and scope. The controller emits a generic exception event on failure.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE
-- Traceability — REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-AUDIT-PHP-DB, GAP-ACT-POST-USERSETTINGSGENERAL-SAVE-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/UserSettingsGeneral/SaveController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — The action defines no action-specific persisted event. A maintainer decision is pending on whether an audit event is required and, if so, its trigger and scope. The controller emits a generic exception event on failure. Record inspectable assertion evidence against each requirement ID.
-
 ## P1 / security_review / php_http / administration
 
 ### TASK-ACT-GET-NOTIFICATION-CHECK-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization for notification/check

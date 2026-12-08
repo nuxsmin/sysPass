@@ -444,7 +444,7 @@ User, User Group, and User Profile CRUD/password reset are listed in section A; 
 
 | ID | Intent | Actor / boundary | Current implementation evidence | BDD focus |
 |---|---|---|---|---|
-| APP-USER-PREFERENCES | Save personal preferences | User; W | `UserSettingsGeneral/SaveController.php` → `UserService::updatePreferencesById()` | Only own preferences, valid locale/theme/settings, persisted values affect next request |
+| APP-USER-PREFERENCES | Save personal preferences | User; W | `UserSettingsGeneral/SaveController.php` → `UserService::updatePreferencesById()` | Only own preferences, valid locale/theme/settings, persisted values affect next request. Saving preferences requires no audit event. |
 
 ### Configuration, import/export, backup, and cryptographic administration
 

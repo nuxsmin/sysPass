@@ -19431,8 +19431,8 @@
       "backend_action_id": "ACT-POST-USERSETTINGSGENERAL-SAVE",
       "category": "audit",
       "expected_outcome": null,
-      "applicability": "undetermined",
-      "rationale": "Audit obligation requires controller and service review."
+      "applicability": "not_applicable",
+      "rationale": "The maintainer confirmed that saving personal preferences requires no audit event. The decision is recorded under APP-USER-PREFERENCES in docs/agents/use-case-inventory.md."
     },
     {
       "id": "SCN-ACT-GET-USER-SEARCH-SUCCESS",
@@ -38912,8 +38912,8 @@
       "scenario_id": "SCN-ACT-POST-USERSETTINGSGENERAL-SAVE-AUDIT",
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
-      "applicability": "undetermined",
-      "assessment_status": "undefined",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
@@ -38925,10 +38925,8 @@
         "EV-AUDIT-REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-AUDIT-PHP-DB-6",
         "EV-USERSETTINGS-GENERAL-SAVE-AUDIT-DB-SOURCE"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-USERSETTINGSGENERAL-SAVE-AUDIT-PHP-DB"
-      ],
-      "assessment_commit": "b155753f0051e227e563b589be5652769089f4e8"
+      "gap_ids": [],
+      "assessment_commit": "14e969a900ceffd87c0efba38750e199c6b22fdf"
     },
     {
       "id": "REQ-ACT-GET-USER-SEARCH-SUCCESS-PHP-HTTP",
@@ -145935,7 +145933,7 @@
     {
       "id": "EV-USERSETTINGS-GENERAL-SAVE-AUDIT-DB-SOURCE",
       "type": "source_inspection",
-      "commit": "b155753f0051e227e563b589be5652769089f4e8",
+      "commit": "14e969a900ceffd87c0efba38750e199c6b22fdf",
       "test_id": null,
       "requirement_ids": [
         "REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-AUDIT-PHP-DB"
@@ -145943,9 +145941,9 @@
       "run_id": null,
       "locator": {
         "path": "app/modules/web/Controllers/UserSettingsGeneral/SaveController.php",
-        "line": 57
+        "line": 65
       },
-      "detail": "The preferences update calls UserService::updatePreferencesById, which delegates to the repository update. The controller emits only a generic exception event on failure. No action-specific persisted event is defined; the intended event and scope require maintainer definition.",
+      "detail": "The preferences form submits through user.saveSettings and tabs.save. SaveController::saveAction calls UserService::updatePreferencesById with the session user's ID. The service delegates to the repository, which updates User.preferences by ID. The controller dispatches a generic exception event only in the catch branch.",
       "assertion_status": "scope_reviewed"
     },
     {
@@ -148763,16 +148761,6 @@
       ],
       "category": "extend_php_integration_assertions",
       "description": "Explicit identityAndItemsRoutesProvider cases at line 103 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-USERSETTINGSGENERAL-SAVE-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-AUDIT-PHP-DB"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "The action defines no action-specific persisted event. A maintainer decision is pending on whether an audit event is required and, if so, its trigger and scope. The controller emits a generic exception event on failure.",
       "blocking_ids": [],
       "security": true
     },
