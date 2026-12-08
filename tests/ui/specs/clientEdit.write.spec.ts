@@ -15,7 +15,7 @@ import { runTierBIndex, TIER_B_INDEX_CASES } from '../src/tier-b';
 
 const initialDescription = 'Original synthetic description';
 
-async function openClientEdit({ page, session }: SessionPage, tracker: ActionTracker) {
+async function prepareClientRow({ page, session }: SessionPage, tracker: ActionTracker) {
   const suffix = randomUUID().slice(0, 8);
   const initialName = `E2E Client ${suffix}`;
 
@@ -43,24 +43,79 @@ async function openClientEdit({ page, session }: SessionPage, tracker: ActionTra
   await expect(row).toHaveCount(1);
   const id = await row.getAttribute('data-item-id') ?? '';
   expect(id).toMatch(/^\d+$/);
+  return { initialName, suffix, grid, tabIndex, id, row, security };
+}
+
+async function clickClientEdit(page: SessionPage['page'], row: ReturnType<SessionPage['page']['locator']>, id: string) {
   const [opened] = await Promise.all([
     page.waitForResponse((response) =>
       response.request().method() === 'GET'
       && new URL(response.url()).searchParams.get('r') === `client/edit/${id}`),
     row.locator('[data-onclick="appMgmt/show"][data-action-route="client/edit"]').click(),
   ]);
+  expect(new URL(opened.url()).searchParams.get('isAjax')).toBe('1');
+  return opened;
+}
+
+async function openClientEdit(sessionPage: SessionPage, tracker: ActionTracker) {
+  const { page } = sessionPage;
+  const fixture = await prepareClientRow(sessionPage, tracker);
+  const { initialName, row, id } = fixture;
+  const opened = await clickClientEdit(page, row, id);
   expect(opened.status()).toBe(200);
+  const result = await opened.json();
+  expect(result.status).toBe('OK');
+  expect(result.data.html).toContain('id="frmClients"');
 
   const form = page.locator('#frmClients');
   const saveRoute = `client/saveEdit/${id}`;
+  await expect(form).toBeVisible();
   await expect(form).toHaveAttribute('data-onsubmit', 'appMgmt/save');
   await expect(form).toHaveAttribute('data-action-route', saveRoute);
   await expect(form.locator('[name="name"]')).toHaveValue(initialName);
   await expect(form.locator('[name="description"]')).toHaveValue(initialDescription);
   await expect(form.locator('[name="isglobal"]')).not.toBeChecked();
 
-  return { initialName, suffix, grid, tabIndex, id, form, saveRoute, security };
+  return { ...fixture, form, saveRoute };
 }
+
+test('Client Edit opens the populated editor from the rendered row', async ({ sessionPage }) => {
+  const { page, context } = sessionPage;
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  try {
+    await openClientEdit(sessionPage, tracker);
+    await expect(page.locator('#toast-container .toast-error')).toHaveCount(0);
+  } finally {
+    tracker.dispose();
+  }
+});
+
+test('Client Edit reports a missing client from a stale row', async ({ sessionPage }) => {
+  const { page, context } = sessionPage;
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  try {
+    const { initialName, row, id, security } = await prepareClientRow(sessionPage, tracker);
+    const removed = await page.request.get('/index.php', {
+      headers: { 'X-CSRF': security.csrf },
+      params: { r: `client/delete/${id}`, sk: security.sk, isAjax: '1' },
+    });
+    expect(removed.status()).toBe(200);
+    expect((await removed.json()).status).toBe('OK');
+    await expect(row).toBeVisible();
+
+    await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
+    const rejected = await clickClientEdit(page, row, id);
+    expect(rejected.status()).toBe(500);
+    const result = await rejected.json();
+    expect(result).toEqual({ status: 'ERROR', description: 'Client not found', data: null });
+    await expect(page.locator('#toast-container .toast-error .toast-message')).toContainText(result.description);
+    await expect(page.locator('#frmClients')).toHaveCount(0);
+    await expect(row).toBeVisible();
+    expect(await readClientIds(page, security.sk, initialName)).toEqual([]);
+  } finally {
+    tracker.dispose();
+  }
+});
 
 async function readClientFields(page: SessionPage['page'], sk: string, id: string) {
   const read = await page.request.get('/index.php', {

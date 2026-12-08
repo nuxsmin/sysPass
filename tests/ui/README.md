@@ -169,7 +169,11 @@ with synthetic data. Both check the success toast and active-tab refresh.
 Creation is verified by an independent search for the new row. Separate
 authorized edit requests read back the saved name, description and Global
 flag. Duplicate-name rejections keep the form open and preserve the original
-values. Set `SP_UI_SPECS=clientEdit.write.spec.ts` to run this spec alone.
+values. The rendered Edit Client row also opens the populated editor through
+`GET client/edit/{id}`. Clicking that control after deleting its synthetic
+Client exercises a real missing-Client response, shows the error toast and
+leaves the editor closed. An independent search confirms the Client is absent.
+Set `SP_UI_SPECS=clientEdit.write.spec.ts` to run this spec alone.
 
 The Tag spec checks that the rendered New Tag control sends an Ajax
 `GET tag/create` and opens the empty form bound to `tag/saveCreate`. A

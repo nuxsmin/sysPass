@@ -23700,7 +23700,7 @@
       "binding_id": "UI-ADM-ITEMS-SAVE-B-CLIENT-EDIT",
       "backend_action_id": "ACT-GET-CLIENT-EDIT",
       "category": "success",
-      "expected_outcome": "200 + form; then `OK` + refresh the active tab",
+      "expected_outcome": "The rendered Edit control sends an AJAX GET for the selected Client. HTTP 200 OK opens the populated form bound to client/saveEdit/{id}. This scenario covers the opening GET.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -23710,7 +23710,7 @@
       "binding_id": "UI-ADM-ITEMS-SAVE-B-CLIENT-EDIT",
       "backend_action_id": "ACT-GET-CLIENT-EDIT",
       "category": "rejection",
-      "expected_outcome": "JSON `ERROR` via `msg.out`; form stays open",
+      "expected_outcome": "The stale rendered Edit control sends an AJAX GET for a deleted Client. HTTP 500 returns a Client not found ERROR, the UI shows an error toast without opening the editor, and an independent search confirms the Client remains absent.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -47175,16 +47175,20 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CLIENTEDIT-WRITE-SPEC-TS-OPEN-SUCCESS"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-EDIT-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-EDIT-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-EDIT-SUCCESS-BROWSER-WIRING-2",
+        "EV-CLIENT-EDIT-OPEN-SUCCESS-SOURCE",
+        "EV-CLIENT-EDIT-OPEN-SUCCESS-INITIAL",
+        "EV-CLIENT-EDIT-OPEN-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-SAVE-B-CLIENT-EDIT-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "e33e0dc75166f11d3f3e180c4e7bdabab76f4b66"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-EDIT-REJECTION-BROWSER-WIRING",
@@ -47192,16 +47196,20 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CLIENTEDIT-WRITE-SPEC-TS-OPEN-REJECTION"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-EDIT-REJECTION-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-EDIT-REJECTION-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-EDIT-REJECTION-BROWSER-WIRING-2",
+        "EV-CLIENT-EDIT-OPEN-REJECTION-SOURCE",
+        "EV-CLIENT-EDIT-OPEN-REJECTION-INITIAL",
+        "EV-CLIENT-EDIT-OPEN-REJECTION-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-SAVE-B-CLIENT-EDIT-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "e33e0dc75166f11d3f3e180c4e7bdabab76f4b66"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-SUCCESS-BROWSER-WIRING",
@@ -68199,6 +68207,40 @@
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
         "REQ-ACT-GET-ACCOUNT-CREATE-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-CLIENTEDIT-WRITE-SPEC-TS-OPEN-SUCCESS",
+      "locator": {
+        "path": "tests/ui/specs/clientEdit.write.spec.ts",
+        "line": 82
+      },
+      "case": "Client Edit opens the populated editor from the rendered row",
+      "layer": "browser_wiring",
+      "assertions": "The rendered row control sends an AJAX GET for its Client ID. The HTTP 200 OK envelope contains the editor markup. The page shows the editor with the expected save binding, name, description and unchecked Global flag.",
+      "mocking": "Live requests with disposable synthetic data.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "WRITE reporting-only clientEdit.write.spec.ts",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-EDIT-SUCCESS-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-CLIENTEDIT-WRITE-SPEC-TS-OPEN-REJECTION",
+      "locator": {
+        "path": "tests/ui/specs/clientEdit.write.spec.ts",
+        "line": 93
+      },
+      "case": "Client Edit reports a missing client from a stale row",
+      "layer": "browser_wiring",
+      "assertions": "Delete the synthetic Client using the authorized route while leaving the grid row in place. Clicking its rendered Edit control sends the AJAX GET and yields HTTP 500 with the Client not found ERROR envelope. The error toast appears, the editor stays closed, and an independent authorized search finds no matching Client.",
+      "mocking": "Live requests with disposable synthetic data.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE reporting-only clientEdit.write.spec.ts",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-EDIT-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -149770,6 +149812,118 @@
       "case_titles": [
         "New Client Save refreshes the active tab and creates the client with its Global flag"
       ]
+    },
+    {
+      "id": "EV-CLIENT-EDIT-OPEN-SUCCESS-SOURCE",
+      "type": "source_inspection",
+      "commit": "e33e0dc75166f11d3f3e180c4e7bdabab76f4b66",
+      "test_id": "TEST-CLIENTEDIT-WRITE-SPEC-TS-OPEN-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-EDIT-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/clientEdit.write.spec.ts",
+        "line": 82
+      },
+      "run_id": null,
+      "detail": "The rendered row control sends an AJAX GET for its Client ID. The HTTP 200 OK envelope contains the editor markup. The page shows the editor with the expected save binding, name, description and unchecked Global flag.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CLIENT-EDIT-OPEN-SUCCESS-INITIAL",
+      "type": "local_test_execution",
+      "commit": "e33e0dc75166f11d3f3e180c4e7bdabab76f4b66",
+      "test_id": "TEST-CLIENTEDIT-WRITE-SPEC-TS-OPEN-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-EDIT-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/clientEdit.write.spec.ts",
+        "line": 82
+      },
+      "run_id": "RUN-UI-WRITE-CLIENT-EDIT-OPEN-INITIAL",
+      "detail": "The opening GET case passed in the initial Chromium run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Client Edit opens the populated editor from the rendered row"
+      ]
+    },
+    {
+      "id": "EV-CLIENT-EDIT-OPEN-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "e33e0dc75166f11d3f3e180c4e7bdabab76f4b66",
+      "test_id": "TEST-CLIENTEDIT-WRITE-SPEC-TS-OPEN-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-EDIT-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/clientEdit.write.spec.ts",
+        "line": 82
+      },
+      "run_id": "RUN-UI-WRITE-CLIENT-EDIT-OPEN-VERIFICATION",
+      "detail": "The focused reporting-only WRITE run recorded this Chromium case as passed on its first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Client Edit opens the populated editor from the rendered row"
+      ]
+    },
+    {
+      "id": "EV-CLIENT-EDIT-OPEN-REJECTION-SOURCE",
+      "type": "source_inspection",
+      "commit": "e33e0dc75166f11d3f3e180c4e7bdabab76f4b66",
+      "test_id": "TEST-CLIENTEDIT-WRITE-SPEC-TS-OPEN-REJECTION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-EDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/clientEdit.write.spec.ts",
+        "line": 93
+      },
+      "run_id": null,
+      "detail": "Delete the synthetic Client using the authorized route while leaving the grid row in place. Clicking its rendered Edit control sends the AJAX GET and yields HTTP 500 with the Client not found ERROR envelope. The error toast appears, the editor stays closed, and an independent authorized search finds no matching Client.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CLIENT-EDIT-OPEN-REJECTION-INITIAL",
+      "type": "local_test_execution",
+      "commit": "e33e0dc75166f11d3f3e180c4e7bdabab76f4b66",
+      "test_id": "TEST-CLIENTEDIT-WRITE-SPEC-TS-OPEN-REJECTION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-EDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/clientEdit.write.spec.ts",
+        "line": 93
+      },
+      "run_id": "RUN-UI-WRITE-CLIENT-EDIT-OPEN-INITIAL",
+      "detail": "The initial Chromium case stopped before clicking Edit. Fixture deletion returned HTTP 403 because its request omitted the required X-CSRF header.",
+      "assertion_status": null,
+      "case_execution_status": "failed",
+      "case_titles": [
+        "Client Edit reports a missing client from a stale row"
+      ]
+    },
+    {
+      "id": "EV-CLIENT-EDIT-OPEN-REJECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "e33e0dc75166f11d3f3e180c4e7bdabab76f4b66",
+      "test_id": "TEST-CLIENTEDIT-WRITE-SPEC-TS-OPEN-REJECTION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-EDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/clientEdit.write.spec.ts",
+        "line": 93
+      },
+      "run_id": "RUN-UI-WRITE-CLIENT-EDIT-OPEN-VERIFICATION",
+      "detail": "The focused reporting-only WRITE run recorded this Chromium case as passed on its first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Client Edit reports a missing client from a stale row"
+      ]
     }
   ],
   "gaps": [
@@ -153071,26 +153225,6 @@
       "blocking_ids": [
         "BLOCK-CLIENT-CREATE-OPEN-REJECTION-FIXTURE"
       ],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-SAVE-B-CLIENT-EDIT-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-EDIT-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for client/edit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-SAVE-B-CLIENT-EDIT-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-EDIT-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for client/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
       "security": false
     },
     {
@@ -167208,6 +167342,44 @@
       "artifact_sha256": "cf1b65af0eaf046b4be82cad5eea40929a5a78ba9673b154e6c2f52c24cfa82a",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.lNmKet-20261208T142549Z/junit.xml",
       "case_artifact_sha256": "d5df6f5d915976fcdeae54d8bf5bc01518adac2d58f67e2b4253b53c7dbdb20b"
+    },
+    {
+      "id": "RUN-UI-WRITE-CLIENT-EDIT-OPEN-INITIAL",
+      "command": "source .ai-cli/env.sh && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=clientEdit.write.spec.ts taskset -c 0-3 .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 5,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Five Chromium cases passed. The stale-row test stopped in fixture setup when client/delete returned HTTP 403. The fixture request lacked the X-CSRF header required by the delete Action. The test was corrected before the second run.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.cYanvH-20261208T143905Z/run-summary.json",
+      "commit": "e33e0dc75166f11d3f3e180c4e7bdabab76f4b66",
+      "external_run_id": "sp-ui-smoke.cYanvH-20261208T143905Z",
+      "artifact_sha256": "ac10cc3a993f71bf96aee671f0c624d85d72d73b238c78d51f812fcb64fe6f69",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.cYanvH-20261208T143905Z/junit.xml",
+      "case_artifact_sha256": "2296873b67025c3f87d89c1fa41f5770fe816ed84c321a3864f7907daa22da44"
+    },
+    {
+      "id": "RUN-UI-WRITE-CLIENT-EDIT-OPEN-VERIFICATION",
+      "command": "source .ai-cli/env.sh && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=clientEdit.write.spec.ts taskset -c 0-3 .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The corrected disposable reporting-only WRITE run passed all 359 harness checks and six Chromium cases on their first attempts with no skips or retries. The focused run is a partial WRITE selection.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.0YJtXY-20261208T144045Z/run-summary.json",
+      "commit": "e33e0dc75166f11d3f3e180c4e7bdabab76f4b66",
+      "external_run_id": "sp-ui-smoke.0YJtXY-20261208T144045Z",
+      "artifact_sha256": "52fc3bb578da33e7da809f1fcc82ac9e1627a49cc0bdb0146afa4c2f91599705",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.0YJtXY-20261208T144045Z/junit.xml",
+      "case_artifact_sha256": "90377b1808897db91f8e2186e8a6c09b0f8f950e4fcab826d290c35521805cc8"
     }
   ],
   "unmapped_routes": [
