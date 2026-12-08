@@ -107,27 +107,14 @@ Exercise a real rejection of GET user/edit/{id} through the rendered Edit User c
 
 Resolve the exact missing evidence described for this scenario.
 
-Reviewed WIRING/WRITE and other committed browser specs for userGroup/create in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
+Exercise a real rejection of GET userGroup/create through the rendered New Group control. Assert the returned error toast and absence of the editor. The existing duplicate-member case rejects POST userGroup/saveCreate after the form opens.
 
 - Category and status — `add_ui_failure_test`, `open`
 - Scope — UI-ADM-ACCESS-SAVE-B-USERGROUP-CREATE
 - Traceability — REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-CREATE-REJECTION-BROWSER-WIRING, GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-CREATE-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/UserGroup/CreateController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for userGroup/create in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-ACCESS-SAVE-B-USERGROUP-CREATE-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for userGroup/create
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for userGroup/create in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ADM-ACCESS-SAVE-B-USERGROUP-CREATE
-- Traceability — REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-CREATE-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-CREATE-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/UserGroup/CreateController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for userGroup/create in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
+- Sources — app/modules/web/Controllers/UserGroup/CreateController.php, app/modules/web/Presenters/Helpers/Grid/UserGroupGrid.php, public/js/app-actions.js
+- Blockers — BLOCK-USERGROUP-CREATE-OPEN-REJECTION-FIXTURE
+- Acceptance — Exercise a real rejection of GET userGroup/create through the rendered New Group control. Assert the returned error toast and absence of the editor. The existing duplicate-member case rejects POST userGroup/saveCreate after the form opens. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for userGroup/edit
 
@@ -603,7 +590,7 @@ This broad rejection row does not identify a concrete non-authorization failure 
 - Category and status — `resolve_undefined_contract`, `open`
 - Scope — UI-ADM-ACCESS-SAVE-B-USERGROUP-CREATE
 - Traceability — REQ-ACT-GET-USERGROUP-CREATE-REJECTION-PHP-HTTP, GAP-ACT-GET-USERGROUP-CREATE-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/UserGroup/CreateController.php, public/js/app-actions.js
+- Sources — app/modules/web/Controllers/UserGroup/CreateController.php, app/modules/web/Presenters/Helpers/Grid/UserGroupGrid.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
 
@@ -3675,6 +3662,19 @@ No existing disposable fixture exercises a real opening GET rejection through a 
 - Traceability — —
 - Sources — —
 - Blockers — BLOCK-USER-EDIT-OPEN-REJECTION-FIXTURE
+- Acceptance — The approved run completes and the sanitized result is recorded against the assessed commit.
+
+### TASK-BLOCK-USERGROUP-CREATE-OPEN-REJECTION-FIXTURE · The current disposable fixture has no reproducible server rejection for GET userGroup/create while the rendered New Group control is available. The GET takes no group ID or draft fields. The existing HTTP permission denial is exercised by direct dispatch and provides no evidence of a click through the rendered control.
+
+Arrange the documented isolated fixture or runner, then retain current run evidence.
+
+The current disposable fixture has no reproducible server rejection for GET userGroup/create while the rendered New Group control is available. The GET takes no group ID or draft fields. The existing HTTP permission denial is exercised by direct dispatch and provides no evidence of a click through the rendered control.
+
+- Category and status — `resolve_environment_blocker`, `open`
+- Scope — environment
+- Traceability — —
+- Sources — —
+- Blockers — BLOCK-USERGROUP-CREATE-OPEN-REJECTION-FIXTURE
 - Acceptance — The approved run completes and the sanitized result is recorded against the assessed commit.
 
 ## Unassigned / functional / browser_wiring / authentication
