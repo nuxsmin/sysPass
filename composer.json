@@ -75,7 +75,6 @@
     "phpstan-test": "vendor/bin/phpstan analyse --level 6 tests"
   },
   "suggest": {
-    "syspass/plugin-authenticator": "^v2.2",
     "ext-ldap": "*",
     "ext-curl": "*",
     "ext-xdebug": "*"
