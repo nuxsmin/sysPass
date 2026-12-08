@@ -540,19 +540,6 @@ The rendered binding displays JSON ERROR feedback when the preferences write thr
 
 ## P1 / functional / browser_wiring / shell
 
-### TASK-UI-NAV-LOGOUT-B-DRAWER-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for login/logout
-
-Resolve the exact missing evidence described for this scenario.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-NAV-LOGOUT-B-DRAWER
-- Traceability — REQ-UI-NAV-LOGOUT-B-DRAWER-SUCCESS-BROWSER-WIRING, GAP-UI-NAV-LOGOUT-B-DRAWER-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Login/LogoutController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-actions.js, tests/ui/specs/login.spec.ts
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-NAV-LOGOUT-B-DRAWER-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for login/logout
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.
@@ -563,19 +550,6 @@ Use the rendered control and assert dispatch, resulting UI and user feedback.
 - Scope — UI-NAV-LOGOUT-B-DRAWER
 - Traceability — REQ-UI-NAV-LOGOUT-B-DRAWER-REJECTION-BROWSER-WIRING, GAP-UI-NAV-LOGOUT-B-DRAWER-REJECTION-BROWSER-WIRING
 - Sources — app/modules/web/Controllers/Login/LogoutController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-NAV-LOGOUT-B-HEADER-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for login/logout
-
-Resolve the exact missing evidence described for this scenario.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-NAV-LOGOUT-B-HEADER
-- Traceability — REQ-UI-NAV-LOGOUT-B-HEADER-SUCCESS-BROWSER-WIRING, GAP-UI-NAV-LOGOUT-B-HEADER-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Login/LogoutController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-actions.js, tests/ui/specs/login.spec.ts
 - Blockers — —
 - Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
 
@@ -643,34 +617,6 @@ Use the rendered control and assert dispatch, resulting UI and user feedback.
 - Sources — app/modules/web/Controllers/Account/CreateController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-triggers.js
 - Blockers — —
 - Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
-## P1 / functional / browser_write / shell
-
-### TASK-UI-NAV-LOGOUT-B-DRAWER-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for login/logout
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed committed browser workflow specs and synthetic setup/cleanup calls for login/logout in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-NAV-LOGOUT-B-DRAWER
-- Traceability — REQ-UI-NAV-LOGOUT-B-DRAWER-READ-BACK-BROWSER-WRITE, GAP-UI-NAV-LOGOUT-B-DRAWER-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/Login/LogoutController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed committed browser workflow specs and synthetic setup/cleanup calls for login/logout in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-NAV-LOGOUT-B-HEADER-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for login/logout
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed committed browser workflow specs and synthetic setup/cleanup calls for login/logout in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-NAV-LOGOUT-B-HEADER
-- Traceability — REQ-UI-NAV-LOGOUT-B-HEADER-READ-BACK-BROWSER-WRITE, GAP-UI-NAV-LOGOUT-B-HEADER-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/Login/LogoutController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed committed browser workflow specs and synthetic setup/cleanup calls for login/logout in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
 
 ## P1 / functional / php_db / administration
 

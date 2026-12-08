@@ -43816,18 +43816,20 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "execution_only",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-LOGIN-SPEC-TS-SIGN-OUT-KEEPS-THE-NOTIFICATION-SEPARATE"
+        "TEST-LOGIN-SPEC-TS-SIGN-OUT-KEEPS-THE-NOTIFICATION-SEPARATE",
+        "TEST-LOGIN-SPEC-TS-HEADER-SIGN-OUT-READ-BACK"
       ],
       "evidence_ids": [
         "EV-TEST-LOGIN-SPEC-TS-SIGN-OUT-KEEPS-THE-NOTIFICATION-SEPARATE",
-        "EV-TEST-LOGIN-SPEC-TS-SIGN-OUT-KEEPS-THE-NOTIFICATION-SEPARATE-CURRENT"
+        "EV-TEST-LOGIN-SPEC-TS-SIGN-OUT-KEEPS-THE-NOTIFICATION-SEPARATE-CURRENT",
+        "EV-TEST-LOGIN-SPEC-TS-HEADER-SIGN-OUT-READ-BACK-SOURCE",
+        "EV-TEST-LOGIN-SPEC-TS-HEADER-SIGN-OUT-READ-BACK-EXECUTION"
       ],
-      "gap_ids": [
-        "GAP-UI-NAV-LOGOUT-B-HEADER-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "2b826068523d2aa7fdaff22ffe8ae05d1dae6ef5"
     },
     {
       "id": "REQ-UI-NAV-LOGOUT-B-HEADER-REJECTION-BROWSER-WIRING",
@@ -43849,18 +43851,21 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-LOGIN-SPEC-TS-HEADER-SIGN-OUT-READ-BACK"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-NAV-LOGOUT-B-HEADER-READ-BACK-BROWSER-WRITE-1",
         "EV-AUDIT-REQ-UI-NAV-LOGOUT-B-HEADER-READ-BACK-BROWSER-WRITE-2",
         "EV-AUDIT-REQ-UI-NAV-LOGOUT-B-HEADER-READ-BACK-BROWSER-WRITE-3",
-        "EV-AUDIT-REQ-UI-NAV-LOGOUT-B-HEADER-READ-BACK-BROWSER-WRITE-4"
+        "EV-AUDIT-REQ-UI-NAV-LOGOUT-B-HEADER-READ-BACK-BROWSER-WRITE-4",
+        "EV-TEST-LOGIN-SPEC-TS-HEADER-SIGN-OUT-READ-BACK-SOURCE",
+        "EV-TEST-LOGIN-SPEC-TS-HEADER-SIGN-OUT-READ-BACK-EXECUTION"
       ],
-      "gap_ids": [
-        "GAP-UI-NAV-LOGOUT-B-HEADER-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "2b826068523d2aa7fdaff22ffe8ae05d1dae6ef5"
     },
     {
       "id": "REQ-UI-NAV-LOGOUT-B-DRAWER-SUCCESS-BROWSER-WIRING",
@@ -43868,18 +43873,20 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "execution_only",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-LOGIN-SPEC-TS-SIGN-OUT-KEEPS-THE-NOTIFICATION-SEPARATE"
+        "TEST-LOGIN-SPEC-TS-SIGN-OUT-KEEPS-THE-NOTIFICATION-SEPARATE",
+        "TEST-LOGIN-SPEC-TS-DRAWER-SIGN-OUT-READ-BACK"
       ],
       "evidence_ids": [
         "EV-TEST-LOGIN-SPEC-TS-SIGN-OUT-KEEPS-THE-NOTIFICATION-SEPARATE",
-        "EV-TEST-LOGIN-SPEC-TS-SIGN-OUT-KEEPS-THE-NOTIFICATION-SEPARATE-CURRENT"
+        "EV-TEST-LOGIN-SPEC-TS-SIGN-OUT-KEEPS-THE-NOTIFICATION-SEPARATE-CURRENT",
+        "EV-TEST-LOGIN-SPEC-TS-DRAWER-SIGN-OUT-READ-BACK-SOURCE",
+        "EV-TEST-LOGIN-SPEC-TS-DRAWER-SIGN-OUT-READ-BACK-EXECUTION"
       ],
-      "gap_ids": [
-        "GAP-UI-NAV-LOGOUT-B-DRAWER-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "2b826068523d2aa7fdaff22ffe8ae05d1dae6ef5"
     },
     {
       "id": "REQ-UI-NAV-LOGOUT-B-DRAWER-REJECTION-BROWSER-WIRING",
@@ -43901,18 +43908,21 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-LOGIN-SPEC-TS-DRAWER-SIGN-OUT-READ-BACK"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-NAV-LOGOUT-B-DRAWER-READ-BACK-BROWSER-WRITE-1",
         "EV-AUDIT-REQ-UI-NAV-LOGOUT-B-DRAWER-READ-BACK-BROWSER-WRITE-2",
         "EV-AUDIT-REQ-UI-NAV-LOGOUT-B-DRAWER-READ-BACK-BROWSER-WRITE-3",
-        "EV-AUDIT-REQ-UI-NAV-LOGOUT-B-DRAWER-READ-BACK-BROWSER-WRITE-4"
+        "EV-AUDIT-REQ-UI-NAV-LOGOUT-B-DRAWER-READ-BACK-BROWSER-WRITE-4",
+        "EV-TEST-LOGIN-SPEC-TS-DRAWER-SIGN-OUT-READ-BACK-SOURCE",
+        "EV-TEST-LOGIN-SPEC-TS-DRAWER-SIGN-OUT-READ-BACK-EXECUTION"
       ],
-      "gap_ids": [
-        "GAP-UI-NAV-LOGOUT-B-DRAWER-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "2b826068523d2aa7fdaff22ffe8ae05d1dae6ef5"
     },
     {
       "id": "REQ-UI-ACC-SEARCH-SUBMIT-B-ACCOUNT-SEARCH-SUCCESS-BROWSER-WIRING",
@@ -67678,6 +67688,42 @@
       "selection": "PHPUnit SecurityOperationsBoundaryTest",
       "requirement_ids": [
         "REQ-ACT-POST-EVENTLOG-CLEAR-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-LOGIN-SPEC-TS-HEADER-SIGN-OUT-READ-BACK",
+      "locator": {
+        "path": "tests/ui/specs/login.spec.ts",
+        "line": 225
+      },
+      "case": "sign-out redirects immediately and shows one contextual confirmation",
+      "layer": "browser_write",
+      "assertions": "Presses Enter on the header user-menu sign-out control, verifies GET login/logout returns HTTP 302 to index.php?r=login&loggedOut=1, and checks the contextual signed-out notice. Verifies the authenticated search form in the second tab before logout. After logout, a fresh navigation to the same protected URL in a second tab sharing the browser session shows the login form and no search form.",
+      "mocking": null,
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "A / login.spec.ts",
+      "requirement_ids": [
+        "REQ-UI-NAV-LOGOUT-B-HEADER-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-NAV-LOGOUT-B-HEADER-READ-BACK-BROWSER-WRITE"
+      ]
+    },
+    {
+      "id": "TEST-LOGIN-SPEC-TS-DRAWER-SIGN-OUT-READ-BACK",
+      "locator": {
+        "path": "tests/ui/specs/login.spec.ts",
+        "line": 338
+      },
+      "case": "the mobile drawer sign-out is a keyboard-operable button",
+      "layer": "browser_write",
+      "assertions": "Presses Enter on the mobile drawer Sign out button, verifies GET login/logout returns HTTP 302 to index.php?r=login&loggedOut=1, and checks the inline signed-out notice. Verifies the authenticated search form in the original tab before logout. After logout, a fresh navigation to the same protected URL in a second tab sharing the browser session shows the login form and no search form.",
+      "mocking": null,
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "A / login.spec.ts",
+      "requirement_ids": [
+        "REQ-UI-NAV-LOGOUT-B-DRAWER-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-NAV-LOGOUT-B-DRAWER-READ-BACK-BROWSER-WRITE"
       ]
     }
   ],
@@ -147571,6 +147617,82 @@
       "case_titles": [
         "eventlogClearLacksAclCheckAndPermitsBlankProfileUserAndEmptyNoOp"
       ]
+    },
+    {
+      "id": "EV-TEST-LOGIN-SPEC-TS-HEADER-SIGN-OUT-READ-BACK-SOURCE",
+      "type": "source_inspection",
+      "commit": "2b826068523d2aa7fdaff22ffe8ae05d1dae6ef5",
+      "test_id": "TEST-LOGIN-SPEC-TS-HEADER-SIGN-OUT-READ-BACK",
+      "requirement_ids": [
+        "REQ-UI-NAV-LOGOUT-B-HEADER-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-NAV-LOGOUT-B-HEADER-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/login.spec.ts",
+        "line": 225
+      },
+      "detail": "Presses Enter on the header user-menu sign-out control, verifies GET login/logout returns HTTP 302 to index.php?r=login&loggedOut=1, and checks the contextual signed-out notice. Verifies the authenticated search form in the second tab before logout. After logout, a fresh navigation to the same protected URL in a second tab sharing the browser session shows the login form and no search form.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-LOGIN-SPEC-TS-HEADER-SIGN-OUT-READ-BACK-EXECUTION",
+      "type": "local_test_execution",
+      "commit": "2b826068523d2aa7fdaff22ffe8ae05d1dae6ef5",
+      "test_id": "TEST-LOGIN-SPEC-TS-HEADER-SIGN-OUT-READ-BACK",
+      "requirement_ids": [
+        "REQ-UI-NAV-LOGOUT-B-HEADER-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-NAV-LOGOUT-B-HEADER-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-UI-LOGOUT-BINDINGS-20261208",
+      "locator": {
+        "path": "tests/ui/specs/login.spec.ts",
+        "line": 225
+      },
+      "detail": "Exact Chromium case passed on its first attempt in sp-ui-smoke.S62dWR-20261208T055158Z.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "sign-out redirects immediately and shows one contextual confirmation"
+      ]
+    },
+    {
+      "id": "EV-TEST-LOGIN-SPEC-TS-DRAWER-SIGN-OUT-READ-BACK-SOURCE",
+      "type": "source_inspection",
+      "commit": "2b826068523d2aa7fdaff22ffe8ae05d1dae6ef5",
+      "test_id": "TEST-LOGIN-SPEC-TS-DRAWER-SIGN-OUT-READ-BACK",
+      "requirement_ids": [
+        "REQ-UI-NAV-LOGOUT-B-DRAWER-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-NAV-LOGOUT-B-DRAWER-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/login.spec.ts",
+        "line": 338
+      },
+      "detail": "Presses Enter on the mobile drawer Sign out button, verifies GET login/logout returns HTTP 302 to index.php?r=login&loggedOut=1, and checks the inline signed-out notice. Verifies the authenticated search form in the original tab before logout. After logout, a fresh navigation to the same protected URL in a second tab sharing the browser session shows the login form and no search form.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-LOGIN-SPEC-TS-DRAWER-SIGN-OUT-READ-BACK-EXECUTION",
+      "type": "local_test_execution",
+      "commit": "2b826068523d2aa7fdaff22ffe8ae05d1dae6ef5",
+      "test_id": "TEST-LOGIN-SPEC-TS-DRAWER-SIGN-OUT-READ-BACK",
+      "requirement_ids": [
+        "REQ-UI-NAV-LOGOUT-B-DRAWER-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-NAV-LOGOUT-B-DRAWER-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-UI-LOGOUT-BINDINGS-20261208",
+      "locator": {
+        "path": "tests/ui/specs/login.spec.ts",
+        "line": 338
+      },
+      "detail": "Exact Chromium case passed on its first attempt in sp-ui-smoke.S62dWR-20261208T055158Z.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "the mobile drawer sign-out is a keyboard-operable button"
+      ]
     }
   ],
   "gaps": [
@@ -150715,41 +150837,11 @@
       "security": false
     },
     {
-      "id": "GAP-UI-NAV-LOGOUT-B-HEADER-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-NAV-LOGOUT-B-HEADER-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-UI-NAV-LOGOUT-B-HEADER-REJECTION-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-NAV-LOGOUT-B-HEADER-REJECTION-BROWSER-WIRING"
       ],
       "category": "resolve_undefined_contract",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-NAV-LOGOUT-B-HEADER-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-NAV-LOGOUT-B-HEADER-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for login/logout in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-NAV-LOGOUT-B-DRAWER-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-NAV-LOGOUT-B-DRAWER-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
       "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "blocking_ids": [],
       "security": false
@@ -150761,16 +150853,6 @@
       ],
       "category": "resolve_undefined_contract",
       "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-NAV-LOGOUT-B-DRAWER-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-NAV-LOGOUT-B-DRAWER-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for login/logout in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
       "blocking_ids": [],
       "security": false
     },
@@ -165012,6 +165094,22 @@
       "notes": "PHP 8.3.12 and PHPUnit 12.5.43. Fourteen tests and 84 assertions passed on the working tree at the recorded base commit. Non-DB dispatch uses synthetic session and service fixtures. MariaDB and browser tests were not rerun.",
       "artifact": null,
       "commit": "6f64ad3956e071b0bae5285e2abef952620714d3"
+    },
+    {
+      "id": "RUN-UI-LOGOUT-BINDINGS-20261208",
+      "command": "TESTS_UI_ENABLED=true SP_UI_SPECS=login.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium SP_UI_SUMMARY_DIR=\"/tmp/syspass-logout-coverage.wSyQT6/summaries\" .ai-cli/bin/ai-run --timeout 360 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "sp-ui-smoke.S62dWR-20261208T055158Z. Reporting-only partial Tier A selection on an isolated synthetic MariaDB instance. All 10 Chromium cases passed on the first attempt, as did all 359 UI harness unit tests. The run used login.spec.ts working-tree changes on top of the recorded base commit. The sanitized run summary was retained outside the worktree.",
+      "artifact": null,
+      "artifact_sha256": "707a605985fce3c132b4a2b6575f492c201a0fc8b5ec697fd911ae9295dd505e",
+      "commit": "2b826068523d2aa7fdaff22ffe8ae05d1dae6ef5"
     }
   ],
   "unmapped_routes": [

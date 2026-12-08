@@ -270,6 +270,7 @@ test('sign-out redirects immediately and shows one contextual confirmation', asy
   const logoutResponse = page.waitForResponse(response => new URL(response.url()).searchParams.get('r') === 'login/logout');
   await page.keyboard.press('Enter');
   const response = await logoutResponse;
+  expect(response.request().method()).toBe('GET');
   expect(response.status()).toBe(302);
   expect(await response.headerValue('location')).toBe('index.php?r=login&loggedOut=1');
   const replacementIssued = (await response.headersArray()).some(({ name, value }) =>
@@ -329,18 +330,31 @@ test('sign-out redirects immediately and shows one contextual confirmation', asy
 
   await secondTab.goto(protectedUrl);
   await expect(secondTab.locator('#frmLogin')).toBeVisible();
+  await expect(secondTab.locator('#frmSearch')).toHaveCount(0);
 
   await loginThroughUi(page, ADMIN_CREDENTIALS);
 });
 
-test('the mobile drawer sign-out is a keyboard-operable button', async ({ isolatedPage: { page } }) => {
+test('the mobile drawer sign-out is a keyboard-operable button', async ({ isolatedPage: { context, page } }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await loginThroughUi(page, ADMIN_CREDENTIALS);
+  const protectedUrl = page.url();
+  await expect(page.locator('#frmSearch')).toBeVisible();
   await page.locator('.mdl-layout__drawer-button').press('Enter');
   const signOut = page.locator('.mdl-layout__drawer').getByRole('button', { name: 'Sign out', exact: true });
   await expect(signOut).toBeVisible();
+  const logoutResponse = page.waitForResponse(response => new URL(response.url()).searchParams.get('r') === 'login/logout');
   await signOut.press('Enter');
+  const response = await logoutResponse;
+  expect(response.request().method()).toBe('GET');
+  expect(response.status()).toBe(302);
+  expect(await response.headerValue('location')).toBe('index.php?r=login&loggedOut=1');
   await expect(page.locator('#session-end-notice')).toHaveText('You have been signed out.');
+
+  const secondTab = await context.newPage();
+  await secondTab.goto(protectedUrl);
+  await expect(secondTab.locator('#frmLogin')).toBeVisible();
+  await expect(secondTab.locator('#frmSearch')).toHaveCount(0);
 });
 
 test('a failed logout navigation does not show confirmation', async ({ isolatedPage: { page } }) => {

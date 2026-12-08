@@ -858,10 +858,14 @@ Known Failure kind.
 The sign-out interaction in `login.spec.ts` requires the logout request itself
 to redirect to sign-in. It checks the inline confirmation, keyboard focus,
 six viewport widths and disappearance of the notice after reload. It checks
-keyboard sign-out in both menus and verifies that a failed logout navigation
-shows no confirmation. For the Back check, the second tab leaves its
-authenticated page before logout. Chromium runs with its back-forward cache
-enabled, and the test records whether Chromium restored or evicted the page.
+keyboard sign-out in both menus. Each binding sends a live GET to
+`login/logout` and receives a redirect to sign-in. A separate tab sharing the
+browser session then requests the previously accessible page and checks that
+the login form replaces the authenticated search form. The suite also verifies
+that a failed logout navigation shows no confirmation. For the Back check,
+the second tab leaves its authenticated page before logout. Chromium runs with
+its back-forward cache enabled, and the test records whether it restored or
+evicted the page.
 The authenticated layout hides its contents before a snapshot and reloads a
 restored page through the server. The test checks that Back keeps cached
 search contents hidden and requires authentication after logout. Set
