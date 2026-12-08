@@ -131,6 +131,7 @@ use function SP\__;
                         <i class="material-icons" aria-hidden="true"><?php
                             echo $icons->download()->getIcon(); ?></i>
                     </button>
+                    <span class="mdl-typography--caption" role="status" aria-atomic="true" data-file-download-status></span>
 
                     <?php
                     if ($_getvar('deleteEnabled') === 1): ?>

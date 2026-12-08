@@ -45,7 +45,6 @@ use SP\Domain\Core\Exceptions\FileException;
 use SP\Modules\Web\Controllers\ControllerBase;
 use SP\Modules\Web\Mvc\Controller\WebControllerHelper;
 
-use function SP\__;
 use function SP\__u;
 
 /**
@@ -132,12 +131,17 @@ final class UploadController extends ControllerBase
             }
 
             $fileHandler = $this->fileHandlerFactory->create($file['tmp_name']);
+            $type = $this->getAllowedMimeType($file['type'], $fileHandler);
+
+            if ($type === null) {
+                return ActionResponse::error(__u('File type not allowed'));
+            }
 
             $fileData = [
                 'accountId' => $accountId,
                 'name' => $fileName,
                 'size' => $file['size'],
-                'type' => $this->checkAllowedMimeType($file['type'], $fileHandler),
+                'type' => $type,
                 'extension' => mb_strtoupper(pathinfo($fileName, PATHINFO_EXTENSION)),
                 'content' => $fileHandler->readToString()
             ];
@@ -173,24 +177,15 @@ final class UploadController extends ControllerBase
         return ActionResponse::ok(__u('File saved'));
     }
 
-    /**
-     * @param string $type
-     * @param FileHandlerInterface $fileHandler
-     *
-     * @return string
-     * @throws FileException
-     * @throws SPException
-     */
-    private function checkAllowedMimeType(string $type, FileHandlerInterface $fileHandler): string
+    /** @throws FileException */
+    private function getAllowedMimeType(string $type, FileHandlerInterface $fileHandler): ?string
     {
-        if (in_array($type, $this->configData->getFilesAllowedMime(), true)) {
+        $allowedMimeTypes = $this->configData->getFilesAllowedMime();
+        if (in_array($type, $allowedMimeTypes, true)) {
             return $type;
         }
 
-        if (in_array($fileHandler->getFileType(), $this->configData->getFilesAllowedMime(), true)) {
-            return $fileHandler->getFileType();
-        }
-
-        throw SPException::error(__u('File type not allowed'), sprintf(__('MIME type: %s'), $type));
+        $detectedType = $fileHandler->getFileType();
+        return in_array($detectedType, $allowedMimeTypes, true) ? $detectedType : null;
     }
 }

@@ -130,6 +130,9 @@ if ($dataGridData->getDataCount() > 0):
                                         echo 'data-', $dataName, '=', '"', $dataValue, '"';
                                     endforeach; ?>><i class="material-icons <?php echo $action->getIcon()->getClass(); ?>" aria-hidden="true"><?php
                                     echo $action->getIcon()->getIcon(); ?></i></button>
+                                <?php if ($action->getOnClick() === 'file/download'): ?>
+                                    <span class="mdl-typography--caption" role="status" aria-atomic="true" data-file-download-status></span>
+                                <?php endif; ?>
                                 <span
                                         for="<?php
                                         echo $actionUid; ?>"

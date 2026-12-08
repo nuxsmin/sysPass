@@ -9,6 +9,7 @@ globalThis.sysPass = {};
 
 const require = createRequire(import.meta.url);
 require("../../public/js/app-actions.js");
+require("../../public/js/app-util.js");
 
 const log = {
     debug: function () {},
@@ -63,6 +64,10 @@ function makeElement(dataMap) {
                 return this;
             }
             return this.attrs[key];
+        },
+        removeAttr: function (key) {
+            delete this.attrs[key];
+            return this;
         },
         addClass: function (name) {
             this.classesAdded.push(name);
@@ -688,6 +693,80 @@ test("appMgmt.save does not close the form or open a token modal on error status
     assert.equal(context.record.out.length, 1);
     assert.equal(context.record.magnificClosed, 0);
     assert.equal(context.record.dialogs.length, 0);
+});
+
+test("file.download sends PDFs and other files to the authenticated download request", async function () {
+    const {actions} = setup();
+    const downloads = [];
+    globalThis.sysPassApp.sk.get = function () {};
+    globalThis.sysPassApp.util.getUrl = globalThis.sysPass.Util(log).getUrl;
+    globalThis.sysPassApp.requests.downloadAttachment = async function (url) {
+        downloads.push(url);
+        return false;
+    };
+
+    for (const id of [3, 4]) {
+        const control = makeElement({
+            "action-route": "accountFile/download",
+            "item-id": id
+        });
+        control.next = () => ({text() {}});
+        await actions.file.download(control);
+    }
+
+    assert.deepEqual(downloads, [
+        "/index.php?r=accountFile/download/3",
+        "/index.php?r=accountFile/download/4"
+    ]);
+});
+
+test("file.download updates the adjacent status and clears the busy control on completion", async function (t) {
+    const {actions} = setup();
+    const control = makeElement({"action-route": "accountFile/download", "item-id": 3});
+    const events = [];
+    const timeouts = t.mock.method(globalThis, "setTimeout", (callback) => ({callback}));
+    const cancelled = t.mock.method(globalThis, "clearTimeout", () => {});
+    let finish;
+    globalThis.sysPassApp.config.LANG[79] = "Downloading file";
+    globalThis.sysPassApp.config.LANG[80] = "Download started";
+    const status = {0: {}, text: (message) => events.push(message)};
+    control.next = (selector) => {
+        assert.equal(selector, "[data-file-download-status]");
+        return status;
+    };
+    globalThis.sysPassApp.requests.downloadAttachment = () => new Promise(resolve => {
+        events.push("request");
+        finish = resolve;
+    });
+
+    for (const success of [true, true, false]) {
+        events.length = 0;
+        const pending = actions.file.download(control);
+        assert.equal(control.attr("aria-busy"), "true");
+        assert.equal(control.attr("aria-disabled"), "true");
+        await actions.file.download(control);
+        assert.deepEqual(events, ["Downloading file", "request"]);
+
+        finish(success);
+        await pending;
+        assert.equal(control.attr("aria-busy"), undefined);
+        assert.equal(control.attr("aria-disabled"), undefined);
+        assert.deepEqual(events, success
+            ? ["Downloading file", "request", "Download started"]
+            : ["Downloading file", "request", ""]);
+    }
+
+    assert.equal(timeouts.mock.callCount(), 2);
+    for (const call of timeouts.mock.calls) {
+        assert.equal(call.arguments[1], 5000);
+        assert.ok(cancelled.mock.calls.some(({arguments: [timer]}) => timer === call.result));
+    }
+
+    const pending = actions.file.download(control);
+    finish(true);
+    await pending;
+    timeouts.mock.calls[2].result.callback();
+    assert.deepEqual(events.slice(-2), ["Download started", ""]);
 });
 
 test("file.delete dispatches delete on confirm and reloads #list-account-files only on status 0", function () {

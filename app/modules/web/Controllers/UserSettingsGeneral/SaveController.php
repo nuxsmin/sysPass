@@ -30,6 +30,7 @@ use SP\Domain\Common\Dtos\ActionResponse;
 use SP\Domain\Common\Enums\ResponseType;
 use SP\Domain\Core\Events\Event;
 use SP\Domain\Core\Exceptions\SPException;
+use SP\Domain\Core\LanguageInterface;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\UserPreferences;
 use SP\Domain\User\Ports\UserService;
@@ -50,7 +51,8 @@ final class SaveController extends SimpleControllerBase
 
     public function __construct(
         SimpleControllerHelper $simpleControllerHelper,
-        UserService $userService
+        UserService $userService,
+        private readonly LanguageInterface $language
     ) {
         parent::__construct($simpleControllerHelper);
 
@@ -71,6 +73,7 @@ final class SaveController extends SimpleControllerBase
 
             // Save preferences in current session
             $this->session->setUserData($userData->mutate(['preferences' => $userPreferencesData]));
+            $this->language->setLanguage(true);
 
             return ActionResponse::ok(__u('Preferences updated'));
         } catch (Exception $e) {

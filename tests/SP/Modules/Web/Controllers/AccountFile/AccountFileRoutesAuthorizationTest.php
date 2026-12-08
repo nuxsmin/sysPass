@@ -2,11 +2,15 @@
 
 declare(strict_types=1);
 
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+
 namespace SP\Tests\Modules\Web\Controllers\AccountFile;
 
+use Klein\Response;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\MockObject\MockObject;
 use SP\Domain\Account\Adapters\AccountPermission;
 use SP\Domain\Account\Ports\AccountAclService;
@@ -14,6 +18,8 @@ use SP\Domain\Account\Ports\AccountFileService;
 use SP\Domain\Account\Ports\AccountService;
 use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Acl\AclInterface;
+use SP\Domain\Core\Context\Context;
+use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Core\Exceptions\NoSuchItemException;
 use SP\Tests\Generators\AccountDataGenerator;
 use SP\Tests\IntegrationTestCase;
@@ -319,14 +325,58 @@ final class AccountFileRoutesAuthorizationTest extends IntegrationTestCase
     }
 
     #[Test]
-    public function downloadReturnsTheContentWhenTheAccountIsAccessible(): void
+    public function downloadReturnsTheSessionTimeoutEnvelopeForTheDownloadClient(): void
     {
+        $session = $this->createConfiguredStub(SessionContext::class, [
+            'isLoggedIn' => false,
+            'getAuthCompleted' => false,
+            'getSidStartTime' => time(),
+            'getUserData' => $this->getUserDataDto(),
+        ]);
+        $request = self::buildRequest(
+            'get',
+            'index.php',
+            ['r' => 'accountFile/download/55'],
+            server: ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']
+        );
+        $container = $this->buildContainer($request, [
+            Context::class => $session,
+            AccountFileService::class => $this->untouchedFiles([]),
+        ]);
+
+        ob_start();
+        try {
+            self::runApp($container);
+            $body = ob_get_contents();
+        } finally {
+            ob_end_clean();
+        }
+
+        $response = $container->get(Response::class);
+        self::assertStringStartsWith('{', $body);
+        self::assertSame(10, json_decode($body, true, flags: JSON_THROW_ON_ERROR)['status']);
+        self::assertNull($response->headers()->get('Content-Disposition'));
+    }
+
+    #[Test]
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function downloadReturnsAPdfAsAnAttachmentWhenTheAccountIsAccessible(bool $ajax): void
+    {
+        // The payload exceeds gettext's byte limit while staying below the character count guard.
+        $content = "%PDF-1.7\n" . str_repeat("\xC3\xA9", 3000) . "\x00\xFF\n%%EOF\n";
+        $name = 'café & thé; "報告" — l\'été 100% &amp;.pdf';
         $file = \SP\Domain\Account\Dtos\FileDto::fromResult(
             new \SP\Domain\Database\Dtos\QueryResult(
                 [
                     \SP\Domain\Account\Models\File::buildFromSimpleModel(
                         \SP\Tests\Generators\FileDataGenerator::factory()->buildFileData()
-                    )->mutate(['content' => 'file-content', 'type' => 'text/plain', 'size' => 12])
+                    )->mutate([
+                        'name' => htmlspecialchars($name, ENT_QUOTES, 'UTF-8'),
+                        'content' => $content,
+                        'type' => 'application/pdf',
+                        'size' => strlen($content),
+                    ])
                 ]
             ),
             \SP\Domain\Account\Models\File::class
@@ -336,13 +386,21 @@ final class AccountFileRoutesAuthorizationTest extends IntegrationTestCase
         $files->method('getAccountIdById')->with(55)->willReturn(100);
         $files->expects(self::once())->method('getById')->with(55)->willReturn($file);
 
-        $this->dispatch('get', 'accountFile/download/55', [], [
+        $response = $this->dispatch('get', 'accountFile/download/55', [], [
             AccountService::class => $this->visibleAccounts(),
             AccountAclService::class => $this->accountAcl(true, false),
             AccountFileService::class => $files,
-        ]);
+        ], $ajax ? ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'] : []);
 
-        $this->expectOutputString('file-content');
+        $this->expectOutputString($content);
+        self::assertSame(200, $response->code());
+        self::assertSame(
+            "attachment; filename=\"caf__ & th__; ________ ___ l'__t__ 100_ &amp;.pdf\"; filename*=UTF-8''"
+                . rawurlencode($name),
+            $response->headers()->get('Content-Disposition')
+        );
+        self::assertSame('application/pdf', $response->headers()->get('Content-Type'));
+        self::assertSame($ajax ? null : 'fileDownload=true; path=/', $response->headers()->get('Set-Cookie'));
     }
 
     protected function getConfigData(): array
@@ -353,13 +411,15 @@ final class AccountFileRoutesAuthorizationTest extends IntegrationTestCase
         return $configData;
     }
 
-    private function dispatch(string $method, string $route, array $post, array $overrides): void
+    private function dispatch(string $method, string $route, array $post, array $overrides, array $server = []): Response
     {
         $container = $this->buildContainer(
-            self::buildRequest($method, 'index.php', ['r' => $route], $post),
+            self::buildRequest($method, 'index.php', ['r' => $route], $post, server: $server),
             $overrides
         );
         self::runApp($container);
+
+        return $container->get(Response::class);
     }
 
     private function error(bool $json, string $message): string

@@ -101,5 +101,8 @@ return [
     74 => __('Copy and store this token now. It will not be shown again.'),
     75 => __('Copy Token'),
     76 => __('Hide Password'),
-    77 => __('Close preview')
+    77 => __('Close preview'),
+    78 => __('Unable to download the file. Check your connection and account access, then try again.'),
+    79 => __('Downloading file'),
+    80 => __('Download started')
 ];
