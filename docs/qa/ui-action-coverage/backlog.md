@@ -129,6 +129,19 @@ Exercise a real rejection of GET userProfile/edit/{id} through the rendered Edit
 - Blockers — BLOCK-USERPROFILE-EDIT-OPEN-REJECTION-FIXTURE
 - Acceptance — Exercise a real rejection of GET userProfile/edit/{id} through the rendered Edit Profile control. Confirm the returned error and resulting editor state. The duplicate-name browser case rejects POST userProfile/saveEdit/{id} after the editor opens. Record inspectable assertion evidence against each requirement ID.
 
+### TASK-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for client/create
+
+Resolve the exact missing evidence described for this scenario.
+
+Exercise a real rejection of GET client/create through the rendered New Client control and confirm the feedback and resulting form state. The duplicate-name case rejects POST client/saveCreate after the form opens.
+
+- Category and status — `add_ui_failure_test`, `open`
+- Scope — UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE
+- Traceability — REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-REJECTION-BROWSER-WIRING, GAP-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-REJECTION-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/Client/CreateController.php, public/js/app-actions.js
+- Blockers — BLOCK-CLIENT-CREATE-OPEN-REJECTION-FIXTURE
+- Acceptance — Exercise a real rejection of GET client/create through the rendered New Client control and confirm the feedback and resulting form state. The duplicate-name case rejects POST client/saveCreate after the form opens. Record inspectable assertion evidence against each requirement ID.
+
 ### TASK-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for eventlog/clear
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.
@@ -154,32 +167,6 @@ Track Clear displays a server ERROR through msg.out and refreshes on success. No
 - Sources — app/modules/web/Controllers/Track/ClearController.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — Track Clear displays a server ERROR through msg.out and refreshes on success. No supported disposable fixture triggers a real non-authorization failure; define a reproducible failure and expected preserved state before verifying rejection. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for client/create
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for client/create in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE
-- Traceability — REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-REJECTION-BROWSER-WIRING, GAP-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Client/CreateController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for client/create in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for client/create
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for client/create in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE
-- Traceability — REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Client/CreateController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for client/create in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ADM-ITEMS-SAVE-B-CLIENT-EDIT-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for client/edit
 
@@ -3559,6 +3546,19 @@ No reviewed case verifies the applicable rejection response for this exact route
 - Acceptance — No reviewed case verifies the applicable rejection response for this exact routed action and method. No reviewed case establishes the applicable authorization decision for this exact request boundary. Different-method, nominal and direct-call evidence remain separate. Record inspectable assertion evidence against each requirement ID.
 
 ## Unassigned / dependency / environment / shared
+
+### TASK-BLOCK-CLIENT-CREATE-OPEN-REJECTION-FIXTURE · GET client/create takes no resource ID or draft fields. The current disposable fixture has no reproducible non-authorization rejection through the rendered New Client control. Confirm the form-opening error contract and supply a supported synthetic trigger.
+
+Arrange the documented isolated fixture or runner, then retain current run evidence.
+
+GET client/create takes no resource ID or draft fields. The current disposable fixture has no reproducible non-authorization rejection through the rendered New Client control. Confirm the form-opening error contract and supply a supported synthetic trigger.
+
+- Category and status — `resolve_environment_blocker`, `open`
+- Scope — environment
+- Traceability — —
+- Sources — —
+- Blockers — BLOCK-CLIENT-CREATE-OPEN-REJECTION-FIXTURE
+- Acceptance — The approved run completes and the sanitized result is recorded against the assessed commit.
 
 ### TASK-BLOCK-PLUGIN · Seeded fixture has an empty plugin list; rendered item controls need an isolated installed-plugin fixture.
 

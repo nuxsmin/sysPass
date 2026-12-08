@@ -487,6 +487,58 @@
     "status": "open"
   },
   {
+    "id": "TASK-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-BROWSER-WIRING-ADD-UI-FAILURE-TEST",
+    "category": "add_ui_failure_test",
+    "title": "Rejection for client/create",
+    "description": "Exercise a real rejection of GET client/create through the rendered New Client control and confirm the feedback and resulting form state. The duplicate-name case rejects POST client/saveCreate after the form opens.",
+    "priority": "P1",
+    "remediation_priority": "functional",
+    "interaction_ids": [
+      "UI-ADM-ITEMS-SAVE"
+    ],
+    "binding_ids": [
+      "UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE"
+    ],
+    "backend_action_ids": [
+      "ACT-GET-CLIENT-CREATE"
+    ],
+    "scenario_ids": [
+      "SCN-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-REJECTION"
+    ],
+    "requirement_ids": [
+      "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-REJECTION-BROWSER-WIRING"
+    ],
+    "gap_ids": [
+      "GAP-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-REJECTION-BROWSER-WIRING"
+    ],
+    "existing_evidence": [
+      "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-REJECTION-BROWSER-WIRING-1",
+      "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-REJECTION-BROWSER-WIRING-2"
+    ],
+    "missing": "Exercise a real rejection of GET client/create through the rendered New Client control and confirm the feedback and resulting form state. The duplicate-name case rejects POST client/saveCreate after the form opens.",
+    "approach": "Resolve the exact missing evidence described for this scenario.",
+    "testing_layer": "browser_wiring",
+    "module": "administration",
+    "production_files": [
+      "app/modules/web/Controllers/Client/CreateController.php",
+      "public/js/app-actions.js"
+    ],
+    "existing_test_files": [],
+    "fixtures": [
+      "Disposable synthetic state and authorized fixture role"
+    ],
+    "dependencies": [],
+    "blockers": [
+      "BLOCK-CLIENT-CREATE-OPEN-REJECTION-FIXTURE"
+    ],
+    "acceptance_criteria": [
+      "Exercise a real rejection of GET client/create through the rendered New Client control and confirm the feedback and resulting form state. The duplicate-name case rejects POST client/saveCreate after the form opens.",
+      "Record inspectable assertion evidence against each requirement ID."
+    ],
+    "verification_commands": [],
+    "status": "open"
+  },
+  {
     "id": "TASK-UI-ACC-COPY-B-ACCOUNT-COPY-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT",
     "category": "resolve_undefined_contract",
     "title": "Rejection for account/copy",
@@ -676,106 +728,6 @@
     "blockers": [],
     "acceptance_criteria": [
       "Track Clear displays a server ERROR through msg.out and refreshes on success. No supported disposable fixture triggers a real non-authorization failure; define a reproducible failure and expected preserved state before verifying rejection.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-BROWSER-WIRING-ADD-UI-FAILURE-TEST",
-    "category": "add_ui_failure_test",
-    "title": "Rejection for client/create",
-    "description": "Reviewed WIRING/WRITE and other committed browser specs for client/create in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-ITEMS-SAVE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-CLIENT-CREATE"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-REJECTION"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-REJECTION-BROWSER-WIRING"
-    ],
-    "gap_ids": [
-      "GAP-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-REJECTION-BROWSER-WIRING"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-REJECTION-BROWSER-WIRING-1",
-      "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-REJECTION-BROWSER-WIRING-2"
-    ],
-    "missing": "Reviewed WIRING/WRITE and other committed browser specs for client/create in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_wiring",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/Client/CreateController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Reviewed WIRING/WRITE and other committed browser specs for client/create in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-BROWSER-WIRING-ADD-UI-WIRING-TEST",
-    "category": "add_ui_wiring_test",
-    "title": "Success for client/create",
-    "description": "Reviewed WIRING/WRITE and other committed browser specs for client/create in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-ITEMS-SAVE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-CLIENT-CREATE"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-SUCCESS-BROWSER-WIRING"
-    ],
-    "gap_ids": [
-      "GAP-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-SUCCESS-BROWSER-WIRING"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-SUCCESS-BROWSER-WIRING-1",
-      "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-SUCCESS-BROWSER-WIRING-2"
-    ],
-    "missing": "Reviewed WIRING/WRITE and other committed browser specs for client/create in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_wiring",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/Client/CreateController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Reviewed WIRING/WRITE and other committed browser specs for client/create in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
@@ -14514,6 +14466,39 @@
       "No reviewed case verifies the applicable rejection response for this exact routed action and method.",
       "No reviewed case establishes the applicable authorization decision for this exact request boundary. Different-method, nominal and direct-call evidence remain separate.",
       "Record inspectable assertion evidence against each requirement ID."
+    ],
+    "verification_commands": [],
+    "status": "open"
+  },
+  {
+    "id": "TASK-BLOCK-CLIENT-CREATE-OPEN-REJECTION-FIXTURE",
+    "category": "resolve_environment_blocker",
+    "title": "GET client/create takes no resource ID or draft fields. The current disposable fixture has no reproducible non-authorization rejection through the rendered New Client control. Confirm the form-opening error contract and supply a supported synthetic trigger.",
+    "description": "GET client/create takes no resource ID or draft fields. The current disposable fixture has no reproducible non-authorization rejection through the rendered New Client control. Confirm the form-opening error contract and supply a supported synthetic trigger.",
+    "priority": null,
+    "remediation_priority": "dependency",
+    "interaction_ids": [],
+    "binding_ids": [],
+    "backend_action_ids": [],
+    "scenario_ids": [],
+    "requirement_ids": [],
+    "gap_ids": [],
+    "existing_evidence": [],
+    "missing": "GET client/create takes no resource ID or draft fields. The current disposable fixture has no reproducible non-authorization rejection through the rendered New Client control. Confirm the form-opening error contract and supply a supported synthetic trigger.",
+    "approach": "Arrange the documented isolated fixture or runner, then retain current run evidence.",
+    "testing_layer": "environment",
+    "module": "shared",
+    "production_files": [],
+    "existing_test_files": [],
+    "fixtures": [
+      "Isolated synthetic fixtures"
+    ],
+    "dependencies": [],
+    "blockers": [
+      "BLOCK-CLIENT-CREATE-OPEN-REJECTION-FIXTURE"
+    ],
+    "acceptance_criteria": [
+      "The approved run completes and the sanitized result is recorded against the assessed commit."
     ],
     "verification_commands": [],
     "status": "open"

@@ -47136,18 +47136,21 @@
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-SUCCESS-BROWSER-WIRING",
       "scenario_id": "SCN-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-SUCCESS",
       "layer": "browser_wiring",
-      "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
+      "assertion": "Click the rendered New Client control in the Clients tab. GET client/create returns HTTP 200 OK and displays #frmClients with its appMgmt/save binding and client/saveCreate route. Saving shows the success toast, closes the form and refreshes the same tab with the new row. Separate authorized search and edit reads verify the new client and its submitted fields.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CLIENTCREATE-WRITE-SPEC-TS-SAVE-AND-READBACK"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-SUCCESS-BROWSER-WIRING-2",
+        "EV-CLIENT-CREATE-OPEN-BROWSER-SOURCE",
+        "EV-CLIENT-CREATE-OPEN-BROWSER-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "5d32a9080457e572cb44077d88117ccb2f02ffda"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-REJECTION-BROWSER-WIRING",
@@ -66169,14 +66172,15 @@
       },
       "case": "New Client Save refreshes the active tab and creates the client with its Global flag",
       "layer": "browser_write",
-      "assertions": "Open the create form with the rendered New Client control and click Save. A single POST client/saveCreate serializes the name, description and checked Global flag. HTTP 200 OK produces the success toast, closes the form and refreshes the active tab with the newly created row. Independent authorized client/search requests show the unique synthetic name absent before Save and present exactly once afterward. A separate client/edit read for the ID returned by that search verifies the persisted name, description and checked Global flag.",
+      "assertions": "Open the create form with the rendered New Client control and click Save. A single POST client/saveCreate serializes the name, description and checked Global flag. HTTP 200 OK produces the success toast, closes the form and refreshes the active tab with the newly created row. Independent authorized client/search requests show the unique synthetic name absent before Save and present exactly once afterward. A separate client/edit read for the ID returned by that search verifies the persisted name, description and checked Global flag. Click the rendered New Client control in the Clients tab. GET client/create returns HTTP 200 OK and displays #frmClients with its appMgmt/save binding and client/saveCreate route.",
       "mocking": "Live requests with disposable synthetic data.",
       "real_persistence": true,
       "independent_read_back": true,
       "selection": "WRITE reporting-only clientEdit.write.spec.ts",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-SUCCESS-BROWSER-WIRING",
-        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-READ-BACK-BROWSER-WRITE"
+        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-READ-BACK-BROWSER-WRITE",
+        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-SUCCESS-BROWSER-WIRING"
       ]
     },
     {
@@ -149730,6 +149734,42 @@
       "case_titles": [
         "Edit Profile Save rejects a duplicate name and persists a corrected edit"
       ]
+    },
+    {
+      "id": "EV-CLIENT-CREATE-OPEN-BROWSER-SOURCE",
+      "type": "source_inspection",
+      "commit": "5d32a9080457e572cb44077d88117ccb2f02ffda",
+      "test_id": "TEST-CLIENTCREATE-WRITE-SPEC-TS-SAVE-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/clientEdit.write.spec.ts",
+        "line": 182
+      },
+      "run_id": null,
+      "detail": "Click the rendered New Client control in the Clients tab. GET client/create returns HTTP 200 OK and displays #frmClients with its appMgmt/save binding and client/saveCreate route. Saving shows the success toast, closes the form and refreshes the same tab with the new row. Separate authorized search and edit reads verify the new client and its submitted fields.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CLIENT-CREATE-OPEN-BROWSER-RUN",
+      "type": "local_test_execution",
+      "commit": "5d32a9080457e572cb44077d88117ccb2f02ffda",
+      "test_id": "TEST-CLIENTCREATE-WRITE-SPEC-TS-SAVE-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/clientEdit.write.spec.ts",
+        "line": 232
+      },
+      "run_id": "RUN-CLIENT-SAVECREATE-BROWSER",
+      "detail": "The retained JUnit records a first-attempt Chromium pass of the case that opens New Client, saves, refreshes the tab and checks independent readback.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New Client Save refreshes the active tab and creates the client with its Global flag"
+      ]
     }
   ],
   "gaps": [
@@ -153022,23 +153062,15 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for client/create in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-REJECTION-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-REJECTION-BROWSER-WIRING"
       ],
       "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for client/create in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
+      "description": "Exercise a real rejection of GET client/create through the rendered New Client control and confirm the feedback and resulting form state. The duplicate-name case rejects POST client/saveCreate after the form opens.",
+      "blocking_ids": [
+        "BLOCK-CLIENT-CREATE-OPEN-REJECTION-FIXTURE"
+      ],
       "security": false
     },
     {
@@ -153986,6 +154018,11 @@
     {
       "id": "BLOCK-USERPROFILE-EDIT-OPEN-REJECTION-FIXTURE",
       "description": "The browser inventory expects the form to stay open, but appMgmt/show only opens a form after a successful GET. Confirm the opening rejection contract and provide a reproducible synthetic case through the rendered Edit Profile control, such as a stale row for a profile removed after the grid loads.",
+      "run_ids": []
+    },
+    {
+      "id": "BLOCK-CLIENT-CREATE-OPEN-REJECTION-FIXTURE",
+      "description": "GET client/create takes no resource ID or draft fields. The current disposable fixture has no reproducible non-authorization rejection through the rendered New Client control. Confirm the form-opening error contract and supply a supported synthetic trigger.",
       "run_ids": []
     }
   ],
