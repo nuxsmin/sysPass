@@ -43619,18 +43619,20 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-SHELL-SPEC-TS-ACCOUNT-CREATE-LOADS-IN-SHELL"
+        "TEST-SHELL-SPEC-TS-ACCOUNT-CREATE-LOADS-IN-SHELL",
+        "TEST-ADMINNAVIGATION-WIRING-NEW-ACCOUNT-HEADER"
       ],
       "evidence_ids": [
         "EV-TEST-SHELL-SPEC-TS-ACCOUNT-CREATE-LOADS-IN-SHELL",
-        "EV-TEST-SHELL-SPEC-TS-ACCOUNT-CREATE-LOADS-IN-SHELL-CURRENT"
+        "EV-TEST-SHELL-SPEC-TS-ACCOUNT-CREATE-LOADS-IN-SHELL-CURRENT",
+        "EV-NEW-ACCOUNT-HEADER-WIRING-SOURCE",
+        "EV-NEW-ACCOUNT-HEADER-WIRING-RUN-20261208"
       ],
-      "gap_ids": [
-        "GAP-UI-NAV-NEW-ACCOUNT-B-HEADER-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "480cfb5f63eed56a7c5bd6397c7cbdbba3386f2d"
     },
     {
       "id": "REQ-UI-NAV-NEW-ACCOUNT-B-HEADER-REJECTION-BROWSER-WIRING",
@@ -43652,20 +43654,23 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ADMINNAVIGATION-WIRING-NEW-ACCOUNT-DRAWER"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-NAV-NEW-ACCOUNT-B-DRAWER-SUCCESS-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-NAV-NEW-ACCOUNT-B-DRAWER-SUCCESS-BROWSER-WIRING-2",
         "EV-AUDIT-REQ-UI-NAV-NEW-ACCOUNT-B-DRAWER-SUCCESS-BROWSER-WIRING-3",
         "EV-AUDIT-REQ-UI-NAV-NEW-ACCOUNT-B-DRAWER-SUCCESS-BROWSER-WIRING-4",
         "EV-AUDIT-REQ-UI-NAV-NEW-ACCOUNT-B-DRAWER-SUCCESS-BROWSER-WIRING-5",
-        "EV-AUDIT-REQ-UI-NAV-NEW-ACCOUNT-B-DRAWER-SUCCESS-BROWSER-WIRING-6"
+        "EV-AUDIT-REQ-UI-NAV-NEW-ACCOUNT-B-DRAWER-SUCCESS-BROWSER-WIRING-6",
+        "EV-NEW-ACCOUNT-DRAWER-WIRING-SOURCE",
+        "EV-NEW-ACCOUNT-DRAWER-WIRING-RUN-20261208"
       ],
-      "gap_ids": [
-        "GAP-UI-NAV-NEW-ACCOUNT-B-DRAWER-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "480cfb5f63eed56a7c5bd6397c7cbdbba3386f2d"
     },
     {
       "id": "REQ-UI-NAV-NEW-ACCOUNT-B-DRAWER-REJECTION-BROWSER-WIRING",
@@ -68266,6 +68271,40 @@
       "selection": "WRITE reporting-only tagEdit.write.spec.ts",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-SAVE-B-TAG-EDIT-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-ADMINNAVIGATION-WIRING-NEW-ACCOUNT-HEADER",
+      "locator": {
+        "path": "tests/ui/specs/adminNavigation.wiring.spec.ts",
+        "line": 51
+      },
+      "case": "the header New Account control requests and renders the account form",
+      "layer": "browser_wiring",
+      "assertions": "Click #btn-4 and assert one GET account/create with HTTP 200. The in-shell account create contract checks the returned HTML, New Account title, create form routing attributes, and seeded linked-account option.",
+      "mocking": "Seeded disposable instance with real responses.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "WIRING",
+      "requirement_ids": [
+        "REQ-UI-NAV-NEW-ACCOUNT-B-HEADER-SUCCESS-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-ADMINNAVIGATION-WIRING-NEW-ACCOUNT-DRAWER",
+      "locator": {
+        "path": "tests/ui/specs/adminNavigation.wiring.spec.ts",
+        "line": 51
+      },
+      "case": "the drawer New Account control requests and renders the account form",
+      "layer": "browser_wiring",
+      "assertions": "Click #btn-drawer-4 and assert one GET account/create with HTTP 200. The in-shell account create contract checks the returned HTML, New Account title, create form routing attributes, and seeded linked-account option.",
+      "mocking": "Seeded disposable instance with real responses.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "WIRING",
+      "requirement_ids": [
+        "REQ-UI-NAV-NEW-ACCOUNT-B-DRAWER-SUCCESS-BROWSER-WIRING"
       ]
     }
   ],
@@ -150041,6 +150080,78 @@
       "case_titles": [
         "Tag Edit reports a missing tag from a stale row"
       ]
+    },
+    {
+      "id": "EV-NEW-ACCOUNT-HEADER-WIRING-SOURCE",
+      "type": "source_inspection",
+      "commit": "480cfb5f63eed56a7c5bd6397c7cbdbba3386f2d",
+      "test_id": "TEST-ADMINNAVIGATION-WIRING-NEW-ACCOUNT-HEADER",
+      "requirement_ids": [
+        "REQ-UI-NAV-NEW-ACCOUNT-B-HEADER-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/adminNavigation.wiring.spec.ts",
+        "line": 51
+      },
+      "detail": "Click #btn-4 and assert one GET account/create with HTTP 200. The in-shell account create contract checks the returned HTML, New Account title, create form routing attributes, and seeded linked-account option. Reviewed in the working tree.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-NEW-ACCOUNT-DRAWER-WIRING-SOURCE",
+      "type": "source_inspection",
+      "commit": "480cfb5f63eed56a7c5bd6397c7cbdbba3386f2d",
+      "test_id": "TEST-ADMINNAVIGATION-WIRING-NEW-ACCOUNT-DRAWER",
+      "requirement_ids": [
+        "REQ-UI-NAV-NEW-ACCOUNT-B-DRAWER-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/adminNavigation.wiring.spec.ts",
+        "line": 51
+      },
+      "detail": "Click #btn-drawer-4 and assert one GET account/create with HTTP 200. The in-shell account create contract checks the returned HTML, New Account title, create form routing attributes, and seeded linked-account option. Reviewed in the working tree.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-NEW-ACCOUNT-HEADER-WIRING-RUN-20261208",
+      "type": "local_test_execution",
+      "commit": "480cfb5f63eed56a7c5bd6397c7cbdbba3386f2d",
+      "test_id": "TEST-ADMINNAVIGATION-WIRING-NEW-ACCOUNT-HEADER",
+      "requirement_ids": [
+        "REQ-UI-NAV-NEW-ACCOUNT-B-HEADER-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WIRING-NEW-ACCOUNT-20261208",
+      "locator": {
+        "path": "tests/ui/specs/adminNavigation.wiring.spec.ts",
+        "line": 51
+      },
+      "detail": "The exact rendered-binding case passed on its first Chromium attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "the header New Account control requests and renders the account form"
+      ]
+    },
+    {
+      "id": "EV-NEW-ACCOUNT-DRAWER-WIRING-RUN-20261208",
+      "type": "local_test_execution",
+      "commit": "480cfb5f63eed56a7c5bd6397c7cbdbba3386f2d",
+      "test_id": "TEST-ADMINNAVIGATION-WIRING-NEW-ACCOUNT-DRAWER",
+      "requirement_ids": [
+        "REQ-UI-NAV-NEW-ACCOUNT-B-DRAWER-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WIRING-NEW-ACCOUNT-20261208",
+      "locator": {
+        "path": "tests/ui/specs/adminNavigation.wiring.spec.ts",
+        "line": 51
+      },
+      "detail": "The exact rendered-binding case passed on its first Chromium attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "the drawer New Account control requests and renders the account form"
+      ]
     }
   ],
   "gaps": [
@@ -152845,32 +152956,12 @@
       "security": false
     },
     {
-      "id": "GAP-UI-NAV-NEW-ACCOUNT-B-HEADER-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-NAV-NEW-ACCOUNT-B-HEADER-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-UI-NAV-NEW-ACCOUNT-B-HEADER-REJECTION-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-NAV-NEW-ACCOUNT-B-HEADER-REJECTION-BROWSER-WIRING"
       ],
       "category": "resolve_undefined_contract",
       "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-NAV-NEW-ACCOUNT-B-DRAWER-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-NAV-NEW-ACCOUNT-B-DRAWER-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for account/create in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
       "blocking_ids": [],
       "security": false
     },
@@ -167527,6 +167618,25 @@
       "artifact_sha256": "1725b7fad183bff276faad920c1ef8fad7227d66fa1e54213d80addec8754380",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.ChQibz-20261208T144913Z/junit.xml",
       "case_artifact_sha256": "f8134933846bc25d56cd9e68a808535ae236d7d9c612ebc8d7b9c2b1f3bca757"
+    },
+    {
+      "id": "RUN-UI-WIRING-NEW-ACCOUNT-20261208",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WIRING .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Reporting-only run on the recorded revision with working-tree browser test changes. All six Chromium cases and all 359 harness tests passed. The runner verified two sanitized artifacts.",
+      "artifact": "tests/ui/summaries/tier-wiring/sp-ui-smoke.7ZlmsY-20261208T145535Z/run-summary.json",
+      "commit": "480cfb5f63eed56a7c5bd6397c7cbdbba3386f2d",
+      "external_run_id": "sp-ui-smoke.7ZlmsY-20261208T145535Z",
+      "artifact_sha256": "48a028358e42333e970b5314d4af6450394d1792eb2f2aad4698cce9dc3bcc0d",
+      "case_artifact": "tests/ui/summaries/tier-wiring/sp-ui-smoke.7ZlmsY-20261208T145535Z/junit.xml",
+      "case_artifact_sha256": "609d9e7b042a8724255ec229c117df57e7423b73060efa50c6e1e7e95b67d43f"
     }
   ],
   "unmapped_routes": [

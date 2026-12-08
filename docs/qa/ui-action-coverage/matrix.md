@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 59 original inventory entries, 43 additional entries, 237 binding records and 162 resolved controller mappings out of 162 action records.
 
-1365 scenarios, 1365 verification requirements and 739 assertion-mapped test cases.
+1365 scenarios, 1365 verification requirements and 741 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,8 +34,8 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 780 | 1197 | 65.2% | 780 | 166 | 0 | 142 | 105 | 0 | 79 | 89 | 4 |
-| Execution-verified requirements | 780 | 1197 | 65.2% | 780 | 166 | 0 | 142 | 105 | 0 | 79 | 89 | 4 |
+| All requirements | 782 | 1197 | 65.3% | 782 | 165 | 0 | 141 | 105 | 0 | 79 | 89 | 4 |
+| Execution-verified requirements | 782 | 1197 | 65.3% | 782 | 165 | 0 | 141 | 105 | 0 | 79 | 89 | 4 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts | 170 | 233 | 73.0% | 170 | 19 | 0 | 19 | 21 | 0 | 17 | 4 | 4 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -46,13 +46,13 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
 | module / configuration | 0 | 33 | 0.0% | 0 | 18 | 0 | 9 | 6 | 0 | 10 | 0 | 0 |
 | module / shared | 22 | 83 | 26.5% | 22 | 32 | 0 | 15 | 14 | 0 | 15 | 15 | 0 |
-| module / shell | 18 | 76 | 23.7% | 18 | 19 | 0 | 12 | 27 | 0 | 0 | 8 | 0 |
+| module / shell | 20 | 76 | 26.3% | 20 | 18 | 0 | 11 | 27 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 19 | 145 | 13.1% | 19 | 66 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| priority / P1 | 642 | 686 | 93.6% | 642 | 4 | 0 | 10 | 30 | 0 | 0 | 55 | 0 |
+| priority / P1 | 644 | 686 | 93.9% | 644 | 3 | 0 | 9 | 30 | 0 | 0 | 55 | 0 |
 | priority / P2 | 64 | 225 | 28.4% | 64 | 53 | 0 | 56 | 48 | 0 | 0 | 15 | 4 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
-| testing_layer / browser_wiring | 287 | 426 | 67.4% | 287 | 12 | 0 | 67 | 57 | 0 | 62 | 31 | 3 |
+| testing_layer / browser_wiring | 289 | 426 | 67.8% | 289 | 11 | 0 | 66 | 57 | 0 | 62 | 31 | 3 |
 | testing_layer / browser_write | 67 | 72 | 93.1% | 67 | 1 | 0 | 4 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 6 | 16 | 37.5% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 1 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -89,14 +89,14 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 215 | 347 | 62.0% | 215 | 74 | 0 | 47 | 7 | 0 | 31 | 15 | 4 |
+| scenario_type / success | 217 | 347 | 62.5% | 217 | 73 | 0 | 46 | 7 | 0 | 31 | 15 | 4 |
 | scenario_type / transport | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | php_http / success | 95 | 155 | 61.3% | 95 | 57 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 62 | 152 | 40.8% | 62 | 29 | 0 | 17 | 44 | 0 | 0 | 10 | 0 |
-| browser_wiring / success | 119 | 181 | 65.7% | 119 | 11 | 0 | 41 | 7 | 0 | 31 | 8 | 3 |
+| browser_wiring / success | 121 | 181 | 66.9% | 121 | 10 | 0 | 40 | 7 | 0 | 31 | 8 | 3 |
 | browser_wiring / rejection | 100 | 177 | 56.5% | 100 | 1 | 0 | 26 | 50 | 0 | 31 | 10 | 0 |
 
 ## Execution status by testing layer
@@ -105,7 +105,7 @@ A case result establishes execution of the mapped test. Structural status record
 
 | Layer | Passed | Failed | Skipped | Blocked | Not run | Unknown |
 | --- | --- | --- | --- | --- | --- | --- |
-| browser_wiring | 297 | 0 | 0 | 0 | 222 | 0 |
+| browser_wiring | 298 | 0 | 0 | 0 | 221 | 0 |
 | browser_write | 67 | 0 | 0 | 0 | 26 | 0 |
 | javascript | 10 | 0 | 0 | 0 | 16 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
@@ -138,8 +138,8 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-NAV-HOME-SEARCH | shell | UI-NAV-HOME-SEARCH-B-LOGO · button.sp-brand-home | ACT-GET-ACCOUNT-INDEX | partial | missing / undefined | partial | undefined | partial | P2 | GAP-ACT-GET-ACCOUNT-INDEX-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNT-INDEX-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-INDEX-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-HOME-SEARCH-B-LOGO-SUCCESS-BROWSER-WIRING GAP-UI-NAV-HOME-SEARCH-B-LOGO-REJECTION-BROWSER-WIRING |
 | UI-NAV-HOME-SEARCH | shell | UI-NAV-HOME-SEARCH-B-MENU · #btn-1 | ACT-GET-ACCOUNT-INDEX | partial | missing / undefined | missing | undefined | partial | P2 | GAP-ACT-GET-ACCOUNT-INDEX-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNT-INDEX-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-INDEX-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-HOME-SEARCH-B-MENU-SUCCESS-BROWSER-WIRING GAP-UI-NAV-HOME-SEARCH-B-MENU-REJECTION-BROWSER-WIRING |
 | UI-NAV-HOME-SEARCH | shell | UI-NAV-HOME-SEARCH-B-DRAWER · #btn-drawer-1 | ACT-GET-ACCOUNT-INDEX | partial | missing / undefined | missing | undefined | partial | P2 | GAP-ACT-GET-ACCOUNT-INDEX-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNT-INDEX-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-INDEX-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-HOME-SEARCH-B-DRAWER-SUCCESS-BROWSER-WIRING GAP-UI-NAV-HOME-SEARCH-B-DRAWER-REJECTION-BROWSER-WIRING |
-| UI-NAV-NEW-ACCOUNT | shell | UI-NAV-NEW-ACCOUNT-B-HEADER · #btn-4 | ACT-GET-ACCOUNT-CREATE | covered | partial | partial | undefined | partial | P1 | GAP-ACT-GET-ACCOUNT-CREATE-REJECTION-PHP-HTTP GAP-UI-NAV-NEW-ACCOUNT-B-HEADER-SUCCESS-BROWSER-WIRING GAP-UI-NAV-NEW-ACCOUNT-B-HEADER-REJECTION-BROWSER-WIRING |
-| UI-NAV-NEW-ACCOUNT | shell | UI-NAV-NEW-ACCOUNT-B-DRAWER · #btn-drawer-4 | ACT-GET-ACCOUNT-CREATE | covered | partial | missing | undefined | partial | P1 | GAP-ACT-GET-ACCOUNT-CREATE-REJECTION-PHP-HTTP GAP-UI-NAV-NEW-ACCOUNT-B-DRAWER-SUCCESS-BROWSER-WIRING GAP-UI-NAV-NEW-ACCOUNT-B-DRAWER-REJECTION-BROWSER-WIRING |
+| UI-NAV-NEW-ACCOUNT | shell | UI-NAV-NEW-ACCOUNT-B-HEADER · #btn-4 | ACT-GET-ACCOUNT-CREATE | covered | partial | covered | undefined | partial | P1 | GAP-ACT-GET-ACCOUNT-CREATE-REJECTION-PHP-HTTP GAP-UI-NAV-NEW-ACCOUNT-B-HEADER-REJECTION-BROWSER-WIRING |
+| UI-NAV-NEW-ACCOUNT | shell | UI-NAV-NEW-ACCOUNT-B-DRAWER · #btn-drawer-4 | ACT-GET-ACCOUNT-CREATE | covered | partial | covered | undefined | partial | P1 | GAP-ACT-GET-ACCOUNT-CREATE-REJECTION-PHP-HTTP GAP-UI-NAV-NEW-ACCOUNT-B-DRAWER-REJECTION-BROWSER-WIRING |
 | UI-NAV-NOTIFICATIONS | shell | UI-NAV-NOTIFICATIONS-B-HEADER · #notifications | ACT-GET-NOTIFICATION-INDEX | covered | partial | covered | undefined | partial | P2 | GAP-ACT-GET-NOTIFICATION-INDEX-REJECTION-PHP-HTTP GAP-ACT-GET-NOTIFICATION-INDEX-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-NOTIFICATIONS-B-HEADER-REJECTION-BROWSER-WIRING |
 | UI-NAV-NOTIFICATIONS | shell | UI-NAV-NOTIFICATIONS-B-DRAWER · #notifications-drawer | ACT-GET-NOTIFICATION-INDEX | covered | partial | covered | undefined | partial | P2 | GAP-ACT-GET-NOTIFICATION-INDEX-REJECTION-PHP-HTTP GAP-ACT-GET-NOTIFICATION-INDEX-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-NOTIFICATIONS-B-DRAWER-REJECTION-BROWSER-WIRING |
 | UI-NAV-USER-PREFS | shell | UI-NAV-USER-PREFS-B-HEADER · #btnPrefs | ACT-GET-USERSETTINGSMANAGER-INDEX | partial | partial | partial | undefined | partial | P2 | GAP-ACT-GET-USERSETTINGSMANAGER-INDEX-SUCCESS-PHP-HTTP GAP-ACT-GET-USERSETTINGSMANAGER-INDEX-REJECTION-PHP-HTTP GAP-ACT-GET-USERSETTINGSMANAGER-INDEX-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-USER-PREFS-B-HEADER-SUCCESS-BROWSER-WIRING GAP-UI-NAV-USER-PREFS-B-HEADER-REJECTION-BROWSER-WIRING |
@@ -1107,6 +1107,8 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-CLIENTEDIT-WRITE-SPEC-TS-OPEN-SUCCESS | [tests/ui/specs/clientEdit.write.spec.ts:82](../../../tests/ui/specs/clientEdit.write.spec.ts#L82) | WRITE reporting-only clientEdit.write.spec.ts | The rendered row control sends an AJAX GET for its Client ID. The HTTP 200 OK envelope contains the editor markup. The page shows the editor with the expected save binding, name, description and unchecked Global flag. |
 | TEST-CLIENTEDIT-WRITE-SPEC-TS-OPEN-REJECTION | [tests/ui/specs/clientEdit.write.spec.ts:93](../../../tests/ui/specs/clientEdit.write.spec.ts#L93) | WRITE reporting-only clientEdit.write.spec.ts | Delete the synthetic Client using the authorized route while leaving the grid row in place. Clicking its rendered Edit control sends the AJAX GET and yields HTTP 500 with the Client not found ERROR envelope. The error toast appears, the editor stays closed, and an independent authorized search finds no matching Client. |
 | TEST-TAGEDIT-WRITE-SPEC-TS-OPEN-REJECTION | [tests/ui/specs/tagEdit.write.spec.ts:81](../../../tests/ui/specs/tagEdit.write.spec.ts#L81) | WRITE reporting-only tagEdit.write.spec.ts | Delete a synthetic tag through the authorized route while retaining its grid row. Click its rendered Edit control and assert the exact AJAX GET, HTTP 200 ERROR envelope, error toast, closed editor, and retained grid row. An independent authorized tag search confirms absence. |
+| TEST-ADMINNAVIGATION-WIRING-NEW-ACCOUNT-HEADER | [tests/ui/specs/adminNavigation.wiring.spec.ts:51](../../../tests/ui/specs/adminNavigation.wiring.spec.ts#L51) | WIRING | Click #btn-4 and assert one GET account/create with HTTP 200. The in-shell account create contract checks the returned HTML, New Account title, create form routing attributes, and seeded linked-account option. |
+| TEST-ADMINNAVIGATION-WIRING-NEW-ACCOUNT-DRAWER | [tests/ui/specs/adminNavigation.wiring.spec.ts:51](../../../tests/ui/specs/adminNavigation.wiring.spec.ts#L51) | WIRING | Click #btn-drawer-4 and assert one GET account/create with HTTP 200. The in-shell account create contract checks the returned HTML, New Account title, create form routing attributes, and seeded linked-account option. |
 
 ## Execution
 
@@ -1775,6 +1777,7 @@ A case result establishes execution of the mapped test. Structural status record
 | ui-smoke.setup-20261208T144634Z-6 | `source .ai-cli/env.sh && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=tagEdit.write.spec.ts taskset -c 0-3 .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | blocked | 1 | — | tests/ui/summaries/tier-write/ui-smoke.setup-20261208T144634Z-6/run-summary.json | The sandbox denied Docker socket access. Image inspection failed and no browser cases ran. |
 | sp-ui-smoke.mpWvRJ-20261208T144731Z | `source .ai-cli/env.sh && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=tagEdit.write.spec.ts taskset -c 0-3 .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | failed | 1 | {'passed': 4, 'failed': 1, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.mpWvRJ-20261208T144731Z/run-summary.json | The elevated run passed 359 harness checks and four Chromium cases. The stale-row case reached tag/edit but received HTTP 200 where the initial test expected 500. |
 | sp-ui-smoke.ChQibz-20261208T144913Z | `source .ai-cli/env.sh && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=tagEdit.write.spec.ts taskset -c 0-3 .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 5, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.ChQibz-20261208T144913Z/run-summary.json | The corrected disposable reporting-only run passed 359 harness checks and five Chromium cases on their first attempts with no skips or retries. This was a partial WRITE selection on the working tree. |
+| sp-ui-smoke.7ZlmsY-20261208T145535Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WIRING .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 6, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-wiring/sp-ui-smoke.7ZlmsY-20261208T145535Z/run-summary.json | Reporting-only run on the recorded revision with working-tree browser test changes. All six Chromium cases and all 359 harness tests passed. The runner verified two sanitized artifacts. |
 
 ## Blockers and limits
 

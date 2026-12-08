@@ -96,7 +96,7 @@ TESTS_UI_ENABLED=true SP_UI_TIER=WIRING ./scripts/ui-smoke.sh
 The runner provisions the same isolated, runner-owned seeded instance used by
 the seeded tiers and retains evidence under `summaries/tier-wiring/`.
 
-Coverage is limited to the ACL-gated administrator menu entries declared by
+Coverage exercises ACL-gated shell menu entries declared by
 `LayoutHelper::getMenu` and dispatched by the `.btn-menu` handler in
 `public/js/app-triggers.js` through `getContent` in `public/js/app-actions.js`:
 
@@ -106,16 +106,16 @@ Coverage is limited to the ACL-gated administrator menu entries declared by
 | `#btn-5001` | `itemManager/index` |
 | `#btn-5003` | `securityManager/index` |
 | `#btn-config` | `configManager/index` |
+| `#btn-4` (header New Account) | `account/create` |
+| `#btn-drawer-4` (drawer New Account) | `account/create` |
 
 Each case clicks the actual shell menu control, requires exactly one GET Action
 request for the expected route, a successful HTTP response, and route-specific
-stable markup rendered inside `#content`. The selection makes no layout,
-visibility-only, active-state, viewport or translated-text assertions.
+stable markup rendered inside `#content`. The New Account cases also reuse the
+seeded account form contract to check the title and linked-account option.
 
-Excluded: Search and New Account are not ACL-gated administrator menu entries
-and remain outside this selection. Restricted-profile navigation and denied
-access are not asserted here; server-side authorization remains covered by
-backend/HTTP tests and is an explicit later gap for browser navigation.
+Search and restricted-profile navigation remain outside this selection.
+Backend HTTP tests cover server-side authorization.
 
 Verification on 2026-11-12: the targeted harness unit tests for this selection
 passed; the full `npm --prefix tests/ui run test:unit` run reported 296 passes
