@@ -605,32 +605,6 @@ Reviewed WIRING/WRITE and other committed browser specs for tag/edit in this bin
 - Blockers — —
 - Acceptance — Reviewed WIRING/WRITE and other committed browser specs for tag/edit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for tag/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for tag/saveCreate in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE
-- Traceability — REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-REJECTION-BROWSER-WIRING, GAP-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Tag/SaveCreateController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for tag/saveCreate in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for tag/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE
-- Traceability — REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Tag/SaveCreateController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for userSettingsGeneral/save
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.
@@ -749,21 +723,6 @@ Use the rendered control and assert dispatch, resulting UI and user feedback.
 - Sources — app/modules/web/Controllers/Account/CreateController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-triggers.js
 - Blockers — —
 - Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
-## P1 / functional / browser_write / administration
-
-### TASK-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for tag/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE
-- Traceability — REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-READ-BACK-BROWSER-WRITE, GAP-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/Tag/SaveCreateController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently. Record inspectable assertion evidence against each requirement ID.
 
 ## P1 / functional / browser_write / shell
 

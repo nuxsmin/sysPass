@@ -151,3 +151,115 @@ test('Tag Save shows a duplicate-name rejection and preserves the tag', async ({
     tracker.dispose();
   }
 });
+
+async function readTagRows(page: SessionPage['page'], sk: string, name: string) {
+  const response = await page.request.get('/index.php', {
+    params: { r: 'tag/search', sk, isAjax: '1', search: name },
+  });
+  expect(response.status()).toBe(200);
+  const result = await response.json();
+  expect(result.status).toBe('OK');
+  return page.evaluate((html: string) => {
+    const markup = new DOMParser().parseFromString(html, 'text/html');
+    return Array.from(markup.querySelectorAll('tr[data-item-id]'), (row) => ({
+      id: row.getAttribute('data-item-id'),
+      name: row.querySelector('td.cell-data')?.textContent?.trim(),
+    }));
+  }, result.data.html);
+}
+
+test('New Tag Save creates a tag and rejects a duplicate without changing it', async ({
+  sessionPage: { page, context, session },
+}) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  const name = `Synthetic Tag ${randomUUID().slice(0, 8)}`;
+  const saveRoute = 'tag/saveCreate';
+  const isRefresh = (request: Request) =>
+    request.method() === 'GET' && parseActionRoute(request.url()) === 'itemManager/index';
+  let refreshes = 0;
+  const recordRefresh = (request: Request) => {
+    if (isRefresh(request)) refreshes++;
+  };
+
+  try {
+    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.itemManager);
+    const security = await page.evaluate(() => {
+      const app = (0, eval)('sysPassApp');
+      return { sk: String(app.sk.get()), csrf: String(app.config.CSRF) };
+    });
+    const grid = page.locator('#data-table-tblTags');
+    const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
+    const panelId = await panel.getAttribute('id');
+    const tabIndex = await panel.getAttribute('data-tab-index');
+    expect(tabIndex).toBeTruthy();
+    await page.locator(`[data-tab-list] a[href="#${panelId}"]`).click();
+    expect(await readTagRows(page, security.sk, name)).toEqual([]);
+
+    const form = page.locator('#frmTags');
+    const input = form.locator('[name="name"]');
+    const save = page.locator('button[form="frmTags"]');
+    const openCreate = async () => {
+      const [opened] = await Promise.all([
+        page.waitForResponse((response) =>
+          response.request().method() === 'GET' && parseActionRoute(response.url()) === 'tag/create'),
+        panel.locator('[data-onclick="appMgmt/show"][data-action-route="tag/create"]').click(),
+      ]);
+      expect(opened.status()).toBe(200);
+      expect((await opened.json()).status).toBe('OK');
+      await expect(form).toHaveAttribute('data-onsubmit', 'appMgmt/save');
+      await expect(form).toHaveAttribute('data-action-route', saveRoute);
+      await input.fill(name);
+      await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
+    };
+    const submit = async () => {
+      const [response] = await Promise.all([
+        page.waitForResponse((response) =>
+          response.request().method() === 'POST' && parseActionRoute(response.url()) === saveRoute),
+        save.click(),
+      ]);
+      const request = response.request();
+      const payload = new URLSearchParams(request.postData() ?? '');
+      expect(payload.getAll('name')).toEqual([name]);
+      expect(payload.getAll('isAjax')).toEqual(['1']);
+      expect(Boolean(security.csrf) && request.headers()['x-csrf'] === security.csrf).toBe(true);
+      return response;
+    };
+
+    await openCreate();
+    const [saved, refreshed] = await Promise.all([
+      submit(),
+      page.waitForResponse((response) => isRefresh(response.request())),
+    ]);
+    expect(saved.status()).toBe(200);
+    const result = await saved.json();
+    expect(result).toEqual({ status: 'OK', description: 'Tag added', data: null });
+    await expect(page.locator('#toast-container .toast-success .toast-message')).toHaveText(result.description);
+    await expect(form).toBeHidden();
+    expect(refreshed.status()).toBe(200);
+    expect(new URL(refreshed.url()).searchParams.get('tabIndex')).toBe(tabIndex);
+    const row = grid.locator('tr[data-item-id]').filter({ has: page.getByText(name, { exact: true }) });
+    await expect(row).toHaveCount(1);
+    const id = await row.getAttribute('data-item-id');
+    expect(id).toMatch(/^\d+$/);
+    const persisted = await readTagRows(page, security.sk, name);
+    expect(persisted).toEqual([{ id, name }]);
+
+    await openCreate();
+    page.on('request', recordRefresh);
+    const submittedAt = Date.now();
+    const rejected = await submit();
+    expect(rejected.status()).toBe(200);
+    const error = await rejected.json();
+    expect(error).toEqual({ status: 'ERROR', description: 'Duplicated tag', data: null });
+    await expect(page.locator('#toast-container .toast-error .toast-message')).toContainText(error.description);
+    await tracker.waitForQuiet(submittedAt);
+    await expect(page.locator('#toast-container .toast-success')).toHaveCount(0);
+    await expect(form).toBeVisible();
+    await expect(input).toHaveValue(name);
+    expect(refreshes).toBe(0);
+    expect(await readTagRows(page, security.sk, name)).toEqual(persisted);
+  } finally {
+    page.off('request', recordRefresh);
+    tracker.dispose();
+  }
+});

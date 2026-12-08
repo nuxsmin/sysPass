@@ -92,6 +92,12 @@ detail menu. Detail success and intercepted error return to the search page
 through `GET account/index`. Dismissing either confirmation leaves its current
 view open. The independent search requests check absence or preservation.
 
+The [New Tag Save case](../../tests/ui/specs/tagEdit.write.spec.ts) opens the
+rendered form from the Tags tab, submits a synthetic name, and checks the
+success toast and refreshed row. A separate authorized `tag/search` finds the
+same tag by name and ID. Submitting the name again exercises the server's
+duplicate rejection and verifies that the draft and persisted row are preserved.
+
 The [Track Unlock case](../../tests/ui/specs/trackUnlock.write.spec.ts) uses two
 locked Tracks seeded by the disposable WRITE runner. It independently searches
 for the successfully unlocked Track, then confirms the rendered Track Clear

@@ -47422,16 +47422,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-TAG-SAVECREATE-RENDERED-WRITE"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-SUCCESS-BROWSER-WIRING-2",
+        "EV-TAG-SAVECREATE-SUCCESS-BROWSER-WIRING-SOURCE",
+        "EV-TAG-SAVECREATE-SUCCESS-BROWSER-WIRING-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "628df56779905dda6ba28e47fd66b1cbeb7300eb"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-REJECTION-BROWSER-WIRING",
@@ -47439,17 +47442,20 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-TAG-SAVECREATE-RENDERED-WRITE"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-REJECTION-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-REJECTION-BROWSER-WIRING-2",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-REJECTION-BROWSER-WIRING-3"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-REJECTION-BROWSER-WIRING-3",
+        "EV-TAG-SAVECREATE-REJECTION-BROWSER-WIRING-SOURCE",
+        "EV-TAG-SAVECREATE-REJECTION-BROWSER-WIRING-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "628df56779905dda6ba28e47fd66b1cbeb7300eb"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-READ-BACK-BROWSER-WRITE",
@@ -47457,16 +47463,19 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-TAG-SAVECREATE-RENDERED-WRITE"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-READ-BACK-BROWSER-WRITE-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-READ-BACK-BROWSER-WRITE-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-READ-BACK-BROWSER-WRITE-2",
+        "EV-TAG-SAVECREATE-READ-BACK-BROWSER-WRITE-SOURCE",
+        "EV-TAG-SAVECREATE-READ-BACK-BROWSER-WRITE-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "628df56779905dda6ba28e47fd66b1cbeb7300eb"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT-SUCCESS-BROWSER-WIRING",
@@ -67461,6 +67470,25 @@
       "requirement_ids": [
         "REQ-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-READ-BACK-BROWSER-WRITE"
+      ]
+    },
+    {
+      "id": "TEST-TAG-SAVECREATE-RENDERED-WRITE",
+      "locator": {
+        "path": "tests/ui/specs/tagEdit.write.spec.ts",
+        "line": 171
+      },
+      "case": "New Tag Save creates a tag and rejects a duplicate without changing it",
+      "layer": "browser_write",
+      "assertions": "Clicks Save on the rendered New Tag form and matches POST tag/saveCreate with the submitted name, AJAX flag and active CSRF header. Verifies HTTP 200 OK, the Tag added toast, dialog dismissal and refresh of the active Tags tab with the new row. Clicks the same rendered Save with the newly created name. Verifies real HTTP 200 with the exact Duplicated tag ERROR envelope, error toast, preserved draft and no success toast or manager refresh. A separate authorized tag/search returns the same single persisted row. An independent authorized GET tag/search verifies absence before submission, then returns HTTP 200 OK with exactly one row matching the new name and the numeric ID shown in the refreshed grid. Repeating the read after duplicate rejection returns the same row.",
+      "mocking": "Live requests with disposable synthetic data.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE reporting-only tagEdit.write.spec.ts",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-REJECTION-BROWSER-WIRING",
+        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-READ-BACK-BROWSER-WRITE"
       ]
     }
   ],
@@ -146826,6 +146854,114 @@
       "case_titles": [
         "rendered Track Unlock persists and a stale row reports real rejection"
       ]
+    },
+    {
+      "id": "EV-TAG-SAVECREATE-SUCCESS-BROWSER-WIRING-SOURCE",
+      "type": "source_inspection",
+      "commit": "628df56779905dda6ba28e47fd66b1cbeb7300eb",
+      "test_id": "TEST-TAG-SAVECREATE-RENDERED-WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/tagEdit.write.spec.ts",
+        "line": 229
+      },
+      "detail": "Clicks Save on the rendered New Tag form and matches POST tag/saveCreate with the submitted name, AJAX flag and active CSRF header. Verifies HTTP 200 OK, the Tag added toast, dialog dismissal and refresh of the active Tags tab with the new row.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TAG-SAVECREATE-SUCCESS-BROWSER-WIRING-RUN",
+      "type": "local_test_execution",
+      "commit": "628df56779905dda6ba28e47fd66b1cbeb7300eb",
+      "test_id": "TEST-TAG-SAVECREATE-RENDERED-WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-TAG-SAVECREATE-VERIFIED",
+      "locator": {
+        "path": "tests/ui/specs/tagEdit.write.spec.ts",
+        "line": 229
+      },
+      "detail": "All 359 harness checks and both synthetic fixture verifications passed. All three Chromium cases passed on the first attempt without retries, including the two Tag Edit regressions. The runner marks this reporting-only single-spec selection partial.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New Tag Save creates a tag and rejects a duplicate without changing it"
+      ]
+    },
+    {
+      "id": "EV-TAG-SAVECREATE-REJECTION-BROWSER-WIRING-SOURCE",
+      "type": "source_inspection",
+      "commit": "628df56779905dda6ba28e47fd66b1cbeb7300eb",
+      "test_id": "TEST-TAG-SAVECREATE-RENDERED-WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/tagEdit.write.spec.ts",
+        "line": 247
+      },
+      "detail": "Clicks the same rendered Save with the newly created name. Verifies real HTTP 200 with the exact Duplicated tag ERROR envelope, error toast, preserved draft and no success toast or manager refresh. A separate authorized tag/search returns the same single persisted row.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TAG-SAVECREATE-REJECTION-BROWSER-WIRING-RUN",
+      "type": "local_test_execution",
+      "commit": "628df56779905dda6ba28e47fd66b1cbeb7300eb",
+      "test_id": "TEST-TAG-SAVECREATE-RENDERED-WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-TAG-SAVECREATE-VERIFIED",
+      "locator": {
+        "path": "tests/ui/specs/tagEdit.write.spec.ts",
+        "line": 247
+      },
+      "detail": "All 359 harness checks and both synthetic fixture verifications passed. All three Chromium cases passed on the first attempt without retries, including the two Tag Edit regressions. The runner marks this reporting-only single-spec selection partial.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New Tag Save creates a tag and rejects a duplicate without changing it"
+      ]
+    },
+    {
+      "id": "EV-TAG-SAVECREATE-READ-BACK-BROWSER-WRITE-SOURCE",
+      "type": "source_inspection",
+      "commit": "628df56779905dda6ba28e47fd66b1cbeb7300eb",
+      "test_id": "TEST-TAG-SAVECREATE-RENDERED-WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/tagEdit.write.spec.ts",
+        "line": 244
+      },
+      "detail": "An independent authorized GET tag/search verifies absence before submission, then returns HTTP 200 OK with exactly one row matching the new name and the numeric ID shown in the refreshed grid. Repeating the read after duplicate rejection returns the same row.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TAG-SAVECREATE-READ-BACK-BROWSER-WRITE-RUN",
+      "type": "local_test_execution",
+      "commit": "628df56779905dda6ba28e47fd66b1cbeb7300eb",
+      "test_id": "TEST-TAG-SAVECREATE-RENDERED-WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-UI-WRITE-TAG-SAVECREATE-VERIFIED",
+      "locator": {
+        "path": "tests/ui/specs/tagEdit.write.spec.ts",
+        "line": 244
+      },
+      "detail": "All 359 harness checks and both synthetic fixture verifications passed. All three Chromium cases passed on the first attempt without retries, including the two Tag Edit regressions. The runner marks this reporting-only single-spec selection partial.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New Tag Save creates a tag and rejects a duplicate without changing it"
+      ]
     }
   ],
   "gaps": [
@@ -150636,36 +150772,6 @@
       ],
       "category": "add_ui_failure_test",
       "description": "Reviewed WIRING/WRITE and other committed browser specs for tag/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for tag/saveCreate in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently.",
       "blocking_ids": [],
       "security": false
     },
@@ -164161,6 +164267,44 @@
       "artifact_sha256": "31dd7f6fd3bed19955993a1617ea89e74bc4c7610bf9aa5d71147fe33ce62c8a",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.Sw81ue-20261208T050055Z/junit.xml",
       "case_artifact_sha256": "697d513df7cace45cf5e3f040c3d136daeac8a9302eafce4638896dfdfd00489"
+    },
+    {
+      "id": "RUN-UI-WRITE-TAG-SAVECREATE-DRAFT",
+      "command": "source .ai-cli/env.sh && export PATH=\"/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH\" && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=tagEdit.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 2,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The reporting-only WRITE run passed both Tag Edit cases. The new Tag Create case verified success and independent readback, then failed at the duplicate HTTP status assertion after receiving HTTP 200 instead of 400. The draft assertion was corrected to match the Tag contract.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.K5YC8T-20261208T050554Z/run-summary.json",
+      "commit": "628df56779905dda6ba28e47fd66b1cbeb7300eb",
+      "external_run_id": "sp-ui-smoke.K5YC8T-20261208T050554Z",
+      "artifact_sha256": "6c1e5ac6220807743c5105bbd766f6b4a01e52c6c1e7e6c4653ac5ff432ab2be",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.K5YC8T-20261208T050554Z/junit.xml",
+      "case_artifact_sha256": "95901dbf40a522f1113b8d1eccd3605a4fe686d7be18880849ddf6dfe0222b03"
+    },
+    {
+      "id": "RUN-UI-WRITE-TAG-SAVECREATE-VERIFIED",
+      "command": "source .ai-cli/env.sh && export PATH=\"/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH\" && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=tagEdit.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "All 359 harness checks and both synthetic fixture verifications passed. All three Chromium cases passed on the first attempt without retries, including the two Tag Edit regressions. The runner marks this reporting-only single-spec selection partial.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.qGxDPe-20261208T050710Z/run-summary.json",
+      "commit": "628df56779905dda6ba28e47fd66b1cbeb7300eb",
+      "external_run_id": "sp-ui-smoke.qGxDPe-20261208T050710Z",
+      "artifact_sha256": "490bcdcfd072705e5a40efead415e702c5c9d56bf90b10686f5ec732ec9b08e8",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.qGxDPe-20261208T050710Z/junit.xml",
+      "case_artifact_sha256": "cfaa987731f4090b25d8a0ff3319996b63133ec85991a289627a1904648a0158"
     }
   ],
   "unmapped_routes": [
