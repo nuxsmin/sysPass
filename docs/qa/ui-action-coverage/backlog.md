@@ -75,61 +75,20 @@ This broad rejection row does not identify a concrete non-authorization failure 
 - Blockers — —
 - Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. The route redirects anonymous requests and can cancel a pending sign-in. A completed session follows the sign-out branch. Confirm the intended anonymous and pending-session outcomes and any applicable authorization constraints before closing the exact-route requirement. The verified redirect and old-cookie readback cover completed-session success. Record inspectable assertion evidence against each requirement ID.
 
-## P1 / functional / browser_wiring / accounts
-
-### TASK-UI-ACC-COPY-B-ACCOUNT-COPY-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for account/copy
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-ACC-COPY-B-ACCOUNT-COPY
-- Traceability — REQ-UI-ACC-COPY-B-ACCOUNT-COPY-REJECTION-BROWSER-WIRING, GAP-UI-ACC-COPY-B-ACCOUNT-COPY-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/CopyController.php, app/modules/web/themes/material-blue/views/account/account-link.inc, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for account/requestAccess
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS
-- Traceability — REQ-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-REJECTION-BROWSER-WIRING, GAP-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/RequestAccessController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
 ## P1 / functional / browser_wiring / administration
 
 ### TASK-UI-ADM-ACCESS-SAVE-B-USER-CREATE-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for user/create
 
 Resolve the exact missing evidence described for this scenario.
 
-Reviewed WIRING/WRITE and other committed browser specs for user/create in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
+Exercise a real rejection of GET user/create through the rendered New User control and verify the returned error toast and absence of the editor. The existing duplicate-login browser case covers the separate save action.
 
 - Category and status — `add_ui_failure_test`, `open`
 - Scope — UI-ADM-ACCESS-SAVE-B-USER-CREATE
 - Traceability — REQ-UI-ADM-ACCESS-SAVE-B-USER-CREATE-REJECTION-BROWSER-WIRING, GAP-UI-ADM-ACCESS-SAVE-B-USER-CREATE-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/User/CreateController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for user/create in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-ACCESS-SAVE-B-USER-CREATE-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for user/create
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for user/create in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ADM-ACCESS-SAVE-B-USER-CREATE
-- Traceability — REQ-UI-ADM-ACCESS-SAVE-B-USER-CREATE-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-ACCESS-SAVE-B-USER-CREATE-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/User/CreateController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for user/create in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
+- Sources — app/modules/web/Controllers/User/CreateController.php, app/modules/web/Presenters/Helpers/Grid/UserGrid.php, public/js/app-actions.js
+- Blockers — BLOCK-USER-CREATE-OPEN-REJECTION-FIXTURE
+- Acceptance — Exercise a real rejection of GET user/create through the rendered New User control and verify the returned error toast and absence of the editor. The existing duplicate-login browser case covers the separate save action. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ADM-ACCESS-SAVE-B-USER-EDIT-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for user/edit
 
@@ -378,6 +337,34 @@ The rendered binding displays JSON ERROR feedback when the preferences write thr
 - Blockers — —
 - Acceptance — The rendered binding displays JSON ERROR feedback when the preferences write throws. The action defines no concrete, reproducible non-authorization rejection through this form. Define the failure and fixture before testing feedback and preservation of the saved preference. Record inspectable assertion evidence against each requirement ID.
 
+## P1 / functional / browser_wiring / accounts
+
+### TASK-UI-ACC-COPY-B-ACCOUNT-COPY-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for account/copy
+
+Confirm intended feedback and resulting state with a maintainer before writing a test.
+
+Use the rendered control and assert dispatch, resulting UI and user feedback.
+
+- Category and status — `resolve_undefined_contract`, `open`
+- Scope — UI-ACC-COPY-B-ACCOUNT-COPY
+- Traceability — REQ-UI-ACC-COPY-B-ACCOUNT-COPY-REJECTION-BROWSER-WIRING, GAP-UI-ACC-COPY-B-ACCOUNT-COPY-REJECTION-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/Account/CopyController.php, app/modules/web/themes/material-blue/views/account/account-link.inc, public/js/app-actions.js
+- Blockers — —
+- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for account/requestAccess
+
+Confirm intended feedback and resulting state with a maintainer before writing a test.
+
+Use the rendered control and assert dispatch, resulting UI and user feedback.
+
+- Category and status — `resolve_undefined_contract`, `open`
+- Scope — UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS
+- Traceability — REQ-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-REJECTION-BROWSER-WIRING, GAP-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-REJECTION-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/Account/RequestAccessController.php, public/js/app-actions.js
+- Blockers — —
+- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
+
 ## P1 / functional / browser_wiring / shell
 
 ### TASK-UI-NAV-LOGOUT-B-DRAWER-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for login/logout
@@ -603,7 +590,7 @@ This broad rejection row does not identify a concrete non-authorization failure 
 - Category and status — `resolve_undefined_contract`, `open`
 - Scope — UI-ADM-ACCESS-SAVE-B-USER-CREATE
 - Traceability — REQ-ACT-GET-USER-CREATE-REJECTION-PHP-HTTP, GAP-ACT-GET-USER-CREATE-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/User/CreateController.php, public/js/app-actions.js
+- Sources — app/modules/web/Controllers/User/CreateController.php, app/modules/web/Presenters/Helpers/Grid/UserGrid.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
 
@@ -3701,6 +3688,19 @@ Seeded fixture has an empty plugin list; rendered item controls need an isolated
 - Traceability — —
 - Sources — —
 - Blockers — BLOCK-PLUGIN
+- Acceptance — The approved run completes and the sanitized result is recorded against the assessed commit.
+
+### TASK-BLOCK-USER-CREATE-OPEN-REJECTION-FIXTURE · The current synthetic fixture has no reproducible server rejection for GET user/create while the rendered New User control is available. The duplicate-login case rejects POST user/saveCreate after the form opens.
+
+Arrange the documented isolated fixture or runner, then retain current run evidence.
+
+The current synthetic fixture has no reproducible server rejection for GET user/create while the rendered New User control is available. The duplicate-login case rejects POST user/saveCreate after the form opens.
+
+- Category and status — `resolve_environment_blocker`, `open`
+- Scope — environment
+- Traceability — —
+- Sources — —
+- Blockers — BLOCK-USER-CREATE-OPEN-REJECTION-FIXTURE
 - Acceptance — The approved run completes and the sanitized result is recorded against the assessed commit.
 
 ## Unassigned / functional / browser_wiring / authentication

@@ -5238,24 +5238,30 @@
     {
       "id": "UI-ADM-ACCESS-SAVE-B-USER-CREATE",
       "interaction_id": "UI-ADM-ACCESS-SAVE",
-      "trigger": "`#data-table-tblUsers [data-onclick=\"appMgmt/show\"]`, `#data-table-tblGroups ...`, `#data-table-tblProfiles ...`; forms `#frmUsers`, `#frmGroups`, `#frmProfile`",
+      "trigger": "Rendered New User control in the Users tab with data-onclick=\"appMgmt/show\" and data-action-route=\"user/create\"",
       "event": "click",
-      "context": "Create or edit a user, group or profile",
-      "handler": "`appMgmt.show` `public/js/app-actions.js:1221-1263`; `appMgmt.save` `1290-1296` then `tabs.save` `1166-1206`",
+      "context": "Open the New User form through Users and Accesses",
+      "handler": "`appMgmt.show`",
       "backend_action_ids": [
         "ACT-GET-USER-CREATE"
       ],
       "sources": [
         {
+          "path": "app/modules/web/Presenters/Helpers/Grid/UserGrid.php",
+          "line": 321
+        },
+        {
           "path": "public/js/app-actions.js",
-          "line": 1221
+          "line": 2144
         }
       ],
       "observed_at_runtime": null,
-      "preconditions": "`USER_*` 701-707, `USERGROUP_*`, `USERPROFILE_*`; admin app",
-      "request_sequence": null,
-      "success": "200 + form; then `OK` + refresh the active tab",
-      "failure": "JSON `ERROR` via `msg.out`; form stays open",
+      "preconditions": "Active session with `USER_CREATE`",
+      "request_sequence": [
+        "GET user/create"
+      ],
+      "success": "Click the rendered New User control in the Users tab. GET user/create returns HTTP 200 with application status OK and opens an editable #frmUsers bound to appMgmt/save and user/saveCreate.",
+      "failure": "If the opening GET returns a JSON ERROR, appMgmt.show displays the returned error and does not open the editor.",
       "cancellation": null
     },
     {
@@ -23070,7 +23076,7 @@
       "binding_id": "UI-ADM-ACCESS-SAVE-B-USER-CREATE",
       "backend_action_id": "ACT-GET-USER-CREATE",
       "category": "success",
-      "expected_outcome": "200 + form; then `OK` + refresh the active tab",
+      "expected_outcome": "Click the rendered New User control in the Users tab. GET user/create returns HTTP 200 with application status OK and opens an editable #frmUsers bound to appMgmt/save and user/saveCreate.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -23080,7 +23086,7 @@
       "binding_id": "UI-ADM-ACCESS-SAVE-B-USER-CREATE",
       "backend_action_id": "ACT-GET-USER-CREATE",
       "category": "rejection",
-      "expected_outcome": "JSON `ERROR` via `msg.out`; form stays open",
+      "expected_outcome": "If the opening GET returns a JSON ERROR, appMgmt.show displays the returned error and does not open the editor.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -45914,16 +45920,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USERCREATE-WRITE-SPEC-TS-SUCCESS-AND-READBACK"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-CREATE-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-CREATE-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-CREATE-SUCCESS-BROWSER-WIRING-2",
+        "EV-USER-CREATE-OPEN-BROWSER-REVIEWED",
+        "EV-USER-CREATE-OPEN-BROWSER-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCESS-SAVE-B-USER-CREATE-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "0e5c7b26358b472a4bca5a0700de020e446f7da6"
     },
     {
       "id": "REQ-UI-ADM-ACCESS-SAVE-B-USER-CREATE-REJECTION-BROWSER-WIRING",
@@ -65894,14 +65903,15 @@
       },
       "case": "New User Save closes the editor, refreshes the tab, and creates the user",
       "layer": "browser_wiring",
-      "assertions": "The fixture administrator opens the rendered New User control and clicks the Save button for #frmUsers. Assert a single POST to user/saveCreate with the submitted name, login, email, group and profile, and one encrypted RSA block per password field. Assert HTTP 200 and the exact User added OK envelope, a success toast with the returned description, a closed editor, and one refresh of the same Access Manager tab that shows the new user. An independent authorized user/search finds no matching login before Save and one row with a new ID, the expected name and login, and the selected group and profile after Save. An independent authorized user/view for that ID confirms the stored email.",
+      "assertions": "Click the rendered New User control in the Users tab. GET user/create returns HTTP 200 with application status OK and opens an editable #frmUsers bound to appMgmt/save and user/saveCreate. The fixture administrator opens the rendered New User control and clicks the Save button for #frmUsers. Assert a single POST to user/saveCreate with the submitted name, login, email, group and profile, and one encrypted RSA block per password field. Assert HTTP 200 and the exact User added OK envelope, a success toast with the returned description, a closed editor, and one refresh of the same Access Manager tab that shows the new user. An independent authorized user/search finds no matching login before Save and one row with a new ID, the expected name and login, and the selected group and profile after Save. An independent authorized user/view for that ID confirms the stored email.",
       "mocking": "No request interception. Live Web actions against disposable synthetic data.",
       "real_persistence": true,
       "independent_read_back": true,
       "selection": "WRITE reporting-only userCreate.write.spec.ts",
       "requirement_ids": [
         "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-SUCCESS-BROWSER-WIRING",
-        "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-READ-BACK-BROWSER-WRITE"
+        "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-READ-BACK-BROWSER-WRITE",
+        "REQ-UI-ADM-ACCESS-SAVE-B-USER-CREATE-SUCCESS-BROWSER-WIRING"
       ]
     },
     {
@@ -149310,6 +149320,42 @@
         "userGroupCreateFormEnforcesGroupManagementPermission with data set #1",
         "userGroupCreateFormEnforcesGroupManagementPermission with data set #2"
       ]
+    },
+    {
+      "id": "EV-USER-CREATE-OPEN-BROWSER-REVIEWED",
+      "type": "source_inspection",
+      "commit": "0e5c7b26358b472a4bca5a0700de020e446f7da6",
+      "test_id": "TEST-USERCREATE-WRITE-SPEC-TS-SUCCESS-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USER-CREATE-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/userCreate.write.spec.ts",
+        "line": 44
+      },
+      "run_id": null,
+      "detail": "Click the rendered New User control in the Users tab. GET user/create returns HTTP 200 with application status OK and opens an editable #frmUsers bound to appMgmt/save and user/saveCreate. The test fills the rendered name, login and email fields before submission.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USER-CREATE-OPEN-BROWSER-RUN",
+      "type": "local_test_execution",
+      "commit": "0e5c7b26358b472a4bca5a0700de020e446f7da6",
+      "test_id": "TEST-USERCREATE-WRITE-SPEC-TS-SUCCESS-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USER-CREATE-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/userCreate.write.spec.ts",
+        "line": 44
+      },
+      "run_id": "RUN-UI-WRITE-USER-SAVECREATE-SUCCESS",
+      "detail": "The retained summary and JUnit record a first-attempt Chromium pass for the case that asserts the live opening response and uses the rendered form. The runner summary is partial because the selection is a reporting-only subset.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New User Save closes the editor, refreshes the tab, and creates the user"
+      ]
     }
   ],
   "gaps": [
@@ -152574,23 +152620,15 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ADM-ACCESS-SAVE-B-USER-CREATE-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCESS-SAVE-B-USER-CREATE-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for user/create in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-UI-ADM-ACCESS-SAVE-B-USER-CREATE-REJECTION-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-ACCESS-SAVE-B-USER-CREATE-REJECTION-BROWSER-WIRING"
       ],
       "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for user/create in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
+      "description": "Exercise a real rejection of GET user/create through the rendered New User control and verify the returned error toast and absence of the editor. The existing duplicate-login browser case covers the separate save action.",
+      "blocking_ids": [
+        "BLOCK-USER-CREATE-OPEN-REJECTION-FIXTURE"
+      ],
       "security": false
     },
     {
@@ -153638,6 +153676,11 @@
     {
       "id": "BLOCK-PLUGIN",
       "description": "Seeded fixture has an empty plugin list; rendered item controls need an isolated installed-plugin fixture.",
+      "run_ids": []
+    },
+    {
+      "id": "BLOCK-USER-CREATE-OPEN-REJECTION-FIXTURE",
+      "description": "The current synthetic fixture has no reproducible server rejection for GET user/create while the rendered New User control is available. The duplicate-login case rejects POST user/saveCreate after the form opens.",
       "run_ids": []
     }
   ],

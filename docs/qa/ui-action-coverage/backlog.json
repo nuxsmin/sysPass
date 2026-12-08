@@ -273,6 +273,59 @@
     "status": "open"
   },
   {
+    "id": "TASK-UI-ADM-ACCESS-SAVE-B-USER-CREATE-BROWSER-WIRING-ADD-UI-FAILURE-TEST",
+    "category": "add_ui_failure_test",
+    "title": "Rejection for user/create",
+    "description": "Exercise a real rejection of GET user/create through the rendered New User control and verify the returned error toast and absence of the editor. The existing duplicate-login browser case covers the separate save action.",
+    "priority": "P1",
+    "remediation_priority": "functional",
+    "interaction_ids": [
+      "UI-ADM-ACCESS-SAVE"
+    ],
+    "binding_ids": [
+      "UI-ADM-ACCESS-SAVE-B-USER-CREATE"
+    ],
+    "backend_action_ids": [
+      "ACT-GET-USER-CREATE"
+    ],
+    "scenario_ids": [
+      "SCN-UI-ADM-ACCESS-SAVE-B-USER-CREATE-REJECTION"
+    ],
+    "requirement_ids": [
+      "REQ-UI-ADM-ACCESS-SAVE-B-USER-CREATE-REJECTION-BROWSER-WIRING"
+    ],
+    "gap_ids": [
+      "GAP-UI-ADM-ACCESS-SAVE-B-USER-CREATE-REJECTION-BROWSER-WIRING"
+    ],
+    "existing_evidence": [
+      "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-CREATE-REJECTION-BROWSER-WIRING-1",
+      "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-CREATE-REJECTION-BROWSER-WIRING-2"
+    ],
+    "missing": "Exercise a real rejection of GET user/create through the rendered New User control and verify the returned error toast and absence of the editor. The existing duplicate-login browser case covers the separate save action.",
+    "approach": "Resolve the exact missing evidence described for this scenario.",
+    "testing_layer": "browser_wiring",
+    "module": "administration",
+    "production_files": [
+      "app/modules/web/Controllers/User/CreateController.php",
+      "app/modules/web/Presenters/Helpers/Grid/UserGrid.php",
+      "public/js/app-actions.js"
+    ],
+    "existing_test_files": [],
+    "fixtures": [
+      "Disposable synthetic state and authorized fixture role"
+    ],
+    "dependencies": [],
+    "blockers": [
+      "BLOCK-USER-CREATE-OPEN-REJECTION-FIXTURE"
+    ],
+    "acceptance_criteria": [
+      "Exercise a real rejection of GET user/create through the rendered New User control and verify the returned error toast and absence of the editor. The existing duplicate-login browser case covers the separate save action.",
+      "Record inspectable assertion evidence against each requirement ID."
+    ],
+    "verification_commands": [],
+    "status": "open"
+  },
+  {
     "id": "TASK-UI-ACC-COPY-B-ACCOUNT-COPY-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT",
     "category": "resolve_undefined_contract",
     "title": "Rejection for account/copy",
@@ -362,106 +415,6 @@
     "blockers": [],
     "acceptance_criteria": [
       "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-UI-ADM-ACCESS-SAVE-B-USER-CREATE-BROWSER-WIRING-ADD-UI-FAILURE-TEST",
-    "category": "add_ui_failure_test",
-    "title": "Rejection for user/create",
-    "description": "Reviewed WIRING/WRITE and other committed browser specs for user/create in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-ACCESS-SAVE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ACCESS-SAVE-B-USER-CREATE"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-USER-CREATE"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ADM-ACCESS-SAVE-B-USER-CREATE-REJECTION"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ADM-ACCESS-SAVE-B-USER-CREATE-REJECTION-BROWSER-WIRING"
-    ],
-    "gap_ids": [
-      "GAP-UI-ADM-ACCESS-SAVE-B-USER-CREATE-REJECTION-BROWSER-WIRING"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-CREATE-REJECTION-BROWSER-WIRING-1",
-      "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-CREATE-REJECTION-BROWSER-WIRING-2"
-    ],
-    "missing": "Reviewed WIRING/WRITE and other committed browser specs for user/create in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_wiring",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/User/CreateController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Reviewed WIRING/WRITE and other committed browser specs for user/create in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-UI-ADM-ACCESS-SAVE-B-USER-CREATE-BROWSER-WIRING-ADD-UI-WIRING-TEST",
-    "category": "add_ui_wiring_test",
-    "title": "Success for user/create",
-    "description": "Reviewed WIRING/WRITE and other committed browser specs for user/create in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-ACCESS-SAVE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ACCESS-SAVE-B-USER-CREATE"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-USER-CREATE"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ADM-ACCESS-SAVE-B-USER-CREATE-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ADM-ACCESS-SAVE-B-USER-CREATE-SUCCESS-BROWSER-WIRING"
-    ],
-    "gap_ids": [
-      "GAP-UI-ADM-ACCESS-SAVE-B-USER-CREATE-SUCCESS-BROWSER-WIRING"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-CREATE-SUCCESS-BROWSER-WIRING-1",
-      "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-CREATE-SUCCESS-BROWSER-WIRING-2"
-    ],
-    "missing": "Reviewed WIRING/WRITE and other committed browser specs for user/create in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_wiring",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/User/CreateController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Reviewed WIRING/WRITE and other committed browser specs for user/create in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
@@ -2287,6 +2240,7 @@
     "module": "administration",
     "production_files": [
       "app/modules/web/Controllers/User/CreateController.php",
+      "app/modules/web/Presenters/Helpers/Grid/UserGrid.php",
       "public/js/app-actions.js"
     ],
     "existing_test_files": [],
@@ -15035,6 +14989,39 @@
     "dependencies": [],
     "blockers": [
       "BLOCK-PLUGIN"
+    ],
+    "acceptance_criteria": [
+      "The approved run completes and the sanitized result is recorded against the assessed commit."
+    ],
+    "verification_commands": [],
+    "status": "open"
+  },
+  {
+    "id": "TASK-BLOCK-USER-CREATE-OPEN-REJECTION-FIXTURE",
+    "category": "resolve_environment_blocker",
+    "title": "The current synthetic fixture has no reproducible server rejection for GET user/create while the rendered New User control is available. The duplicate-login case rejects POST user/saveCreate after the form opens.",
+    "description": "The current synthetic fixture has no reproducible server rejection for GET user/create while the rendered New User control is available. The duplicate-login case rejects POST user/saveCreate after the form opens.",
+    "priority": null,
+    "remediation_priority": "dependency",
+    "interaction_ids": [],
+    "binding_ids": [],
+    "backend_action_ids": [],
+    "scenario_ids": [],
+    "requirement_ids": [],
+    "gap_ids": [],
+    "existing_evidence": [],
+    "missing": "The current synthetic fixture has no reproducible server rejection for GET user/create while the rendered New User control is available. The duplicate-login case rejects POST user/saveCreate after the form opens.",
+    "approach": "Arrange the documented isolated fixture or runner, then retain current run evidence.",
+    "testing_layer": "environment",
+    "module": "shared",
+    "production_files": [],
+    "existing_test_files": [],
+    "fixtures": [
+      "Isolated synthetic fixtures"
+    ],
+    "dependencies": [],
+    "blockers": [
+      "BLOCK-USER-CREATE-OPEN-REJECTION-FIXTURE"
     ],
     "acceptance_criteria": [
       "The approved run completes and the sanitized result is recorded against the assessed commit."
