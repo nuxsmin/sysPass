@@ -120,27 +120,14 @@ Exercise a real rejection of GET userGroup/create through the rendered New Group
 
 Resolve the exact missing evidence described for this scenario.
 
-Reviewed WIRING/WRITE and other committed browser specs for userProfile/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
+Exercise a real rejection of GET userProfile/edit/{id} through the rendered Edit Profile control. Confirm the returned error and resulting editor state. The duplicate-name browser case rejects POST userProfile/saveEdit/{id} after the editor opens.
 
 - Category and status — `add_ui_failure_test`, `open`
 - Scope — UI-ADM-ACCESS-SAVE-B-USERPROFILE-EDIT
 - Traceability — REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-EDIT-REJECTION-BROWSER-WIRING, GAP-UI-ADM-ACCESS-SAVE-B-USERPROFILE-EDIT-REJECTION-BROWSER-WIRING
 - Sources — app/modules/web/Controllers/UserProfile/EditController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for userProfile/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-ACCESS-SAVE-B-USERPROFILE-EDIT-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for userProfile/edit
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for userProfile/edit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ADM-ACCESS-SAVE-B-USERPROFILE-EDIT
-- Traceability — REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-EDIT-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-ACCESS-SAVE-B-USERPROFILE-EDIT-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/UserProfile/EditController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for userProfile/edit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
+- Blockers — BLOCK-USERPROFILE-EDIT-OPEN-REJECTION-FIXTURE
+- Acceptance — Exercise a real rejection of GET userProfile/edit/{id} through the rendered Edit Profile control. Confirm the returned error and resulting editor state. The duplicate-name browser case rejects POST userProfile/saveEdit/{id} after the editor opens. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for eventlog/clear
 
@@ -3623,6 +3610,19 @@ The current disposable fixture has no reproducible server rejection for GET user
 - Traceability — —
 - Sources — —
 - Blockers — BLOCK-USERGROUP-CREATE-OPEN-REJECTION-FIXTURE
+- Acceptance — The approved run completes and the sanitized result is recorded against the assessed commit.
+
+### TASK-BLOCK-USERPROFILE-EDIT-OPEN-REJECTION-FIXTURE · The browser inventory expects the form to stay open, but appMgmt/show only opens a form after a successful GET. Confirm the opening rejection contract and provide a reproducible synthetic case through the rendered Edit Profile control, such as a stale row for a profile removed after the grid loads.
+
+Arrange the documented isolated fixture or runner, then retain current run evidence.
+
+The browser inventory expects the form to stay open, but appMgmt/show only opens a form after a successful GET. Confirm the opening rejection contract and provide a reproducible synthetic case through the rendered Edit Profile control, such as a stale row for a profile removed after the grid loads.
+
+- Category and status — `resolve_environment_blocker`, `open`
+- Scope — environment
+- Traceability — —
+- Sources — —
+- Blockers — BLOCK-USERPROFILE-EDIT-OPEN-REJECTION-FIXTURE
 - Acceptance — The approved run completes and the sanitized result is recorded against the assessed commit.
 
 ## Unassigned / functional / browser_wiring / authentication

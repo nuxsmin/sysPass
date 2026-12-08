@@ -46387,16 +46387,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USERPROFILEEDIT-WRITE-SPEC-TS-DUPLICATE-REJECTION-AND-READBACK"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-EDIT-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-EDIT-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-EDIT-SUCCESS-BROWSER-WIRING-2",
+        "EV-USERPROFILE-EDIT-OPEN-BROWSER-REVIEWED",
+        "EV-USERPROFILE-EDIT-OPEN-BROWSER-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCESS-SAVE-B-USERPROFILE-EDIT-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "c8eeb4a54422db13b479656479d9e70c9ad2f613"
     },
     {
       "id": "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-EDIT-REJECTION-BROWSER-WIRING",
@@ -55145,7 +55148,7 @@
       },
       "case": "Edit Profile Save rejects a duplicate name and persists a corrected edit",
       "layer": "browser_wiring",
-      "assertions": "Clicking Save in the rendered profile editor sends one authenticated POST to the exact profile ID with the corrected name and selected permission. HTTP 200 OK renders the success toast, closes the editor, updates the row, and refreshes the same tab once. Submitting the seeded profile name on the synthetic copy receives the live HTTP 200 ERROR envelope. The error toast appears and Save stays enabled with the name and permission draft retained and no tab refresh. Independent authorized reads confirm preservation of both profiles. After the rendered Save, a fresh authorized userProfile/edit GET for the same ID shows the corrected name and enabled account-view permission. A separate read confirms the other profile is unchanged. Clicking Save in the rendered New Profile form sends one authenticated POST with the unique name and tag management permission. The exact HTTP 200 OK response produces the matching toast, closes the form and refreshes the same tab once. Submitting the seeded profile name sends one live POST and receives HTTP 200 ERROR with Duplicated profile name and null data. The error toast appears, draft name and permission are preserved, and Save stays enabled without a success toast or tab refresh. An independent search finds the original ID only and a fresh authorized read confirms its settings. An independent search confirms the synthetic name is absent before submission, then finds exactly one new ID after Save. A fresh authorized edit GET for that ID verifies the submitted name and tag management permission. Clicking the rendered New Profile control in the Profiles tab dispatches GET userProfile/create, returns HTTP 200 with application status OK, and renders #frmProfile bound to appMgmt/save and POST userProfile/saveCreate.",
+      "assertions": "Clicking Save in the rendered profile editor sends one authenticated POST to the exact profile ID with the corrected name and selected permission. HTTP 200 OK renders the success toast, closes the editor, updates the row, and refreshes the same tab once. Submitting the seeded profile name on the synthetic copy receives the live HTTP 200 ERROR envelope. The error toast appears and Save stays enabled with the name and permission draft retained and no tab refresh. Independent authorized reads confirm preservation of both profiles. After the rendered Save, a fresh authorized userProfile/edit GET for the same ID shows the corrected name and enabled account-view permission. A separate read confirms the other profile is unchanged. Clicking Save in the rendered New Profile form sends one authenticated POST with the unique name and tag management permission. The exact HTTP 200 OK response produces the matching toast, closes the form and refreshes the same tab once. Submitting the seeded profile name sends one live POST and receives HTTP 200 ERROR with Duplicated profile name and null data. The error toast appears, draft name and permission are preserved, and Save stays enabled without a success toast or tab refresh. An independent search finds the original ID only and a fresh authorized read confirms its settings. An independent search confirms the synthetic name is absent before submission, then finds exactly one new ID after Save. A fresh authorized edit GET for that ID verifies the submitted name and tag management permission. Clicking the rendered New Profile control in the Profiles tab dispatches GET userProfile/create, returns HTTP 200 with application status OK, and renders #frmProfile bound to appMgmt/save and POST userProfile/saveCreate. Clicking Edit Profile on the rendered synthetic row sends GET userProfile/edit/{id}. HTTP 200 OK renders the populated editor with the item-specific POST save route and appMgmt/save binding. The corrected Save shows Profile updated, closes the editor, and refreshes the same tab once. A fresh authorized edit GET confirms the updated name and permissions.",
       "mocking": "Live Web requests with an administrator and a disposable synthetic profile. Direct APIRequestContext calls handle cleanup and independent reads.",
       "real_persistence": true,
       "independent_read_back": true,
@@ -55158,7 +55161,8 @@
         "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-REJECTION-BROWSER-WIRING",
         "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-READ-BACK-BROWSER-WRITE",
         "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-SUCCESS-BROWSER-WIRING",
-        "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-REJECTION-BROWSER-WIRING"
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-CREATE-REJECTION-BROWSER-WIRING",
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-EDIT-SUCCESS-BROWSER-WIRING"
       ]
     },
     {
@@ -149690,6 +149694,42 @@
       "case_titles": [
         "Edit Profile Save rejects a duplicate name and persists a corrected edit"
       ]
+    },
+    {
+      "id": "EV-USERPROFILE-EDIT-OPEN-BROWSER-REVIEWED",
+      "type": "source_inspection",
+      "commit": "c8eeb4a54422db13b479656479d9e70c9ad2f613",
+      "test_id": "TEST-USERPROFILEEDIT-WRITE-SPEC-TS-DUPLICATE-REJECTION-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-EDIT-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/userProfileEdit.write.spec.ts",
+        "line": 158
+      },
+      "run_id": null,
+      "detail": "Clicking Edit Profile on the rendered synthetic row sends GET userProfile/edit/{id}. HTTP 200 OK renders the populated editor with the item-specific POST save route and appMgmt/save binding. The corrected Save shows Profile updated, closes the editor, and refreshes the same tab once. A fresh authorized edit GET confirms the updated name and permissions.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERPROFILE-EDIT-OPEN-BROWSER-RUN",
+      "type": "local_test_execution",
+      "commit": "c8eeb4a54422db13b479656479d9e70c9ad2f613",
+      "test_id": "TEST-USERPROFILEEDIT-WRITE-SPEC-TS-DUPLICATE-REJECTION-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-EDIT-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/userProfileEdit.write.spec.ts",
+        "line": 11
+      },
+      "run_id": "RUN-UI-WRITE-USERPROFILE-CREATE-20261208",
+      "detail": "The retained summary and JUnit record a first-attempt Chromium pass of the case containing the rendered Edit Profile and corrected Save assertions.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Edit Profile Save rejects a duplicate name and persists a corrected edit"
+      ]
     }
   ],
   "gaps": [
@@ -152970,23 +153010,15 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ADM-ACCESS-SAVE-B-USERPROFILE-EDIT-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-EDIT-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for userProfile/edit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-UI-ADM-ACCESS-SAVE-B-USERPROFILE-EDIT-REJECTION-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-ACCESS-SAVE-B-USERPROFILE-EDIT-REJECTION-BROWSER-WIRING"
       ],
       "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for userProfile/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
+      "description": "Exercise a real rejection of GET userProfile/edit/{id} through the rendered Edit Profile control. Confirm the returned error and resulting editor state. The duplicate-name browser case rejects POST userProfile/saveEdit/{id} after the editor opens.",
+      "blocking_ids": [
+        "BLOCK-USERPROFILE-EDIT-OPEN-REJECTION-FIXTURE"
+      ],
       "security": false
     },
     {
@@ -153949,6 +153981,11 @@
     {
       "id": "BLOCK-USERGROUP-CREATE-OPEN-REJECTION-FIXTURE",
       "description": "The current disposable fixture has no reproducible server rejection for GET userGroup/create while the rendered New Group control is available. The GET takes no group ID or draft fields. The existing HTTP permission denial is exercised by direct dispatch and provides no evidence of a click through the rendered control.",
+      "run_ids": []
+    },
+    {
+      "id": "BLOCK-USERPROFILE-EDIT-OPEN-REJECTION-FIXTURE",
+      "description": "The browser inventory expects the form to stay open, but appMgmt/show only opens a form after a successful GET. Confirm the opening rejection contract and provide a reproducible synthetic case through the rendered Edit Profile control, such as a stale row for a profile removed after the grid loads.",
       "run_ids": []
     }
   ],
