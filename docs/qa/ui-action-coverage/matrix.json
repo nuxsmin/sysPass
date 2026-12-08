@@ -38869,21 +38869,23 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-USERSETTINGSGENERALTEST-PHP-SAVEACCEPTSCHECKEDBROWSERCHECKBOX",
-        "TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERSETTINGSGENERALPERSISTSARBITRARYUNVALIDATEDTHEMELANGANDNEGATIVERESULTSPERPAGE"
+        "TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERSETTINGSGENERALPERSISTSARBITRARYUNVALIDATEDTHEMELANGANDNEGATIVERESULTSPERPAGE",
+        "TEST-USEROPERATIONSBOUNDARYTEST-PHP-USERSETTINGSGENERALACCEPTSUNVALIDATEDTHEMELANGANDNONPOSITIVERESULTSPERPAGE"
       ],
       "evidence_ids": [
         "EV-TEST-USERSETTINGSGENERALTEST-PHP-SAVEACCEPTSCHECKEDBROWSERCHECKBOX",
         "EV-TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERSETTINGSGENERALPERSISTSARBITRARYUNVALIDATEDTHEMELANGANDNEGATIVERESULTSPERPAGE",
         "EV-TEST-USERSETTINGSGENERALTEST-PHP-SAVEACCEPTSCHECKEDBROWSERCHECKBOX-CURRENT",
-        "EV-TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERSETTINGSGENERALPERSISTSARBITRARYUNVALIDATEDTHEMELANGANDNEGATIVERESULTSPERPAGE-CURRENT"
+        "EV-TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERSETTINGSGENERALPERSISTSARBITRARYUNVALIDATEDTHEMELANGANDNEGATIVERESULTSPERPAGE-CURRENT",
+        "EV-TEST-USEROPERATIONSBOUNDARYTEST-PHP-USERSETTINGSGENERALACCEPTSUNVALIDATEDTHEMELANGANDNONPOSITIVERESULTSPERPAGE-SOURCE-POST-USERSETTINGSGENERAL-SAVE",
+        "EV-TEST-USEROPERATIONSBOUNDARYTEST-PHP-USERSETTINGSGENERALACCEPTSUNVALIDATEDTHEMELANGANDNONPOSITIVERESULTSPERPAGE-RUN-POST-USERSETTINGSGENERAL-SAVE"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-USERSETTINGSGENERAL-SAVE-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "aa77daa270411f973a10128a7f5912ccad5ff6f2"
     },
     {
       "id": "REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-REJECTION-PHP-HTTP",
@@ -38914,15 +38916,21 @@
       "assessment_status": "partial",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES"
+        "TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES",
+        "TEST-USEROPERATIONSBOUNDARYTEST-PHP-USERSETTINGSGENERALACCEPTSUNVALIDATEDTHEMELANGANDNONPOSITIVERESULTSPERPAGE"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES",
-        "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES-RUN"
+        "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES-RUN",
+        "EV-TEST-USEROPERATIONSBOUNDARYTEST-PHP-USERSETTINGSGENERALACCEPTSUNVALIDATEDTHEMELANGANDNONPOSITIVERESULTSPERPAGE-SOURCE-POST-USERSETTINGSGENERAL-SAVE",
+        "EV-TEST-USEROPERATIONSBOUNDARYTEST-PHP-USERSETTINGSGENERALACCEPTSUNVALIDATEDTHEMELANGANDNONPOSITIVERESULTSPERPAGE-RUN-POST-USERSETTINGSGENERAL-SAVE",
+        "EV-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES-SOURCE-POST-USERSETTINGSGENERAL-SAVE",
+        "EV-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES-RUN-POST-USERSETTINGSGENERAL-SAVE"
       ],
       "gap_ids": [
         "GAP-ACT-POST-USERSETTINGSGENERAL-SAVE-AUTHORIZATION-PHP-HTTP"
-      ]
+      ],
+      "assessment_commit": "aa77daa270411f973a10128a7f5912ccad5ff6f2"
     },
     {
       "id": "REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-PERSISTENCE-PHP-DB",
@@ -68009,6 +68017,24 @@
       "requirement_ids": [
         "REQ-ACT-POST-TRACK-CLEAR-SUCCESS-PHP-HTTP",
         "REQ-ACT-POST-TRACK-CLEAR-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-USEROPERATIONSBOUNDARYTEST-PHP-USERSETTINGSGENERALACCEPTSUNVALIDATEDTHEMELANGANDNONPOSITIVERESULTSPERPAGE",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 682
+      },
+      "case": "userSettingsGeneralAcceptsUnvalidatedThemeLangAndNonPositiveResultsPerPage",
+      "layer": "php_http",
+      "assertions": "The dispatched POST returns HTTP 200 and the complete OK JSON envelope. The write port is called once with the signed-in user ID and the submitted theme, locale and results-per-page values.",
+      "mocking": "Synthetic session and mocked UserService.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-SUCCESS-PHP-HTTP",
+        "REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-AUTHORIZATION-PHP-HTTP"
       ]
     }
   ],
@@ -148751,6 +148777,80 @@
       "case_titles": [
         "unprivilegedUserIsDeniedEventlogIndexSearchAndTrackActionsUnderRealAcl"
       ]
+    },
+    {
+      "id": "EV-TEST-USEROPERATIONSBOUNDARYTEST-PHP-USERSETTINGSGENERALACCEPTSUNVALIDATEDTHEMELANGANDNONPOSITIVERESULTSPERPAGE-SOURCE-POST-USERSETTINGSGENERAL-SAVE",
+      "type": "source_inspection",
+      "commit": "aa77daa270411f973a10128a7f5912ccad5ff6f2",
+      "test_id": "TEST-USEROPERATIONSBOUNDARYTEST-PHP-USERSETTINGSGENERALACCEPTSUNVALIDATEDTHEMELANGANDNONPOSITIVERESULTSPERPAGE",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-SUCCESS-PHP-HTTP",
+        "REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 682
+      },
+      "detail": "The dispatched POST returns HTTP 200 and the complete OK JSON envelope. The write port is called once with the signed-in user ID and the submitted theme, locale and results-per-page values. The active session belongs to a non-admin with a blank profile.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-USEROPERATIONSBOUNDARYTEST-PHP-USERSETTINGSGENERALACCEPTSUNVALIDATEDTHEMELANGANDNONPOSITIVERESULTSPERPAGE-RUN-POST-USERSETTINGSGENERAL-SAVE",
+      "type": "local_test_execution",
+      "commit": "aa77daa270411f973a10128a7f5912ccad5ff6f2",
+      "test_id": "TEST-USEROPERATIONSBOUNDARYTEST-PHP-USERSETTINGSGENERALACCEPTSUNVALIDATEDTHEMELANGANDNONPOSITIVERESULTSPERPAGE",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-SUCCESS-PHP-HTTP",
+        "REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-HTTP-POST-USERSETTINGSGENERAL-SAVE",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 682
+      },
+      "detail": "The exact case passed in the scoped PHPUnit filter.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "userSettingsGeneralAcceptsUnvalidatedThemeLangAndNonPositiveResultsPerPage"
+      ]
+    },
+    {
+      "id": "EV-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES-SOURCE-POST-USERSETTINGSGENERAL-SAVE",
+      "type": "source_inspection",
+      "commit": "aa77daa270411f973a10128a7f5912ccad5ff6f2",
+      "test_id": "TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 292
+      },
+      "detail": "The exact POST provider case rejects both anonymous and incomplete sessions with an empty response body and no call to updatePreferencesById.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES-RUN-POST-USERSETTINGSGENERAL-SAVE",
+      "type": "local_test_execution",
+      "commit": "aa77daa270411f973a10128a7f5912ccad5ff6f2",
+      "test_id": "TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-HTTP-POST-USERSETTINGSGENERAL-SAVE",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 292
+      },
+      "detail": "The exact case passed in the scoped PHPUnit filter.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "anonymousAndIncompleteSessionsAreBlockedAcrossIdentityAndItemsRoutes with data set \"userSettingsGeneral/save\""
+      ]
     }
   ],
   "gaps": [
@@ -149675,16 +149775,6 @@
       "security": false
     },
     {
-      "id": "GAP-ACT-POST-USERSETTINGSGENERAL-SAVE-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-ACT-POST-USERSETTINGSGENERAL-SAVE-REJECTION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-REJECTION-PHP-HTTP"
@@ -149700,7 +149790,7 @@
         "REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-AUTHORIZATION-PHP-HTTP"
       ],
       "category": "extend_php_integration_assertions",
-      "description": "Explicit identityAndItemsRoutesProvider cases at line 103 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short.",
+      "description": "Anonymous and incomplete session rejection and the signed-in user write target are verified. The matrix lists USERSETTINGS_GENERAL (5011), which the ACL action catalog associates with userSettings/general. The save handler uses the shared session check and the HTTP test succeeds for an authenticated non-admin with a blank profile. Maintainer security review is needed to confirm the intended save authorization contract before closing this requirement.",
       "blocking_ids": [],
       "security": true
     },
@@ -166189,6 +166279,21 @@
       "artifact": null,
       "artifact_sha256": "5843fe001116e996024a466a7ea48aba5e253d5489fbb10df413689e6a581541",
       "commit": "5f99d4ff17dd15b382d44fdad18a86f83c8770fa"
+    },
+    {
+      "id": "RUN-PHP-HTTP-POST-USERSETTINGSGENERAL-SAVE",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --display-phpunit-notices --filter 'userSettingsGeneralAcceptsUnvalidatedThemeLangAndNonPositiveResultsPerPage|anonymousAndIncompleteSessionsAreBlockedAcrossIdentityAndItemsRoutes.*userSettingsGeneral/save|UserSettingsGeneralTest'",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHP 8.3.12 and PHPUnit 12.5.43. Five tests and 31 assertions passed with the scoped test edit on the recorded base commit. The sandboxed Docker access probe failed and the PHPUnit command ran with elevated sandbox permissions through the approved ephemeral PHP wrapper.",
+      "artifact": null,
+      "commit": "aa77daa270411f973a10128a7f5912ccad5ff6f2"
     }
   ],
   "unmapped_routes": [

@@ -706,9 +706,11 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
             UserService::class => $userService,
         ]);
 
-        $json = json_decode($res['body'], true, 512, JSON_THROW_ON_ERROR);
-        self::assertSame('OK', $json['status'] ?? null);
-        self::assertSame('Preferences updated', $json['description'] ?? null);
+        self::assertSame(200, $res['code']);
+        self::assertSame(
+            ['status' => 'OK', 'description' => 'Preferences updated', 'data' => null],
+            json_decode($res['body'], true, 512, JSON_THROW_ON_ERROR)
+        );
         self::assertNotNull($capturedPrefs);
         self::assertSame('../../nonexistent-theme', $capturedPrefs->getTheme());
         self::assertSame('xx_INVALID', $capturedPrefs->getLang());
