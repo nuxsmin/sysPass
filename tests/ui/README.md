@@ -179,10 +179,12 @@ The Tag spec checks that the rendered New Tag control sends an Ajax
 `GET tag/create` and opens the empty form bound to `tag/saveCreate`. A
 synthetic error response to the same click shows the error toast and keeps
 the Tags grid visible without a popup, save, or manager refresh.
-The spec also opens a synthetic tag through its rendered row action and
-verifies that Save shows success, refreshes the active tab and persists the
-rename in an independent edit read. A duplicate-name rejection returns
-HTTP 200 with an error envelope, keeps the form open, and preserves both
+The rendered Edit Tag control sends an Ajax `GET tag/edit/{id}` and opens
+the populated editor. Clicking a stale row after deleting its synthetic tag
+shows the server's error toast and leaves the editor closed. An independent
+search confirms the tag is absent. Save shows success, refreshes the active
+tab and persists the rename in an independent edit read. A duplicate-name
+rejection returns HTTP 200 with an error envelope, keeps the form open, and preserves both
 tags in separate authorized reads. Set `SP_UI_SPECS=tagEdit.write.spec.ts` to
 run this spec alone.
 

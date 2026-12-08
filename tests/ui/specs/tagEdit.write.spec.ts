@@ -6,14 +6,14 @@
  * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  */
 import { randomUUID } from 'node:crypto';
-import type { Request } from '@playwright/test';
+import type { Locator, Request } from '@playwright/test';
 
 import { FIXTURE } from '../src/fixture';
 import { ActionTracker, parseActionRoute } from '../src/readiness';
 import { expect, test, type SessionPage } from '../src/session';
 import { runTierBIndex, TIER_B_INDEX_CASES } from '../src/tier-b';
 
-async function openTagEdit({ page, session }: SessionPage, tracker: ActionTracker) {
+async function prepareTagRow({ page, session }: SessionPage, tracker: ActionTracker) {
   const suffix = randomUUID().slice(0, 8);
   const initialName = `E2E Tag ${suffix}`;
 
@@ -41,22 +41,67 @@ async function openTagEdit({ page, session }: SessionPage, tracker: ActionTracke
   await expect(row).toHaveCount(1);
   const id = await row.getAttribute('data-item-id') ?? '';
   expect(id).toMatch(/^\d+$/);
+
+  return { initialName, suffix, grid, tabIndex, row, id, security };
+}
+
+async function clickTagEdit(page: SessionPage['page'], row: Locator, id: string) {
   const [opened] = await Promise.all([
     page.waitForResponse((response) =>
       response.request().method() === 'GET'
       && new URL(response.url()).searchParams.get('r') === `tag/edit/${id}`),
     row.locator('[data-onclick="appMgmt/show"][data-action-route="tag/edit"]').click(),
   ]);
+  expect(new URL(opened.url()).searchParams.get('isAjax')).toBe('1');
+  return opened;
+}
+
+async function openTagEdit(sessionPage: SessionPage, tracker: ActionTracker) {
+  const { page } = sessionPage;
+  const fixture = await prepareTagRow(sessionPage, tracker);
+  const { initialName, row, id } = fixture;
+  const opened = await clickTagEdit(page, row, id);
   expect(opened.status()).toBe(200);
+  expect(await opened.json()).toEqual({
+    status: 'OK',
+    description: '',
+    data: { html: expect.stringContaining('id="frmTags"') },
+  });
 
   const form = page.locator('#frmTags');
   const saveRoute = `tag/saveEdit/${id}`;
+  await expect(form).toBeVisible();
   await expect(form).toHaveAttribute('data-onsubmit', 'appMgmt/save');
   await expect(form).toHaveAttribute('data-action-route', saveRoute);
   await expect(form.locator('[name="name"]')).toHaveValue(initialName);
 
-  return { initialName, suffix, grid, tabIndex, id, form, saveRoute, security };
+  return { ...fixture, form, saveRoute };
 }
+
+test('Tag Edit reports a missing tag from a stale row', async ({ sessionPage }) => {
+  const { page, context } = sessionPage;
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  try {
+    const { initialName, row, id, security } = await prepareTagRow(sessionPage, tracker);
+    const removed = await page.request.get('/index.php', {
+      headers: { 'X-CSRF': security.csrf },
+      params: { r: `tag/delete/${id}`, sk: security.sk, isAjax: '1' },
+    });
+    expect(removed.status()).toBe(200);
+    expect((await removed.json()).status).toBe('OK');
+
+    const rejected = await clickTagEdit(page, row, id);
+    expect(rejected.status()).toBe(200);
+    const result = await rejected.json();
+    expect(result).toEqual({ status: 'ERROR', description: 'Tag not found', data: null });
+    await expect(page.locator('#toast-container .toast-error .toast-message')).toContainText(result.description);
+    await expect(page.locator('#frmTags')).toHaveCount(0);
+    await expect(row).toBeVisible();
+    expect(await readTagRows(page, security.sk, initialName)).toEqual([]);
+  } finally {
+    tracker.dispose();
+  }
+});
 
 async function readTagName(page: SessionPage['page'], sk: string, id: string) {
   const read = await page.request.get('/index.php', {

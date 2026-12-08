@@ -23900,9 +23900,9 @@
       "binding_id": "UI-ADM-ITEMS-SAVE-B-TAG-EDIT",
       "backend_action_id": "ACT-GET-TAG-EDIT",
       "category": "success",
-      "expected_outcome": "200 + form; then `OK` + refresh the active tab",
+      "expected_outcome": "HTTP 200 OK with editor markup. The populated form opens and advertises the matching tag/saveEdit/{id} route.",
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "The GET action opens the editor. Its response is separate from the POST save action."
     },
     {
       "id": "SCN-UI-ADM-ITEMS-SAVE-B-TAG-EDIT-REJECTION",
@@ -23910,9 +23910,9 @@
       "binding_id": "UI-ADM-ITEMS-SAVE-B-TAG-EDIT",
       "backend_action_id": "ACT-GET-TAG-EDIT",
       "category": "rejection",
-      "expected_outcome": "JSON `ERROR` via `msg.out`; form stays open",
+      "expected_outcome": "Opening a deleted tag returns HTTP 200 with a Tag not found ERROR envelope. The error toast appears and the editor stays closed.",
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "The GET action opens the editor. Its response is separate from the POST save action."
     },
     {
       "id": "SCN-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-SUCCESS",
@@ -47584,16 +47584,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-TAGEDIT-WRITE-SPEC-TS-SAVE-AND-READBACK"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-TAG-EDIT-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-TAG-EDIT-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-TAG-EDIT-SUCCESS-BROWSER-WIRING-2",
+        "EV-TAG-EDIT-OPEN-SUCCESS-SOURCE",
+        "EV-TAG-EDIT-OPEN-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-SAVE-B-TAG-EDIT-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "f3d74d19df8e9eead762d684cfc59a2c4f3ba9a5"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-TAG-EDIT-REJECTION-BROWSER-WIRING",
@@ -47601,16 +47604,20 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-TAGEDIT-WRITE-SPEC-TS-OPEN-REJECTION"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-TAG-EDIT-REJECTION-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-TAG-EDIT-REJECTION-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-TAG-EDIT-REJECTION-BROWSER-WIRING-2",
+        "EV-TAG-EDIT-OPEN-REJECTION-SOURCE",
+        "EV-TAG-EDIT-OPEN-REJECTION-INITIAL",
+        "EV-TAG-EDIT-OPEN-REJECTION-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-SAVE-B-TAG-EDIT-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "f3d74d19df8e9eead762d684cfc59a2c4f3ba9a5"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-SUCCESS-BROWSER-WIRING",
@@ -66250,25 +66257,26 @@
       "id": "TEST-TAGEDIT-WRITE-SPEC-TS-SAVE-AND-READBACK",
       "locator": {
         "path": "tests/ui/specs/tagEdit.write.spec.ts",
-        "line": 74
+        "line": 119
       },
       "case": "Tag Save refreshes the active tab and persists the renamed tag",
       "layer": "browser_write",
-      "assertions": "Open the synthetic tag with its rendered Edit row action and click Save in #frmTags. POST tag/saveEdit/{id} carries the renamed tag. HTTP 200 OK produces the success toast, closes the form and refreshes the active tab with the renamed row. After the rendered Save, a separate authorized GET tag/edit/{id} returns the renamed tag in #frmTags for the same ID.",
+      "assertions": "Open the synthetic tag with its rendered Edit row action and click Save in #frmTags. POST tag/saveEdit/{id} carries the renamed tag. HTTP 200 OK produces the success toast, closes the form and refreshes the active tab with the renamed row. After the rendered Save, a separate authorized GET tag/edit/{id} returns the renamed tag in #frmTags for the same ID. The rendered Edit Tag control dispatches an AJAX GET for the exact tag ID. The HTTP 200 OK response contains the editor markup, and the bound form opens with the fixture name.",
       "mocking": "Live requests with disposable synthetic data.",
       "real_persistence": true,
       "independent_read_back": true,
       "selection": "WRITE reporting-only tagEdit.write.spec.ts",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT-SUCCESS-BROWSER-WIRING",
-        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT-READ-BACK-BROWSER-WRITE"
+        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT-READ-BACK-BROWSER-WRITE",
+        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-EDIT-SUCCESS-BROWSER-WIRING"
       ]
     },
     {
       "id": "TEST-TAGEDIT-WRITE-SPEC-TS-REJECTION-AND-PRESERVATION",
       "locator": {
         "path": "tests/ui/specs/tagEdit.write.spec.ts",
-        "line": 109
+        "line": 154
       },
       "case": "Tag Save shows a duplicate-name rejection and preserves the tag",
       "layer": "browser_wiring",
@@ -67687,7 +67695,7 @@
       "id": "TEST-TAG-SAVECREATE-RENDERED-WRITE",
       "locator": {
         "path": "tests/ui/specs/tagEdit.write.spec.ts",
-        "line": 171
+        "line": 216
       },
       "case": "New Tag Save creates a tag and rejects a duplicate without changing it",
       "layer": "browser_write",
@@ -67706,7 +67714,7 @@
       "id": "TEST-ADMIN-TAG-OPEN-SUCCESS-BROWSER",
       "locator": {
         "path": "tests/ui/specs/tagEdit.write.spec.ts",
-        "line": 171
+        "line": 216
       },
       "case": "New Tag Save creates a tag and rejects a duplicate without changing it",
       "layer": "browser_wiring",
@@ -67723,7 +67731,7 @@
       "id": "TEST-ADMIN-TAG-OPEN-REJECTION-BROWSER",
       "locator": {
         "path": "tests/ui/specs/tagEdit.write.spec.ts",
-        "line": 270
+        "line": 315
       },
       "case": "New Tag open shows the error and keeps the Tags grid",
       "layer": "browser_wiring",
@@ -68241,6 +68249,23 @@
       "selection": "WRITE reporting-only clientEdit.write.spec.ts",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-EDIT-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-TAGEDIT-WRITE-SPEC-TS-OPEN-REJECTION",
+      "locator": {
+        "path": "tests/ui/specs/tagEdit.write.spec.ts",
+        "line": 81
+      },
+      "case": "Tag Edit reports a missing tag from a stale row",
+      "layer": "browser_wiring",
+      "assertions": "Delete a synthetic tag through the authorized route while retaining its grid row. Click its rendered Edit control and assert the exact AJAX GET, HTTP 200 ERROR envelope, error toast, closed editor, and retained grid row. An independent authorized tag search confirms absence.",
+      "mocking": "Live requests with disposable synthetic data.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE reporting-only tagEdit.write.spec.ts",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-EDIT-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -149924,6 +149949,98 @@
       "case_titles": [
         "Client Edit reports a missing client from a stale row"
       ]
+    },
+    {
+      "id": "EV-TAG-EDIT-OPEN-SUCCESS-SOURCE",
+      "type": "source_inspection",
+      "commit": "f3d74d19df8e9eead762d684cfc59a2c4f3ba9a5",
+      "test_id": "TEST-TAGEDIT-WRITE-SPEC-TS-SAVE-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-EDIT-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/tagEdit.write.spec.ts",
+        "line": 119
+      },
+      "run_id": null,
+      "detail": "The rendered Edit Tag control dispatches AJAX GET tag/edit/{id} for the exact synthetic tag, receives HTTP 200 OK with editor markup, and opens the bound form populated with the fixture name.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TAG-EDIT-OPEN-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "f3d74d19df8e9eead762d684cfc59a2c4f3ba9a5",
+      "test_id": "TEST-TAGEDIT-WRITE-SPEC-TS-SAVE-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-EDIT-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/tagEdit.write.spec.ts",
+        "line": 119
+      },
+      "run_id": "RUN-UI-WRITE-TAG-EDIT-OPEN-VERIFICATION",
+      "detail": "The focused reporting-only WRITE run recorded this Chromium case as passed on its first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Tag Save refreshes the active tab and persists the renamed tag"
+      ]
+    },
+    {
+      "id": "EV-TAG-EDIT-OPEN-REJECTION-SOURCE",
+      "type": "source_inspection",
+      "commit": "f3d74d19df8e9eead762d684cfc59a2c4f3ba9a5",
+      "test_id": "TEST-TAGEDIT-WRITE-SPEC-TS-OPEN-REJECTION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-EDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/tagEdit.write.spec.ts",
+        "line": 81
+      },
+      "run_id": null,
+      "detail": "Delete a synthetic tag through the authorized route while retaining its grid row. Click its rendered Edit control and assert the exact AJAX GET, HTTP 200 ERROR envelope, error toast, closed editor, and retained grid row. An independent authorized tag search confirms absence.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TAG-EDIT-OPEN-REJECTION-INITIAL",
+      "type": "local_test_execution",
+      "commit": "f3d74d19df8e9eead762d684cfc59a2c4f3ba9a5",
+      "test_id": "TEST-TAGEDIT-WRITE-SPEC-TS-OPEN-REJECTION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-EDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/tagEdit.write.spec.ts",
+        "line": 81
+      },
+      "run_id": "RUN-UI-WRITE-TAG-EDIT-OPEN-INITIAL",
+      "detail": "The initial Chromium case reached the live GET but stopped on the incorrect HTTP 500 expectation.",
+      "assertion_status": null,
+      "case_execution_status": "failed",
+      "case_titles": [
+        "Tag Edit reports a missing tag from a stale row"
+      ]
+    },
+    {
+      "id": "EV-TAG-EDIT-OPEN-REJECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "f3d74d19df8e9eead762d684cfc59a2c4f3ba9a5",
+      "test_id": "TEST-TAGEDIT-WRITE-SPEC-TS-OPEN-REJECTION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-EDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/tagEdit.write.spec.ts",
+        "line": 81
+      },
+      "run_id": "RUN-UI-WRITE-TAG-EDIT-OPEN-VERIFICATION",
+      "detail": "The focused reporting-only WRITE run recorded this Chromium case as passed on its first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Tag Edit reports a missing tag from a stale row"
+      ]
     }
   ],
   "gaps": [
@@ -153225,26 +153342,6 @@
       "blocking_ids": [
         "BLOCK-CLIENT-CREATE-OPEN-REJECTION-FIXTURE"
       ],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-SAVE-B-TAG-EDIT-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-EDIT-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for tag/edit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-SAVE-B-TAG-EDIT-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-EDIT-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for tag/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
       "security": false
     },
     {
@@ -167380,6 +167477,56 @@
       "artifact_sha256": "52fc3bb578da33e7da809f1fcc82ac9e1627a49cc0bdb0146afa4c2f91599705",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.0YJtXY-20261208T144045Z/junit.xml",
       "case_artifact_sha256": "90377b1808897db91f8e2186e8a6c09b0f8f950e4fcab826d290c35521805cc8"
+    },
+    {
+      "id": "RUN-UI-WRITE-TAG-EDIT-OPEN-SETUP",
+      "command": "source .ai-cli/env.sh && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=tagEdit.write.spec.ts taskset -c 0-3 .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "blocked",
+      "exit_code": 1,
+      "counts": null,
+      "notes": "The sandbox denied Docker socket access. Image inspection failed and no browser cases ran.",
+      "artifact": "tests/ui/summaries/tier-write/ui-smoke.setup-20261208T144634Z-6/run-summary.json",
+      "commit": "f3d74d19df8e9eead762d684cfc59a2c4f3ba9a5",
+      "external_run_id": "ui-smoke.setup-20261208T144634Z-6",
+      "artifact_sha256": "f78264f86f09848ca7ad447e22bf90d892a3c558486c6139e8041ed453c7c86d"
+    },
+    {
+      "id": "RUN-UI-WRITE-TAG-EDIT-OPEN-INITIAL",
+      "command": "source .ai-cli/env.sh && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=tagEdit.write.spec.ts taskset -c 0-3 .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 4,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The elevated run passed 359 harness checks and four Chromium cases. The stale-row case reached tag/edit but received HTTP 200 where the initial test expected 500.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.mpWvRJ-20261208T144731Z/run-summary.json",
+      "commit": "f3d74d19df8e9eead762d684cfc59a2c4f3ba9a5",
+      "external_run_id": "sp-ui-smoke.mpWvRJ-20261208T144731Z",
+      "artifact_sha256": "5d0f1099742fc48679819a72c67da90ff15a9a188430d70e04b2b00530b0a214",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.mpWvRJ-20261208T144731Z/junit.xml",
+      "case_artifact_sha256": "92be5434d84edc2db22d4199d286b1c0812045264e8b72462884805426511eb0"
+    },
+    {
+      "id": "RUN-UI-WRITE-TAG-EDIT-OPEN-VERIFICATION",
+      "command": "source .ai-cli/env.sh && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=tagEdit.write.spec.ts taskset -c 0-3 .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The corrected disposable reporting-only run passed 359 harness checks and five Chromium cases on their first attempts with no skips or retries. This was a partial WRITE selection on the working tree.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.ChQibz-20261208T144913Z/run-summary.json",
+      "commit": "f3d74d19df8e9eead762d684cfc59a2c4f3ba9a5",
+      "external_run_id": "sp-ui-smoke.ChQibz-20261208T144913Z",
+      "artifact_sha256": "1725b7fad183bff276faad920c1ef8fad7227d66fa1e54213d80addec8754380",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.ChQibz-20261208T144913Z/junit.xml",
+      "case_artifact_sha256": "f8134933846bc25d56cd9e68a808535ae236d7d9c612ebc8d7b9c2b1f3bca757"
     }
   ],
   "unmapped_routes": [
