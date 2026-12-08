@@ -45433,18 +45433,20 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-COPY-DISPLAYS-A-SYNTHETIC-ERROR"
+        "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-COPY-DISPLAYS-A-SYNTHETIC-ERROR",
+        "TEST-ACCOUNTCREATE-WRITE-SPEC-TS-SAVECOPY-SUCCESS"
       ],
       "evidence_ids": [
         "EV-AUDITED-OPEN-ACCOUNT-COPY",
-        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-COPY-DISPLAYS-A-SYNTHETIC-ERROR-CURRENT"
+        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-COPY-DISPLAYS-A-SYNTHETIC-ERROR-CURRENT",
+        "EV-ACCOUNT-COPY-SUCCESS-ASSERTIONS",
+        "EV-ACCOUNT-COPY-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-COPY-B-ACCOUNT-COPY-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "c0b0baad6550ed1abb9d3a380649441708e8e496"
     },
     {
       "id": "REQ-UI-ACC-COPY-B-ACCOUNT-COPY-REJECTION-BROWSER-WIRING",
@@ -45528,18 +45530,20 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-MODIFICATION-REQUEST-DISPLAYS-A-SYNTHETIC-ERROR"
+        "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-MODIFICATION-REQUEST-DISPLAYS-A-SYNTHETIC-ERROR",
+        "TEST-ACCOUNTREQUEST-WRITE-SUCCESS"
       ],
       "evidence_ids": [
         "EV-AUDITED-OPEN-ACCOUNT-REQUESTACCESS",
-        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-MODIFICATION-REQUEST-DISPLAYS-A-SYNTHETIC-ERROR-CURRENT"
+        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-MODIFICATION-REQUEST-DISPLAYS-A-SYNTHETIC-ERROR-CURRENT",
+        "EV-ACCOUNTREQUEST-LIVE-SOURCE-1",
+        "EV-ACCOUNTREQUEST-DISPATCHER-FIX-SUCCESS"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "fe25eb2cb8bc28c791e14b562cc2f952f2a100c9"
     },
     {
       "id": "REQ-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-REJECTION-BROWSER-WIRING",
@@ -55016,13 +55020,14 @@
       },
       "case": "account modification request shows success and returns to accounts",
       "layer": "browser_wiring",
-      "assertions": "Rendered navigation opens the request form. The live POST sends the description, Ajax, session key and CSRF header. HTTP 200 OK returns itemId and nextAction, the success toast shows the returned description, and the account index replaces the form.",
+      "assertions": "Clicking the rendered request control checks its account ID and sends GET account/requestAccess/{id}. HTTP 200 opens #frmRequestModify with account/request dispatch, the account/saveRequest route and the same account ID. The live POST sends the description, Ajax, session key and CSRF header. HTTP 200 OK returns itemId and nextAction, the success toast shows the returned description, and the account index replaces the form.",
       "mocking": null,
       "real_persistence": false,
       "independent_read_back": false,
       "selection": "WRITE",
       "requirement_ids": [
-        "REQ-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-SUCCESS-BROWSER-WIRING"
+        "REQ-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-SUCCESS-BROWSER-WIRING"
       ]
     },
     {
@@ -65537,7 +65542,8 @@
       "selection": "WRITE (reporting-only)",
       "requirement_ids": [
         "REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-SUCCESS-BROWSER-WIRING",
-        "REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-READ-BACK-BROWSER-WRITE"
+        "REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-READ-BACK-BROWSER-WRITE",
+        "REQ-UI-ACC-COPY-B-ACCOUNT-COPY-SUCCESS-BROWSER-WIRING"
       ]
     },
     {
@@ -68132,14 +68138,15 @@
       "commit": "fe25eb2cb8bc28c791e14b562cc2f952f2a100c9",
       "test_id": "TEST-ACCOUNTREQUEST-WRITE-SUCCESS",
       "requirement_ids": [
-        "REQ-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-SUCCESS-BROWSER-WIRING"
+        "REQ-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-SUCCESS-BROWSER-WIRING"
       ],
       "run_id": "RUN-ACCOUNTREQUEST-LIVE-DISPATCHER-FIX",
       "locator": {
         "path": "tests/ui/specs/accountRequest.write.spec.ts",
         "line": 101
       },
-      "detail": "First attempt passed on the working tree with the nested dispatcher fix. The restricted user's rendered save returned HTTP 200 OK, displayed the response toast, and replaced the request form with the account index.",
+      "detail": "First attempt passed on the working tree with the nested dispatcher fix. The restricted user's rendered save returned HTTP 200 OK, displayed the response toast, and replaced the request form with the account index. The same passing case checked the opening GET, HTTP 200 and rendered form bindings.",
       "assertion_status": null,
       "case_execution_status": "passed",
       "case_titles": [
@@ -68252,14 +68259,15 @@
       "commit": "fe25eb2cb8bc28c791e14b562cc2f952f2a100c9",
       "test_id": "TEST-ACCOUNTREQUEST-WRITE-SUCCESS",
       "requirement_ids": [
-        "REQ-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-SUCCESS-BROWSER-WIRING"
+        "REQ-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-SUCCESS-BROWSER-WIRING"
       ],
       "run_id": null,
       "locator": {
         "path": "tests/ui/specs/accountRequest.write.spec.ts",
         "line": 101
       },
-      "detail": "Rendered navigation opens the request form. The live POST sends the description, Ajax, session key and CSRF header. HTTP 200 OK returns itemId and nextAction, the success toast shows the returned description, and the account index replaces the form.",
+      "detail": "Clicking the rendered request control checks its account ID and sends GET account/requestAccess/{id}. HTTP 200 opens #frmRequestModify with account/request dispatch, the account/saveRequest route and the same account ID. The live POST sends the description, Ajax, session key and CSRF header. HTTP 200 OK returns itemId and nextAction, the success toast shows the returned description, and the account index replaces the form.",
       "assertion_status": "reviewed"
     },
     {
@@ -134520,7 +134528,8 @@
       "commit": "c0b0baad6550ed1abb9d3a380649441708e8e496",
       "test_id": "TEST-ACCOUNTCREATE-WRITE-SPEC-TS-SAVECOPY-SUCCESS",
       "requirement_ids": [
-        "REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-SUCCESS-BROWSER-WIRING"
+        "REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ACC-COPY-B-ACCOUNT-COPY-SUCCESS-BROWSER-WIRING"
       ],
       "locator": {
         "path": "tests/ui/specs/accountCreate.write.spec.ts",
@@ -134536,14 +134545,15 @@
       "commit": "c0b0baad6550ed1abb9d3a380649441708e8e496",
       "test_id": "TEST-ACCOUNTCREATE-WRITE-SPEC-TS-SAVECOPY-SUCCESS",
       "requirement_ids": [
-        "REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-SUCCESS-BROWSER-WIRING"
+        "REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ACC-COPY-B-ACCOUNT-COPY-SUCCESS-BROWSER-WIRING"
       ],
       "locator": {
         "path": "tests/ui/specs/accountCreate.write.spec.ts",
         "line": 379
       },
       "run_id": "RUN-UI-WRITE-ACCOUNT-COPY-SUCCESS",
-      "detail": "The real copy save and separate authenticated read passed on the first Chromium attempt.",
+      "detail": "The real copy save and separate authenticated read passed on the first Chromium attempt. The same passing case checked the opening GET, HTTP 200 and rendered form bindings.",
       "assertion_status": null,
       "case_execution_status": "passed",
       "case_titles": [
@@ -152455,32 +152465,12 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ACC-COPY-B-ACCOUNT-COPY-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-COPY-B-ACCOUNT-COPY-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "The test clicks the rendered copy entry control and verifies the opened form and its save-route attribute before the synthetic save rejection. Additional open-path request/response details remain to be asserted.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-UI-ACC-COPY-B-ACCOUNT-COPY-REJECTION-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ACC-COPY-B-ACCOUNT-COPY-REJECTION-BROWSER-WIRING"
       ],
       "category": "resolve_undefined_contract",
       "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "The test clicks the rendered modification request entry control and verifies the opened form and its save-route attribute before the synthetic save rejection. Additional open-path request/response details remain to be asserted.",
       "blocking_ids": [],
       "security": false
     },

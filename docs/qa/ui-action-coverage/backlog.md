@@ -77,19 +77,6 @@ This broad rejection row does not identify a concrete non-authorization failure 
 
 ## P1 / functional / browser_wiring / accounts
 
-### TASK-UI-ACC-COPY-B-ACCOUNT-COPY-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/copy
-
-Resolve the exact missing evidence described for this scenario.
-
-The test clicks the rendered copy entry control and verifies the opened form and its save-route attribute before the synthetic save rejection. Additional open-path request/response details remain to be asserted.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ACC-COPY-B-ACCOUNT-COPY
-- Traceability — REQ-UI-ACC-COPY-B-ACCOUNT-COPY-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-COPY-B-ACCOUNT-COPY-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/CopyController.php, app/modules/web/themes/material-blue/views/account/account-link.inc, public/js/app-actions.js, tests/ui/specs/accountEdit.write.spec.ts
-- Blockers — —
-- Acceptance — The test clicks the rendered copy entry control and verifies the opened form and its save-route attribute before the synthetic save rejection. Additional open-path request/response details remain to be asserted. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ACC-COPY-B-ACCOUNT-COPY-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for account/copy
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.
@@ -102,19 +89,6 @@ Use the rendered control and assert dispatch, resulting UI and user feedback.
 - Sources — app/modules/web/Controllers/Account/CopyController.php, app/modules/web/themes/material-blue/views/account/account-link.inc, public/js/app-actions.js
 - Blockers — —
 - Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/requestAccess
-
-Resolve the exact missing evidence described for this scenario.
-
-The test clicks the rendered modification request entry control and verifies the opened form and its save-route attribute before the synthetic save rejection. Additional open-path request/response details remain to be asserted.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS
-- Traceability — REQ-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/RequestAccessController.php, public/js/app-actions.js, tests/ui/specs/accountEdit.write.spec.ts
-- Blockers — —
-- Acceptance — The test clicks the rendered modification request entry control and verifies the opened form and its save-route attribute before the synthetic save rejection. Additional open-path request/response details remain to be asserted. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for account/requestAccess
 
