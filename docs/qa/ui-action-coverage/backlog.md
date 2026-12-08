@@ -207,19 +207,6 @@ No adequate applicable authorization assertion was identified for the exact GET 
 - Blockers — —
 - Acceptance — No adequate applicable authorization assertion was identified for the exact GET route client/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-TAG-CREATE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for tag/create
-
-Resolve the exact missing evidence described for this scenario.
-
-No adequate applicable authorization assertion was identified for the exact GET route tag/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-TAG-CREATE, UI-NEW-ACCOUNT-INLINE-TAG-B-TAG-CREATE
-- Traceability — REQ-ACT-GET-TAG-CREATE-AUTHORIZATION-PHP-HTTP, GAP-ACT-GET-TAG-CREATE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Tag/CreateController.php, app/modules/web/themes/material-blue/views/account/account.inc, public/js/app-actions.js
-- Blockers — —
-- Acceptance — No adequate applicable authorization assertion was identified for the exact GET route tag/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
-
 ## P1 / security_review / php_http / administration/shell
 
 ### TASK-ACT-GET-USER-EDITPASS-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for user/editPass
@@ -1112,19 +1099,6 @@ This broad rejection row does not identify a concrete non-authorization failure 
 - Sources — app/modules/web/Controllers/Client/CreateController.php, app/modules/web/themes/material-blue/views/account/account.inc, public/js/app-actions.js
 - Blockers — —
 - Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-TAG-CREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for tag/create
-
-Resolve the exact missing evidence described for this scenario.
-
-The GET request dispatches to tag/create through the in-process bootstrap. outputCheckerForm at line 214 uses assertCount, assertIsArray, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-TAG-CREATE, UI-NEW-ACCOUNT-INLINE-TAG-B-TAG-CREATE
-- Traceability — REQ-ACT-GET-TAG-CREATE-SUCCESS-PHP-HTTP, GAP-ACT-GET-TAG-CREATE-SUCCESS-PHP-HTTP
-- Sources — app/modules/web/Controllers/Tag/CreateController.php, app/modules/web/themes/material-blue/views/account/account.inc, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Tag/TagTest.php
-- Blockers — —
-- Acceptance — The GET request dispatches to tag/create through the in-process bootstrap. outputCheckerForm at line 214 uses assertCount, assertIsArray, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-TAG-CREATE-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for tag/create
 

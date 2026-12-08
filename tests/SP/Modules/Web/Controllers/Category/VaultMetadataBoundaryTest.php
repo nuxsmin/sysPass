@@ -1649,4 +1649,42 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
             . ' and @data-onclick="appMgmt/nav" and @data-start="0" and @data-count="2"]'
         ));
     }
+
+    #[Test]
+    #[DataProvider('metadataAuthorizationCases')]
+    public function tagCreateRequiresCompleteSessionAndTagPermission(
+        bool $loggedIn,
+        bool $authCompleted,
+        bool $manageTags,
+        ?array $expectedError
+    ): void {
+        $this->sessionLoggedIn = $loggedIn;
+        $this->sessionAuthCompleted = $authCompleted;
+        $this->sessionProfile = (new ProfileData())->setMgmTags($manageTags);
+
+        $response = $this->dispatchWeb('get', 'tag/create', server: ['HTTP_ACCEPT' => 'application/json']);
+        self::assertSame(200, $response['code']);
+        $json = json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR);
+
+        if ($expectedError !== null) {
+            self::assertSame($expectedError, $json);
+            return;
+        }
+
+        $popup = $this->assertHtmlSuccessResponse($response['contentType'], $json)
+            ->filterXPath('//div[@id="box-popup"]');
+        self::assertCount(1, $popup);
+        $form = $popup->filterXPath(
+            './/form[@id="frmTags" and @method="post"'
+            . ' and @data-onsubmit="appMgmt/save" and @data-action-route="tag/saveCreate"]'
+        );
+        self::assertCount(1, $form);
+        self::assertCount(1, $form->filterXPath(
+            './/input[@name="name" and @type="text" and @required and @value="" and not(@disabled or @readonly)]'
+        ));
+        self::assertCount(1, $form->filterXPath('.//input[@name="isAjax" and @type="hidden" and @value="1"]'));
+        self::assertCount(1, $popup->filterXPath(
+            './/button[@form="frmTags" and not(@disabled) and (not(@type) or @type="submit")]'
+        ));
+    }
 }

@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 59 original inventory entries, 43 additional entries, 237 binding records and 162 resolved controller mappings out of 162 action records.
 
-1365 scenarios, 1365 verification requirements and 709 assertion-mapped test cases.
+1365 scenarios, 1365 verification requirements and 710 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,14 +34,14 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 731 | 1198 | 61.0% | 731 | 190 | 2 | 165 | 106 | 0 | 79 | 88 | 4 |
-| Execution-verified requirements | 731 | 1198 | 61.0% | 731 | 190 | 2 | 165 | 106 | 0 | 79 | 88 | 4 |
+| All requirements | 733 | 1198 | 61.2% | 733 | 189 | 2 | 164 | 106 | 0 | 79 | 88 | 4 |
+| Execution-verified requirements | 733 | 1198 | 61.2% | 733 | 189 | 2 | 164 | 106 | 0 | 79 | 88 | 4 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts | 168 | 233 | 72.1% | 168 | 21 | 0 | 19 | 21 | 0 | 17 | 4 | 4 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts/shell | 0 | 3 | 0.0% | 0 | 1 | 0 | 1 | 1 | 0 | 0 | 0 | 0 |
 | module / administration | 487 | 681 | 71.5% | 487 | 72 | 0 | 94 | 28 | 0 | 37 | 61 | 0 |
-| module / administration/shared | 20 | 27 | 74.1% | 20 | 2 | 0 | 2 | 3 | 0 | 0 | 0 | 0 |
+| module / administration/shared | 22 | 27 | 81.5% | 22 | 1 | 0 | 1 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
 | module / configuration | 0 | 33 | 0.0% | 0 | 18 | 0 | 9 | 6 | 0 | 10 | 0 | 0 |
@@ -49,7 +49,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / shell | 13 | 76 | 17.1% | 13 | 20 | 2 | 14 | 27 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 19 | 145 | 13.1% | 19 | 66 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| priority / P1 | 593 | 687 | 86.3% | 593 | 28 | 2 | 33 | 31 | 0 | 0 | 54 | 0 |
+| priority / P1 | 595 | 687 | 86.6% | 595 | 27 | 2 | 32 | 31 | 0 | 0 | 54 | 0 |
 | priority / P2 | 64 | 225 | 28.4% | 64 | 53 | 0 | 56 | 48 | 0 | 0 | 15 | 4 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
 | testing_layer / browser_wiring | 270 | 426 | 63.4% | 270 | 14 | 2 | 80 | 57 | 0 | 62 | 31 | 3 |
@@ -57,12 +57,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 | testing_layer / javascript | 6 | 16 | 37.5% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 1 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 171 | 218 | 78.4% | 171 | 12 | 0 | 31 | 4 | 0 | 0 | 19 | 0 |
-| testing_layer / php_http | 217 | 464 | 46.8% | 217 | 157 | 0 | 45 | 45 | 0 | 0 | 24 | 0 |
+| testing_layer / php_http | 219 | 464 | 47.2% | 219 | 156 | 0 | 44 | 45 | 0 | 0 | 24 | 0 |
 | testing_layer / php_unit | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_fields | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_stored_credential | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / audit | 53 | 69 | 76.8% | 53 | 0 | 0 | 12 | 4 | 0 | 0 | 7 | 0 |
-| scenario_type / authorization | 75 | 155 | 48.4% | 75 | 55 | 0 | 25 | 0 | 0 | 0 | 7 | 0 |
+| scenario_type / authorization | 76 | 155 | 49.0% | 76 | 55 | 0 | 24 | 0 | 0 | 0 | 7 | 0 |
 | scenario_type / cancel | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 |
 | scenario_type / client_error | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / client_payload | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -89,12 +89,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 186 | 347 | 53.6% | 186 | 92 | 2 | 56 | 7 | 0 | 31 | 15 | 4 |
+| scenario_type / success | 187 | 347 | 53.9% | 187 | 91 | 2 | 56 | 7 | 0 | 31 | 15 | 4 |
 | scenario_type / transport | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| php_http / success | 79 | 155 | 51.0% | 79 | 73 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
+| php_http / success | 80 | 155 | 51.6% | 80 | 72 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 62 | 152 | 40.8% | 62 | 29 | 0 | 17 | 44 | 0 | 0 | 10 | 0 |
 | browser_wiring / success | 106 | 181 | 58.6% | 106 | 13 | 2 | 50 | 7 | 0 | 31 | 8 | 3 |
 | browser_wiring / rejection | 96 | 177 | 54.2% | 96 | 1 | 0 | 30 | 50 | 0 | 31 | 10 | 0 |
@@ -110,7 +110,7 @@ A case result establishes execution of the mapped test. Structural status record
 | javascript | 10 | 0 | 0 | 0 | 16 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
 | php_db | 188 | 0 | 0 | 0 | 49 | 0 |
-| php_http | 381 | 0 | 0 | 0 | 107 | 0 |
+| php_http | 382 | 0 | 0 | 0 | 106 | 0 |
 | php_unit | 1 | 0 | 0 | 0 | 0 | 0 |
 
 | Discovery/traceability metric | Numerator | Denominator | Denominator definition |
@@ -219,7 +219,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ADM-ITEMS-SAVE | administration | UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT · Categories grid row Edit Category control [data-onclick="appMgmt/show"][data-action-route="category/edit"] | ACT-GET-CATEGORY-EDIT | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-ITEMS-SAVE | administration | UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE · `#data-table-tblClients [data-onclick="appMgmt/show"]`, `#data-table-tblCategories ...`, `#data-table-tblTags ...`, `#data-table-tblCustomFields ...`; forms `#frmClients`, `#frmCategories`, `#frmTags`, `#frmCustomFields` | ACT-POST-CATEGORY-SAVECREATE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-ITEMS-SAVE | administration | UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT · `#data-table-tblClients [data-onclick="appMgmt/show"]`, `#data-table-tblCategories ...`, `#data-table-tblTags ...`, `#data-table-tblCustomFields ...`; forms `#frmClients`, `#frmCategories`, `#frmTags`, `#frmCustomFields` | ACT-POST-CATEGORY-SAVEEDIT | covered | covered | covered | covered | covered | P1 |  |
-| UI-ADM-ITEMS-SAVE | administration | UI-ADM-ITEMS-SAVE-B-TAG-CREATE · `#data-table-tblClients [data-onclick="appMgmt/show"]`, `#data-table-tblCategories ...`, `#data-table-tblTags ...`, `#data-table-tblCustomFields ...`; forms `#frmClients`, `#frmCategories`, `#frmTags`, `#frmCustomFields` | ACT-GET-TAG-CREATE | partial | missing / undefined | covered | covered | partial | P1 | GAP-ACT-GET-TAG-CREATE-SUCCESS-PHP-HTTP GAP-ACT-GET-TAG-CREATE-REJECTION-PHP-HTTP GAP-ACT-GET-TAG-CREATE-AUTHORIZATION-PHP-HTTP |
+| UI-ADM-ITEMS-SAVE | administration | UI-ADM-ITEMS-SAVE-B-TAG-CREATE · `#data-table-tblClients [data-onclick="appMgmt/show"]`, `#data-table-tblCategories ...`, `#data-table-tblTags ...`, `#data-table-tblCustomFields ...`; forms `#frmClients`, `#frmCategories`, `#frmTags`, `#frmCustomFields` | ACT-GET-TAG-CREATE | covered | partial | covered | covered | partial | P1 | GAP-ACT-GET-TAG-CREATE-REJECTION-PHP-HTTP |
 | UI-ADM-ITEMS-SAVE | administration | UI-ADM-ITEMS-SAVE-B-TAG-EDIT · `#data-table-tblClients [data-onclick="appMgmt/show"]`, `#data-table-tblCategories ...`, `#data-table-tblTags ...`, `#data-table-tblCustomFields ...`; forms `#frmClients`, `#frmCategories`, `#frmTags`, `#frmCustomFields` | ACT-GET-TAG-EDIT | partial | missing / undefined | missing | missing | partial | P1 | GAP-ACT-GET-TAG-EDIT-SUCCESS-PHP-HTTP GAP-ACT-GET-TAG-EDIT-REJECTION-PHP-HTTP GAP-ACT-GET-TAG-EDIT-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ITEMS-SAVE-B-TAG-EDIT-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ITEMS-SAVE-B-TAG-EDIT-REJECTION-BROWSER-WIRING |
 | UI-ADM-ITEMS-SAVE | administration | UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE · `#data-table-tblClients [data-onclick="appMgmt/show"]`, `#data-table-tblCategories ...`, `#data-table-tblTags ...`, `#data-table-tblCustomFields ...`; forms `#frmClients`, `#frmCategories`, `#frmTags`, `#frmCustomFields` | ACT-POST-TAG-SAVECREATE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-ITEMS-SAVE | administration | UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT · The rendered Tag Edit row action opens #frmTags. The rendered Save button submits that form. | ACT-POST-TAG-SAVEEDIT | covered | covered | covered | covered | covered | P1 |  |
@@ -340,7 +340,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-NEW-RELEASE-LINK | shared | UI-NEW-RELEASE-LINK-B-CONTROL · #link-updates |  | not_applicable | not_applicable | missing | not_applicable | missing | — | GAP-UI-NEW-RELEASE-LINK-B-CONTROL-SUCCESS-JAVASCRIPT |
 | UI-NEW-ACCOUNT-INLINE-CLIENT | shared | UI-NEW-ACCOUNT-INLINE-CLIENT-B-CLIENT-CREATE · [data-item-route="items/clients"] | ACT-GET-CLIENT-CREATE, ACT-POST-CLIENT-SAVECREATE, ACT-GET-ITEMS-CLIENTS | partial | partial | partial | undefined | partial | — | GAP-ACT-GET-CLIENT-CREATE-SUCCESS-PHP-HTTP GAP-ACT-GET-CLIENT-CREATE-REJECTION-PHP-HTTP GAP-ACT-GET-CLIENT-CREATE-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-ITEMS-CLIENTS-SUCCESS-PHP-HTTP GAP-ACT-GET-ITEMS-CLIENTS-REJECTION-PHP-HTTP GAP-ACT-GET-ITEMS-CLIENTS-AUTHORIZATION-PHP-HTTP GAP-UI-NEW-ACCOUNT-INLINE-CLIENT-B-CLIENT-CREATE-SUCCESS-BROWSER-WIRING GAP-UI-NEW-ACCOUNT-INLINE-CLIENT-B-CLIENT-CREATE-REJECTION-BROWSER-WIRING |
 | UI-NEW-ACCOUNT-INLINE-CATEGORY | shared | UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE · [data-item-route="items/categories"] | ACT-GET-CATEGORY-CREATE, ACT-POST-CATEGORY-SAVECREATE, ACT-GET-ITEMS-CATEGORIES | partial | partial | covered | covered | partial | — | GAP-ACT-GET-CATEGORY-CREATE-REJECTION-PHP-HTTP GAP-ACT-GET-ITEMS-CATEGORIES-SUCCESS-PHP-HTTP GAP-ACT-GET-ITEMS-CATEGORIES-REJECTION-PHP-HTTP GAP-ACT-GET-ITEMS-CATEGORIES-AUTHORIZATION-PHP-HTTP |
-| UI-NEW-ACCOUNT-INLINE-TAG | shared | UI-NEW-ACCOUNT-INLINE-TAG-B-TAG-CREATE · [data-item-route="items/tags"] | ACT-GET-TAG-CREATE, ACT-POST-TAG-SAVECREATE, ACT-GET-ITEMS-TAGS | partial | partial | partial | undefined | partial | — | GAP-ACT-GET-TAG-CREATE-SUCCESS-PHP-HTTP GAP-ACT-GET-TAG-CREATE-REJECTION-PHP-HTTP GAP-ACT-GET-TAG-CREATE-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-ITEMS-TAGS-SUCCESS-PHP-HTTP GAP-ACT-GET-ITEMS-TAGS-REJECTION-PHP-HTTP GAP-ACT-GET-ITEMS-TAGS-AUTHORIZATION-PHP-HTTP GAP-UI-NEW-ACCOUNT-INLINE-TAG-B-TAG-CREATE-SUCCESS-BROWSER-WIRING GAP-UI-NEW-ACCOUNT-INLINE-TAG-B-TAG-CREATE-REJECTION-BROWSER-WIRING |
+| UI-NEW-ACCOUNT-INLINE-TAG | shared | UI-NEW-ACCOUNT-INLINE-TAG-B-TAG-CREATE · [data-item-route="items/tags"] | ACT-GET-TAG-CREATE, ACT-POST-TAG-SAVECREATE, ACT-GET-ITEMS-TAGS | partial | partial | partial | undefined | partial | — | GAP-ACT-GET-TAG-CREATE-REJECTION-PHP-HTTP GAP-ACT-GET-ITEMS-TAGS-SUCCESS-PHP-HTTP GAP-ACT-GET-ITEMS-TAGS-REJECTION-PHP-HTTP GAP-ACT-GET-ITEMS-TAGS-AUTHORIZATION-PHP-HTTP GAP-UI-NEW-ACCOUNT-INLINE-TAG-B-TAG-CREATE-SUCCESS-BROWSER-WIRING GAP-UI-NEW-ACCOUNT-INLINE-TAG-B-TAG-CREATE-REJECTION-BROWSER-WIRING |
 | UI-NEW-GRID-VIEW-USER | shared | UI-NEW-GRID-VIEW-USER-B-USER-VIEW · [data-action-route="user/view"] | ACT-GET-USER-VIEW | partial | missing | partial | undefined | partial | — | GAP-ACT-GET-USER-VIEW-SUCCESS-PHP-HTTP GAP-ACT-GET-USER-VIEW-REJECTION-PHP-HTTP GAP-ACT-GET-USER-VIEW-AUTHORIZATION-PHP-HTTP GAP-UI-NEW-GRID-VIEW-USER-B-USER-VIEW-SUCCESS-BROWSER-WIRING GAP-UI-NEW-GRID-VIEW-USER-B-USER-VIEW-REJECTION-BROWSER-WIRING |
 | UI-NEW-GRID-VIEW-USERGROUP | shared | UI-NEW-GRID-VIEW-USERGROUP-B-USERGROUP-VIEW · [data-action-route="userGroup/view"] | ACT-GET-USERGROUP-VIEW | partial | partial | missing | undefined | partial | — | GAP-ACT-GET-USERGROUP-VIEW-SUCCESS-PHP-HTTP GAP-ACT-GET-USERGROUP-VIEW-REJECTION-PHP-HTTP GAP-ACT-GET-USERGROUP-VIEW-AUTHORIZATION-PHP-HTTP GAP-UI-NEW-GRID-VIEW-USERGROUP-B-USERGROUP-VIEW-SUCCESS-BROWSER-WIRING GAP-UI-NEW-GRID-VIEW-USERGROUP-B-USERGROUP-VIEW-REJECTION-BROWSER-WIRING |
 | UI-NEW-GRID-VIEW-USERPROFILE | shared | UI-NEW-GRID-VIEW-USERPROFILE-B-USERPROFILE-VIEW · [data-action-route="userProfile/view"] | ACT-GET-USERPROFILE-VIEW | partial | missing | missing | undefined | partial | — | GAP-ACT-GET-USERPROFILE-VIEW-SUCCESS-PHP-HTTP GAP-ACT-GET-USERPROFILE-VIEW-REJECTION-PHP-HTTP GAP-ACT-GET-USERPROFILE-VIEW-AUTHORIZATION-PHP-HTTP GAP-UI-NEW-GRID-VIEW-USERPROFILE-B-USERPROFILE-VIEW-SUCCESS-BROWSER-WIRING GAP-UI-NEW-GRID-VIEW-USERPROFILE-B-USERPROFILE-VIEW-REJECTION-BROWSER-WIRING |
@@ -1077,6 +1077,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-TAG-SAVECREATE-RENDERED-WRITE | [tests/ui/specs/tagEdit.write.spec.ts:171](../../../tests/ui/specs/tagEdit.write.spec.ts#L171) | WRITE reporting-only tagEdit.write.spec.ts | Clicks Save on the rendered New Tag form and matches POST tag/saveCreate with the submitted name, AJAX flag and active CSRF header. Verifies HTTP 200 OK, the Tag added toast, dialog dismissal and refresh of the active Tags tab with the new row. Clicks the same rendered Save with the newly created name. Verifies real HTTP 200 with the exact Duplicated tag ERROR envelope, error toast, preserved draft and no success toast or manager refresh. A separate authorized tag/search returns the same single persisted row. An independent authorized GET tag/search verifies absence before submission, then returns HTTP 200 OK with exactly one row matching the new name and the numeric ID shown in the refreshed grid. Repeating the read after duplicate rejection returns the same row. |
 | TEST-ADMIN-TAG-OPEN-SUCCESS-BROWSER | [tests/ui/specs/tagEdit.write.spec.ts:171](../../../tests/ui/specs/tagEdit.write.spec.ts#L171) | Reporting-only WRITE, tagEdit.write.spec.ts subset | Selecting New Tag in the admin Tags tab sends an Ajax GET tag/create. HTTP 200 with JSON OK opens the empty Tag form bound to appMgmt/save and tag/saveCreate. The same case exercises the rendered Save, active-tab refresh and real duplicate rejection, with independent authorized tag/search readbacks. |
 | TEST-ADMIN-TAG-OPEN-REJECTION-BROWSER | [tests/ui/specs/tagEdit.write.spec.ts:270](../../../tests/ui/specs/tagEdit.write.spec.ts#L270) | Reporting-only WRITE, tagEdit.write.spec.ts subset | Selecting New Tag and receiving HTTP 200 with JSON ERROR displays the returned error toast and keeps the Tags grid visible. No popup, success toast, tag save, or manager refresh follows. |
+| TEST-TAG-CREATE-AUTHORIZATION-HTTP | [tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php:1655](../../../tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php#L1655) | PHPUnit modules integration | Dispatches GET tag/create through Web bootstrap with the real ACL. All four cases return HTTP 200. Anonymous and incomplete sessions with tag management permission receive the exact session-timeout envelope. A fully authenticated non-manager receives the exact permission-denied envelope. A fully authenticated tag manager receives the OK response with the rendered form. The tag-manager response has application/json with UTF-8 and exactly the OK envelope with an empty description and string data.html. The HTML has one popup and POST form bound to appMgmt/save and tag/saveCreate, a required empty editable name, a hidden Ajax marker, and an enabled associated submit button. |
 
 ## Execution
 
@@ -1708,6 +1709,8 @@ A case result establishes execution of the mapped test. Structural status record
 | sp-ui-smoke.qGxDPe-20261208T050710Z | `source .ai-cli/env.sh && export PATH="/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH" && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=tagEdit.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 3, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.qGxDPe-20261208T050710Z/run-summary.json | All 359 harness checks and both synthetic fixture verifications passed. All three Chromium cases passed on the first attempt without retries, including the two Tag Edit regressions. The runner marks this reporting-only single-spec selection partial. |
 | RUN-UI-WRITE-ADMIN-TAG-OPEN-DOCKER-PREFLIGHT-20261208 | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=tagEdit.write.spec.ts .ai-cli/bin/ai-run --timeout 1200 -- ./scripts/ui-smoke.sh` | blocked | 1 | — | — | The sandbox denied Docker socket access, which the runner reported as a missing PHP image. No browser case ran. The same approved runner completed with Docker access. |
 | sp-ui-smoke.LdwQkP-20261208T051119Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=tagEdit.write.spec.ts .ai-cli/bin/ai-run --timeout 1200 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 4, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.LdwQkP-20261208T051119Z/run-summary.json | All four selected Chromium cases and 359 harness tests passed. The report marks the selection partial because only the Tag spec ran. The live success and intercepted error cases ran against a disposable instance with the updated worktree at the recorded base commit. Tested spec SHA-256: dd122eb4f691b9eb41a9ebdb2ee8abc17677d4294896eb643178d2066d23e28a. |
+| RUN-TAG-CREATE-AUTHORIZATION-SUCCESS-HTTP | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter tagCreateRequiresCompleteSessionAndTagPermission tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php` | passed | 0 | {'passed': 4, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | 4 tests and 15 assertions passed at the recorded HEAD with the working-tree test addition using the ephemeral PHP wrapper. The initial sandboxed invocation exited 1 before PHPUnit because Docker socket access was denied. The escalated retry passed. |
+| RUN-TAG-CREATE-HTTP-REGRESSION | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/Tag/TagTest.php` | passed | 0 | {'passed': 143, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | 143 tests and 898 assertions passed at the recorded HEAD with the working-tree test addition using the ephemeral PHP wrapper. |
 
 ## Blockers and limits
 

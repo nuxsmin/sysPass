@@ -13,7 +13,7 @@
     "local_changes": "Untracked skills/system/run-workflow/SKILL.md lies outside assessed production/test paths.",
     "baseline_inventory": {
       "path": "docs/agents/ui-interaction-inventory.md",
-      "sha256": "e55d975650da42936aade747667b434e7d151c7f8f90a467c49e155c6a92e6ef"
+      "sha256": "b140cea49b09828f66ecf1de1ff84954d9f2a14569cee69f6098bbbd0a7a1ee1"
     },
     "scope": "Current checkout web interaction inventory, additional static candidates, and an assertion-level sample. Coverage outside the reviewed cases is unknown.",
     "execution_environment": "Local PHP 8.3.12 wrapper, synthetic MariaDB 10.3 with disposable Docker resources, and system Chromium via the isolated browser runner.",
@@ -34325,18 +34325,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-TAGTEST-PHP-CREATE"
+        "TEST-TAGTEST-PHP-CREATE",
+        "TEST-TAG-CREATE-AUTHORIZATION-HTTP"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-TAGTEST-PHP-CREATE",
-        "EV-AUDITED-TEST-TAGTEST-PHP-CREATE-RUN"
+        "EV-AUDITED-TEST-TAGTEST-PHP-CREATE-RUN",
+        "EV-TAG-CREATE-SUCCESS-HTTP-REVIEWED",
+        "EV-TAG-CREATE-SUCCESS-HTTP-REVIEWED-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-TAG-CREATE-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "f4e0604cda0b06c86c7db1264bae4adeea5d9cf6"
     },
     {
       "id": "REQ-ACT-GET-TAG-CREATE-REJECTION-PHP-HTTP",
@@ -34361,16 +34363,19 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-TAG-CREATE-AUTHORIZATION-HTTP"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-TAG-CREATE-AUTHORIZATION-PHP-HTTP-1",
-        "EV-AUDIT-REQ-ACT-GET-TAG-CREATE-AUTHORIZATION-PHP-HTTP-2"
+        "EV-AUDIT-REQ-ACT-GET-TAG-CREATE-AUTHORIZATION-PHP-HTTP-2",
+        "EV-TAG-CREATE-AUTHORIZATION-HTTP-REVIEWED",
+        "EV-TAG-CREATE-AUTHORIZATION-HTTP-REVIEWED-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-TAG-CREATE-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "f4e0604cda0b06c86c7db1264bae4adeea5d9cf6"
     },
     {
       "id": "REQ-ACT-GET-TAG-EDIT-SUCCESS-PHP-HTTP",
@@ -67529,6 +67534,24 @@
       "selection": "Reporting-only WRITE, tagEdit.write.spec.ts subset",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-SAVE-B-TAG-CREATE-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-TAG-CREATE-AUTHORIZATION-HTTP",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1655
+      },
+      "case": "tagCreateRequiresCompleteSessionAndTagPermission",
+      "layer": "php_http",
+      "assertions": "Dispatches GET tag/create through Web bootstrap with the real ACL. All four cases return HTTP 200. Anonymous and incomplete sessions with tag management permission receive the exact session-timeout envelope. A fully authenticated non-manager receives the exact permission-denied envelope. A fully authenticated tag manager receives the OK response with the rendered form. The tag-manager response has application/json with UTF-8 and exactly the OK envelope with an empty description and string data.html. The HTML has one popup and POST form bound to appMgmt/save and tag/saveCreate, a required empty editable name, a hidden Ajax marker, and an enabled associated submit button.",
+      "mocking": "Synthetic session and profile through the actual Web bootstrap and ACL with fixture view dependencies.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-TAG-CREATE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-TAG-CREATE-SUCCESS-PHP-HTTP"
       ]
     }
   ],
@@ -147074,6 +147097,70 @@
       "case_titles": [
         "New Tag open shows the error and keeps the Tags grid"
       ]
+    },
+    {
+      "id": "EV-TAG-CREATE-AUTHORIZATION-HTTP-REVIEWED",
+      "type": "source_inspection",
+      "commit": "f4e0604cda0b06c86c7db1264bae4adeea5d9cf6",
+      "test_id": "TEST-TAG-CREATE-AUTHORIZATION-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-TAG-CREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1655
+      },
+      "run_id": null,
+      "detail": "Dispatches GET tag/create through Web bootstrap with the real ACL. All four cases return HTTP 200. Anonymous and incomplete sessions with tag management permission receive the exact session-timeout envelope. A fully authenticated non-manager receives the exact permission-denied envelope. A fully authenticated tag manager receives the OK response with the rendered form.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TAG-CREATE-AUTHORIZATION-HTTP-REVIEWED-RUN",
+      "type": "local_test_execution",
+      "commit": "f4e0604cda0b06c86c7db1264bae4adeea5d9cf6",
+      "test_id": "TEST-TAG-CREATE-AUTHORIZATION-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-TAG-CREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1655
+      },
+      "run_id": "RUN-TAG-CREATE-AUTHORIZATION-SUCCESS-HTTP",
+      "detail": "All four exact-route cases passed with 15 assertions across the selection.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-TAG-CREATE-SUCCESS-HTTP-REVIEWED",
+      "type": "source_inspection",
+      "commit": "f4e0604cda0b06c86c7db1264bae4adeea5d9cf6",
+      "test_id": "TEST-TAG-CREATE-AUTHORIZATION-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-TAG-CREATE-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1655
+      },
+      "run_id": null,
+      "detail": "The tag-manager response has application/json with UTF-8 and exactly the OK envelope with an empty description and string data.html. The HTML has one popup and POST form bound to appMgmt/save and tag/saveCreate, a required empty editable name, a hidden Ajax marker, and an enabled associated submit button.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TAG-CREATE-SUCCESS-HTTP-REVIEWED-RUN",
+      "type": "local_test_execution",
+      "commit": "f4e0604cda0b06c86c7db1264bae4adeea5d9cf6",
+      "test_id": "TEST-TAG-CREATE-AUTHORIZATION-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-TAG-CREATE-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1655
+      },
+      "run_id": "RUN-TAG-CREATE-AUTHORIZATION-SUCCESS-HTTP",
+      "detail": "All four exact-route cases passed with 15 assertions across the selection.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -148008,16 +148095,6 @@
       "security": false
     },
     {
-      "id": "GAP-ACT-GET-TAG-CREATE-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-TAG-CREATE-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "The GET request dispatches to tag/create through the in-process bootstrap. outputCheckerForm at line 214 uses assertCount, assertIsArray, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-ACT-GET-TAG-CREATE-REJECTION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-TAG-CREATE-REJECTION-PHP-HTTP"
@@ -148026,16 +148103,6 @@
       "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-TAG-CREATE-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-TAG-CREATE-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "No adequate applicable authorization assertion was identified for the exact GET route tag/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-GET-TAG-EDIT-SUCCESS-PHP-HTTP",
@@ -154131,6 +154198,30 @@
         {
           "path": "docs/agents/ui-interaction-inventory.md",
           "line": 187
+        }
+      ]
+    },
+    {
+      "id": "REC-INVENTORY-ATTACHMENT-AND-LOCALE-BASELINE",
+      "interaction_ids": [
+        "UI-ACC-FILE-VIEW-DOWNLOAD",
+        "UI-ACC-FILE-UPLOAD-DELETE",
+        "UI-ADM-USER-SETTINGS-SAVE"
+      ],
+      "classification": "baseline_refresh",
+      "detail": "Refreshed the pinned inventory digest after 9b5ec5933 and 35c35d076 updated download, upload rejection and preference locale documentation. Compared with the prior digest at 78223d5a0 and confirmed identical interaction IDs, row locations and priorities. The matrix retains historical wording and existing coverage assessments for these three interactions.",
+      "sources": [
+        {
+          "path": "docs/agents/ui-interaction-inventory.md",
+          "line": 160
+        },
+        {
+          "path": "docs/agents/ui-interaction-inventory.md",
+          "line": 179
+        },
+        {
+          "path": "docs/agents/ui-interaction-inventory.md",
+          "line": 216
         }
       ]
     }
@@ -164426,6 +164517,36 @@
       "artifact_sha256": "32e87f62884c8383b8cb673ea6e9e77b4a401cf9be6c33ca46718ac1be235573",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.LdwQkP-20261208T051119Z/junit.xml",
       "case_artifact_sha256": "6759a953876ebbcfb7de5db4c676062863887f0e7be0e4c8901618012277f862"
+    },
+    {
+      "id": "RUN-TAG-CREATE-AUTHORIZATION-SUCCESS-HTTP",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter tagCreateRequiresCompleteSessionAndTagPermission tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "f4e0604cda0b06c86c7db1264bae4adeea5d9cf6",
+      "notes": "4 tests and 15 assertions passed at the recorded HEAD with the working-tree test addition using the ephemeral PHP wrapper. The initial sandboxed invocation exited 1 before PHPUnit because Docker socket access was denied. The escalated retry passed."
+    },
+    {
+      "id": "RUN-TAG-CREATE-HTTP-REGRESSION",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/Tag/TagTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 143,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "f4e0604cda0b06c86c7db1264bae4adeea5d9cf6",
+      "notes": "143 tests and 898 assertions passed at the recorded HEAD with the working-tree test addition using the ephemeral PHP wrapper."
     }
   ],
   "unmapped_routes": [
