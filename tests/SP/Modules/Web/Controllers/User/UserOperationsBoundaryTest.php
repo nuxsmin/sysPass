@@ -58,6 +58,7 @@ use SP\Domain\User\Ports\UserProfileService;
 use SP\Domain\User\Ports\UserService;
 use SP\Infrastructure\File\FileSystem;
 use SP\Tests\IntegrationTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 
 use function DI\decorate;
 use function DI\factory;
@@ -309,6 +310,48 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
 
             self::assertSame('', $result['body']);
         }
+    }
+
+    #[Test]
+    #[TestWith([false, false, false])]
+    #[TestWith([true, false, true])]
+    #[TestWith([false, true, true])]
+    public function userCreateFormEnforcesUserManagementPermission(
+        bool $manageUsers,
+        bool $appAdmin,
+        bool $allowed
+    ): void {
+        $this->sessionUser = $this->makeUserDto(25, $appAdmin);
+        $this->sessionProfile = (new ProfileData())->setMgmUsers($manageUsers);
+
+        $groups = $this->createMock(UserGroupService::class);
+        $groups->expects($allowed ? self::once() : self::never())->method('getAll')->willReturn([]);
+        $response = $this->dispatchWeb('get', 'user/create', [], [
+            UserService::class => $this->createStub(UserService::class),
+            UserGroupService::class => $groups,
+            UserProfileService::class => $this->createStub(UserProfileService::class),
+            CustomFieldDataService::class => $this->createStub(CustomFieldDataService::class),
+        ]);
+
+        self::assertSame(200, $response['code']);
+        $body = json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR);
+        if (!$allowed) {
+            self::assertSame([
+                'status' => 'ERROR',
+                'description' => "You don't have permission to do this operation",
+                'data' => null,
+            ], $body);
+
+            return;
+        }
+
+        self::assertSame('OK', $body['status']);
+        self::assertSame('', $body['description']);
+        $form = (new Crawler($body['data']['html']))->filterXPath(
+            '//form[@id="frmUsers" and @method="post" and @data-onsubmit="appMgmt/save"'
+            . ' and @data-action-route="user/saveCreate"]'
+        );
+        self::assertCount(1, $form);
     }
 
     #[Test]

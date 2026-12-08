@@ -56,63 +56,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-GET-USER-CREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Authorization, success for user/create",
-    "description": "The GET request dispatches to user/create through the in-process bootstrap. outputCheckerCreateForm at line 190 uses assertCount, assertIsArray, assertSame, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short. Explicit identityAndItemsRoutesProvider cases at line 103 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ADM-ACCESS-SAVE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ACCESS-SAVE-B-USER-CREATE"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-USER-CREATE"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-USER-CREATE-AUTHORIZATION",
-      "SCN-ACT-GET-USER-CREATE-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-USER-CREATE-AUTHORIZATION-PHP-HTTP",
-      "REQ-ACT-GET-USER-CREATE-SUCCESS-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-USER-CREATE-SUCCESS-PHP-HTTP",
-      "GAP-ACT-GET-USER-CREATE-AUTHORIZATION-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES",
-      "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES-RUN",
-      "EV-AUDITED-TEST-USERTEST-PHP-CREATE",
-      "EV-AUDITED-TEST-USERTEST-PHP-CREATE-RUN"
-    ],
-    "missing": "The GET request dispatches to user/create through the in-process bootstrap. outputCheckerCreateForm at line 190 uses assertCount, assertIsArray, assertSame, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short. Explicit identityAndItemsRoutesProvider cases at line 103 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/User/CreateController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
-      "tests/SP/Modules/Web/Controllers/User/UserTest.php"
-    ],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "The GET request dispatches to user/create through the in-process bootstrap. outputCheckerCreateForm at line 190 uses assertCount, assertIsArray, assertSame, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.",
-      "Explicit identityAndItemsRoutesProvider cases at line 103 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-GET-USER-EDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
     "category": "extend_php_integration_assertions",
     "title": "Authorization, success for user/edit",

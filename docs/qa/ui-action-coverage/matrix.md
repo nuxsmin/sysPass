@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 59 original inventory entries, 43 additional entries, 237 binding records and 162 resolved controller mappings out of 162 action records.
 
-1365 scenarios, 1365 verification requirements and 718 assertion-mapped test cases.
+1365 scenarios, 1365 verification requirements and 719 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,13 +34,13 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 742 | 1197 | 62.0% | 742 | 187 | 0 | 159 | 105 | 0 | 79 | 89 | 4 |
-| Execution-verified requirements | 742 | 1197 | 62.0% | 742 | 187 | 0 | 159 | 105 | 0 | 79 | 89 | 4 |
+| All requirements | 744 | 1197 | 62.2% | 744 | 185 | 0 | 159 | 105 | 0 | 79 | 89 | 4 |
+| Execution-verified requirements | 744 | 1197 | 62.2% | 744 | 185 | 0 | 159 | 105 | 0 | 79 | 89 | 4 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts | 168 | 233 | 72.1% | 168 | 21 | 0 | 19 | 21 | 0 | 17 | 4 | 4 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts/shell | 1 | 3 | 33.3% | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
-| module / administration | 491 | 680 | 72.2% | 491 | 70 | 0 | 92 | 27 | 0 | 37 | 62 | 0 |
+| module / administration | 493 | 680 | 72.5% | 493 | 68 | 0 | 92 | 27 | 0 | 37 | 62 | 0 |
 | module / administration/shared | 22 | 27 | 81.5% | 22 | 1 | 0 | 1 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
@@ -49,7 +49,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / shell | 17 | 76 | 22.4% | 17 | 20 | 0 | 12 | 27 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 19 | 145 | 13.1% | 19 | 66 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| priority / P1 | 604 | 686 | 88.0% | 604 | 25 | 0 | 27 | 30 | 0 | 0 | 55 | 0 |
+| priority / P1 | 606 | 686 | 88.3% | 606 | 23 | 0 | 27 | 30 | 0 | 0 | 55 | 0 |
 | priority / P2 | 64 | 225 | 28.4% | 64 | 53 | 0 | 56 | 48 | 0 | 0 | 15 | 4 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
 | testing_layer / browser_wiring | 272 | 426 | 63.8% | 272 | 14 | 0 | 80 | 57 | 0 | 62 | 31 | 3 |
@@ -57,12 +57,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 | testing_layer / javascript | 6 | 16 | 37.5% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 1 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 171 | 217 | 78.8% | 171 | 12 | 0 | 31 | 3 | 0 | 0 | 20 | 0 |
-| testing_layer / php_http | 224 | 464 | 48.3% | 224 | 154 | 0 | 41 | 45 | 0 | 0 | 24 | 0 |
+| testing_layer / php_http | 226 | 464 | 48.7% | 226 | 152 | 0 | 41 | 45 | 0 | 0 | 24 | 0 |
 | testing_layer / php_unit | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_fields | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_stored_credential | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / audit | 53 | 68 | 77.9% | 53 | 0 | 0 | 12 | 3 | 0 | 0 | 8 | 0 |
-| scenario_type / authorization | 79 | 155 | 51.0% | 79 | 55 | 0 | 21 | 0 | 0 | 0 | 7 | 0 |
+| scenario_type / authorization | 80 | 155 | 51.6% | 80 | 54 | 0 | 21 | 0 | 0 | 0 | 7 | 0 |
 | scenario_type / cancel | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 |
 | scenario_type / client_error | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / client_payload | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -89,12 +89,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 191 | 347 | 55.0% | 191 | 89 | 0 | 56 | 7 | 0 | 31 | 15 | 4 |
+| scenario_type / success | 192 | 347 | 55.3% | 192 | 88 | 0 | 56 | 7 | 0 | 31 | 15 | 4 |
 | scenario_type / transport | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| php_http / success | 82 | 155 | 52.9% | 82 | 70 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
+| php_http / success | 83 | 155 | 53.5% | 83 | 69 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 62 | 152 | 40.8% | 62 | 29 | 0 | 17 | 44 | 0 | 0 | 10 | 0 |
 | browser_wiring / success | 108 | 181 | 59.7% | 108 | 13 | 0 | 50 | 7 | 0 | 31 | 8 | 3 |
 | browser_wiring / rejection | 96 | 177 | 54.2% | 96 | 1 | 0 | 30 | 50 | 0 | 31 | 10 | 0 |
@@ -191,7 +191,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ACC-FAVORITE | accounts | UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK · `#search-rows button.icon-favorite` | ACT-POST-ACCOUNTFAVORITE-UNMARK | covered | partial | covered | covered | partial | P1 | GAP-ACT-POST-ACCOUNTFAVORITE-UNMARK-REJECTION-PHP-HTTP |
 | UI-ACC-FILE-UPLOAD-DELETE | accounts | UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD · `#drop-account-files` (`app/modules/web/themes/material-blue/views/account/files.inc:55-85`); `.list-actions [data-onclick="file/delete"]` (`files-list.inc:73-86`) | ACT-POST-ACCOUNTFILE-UPLOAD | covered | covered | covered | covered | covered | P1 |  |
 | UI-ACC-FILE-UPLOAD-DELETE | accounts | UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE · `#drop-account-files` (`app/modules/web/themes/material-blue/views/account/files.inc:55-85`); `.list-actions [data-onclick="file/delete"]` (`files-list.inc:73-86`) | ACT-GET-ACCOUNTFILE-DELETE | covered | covered | covered | covered | covered | P1 |  |
-| UI-ADM-ACCESS-SAVE | administration | UI-ADM-ACCESS-SAVE-B-USER-CREATE · `#data-table-tblUsers [data-onclick="appMgmt/show"]`, `#data-table-tblGroups ...`, `#data-table-tblProfiles ...`; forms `#frmUsers`, `#frmGroups`, `#frmProfile` | ACT-GET-USER-CREATE | partial | partial | missing | missing | partial | P1 | GAP-ACT-GET-USER-CREATE-SUCCESS-PHP-HTTP GAP-ACT-GET-USER-CREATE-REJECTION-PHP-HTTP GAP-ACT-GET-USER-CREATE-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ACCESS-SAVE-B-USER-CREATE-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ACCESS-SAVE-B-USER-CREATE-REJECTION-BROWSER-WIRING |
+| UI-ADM-ACCESS-SAVE | administration | UI-ADM-ACCESS-SAVE-B-USER-CREATE · `#data-table-tblUsers [data-onclick="appMgmt/show"]`, `#data-table-tblGroups ...`, `#data-table-tblProfiles ...`; forms `#frmUsers`, `#frmGroups`, `#frmProfile` | ACT-GET-USER-CREATE | covered | partial | missing | missing | partial | P1 | GAP-ACT-GET-USER-CREATE-REJECTION-PHP-HTTP GAP-UI-ADM-ACCESS-SAVE-B-USER-CREATE-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ACCESS-SAVE-B-USER-CREATE-REJECTION-BROWSER-WIRING |
 | UI-ADM-ACCESS-SAVE | administration | UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE · New User control in the Users tab, then the Save button for `#frmUsers` | ACT-POST-USER-SAVECREATE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-ACCESS-SAVE | administration | UI-ADM-ACCESS-SAVE-B-USERGROUP-CREATE · `#data-table-tblUsers [data-onclick="appMgmt/show"]`, `#data-table-tblGroups ...`, `#data-table-tblProfiles ...`; forms `#frmUsers`, `#frmGroups`, `#frmProfile` | ACT-GET-USERGROUP-CREATE | partial | missing / undefined | missing | missing | partial | P1 | GAP-ACT-GET-USERGROUP-CREATE-SUCCESS-PHP-HTTP GAP-ACT-GET-USERGROUP-CREATE-REJECTION-PHP-HTTP GAP-ACT-GET-USERGROUP-CREATE-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-CREATE-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-CREATE-REJECTION-BROWSER-WIRING |
 | UI-ADM-ACCESS-SAVE | administration | UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT · `#data-table-tblUsers [data-onclick="appMgmt/show"]`, `#data-table-tblGroups ...`, `#data-table-tblProfiles ...`; forms `#frmUsers`, `#frmGroups`, `#frmProfile` | ACT-GET-USERGROUP-EDIT | partial | partial | missing | missing | partial | P1 | GAP-ACT-GET-USERGROUP-EDIT-SUCCESS-PHP-HTTP GAP-ACT-GET-USERGROUP-EDIT-REJECTION-PHP-HTTP GAP-ACT-GET-USERGROUP-EDIT-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-REJECTION-BROWSER-WIRING |
@@ -1086,6 +1086,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-EVENTLOGCLEARLACKSACLCHECKANDPERMITSBLANKPROFILEUSERANDEMPTYNOOP | [tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php:164](../../../tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php#L164) | PHPUnit SecurityOperationsBoundaryTest | Characterization only: the exact POST dispatch with a completed session and blank profile calls the clear port, returns OK and emits clear.eventlog. This does not establish a denial contract. |
 | TEST-LOGIN-SPEC-TS-HEADER-SIGN-OUT-READ-BACK | [tests/ui/specs/login.spec.ts:225](../../../tests/ui/specs/login.spec.ts#L225) | A / login.spec.ts | Presses Enter on the header user-menu sign-out control, verifies GET login/logout returns HTTP 302 to index.php?r=login&loggedOut=1, and checks the contextual signed-out notice. Verifies the authenticated search form in the second tab before logout. After logout, a fresh navigation to the same protected URL in a second tab sharing the browser session shows the login form and no search form. |
 | TEST-LOGIN-SPEC-TS-DRAWER-SIGN-OUT-READ-BACK | [tests/ui/specs/login.spec.ts:338](../../../tests/ui/specs/login.spec.ts#L338) | A / login.spec.ts | Presses Enter on the mobile drawer Sign out button, verifies GET login/logout returns HTTP 302 to index.php?r=login&loggedOut=1, and checks the inline signed-out notice. Verifies the authenticated search form in the original tab before logout. After logout, a fresh navigation to the same protected URL in a second tab sharing the browser session shows the login form and no search form. |
+| TEST-GET-USER-CREATE-FORM-ACL | [tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php:319](../../../tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php#L319) | PHPUnit modules integration | GET user/create runs through the real ACL. An active user without the grant receives HTTP 200 with an exact ERROR envelope and no data or group lookup. A delegated user manager and an application administrator without the profile grant each receive HTTP 200 and an OK envelope containing the New User form with POST method and appMgmt/save binding to user/saveCreate. |
 
 ## Execution
 
@@ -1727,6 +1728,8 @@ A case result establishes execution of the mapped test. Structural status record
 | RUN-CLIENT-EDIT-AUTHORIZATION-HTTP-REGRESSION | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/Client` | passed | 0 | {'passed': 152, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | Vault metadata boundary and Client controller regressions passed with 919 assertions, including the four exact GET cases. PHP 8.3.12 through the Docker PHP wrapper on the working tree based on the recorded commit. |
 | RUN-PHP-HTTP-EVENTLOG-CLEAR-BOUNDARY | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php` | passed | 0 | {'passed': 14, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43. Fourteen tests and 84 assertions passed on the working tree at the recorded base commit. Non-DB dispatch uses synthetic session and service fixtures. MariaDB and browser tests were not rerun. |
 | RUN-UI-LOGOUT-BINDINGS-20261208 | `TESTS_UI_ENABLED=true SP_UI_SPECS=login.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium SP_UI_SUMMARY_DIR="/tmp/syspass-logout-coverage.wSyQT6/summaries" .ai-cli/bin/ai-run --timeout 360 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 10, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | sp-ui-smoke.S62dWR-20261208T055158Z. Reporting-only partial Tier A selection on an isolated synthetic MariaDB instance. All 10 Chromium cases passed on the first attempt, as did all 359 UI harness unit tests. The run used login.spec.ts working-tree changes on top of the recorded base commit. The sanitized run summary was retained outside the worktree. |
+| RUN-PHP-HTTP-GET-USER-CREATE-20261208 | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --display-phpunit-notices --filter 'userCreateFormEnforcesUserManagementPermission&#124;anonymousAndIncompleteSessionsAreBlockedAcrossIdentityAndItemsRoutes.*user/create&#124;UserTest::create$'` | passed | 0 | {'passed': 5, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43. Five tests and 30 assertions passed on the working tree at the recorded base commit. In-process HTTP dispatch uses synthetic sessions and service fixtures. |
+| RUN-PHP-HTTP-GET-USER-CREATE-20261208-REGRESSION | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'UserOperationsBoundaryTest&#124;UserTest'` | passed | 0 | {'passed': 176, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43. The working-tree regression run reported 176 tests, 853 assertions and 57 PHPUnit notices. The separate five-case focused run reported no notices. |
 
 ## Blockers and limits
 

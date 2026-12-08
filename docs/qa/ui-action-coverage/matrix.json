@@ -31900,18 +31900,22 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-USERTEST-PHP-CREATE"
+        "TEST-USERTEST-PHP-CREATE",
+        "TEST-GET-USER-CREATE-FORM-ACL"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-USERTEST-PHP-CREATE",
-        "EV-AUDITED-TEST-USERTEST-PHP-CREATE-RUN"
+        "EV-AUDITED-TEST-USERTEST-PHP-CREATE-RUN",
+        "EV-GET-USER-CREATE-FORM-ACL-SOURCE",
+        "EV-GET-USER-CREATE-FORM-ACL-RUN",
+        "EV-GET-USER-CREATE-FORM-FIELDS-SOURCE",
+        "EV-GET-USER-CREATE-FORM-FIELDS-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-USER-CREATE-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "6ddfe8b8697bc20729694b02b682b5dfa70ad368"
     },
     {
       "id": "REQ-ACT-GET-USER-CREATE-REJECTION-PHP-HTTP",
@@ -31936,18 +31940,22 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES"
+        "TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES",
+        "TEST-GET-USER-CREATE-FORM-ACL"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES",
-        "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES-RUN"
+        "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES-RUN",
+        "EV-GET-USER-CREATE-FORM-ACL-SOURCE",
+        "EV-GET-USER-CREATE-FORM-ACL-RUN",
+        "EV-GET-USER-CREATE-SESSION-SOURCE",
+        "EV-GET-USER-CREATE-SESSION-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-USER-CREATE-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "6ddfe8b8697bc20729694b02b682b5dfa70ad368"
     },
     {
       "id": "REQ-ACT-GET-USER-EDIT-SUCCESS-PHP-HTTP",
@@ -67722,6 +67730,24 @@
       "requirement_ids": [
         "REQ-UI-NAV-LOGOUT-B-DRAWER-SUCCESS-BROWSER-WIRING",
         "REQ-UI-NAV-LOGOUT-B-DRAWER-READ-BACK-BROWSER-WRITE"
+      ]
+    },
+    {
+      "id": "TEST-GET-USER-CREATE-FORM-ACL",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 319
+      },
+      "case": "userCreateFormEnforcesUserManagementPermission",
+      "layer": "php_http",
+      "assertions": "GET user/create runs through the real ACL. An active user without the grant receives HTTP 200 with an exact ERROR envelope and no data or group lookup. A delegated user manager and an application administrator without the profile grant each receive HTTP 200 and an OK envelope containing the New User form with POST method and appMgmt/save binding to user/saveCreate.",
+      "mocking": "Synthetic session context and substituted user, group, profile and custom field services. The ACL, request dispatch and form rendering are real.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-USER-CREATE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-USER-CREATE-SUCCESS-PHP-HTTP"
       ]
     }
   ],
@@ -147691,6 +147717,104 @@
       "case_titles": [
         "the mobile drawer sign-out is a keyboard-operable button"
       ]
+    },
+    {
+      "id": "EV-GET-USER-CREATE-FORM-ACL-SOURCE",
+      "type": "source_inspection",
+      "commit": "6ddfe8b8697bc20729694b02b682b5dfa70ad368",
+      "test_id": "TEST-GET-USER-CREATE-FORM-ACL",
+      "requirement_ids": [
+        "REQ-ACT-GET-USER-CREATE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-USER-CREATE-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 319
+      },
+      "detail": "GET user/create runs through the real ACL. An active user without the grant receives HTTP 200 with an exact ERROR envelope and no data or group lookup. A delegated user manager and an application administrator without the profile grant each receive HTTP 200 and an OK envelope containing the New User form with POST method and appMgmt/save binding to user/saveCreate.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-GET-USER-CREATE-FORM-ACL-RUN",
+      "type": "local_test_execution",
+      "commit": "6ddfe8b8697bc20729694b02b682b5dfa70ad368",
+      "test_id": "TEST-GET-USER-CREATE-FORM-ACL",
+      "requirement_ids": [
+        "REQ-ACT-GET-USER-CREATE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-USER-CREATE-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-HTTP-GET-USER-CREATE-20261208",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 319
+      },
+      "detail": "All three active-role datasets passed in the five-case focused run.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-GET-USER-CREATE-SESSION-SOURCE",
+      "type": "source_inspection",
+      "commit": "6ddfe8b8697bc20729694b02b682b5dfa70ad368",
+      "test_id": "TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES",
+      "requirement_ids": [
+        "REQ-ACT-GET-USER-CREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 290
+      },
+      "detail": "The user/create dataset enters the GET route with anonymous and incomplete authentication fixtures. Both receive an empty body.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-GET-USER-CREATE-SESSION-RUN",
+      "type": "local_test_execution",
+      "commit": "6ddfe8b8697bc20729694b02b682b5dfa70ad368",
+      "test_id": "TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES",
+      "requirement_ids": [
+        "REQ-ACT-GET-USER-CREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-HTTP-GET-USER-CREATE-20261208",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 290
+      },
+      "detail": "The exact user/create session dataset passed in the five-case focused run.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-GET-USER-CREATE-FORM-FIELDS-SOURCE",
+      "type": "source_inspection",
+      "commit": "6ddfe8b8697bc20729694b02b682b5dfa70ad368",
+      "test_id": "TEST-USERTEST-PHP-CREATE",
+      "requirement_ids": [
+        "REQ-ACT-GET-USER-CREATE-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserTest.php",
+        "line": 340
+      },
+      "detail": "The create response checker verifies the rendered local-user form includes isLdap=0 and required password and password_repeat fields.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-GET-USER-CREATE-FORM-FIELDS-RUN",
+      "type": "local_test_execution",
+      "commit": "6ddfe8b8697bc20729694b02b682b5dfa70ad368",
+      "test_id": "TEST-USERTEST-PHP-CREATE",
+      "requirement_ids": [
+        "REQ-ACT-GET-USER-CREATE-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-HTTP-GET-USER-CREATE-20261208",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserTest.php",
+        "line": 340
+      },
+      "detail": "UserTest::create passed in the five-case focused run.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -148365,16 +148489,6 @@
       "security": false
     },
     {
-      "id": "GAP-ACT-GET-USER-CREATE-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-USER-CREATE-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "The GET request dispatches to user/create through the in-process bootstrap. outputCheckerCreateForm at line 190 uses assertCount, assertIsArray, assertSame, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-ACT-GET-USER-CREATE-REJECTION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-USER-CREATE-REJECTION-PHP-HTTP"
@@ -148383,16 +148497,6 @@
       "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-USER-CREATE-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-USER-CREATE-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Explicit identityAndItemsRoutesProvider cases at line 103 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-GET-USER-EDIT-SUCCESS-PHP-HTTP",
@@ -165098,6 +165202,36 @@
       "artifact": null,
       "artifact_sha256": "707a605985fce3c132b4a2b6575f492c201a0fc8b5ec697fd911ae9295dd505e",
       "commit": "2b826068523d2aa7fdaff22ffe8ae05d1dae6ef5"
+    },
+    {
+      "id": "RUN-PHP-HTTP-GET-USER-CREATE-20261208",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --display-phpunit-notices --filter 'userCreateFormEnforcesUserManagementPermission|anonymousAndIncompleteSessionsAreBlockedAcrossIdentityAndItemsRoutes.*user/create|UserTest::create$'",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHP 8.3.12 and PHPUnit 12.5.43. Five tests and 30 assertions passed on the working tree at the recorded base commit. In-process HTTP dispatch uses synthetic sessions and service fixtures.",
+      "artifact": null,
+      "commit": "6ddfe8b8697bc20729694b02b682b5dfa70ad368"
+    },
+    {
+      "id": "RUN-PHP-HTTP-GET-USER-CREATE-20261208-REGRESSION",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'UserOperationsBoundaryTest|UserTest'",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 176,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHP 8.3.12 and PHPUnit 12.5.43. The working-tree regression run reported 176 tests, 853 assertions and 57 PHPUnit notices. The separate five-case focused run reported no notices.",
+      "artifact": null,
+      "commit": "6ddfe8b8697bc20729694b02b682b5dfa70ad368"
     }
   ],
   "unmapped_routes": [
