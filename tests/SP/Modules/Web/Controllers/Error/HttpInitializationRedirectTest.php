@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace SP\Tests\Modules\Web\Controllers\Error;
 
+use DOMDocument;
+use DOMXPath;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -168,16 +170,40 @@ final class HttpInitializationRedirectTest extends TestCase
     }
 
     #[Test]
-    public function maintenanceModeRedirectsToMaintenanceErrorPage(): void
+    #[TestWith(['/'])]
+    #[TestWith(['/vault/'])]
+    public function maintenanceModeRedirectsToMaintenanceErrorPage(string $basePath): void
     {
-        $hop1 = $this->httpGet('/index.php?r=account/search', 'maintenance_loop');
+        $hop1 = $this->httpGet($basePath . 'index.php?r=account/search', 'maintenance_loop');
         self::assertSame(302, $hop1['status']);
         $loc1 = $hop1['headers']['location'] ?? '';
         self::assertStringContainsString('r=' . rawurlencode('error/maintenanceError'), $loc1);
 
         $hop2 = $this->httpGet($this->locationToPathAndQuery($loc1), 'maintenance_loop');
         self::assertSame(200, $hop2['status']);
-        self::assertStringContainsString('Application on maintenance', $hop2['body']);
+        $document = new DOMDocument();
+        $document->loadHTML($hop2['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new DOMXPath($document);
+        self::assertSame('Under maintenance', $xpath->evaluate('normalize-space(//main//h1)'));
+        self::assertStringContainsString('sysPass is temporarily unavailable. Please try again later.', $hop2['body']);
+        $retry = '//main//form[@method="get"][not(@action or .//*[@name])]/button[@type="submit"]';
+        self::assertSame('Try again', $xpath->evaluate("normalize-space($retry)"));
+        self::assertStringNotContainsString('>Debug<', $hop2['body']);
+        // A form without an action submits to the current path with a fresh query.
+        $entry = explode('?', $this->locationToPathAndQuery($loc1), 2)[0];
+        self::assertSame(rtrim($basePath, '/') ?: '/index.php', $entry);
+
+        $stillDown = $this->httpGet($entry, 'maintenance_loop');
+        self::assertSame(302, $stillDown['status']);
+        $location = $stillDown['headers']['location'];
+        $retryTarget = str_starts_with($location, '?') ? $entry . $location : $this->locationToPathAndQuery($location);
+        $maintenance = $this->httpGet($retryTarget, 'maintenance_loop');
+        self::assertSame(200, $maintenance['status']);
+        self::assertStringContainsString('Under maintenance', $maintenance['body']);
+
+        $available = $this->httpGet($entry, 'maintenance_ended');
+        self::assertSame(302, $available['status']);
+        self::assertStringContainsString('r=login', $available['headers']['location']);
     }
 
     #[Test]
@@ -406,6 +432,8 @@ require APP_ROOT . DIRECTORY_SEPARATOR . 'lib' . DIRECTORY_SEPARATOR . 'BaseFunc
 $tempDir = %s;
 ini_set('session.save_path', $tempDir . '/sessions');
 
+$_SERVER['SCRIPT_FILENAME'] = APP_ROOT . '/index.php';
+
 $dotenv = Dotenv::createImmutable(APP_ROOT);
 $dotenv->safeLoad();
 
@@ -453,6 +481,10 @@ if ($logoutScenario) {
     }
     $sessionDefinitions = [
         SessionHandlerInterface::class => $handler,
+    ];
+}
+if ($logoutScenario || $scenario === 'maintenance_ended') {
+    $sessionDefinitions += [
         MasterPasswordRequestLock::class => new class implements MasterPasswordRequestLock {
             public function acquire(): void
             {
@@ -519,8 +551,8 @@ $configFileService = new class ($configData) implements ConfigFileService {
     }
 };
 
-$dbConnectionOk = $logoutScenario || in_array($scenario, ['db_tables_fail', 'maintenance_loop'], true);
-$dbTablesOk = $logoutScenario || $scenario === 'maintenance_loop';
+$dbConnectionOk = $logoutScenario || in_array($scenario, ['db_tables_fail', 'maintenance_loop', 'maintenance_ended'], true);
+$dbTablesOk = $logoutScenario || in_array($scenario, ['maintenance_loop', 'maintenance_ended'], true);
 $databaseUtil = new class ($dbConnectionOk, $dbTablesOk) implements DatabaseUtilInterface {
     public function __construct(private bool $conn, private bool $tables)
     {

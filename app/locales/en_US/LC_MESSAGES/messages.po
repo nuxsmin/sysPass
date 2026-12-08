@@ -1532,13 +1532,17 @@ msgstr "Field updated"
 msgid "View Field"
 msgstr "View Field"
 
-#: app/modules/web/Controllers/ErrorController.php:109
-msgid "Application on maintenance"
-msgstr "Application on maintenance"
+#: app/modules/web/themes/material-blue/views/error/error-maintenance.inc
+msgid "Under maintenance"
+msgstr "Under maintenance"
 
-#: app/modules/web/Controllers/ErrorController.php:110
-msgid "It will be running shortly"
-msgstr "It will be running shortly"
+#: app/modules/web/themes/material-blue/views/error/error-maintenance.inc
+msgid "sysPass is temporarily unavailable. Please try again later."
+msgstr "sysPass is temporarily unavailable. Please try again later."
+
+#: app/modules/web/themes/material-blue/views/error/error-maintenance.inc
+msgid "Try again"
+msgstr "Try again"
 
 #: app/modules/web/Controllers/ErrorController.php:125
 #: lib/SP/Services/Install/MySQL.php:363

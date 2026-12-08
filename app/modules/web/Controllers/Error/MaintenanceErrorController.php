@@ -27,9 +27,6 @@ namespace SP\Modules\Web\Controllers\Error;
 use SP\Domain\Common\Attributes\Action;
 use SP\Domain\Common\Dtos\ActionResponse;
 use SP\Domain\Common\Enums\ResponseType;
-use SP\Domain\Core\Exceptions\SPException;
-
-use function SP\__;
 
 /**
  * Class MaintenanceErrorController
@@ -39,16 +36,7 @@ final class MaintenanceErrorController extends ErrorBase
     #[Action(ResponseType::PLAIN_TEXT)]
     public function maintenanceErrorAction(): ActionResponse
     {
-        $this->layoutHelper->getPublicLayout('error-maintenance');
-
-        $this->view->append(
-            'errors',
-            [
-                'type' => SPException::WARNING,
-                'description' => __('Application on maintenance'),
-                'hint' => __('It will be running shortly'),
-            ]
-        );
+        $this->layoutHelper->getPublicLayout('error-maintenance', 'maintenance');
 
         return ActionResponse::ok($this->render());
     }

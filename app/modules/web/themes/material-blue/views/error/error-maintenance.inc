@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -22,30 +22,19 @@
  * along with sysPass.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-/**
- * @var ThemeIconsInterface $icons
- * @var TemplateInterface $this
- */
-
-use SP\Domain\Core\UI\ThemeIconsInterface;
-use SP\Modules\Web\Mvc\View\TemplateInterface;
-
 use function SP\__;
 
 ?>
-<div id="actions" align="center">
-    <?php
-    include $this->includePartial('error-list'); ?>
-
-    <div class="buttons">
-        <button id="btnBack"
-                class="btn-back mdl-button mdl-js-button mdl-button--raised mdl-button--colored">
-            <i class="material-icons"
-               title="<?php
-               echo __('Back'); ?>"><?php
-                echo $icons->back()->getIcon(); ?></i>
-            <?php
-            echo __('Back'); ?>
+<section class="sp-maintenance-state" aria-labelledby="maintenance-title">
+    <span class="material-icons sp-color-text--warning" aria-hidden="true">build</span>
+    <h1 id="maintenance-title" class="mdl-typography--display-1">
+        <?= htmlspecialchars(__('Under maintenance'), ENT_QUOTES) ?>
+    </h1>
+    <p><?= htmlspecialchars(__('sysPass is temporarily unavailable. Please try again later.'), ENT_QUOTES) ?></p>
+    <form method="get">
+        <button type="submit"
+                class="mdl-button mdl-js-button mdl-button--raised mdl-button--colored sp-btn-primary">
+            <?= htmlspecialchars(__('Try again'), ENT_QUOTES) ?>
         </button>
-    </div>
-</div>
+    </form>
+</section>

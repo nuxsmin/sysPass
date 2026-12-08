@@ -1570,13 +1570,17 @@ msgstr "Rein dagførd"
 msgid "View Field"
 msgstr "Vís rein"
 
-#: app/modules/web/Controllers/ErrorController.php:107
-msgid "Application on maintenance"
-msgstr "Forritið í umsiting"
+#: app/modules/web/themes/material-blue/views/error/error-maintenance.inc
+msgid "Under maintenance"
+msgstr "Viðlíkahald"
 
-#: app/modules/web/Controllers/ErrorController.php:108
-msgid "It will be running shortly"
-msgstr "Tað fer at koyra skjótt"
+#: app/modules/web/themes/material-blue/views/error/error-maintenance.inc
+msgid "sysPass is temporarily unavailable. Please try again later."
+msgstr "sysPass er fyribils ikki tøkt. Vinarliga royn aftur seinni."
+
+#: app/modules/web/themes/material-blue/views/error/error-maintenance.inc
+msgid "Try again"
+msgstr "Royn aftur"
 
 #: app/modules/web/Controllers/ErrorController.php:123
 #: lib/SP/Services/Install/MySQL.php:363

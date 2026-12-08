@@ -1144,6 +1144,69 @@ body.userpassreset footer a:visited {
   box-sizing: border-box;
 }
 
+body.maintenance #wrap,
+body.maintenance #container,
+body.maintenance .mdl-layout__container,
+body.maintenance .mdl-layout {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+}
+body.maintenance #wrap {
+  min-height: 100vh;
+  padding-bottom: 0;
+}
+body.maintenance .mdl-layout__container,
+body.maintenance .mdl-layout {
+  position: static;
+  height: auto;
+  overflow: visible;
+}
+body.maintenance .mdl-layout__content {
+  display: flex;
+  flex: 1 0 auto;
+  overflow: visible;
+}
+body.maintenance #container #content {
+  box-sizing: border-box;
+  width: 100%;
+  margin: auto;
+  padding: var(--sp-space-8) var(--sp-space-4);
+}
+body.maintenance #wrap > footer {
+  position: static;
+  flex: none;
+}
+
+.sp-maintenance-state {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-space-4);
+  max-width: 32rem;
+  margin-inline: auto;
+  text-align: center;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+.sp-maintenance-state h1,
+.sp-maintenance-state p {
+  margin: 0;
+}
+.sp-maintenance-state .material-icons {
+  font-size: 32px;
+}
+.sp-maintenance-state form {
+  max-width: 100%;
+}
+.sp-maintenance-state .mdl-button {
+  max-width: 100%;
+  height: auto;
+  min-height: 36px;
+  padding-block: var(--sp-space-1);
+  line-height: 1.5;
+  white-space: normal;
+}
+
 #wrap-loading {
   position: fixed;
   z-index: 9999;
