@@ -3118,58 +3118,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD-BROWSER-WIRING-ADD-UI-WIRING-TEST",
-    "category": "add_ui_wiring_test",
-    "title": "Success for accountFile/download",
-    "description": "No reviewed case activates this rendered control and asserts the mapped request and resulting UI. Direct requests, different controls and handler-unit checks cover narrower paths.",
-    "priority": "P2",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ACC-FILE-VIEW-DOWNLOAD"
-    ],
-    "binding_ids": [
-      "UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-ACCOUNTFILE-DOWNLOAD"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD-SUCCESS-BROWSER-WIRING"
-    ],
-    "gap_ids": [
-      "GAP-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD-SUCCESS-BROWSER-WIRING"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD-SUCCESS-BROWSER-WIRING-1",
-      "EV-AUDIT-REQ-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD-SUCCESS-BROWSER-WIRING-2",
-      "EV-AUDIT-REQ-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD-SUCCESS-BROWSER-WIRING-3",
-      "EV-AUDIT-REQ-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD-SUCCESS-BROWSER-WIRING-4"
-    ],
-    "missing": "No reviewed case activates this rendered control and asserts the mapped request and resulting UI. Direct requests, different controls and handler-unit checks cover narrower paths.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_wiring",
-    "module": "accounts",
-    "production_files": [
-      "app/modules/web/Controllers/AccountFile/DownloadController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "No reviewed case activates this rendered control and asserts the mapped request and resulting UI. Direct requests, different controls and handler-unit checks cover narrower paths.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT",
     "category": "resolve_undefined_contract",
     "title": "Rejection for accountFile/download",
@@ -3211,58 +3159,6 @@
     "blockers": [],
     "acceptance_criteria": [
       "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW-BROWSER-WIRING-ADD-UI-WIRING-TEST",
-    "category": "add_ui_wiring_test",
-    "title": "Success for accountFile/view",
-    "description": "No reviewed case activates this rendered control and asserts the mapped request and resulting UI. Direct requests, different controls and handler-unit checks cover narrower paths.",
-    "priority": "P2",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ACC-FILE-VIEW-DOWNLOAD"
-    ],
-    "binding_ids": [
-      "UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-ACCOUNTFILE-VIEW"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW-SUCCESS-BROWSER-WIRING"
-    ],
-    "gap_ids": [
-      "GAP-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW-SUCCESS-BROWSER-WIRING"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW-SUCCESS-BROWSER-WIRING-1",
-      "EV-AUDIT-REQ-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW-SUCCESS-BROWSER-WIRING-2",
-      "EV-AUDIT-REQ-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW-SUCCESS-BROWSER-WIRING-3",
-      "EV-AUDIT-REQ-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW-SUCCESS-BROWSER-WIRING-4"
-    ],
-    "missing": "No reviewed case activates this rendered control and asserts the mapped request and resulting UI. Direct requests, different controls and handler-unit checks cover narrower paths.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_wiring",
-    "module": "accounts",
-    "production_files": [
-      "app/modules/web/Controllers/AccountFile/ViewController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "No reviewed case activates this rendered control and asserts the mapped request and resulting UI. Direct requests, different controls and handler-unit checks cover narrower paths.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],

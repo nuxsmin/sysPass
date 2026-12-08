@@ -44655,18 +44655,21 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNTLISTFILES-WRITE-ATTACHMENT-PREVIEW-DOWNLOAD"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW-SUCCESS-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW-SUCCESS-BROWSER-WIRING-2",
         "EV-AUDIT-REQ-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW-SUCCESS-BROWSER-WIRING-3",
-        "EV-AUDIT-REQ-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW-SUCCESS-BROWSER-WIRING-4"
+        "EV-AUDIT-REQ-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW-SUCCESS-BROWSER-WIRING-4",
+        "EV-ACCOUNT-FILE-ROW-VIEW-SUCCESS-SOURCE",
+        "EV-ACCOUNT-FILE-ROW-VIEW-SUCCESS-RUN-20261208"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "ca45c80d655dd7ccebde92a97fed1ebaf65f2d02"
     },
     {
       "id": "REQ-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW-REJECTION-BROWSER-WIRING",
@@ -44688,18 +44691,21 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNTLISTFILES-WRITE-ATTACHMENT-PREVIEW-DOWNLOAD"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD-SUCCESS-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD-SUCCESS-BROWSER-WIRING-2",
         "EV-AUDIT-REQ-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD-SUCCESS-BROWSER-WIRING-3",
-        "EV-AUDIT-REQ-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD-SUCCESS-BROWSER-WIRING-4"
+        "EV-AUDIT-REQ-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD-SUCCESS-BROWSER-WIRING-4",
+        "EV-ACCOUNT-FILE-ROW-DOWNLOAD-SUCCESS-SOURCE",
+        "EV-ACCOUNT-FILE-ROW-DOWNLOAD-SUCCESS-RUN-20261208"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "ca45c80d655dd7ccebde92a97fed1ebaf65f2d02"
     },
     {
       "id": "REQ-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD-REJECTION-BROWSER-WIRING",
@@ -68793,6 +68799,24 @@
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
         "REQ-ACT-GET-ACCOUNTFILE-DOWNLOAD-REJECTION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTLISTFILES-WRITE-ATTACHMENT-PREVIEW-DOWNLOAD",
+      "locator": {
+        "path": "tests/ui/specs/accountListFiles.write.spec.ts",
+        "line": 431
+      },
+      "case": "the account file row previews and downloads the seeded attachment",
+      "layer": "browser_wiring",
+      "assertions": "Clicks the rendered row Preview for the seeded text attachment. Checks the file ID, GET route, session query parameter, AJAX header, HTTP 200 OK JSON HTML response and the rendered dialog filename and exact text. Clicks the rendered row Download for the same seeded text attachment. Checks the file ID, GET route and query shape, AJAX header, HTTP 200 text attachment response, adjacent download status, native browser filename and exact downloaded bytes.",
+      "mocking": "None. Uses the seeded text attachment and real responses.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "WRITE, accountListFiles.write.spec.ts",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD-SUCCESS-BROWSER-WIRING"
       ]
     }
   ],
@@ -151625,6 +151649,78 @@
         "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileRoutesAuthorizationTest.php",
         "line": 218
       }
+    },
+    {
+      "id": "EV-ACCOUNT-FILE-ROW-VIEW-SUCCESS-SOURCE",
+      "type": "source_inspection",
+      "commit": "ca45c80d655dd7ccebde92a97fed1ebaf65f2d02",
+      "test_id": "TEST-ACCOUNTLISTFILES-WRITE-ATTACHMENT-PREVIEW-DOWNLOAD",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountListFiles.write.spec.ts",
+        "line": 431
+      },
+      "detail": "Clicks the rendered row Preview for the seeded text attachment. Checks the file ID, GET route, session query parameter, AJAX header, HTTP 200 OK JSON HTML response and the rendered dialog filename and exact text.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-FILE-ROW-DOWNLOAD-SUCCESS-SOURCE",
+      "type": "source_inspection",
+      "commit": "ca45c80d655dd7ccebde92a97fed1ebaf65f2d02",
+      "test_id": "TEST-ACCOUNTLISTFILES-WRITE-ATTACHMENT-PREVIEW-DOWNLOAD",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountListFiles.write.spec.ts",
+        "line": 431
+      },
+      "detail": "Clicks the rendered row Download for the same seeded text attachment. Checks the file ID, GET route and query shape, AJAX header, HTTP 200 text attachment response, adjacent download status, native browser filename and exact downloaded bytes.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-FILE-ROW-VIEW-SUCCESS-RUN-20261208",
+      "type": "local_test_execution",
+      "commit": "ca45c80d655dd7ccebde92a97fed1ebaf65f2d02",
+      "test_id": "TEST-ACCOUNTLISTFILES-WRITE-ATTACHMENT-PREVIEW-DOWNLOAD",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ATTACHMENT-PREVIEW-DOWNLOAD-20261208",
+      "locator": {
+        "path": "tests/ui/specs/accountListFiles.write.spec.ts",
+        "line": 431
+      },
+      "detail": "The rendered-control case passed on its first Chromium attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "the account file row previews and downloads the seeded attachment"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-FILE-ROW-DOWNLOAD-SUCCESS-RUN-20261208",
+      "type": "local_test_execution",
+      "commit": "ca45c80d655dd7ccebde92a97fed1ebaf65f2d02",
+      "test_id": "TEST-ACCOUNTLISTFILES-WRITE-ATTACHMENT-PREVIEW-DOWNLOAD",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ATTACHMENT-PREVIEW-DOWNLOAD-20261208",
+      "locator": {
+        "path": "tests/ui/specs/accountListFiles.write.spec.ts",
+        "line": 431
+      },
+      "detail": "The rendered-control case passed on its first Chromium attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "the account file row previews and downloads the seeded attachment"
+      ]
     }
   ],
   "gaps": [
@@ -154599,32 +154695,12 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "No reviewed case activates this rendered control and asserts the mapped request and resulting UI. Direct requests, different controls and handler-unit checks cover narrower paths.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW-REJECTION-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW-REJECTION-BROWSER-WIRING"
       ],
       "category": "resolve_undefined_contract",
       "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "No reviewed case activates this rendered control and asserts the mapped request and resulting UI. Direct requests, different controls and handler-unit checks cover narrower paths.",
       "blocking_ids": [],
       "security": false
     },
@@ -169097,6 +169173,25 @@
       "notes": "PHPUnit 12.5.43, PHP 8.3.12. 128 assertions. Two PHPUnit notices come from existing batch-delete cases with mocks without expectations. The baseline download filter passed 9 cases with 39 assertions. The first run with the incomplete-session case failed with Internal error. Providing the synthetic user profile in the session fixture resolved the failure. Working-tree test file SHA-256: 166ef63aa891ff67c503b2280858671fb230218fa1e7abf5f2ee826e422e9e75. In-process route tests with synthetic stubs. No database or browser was run.",
       "artifact": null,
       "commit": "f36b953f5c94385b7df4cb5825b09eacd676a2db"
+    },
+    {
+      "id": "RUN-UI-WRITE-ATTACHMENT-PREVIEW-DOWNLOAD-20261208",
+      "command": "source .ai-cli/env.sh && export PATH=\"/home/nuxsmin/.nvm/versions/node/v24.21.0/bin:$PATH\" && TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountListFiles.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 1200 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Reporting-only explicit WRITE spec on the recorded revision with working-tree browser test changes. All 12 Chromium cases passed on their first attempt, all 359 harness tests passed, and the runner verified both sanitized artifacts.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.NsFipz-20261208T181725Z/run-summary.json",
+      "commit": "ca45c80d655dd7ccebde92a97fed1ebaf65f2d02",
+      "external_run_id": "sp-ui-smoke.NsFipz-20261208T181725Z",
+      "artifact_sha256": "518a0f504b52d45bf22c40c02e1361451d916b44b0006d85bbf1a0ba60c34134",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.NsFipz-20261208T181725Z/junit.xml",
+      "case_artifact_sha256": "5ab669cc4689be97b98358f155b2cdb3e8e1e990a4282983740de3bb6bbe8a60"
     }
   ],
   "unmapped_routes": [

@@ -427,3 +427,79 @@ test('accountFile/list denies a restricted user without files permission on the 
   expect(body).toBe("You don't have permission to do this operation");
   expect(body).not.toContain(FIXTURE.names.childFile);
 });
+
+test('the account file row previews and downloads the seeded attachment', async ({
+  sessionPage: { page, context, session },
+}) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  const fileId = FIXTURE.ids.files.childDocument;
+  const fileName = FIXTURE.names.childFile;
+  const fileText = FIXTURE.content.childFileText;
+  const fileRow = page.locator('#list-account-files .sp-file-row').filter({
+    has: page.locator('.sp-file-row__name', { hasText: fileName }),
+  });
+
+  try {
+    await openSeededShell(page, tracker, session);
+    await page
+      .locator('#search-rows .account-label', { hasText: FIXTURE.names.childAccount })
+      .locator('[data-onclick="account/view"]')
+      .first()
+      .click();
+    await page.locator('a[href="#file-panel"]').click();
+
+    const previewButton = fileRow.locator('.list-actions [data-onclick="file/view"]');
+    await expect(previewButton).toHaveAttribute('data-action-route', 'accountFile/view');
+    await expect(previewButton).toHaveAttribute('data-item-id', String(fileId));
+    const [previewResponse] = await Promise.all([
+      page.waitForResponse((response) =>
+        response.request().method() === 'GET'
+        && new URL(response.url()).searchParams.get('r') === `accountFile/view/${fileId}`),
+      previewButton.click(),
+    ]);
+    expect(new URL(previewResponse.url()).pathname).toBe('/index.php');
+    expect(Boolean(new URL(previewResponse.url()).searchParams.get('sk'))).toBe(true);
+    expect(await previewResponse.request().headerValue('x-requested-with')).toBe('XMLHttpRequest');
+    expect(previewResponse.status()).toBe(200);
+    expect(previewResponse.headers()['content-type']).toContain('application/json');
+    expect(await previewResponse.json()).toEqual({
+      status: 'OK',
+      description: '',
+      data: { html: expect.stringContaining(fileName) },
+    });
+
+    const preview = page.getByRole('dialog', { name: fileName, exact: true });
+    await expect(preview).toBeVisible();
+    expect(await preview.locator('pre').textContent()).toBe(fileText);
+    await preview.locator('.sp-attachment-preview__close').click();
+    await expect(preview).toBeHidden();
+
+    const downloadButton = fileRow.locator('.list-actions [data-onclick="file/download"]');
+    await expect(downloadButton).toHaveAttribute('data-action-route', 'accountFile/download');
+    await expect(downloadButton).toHaveAttribute('data-item-id', String(fileId));
+    const startedMessage = await page.evaluate(() => String((0, eval)('sysPassApp').config.LANG[80]));
+    const [downloadResponse, download] = await Promise.all([
+      page.waitForResponse((response) =>
+        response.request().method() === 'GET'
+        && new URL(response.url()).searchParams.get('r') === `accountFile/download/${fileId}`),
+      page.waitForEvent('download'),
+      downloadButton.click(),
+    ]);
+    await expect(fileRow.locator('[data-file-download-status]')).toHaveText(startedMessage);
+    const downloadUrl = new URL(downloadResponse.url());
+    expect(downloadUrl.pathname).toBe('/index.php');
+    expect([...downloadUrl.searchParams.keys()]).toEqual(['r']);
+    expect(await downloadResponse.request().headerValue('x-requested-with')).toBe('XMLHttpRequest');
+    expect(downloadResponse.status()).toBe(200);
+    expect(downloadResponse.headers()['content-type']).toContain('text/plain');
+    expect(downloadResponse.headers()['content-disposition']).toMatch(/^attachment;/i);
+    expect(download.suggestedFilename()).toBe(fileName);
+    const chunks: Buffer[] = [];
+    for await (const chunk of await download.createReadStream()) {
+      chunks.push(chunk);
+    }
+    expect(Buffer.concat(chunks)).toEqual(Buffer.from(fileText));
+  } finally {
+    tracker.dispose();
+  }
+});

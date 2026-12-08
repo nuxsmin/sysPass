@@ -98,6 +98,13 @@ success toast and refreshed row. A separate authorized `tag/search` finds the
 same tag by name and ID. Submitting the name again exercises the server's
 duplicate rejection and verifies that the draft and persisted row are preserved.
 
+The [attachment row case](../../tests/ui/specs/accountListFiles.write.spec.ts)
+uses the seeded text attachment on the Account detail page. It checks the
+Preview GET and rendered filename and contents, then checks the Download GET,
+status announcement, browser filename and downloaded bytes. Run the file-list
+spec on a fresh instance with
+`TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountListFiles.write.spec.ts ./scripts/ui-smoke.sh`.
+
 The [Track Unlock case](../../tests/ui/specs/trackUnlock.write.spec.ts) uses two
 locked Tracks seeded by the disposable WRITE runner. It independently searches
 for the successfully unlocked Track, then confirms the rendered Track Clear
