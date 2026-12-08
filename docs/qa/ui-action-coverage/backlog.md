@@ -47,19 +47,6 @@ Anonymous and incomplete session rejection and the signed-in user write target a
 
 ## P1 / security_review / php_http / administration/shell
 
-### TASK-ACT-GET-USER-EDITPASS-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for user/editPass
-
-Resolve the exact missing evidence described for this scenario.
-
-The GET request dispatches to user/editPass through the in-process bootstrap. outputCheckerPassForm at line 204 uses assertCount, assertIsArray, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short. Explicit identityAndItemsRoutesProvider cases at line 103 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-USER-EDITPASS-B-USER-EDITPASS, UI-NAV-USER-PASS-B-DRAWER, UI-NAV-USER-PASS-B-HEADER
-- Traceability — REQ-ACT-GET-USER-EDITPASS-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-USER-EDITPASS-SUCCESS-PHP-HTTP, GAP-ACT-GET-USER-EDITPASS-SUCCESS-PHP-HTTP, GAP-ACT-GET-USER-EDITPASS-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/User/EditPassController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php, tests/SP/Modules/Web/Controllers/User/UserTest.php
-- Blockers — —
-- Acceptance — The GET request dispatches to user/editPass through the in-process bootstrap. outputCheckerPassForm at line 204 uses assertCount, assertIsArray, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short. Explicit identityAndItemsRoutesProvider cases at line 103 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-USER-EDITPASS-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for user/editPass
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.

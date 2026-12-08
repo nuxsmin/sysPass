@@ -28667,18 +28667,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-USERTEST-PHP-EDITPASS"
+        "TEST-USERTEST-PHP-EDITPASS",
+        "TEST-GET-USER-EDITPASS-TARGET"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-USERTEST-PHP-EDITPASS",
-        "EV-AUDITED-TEST-USERTEST-PHP-EDITPASS-RUN"
+        "EV-AUDITED-TEST-USERTEST-PHP-EDITPASS-RUN",
+        "EV-GET-USER-EDITPASS-TARGET-SOURCE",
+        "EV-GET-USER-EDITPASS-TARGET-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-USER-EDITPASS-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "65ccebfead87accd6e69d0a840f53c44bde937f2"
     },
     {
       "id": "REQ-ACT-GET-USER-EDITPASS-REJECTION-PHP-HTTP",
@@ -28703,18 +28705,23 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES"
+        "TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES",
+        "TEST-GET-USER-EDITPASS-SESSION",
+        "TEST-GET-USER-EDITPASS-TARGET"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES",
-        "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES-RUN"
+        "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES-RUN",
+        "EV-GET-USER-EDITPASS-SESSION-SOURCE",
+        "EV-GET-USER-EDITPASS-SESSION-RUN",
+        "EV-GET-USER-EDITPASS-TARGET-SOURCE",
+        "EV-GET-USER-EDITPASS-TARGET-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-USER-EDITPASS-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "65ccebfead87accd6e69d0a840f53c44bde937f2"
     },
     {
       "id": "REQ-ACT-GET-LOGIN-LOGOUT-SUCCESS-PHP-HTTP",
@@ -68035,6 +68042,41 @@
       "requirement_ids": [
         "REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-SUCCESS-PHP-HTTP",
         "REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-GET-USER-EDITPASS-SESSION",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 363
+      },
+      "case": "userPasswordFormRequiresAnActiveAuthenticatedSession",
+      "layer": "php_http",
+      "assertions": "Anonymous, incomplete and expired sessions receive HTTP 200 and the exact session-error JSON envelope. The target user lookup never runs.",
+      "mocking": "Synthetic session context and substituted UserService. Web bootstrap, request dispatch, ACL and form rendering are real.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-USER-EDITPASS-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-GET-USER-EDITPASS-TARGET",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 394
+      },
+      "case": "userPasswordFormEnforcesTargetAuthorization",
+      "layer": "php_http",
+      "assertions": "An unprivileged cross-user GET receives HTTP 200 with the exact permission-error envelope and no user lookup. Self, delegated user manager and application administrator requests look up the exact target and receive HTTP 200 with OK status and an empty description. The dialog displays the target login and includes one POST form bound to user/savePassword and user/saveEditPass/{id}, with both required password inputs.",
+      "mocking": "Synthetic session context and substituted UserService. Web bootstrap, request dispatch, ACL and form rendering are real.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-USER-EDITPASS-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-USER-EDITPASS-SUCCESS-PHP-HTTP"
       ]
     }
   ],
@@ -148851,6 +148893,72 @@
       "case_titles": [
         "anonymousAndIncompleteSessionsAreBlockedAcrossIdentityAndItemsRoutes with data set \"userSettingsGeneral/save\""
       ]
+    },
+    {
+      "id": "EV-GET-USER-EDITPASS-SESSION-SOURCE",
+      "type": "source_inspection",
+      "commit": "65ccebfead87accd6e69d0a840f53c44bde937f2",
+      "test_id": "TEST-GET-USER-EDITPASS-SESSION",
+      "requirement_ids": [
+        "REQ-ACT-GET-USER-EDITPASS-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 363
+      },
+      "detail": "Anonymous, incomplete and expired sessions receive HTTP 200 and the exact session-error JSON envelope. The target user lookup never runs.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-GET-USER-EDITPASS-SESSION-RUN",
+      "type": "local_test_execution",
+      "commit": "65ccebfead87accd6e69d0a840f53c44bde937f2",
+      "test_id": "TEST-GET-USER-EDITPASS-SESSION",
+      "requirement_ids": [
+        "REQ-ACT-GET-USER-EDITPASS-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-HTTP-GET-USER-EDITPASS-20261208",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 363
+      },
+      "detail": "All 3 datasets passed in the focused run.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-GET-USER-EDITPASS-TARGET-SOURCE",
+      "type": "source_inspection",
+      "commit": "65ccebfead87accd6e69d0a840f53c44bde937f2",
+      "test_id": "TEST-GET-USER-EDITPASS-TARGET",
+      "requirement_ids": [
+        "REQ-ACT-GET-USER-EDITPASS-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-USER-EDITPASS-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 394
+      },
+      "detail": "An unprivileged cross-user GET receives HTTP 200 with the exact permission-error envelope and no user lookup. Self, delegated user manager and application administrator requests look up the exact target and receive HTTP 200 with OK status and an empty description. The dialog displays the target login and includes one POST form bound to user/savePassword and user/saveEditPass/{id}, with both required password inputs.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-GET-USER-EDITPASS-TARGET-RUN",
+      "type": "local_test_execution",
+      "commit": "65ccebfead87accd6e69d0a840f53c44bde937f2",
+      "test_id": "TEST-GET-USER-EDITPASS-TARGET",
+      "requirement_ids": [
+        "REQ-ACT-GET-USER-EDITPASS-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-USER-EDITPASS-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-HTTP-GET-USER-EDITPASS-20261208",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 394
+      },
+      "detail": "All 4 datasets passed in the focused run.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -149075,32 +149183,12 @@
       "security": true
     },
     {
-      "id": "GAP-ACT-GET-USER-EDITPASS-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-USER-EDITPASS-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "The GET request dispatches to user/editPass through the in-process bootstrap. outputCheckerPassForm at line 204 uses assertCount, assertIsArray, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-ACT-GET-USER-EDITPASS-REJECTION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-USER-EDITPASS-REJECTION-PHP-HTTP"
       ],
       "category": "resolve_undefined_contract",
       "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-USER-EDITPASS-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-USER-EDITPASS-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Explicit identityAndItemsRoutesProvider cases at line 103 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short.",
       "blocking_ids": [],
       "security": true
     },
@@ -166294,6 +166382,36 @@
       "notes": "PHP 8.3.12 and PHPUnit 12.5.43. Five tests and 31 assertions passed with the scoped test edit on the recorded base commit. The sandboxed Docker access probe failed and the PHPUnit command ran with elevated sandbox permissions through the approved ephemeral PHP wrapper.",
       "artifact": null,
       "commit": "aa77daa270411f973a10128a7f5912ccad5ff6f2"
+    },
+    {
+      "id": "RUN-PHP-HTTP-GET-USER-EDITPASS-20261208",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'userPasswordForm|UserTest::editPass|anonymousAndIncompleteSessionsAreBlockedAcrossIdentityAndItemsRoutes.*user/editPass|unprivilegedUserIsDeniedIdentityMutationsAndPermittedOnlySelfPasswordChange'",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHP 8.3.12 and PHPUnit 12.5.43. 10 tests and 72 assertions passed on the working tree at the recorded base commit.",
+      "artifact": null,
+      "commit": "65ccebfead87accd6e69d0a840f53c44bde937f2"
+    },
+    {
+      "id": "RUN-PHP-HTTP-GET-USER-EDITPASS-20261208-REGRESSION",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'UserOperationsBoundaryTest|Controllers\\User\\UserTest'",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 116,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHP 8.3.12 and PHPUnit 12.5.43. 116 tests and 620 assertions passed on the working tree at the recorded base commit.",
+      "artifact": null,
+      "commit": "65ccebfead87accd6e69d0a840f53c44bde937f2"
     }
   ],
   "unmapped_routes": [

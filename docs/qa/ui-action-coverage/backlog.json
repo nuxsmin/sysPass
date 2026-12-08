@@ -165,67 +165,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-GET-USER-EDITPASS-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Authorization, success for user/editPass",
-    "description": "The GET request dispatches to user/editPass through the in-process bootstrap. outputCheckerPassForm at line 204 uses assertCount, assertIsArray, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short. Explicit identityAndItemsRoutesProvider cases at line 103 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ADM-USER-EDITPASS",
-      "UI-NAV-USER-PASS"
-    ],
-    "binding_ids": [
-      "UI-ADM-USER-EDITPASS-B-USER-EDITPASS",
-      "UI-NAV-USER-PASS-B-DRAWER",
-      "UI-NAV-USER-PASS-B-HEADER"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-USER-EDITPASS"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-USER-EDITPASS-AUTHORIZATION",
-      "SCN-ACT-GET-USER-EDITPASS-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-USER-EDITPASS-AUTHORIZATION-PHP-HTTP",
-      "REQ-ACT-GET-USER-EDITPASS-SUCCESS-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-USER-EDITPASS-SUCCESS-PHP-HTTP",
-      "GAP-ACT-GET-USER-EDITPASS-AUTHORIZATION-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES",
-      "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES-RUN",
-      "EV-AUDITED-TEST-USERTEST-PHP-EDITPASS",
-      "EV-AUDITED-TEST-USERTEST-PHP-EDITPASS-RUN"
-    ],
-    "missing": "The GET request dispatches to user/editPass through the in-process bootstrap. outputCheckerPassForm at line 204 uses assertCount, assertIsArray, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short. Explicit identityAndItemsRoutesProvider cases at line 103 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "administration/shell",
-    "production_files": [
-      "app/modules/web/Controllers/User/EditPassController.php",
-      "app/modules/web/themes/material-blue/views/_partials/fixed-header.inc",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
-      "tests/SP/Modules/Web/Controllers/User/UserTest.php"
-    ],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "The GET request dispatches to user/editPass through the in-process bootstrap. outputCheckerPassForm at line 204 uses assertCount, assertIsArray, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.",
-      "Explicit identityAndItemsRoutesProvider cases at line 103 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-GET-USER-EDITPASS-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT",
     "category": "resolve_undefined_contract",
     "title": "Rejection for user/editPass",

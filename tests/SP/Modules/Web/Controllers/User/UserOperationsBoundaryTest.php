@@ -357,6 +357,91 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
     }
 
     #[Test]
+    #[TestWith(['anonymous'], 'anonymous')]
+    #[TestWith(['incomplete'], 'incomplete authentication')]
+    #[TestWith(['expired'], 'expired')]
+    public function userPasswordFormRequiresAnActiveAuthenticatedSession(string $session): void
+    {
+        $this->sessionLoggedIn = $session !== 'anonymous';
+        $this->sessionAuthCompleted = $session === 'expired';
+        if ($session === 'expired') {
+            $this->sessionLastActivity = 1;
+        }
+
+        $users = $this->createMock(UserService::class);
+        $users->expects(self::never())->method('getById');
+        $response = $this->dispatchWeb(
+            'get',
+            'user/editPass/2',
+            overrides: [UserService::class => $users],
+            server: ['HTTP_ACCEPT' => 'application/json']
+        );
+
+        self::assertSame(200, $response['code']);
+        self::assertSame([
+            'status' => 10,
+            'description' => 'Session not started or timed out',
+            'data' => [],
+            'messages' => [],
+        ], json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR));
+    }
+
+    #[Test]
+    #[TestWith([false, false, 2, false], 'unprivileged cross-user')]
+    #[TestWith([false, false, 25, true], 'unprivileged self')]
+    #[TestWith([true, false, 2, true], 'delegated user manager')]
+    #[TestWith([false, true, 2, true], 'application administrator')]
+    public function userPasswordFormEnforcesTargetAuthorization(
+        bool $manageUsers,
+        bool $appAdmin,
+        int $targetId,
+        bool $allowed
+    ): void {
+        $this->sessionUser = $this->makeUserDto(25, $appAdmin);
+        $this->sessionProfile = (new ProfileData())->setMgmUsers($manageUsers);
+
+        $users = $this->createMock(UserService::class);
+        if ($allowed) {
+            $users->expects(self::once())->method('getById')->with($targetId)->willReturn(
+                new User(['id' => $targetId, 'name' => 'Synthetic Target', 'login' => 'target_' . $targetId])
+            );
+        } else {
+            $users->expects(self::never())->method('getById');
+        }
+
+        $response = $this->dispatchWeb(
+            'get',
+            'user/editPass/' . $targetId,
+            overrides: [UserService::class => $users],
+            server: ['HTTP_ACCEPT' => 'application/json']
+        );
+
+        self::assertSame(200, $response['code']);
+        $body = json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR);
+        if (!$allowed) {
+            self::assertSame([
+                'status' => 'ERROR',
+                'description' => "You don't have permission to do this operation",
+                'data' => null,
+            ], $body);
+
+            return;
+        }
+
+        self::assertSame('OK', $body['status']);
+        self::assertSame('', $body['description']);
+        $form = (new Crawler($body['data']['html']))->filterXPath(
+            '//div[@id="box-popup"]//form[@id="frmUpdUsrPass" and @method="post"'
+            . ' and @data-onsubmit="user/savePassword" and @data-action-route="user/saveEditPass/' . $targetId . '"]'
+        );
+        self::assertCount(1, $form);
+        self::assertStringContainsString('target_' . $targetId, $form->text());
+        foreach (['password', 'password_repeat'] as $name) {
+            self::assertCount(1, $form->filterXPath('.//input[@name="' . $name . '" and @type="password" and @required]'));
+        }
+    }
+
+    #[Test]
     public function unprivilegedUserIsDeniedIdentityMutationsAndPermittedOnlySelfPasswordChange(): void
     {
         $this->sessionUser = $this->makeUserDto(25, false);
