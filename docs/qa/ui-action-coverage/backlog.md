@@ -527,19 +527,6 @@ This broad rejection row does not identify a concrete non-authorization failure 
 
 ## P1 / functional / php_http / accounts/shell
 
-### TASK-ACT-GET-ACCOUNT-CREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for account/create
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the response contract and action-specific observable result.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ACC-SEARCH-CREATE-B-TOOLBAR, UI-NAV-NEW-ACCOUNT-B-DRAWER, UI-NAV-NEW-ACCOUNT-B-HEADER
-- Traceability — REQ-ACT-GET-ACCOUNT-CREATE-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCOUNT-CREATE-SUCCESS-PHP-HTTP
-- Sources — app/modules/web/Controllers/Account/CreateController.php, app/modules/web/themes/material-blue/js/app-theme.js, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, app/modules/web/themes/material-blue/views/account/search-searchbox.inc, public/js/app-triggers.js, tests/SP/Modules/Web/Controllers/Account/AccountTest.php
-- Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-ACCOUNT-CREATE-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for account/create
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.

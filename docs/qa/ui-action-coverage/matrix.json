@@ -28469,21 +28469,27 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTTEST-PHP-CREATE",
-        "TEST-ACCOUNTTEST-PHP-CREATEDIRECTPAGEUSESACCOUNTCONTENTVIEW"
+        "TEST-ACCOUNTTEST-PHP-CREATEDIRECTPAGEUSESACCOUNTCONTENTVIEW",
+        "TEST-ACCOUNTTEST-PHP-CREATEENFORCESPROFILEPERMISSION-SUCCESS"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTTEST-PHP-CREATE",
         "EV-TEST-ACCOUNTTEST-PHP-CREATEDIRECTPAGEUSESACCOUNTCONTENTVIEW",
         "EV-TEST-ACCOUNTTEST-PHP-CREATE-CURRENT",
-        "EV-TEST-ACCOUNTTEST-PHP-CREATEDIRECTPAGEUSESACCOUNTCONTENTVIEW-CURRENT"
+        "EV-TEST-ACCOUNTTEST-PHP-CREATEDIRECTPAGEUSESACCOUNTCONTENTVIEW-CURRENT",
+        "EV-TEST-ACCOUNTTEST-PHP-CREATE-ACCOUNT-CREATE-GET-SOURCE",
+        "EV-TEST-ACCOUNTTEST-PHP-CREATE-ACCOUNT-CREATE-GET-RUN",
+        "EV-TEST-ACCOUNTTEST-PHP-CREATEDIRECTPAGEUSESACCOUNTCONTENTVIEW-ACCOUNT-CREATE-GET-SOURCE",
+        "EV-TEST-ACCOUNTTEST-PHP-CREATEDIRECTPAGEUSESACCOUNTCONTENTVIEW-ACCOUNT-CREATE-GET-RUN",
+        "EV-TEST-ACCOUNTTEST-PHP-CREATEENFORCESPROFILEPERMISSION-SUCCESS-ACCOUNT-CREATE-GET-SOURCE",
+        "EV-TEST-ACCOUNTTEST-PHP-CREATEENFORCESPROFILEPERMISSION-SUCCESS-ACCOUNT-CREATE-GET-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNT-CREATE-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "c47913750265c112bdf460f6d6b4df9fd955f2a6"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNT-CREATE-REJECTION-PHP-HTTP",
@@ -57636,11 +57642,11 @@
       "id": "TEST-ACCOUNTTEST-PHP-CREATE",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
-        "line": 1526
+        "line": 2117
       },
       "case": "create",
       "layer": "php_http",
-      "assertions": "Literal GET route through the in-process bootstrap. Delegated outputCheckerCreate checks the output with assertCount. Case covers only asserted response content.",
+      "assertions": "GET account/create through the in-process Web bootstrap renders the account form and item actions. The output checker counts the combined form and button matches.",
       "mocking": "Stub-backed IntegrationTestCase with literal route dispatch.",
       "real_persistence": false,
       "independent_read_back": false,
@@ -57670,11 +57676,11 @@
       "id": "TEST-ACCOUNTTEST-PHP-CREATEDIRECTPAGEUSESACCOUNTCONTENTVIEW",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
-        "line": 1578
+        "line": 2169
       },
       "case": "createDirectPageUsesAccountContentView",
       "layer": "php_http",
-      "assertions": "Literal GET route through the in-process bootstrap. Delegated outputCheckerCreateAccountContentPage checks the output with assertCount. Case covers only asserted response content.",
+      "assertions": "The direct GET renders the account page binder on #content and the blank parent-account select with data-item-id=\"0\".",
       "mocking": "Stub-backed IntegrationTestCase with literal route dispatch.",
       "real_persistence": false,
       "independent_read_back": false,
@@ -68099,6 +68105,23 @@
       "selection": "tests/SP/Modules/Web/Controllers/Error/HttpInitializationRedirectTest.php --filter encryptedLogoutIssuesAFreshCookieAndShowsFeedbackOnce",
       "requirement_ids": [
         "REQ-ACT-GET-LOGIN-LOGOUT-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTTEST-PHP-CREATEENFORCESPROFILEPERMISSION-SUCCESS",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 3285
+      },
+      "case": "createEnforcesProfilePermission",
+      "layer": "php_http",
+      "assertions": "With a completed session and the real ACL granting account creation, both the AJAX and direct-page GET return HTTP 200 and render exactly one frmaccount form with data-action-route=\"account/saveCreate\".",
+      "mocking": "In-process Web bootstrap with substituted request, session and data context and real ACL.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-CREATE-SUCCESS-PHP-HTTP"
       ]
     }
   ],
@@ -149049,6 +149072,115 @@
       "case_titles": [
         "eventlogClearPreservesRowsOnInvalidTokenAndPersistsAuditOnSuccess"
       ]
+    },
+    {
+      "id": "EV-TEST-ACCOUNTTEST-PHP-CREATE-ACCOUNT-CREATE-GET-SOURCE",
+      "type": "source_inspection",
+      "commit": "c47913750265c112bdf460f6d6b4df9fd955f2a6",
+      "test_id": "TEST-ACCOUNTTEST-PHP-CREATE",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-CREATE-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 2117
+      },
+      "detail": "GET account/create through the in-process Web bootstrap renders the account form and item actions. The output checker counts the combined form and button matches.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACCOUNTTEST-PHP-CREATE-ACCOUNT-CREATE-GET-RUN",
+      "type": "local_test_execution",
+      "commit": "c47913750265c112bdf460f6d6b4df9fd955f2a6",
+      "test_id": "TEST-ACCOUNTTEST-PHP-CREATE",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-CREATE-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-CREATE-GET-HTTP",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 2117
+      },
+      "detail": "The focused PHPUnit selection passed, including create.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "create"
+      ]
+    },
+    {
+      "id": "EV-TEST-ACCOUNTTEST-PHP-CREATEDIRECTPAGEUSESACCOUNTCONTENTVIEW-ACCOUNT-CREATE-GET-SOURCE",
+      "type": "source_inspection",
+      "commit": "c47913750265c112bdf460f6d6b4df9fd955f2a6",
+      "test_id": "TEST-ACCOUNTTEST-PHP-CREATEDIRECTPAGEUSESACCOUNTCONTENTVIEW",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-CREATE-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 2169
+      },
+      "detail": "The direct GET renders the account page binder on #content and the blank parent-account select with data-item-id=\"0\".",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACCOUNTTEST-PHP-CREATEDIRECTPAGEUSESACCOUNTCONTENTVIEW-ACCOUNT-CREATE-GET-RUN",
+      "type": "local_test_execution",
+      "commit": "c47913750265c112bdf460f6d6b4df9fd955f2a6",
+      "test_id": "TEST-ACCOUNTTEST-PHP-CREATEDIRECTPAGEUSESACCOUNTCONTENTVIEW",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-CREATE-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-CREATE-GET-HTTP",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 2169
+      },
+      "detail": "The focused PHPUnit selection passed, including createDirectPageUsesAccountContentView.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "createDirectPageUsesAccountContentView"
+      ]
+    },
+    {
+      "id": "EV-TEST-ACCOUNTTEST-PHP-CREATEENFORCESPROFILEPERMISSION-SUCCESS-ACCOUNT-CREATE-GET-SOURCE",
+      "type": "source_inspection",
+      "commit": "c47913750265c112bdf460f6d6b4df9fd955f2a6",
+      "test_id": "TEST-ACCOUNTTEST-PHP-CREATEENFORCESPROFILEPERMISSION-SUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-CREATE-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 3285
+      },
+      "detail": "With a completed session and the real ACL granting account creation, both the AJAX and direct-page GET return HTTP 200 and render exactly one frmaccount form with data-action-route=\"account/saveCreate\".",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACCOUNTTEST-PHP-CREATEENFORCESPROFILEPERMISSION-SUCCESS-ACCOUNT-CREATE-GET-RUN",
+      "type": "local_test_execution",
+      "commit": "c47913750265c112bdf460f6d6b4df9fd955f2a6",
+      "test_id": "TEST-ACCOUNTTEST-PHP-CREATEENFORCESPROFILEPERMISSION-SUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-CREATE-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-CREATE-GET-HTTP",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 3285
+      },
+      "detail": "The focused PHPUnit selection passed, including createEnforcesProfilePermission with data set \"AJAX with account-create permission\" and createEnforcesProfilePermission with data set \"direct page with account-create permission\".",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "createEnforcesProfilePermission with data set \"AJAX with account-create permission\"",
+        "createEnforcesProfilePermission with data set \"direct page with account-create permission\""
+      ]
     }
   ],
   "gaps": [
@@ -149201,16 +149333,6 @@
       "description": "The reviewed cases do not establish authorization for this exact GET boundary. A successful fixture request, a different route, or a rendered menu does not assert the applicable session or profile decision.",
       "blocking_ids": [],
       "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNT-CREATE-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNT-CREATE-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
     },
     {
       "id": "GAP-ACT-GET-ACCOUNT-CREATE-REJECTION-PHP-HTTP",
@@ -166512,6 +166634,21 @@
       "notes": "PHP 8.3.12 and PHPUnit 12.5.43. Both selected cases passed with 25 assertions against a dedicated MariaDB 10.3 container. The schema was initialized from schemas/dbstructure.sql and fixtures reloaded before each test. The changed test ran from the working tree on the recorded base commit. The disposable container was stopped and removed after execution.",
       "artifact": null,
       "commit": "997aa48bdf99941e21241bd2ad02c288d812edd3"
+    },
+    {
+      "id": "RUN-ACCOUNT-CREATE-GET-HTTP",
+      "command": "source .ai-cli/env.sh && .ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter '::(create|createDirectPageUsesAccountContentView|createEnforcesProfilePermission|createRequiresCompletedSession)( |$)' tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHP 8.3.12 and PHPUnit 12.5.43. Eight tests and 23 assertions passed, covering the create form, full-page binder, both allowed and denied profile cases, and anonymous and incomplete sessions. The default sandbox could not reach Docker. The approved ephemeral PHP wrapper ran with elevated sandbox permissions.",
+      "artifact": null,
+      "commit": "c47913750265c112bdf460f6d6b4df9fd955f2a6"
     }
   ],
   "unmapped_routes": [

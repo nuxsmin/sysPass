@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 59 original inventory entries, 43 additional entries, 237 binding records and 162 resolved controller mappings out of 162 action records.
 
-1365 scenarios, 1365 verification requirements and 735 assertion-mapped test cases.
+1365 scenarios, 1365 verification requirements and 736 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,12 +34,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 759 | 1197 | 63.4% | 759 | 174 | 0 | 155 | 105 | 0 | 79 | 89 | 4 |
-| Execution-verified requirements | 759 | 1197 | 63.4% | 759 | 174 | 0 | 155 | 105 | 0 | 79 | 89 | 4 |
+| All requirements | 760 | 1197 | 63.5% | 760 | 173 | 0 | 155 | 105 | 0 | 79 | 89 | 4 |
+| Execution-verified requirements | 760 | 1197 | 63.5% | 760 | 173 | 0 | 155 | 105 | 0 | 79 | 89 | 4 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts | 168 | 233 | 72.1% | 168 | 21 | 0 | 19 | 21 | 0 | 17 | 4 | 4 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| module / accounts/shell | 1 | 3 | 33.3% | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
+| module / accounts/shell | 2 | 3 | 66.7% | 2 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / administration | 504 | 680 | 74.1% | 504 | 60 | 0 | 89 | 27 | 0 | 37 | 62 | 0 |
 | module / administration/shared | 23 | 27 | 85.2% | 23 | 1 | 0 | 0 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 2 | 3 | 66.7% | 2 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
@@ -49,7 +49,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / shell | 18 | 76 | 23.7% | 18 | 19 | 0 | 12 | 27 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 19 | 145 | 13.1% | 19 | 66 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| priority / P1 | 621 | 686 | 90.5% | 621 | 12 | 0 | 23 | 30 | 0 | 0 | 55 | 0 |
+| priority / P1 | 622 | 686 | 90.7% | 622 | 11 | 0 | 23 | 30 | 0 | 0 | 55 | 0 |
 | priority / P2 | 64 | 225 | 28.4% | 64 | 53 | 0 | 56 | 48 | 0 | 0 | 15 | 4 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
 | testing_layer / browser_wiring | 272 | 426 | 63.8% | 272 | 14 | 0 | 80 | 57 | 0 | 62 | 31 | 3 |
@@ -57,7 +57,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | testing_layer / javascript | 6 | 16 | 37.5% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 1 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 172 | 217 | 79.3% | 172 | 11 | 0 | 31 | 3 | 0 | 0 | 20 | 0 |
-| testing_layer / php_http | 240 | 464 | 51.7% | 240 | 142 | 0 | 37 | 45 | 0 | 0 | 24 | 0 |
+| testing_layer / php_http | 241 | 464 | 51.9% | 241 | 141 | 0 | 37 | 45 | 0 | 0 | 24 | 0 |
 | testing_layer / php_unit | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_fields | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_stored_credential | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -89,12 +89,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 198 | 347 | 57.1% | 198 | 82 | 0 | 56 | 7 | 0 | 31 | 15 | 4 |
+| scenario_type / success | 199 | 347 | 57.3% | 199 | 81 | 0 | 56 | 7 | 0 | 31 | 15 | 4 |
 | scenario_type / transport | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| php_http / success | 89 | 155 | 57.4% | 89 | 63 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
+| php_http / success | 90 | 155 | 58.1% | 90 | 62 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 62 | 152 | 40.8% | 62 | 29 | 0 | 17 | 44 | 0 | 0 | 10 | 0 |
 | browser_wiring / success | 108 | 181 | 59.7% | 108 | 13 | 0 | 50 | 7 | 0 | 31 | 8 | 3 |
 | browser_wiring / rejection | 96 | 177 | 54.2% | 96 | 1 | 0 | 30 | 50 | 0 | 31 | 10 | 0 |
@@ -138,8 +138,8 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-NAV-HOME-SEARCH | shell | UI-NAV-HOME-SEARCH-B-LOGO · button.sp-brand-home | ACT-GET-ACCOUNT-INDEX | partial | missing / undefined | partial | undefined | partial | P2 | GAP-ACT-GET-ACCOUNT-INDEX-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNT-INDEX-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-INDEX-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-HOME-SEARCH-B-LOGO-SUCCESS-BROWSER-WIRING GAP-UI-NAV-HOME-SEARCH-B-LOGO-REJECTION-BROWSER-WIRING |
 | UI-NAV-HOME-SEARCH | shell | UI-NAV-HOME-SEARCH-B-MENU · #btn-1 | ACT-GET-ACCOUNT-INDEX | partial | missing / undefined | missing | undefined | partial | P2 | GAP-ACT-GET-ACCOUNT-INDEX-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNT-INDEX-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-INDEX-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-HOME-SEARCH-B-MENU-SUCCESS-BROWSER-WIRING GAP-UI-NAV-HOME-SEARCH-B-MENU-REJECTION-BROWSER-WIRING |
 | UI-NAV-HOME-SEARCH | shell | UI-NAV-HOME-SEARCH-B-DRAWER · #btn-drawer-1 | ACT-GET-ACCOUNT-INDEX | partial | missing / undefined | missing | undefined | partial | P2 | GAP-ACT-GET-ACCOUNT-INDEX-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNT-INDEX-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-INDEX-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-HOME-SEARCH-B-DRAWER-SUCCESS-BROWSER-WIRING GAP-UI-NAV-HOME-SEARCH-B-DRAWER-REJECTION-BROWSER-WIRING |
-| UI-NAV-NEW-ACCOUNT | shell | UI-NAV-NEW-ACCOUNT-B-HEADER · #btn-4 | ACT-GET-ACCOUNT-CREATE | partial | partial | partial | undefined | partial | P1 | GAP-ACT-GET-ACCOUNT-CREATE-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNT-CREATE-REJECTION-PHP-HTTP GAP-UI-NAV-NEW-ACCOUNT-B-HEADER-SUCCESS-BROWSER-WIRING GAP-UI-NAV-NEW-ACCOUNT-B-HEADER-REJECTION-BROWSER-WIRING |
-| UI-NAV-NEW-ACCOUNT | shell | UI-NAV-NEW-ACCOUNT-B-DRAWER · #btn-drawer-4 | ACT-GET-ACCOUNT-CREATE | partial | partial | missing | undefined | partial | P1 | GAP-ACT-GET-ACCOUNT-CREATE-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNT-CREATE-REJECTION-PHP-HTTP GAP-UI-NAV-NEW-ACCOUNT-B-DRAWER-SUCCESS-BROWSER-WIRING GAP-UI-NAV-NEW-ACCOUNT-B-DRAWER-REJECTION-BROWSER-WIRING |
+| UI-NAV-NEW-ACCOUNT | shell | UI-NAV-NEW-ACCOUNT-B-HEADER · #btn-4 | ACT-GET-ACCOUNT-CREATE | covered | partial | partial | undefined | partial | P1 | GAP-ACT-GET-ACCOUNT-CREATE-REJECTION-PHP-HTTP GAP-UI-NAV-NEW-ACCOUNT-B-HEADER-SUCCESS-BROWSER-WIRING GAP-UI-NAV-NEW-ACCOUNT-B-HEADER-REJECTION-BROWSER-WIRING |
+| UI-NAV-NEW-ACCOUNT | shell | UI-NAV-NEW-ACCOUNT-B-DRAWER · #btn-drawer-4 | ACT-GET-ACCOUNT-CREATE | covered | partial | missing | undefined | partial | P1 | GAP-ACT-GET-ACCOUNT-CREATE-REJECTION-PHP-HTTP GAP-UI-NAV-NEW-ACCOUNT-B-DRAWER-SUCCESS-BROWSER-WIRING GAP-UI-NAV-NEW-ACCOUNT-B-DRAWER-REJECTION-BROWSER-WIRING |
 | UI-NAV-NOTIFICATIONS | shell | UI-NAV-NOTIFICATIONS-B-HEADER · #notifications | ACT-GET-NOTIFICATION-INDEX | covered | partial | covered | undefined | partial | P2 | GAP-ACT-GET-NOTIFICATION-INDEX-REJECTION-PHP-HTTP GAP-ACT-GET-NOTIFICATION-INDEX-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-NOTIFICATIONS-B-HEADER-REJECTION-BROWSER-WIRING |
 | UI-NAV-NOTIFICATIONS | shell | UI-NAV-NOTIFICATIONS-B-DRAWER · #notifications-drawer | ACT-GET-NOTIFICATION-INDEX | covered | partial | covered | undefined | partial | P2 | GAP-ACT-GET-NOTIFICATION-INDEX-REJECTION-PHP-HTTP GAP-ACT-GET-NOTIFICATION-INDEX-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-NOTIFICATIONS-B-DRAWER-REJECTION-BROWSER-WIRING |
 | UI-NAV-USER-PREFS | shell | UI-NAV-USER-PREFS-B-HEADER · #btnPrefs | ACT-GET-USERSETTINGSMANAGER-INDEX | partial | partial | partial | undefined | partial | P2 | GAP-ACT-GET-USERSETTINGSMANAGER-INDEX-SUCCESS-PHP-HTTP GAP-ACT-GET-USERSETTINGSMANAGER-INDEX-REJECTION-PHP-HTTP GAP-ACT-GET-USERSETTINGSMANAGER-INDEX-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-USER-PREFS-B-HEADER-SUCCESS-BROWSER-WIRING GAP-UI-NAV-USER-PREFS-B-HEADER-REJECTION-BROWSER-WIRING |
@@ -359,7 +359,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-NEW-PASSWORD-TOGGLE | shared | UI-NEW-PASSWORD-TOGGLE-B-CONTROL · .showpass |  | not_applicable | not_applicable | partial | not_applicable | partial | — | GAP-UI-NEW-PASSWORD-TOGGLE-B-CONTROL-SUCCESS-JAVASCRIPT |
 | UI-NEW-PASSWORD-COMPLEXITY | shared | UI-NEW-PASSWORD-COMPLEXITY-B-CONTROL · .passComplexity |  | not_applicable | not_applicable | missing | not_applicable | missing | — | GAP-UI-NEW-PASSWORD-COMPLEXITY-B-CONTROL-SUCCESS-JAVASCRIPT |
 | UI-NEW-PUBLICLINK-GRID-SAVECREATE | shared | UI-NEW-PUBLICLINK-GRID-SAVECREATE-B-PUBLICLINK-SAVECREATE · form#frmPublickLink[data-action-route="publicLink/saveCreate"] | ACT-POST-PUBLICLINK-SAVECREATE | covered | covered | excluded | excluded | covered | P3 |  |
-| UI-ACC-SEARCH-CREATE | accounts | UI-ACC-SEARCH-CREATE-B-TOOLBAR · #btn-search-create | ACT-GET-ACCOUNT-CREATE | partial | partial | unknown | not_applicable | partial | P2 | GAP-ACT-GET-ACCOUNT-CREATE-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNT-CREATE-REJECTION-PHP-HTTP GAP-UI-ACC-SEARCH-CREATE-B-TOOLBAR-SUCCESS-BROWSER-WIRING |
+| UI-ACC-SEARCH-CREATE | accounts | UI-ACC-SEARCH-CREATE-B-TOOLBAR · #btn-search-create | ACT-GET-ACCOUNT-CREATE | covered | partial | unknown | not_applicable | partial | P2 | GAP-ACT-GET-ACCOUNT-CREATE-REJECTION-PHP-HTTP GAP-UI-ACC-SEARCH-CREATE-B-TOOLBAR-SUCCESS-BROWSER-WIRING |
 | UI-ACC-SEARCH-TAGS | accounts | UI-ACC-SEARCH-TAGS-B-TOGGLE · #btn-filters |  | not_applicable | not_applicable | unknown | not_applicable | unknown | P2 | GAP-UI-ACC-SEARCH-TAGS-B-TOGGLE-SUCCESS-JAVASCRIPT |
 | UI-ACC-SEARCH-TAGS | accounts | UI-ACC-SEARCH-TAGS-B-REMOVE · #search-selected-tags .sp-selected-tag | ACT-GET-ACCOUNT-SEARCH | partial | partial | unknown | not_applicable | partial | P2 | GAP-ACT-GET-ACCOUNT-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNT-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-SEARCH-TAGS-B-REMOVE-SUCCESS-BROWSER-WIRING |
 | UI-ACC-SEARCH-TAGS | accounts | UI-ACC-SEARCH-TAGS-B-ADD · #search-rows button.tag | ACT-GET-ACCOUNT-SEARCH | partial | partial | unknown | not_applicable | partial | P2 | GAP-ACT-GET-ACCOUNT-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNT-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-SEARCH-TAGS-B-ADD-SUCCESS-BROWSER-WIRING |
@@ -515,9 +515,9 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-ACCOUNTTEST-PHP-COPY | [tests/SP/Modules/Web/Controllers/Account/AccountTest.php:1537](../../../tests/SP/Modules/Web/Controllers/Account/AccountTest.php#L1537) | PHPUnit modules integration | Literal GET route through the in-process bootstrap. Delegated outputCheckerCopy checks the output with assertCount. Case covers only asserted response content. |
 | TEST-ACCOUNTTEST-PHP-COPYPASS | [tests/SP/Modules/Web/Controllers/Account/AccountTest.php:1459](../../../tests/SP/Modules/Web/Controllers/Account/AccountTest.php#L1459) | PHPUnit modules integration | Literal GET route through the in-process bootstrap; exact output expectation starts with OK. The stub-backed check does not exercise persistence. |
 | TEST-ACCOUNTTEST-PHP-COPYPASSHISTORY | [tests/SP/Modules/Web/Controllers/Account/AccountTest.php:1490](../../../tests/SP/Modules/Web/Controllers/Account/AccountTest.php#L1490) | PHPUnit modules integration | Literal GET route through the in-process bootstrap; exact output expectation starts with OK. The stub-backed check does not exercise persistence. |
-| TEST-ACCOUNTTEST-PHP-CREATE | [tests/SP/Modules/Web/Controllers/Account/AccountTest.php:1526](../../../tests/SP/Modules/Web/Controllers/Account/AccountTest.php#L1526) | PHPUnit modules integration | Literal GET route through the in-process bootstrap. Delegated outputCheckerCreate checks the output with assertCount. Case covers only asserted response content. |
+| TEST-ACCOUNTTEST-PHP-CREATE | [tests/SP/Modules/Web/Controllers/Account/AccountTest.php:2117](../../../tests/SP/Modules/Web/Controllers/Account/AccountTest.php#L2117) | PHPUnit modules integration | GET account/create through the in-process Web bootstrap renders the account form and item actions. The output checker counts the combined form and button matches. |
 | TEST-ACCOUNTTEST-PHP-VIEWDIRECTPAGEUSESACCOUNTCONTENTVIEW | [tests/SP/Modules/Web/Controllers/Account/AccountTest.php:1542](../../../tests/SP/Modules/Web/Controllers/Account/AccountTest.php#L1542) | PHPUnit modules integration | Literal GET route through the in-process bootstrap. Delegated outputCheckerAccountContentPage checks the output with assertCount. Case covers only asserted response content. |
-| TEST-ACCOUNTTEST-PHP-CREATEDIRECTPAGEUSESACCOUNTCONTENTVIEW | [tests/SP/Modules/Web/Controllers/Account/AccountTest.php:1578](../../../tests/SP/Modules/Web/Controllers/Account/AccountTest.php#L1578) | PHPUnit modules integration | Literal GET route through the in-process bootstrap. Delegated outputCheckerCreateAccountContentPage checks the output with assertCount. Case covers only asserted response content. |
+| TEST-ACCOUNTTEST-PHP-CREATEDIRECTPAGEUSESACCOUNTCONTENTVIEW | [tests/SP/Modules/Web/Controllers/Account/AccountTest.php:2169](../../../tests/SP/Modules/Web/Controllers/Account/AccountTest.php#L2169) | PHPUnit modules integration | The direct GET renders the account page binder on #content and the blank parent-account select with data-item-id="0". |
 | TEST-ACCOUNTTEST-PHP-EDITDIRECTPAGEUSESACCOUNTCONTENTVIEW | [tests/SP/Modules/Web/Controllers/Account/AccountTest.php:1594](../../../tests/SP/Modules/Web/Controllers/Account/AccountTest.php#L1594) | PHPUnit modules integration | Literal GET route through the in-process bootstrap. Delegated outputCheckerAccountContentPage checks the output with assertCount. Case covers only asserted response content. |
 | TEST-ACCOUNTTEST-PHP-EDIT | [tests/SP/Modules/Web/Controllers/Account/AccountTest.php:1640](../../../tests/SP/Modules/Web/Controllers/Account/AccountTest.php#L1640) | PHPUnit modules integration | Literal GET route through the in-process bootstrap. Delegated outputCheckerEdit checks the output with assertCount. Case covers only asserted response content. |
 | TEST-ACCOUNTTEST-PHP-REQUESTACCESS | [tests/SP/Modules/Web/Controllers/Account/AccountTest.php:1681](../../../tests/SP/Modules/Web/Controllers/Account/AccountTest.php#L1681) | PHPUnit modules integration | Literal GET route through the in-process bootstrap. Delegated outputCheckerRequestAccess checks the output with assertCount. Case covers only asserted response content. |
@@ -1103,6 +1103,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-GET-USER-EDITPASS-SESSION | [tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php:363](../../../tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php#L363) | PHPUnit modules integration | Anonymous, incomplete and expired sessions receive HTTP 200 and the exact session-error JSON envelope. The target user lookup never runs. |
 | TEST-GET-USER-EDITPASS-TARGET | [tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php:394](../../../tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php#L394) | PHPUnit modules integration | An unprivileged cross-user GET receives HTTP 200 with the exact permission-error envelope and no user lookup. Self, delegated user manager and application administrator requests look up the exact target and receive HTTP 200 with OK status and an empty description. The dialog displays the target login and includes one POST form bound to user/savePassword and user/saveEditPass/{id}, with both required password inputs. |
 | TEST-HTTPINITIALIZATIONREDIRECTTEST-PHP-LOGOUT-SUCCESS | [tests/SP/Modules/Web/Controllers/Error/HttpInitializationRedirectTest.php:186](../../../tests/SP/Modules/Web/Controllers/Error/HttpInitializationRedirectTest.php#L186) | tests/SP/Modules/Web/Controllers/Error/HttpInitializationRedirectTest.php --filter encryptedLogoutIssuesAFreshCookieAndShowsFeedbackOnce | For encrypted-session logout and the storage fallback, an actual GET login/logout returns 302 with the exact sign-in Location, no-store, an empty body and a fresh session cookie. Following the redirect with the new cookie shows signed-out feedback once. A separate protected GET with the old cookie redirects to sign-in. |
+| TEST-ACCOUNTTEST-PHP-CREATEENFORCESPROFILEPERMISSION-SUCCESS | [tests/SP/Modules/Web/Controllers/Account/AccountTest.php:3285](../../../tests/SP/Modules/Web/Controllers/Account/AccountTest.php#L3285) | PHPUnit modules integration | With a completed session and the real ACL granting account creation, both the AJAX and direct-page GET return HTTP 200 and render exactly one frmaccount form with data-action-route="account/saveCreate". |
 
 ## Execution
 
@@ -1759,6 +1760,7 @@ A case result establishes execution of the mapped test. Structural status record
 | RUN-PHP-HTTP-GET-USER-EDITPASS-20261208-REGRESSION | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'UserOperationsBoundaryTest&#124;Controllers\User\UserTest'` | passed | 0 | {'passed': 116, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43. 116 tests and 620 assertions passed on the working tree at the recorded base commit. |
 | RUN-LOGIN-LOGOUT-HTTP-REDIRECT | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/Error/HttpInitializationRedirectTest.php` | passed | 0 | {'passed': 7, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43. All 7 cases passed with 81 assertions, including both logout success datasets and the storage failure regression. |
 | RUN-EVENTLOG-CLEAR-PERSISTENCE-DB | `source .ai-cli/env.sh && .ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-warning --filter eventlogClear tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php` | passed | 0 | {'passed': 2, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43. Both selected cases passed with 25 assertions against a dedicated MariaDB 10.3 container. The schema was initialized from schemas/dbstructure.sql and fixtures reloaded before each test. The changed test ran from the working tree on the recorded base commit. The disposable container was stopped and removed after execution. |
+| RUN-ACCOUNT-CREATE-GET-HTTP | `source .ai-cli/env.sh && .ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter '::(create&#124;createDirectPageUsesAccountContentView&#124;createEnforcesProfilePermission&#124;createRequiresCompletedSession)( &#124;$)' tests/SP/Modules/Web/Controllers/Account/AccountTest.php` | passed | 0 | {'passed': 8, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43. Eight tests and 23 assertions passed, covering the create form, full-page binder, both allowed and denied profile cases, and anonymous and incomplete sessions. The default sandbox could not reach Docker. The approved ephemeral PHP wrapper ran with elevated sandbox permissions. |
 
 ## Blockers and limits
 
