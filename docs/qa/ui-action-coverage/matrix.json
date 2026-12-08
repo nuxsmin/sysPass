@@ -28510,18 +28510,24 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNT-CREATE-HTTP-SESSION",
+        "TEST-ACCOUNT-CREATE-HTTP-PROFILE"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-ACCOUNT-CREATE-AUTHORIZATION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-GET-ACCOUNT-CREATE-AUTHORIZATION-PHP-HTTP-2",
         "EV-AUDIT-REQ-ACT-GET-ACCOUNT-CREATE-AUTHORIZATION-PHP-HTTP-3",
-        "EV-AUDIT-REQ-ACT-GET-ACCOUNT-CREATE-AUTHORIZATION-PHP-HTTP-4"
+        "EV-AUDIT-REQ-ACT-GET-ACCOUNT-CREATE-AUTHORIZATION-PHP-HTTP-4",
+        "EV-ACCOUNT-CREATE-HTTP-SESSION-SOURCE",
+        "EV-ACCOUNT-CREATE-HTTP-SESSION-RUN",
+        "EV-ACCOUNT-CREATE-HTTP-PROFILE-SOURCE",
+        "EV-ACCOUNT-CREATE-HTTP-PROFILE-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNT-CREATE-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "13bf488bd9a42a2bd62695e28b522bde796fdd1e"
     },
     {
       "id": "REQ-ACT-GET-NOTIFICATION-INDEX-SUCCESS-PHP-HTTP",
@@ -67575,6 +67581,40 @@
       "requirement_ids": [
         "REQ-ACT-GET-TAG-EDIT-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-TAG-EDIT-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-CREATE-HTTP-SESSION",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 3267
+      },
+      "case": "createRequiresCompletedSession",
+      "layer": "php_http",
+      "assertions": "Anonymous and incompletely authenticated GET account/create AJAX requests return HTTP 200 and the exact logout script.",
+      "mocking": "Production Web bootstrap and session guard with synthetic session state.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration, AccountTest",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-CREATE-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-CREATE-HTTP-PROFILE",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 3285
+      },
+      "case": "createEnforcesProfilePermission",
+      "layer": "php_http",
+      "assertions": "Completed sessions for a non-admin with ACCOUNT_CREATE get HTTP 200 and exactly one account/saveCreate form. Without the action, the same exact GET returns HTTP 403, X-SysPass-Access-Denied: 1 and the access-denied marker, with no create form. Both AJAX and direct-page modes are exercised.",
+      "mocking": "Production Web bootstrap, controller and profile ACL. Synthetic authenticated context and fixture-backed dependencies.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration, AccountTest",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-CREATE-AUTHORIZATION-PHP-HTTP"
       ]
     }
   ],
@@ -147248,6 +147288,70 @@
       "run_id": "RUN-TAG-EDIT-AUTHORIZATION-SUCCESS-HTTP",
       "detail": "All four exact-route cases passed with 21 assertions across the selection.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-ACCOUNT-CREATE-HTTP-SESSION-SOURCE",
+      "type": "source_inspection",
+      "commit": "13bf488bd9a42a2bd62695e28b522bde796fdd1e",
+      "test_id": "TEST-ACCOUNT-CREATE-HTTP-SESSION",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-CREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 3267
+      },
+      "detail": "Anonymous and incompletely authenticated GET account/create AJAX requests return HTTP 200 and the exact logout script.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-CREATE-HTTP-SESSION-RUN",
+      "type": "local_test_execution",
+      "commit": "13bf488bd9a42a2bd62695e28b522bde796fdd1e",
+      "test_id": "TEST-ACCOUNT-CREATE-HTTP-SESSION",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-CREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-CREATE-HTTP-FOCUSED-20261208",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 3267
+      },
+      "detail": "All 2 data sets for this case passed in the focused create run against the working-tree test file.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-ACCOUNT-CREATE-HTTP-PROFILE-SOURCE",
+      "type": "source_inspection",
+      "commit": "13bf488bd9a42a2bd62695e28b522bde796fdd1e",
+      "test_id": "TEST-ACCOUNT-CREATE-HTTP-PROFILE",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-CREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 3285
+      },
+      "detail": "Completed sessions for a non-admin with ACCOUNT_CREATE get HTTP 200 and exactly one account/saveCreate form. Without the action, the same exact GET returns HTTP 403, X-SysPass-Access-Denied: 1 and the access-denied marker, with no create form. Both AJAX and direct-page modes are exercised.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-CREATE-HTTP-PROFILE-RUN",
+      "type": "local_test_execution",
+      "commit": "13bf488bd9a42a2bd62695e28b522bde796fdd1e",
+      "test_id": "TEST-ACCOUNT-CREATE-HTTP-PROFILE",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-CREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-CREATE-HTTP-FOCUSED-20261208",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 3285
+      },
+      "detail": "All 4 data sets for this case passed in the focused create run against the working-tree test file.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -147420,16 +147524,6 @@
       "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNT-CREATE-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNT-CREATE-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "No adequate applicable authorization assertion was identified for the exact GET route account/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-GET-NOTIFICATION-INDEX-REJECTION-PHP-HTTP",
@@ -164644,6 +164738,36 @@
       "artifact": null,
       "commit": "a7aacbf3dd2ddb9d6d7c5fd9323d318370d779dc",
       "notes": "147 tests and 919 assertions passed at the recorded HEAD with the working-tree test addition using the ephemeral PHP wrapper."
+    },
+    {
+      "id": "RUN-ACCOUNT-CREATE-HTTP-FOCUSED-20261208",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --do-not-cache-result --fail-on-skipped --filter '/::create/' tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHPUnit 12.5.43, PHP 8.3.12. 23 assertions, including all six authorization data sets. Working-tree test file SHA-256: 947f57c6dd19e0941e31730f620a873aab2af1bc84149dd87f8ca2b4d66b7e4a.",
+      "artifact": null,
+      "commit": "13bf488bd9a42a2bd62695e28b522bde796fdd1e"
+    },
+    {
+      "id": "RUN-ACCOUNT-CREATE-HTTP-REGRESSION-20261208",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --do-not-cache-result --fail-on-skipped tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 97,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHPUnit 12.5.43, PHP 8.3.12. 474 assertions and 13 PHPUnit notices, matching the prior regression notice count. Working-tree test file SHA-256: 947f57c6dd19e0941e31730f620a873aab2af1bc84149dd87f8ca2b4d66b7e4a.",
+      "artifact": null,
+      "commit": "13bf488bd9a42a2bd62695e28b522bde796fdd1e"
     }
   ],
   "unmapped_routes": [

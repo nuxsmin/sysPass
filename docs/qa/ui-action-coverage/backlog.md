@@ -19,21 +19,6 @@ The action defines no action-specific persisted event. A maintainer decision is 
 - Blockers — —
 - Acceptance — The action defines no action-specific persisted event. A maintainer decision is pending on whether an audit event is required and, if so, its trigger and scope. The controller emits a generic exception event on failure. Record inspectable assertion evidence against each requirement ID.
 
-## P1 / security_review / php_http / accounts/shell
-
-### TASK-ACT-GET-ACCOUNT-CREATE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for account/create
-
-Resolve the exact missing evidence described for this scenario.
-
-No adequate applicable authorization assertion was identified for the exact GET route account/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ACC-SEARCH-CREATE-B-TOOLBAR, UI-NAV-NEW-ACCOUNT-B-DRAWER, UI-NAV-NEW-ACCOUNT-B-HEADER
-- Traceability — REQ-ACT-GET-ACCOUNT-CREATE-AUTHORIZATION-PHP-HTTP, GAP-ACT-GET-ACCOUNT-CREATE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Account/CreateController.php, app/modules/web/themes/material-blue/js/app-theme.js, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, app/modules/web/themes/material-blue/views/account/search-searchbox.inc, public/js/app-triggers.js
-- Blockers — —
-- Acceptance — No adequate applicable authorization assertion was identified for the exact GET route account/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
-
 ## P1 / security_review / php_http / administration
 
 ### TASK-ACT-GET-CLIENT-EDIT-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for client/edit

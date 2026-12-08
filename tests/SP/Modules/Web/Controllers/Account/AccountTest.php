@@ -3260,4 +3260,62 @@ class AccountTest extends IntegrationTestCase
 
         return $output;
     }
+
+    #[Test]
+    #[TestWith([false], 'anonymous')]
+    #[TestWith([true], 'incomplete authentication')]
+    public function createRequiresCompletedSession(bool $loggedIn): void
+    {
+        $container = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'account/create', 'isAjax' => '1']),
+            [Context::class => $this->getUnauthenticatedContext($loggedIn)]
+        );
+
+        self::runApp($container);
+
+        self::assertSame(200, $container->get(\Klein\Response::class)->code());
+        $this->expectOutputString('<script>sysPassApp.actions.main.logout();</script>');
+    }
+
+    #[Test]
+    #[TestWith([true, true], 'AJAX with account-create permission')]
+    #[TestWith([false, true], 'AJAX without account-create permission')]
+    #[TestWith([true, false], 'direct page with account-create permission')]
+    #[TestWith([false, false], 'direct page without account-create permission')]
+    public function createEnforcesProfilePermission(bool $canCreate, bool $isAjax): void
+    {
+        $context = self::createConfiguredStub(SessionContext::class, [
+            'isLoggedIn' => true,
+            'getAuthCompleted' => true,
+            'getUserData' => $this->getUserDataDto(),
+            'getUserProfile' => (new ProfileData())->setAccAdd($canCreate),
+        ]);
+        $container = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'account/create', 'isAjax' => (int)$isAjax]),
+            [
+                Context::class => $context,
+                AclInterface::class => autowire(Acl::class)
+                    ->constructorParameter('actions', get(ActionsInterface::class)),
+            ]
+        );
+
+        ob_start();
+        try {
+            self::runApp($container);
+        } finally {
+            $output = (string)ob_get_clean();
+        }
+
+        $response = $container->get(\Klein\Response::class);
+        self::assertSame($canCreate ? 200 : 403, $response->code());
+        $crawler = new Crawler($output);
+        self::assertCount(
+            $canCreate ? 1 : 0,
+            $crawler->filterXPath('//form[@name="frmaccount" and @data-action-route="account/saveCreate"]')
+        );
+        if (!$canCreate) {
+            self::assertSame('1', $response->headers()->get('X-SysPass-Access-Denied'));
+            self::assertCount(1, $crawler->filterXPath('//*[@id="access-denied-title"]'));
+        }
+    }
 }
