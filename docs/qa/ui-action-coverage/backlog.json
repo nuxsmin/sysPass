@@ -2177,69 +2177,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-GET-ACCOUNT-VIEW-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Authorization, rejection, success for account/view",
-    "description": "Assert the response contract and action-specific observable result. GET with the view action denied returns HTTP 403 and denial content; a separate SQL read verifies view counter preservation. Extend the remaining requirement only where the cited assertions fall short.",
-    "priority": "P2",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ACC-VIEW"
-    ],
-    "binding_ids": [
-      "UI-ACC-VIEW-B-ACCOUNT-VIEW"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-ACCOUNT-VIEW"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-ACCOUNT-VIEW-AUTHORIZATION",
-      "SCN-ACT-GET-ACCOUNT-VIEW-REJECTION",
-      "SCN-ACT-GET-ACCOUNT-VIEW-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-ACCOUNT-VIEW-AUTHORIZATION-PHP-HTTP",
-      "REQ-ACT-GET-ACCOUNT-VIEW-REJECTION-PHP-HTTP",
-      "REQ-ACT-GET-ACCOUNT-VIEW-SUCCESS-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-ACCOUNT-VIEW-SUCCESS-PHP-HTTP",
-      "GAP-ACT-GET-ACCOUNT-VIEW-REJECTION-PHP-HTTP",
-      "GAP-ACT-GET-ACCOUNT-VIEW-AUTHORIZATION-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDITED-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-VIEWISDENIEDWITH403ANDDOESNOTMUTATEDATA",
-      "EV-AUDITED-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-VIEWISDENIEDWITH403ANDDOESNOTMUTATEDATA-RUN",
-      "EV-TEST-ACCOUNTTEST-PHP-VIEW",
-      "EV-TEST-ACCOUNTTEST-PHP-VIEW-CURRENT",
-      "EV-TEST-ACCOUNTTEST-PHP-VIEWDIRECTPAGEUSESACCOUNTCONTENTVIEW",
-      "EV-TEST-ACCOUNTTEST-PHP-VIEWDIRECTPAGEUSESACCOUNTCONTENTVIEW-CURRENT"
-    ],
-    "missing": "Assert the response contract and action-specific observable result. GET with the view action denied returns HTTP 403 and denial content; a separate SQL read verifies view counter preservation. Extend the remaining requirement only where the cited assertions fall short.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "accounts",
-    "production_files": [
-      "app/modules/web/Controllers/Account/ViewController.php",
-      "app/modules/web/themes/material-blue/views/account/account-history.inc",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
-      "tests/SP/Modules/Web/Controllers/Account/AccountTest.php"
-    ],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Assert the response contract and action-specific observable result.",
-      "GET with the view action denied returns HTTP 403 and denial content; a separate SQL read verifies view counter preservation. Extend the remaining requirement only where the cited assertions fall short.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-GET-ACCOUNT-VIEWHISTORY-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
     "category": "extend_php_integration_assertions",
     "title": "Authorization, rejection, success for account/viewHistory",

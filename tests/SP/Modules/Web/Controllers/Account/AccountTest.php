@@ -3324,11 +3324,24 @@ class AccountTest extends IntegrationTestCase
     #[TestWith([true], 'incomplete authentication')]
     public function editRequiresCompletedSession(bool $loggedIn): void
     {
+        $this->assertAccountReadRequiresCompletedSession('account/edit/100', $loggedIn);
+    }
+
+    #[Test]
+    #[TestWith([false], 'anonymous')]
+    #[TestWith([true], 'incomplete authentication')]
+    public function viewRequiresCompletedSession(bool $loggedIn): void
+    {
+        $this->assertAccountReadRequiresCompletedSession('account/view/100', $loggedIn);
+    }
+
+    private function assertAccountReadRequiresCompletedSession(string $route, bool $loggedIn): void
+    {
         $accountService = $this->createMock(AccountService::class);
         $accountService->expects(self::never())->method('getByIdEnriched');
 
         $container = $this->buildContainer(
-            self::buildRequest('get', 'index.php', ['r' => 'account/edit/100', 'isAjax' => '1']),
+            self::buildRequest('get', 'index.php', ['r' => $route, 'isAjax' => '1']),
             [
                 Context::class => $this->getUnauthenticatedContext($loggedIn),
                 AccountService::class => $accountService,
@@ -3352,15 +3365,41 @@ class AccountTest extends IntegrationTestCase
         bool $accountExists,
         int $expectedStatus
     ): void {
+        $this->assertAccountReadResponse('edit', $ownsAccount, $canEdit, $accountExists, $expectedStatus);
+    }
+
+    #[Test]
+    #[TestWith([true, true, true, 200], 'owner with view permission')]
+    #[TestWith([true, false, true, 403], 'owner without view permission')]
+    #[TestWith([false, true, true, 403], 'peer with view permission')]
+    #[TestWith([true, true, false, 500], 'missing account')]
+    public function viewReturnsTheResponseForTheSessionAndAccount(
+        bool $ownsAccount,
+        bool $canView,
+        bool $accountExists,
+        int $expectedStatus
+    ): void {
+        $this->assertAccountReadResponse('view', $ownsAccount, $canView, $accountExists, $expectedStatus);
+    }
+
+    private function assertAccountReadResponse(
+        string $action,
+        bool $ownsAccount,
+        bool $hasPermission,
+        bool $accountExists,
+        int $expectedStatus
+    ): void {
         $user = $this->getUserDataDto()->mutate(['id' => 7]);
-        $profile = (new ProfileData())->setAccView(true)->setAccEdit($canEdit);
+        $profile = (new ProfileData())
+            ->setAccView($action === 'edit' || $hasPermission)
+            ->setAccEdit($action === 'edit' && $hasPermission);
         $context = self::createConfiguredStub(SessionContext::class, [
             'isLoggedIn' => true,
             'getAuthCompleted' => true,
             'getUserData' => $user,
             'getUserProfile' => $profile,
         ]);
-        $name = 'Synthetic Edit Target';
+        $name = 'Synthetic Account Target';
         $accountView = AccountDataGenerator::factory()->buildAccountDataView()->mutate([
             'id' => 100,
             'parentId' => 0,
@@ -3372,7 +3411,7 @@ class AccountTest extends IntegrationTestCase
         $this->addDatabaseMapperResolver(AccountView::class, new QueryResult($accountExists ? [$accountView] : []));
 
         $container = $this->buildContainer(
-            self::buildRequest('get', 'index.php', ['r' => 'account/edit/100', 'isAjax' => '1']),
+            self::buildRequest('get', 'index.php', ['r' => 'account/' . $action . '/100', 'isAjax' => '1']),
             [
                 Context::class => $context,
                 AclInterface::class => autowire(Acl::class)
@@ -3394,6 +3433,13 @@ class AccountTest extends IntegrationTestCase
         self::assertSame($output, $response->body());
         $crawler = new Crawler($output);
         if ($expectedStatus === 200) {
+            if ($action === 'view') {
+                $nameField = $crawler->filterXPath('//form[@id="frmAccount"]//input[@name="name" and @readonly]');
+                self::assertCount(1, $nameField);
+                self::assertSame($name, $nameField->attr('value'));
+                return;
+            }
+
             $form = $crawler->filterXPath(
                 '//form[@id="frmAccount" and @data-onsubmit="account/save"'
                 . ' and @data-action-route="account/saveEdit" and @data-item-id="100"]'

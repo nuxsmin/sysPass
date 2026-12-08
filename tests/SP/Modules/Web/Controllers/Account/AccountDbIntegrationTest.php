@@ -134,13 +134,16 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
     #[InjectCrypt]
     public function viewRendersFixtureAccountAndCustomFields(): void
     {
+        $countView = (int)$this->fetchValue('SELECT countView FROM Account WHERE id = 1');
+
         $result = $this->dispatch('get', 'account/view/1');
 
-        $this->assertResponseWasDispatched($result);
+        self::assertSame(200, $result['code']);
         self::assertStringContainsString('Google', $result['body']);
         self::assertStringContainsString('google.com', $result['body']);
         self::assertStringContainsString('Prueba', $result['body']);
         self::assertStringContainsString('some_data', $result['body']);
+        self::assertSame($countView + 1, (int)$this->fetchValue('SELECT countView FROM Account WHERE id = 1'));
     }
 
     #[Test]

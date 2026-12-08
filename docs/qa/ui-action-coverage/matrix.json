@@ -29040,21 +29040,26 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTTEST-PHP-VIEW",
-        "TEST-ACCOUNTTEST-PHP-VIEWDIRECTPAGEUSESACCOUNTCONTENTVIEW"
+        "TEST-ACCOUNTTEST-PHP-VIEWDIRECTPAGEUSESACCOUNTCONTENTVIEW",
+        "TEST-ACCOUNT-VIEW-HTTP-RESPONSE",
+        "TEST-ACCOUNT-VIEW-DB-SUCCESS"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTTEST-PHP-VIEW",
         "EV-TEST-ACCOUNTTEST-PHP-VIEWDIRECTPAGEUSESACCOUNTCONTENTVIEW",
         "EV-TEST-ACCOUNTTEST-PHP-VIEW-CURRENT",
-        "EV-TEST-ACCOUNTTEST-PHP-VIEWDIRECTPAGEUSESACCOUNTCONTENTVIEW-CURRENT"
+        "EV-TEST-ACCOUNTTEST-PHP-VIEWDIRECTPAGEUSESACCOUNTCONTENTVIEW-CURRENT",
+        "EV-ACCOUNT-VIEW-HTTP-RESPONSE-20261208-SOURCE",
+        "EV-ACCOUNT-VIEW-HTTP-RESPONSE-20261208-RUN",
+        "EV-ACCOUNT-VIEW-DB-SUCCESS-20261208-SOURCE",
+        "EV-ACCOUNT-VIEW-DB-SUCCESS-20261208-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNT-VIEW-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "0f4527cfc65a15c69594d9355d4766ec4d2bd54f"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNT-VIEW-REJECTION-PHP-HTTP",
@@ -29062,18 +29067,22 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTDBINTEGRATIONTEST-PHP-VIEWISDENIEDWITH403ANDDOESNOTMUTATEDATA"
+        "TEST-ACCOUNTDBINTEGRATIONTEST-PHP-VIEWISDENIEDWITH403ANDDOESNOTMUTATEDATA",
+        "TEST-ACCOUNT-VIEW-HTTP-RESPONSE"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-VIEWISDENIEDWITH403ANDDOESNOTMUTATEDATA",
-        "EV-AUDITED-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-VIEWISDENIEDWITH403ANDDOESNOTMUTATEDATA-RUN"
+        "EV-AUDITED-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-VIEWISDENIEDWITH403ANDDOESNOTMUTATEDATA-RUN",
+        "EV-ACCOUNT-VIEW-HTTP-RESPONSE-20261208-SOURCE",
+        "EV-ACCOUNT-VIEW-HTTP-RESPONSE-20261208-RUN",
+        "EV-ACCOUNTDBINTEGRATIONTEST-PHP-VIEWISDENIEDWITH403ANDDOESNOTMUTATEDATA-20261208-SOURCE",
+        "EV-ACCOUNTDBINTEGRATIONTEST-PHP-VIEWISDENIEDWITH403ANDDOESNOTMUTATEDATA-20261208-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNT-VIEW-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "0f4527cfc65a15c69594d9355d4766ec4d2bd54f"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNT-VIEW-AUTHORIZATION-PHP-HTTP",
@@ -29081,18 +29090,25 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTDBINTEGRATIONTEST-PHP-VIEWISDENIEDWITH403ANDDOESNOTMUTATEDATA"
+        "TEST-ACCOUNTDBINTEGRATIONTEST-PHP-VIEWISDENIEDWITH403ANDDOESNOTMUTATEDATA",
+        "TEST-ACCOUNT-VIEW-HTTP-SESSION",
+        "TEST-ACCOUNT-VIEW-HTTP-RESPONSE"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-VIEWISDENIEDWITH403ANDDOESNOTMUTATEDATA",
-        "EV-AUDITED-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-VIEWISDENIEDWITH403ANDDOESNOTMUTATEDATA-RUN"
+        "EV-AUDITED-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-VIEWISDENIEDWITH403ANDDOESNOTMUTATEDATA-RUN",
+        "EV-ACCOUNT-VIEW-HTTP-SESSION-20261208-SOURCE",
+        "EV-ACCOUNT-VIEW-HTTP-SESSION-20261208-RUN",
+        "EV-ACCOUNT-VIEW-HTTP-RESPONSE-20261208-SOURCE",
+        "EV-ACCOUNT-VIEW-HTTP-RESPONSE-20261208-RUN",
+        "EV-ACCOUNTDBINTEGRATIONTEST-PHP-VIEWISDENIEDWITH403ANDDOESNOTMUTATEDATA-20261208-SOURCE",
+        "EV-ACCOUNTDBINTEGRATIONTEST-PHP-VIEWISDENIEDWITH403ANDDOESNOTMUTATEDATA-20261208-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNT-VIEW-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "0f4527cfc65a15c69594d9355d4766ec4d2bd54f"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNT-EDIT-SUCCESS-PHP-HTTP",
@@ -68372,6 +68388,59 @@
       "selection": "PHPUnit modules integration, AccountTest",
       "requirement_ids": [
         "REQ-ACT-GET-ACCOUNT-SEARCH-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-VIEW-HTTP-SESSION",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 3333
+      },
+      "case": "viewRequiresCompletedSession",
+      "layer": "php_http",
+      "assertions": "Anonymous and incompletely authenticated AJAX GETs return HTTP 200 and the exact logout script without invoking the account lookup.",
+      "mocking": "Synthetic session and a mock account service used to assert the absence of a lookup. Real production bootstrap and session guard.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-VIEW-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-VIEW-HTTP-RESPONSE",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 3376
+      },
+      "case": "viewReturnsTheResponseForTheSessionAndAccount",
+      "layer": "php_http",
+      "assertions": "An authorized owner receives HTTP 200 and a read-only account form with the fixture name. An owner lacking the view action and a peer with the action accessing a private fixture receive HTTP 403 with the access-denied header and HTML marker. A missing account returns HTTP 500 and the exact plain-text error. Rejections omit the account form and fixture name.",
+      "mocking": "Real Web routing, controller, profile ACL, account ACL and account reader. Synthetic session and fixture-backed mapper results.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-VIEW-SUCCESS-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNT-VIEW-REJECTION-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNT-VIEW-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-VIEW-DB-SUCCESS",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
+        "line": 135
+      },
+      "case": "viewRendersFixtureAccountAndCustomFields",
+      "layer": "php_http",
+      "assertions": "GET account/view/1 returns HTTP 200 and renders the fixture account and custom-field values. An independent SQL read shows countView increased by exactly one.",
+      "mocking": "Production Web routing and MariaDB persistence with a synthetic fixture account and session.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-VIEW-SUCCESS-PHP-HTTP"
       ]
     }
   ],
@@ -150351,6 +150420,140 @@
       },
       "detail": "The cited case passed in the focused PHP HTTP run.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-ACCOUNT-VIEW-HTTP-SESSION-20261208-SOURCE",
+      "type": "source_inspection",
+      "commit": "0f4527cfc65a15c69594d9355d4766ec4d2bd54f",
+      "test_id": "TEST-ACCOUNT-VIEW-HTTP-SESSION",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-VIEW-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 3333
+      },
+      "detail": "Anonymous and incompletely authenticated AJAX GETs return HTTP 200 and the exact logout script without invoking the account lookup.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-VIEW-HTTP-SESSION-20261208-RUN",
+      "type": "local_test_execution",
+      "commit": "0f4527cfc65a15c69594d9355d4766ec4d2bd54f",
+      "test_id": "TEST-ACCOUNT-VIEW-HTTP-SESSION",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-VIEW-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-VIEW-HTTP-20261208",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 3333
+      },
+      "detail": "viewRequiresCompletedSession passed in the focused run.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-ACCOUNT-VIEW-HTTP-RESPONSE-20261208-SOURCE",
+      "type": "source_inspection",
+      "commit": "0f4527cfc65a15c69594d9355d4766ec4d2bd54f",
+      "test_id": "TEST-ACCOUNT-VIEW-HTTP-RESPONSE",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-VIEW-SUCCESS-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNT-VIEW-REJECTION-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNT-VIEW-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 3376
+      },
+      "detail": "An authorized owner receives HTTP 200 and a read-only account form with the fixture name. An owner lacking the view action and a peer with the action accessing a private fixture receive HTTP 403 with the access-denied header and HTML marker. A missing account returns HTTP 500 and the exact plain-text error. Rejections omit the account form and fixture name.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-VIEW-HTTP-RESPONSE-20261208-RUN",
+      "type": "local_test_execution",
+      "commit": "0f4527cfc65a15c69594d9355d4766ec4d2bd54f",
+      "test_id": "TEST-ACCOUNT-VIEW-HTTP-RESPONSE",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-VIEW-SUCCESS-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNT-VIEW-REJECTION-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNT-VIEW-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-VIEW-HTTP-20261208",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 3376
+      },
+      "detail": "viewReturnsTheResponseForTheSessionAndAccount passed in the focused run.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-ACCOUNT-VIEW-DB-SUCCESS-20261208-SOURCE",
+      "type": "source_inspection",
+      "commit": "0f4527cfc65a15c69594d9355d4766ec4d2bd54f",
+      "test_id": "TEST-ACCOUNT-VIEW-DB-SUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-VIEW-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
+        "line": 135
+      },
+      "detail": "GET account/view/1 returns HTTP 200 and renders the fixture account and custom-field values. An independent SQL read shows countView increased by exactly one.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-VIEW-DB-SUCCESS-20261208-RUN",
+      "type": "local_test_execution",
+      "commit": "0f4527cfc65a15c69594d9355d4766ec4d2bd54f",
+      "test_id": "TEST-ACCOUNT-VIEW-DB-SUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-VIEW-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-VIEW-DB-20261208",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
+        "line": 135
+      },
+      "detail": "viewRendersFixtureAccountAndCustomFields passed in the focused run.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-ACCOUNTDBINTEGRATIONTEST-PHP-VIEWISDENIEDWITH403ANDDOESNOTMUTATEDATA-20261208-SOURCE",
+      "type": "source_inspection",
+      "commit": "0f4527cfc65a15c69594d9355d4766ec4d2bd54f",
+      "test_id": "TEST-ACCOUNTDBINTEGRATIONTEST-PHP-VIEWISDENIEDWITH403ANDDOESNOTMUTATEDATA",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-VIEW-REJECTION-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNT-VIEW-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
+        "line": 693
+      },
+      "detail": "GET account/view/1 with the view action denied returns HTTP 403 and denial content. An independent SQL read shows countView was preserved.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNTDBINTEGRATIONTEST-PHP-VIEWISDENIEDWITH403ANDDOESNOTMUTATEDATA-20261208-RUN",
+      "type": "local_test_execution",
+      "commit": "0f4527cfc65a15c69594d9355d4766ec4d2bd54f",
+      "test_id": "TEST-ACCOUNTDBINTEGRATIONTEST-PHP-VIEWISDENIEDWITH403ANDDOESNOTMUTATEDATA",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-VIEW-REJECTION-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNT-VIEW-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-VIEW-DB-20261208",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
+        "line": 693
+      },
+      "detail": "viewIsDeniedWith403AndDoesNotMutateData passed in the focused run.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -150671,36 +150874,6 @@
       ],
       "category": "extend_php_integration_assertions",
       "description": "The routed GET incomplete-session check passed and asserts the exact locked timeout envelope before ACL checking. SearchController and AccountControllerBase enforce the completed session but show no explicit ACCOUNT_SEARCH action check. The search repository applies account visibility filtering, and the scoped HTTP test uses a fixture mapper. Maintainer security review is needed to confirm the intended route-level grant and corresponding denied response before closing this requirement.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNT-VIEW-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNT-VIEW-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNT-VIEW-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNT-VIEW-REJECTION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "GET with the view action denied returns HTTP 403 and denial content; a separate SQL read verifies view counter preservation. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNT-VIEW-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNT-VIEW-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "GET with the view action denied returns HTTP 403 and denial content; a separate SQL read verifies view counter preservation. Extend the remaining requirement only where the cited assertions fall short.",
       "blocking_ids": [],
       "security": true
     },
@@ -167826,6 +167999,36 @@
       "notes": "PHPUnit 12.5.43, PHP 8.3.12. 51 assertions. Working-tree AccountTest.php SHA-256: b66fd7f4906e2ec34a0c5380a3cca60a87e92f8b72b15e60f053ac6aa6e12965.",
       "artifact": null,
       "commit": "730f19e06aa32067579b101e860bb6cdeb0d6f48"
+    },
+    {
+      "id": "RUN-ACCOUNT-VIEW-HTTP-20261208",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --filter '::(view|viewDirectPageUsesAccountContentView|viewRequiresCompletedSession|viewReturnsTheResponseForTheSessionAndAccount|editRequiresCompletedSession|editReturnsTheResponseForTheSessionAndAccount)($| with data set)' tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHPUnit 12.5.43, PHP 8.3.12. 61 assertions. Working-tree test file SHA-256: 02a786eb0f25b09cadf2bb764cdb30bcc936f1d1f41826e50a857ba577e16c0e.",
+      "artifact": null,
+      "commit": "0f4527cfc65a15c69594d9355d4766ec4d2bd54f"
+    },
+    {
+      "id": "RUN-ACCOUNT-VIEW-DB-20261208",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --display-phpunit-notices --filter '::(viewRendersFixtureAccountAndCustomFields|viewIsDeniedWith403AndDoesNotMutateData)$' tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHPUnit 12.5.43, PHP 8.3.12. 9 assertions on disposable MariaDB 10.3. The first run without --display-phpunit-notices also exited 0 with the same counts. Both runs reported one existing PHPUnit notice because the denial case uses an ACL mock without expectations. Working-tree test file SHA-256: 5118002982add6cbbc5d905596d196f462a6b1849e96ab24ff8b06f537b21b55.",
+      "artifact": null,
+      "commit": "0f4527cfc65a15c69594d9355d4766ec4d2bd54f"
     }
   ],
   "unmapped_routes": [
