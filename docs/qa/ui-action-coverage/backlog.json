@@ -3136,59 +3136,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-UI-ACC-EDIT-OPEN-B-ACCOUNT-EDIT-BROWSER-WIRING-ADD-UI-WIRING-TEST",
-    "category": "add_ui_wiring_test",
-    "title": "Success for account/edit",
-    "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-    "priority": "P2",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ACC-EDIT-OPEN"
-    ],
-    "binding_ids": [
-      "UI-ACC-EDIT-OPEN-B-ACCOUNT-EDIT"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-ACCOUNT-EDIT"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ACC-EDIT-OPEN-B-ACCOUNT-EDIT-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ACC-EDIT-OPEN-B-ACCOUNT-EDIT-SUCCESS-BROWSER-WIRING"
-    ],
-    "gap_ids": [
-      "GAP-UI-ACC-EDIT-OPEN-B-ACCOUNT-EDIT-SUCCESS-BROWSER-WIRING"
-    ],
-    "existing_evidence": [
-      "EV-TEST-SHELL-SPEC-TS-ACCOUNT-EDIT-LOADS-IN-SHELL",
-      "EV-TEST-SHELL-SPEC-TS-ACCOUNT-EDIT-LOADS-IN-SHELL-CURRENT"
-    ],
-    "missing": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_wiring",
-    "module": "accounts",
-    "production_files": [
-      "app/modules/web/Controllers/Account/EditController.php",
-      "app/modules/web/themes/material-blue/views/account/linkedAccounts.inc",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/ui/specs/shell.spec.ts"
-    ],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-UI-ACC-EDIT-OPEN-B-ACCOUNT-EDIT-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT",
     "category": "resolve_undefined_contract",
     "title": "Rejection for account/edit",

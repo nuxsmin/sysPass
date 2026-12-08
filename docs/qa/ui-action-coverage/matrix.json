@@ -44489,18 +44489,20 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-SHELL-SPEC-TS-ACCOUNT-EDIT-LOADS-IN-SHELL"
+        "TEST-SHELL-SPEC-TS-ACCOUNT-EDIT-LOADS-IN-SHELL",
+        "TEST-ACCOUNT-DELETE-DETAIL-CANCEL"
       ],
       "evidence_ids": [
         "EV-TEST-SHELL-SPEC-TS-ACCOUNT-EDIT-LOADS-IN-SHELL",
-        "EV-TEST-SHELL-SPEC-TS-ACCOUNT-EDIT-LOADS-IN-SHELL-CURRENT"
+        "EV-TEST-SHELL-SPEC-TS-ACCOUNT-EDIT-LOADS-IN-SHELL-CURRENT",
+        "EV-ACCOUNT-EDIT-OPEN-DETAIL-WRITE-SOURCE",
+        "EV-TEST-ACCOUNT-DELETE-DETAIL-CANCEL-WRITE-FOLLOW-UP"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-EDIT-OPEN-B-ACCOUNT-EDIT-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015"
     },
     {
       "id": "REQ-UI-ACC-EDIT-OPEN-B-ACCOUNT-EDIT-REJECTION-BROWSER-WIRING",
@@ -62614,13 +62616,14 @@
       },
       "case": "detail delete cancellation preserves the account without dispatch",
       "layer": "browser_wiring",
-      "assertions": "Dismisses rendered confirmation; verifies dialog closes, view/control remains, zero POSTs or search reloads, no success toast and independent presence.",
+      "assertions": "Dismisses rendered confirmation; verifies dialog closes, view/control remains, zero POSTs or search reloads, no success toast and independent presence. Setup clicks the rendered Edit control and asserts HTTP 200 for the exact GET account/edit/{itemId} before opening the editable detail menu.",
       "mocking": "Live isolated fixture.",
       "real_persistence": false,
       "independent_read_back": true,
       "selection": "WRITE",
       "requirement_ids": [
-        "REQ-UI-ACC-DELETE-B-DETAIL-CANCEL-BROWSER-WIRING"
+        "REQ-UI-ACC-DELETE-B-DETAIL-CANCEL-BROWSER-WIRING",
+        "REQ-UI-ACC-EDIT-OPEN-B-ACCOUNT-EDIT-SUCCESS-BROWSER-WIRING"
       ]
     },
     {
@@ -71965,7 +71968,7 @@
         "path": "tests/ui/specs/shell.spec.ts",
         "line": 259
       },
-      "detail": "Click the rendered edit action and assert the seeded account edit contract.",
+      "detail": "Clicks the rendered Edit control for the seeded account and waits for the account/edit HTML response and rendered Edit Account heading, save action and matching account ID on #frmAccount.",
       "assertion_status": "reviewed"
     },
     {
@@ -121475,7 +121478,8 @@
       "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015",
       "test_id": "TEST-ACCOUNT-DELETE-DETAIL-CANCEL",
       "requirement_ids": [
-        "REQ-UI-ACC-DELETE-B-DETAIL-CANCEL-BROWSER-WIRING"
+        "REQ-UI-ACC-DELETE-B-DETAIL-CANCEL-BROWSER-WIRING",
+        "REQ-UI-ACC-EDIT-OPEN-B-ACCOUNT-EDIT-SUCCESS-BROWSER-WIRING"
       ],
       "run_id": "RUN-UI-WRITE-ACCOUNT-DELETE-FOLLOW-UP",
       "locator": {
@@ -151086,6 +151090,22 @@
       },
       "detail": "The relevant data provider cases passed in the full VaultMetadataBoundaryTest and ClientTest run.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-ACCOUNT-EDIT-OPEN-DETAIL-WRITE-SOURCE",
+      "type": "source_inspection",
+      "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015",
+      "test_id": "TEST-ACCOUNT-DELETE-DETAIL-CANCEL",
+      "requirement_ids": [
+        "REQ-UI-ACC-EDIT-OPEN-B-ACCOUNT-EDIT-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountDelete.write.spec.ts",
+        "line": 364
+      },
+      "detail": "Clicks the rendered Edit control, waits for the exact GET account/edit/{itemId} and asserts HTTP 200. The case then opens the editable detail menu and its confirmation and verifies the edit-only Delete control still carries the same account ID. The retained Tier A case independently asserts the rendered edit form. The WRITE run recorded the shared test block as a worktree change relative to its base commit.",
+      "assertion_status": "reviewed"
     }
   ],
   "gaps": [
@@ -154065,16 +154085,6 @@
         "REQ-UI-ACC-VIEW-B-ACCOUNT-VIEW-REJECTION-BROWSER-WIRING"
       ],
       "category": "resolve_undefined_contract",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ACC-EDIT-OPEN-B-ACCOUNT-EDIT-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-EDIT-OPEN-B-ACCOUNT-EDIT-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
       "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "blocking_ids": [],
       "security": false

@@ -788,19 +788,6 @@ Assert the response contract and action-specific observable result. The identity
 
 ## P2 / functional / browser_wiring / accounts
 
-### TASK-UI-ACC-EDIT-OPEN-B-ACCOUNT-EDIT-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/edit
-
-Resolve the exact missing evidence described for this scenario.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ACC-EDIT-OPEN-B-ACCOUNT-EDIT
-- Traceability — REQ-UI-ACC-EDIT-OPEN-B-ACCOUNT-EDIT-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-EDIT-OPEN-B-ACCOUNT-EDIT-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/EditController.php, app/modules/web/themes/material-blue/views/account/linkedAccounts.inc, public/js/app-actions.js, tests/ui/specs/shell.spec.ts
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ACC-EDIT-OPEN-B-ACCOUNT-EDIT-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for account/edit
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.

@@ -34,10 +34,10 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 796 | 1197 | 66.5% | 796 | 152 | 0 | 141 | 104 | 0 | 79 | 89 | 4 |
-| Execution-verified requirements | 796 | 1197 | 66.5% | 796 | 152 | 0 | 141 | 104 | 0 | 79 | 89 | 4 |
+| All requirements | 797 | 1197 | 66.6% | 797 | 151 | 0 | 141 | 104 | 0 | 79 | 89 | 4 |
+| Execution-verified requirements | 797 | 1197 | 66.6% | 797 | 151 | 0 | 141 | 104 | 0 | 79 | 89 | 4 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| module / accounts | 181 | 233 | 77.7% | 181 | 9 | 0 | 19 | 20 | 0 | 17 | 4 | 4 |
+| module / accounts | 182 | 233 | 78.1% | 182 | 8 | 0 | 19 | 20 | 0 | 17 | 4 | 4 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts/shell | 2 | 3 | 66.7% | 2 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / administration | 523 | 680 | 76.9% | 523 | 54 | 0 | 76 | 27 | 0 | 37 | 62 | 0 |
@@ -50,9 +50,9 @@ Requirement denominators include all applicable and undetermined candidates in t
 | priority / unassigned | 19 | 145 | 13.1% | 19 | 66 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | priority / P1 | 645 | 686 | 94.0% | 645 | 3 | 0 | 9 | 29 | 0 | 0 | 55 | 0 |
-| priority / P2 | 77 | 225 | 34.2% | 77 | 40 | 0 | 56 | 48 | 0 | 0 | 15 | 4 |
+| priority / P2 | 78 | 225 | 34.7% | 78 | 39 | 0 | 56 | 48 | 0 | 0 | 15 | 4 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
-| testing_layer / browser_wiring | 289 | 426 | 67.8% | 289 | 11 | 0 | 66 | 57 | 0 | 62 | 31 | 3 |
+| testing_layer / browser_wiring | 290 | 426 | 68.1% | 290 | 10 | 0 | 66 | 57 | 0 | 62 | 31 | 3 |
 | testing_layer / browser_write | 67 | 72 | 93.1% | 67 | 1 | 0 | 4 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 6 | 16 | 37.5% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 1 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -89,14 +89,14 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 223 | 347 | 64.3% | 223 | 67 | 0 | 46 | 7 | 0 | 31 | 15 | 4 |
+| scenario_type / success | 224 | 347 | 64.6% | 224 | 66 | 0 | 46 | 7 | 0 | 31 | 15 | 4 |
 | scenario_type / transport | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | php_http / success | 101 | 155 | 65.2% | 101 | 51 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 66 | 152 | 43.4% | 66 | 26 | 0 | 17 | 43 | 0 | 0 | 10 | 0 |
-| browser_wiring / success | 121 | 181 | 66.9% | 121 | 10 | 0 | 40 | 7 | 0 | 31 | 8 | 3 |
+| browser_wiring / success | 122 | 181 | 67.4% | 122 | 9 | 0 | 40 | 7 | 0 | 31 | 8 | 3 |
 | browser_wiring / rejection | 100 | 177 | 56.5% | 100 | 1 | 0 | 26 | 50 | 0 | 31 | 10 | 0 |
 
 ## Execution status by testing layer
@@ -161,7 +161,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ACC-SEARCH-SORT | accounts | UI-ACC-SEARCH-SORT-B-DOWN · #data-search-header .sort-down | ACT-GET-ACCOUNT-SEARCH | covered | partial | missing | undefined | partial | P2 | GAP-ACT-GET-ACCOUNT-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-SEARCH-SORT-B-DOWN-SUCCESS-BROWSER-WIRING GAP-UI-ACC-SEARCH-SORT-B-DOWN-REJECTION-BROWSER-WIRING |
 | UI-ACC-SEARCH-SORT | accounts | UI-ACC-SEARCH-SORT-B-UP · #data-search-header .sort-up | ACT-GET-ACCOUNT-SEARCH | covered | partial | partial | undefined | partial | P2 | GAP-ACT-GET-ACCOUNT-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-SEARCH-SORT-B-UP-SUCCESS-BROWSER-WIRING GAP-UI-ACC-SEARCH-SORT-B-UP-REJECTION-BROWSER-WIRING |
 | UI-ACC-VIEW | accounts | UI-ACC-VIEW-B-ACCOUNT-VIEW · `#search-rows [data-onclick="account/view"]` | ACT-GET-ACCOUNT-VIEW | covered | covered | partial | undefined | partial | P2 | GAP-UI-ACC-VIEW-B-ACCOUNT-VIEW-SUCCESS-BROWSER-WIRING GAP-UI-ACC-VIEW-B-ACCOUNT-VIEW-REJECTION-BROWSER-WIRING |
-| UI-ACC-EDIT-OPEN | accounts | UI-ACC-EDIT-OPEN-B-ACCOUNT-EDIT · `.item-actions [data-onclick="account/edit"]` | ACT-GET-ACCOUNT-EDIT | covered | covered | partial | undefined | partial | P2 | GAP-UI-ACC-EDIT-OPEN-B-ACCOUNT-EDIT-SUCCESS-BROWSER-WIRING GAP-UI-ACC-EDIT-OPEN-B-ACCOUNT-EDIT-REJECTION-BROWSER-WIRING |
+| UI-ACC-EDIT-OPEN | accounts | UI-ACC-EDIT-OPEN-B-ACCOUNT-EDIT · `.item-actions [data-onclick="account/edit"]` | ACT-GET-ACCOUNT-EDIT | covered | covered | covered | undefined | partial | P2 | GAP-UI-ACC-EDIT-OPEN-B-ACCOUNT-EDIT-REJECTION-BROWSER-WIRING |
 | UI-ACC-HISTORY-OPEN | accounts | UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY · history selector `data-action-route="account/viewHistory"` | ACT-GET-ACCOUNT-VIEWHISTORY | covered | covered | missing | undefined | partial | P2 | GAP-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-SUCCESS-BROWSER-WIRING GAP-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-REJECTION-BROWSER-WIRING |
 | UI-ACC-FILES-LIST | accounts | UI-ACC-FILES-LIST-B-VIEW · #list-account-files on account view | ACT-GET-ACCOUNTFILE-LIST | covered | covered | covered | covered | covered | P2 |  |
 | UI-ACC-FILES-LIST | accounts | UI-ACC-FILES-LIST-B-EDIT · #list-account-files on edit | ACT-GET-ACCOUNTFILE-LIST | covered | covered | covered | covered | covered | P2 |  |
@@ -790,7 +790,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-CONFIGOPERATIONSBOUNDARYTEST-PHP-DOWNLOADCONFIGBACKUPAUDITSUNSUPPORTEDTYPEBEFOREERRORANDEXPORTSUNREDACTEDSECRETS | [tests/SP/Modules/Web/Controllers/ConfigBackup/ConfigOperationsBoundaryTest.php:436](../../../tests/SP/Modules/Web/Controllers/ConfigBackup/ConfigOperationsBoundaryTest.php#L436) | PHPUnit modules integration | The unsupported-format GET asserts HTTP 500 with an empty body. The assessment does not retain downloaded configuration data. |
 | TEST-ACCOUNT-DELETE-DETAIL-SUCCESS | [tests/ui/specs/accountDelete.write.spec.ts:335](../../../tests/ui/specs/accountDelete.write.spec.ts#L335) | WRITE | Uses rendered detail actions menu and confirmation; asserts zero POSTs before accepting, one form POST with correct ID and CSRF header, 200 OK with null data, success toast, one account/index reload, rendered search form and independent absence. |
 | TEST-ACCOUNT-DELETE-DETAIL-ERROR | [tests/ui/specs/accountDelete.write.spec.ts:336](../../../tests/ui/specs/accountDelete.write.spec.ts#L336) | WRITE | Intercepts the actual detail delete POST with an HTTP 200 ERROR envelope; verifies one routed POST, error toast, no success toast, one account/index reload, rendered search form and independent presence. |
-| TEST-ACCOUNT-DELETE-DETAIL-CANCEL | [tests/ui/specs/accountDelete.write.spec.ts:337](../../../tests/ui/specs/accountDelete.write.spec.ts#L337) | WRITE | Dismisses rendered confirmation; verifies dialog closes, view/control remains, zero POSTs or search reloads, no success toast and independent presence. |
+| TEST-ACCOUNT-DELETE-DETAIL-CANCEL | [tests/ui/specs/accountDelete.write.spec.ts:337](../../../tests/ui/specs/accountDelete.write.spec.ts#L337) | WRITE | Dismisses rendered confirmation; verifies dialog closes, view/control remains, zero POSTs or search reloads, no success toast and independent presence. Setup clicks the rendered Edit control and asserts HTTP 200 for the exact GET account/edit/{itemId} before opening the editable detail menu. |
 | TEST-ACCOUNT-DELETE-SEARCH-CANCEL | [tests/ui/specs/accountDelete.write.spec.ts:338](../../../tests/ui/specs/accountDelete.write.spec.ts#L338) | WRITE | Dismisses rendered confirmation; verifies dialog closes, view/control remains, zero POSTs or search reloads, no success toast and independent presence. |
 | TEST-ACCOUNT-DELETE-DETAIL-RECONCILIATION-JS | [tests/js/app-actions.test.mjs:310](../../../tests/js/app-actions.test.mjs#L310) | test:js | After receiving OK or ERROR with no search form mounted, requests GET account/index. This checks the JS callback in isolation. |
 | TEST-ACCOUNT-DELETE-ROUTED-PERSISTENCE-AUDIT | [tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php:87](../../../tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php#L87) | integration | Dispatches through Web bootstrap; asserts 200 OK with null data, removes target, grants, tag, favorite, file, live custom field and public link; retains deleted history snapshot and archived field; checks another account is unchanged; reads one new delete.account INFO row for the actor and target. |
