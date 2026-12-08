@@ -524,6 +524,58 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
     }
 
     #[Test]
+    public function userEditFormRejectsExpiredSessionBeforeUserLookup(): void
+    {
+        $this->sessionLastActivity = 1;
+        $users = $this->createMock(UserService::class);
+        $users->expects(self::never())->method('getById');
+
+        $response = $this->dispatchWeb(
+            'get',
+            'user/edit/30',
+            overrides: [UserService::class => $users],
+            server: ['HTTP_ACCEPT' => 'application/json']
+        );
+
+        self::assertSame(200, $response['code']);
+        self::assertSame([
+            'status' => 10,
+            'description' => 'Session not started or timed out',
+            'data' => [],
+            'messages' => [],
+        ], json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR));
+    }
+
+    #[Test]
+    #[TestWith([false], 'stored profile lacks user management')]
+    #[TestWith([true], 'stored administrator is disabled')]
+    public function userEditFormRejectsStoredActorWithoutPermission(bool $disabled): void
+    {
+        $this->sessionUser = $this->makeUserDto(1, true);
+        $users = $this->createMock(UserService::class);
+        $users->expects(self::once())->method('getById')->with(1)->willReturn(new User([
+            'id' => 1,
+            'isAdminApp' => $disabled,
+            'isDisabled' => $disabled,
+            'userProfileId' => 3,
+        ]));
+        $profiles = $this->createStub(UserProfileService::class);
+        $profiles->method('getById')->willReturn((new UserProfile())->dehydrate(new ProfileData()));
+
+        $response = $this->dispatchWeb('get', 'user/edit/30', overrides: [
+            UserService::class => $users,
+            UserProfileService::class => $profiles,
+        ]);
+
+        self::assertSame(200, $response['code']);
+        self::assertSame([
+            'status' => 'ERROR',
+            'description' => "You don't have permission to do this operation",
+            'data' => null,
+        ], json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR));
+    }
+
+    #[Test]
     #[TestWith([true, false])]
     #[TestWith([false, true])]
     public function userEditFormReflectsTheStoredRole(bool $sessionAdmin, bool $currentAdmin): void
@@ -544,9 +596,21 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
             CustomFieldDataService::class => $this->createStub(CustomFieldDataService::class),
         ]);
         $body = json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame(200, $response['code']);
         self::assertSame('OK', $body['status']);
-        self::assertStringContainsString('name="name"', $body['data']['html']);
-        self::assertSame($currentAdmin, str_contains($body['data']['html'], 'name="adminapp_enabled"'));
+        self::assertSame('', $body['description']);
+        $form = (new Crawler($body['data']['html']))->filterXPath(
+            '//form[@id="frmUsers" and @method="post" and @data-onsubmit="appMgmt/save"'
+            . ' and @data-action-route="user/saveEdit/30"]'
+        );
+        self::assertCount(1, $form);
+        self::assertCount(1, $form->filterXPath('.//input[@name="name" and @value="Example"]'));
+        $login = $form->filterXPath('.//input[@name="login"]');
+        self::assertCount((int)$currentAdmin, $login);
+        if ($currentAdmin) {
+            self::assertSame('example', $login->attr('value'));
+        }
+        self::assertCount((int)$currentAdmin, $form->filterXPath('.//input[@name="adminapp_enabled"]'));
     }
 
     #[Test]

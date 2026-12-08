@@ -31963,18 +31963,22 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-USERTEST-PHP-EDIT"
+        "TEST-USERTEST-PHP-EDIT",
+        "TEST-GET-USER-EDIT-FORM"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-USERTEST-PHP-EDIT",
-        "EV-AUDITED-TEST-USERTEST-PHP-EDIT-RUN"
+        "EV-AUDITED-TEST-USERTEST-PHP-EDIT-RUN",
+        "EV-GET-USER-EDIT-FORM-SOURCE",
+        "EV-GET-USER-EDIT-FORM-RUN",
+        "EV-GET-USER-EDIT-CHARACTERISATION-SOURCE",
+        "EV-GET-USER-EDIT-CHARACTERISATION-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-USER-EDIT-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "72ccb3ae1e6b94ff293af3fd9d5763b39ae9b7da"
     },
     {
       "id": "REQ-ACT-GET-USER-EDIT-REJECTION-PHP-HTTP",
@@ -31999,18 +32003,28 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES"
+        "TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES",
+        "TEST-GET-USER-EDIT-EXPIRED",
+        "TEST-GET-USER-EDIT-STORED-ACTOR",
+        "TEST-GET-USER-EDIT-FORM"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES",
-        "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES-RUN"
+        "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES-RUN",
+        "EV-GET-USER-EDIT-SESSION-SOURCE",
+        "EV-GET-USER-EDIT-SESSION-RUN",
+        "EV-GET-USER-EDIT-EXPIRED-SOURCE",
+        "EV-GET-USER-EDIT-EXPIRED-RUN",
+        "EV-GET-USER-EDIT-STORED-ACTOR-SOURCE",
+        "EV-GET-USER-EDIT-STORED-ACTOR-RUN",
+        "EV-GET-USER-EDIT-FORM-SOURCE",
+        "EV-GET-USER-EDIT-FORM-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-USER-EDIT-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "72ccb3ae1e6b94ff293af3fd9d5763b39ae9b7da"
     },
     {
       "id": "REQ-ACT-POST-USER-SAVECREATE-SUCCESS-PHP-HTTP",
@@ -67748,6 +67762,58 @@
       "requirement_ids": [
         "REQ-ACT-GET-USER-CREATE-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-USER-CREATE-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-GET-USER-EDIT-EXPIRED",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 527
+      },
+      "case": "userEditFormRejectsExpiredSessionBeforeUserLookup",
+      "layer": "php_http",
+      "assertions": "GET user/edit/30 with an expired session returns HTTP 200 and the complete session-expiry JSON envelope. The user lookup never runs.",
+      "mocking": "Synthetic session and substituted services. Web bootstrap, request dispatch and applicable controller authorization are real.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-USER-EDIT-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-GET-USER-EDIT-STORED-ACTOR",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 552
+      },
+      "case": "userEditFormRejectsStoredActorWithoutPermission",
+      "layer": "php_http",
+      "assertions": "An active session with administrator privileges requests GET user/edit/30. A stored actor without the user-management grant and a disabled stored administrator both receive HTTP 200 with the exact permission-error envelope and no data. The only user lookup is for the actor, before the target is loaded.",
+      "mocking": "Synthetic session and substituted services. Web bootstrap, request dispatch and applicable controller authorization are real.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-USER-EDIT-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-GET-USER-EDIT-FORM",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 581
+      },
+      "case": "userEditFormReflectsTheStoredRole",
+      "layer": "php_http",
+      "assertions": "A stored application administrator and a stored delegated manager with opposite session roles each receive HTTP 200 with OK status and an empty description. The HTML contains one POST form bound to appMgmt/save for user/saveEdit/30, with the requested user name prefilled. The administrator receives the prefilled login and administrator control, and both controls are absent for the delegated manager.",
+      "mocking": "Synthetic session and substituted services. Web bootstrap, request dispatch and applicable controller authorization are real.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-USER-EDIT-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-USER-EDIT-SUCCESS-PHP-HTTP"
       ]
     }
   ],
@@ -147815,6 +147881,168 @@
       },
       "detail": "UserTest::create passed in the five-case focused run.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-GET-USER-EDIT-SESSION-SOURCE",
+      "type": "source_inspection",
+      "commit": "72ccb3ae1e6b94ff293af3fd9d5763b39ae9b7da",
+      "test_id": "TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES",
+      "requirement_ids": [
+        "REQ-ACT-GET-USER-EDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 290
+      },
+      "detail": "The exact GET user/edit/2 provider dataset rejects anonymous and incomplete sessions with an empty body.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-GET-USER-EDIT-SESSION-RUN",
+      "type": "local_test_execution",
+      "commit": "72ccb3ae1e6b94ff293af3fd9d5763b39ae9b7da",
+      "test_id": "TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES",
+      "requirement_ids": [
+        "REQ-ACT-GET-USER-EDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-HTTP-GET-USER-EDIT-20261208",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 290
+      },
+      "detail": "The route dataset passed for both session states.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-GET-USER-EDIT-EXPIRED-SOURCE",
+      "type": "source_inspection",
+      "commit": "72ccb3ae1e6b94ff293af3fd9d5763b39ae9b7da",
+      "test_id": "TEST-GET-USER-EDIT-EXPIRED",
+      "requirement_ids": [
+        "REQ-ACT-GET-USER-EDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 527
+      },
+      "detail": "GET user/edit/30 with an expired session returns HTTP 200 and the complete session-expiry JSON envelope. The user lookup never runs.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-GET-USER-EDIT-EXPIRED-RUN",
+      "type": "local_test_execution",
+      "commit": "72ccb3ae1e6b94ff293af3fd9d5763b39ae9b7da",
+      "test_id": "TEST-GET-USER-EDIT-EXPIRED",
+      "requirement_ids": [
+        "REQ-ACT-GET-USER-EDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-HTTP-GET-USER-EDIT-20261208",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 527
+      },
+      "detail": "The expired-session case passed.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-GET-USER-EDIT-STORED-ACTOR-SOURCE",
+      "type": "source_inspection",
+      "commit": "72ccb3ae1e6b94ff293af3fd9d5763b39ae9b7da",
+      "test_id": "TEST-GET-USER-EDIT-STORED-ACTOR",
+      "requirement_ids": [
+        "REQ-ACT-GET-USER-EDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 552
+      },
+      "detail": "An active session with administrator privileges requests GET user/edit/30. A stored actor without the user-management grant and a disabled stored administrator both receive HTTP 200 with the exact permission-error envelope and no data. The only user lookup is for the actor, before the target is loaded.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-GET-USER-EDIT-STORED-ACTOR-RUN",
+      "type": "local_test_execution",
+      "commit": "72ccb3ae1e6b94ff293af3fd9d5763b39ae9b7da",
+      "test_id": "TEST-GET-USER-EDIT-STORED-ACTOR",
+      "requirement_ids": [
+        "REQ-ACT-GET-USER-EDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-HTTP-GET-USER-EDIT-20261208",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 552
+      },
+      "detail": "Both stored-actor denial datasets passed.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-GET-USER-EDIT-FORM-SOURCE",
+      "type": "source_inspection",
+      "commit": "72ccb3ae1e6b94ff293af3fd9d5763b39ae9b7da",
+      "test_id": "TEST-GET-USER-EDIT-FORM",
+      "requirement_ids": [
+        "REQ-ACT-GET-USER-EDIT-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-USER-EDIT-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 581
+      },
+      "detail": "A stored application administrator and a stored delegated manager with opposite session roles each receive HTTP 200 with OK status and an empty description. The HTML contains one POST form bound to appMgmt/save for user/saveEdit/30, with the requested user name prefilled. The administrator receives the prefilled login and administrator control, and both controls are absent for the delegated manager.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-GET-USER-EDIT-FORM-RUN",
+      "type": "local_test_execution",
+      "commit": "72ccb3ae1e6b94ff293af3fd9d5763b39ae9b7da",
+      "test_id": "TEST-GET-USER-EDIT-FORM",
+      "requirement_ids": [
+        "REQ-ACT-GET-USER-EDIT-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-USER-EDIT-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-HTTP-GET-USER-EDIT-20261208",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 581
+      },
+      "detail": "Both stored-role form datasets passed.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-GET-USER-EDIT-CHARACTERISATION-SOURCE",
+      "type": "source_inspection",
+      "commit": "72ccb3ae1e6b94ff293af3fd9d5763b39ae9b7da",
+      "test_id": "TEST-USERTEST-PHP-EDIT",
+      "requirement_ids": [
+        "REQ-ACT-GET-USER-EDIT-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserTest.php",
+        "line": 84
+      },
+      "detail": "The existing GET user/edit/100 test checks the successful response and rendered user form through its body checker.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-GET-USER-EDIT-CHARACTERISATION-RUN",
+      "type": "local_test_execution",
+      "commit": "72ccb3ae1e6b94ff293af3fd9d5763b39ae9b7da",
+      "test_id": "TEST-USERTEST-PHP-EDIT",
+      "requirement_ids": [
+        "REQ-ACT-GET-USER-EDIT-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-HTTP-GET-USER-EDIT-20261208",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserTest.php",
+        "line": 84
+      },
+      "detail": "The existing edit characterisation case passed.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -148499,16 +148727,6 @@
       "security": false
     },
     {
-      "id": "GAP-ACT-GET-USER-EDIT-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-USER-EDIT-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "The GET request dispatches to user/edit through the in-process bootstrap. outputCheckerForm at line 180 uses assertCount, assertIsArray, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-ACT-GET-USER-EDIT-REJECTION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-USER-EDIT-REJECTION-PHP-HTTP"
@@ -148517,16 +148735,6 @@
       "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-USER-EDIT-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-USER-EDIT-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Explicit identityAndItemsRoutesProvider cases at line 103 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-GET-USERGROUP-CREATE-SUCCESS-PHP-HTTP",
@@ -165232,6 +165440,36 @@
       "notes": "PHP 8.3.12 and PHPUnit 12.5.43. The working-tree regression run reported 176 tests, 853 assertions and 57 PHPUnit notices. The separate five-case focused run reported no notices.",
       "artifact": null,
       "commit": "6ddfe8b8697bc20729694b02b682b5dfa70ad368"
+    },
+    {
+      "id": "RUN-PHP-HTTP-GET-USER-EDIT-20261208",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --display-phpunit-notices --filter 'userEditForm|anonymousAndIncompleteSessionsAreBlockedAcrossIdentityAndItemsRoutes.*user/edit/2|UserTest::edit$'",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHP 8.3.12 and PHPUnit 12.5.43. Seven tests and 37 assertions passed without notices on the working tree at the recorded base commit. The first run exposed two test errors due to the unavailable optional CSS selector component. Switching the form assertions to XPath resolved both errors.",
+      "artifact": null,
+      "commit": "72ccb3ae1e6b94ff293af3fd9d5763b39ae9b7da"
+    },
+    {
+      "id": "RUN-PHP-HTTP-GET-USER-EDIT-20261208-REGRESSION",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --display-phpunit-notices --filter 'UserOperationsBoundaryTest|UserTest'",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 179,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHP 8.3.12 and PHPUnit 12.5.43. The working-tree regression run reported 179 tests, 873 assertions and 57 PHPUnit notices, matching the notice count recorded in the preceding user/create regression.",
+      "artifact": null,
+      "commit": "72ccb3ae1e6b94ff293af3fd9d5763b39ae9b7da"
     }
   ],
   "unmapped_routes": [

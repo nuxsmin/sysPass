@@ -19,19 +19,6 @@ The AJAX session and CSRF rejection assertions pass. Resource-level authorizatio
 - Blockers — —
 - Acceptance — The AJAX session and CSRF rejection assertions pass. Resource-level authorization remains open. UC-NOTIF-CHECK identifies cross-user denial and authorized override as target behavior. CheckController uses the general NOTIFICATION_CHECK grant, and CheckNotificationUseCase receives only the notification ID. Complete coverage requires a reviewed implementation of the resource access rules and HTTP assertions for denied targets and authorized override. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-USER-EDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for user/edit
-
-Resolve the exact missing evidence described for this scenario.
-
-The GET request dispatches to user/edit through the in-process bootstrap. outputCheckerForm at line 180 uses assertCount, assertIsArray, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short. Explicit identityAndItemsRoutesProvider cases at line 103 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ACCESS-SAVE-B-USER-EDIT
-- Traceability — REQ-ACT-GET-USER-EDIT-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-USER-EDIT-SUCCESS-PHP-HTTP, GAP-ACT-GET-USER-EDIT-SUCCESS-PHP-HTTP, GAP-ACT-GET-USER-EDIT-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/User/EditController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php, tests/SP/Modules/Web/Controllers/User/UserTest.php
-- Blockers — —
-- Acceptance — The GET request dispatches to user/edit through the in-process bootstrap. outputCheckerForm at line 180 uses assertCount, assertIsArray, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short. Explicit identityAndItemsRoutesProvider cases at line 103 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-USERGROUP-CREATE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for userGroup/create
 
 Resolve the exact missing evidence described for this scenario.
