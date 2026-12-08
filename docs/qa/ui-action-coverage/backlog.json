@@ -57,54 +57,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-GET-USERPROFILE-EDIT-PHP-HTTP-ADD-PHP-INTEGRATION-TEST",
-    "category": "add_php_integration_test",
-    "title": "Authorization for userProfile/edit",
-    "description": "No adequate applicable authorization assertion was identified for the exact GET route userProfile/edit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ADM-ACCESS-SAVE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ACCESS-SAVE-B-USERPROFILE-EDIT"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-USERPROFILE-EDIT"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-USERPROFILE-EDIT-AUTHORIZATION"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-USERPROFILE-EDIT-AUTHORIZATION-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-USERPROFILE-EDIT-AUTHORIZATION-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-ACT-GET-USERPROFILE-EDIT-AUTHORIZATION-PHP-HTTP-1",
-      "EV-AUDIT-REQ-ACT-GET-USERPROFILE-EDIT-AUTHORIZATION-PHP-HTTP-2"
-    ],
-    "missing": "No adequate applicable authorization assertion was identified for the exact GET route userProfile/edit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/UserProfile/EditController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "No adequate applicable authorization assertion was identified for the exact GET route userProfile/edit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-POST-EVENTLOG-CLEAR-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
     "category": "extend_php_integration_assertions",
     "title": "Authorization for eventlog/clear",

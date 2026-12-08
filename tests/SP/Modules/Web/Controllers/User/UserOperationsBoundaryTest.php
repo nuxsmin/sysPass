@@ -1036,6 +1036,83 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
         self::assertCount(1, $form);
     }
 
+    #[Test]
+    #[TestWith([false], 'anonymous')]
+    #[TestWith([true], 'authentication incomplete')]
+    public function userProfileEditRequiresCompletedSession(bool $loggedIn): void
+    {
+        $this->sessionLoggedIn = $loggedIn;
+        $this->sessionAuthCompleted = false;
+        $this->sessionProfile = (new ProfileData())->setMgmProfiles(true);
+
+        $profiles = $this->createMock(UserProfileService::class);
+        $profiles->expects(self::never())->method('getById');
+
+        $response = $this->dispatchWeb('get', 'userProfile/edit/100', [], [
+            UserProfileService::class => $profiles,
+        ], [
+            'HTTP_ACCEPT' => 'application/json',
+            'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+        ]);
+
+        self::assertSame(200, $response['code']);
+        self::assertSame([
+            'status' => 10,
+            'description' => 'Session not started or timed out',
+            'data' => [],
+            'messages' => [],
+        ], json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR));
+    }
+
+    #[Test]
+    #[TestWith([true, false, false, false], 'user manager without profile management')]
+    #[TestWith([false, true, false, true], 'delegated profile manager')]
+    #[TestWith([false, false, true, true], 'application administrator')]
+    public function userProfileEditEnforcesProfileManagementPermission(
+        bool $manageUsers,
+        bool $manageProfiles,
+        bool $appAdmin,
+        bool $allowed
+    ): void {
+        $this->sessionUser = $this->makeUserDto(25, $appAdmin);
+        $this->sessionProfile = (new ProfileData())->setMgmUsers($manageUsers)->setMgmProfiles($manageProfiles);
+
+        $profiles = $this->createMock(UserProfileService::class);
+        if ($allowed) {
+            $profiles->expects(self::once())->method('getById')->with(100)
+                ->willReturn(new UserProfile(['id' => 100, 'name' => 'Synthetic profile']));
+        } else {
+            $profiles->expects(self::never())->method('getById');
+        }
+
+        $response = $this->dispatchWeb('get', 'userProfile/edit/100', [], [
+            UserProfileService::class => $profiles,
+        ], [
+            'HTTP_ACCEPT' => 'application/json',
+            'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+        ]);
+
+        self::assertSame(200, $response['code']);
+        $body = json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR);
+        if (!$allowed) {
+            self::assertSame([
+                'status' => 'ERROR',
+                'description' => "You don't have permission to do this operation",
+                'data' => null,
+            ], $body);
+
+            return;
+        }
+
+        self::assertSame('OK', $body['status']);
+        $form = (new Crawler($body['data']['html']))->filterXPath(
+            '//form[@id="frmProfile" and @method="post" and @data-onsubmit="appMgmt/save"'
+            . ' and @data-action-route="userProfile/saveEdit/100"]'
+        );
+        self::assertCount(1, $form);
+        self::assertSame('Synthetic profile', $form->filterXPath('.//input[@name="profile_name"]')->attr('value'));
+    }
+
     /**
      * @param array<string, mixed> $post
      * @param array<class-string, mixed> $overrides

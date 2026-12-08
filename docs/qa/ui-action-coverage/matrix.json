@@ -32783,16 +32783,22 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-GET-USERPROFILE-EDIT-SESSION",
+        "TEST-GET-USERPROFILE-EDIT-ACL"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-USERPROFILE-EDIT-AUTHORIZATION-PHP-HTTP-1",
-        "EV-AUDIT-REQ-ACT-GET-USERPROFILE-EDIT-AUTHORIZATION-PHP-HTTP-2"
+        "EV-AUDIT-REQ-ACT-GET-USERPROFILE-EDIT-AUTHORIZATION-PHP-HTTP-2",
+        "EV-GET-USERPROFILE-EDIT-SESSION-SOURCE",
+        "EV-GET-USERPROFILE-EDIT-SESSION-RUN",
+        "EV-GET-USERPROFILE-EDIT-ACL-SOURCE",
+        "EV-GET-USERPROFILE-EDIT-ACL-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-USERPROFILE-EDIT-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "9fc496269b9e28bad952877a370eb8ef1336965b"
     },
     {
       "id": "REQ-ACT-POST-USERPROFILE-SAVECREATE-SUCCESS-PHP-HTTP",
@@ -67921,6 +67927,40 @@
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
         "REQ-ACT-GET-USERPROFILE-CREATE-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-GET-USERPROFILE-EDIT-SESSION",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 1042
+      },
+      "case": "userProfileEditRequiresCompletedSession",
+      "layer": "php_http",
+      "assertions": "AJAX GET userProfile/edit/100 with an anonymous or incomplete session returns HTTP 200 and the exact session-error envelope with empty data and messages. The profile lookup never runs.",
+      "mocking": "Synthetic session context and substituted profile service. Web dispatch, session gates, ACL and form rendering are real.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERPROFILE-EDIT-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-GET-USERPROFILE-EDIT-ACL",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 1071
+      },
+      "case": "userProfileEditEnforcesProfileManagementPermission",
+      "layer": "php_http",
+      "assertions": "A completed non-admin session with user management but without profile management gets HTTP 200 and the exact permission-denied ERROR envelope with null data before profile lookup. A delegated profile manager and an application administrator without the profile grant each get HTTP 200 OK. Each successful request loads profile ID 100 exactly once and renders the synthetic name in the POST form bound to userProfile/saveEdit/100.",
+      "mocking": "Synthetic session context and substituted profile service. Web dispatch, session gates, ACL and form rendering are real.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERPROFILE-EDIT-AUTHORIZATION-PHP-HTTP"
       ]
     }
   ],
@@ -148404,6 +148444,81 @@
       },
       "detail": "The exact userProfile/create dataset passed for both anonymous and incomplete authentication fixtures.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-GET-USERPROFILE-EDIT-SESSION-SOURCE",
+      "type": "source_inspection",
+      "commit": "9fc496269b9e28bad952877a370eb8ef1336965b",
+      "test_id": "TEST-GET-USERPROFILE-EDIT-SESSION",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERPROFILE-EDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 1042
+      },
+      "run_id": null,
+      "detail": "AJAX GET userProfile/edit/100 with an anonymous or incomplete session returns HTTP 200 and the exact session-error envelope with empty data and messages. The profile lookup never runs.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-GET-USERPROFILE-EDIT-SESSION-RUN",
+      "type": "local_test_execution",
+      "commit": "9fc496269b9e28bad952877a370eb8ef1336965b",
+      "test_id": "TEST-GET-USERPROFILE-EDIT-SESSION",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERPROFILE-EDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 1042
+      },
+      "run_id": "RUN-PHP-HTTP-GET-USERPROFILE-EDIT-20261208",
+      "detail": "All listed datasets passed in the User Operations and User Profile HTTP regression run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "userProfileEditRequiresCompletedSession with data set \"anonymous\"",
+        "userProfileEditRequiresCompletedSession with data set \"authentication incomplete\""
+      ]
+    },
+    {
+      "id": "EV-GET-USERPROFILE-EDIT-ACL-SOURCE",
+      "type": "source_inspection",
+      "commit": "9fc496269b9e28bad952877a370eb8ef1336965b",
+      "test_id": "TEST-GET-USERPROFILE-EDIT-ACL",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERPROFILE-EDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 1071
+      },
+      "run_id": null,
+      "detail": "A completed non-admin session with user management but without profile management gets HTTP 200 and the exact permission-denied ERROR envelope with null data before profile lookup. A delegated profile manager and an application administrator without the profile grant each get HTTP 200 OK. Each successful request loads profile ID 100 exactly once and renders the synthetic name in the POST form bound to userProfile/saveEdit/100.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-GET-USERPROFILE-EDIT-ACL-RUN",
+      "type": "local_test_execution",
+      "commit": "9fc496269b9e28bad952877a370eb8ef1336965b",
+      "test_id": "TEST-GET-USERPROFILE-EDIT-ACL",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERPROFILE-EDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 1071
+      },
+      "run_id": "RUN-PHP-HTTP-GET-USERPROFILE-EDIT-20261208",
+      "detail": "All listed datasets passed in the User Operations and User Profile HTTP regression run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "userProfileEditEnforcesProfileManagementPermission with data set \"user manager without profile management\"",
+        "userProfileEditEnforcesProfileManagementPermission with data set \"delegated profile manager\"",
+        "userProfileEditEnforcesProfileManagementPermission with data set \"application administrator\""
+      ]
     }
   ],
   "gaps": [
@@ -149166,16 +149281,6 @@
       "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-USERPROFILE-EDIT-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-USERPROFILE-EDIT-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "No adequate applicable authorization assertion was identified for the exact GET route userProfile/edit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-GET-CLIENT-CREATE-SUCCESS-PHP-HTTP",
@@ -165836,6 +165941,21 @@
       "notes": "PHP 8.3.12 and PHPUnit 12.5.43. The edited working tree at the recorded base commit passed 98 cases with 518 assertions. The initial sandboxed attempt could not access the Docker socket. The same ephemeral PHP wrapper succeeded with elevated sandbox permissions.",
       "artifact": null,
       "commit": "faeae5a0ecde267098d84b93aec5d2fb6eb232a4"
+    },
+    {
+      "id": "RUN-PHP-HTTP-GET-USERPROFILE-EDIT-20261208",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-risky --fail-on-notice tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php tests/SP/Modules/Web/Controllers/UserProfile/UserProfileTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 103,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHP 8.3.12 and PHPUnit 12.5.43 passed 103 tests with 539 assertions at the recorded base revision plus the working-tree test changes. The first sandboxed attempt was denied access to the Docker socket. The same ephemeral PHP wrapper succeeded with elevated sandbox permissions.",
+      "artifact": null,
+      "commit": "9fc496269b9e28bad952877a370eb8ef1336965b"
     }
   ],
   "unmapped_routes": [

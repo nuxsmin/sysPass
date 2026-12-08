@@ -19,19 +19,6 @@ Existing AJAX tests cover session and CSRF rejection and owner success. A mainta
 - Blockers — —
 - Acceptance — Existing AJAX tests cover session and CSRF rejection and owner success. A maintainer needs to define the explicit grant for cross-user and admin-only marking, how an override selects a broadcast recipient without changing other recipients' read state, and the resource denial response. Complete coverage requires implementation with maintainer security review, then HTTP assertions for denied targets, authorized overrides and state preservation. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-USERPROFILE-EDIT-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for userProfile/edit
-
-Resolve the exact missing evidence described for this scenario.
-
-No adequate applicable authorization assertion was identified for the exact GET route userProfile/edit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ADM-ACCESS-SAVE-B-USERPROFILE-EDIT
-- Traceability — REQ-ACT-GET-USERPROFILE-EDIT-AUTHORIZATION-PHP-HTTP, GAP-ACT-GET-USERPROFILE-EDIT-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/UserProfile/EditController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — No adequate applicable authorization assertion was identified for the exact GET route userProfile/edit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-EVENTLOG-CLEAR-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization for eventlog/clear
 
 Resolve the exact missing evidence described for this scenario.
