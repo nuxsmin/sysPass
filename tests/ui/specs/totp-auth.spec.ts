@@ -4,6 +4,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import jsQR from 'jsqr';
 import { authenticatorCode } from '../src/authenticator-code.cjs';
+import { captureDesktopPair, desktopViewport } from '../src/desktop-screenshot';
 import { ADMIN_CREDENTIALS, DEMO_CREDENTIALS, FIXTURE, RESTRICTED_CREDENTIALS, type FixtureCredential } from '../src/fixture';
 
 const provider = process.env.SP_UI_TOTP_PROVIDER ?? 'browser';
@@ -441,6 +442,145 @@ async function submitRecoveryForm(page: Page, button: string, fields: Record<str
   expect(cacheControl.split(',').map(directive => directive.trim())).toContain('no-store');
   return headers;
 }
+
+test('capture synthetic Web authenticator views @desktop-gallery', async ({ browser, baseURL }) => {
+  const directory = process.env.SP_UI_DESKTOP_GALLERY_DIR;
+  test.skip(!directory || provider !== 'browser', 'Requires the trusted HTTP gallery fixture');
+  test.setTimeout(180_000);
+  if (!baseURL || !directory || process.env.SP_UI_TOTP_AUTH !== '1') {
+    throw new Error('Missing runner-owned TOTP gallery environment');
+  }
+
+  const images: string[] = [];
+  const capture = async (page: Page, name: string, marker: Locator) => {
+    await expect(marker).toBeVisible();
+    await marker.scrollIntoViewIfNeeded();
+    images.push(...await captureDesktopPair(page, directory, `totp/${name}`));
+  };
+  const withUser = async (
+    { login, password }: Pick<FixtureCredential, 'login' | 'password'>,
+    action: (page: Page) => Promise<void>,
+  ) => {
+    const context = await browser.newContext({
+      baseURL,
+      viewport: desktopViewport,
+      httpCredentials: { username: login, password },
+    });
+    try {
+      await action(await context.newPage());
+    } finally {
+      await context.close();
+    }
+  };
+  const openSecurity = async (page: Page) => {
+    await page.goto('/index.php?r=userSettingsManager/index&tab=security');
+    await page.waitForFunction("typeof sysPassApp !== 'undefined' && Object.isFrozen(sysPassApp)");
+    const security = page.getByRole('tabpanel', { name: 'Security' });
+    await expect(security).toBeVisible();
+    return security;
+  };
+
+  await test.step('Capture sign-in methods, enabled settings and administrator dialogs', async () => {
+    await withUser(ADMIN_CREDENTIALS, async page => {
+      await primaryLogin(page);
+      const code = page.locator('input[name="verificationCode"]');
+      const method = page.locator('select[name="action"]');
+      await capture(page, 'challenge', code);
+      await method.selectOption('recover');
+      await capture(page, 'recovery-code-sign-in', code);
+      await method.selectOption('authenticator');
+      await submitRecoveryForm(page, 'Sign in', { verificationCode: authenticatorCode(FIXTURE.totpSeed) });
+      await page.waitForURL(/r=index$/);
+
+      const security = await openSecurity(page);
+      const regenerate = security.getByRole('button', { name: 'Regenerate recovery codes' });
+      await capture(page, 'security-enrolled', security.getByRole('heading', { name: 'Authenticator', exact: true }));
+      await regenerate.click();
+      const regeneration = page.getByRole('dialog', { name: 'Regenerate recovery codes?' });
+      await capture(page, 'regenerate-codes-confirmation', regeneration);
+      await regeneration.getByRole('button', { name: 'Cancel' }).click();
+
+      await page.locator('#btn-5002').click();
+      const row = page.locator(`#data-table-tblUsers tr[data-item-id="${FIXTURE.ids.users.demo}"]`);
+      const menu = row.getByRole('button', { name: `Security actions for ${DEMO_CREDENTIALS.login}` });
+      await menu.click();
+      const reset = row.getByRole('button', { name: 'Reset authenticator' });
+      await capture(page, 'administrator-security-actions', reset);
+      await row.getByRole('button', { name: 'Revoke recovery codes' }).click();
+      const confirmation = page.getByRole('dialog');
+      await capture(page, 'administrator-revoke-confirmation', confirmation);
+      await confirmation.getByRole('button', { name: 'Cancel' }).click();
+      await menu.click();
+      await row.getByRole('button', { name: 'Disable authenticator' }).click();
+      await capture(page, 'administrator-disable-confirmation', confirmation);
+      await confirmation.getByRole('button', { name: 'Cancel' }).click();
+      await menu.click();
+      await reset.click();
+      await capture(page, 'administrator-reset-confirmation', confirmation);
+      await confirmation.getByRole('button', { name: 'Reset authenticator' }).click();
+      await expect(row.getByText('Setup pending', { exact: true })).toBeVisible();
+    });
+  });
+
+  await test.step('Capture required authenticator setup after administrator reset', async () => {
+    await withUser(DEMO_CREDENTIALS, async page => {
+      await submitPrimary(page, DEMO_CREDENTIALS, 'enrollment');
+      await capture(page, 'required-enrollment', page.getByRole('button', { name: 'Set up a new authenticator' }));
+      await submitRecoveryForm(page, 'Set up a new authenticator');
+      const qr = page.getByRole('img', { name: 'Authenticator setup QR code' });
+      await capture(page, 'required-enrollment-qr', qr);
+      const seed = await scanAuthenticatorQr(page);
+      await submitRecoveryForm(page, 'Confirm authenticator', { totpCode: authenticatorCode(seed) });
+      await capture(page, 'required-enrollment-recovery-codes', page.getByRole('heading', { name: 'Save your recovery codes' }));
+    });
+  });
+
+  await test.step('Capture inline enrollment and recovery-code sign-in', async () => {
+    let recoveryCode = '';
+    await withUser(FIXTURE.trustedHttpLogout, async page => {
+      await page.goto('/index.php?r=login/index');
+      await page.waitForURL(/r=index$/);
+      const security = await openSecurity(page);
+      await capture(page, 'inline-enrollment', security.getByRole('heading', { name: 'Enable authenticator' }));
+      await submitRecoveryForm(page, 'Enable authenticator', { enrollPassword: FIXTURE.trustedHttpLogout.password });
+      const qr = security.getByRole('img', { name: 'Authenticator setup QR code' });
+      await capture(page, 'inline-enrollment-qr', qr);
+      const seed = await scanAuthenticatorQr(page);
+      await submitRecoveryForm(page, 'Confirm authenticator', { totpCode: authenticatorCode(seed) });
+      await capture(page, 'inline-enrollment-recovery-codes', security.getByRole('heading', { name: 'New recovery codes' }));
+      recoveryCode = (await security.locator('li code').first().textContent()) ?? '';
+    });
+    expect(recoveryCode.length).toBeGreaterThan(0);
+    await withUser(FIXTURE.trustedHttpLogout, async page => {
+      await page.goto('/index.php?r=login/index');
+      await page.waitForURL(/r=login(?:%2F|\/)challenge/);
+      await submitRecoveryForm(page, 'Sign in with a recovery code', { recoveryCode });
+      await page.waitForURL(/r=index$/);
+      await capture(page, 'recovery-notice', shellRecoveryNotice(page));
+      await shellRecoveryNotice(page).getByRole('button', { name: 'Open Security' }).click();
+      const security = page.getByRole('tabpanel', { name: 'Security' });
+      await capture(page, 'recovery-security', security.locator('[data-totp-recovery-notice]'));
+      await submitRecoveryForm(page, 'Replace authenticator');
+      await capture(page, 'replacement-qr', security.getByRole('img', { name: 'Authenticator setup QR code' }));
+    });
+  });
+
+  await test.step('Capture activation of a preserved authenticator', async () => {
+    await withUser(FIXTURE.trustedHttpActivation, async page => {
+      await page.goto('/index.php?r=login/index');
+      await page.waitForURL(/r=index$/);
+      const security = await openSecurity(page);
+      await capture(page, 'activate-authenticator', security.getByRole('heading', { name: 'Activate authenticator' }));
+      await submitRecoveryForm(page, 'Activate authenticator', {
+        enrollPassword: FIXTURE.trustedHttpActivation.password,
+        totpCode: authenticatorCode(FIXTURE.totpSeed),
+      });
+      await capture(page, 'activate-authenticator-recovery-codes', security.getByRole('heading', { name: 'New recovery codes' }));
+    });
+  });
+
+  await writeFile(join(directory, 'totp.json'), JSON.stringify({ viewport: desktopViewport, images, failed: [] }, null, 2) + '\n');
+});
 
 async function verifyInlineRegenerationFailures(page: Page): Promise<void> {
   const region = page.getByRole('region', { name: 'Recovery codes', exact: true });

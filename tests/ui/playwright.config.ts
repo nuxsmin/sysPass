@@ -49,6 +49,9 @@ assertInstallerRetries(tier, capture.retries);
 export default defineConfig({
   testDir: manualChecks ? '../manual' : './specs',
   ...(selectedSpecs.length > 0 ? { testMatch: selectedSpecs } : {}),
+  ...(process.env.SP_UI_TOTP_AUTH === '1' && process.env.SP_UI_DESKTOP_GALLERY_DIR
+    ? { grep: /@desktop-gallery/ }
+    : {}),
   outputDir,
   fullyParallel: false,
   workers: 1,
