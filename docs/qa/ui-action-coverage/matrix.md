@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 59 original inventory entries, 43 additional entries, 237 binding records and 162 resolved controller mappings out of 162 action records.
 
-1365 scenarios, 1365 verification requirements and 730 assertion-mapped test cases.
+1365 scenarios, 1365 verification requirements and 731 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,13 +34,13 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 752 | 1197 | 62.8% | 752 | 181 | 0 | 155 | 105 | 0 | 79 | 89 | 4 |
-| Execution-verified requirements | 752 | 1197 | 62.8% | 752 | 181 | 0 | 155 | 105 | 0 | 79 | 89 | 4 |
+| All requirements | 754 | 1197 | 63.0% | 754 | 179 | 0 | 155 | 105 | 0 | 79 | 89 | 4 |
+| Execution-verified requirements | 754 | 1197 | 63.0% | 754 | 179 | 0 | 155 | 105 | 0 | 79 | 89 | 4 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts | 168 | 233 | 72.1% | 168 | 21 | 0 | 19 | 21 | 0 | 17 | 4 | 4 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts/shell | 1 | 3 | 33.3% | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
-| module / administration | 500 | 680 | 73.5% | 500 | 64 | 0 | 89 | 27 | 0 | 37 | 62 | 0 |
+| module / administration | 502 | 680 | 73.8% | 502 | 62 | 0 | 89 | 27 | 0 | 37 | 62 | 0 |
 | module / administration/shared | 23 | 27 | 85.2% | 23 | 1 | 0 | 0 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
@@ -49,7 +49,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / shell | 17 | 76 | 22.4% | 17 | 20 | 0 | 12 | 27 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 19 | 145 | 13.1% | 19 | 66 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| priority / P1 | 614 | 686 | 89.5% | 614 | 19 | 0 | 23 | 30 | 0 | 0 | 55 | 0 |
+| priority / P1 | 616 | 686 | 89.8% | 616 | 17 | 0 | 23 | 30 | 0 | 0 | 55 | 0 |
 | priority / P2 | 64 | 225 | 28.4% | 64 | 53 | 0 | 56 | 48 | 0 | 0 | 15 | 4 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
 | testing_layer / browser_wiring | 272 | 426 | 63.8% | 272 | 14 | 0 | 80 | 57 | 0 | 62 | 31 | 3 |
@@ -57,12 +57,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 | testing_layer / javascript | 6 | 16 | 37.5% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 1 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 171 | 217 | 78.8% | 171 | 12 | 0 | 31 | 3 | 0 | 0 | 20 | 0 |
-| testing_layer / php_http | 234 | 464 | 50.4% | 234 | 148 | 0 | 37 | 45 | 0 | 0 | 24 | 0 |
+| testing_layer / php_http | 236 | 464 | 50.9% | 236 | 146 | 0 | 37 | 45 | 0 | 0 | 24 | 0 |
 | testing_layer / php_unit | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_fields | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_stored_credential | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / audit | 53 | 68 | 77.9% | 53 | 0 | 0 | 12 | 3 | 0 | 0 | 8 | 0 |
-| scenario_type / authorization | 86 | 155 | 55.5% | 86 | 52 | 0 | 17 | 0 | 0 | 0 | 7 | 0 |
+| scenario_type / authorization | 87 | 155 | 56.1% | 87 | 51 | 0 | 17 | 0 | 0 | 0 | 7 | 0 |
 | scenario_type / cancel | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 |
 | scenario_type / client_error | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / client_payload | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -89,12 +89,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 194 | 347 | 55.9% | 194 | 86 | 0 | 56 | 7 | 0 | 31 | 15 | 4 |
+| scenario_type / success | 195 | 347 | 56.2% | 195 | 85 | 0 | 56 | 7 | 0 | 31 | 15 | 4 |
 | scenario_type / transport | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| php_http / success | 85 | 155 | 54.8% | 85 | 67 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
+| php_http / success | 86 | 155 | 55.5% | 86 | 66 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 62 | 152 | 40.8% | 62 | 29 | 0 | 17 | 44 | 0 | 0 | 10 | 0 |
 | browser_wiring / success | 108 | 181 | 59.7% | 108 | 13 | 0 | 50 | 7 | 0 | 31 | 8 | 3 |
 | browser_wiring / rejection | 96 | 177 | 54.2% | 96 | 1 | 0 | 30 | 50 | 0 | 31 | 10 | 0 |
@@ -267,7 +267,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ADM-ACCOUNT-HISTORY-MGR-STATE | administration | UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE · `#data-table-tblAccountsHistory` row control `[data-onclick="accountManager/restore"][data-action-route="accountHistoryManager/restore"]`. | ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-ACCOUNT-HISTORY-MGR-STATE | administration | UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT · `#data-table-tblAccounts [data-onclick="appMgmt/show"][data-action-route="accountManager/bulkEdit"]`, `[data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` via `#menu-tblAccounts-menu-lower-right`); `#data-table-tblAccountsHistory [data-onclick="accountManager/restore"]`, `[data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` via `#menu-tblAccountsHistory-menu-lower-right`) | ACT-POST-ACCOUNTMANAGER-SAVEBULKEDIT | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-AUDIT-STATE | administration | UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR · `#data-table-tblEventLog [data-onclick="eventlog/clear"]`; `#data-table-tblTracks [data-onclick="track/clear"]`, `track/unlock` | ACT-POST-EVENTLOG-CLEAR | partial | partial | covered | missing | partial | P1 | GAP-ACT-POST-EVENTLOG-CLEAR-REJECTION-PHP-HTTP GAP-ACT-POST-EVENTLOG-CLEAR-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-EVENTLOG-CLEAR-PERSISTENCE-PHP-DB GAP-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-REJECTION-BROWSER-WIRING |
-| UI-ADM-AUDIT-STATE | administration | UI-ADM-AUDIT-STATE-B-TRACK-CLEAR · `#data-table-tblEventLog [data-onclick="eventlog/clear"]`; `#data-table-tblTracks [data-onclick="track/clear"]`, `track/unlock` | ACT-POST-TRACK-CLEAR | partial | partial | covered | missing | partial | P1 | GAP-ACT-POST-TRACK-CLEAR-SUCCESS-PHP-HTTP GAP-ACT-POST-TRACK-CLEAR-REJECTION-PHP-HTTP GAP-ACT-POST-TRACK-CLEAR-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-REJECTION-BROWSER-WIRING |
+| UI-ADM-AUDIT-STATE | administration | UI-ADM-AUDIT-STATE-B-TRACK-CLEAR · `#data-table-tblEventLog [data-onclick="eventlog/clear"]`; `#data-table-tblTracks [data-onclick="track/clear"]`, `track/unlock` | ACT-POST-TRACK-CLEAR | covered | partial | covered | missing | partial | P1 | GAP-ACT-POST-TRACK-CLEAR-REJECTION-PHP-HTTP GAP-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-REJECTION-BROWSER-WIRING |
 | UI-ADM-AUDIT-STATE | administration | UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK · `#data-table-tblEventLog [data-onclick="eventlog/clear"]`; `#data-table-tblTracks [data-onclick="track/clear"]`, `track/unlock` | ACT-GET-TRACK-UNLOCK | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-USER-SETTINGS-SAVE | administration | UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE · `#frmPreferences` submit | ACT-POST-USERSETTINGSGENERAL-SAVE | partial | partial | covered | missing | partial | P1 | GAP-ACT-POST-USERSETTINGSGENERAL-SAVE-SUCCESS-PHP-HTTP GAP-ACT-POST-USERSETTINGSGENERAL-SAVE-REJECTION-PHP-HTTP GAP-ACT-POST-USERSETTINGSGENERAL-SAVE-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-REJECTION-BROWSER-WIRING |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-USER-SEARCH-SEARCH · #frmSearchUser | ACT-GET-USER-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-USER-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-USER-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-USER-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-USER-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-USER-SEARCH-SEARCH-REJECTION-BROWSER-WIRING |
@@ -1098,6 +1098,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-GET-USERPROFILE-EDIT-SESSION | [tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php:1042](../../../tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php#L1042) | PHPUnit modules integration | AJAX GET userProfile/edit/100 with an anonymous or incomplete session returns HTTP 200 and the exact session-error envelope with empty data and messages. The profile lookup never runs. |
 | TEST-GET-USERPROFILE-EDIT-ACL | [tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php:1071](../../../tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php#L1071) | PHPUnit modules integration | A completed non-admin session with user management but without profile management gets HTTP 200 and the exact permission-denied ERROR envelope with null data before profile lookup. A delegated profile manager and an application administrator without the profile grant each get HTTP 200 OK. Each successful request loads profile ID 100 exactly once and renders the synthetic name in the POST form bound to userProfile/saveEdit/100. |
 | TEST-GET-CLIENT-CREATE-AUTHORIZATION | [tests/SP/Modules/Web/Controllers/Client/ClientTest.php:64](../../../tests/SP/Modules/Web/Controllers/Client/ClientTest.php#L64) | PHPUnit modules integration | AJAX GET client/create returns HTTP 200 in all five cases. Anonymous and incomplete sessions receive session-error status 10 with empty data. An authenticated account creator without client management receives the permission-denied ERROR with null data. A delegated client manager and an application administrator without the client-management grant each receive OK with a rendered POST form bound to client/saveCreate. |
+| TEST-POST-TRACK-CLEAR-EMPTY-TABLE-HTTP | [tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php:219](../../../tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php#L219) | PHPUnit modules integration | The POST route runs under the real ACL for a delegated user manager. The TrackService spy expects one clear call and returns false for the empty table. The test asserts HTTP 200, the complete OK envelope with null data, and the clear.track event notification. |
 
 ## Execution
 
@@ -1748,6 +1749,7 @@ A case result establishes execution of the mapped test. Structural status record
 | RUN-PHP-HTTP-GET-USERPROFILE-CREATE-20261208 | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-risky --fail-on-notice tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php tests/SP/Modules/Web/Controllers/UserProfile/UserProfileTest.php` | passed | 0 | {'passed': 98, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43. The edited working tree at the recorded base commit passed 98 cases with 518 assertions. The initial sandboxed attempt could not access the Docker socket. The same ephemeral PHP wrapper succeeded with elevated sandbox permissions. |
 | RUN-PHP-HTTP-GET-USERPROFILE-EDIT-20261208 | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-risky --fail-on-notice tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php tests/SP/Modules/Web/Controllers/UserProfile/UserProfileTest.php` | passed | 0 | {'passed': 103, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43 passed 103 tests with 539 assertions at the recorded base revision plus the working-tree test changes. The first sandboxed attempt was denied access to the Docker socket. The same ephemeral PHP wrapper succeeded with elevated sandbox permissions. |
 | RUN-PHP-HTTP-GET-CLIENT-CREATE-20261208 | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/Client/ClientTest.php` | passed | 0 | {'passed': 14, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43 passed 14 tests with 40 assertions at the recorded base revision plus the working-tree test changes. The first sandboxed attempt was denied access to the Docker socket. The ephemeral PHP wrapper succeeded with elevated sandbox permissions. |
+| RUN-PHP-HTTP-POST-TRACK-CLEAR-20261208 | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-warning --fail-on-skipped tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php tests/SP/Modules/Web/Controllers/Track/TrackTest.php` | passed | 0 | {'passed': 17, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43 passed 17 tests with 96 assertions at the recorded base revision plus the working-tree assertion changes. The ephemeral PHP wrapper ran with elevated sandbox permissions. |
 
 ## Blockers and limits
 

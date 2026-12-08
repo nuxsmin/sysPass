@@ -235,9 +235,15 @@ final class SecurityOperationsBoundaryTest extends IntegrationTestCase
             EventDispatcherInterface::class => $dispatcher,
         ]);
 
-        $json = json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR);
-        self::assertSame('OK', $json['status'] ?? null);
-        self::assertSame('Tracks cleared out', $json['description'] ?? null);
+        self::assertSame(200, $result['code']);
+        self::assertSame(
+            [
+                'status' => 'OK',
+                'description' => 'Tracks cleared out',
+                'data' => null,
+            ],
+            json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR)
+        );
         self::assertContains('clear.track', $emitted);
     }
 

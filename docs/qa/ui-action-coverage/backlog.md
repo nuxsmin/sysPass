@@ -32,19 +32,6 @@ Anonymous and incomplete session rejection is verified. For a completed session,
 - Blockers — —
 - Acceptance — Anonymous and incomplete session rejection is verified. For a completed session, the current handler lacks the recorded EVENTLOG_CLEAR check. Maintainer security review is needed to resolve the authorization discrepancy before asserting denial and absence of mutation for a profile without the grant. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-TRACK-CLEAR-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for track/clear
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the response contract and action-specific observable result. A real ACL denies the tracked POST for the blank profile. The track spy requires clear not to be called. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-AUDIT-STATE-B-TRACK-CLEAR
-- Traceability — REQ-ACT-POST-TRACK-CLEAR-AUTHORIZATION-PHP-HTTP, REQ-ACT-POST-TRACK-CLEAR-SUCCESS-PHP-HTTP, GAP-ACT-POST-TRACK-CLEAR-SUCCESS-PHP-HTTP, GAP-ACT-POST-TRACK-CLEAR-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Track/ClearController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php, tests/SP/Modules/Web/Controllers/Track/TrackTest.php
-- Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. A real ACL denies the tracked POST for the blank profile. The track spy requires clear not to be called. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-USERSETTINGSGENERAL-SAVE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for userSettingsGeneral/save
 
 Resolve the exact missing evidence described for this scenario.
