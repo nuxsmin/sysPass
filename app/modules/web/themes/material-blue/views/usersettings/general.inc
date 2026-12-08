@@ -107,7 +107,8 @@ $userPreferences = $_getvar('userPreferences');
             <td class="descField"><label for="settings-theme-mode"><?= __('Appearance') ?></label></td>
             <td class="valField">
                 <div class="lowres-title"><?= __('Appearance') ?></div>
-                <select name="themeMode" id="settings-theme-mode">
+                <select name="themeMode" id="settings-theme-mode" size="1"
+                        class="select-box sel-chosen-ns sp-selectize-accessible" data-allow-empty-option="true">
                     <?php include $this->includePartial('appearance-options'); ?>
                 </select>
             </td>

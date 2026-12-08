@@ -102,6 +102,7 @@ sysPass.Triggers = function (log) {
             syncDescription();
         });
         selectize.on("change", syncDescription);
+        selectize.on("item_add", syncDescription);
         syncDescription();
     };
 
@@ -127,7 +128,8 @@ sysPass.Triggers = function (log) {
                 if ($selectBoxAddIcon.length === 1) {
                     $wrapper.append($selectBoxAddIcon);
                 }
-                if ($input.hasClass("sp-selectize-bordered") || $input.closest(".sp-cfg, .sp-config-import").length > 0) {
+                if ($input.hasClass("sp-selectize-bordered") || $input.hasClass("sp-selectize-accessible")
+                    || $input.closest(".sp-cfg, .sp-config-import").length > 0) {
                     makeAssignmentSelectorAccessible(this);
                 }
             }
@@ -136,6 +138,10 @@ sysPass.Triggers = function (log) {
         $container.find(".select-box").each(function (e) {
             const $this = $(this);
             const self_options = {};
+
+            if ($this.data("allow-empty-option") === true) {
+                self_options.allowEmptyOption = true;
+            }
 
             if ($this.data("create") === true) {
                 self_options.create = true;

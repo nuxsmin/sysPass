@@ -51,13 +51,14 @@ function appearanceControls(page: Page) {
   const menuItems = page.locator('.mdl-menu__container ul[for="users-menu-lower-right"]');
   const globalMode = page.locator('#sel-site-theme-mode');
   const userMode = page.locator('#settings-theme-mode');
+  const userPicker = page.locator('#frmPreferences').getByRole('combobox', { name: 'Appearance', exact: true });
   const configSave = page.locator('button[form="frmConfig"]');
   const userSave = page.locator('button[form="frmPreferences"]');
   const configStatus = page.locator('[data-appearance-save-status="frmConfig"]');
   const userStatus = page.locator('[data-appearance-save-status="frmPreferences"]');
-  const selectGlobal = async (mode: 'default' | 'light' | 'dark' | 'auto') => {
-    const modes = ['default', 'light', 'dark', 'auto'];
-    const picker = page.locator('#frmConfig').getByRole('combobox', { name: 'Appearance', exact: true });
+  const globalPicker = page.locator('#frmConfig').getByRole('combobox', { name: 'Appearance', exact: true });
+  const selectAppearance = async (picker: typeof globalPicker, firstMode: string, mode: string) => {
+    const modes = [firstMode, 'light', 'dark', 'auto'];
     await expect(picker).toBeVisible();
     await picker.focus();
     await expect(picker).toBeFocused();
@@ -72,6 +73,9 @@ function appearanceControls(page: Page) {
       await picker.press('ArrowDown');
     }
     await picker.press('Enter');
+  };
+  const selectGlobal = async (mode: 'default' | 'light' | 'dark' | 'auto') => {
+    await selectAppearance(globalPicker, 'default', mode);
     await expect(globalMode).toHaveValue(mode);
   };
   const openUserMenu = async () => {
@@ -84,17 +88,21 @@ function appearanceControls(page: Page) {
   const openPreferences = async () => {
     await openUserMenu();
     await page.locator('#btnPrefs').click();
-    await expect(userMode).toBeVisible();
+    await expect(userPicker).toBeVisible();
+  };
+  const selectUser = async (mode: string) => {
+    await selectAppearance(userPicker, '', mode);
+    await expect(userMode).toHaveValue(mode);
   };
   const saveUser = async (mode: string) => {
-    await userMode.selectOption(mode);
+    await selectUser(mode);
     const saved = page.waitForResponse(response => preferenceRoute(new URL(response.url())));
     await userSave.click();
     return (await (await saved).json()).status;
   };
   return {
     body, globalMode, userMode, configSave, userSave, configStatus, userStatus,
-    selectGlobal, openUserMenu, openPreferences, saveUser, menuItems,
+    selectGlobal, selectUser, userPicker, openUserMenu, openPreferences, saveUser, menuItems,
   };
 }
 
@@ -106,7 +114,7 @@ test('site appearance applies globally and User Preferences can override or inhe
   await page.waitForFunction("typeof sysPassApp !== 'undefined' && Boolean(sysPassApp.config.CSRF)");
   const {
     body, globalMode, userMode, configSave, userSave, configStatus, userStatus,
-    selectGlobal, openUserMenu, openPreferences, saveUser, menuItems,
+    selectGlobal, selectUser, openUserMenu, openPreferences, saveUser, menuItems,
   } = appearanceControls(page);
 
   await expect(body).toHaveAttribute('data-theme', 'light');
@@ -161,7 +169,7 @@ test('site appearance applies globally and User Preferences can override or inhe
     }
   };
   try {
-    await userMode.selectOption('auto');
+    await selectUser('auto');
     await userSave.click();
     await personalSave.savedOnServer;
     await expect(userStatus).toHaveText('Saving settings…');
@@ -213,7 +221,7 @@ test('a Preferences form opened before commit updates its untouched Appearance a
 }) => {
   await loginThroughUi(page, ADMIN_CREDENTIALS);
   await page.waitForFunction("typeof sysPassApp !== 'undefined' && Boolean(sysPassApp.config.CSRF)");
-  const { body, openPreferences, userMode, userSave, userStatus } = appearanceControls(page);
+  const { body, openPreferences, selectUser, userMode, userPicker, userSave, userStatus } = appearanceControls(page);
   const resultsPerPage = page.locator('#resultsperpage');
 
   await openPreferences();
@@ -223,7 +231,7 @@ test('a Preferences form opened before commit updates its untouched Appearance a
   const newMode = savedMode === 'dark' ? 'light' : 'dark';
   const firstSave = await holdSave(page, preferenceRoute, 'request');
   try {
-    await userMode.selectOption(newMode);
+    await selectUser(newMode);
     await userSave.click();
     await firstSave.dispatched;
     await page.locator('#btn-config').click();
@@ -240,6 +248,7 @@ test('a Preferences form opened before commit updates its untouched Appearance a
   await expect(userStatus).toBeEmpty();
   await expect(body).toHaveAttribute('data-theme', newMode);
   await expect(userMode).toHaveValue(newMode);
+  await expect(userPicker).toHaveAccessibleDescription(newMode === 'dark' ? 'Dark' : 'Light');
   await expect(resultsPerPage).toHaveValue(draftRows);
   await expect(resultsPerPage).toBeFocused();
 
@@ -253,7 +262,7 @@ test('a Preferences form opened before commit updates its untouched Appearance a
   await openPreferences();
   await expect(resultsPerPage).toHaveValue(draftRows);
   await resultsPerPage.fill(savedRows);
-  await userMode.selectOption(savedMode);
+  await selectUser(savedMode);
   const reset = page.waitForResponse(response => preferenceRoute(new URL(response.url())));
   const resetReload = page.waitForEvent('framenavigated', frame => frame === page.mainFrame());
   await userSave.click();
