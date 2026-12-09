@@ -116,60 +116,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-POST-USERSETTINGSGENERAL-SAVE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Authorization for userSettingsGeneral/save",
-    "description": "Anonymous and incomplete session rejection and the signed-in user write target are verified. The matrix lists USERSETTINGS_GENERAL (5011), which the ACL action catalog associates with userSettings/general. The save handler uses the shared session check and the HTTP test succeeds for an authenticated non-admin with a blank profile. Maintainer security review is needed to confirm the intended save authorization contract before closing this requirement.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ADM-USER-SETTINGS-SAVE"
-    ],
-    "binding_ids": [
-      "UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-USERSETTINGSGENERAL-SAVE"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-POST-USERSETTINGSGENERAL-SAVE-AUTHORIZATION"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-AUTHORIZATION-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-POST-USERSETTINGSGENERAL-SAVE-AUTHORIZATION-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES",
-      "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES-RUN",
-      "EV-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES-RUN-POST-USERSETTINGSGENERAL-SAVE",
-      "EV-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES-SOURCE-POST-USERSETTINGSGENERAL-SAVE",
-      "EV-TEST-USEROPERATIONSBOUNDARYTEST-PHP-USERSETTINGSGENERALACCEPTSUNVALIDATEDTHEMELANGANDNONPOSITIVERESULTSPERPAGE-RUN-POST-USERSETTINGSGENERAL-SAVE",
-      "EV-TEST-USEROPERATIONSBOUNDARYTEST-PHP-USERSETTINGSGENERALACCEPTSUNVALIDATEDTHEMELANGANDNONPOSITIVERESULTSPERPAGE-SOURCE-POST-USERSETTINGSGENERAL-SAVE"
-    ],
-    "missing": "Anonymous and incomplete session rejection and the signed-in user write target are verified. The matrix lists USERSETTINGS_GENERAL (5011), which the ACL action catalog associates with userSettings/general. The save handler uses the shared session check and the HTTP test succeeds for an authenticated non-admin with a blank profile. Maintainer security review is needed to confirm the intended save authorization contract before closing this requirement.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/UserSettingsGeneral/SaveController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php"
-    ],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Anonymous and incomplete session rejection and the signed-in user write target are verified. The matrix lists USERSETTINGS_GENERAL (5011), which the ACL action catalog associates with userSettings/general. The save handler uses the shared session check and the HTTP test succeeds for an authenticated non-admin with a blank profile. Maintainer security review is needed to confirm the intended save authorization contract before closing this requirement.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-GET-USER-EDITPASS-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT",
     "category": "resolve_undefined_contract",
     "title": "Rejection for user/editPass",

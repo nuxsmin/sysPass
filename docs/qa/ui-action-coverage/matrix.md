@@ -34,13 +34,13 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 813 | 1197 | 67.9% | 813 | 141 | 0 | 138 | 105 | 0 | 79 | 89 | 0 |
-| Execution-verified requirements | 813 | 1197 | 67.9% | 813 | 141 | 0 | 138 | 105 | 0 | 79 | 89 | 0 |
+| All requirements | 814 | 1197 | 68.0% | 814 | 140 | 0 | 138 | 105 | 0 | 79 | 89 | 0 |
+| Execution-verified requirements | 814 | 1197 | 68.0% | 814 | 140 | 0 | 138 | 105 | 0 | 79 | 89 | 0 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts | 187 | 233 | 80.3% | 187 | 10 | 0 | 16 | 20 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 24 | 24 | 100.0% | 24 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts/shell | 2 | 3 | 66.7% | 2 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
-| module / administration | 527 | 680 | 77.5% | 527 | 49 | 0 | 76 | 28 | 0 | 37 | 62 | 0 |
+| module / administration | 528 | 680 | 77.6% | 528 | 48 | 0 | 76 | 28 | 0 | 37 | 62 | 0 |
 | module / administration/shared | 24 | 27 | 88.9% | 24 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 2 | 3 | 66.7% | 2 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
@@ -49,7 +49,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / shell | 22 | 76 | 28.9% | 22 | 16 | 0 | 11 | 27 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 19 | 145 | 13.1% | 19 | 66 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| priority / P1 | 645 | 686 | 94.0% | 645 | 3 | 0 | 9 | 29 | 0 | 0 | 55 | 0 |
+| priority / P1 | 646 | 686 | 94.2% | 646 | 2 | 0 | 9 | 29 | 0 | 0 | 55 | 0 |
 | priority / P2 | 94 | 225 | 41.8% | 94 | 29 | 0 | 53 | 49 | 0 | 0 | 15 | 0 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
 | testing_layer / browser_wiring | 294 | 426 | 69.0% | 294 | 12 | 0 | 63 | 57 | 0 | 62 | 31 | 0 |
@@ -57,12 +57,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 | testing_layer / javascript | 7 | 16 | 43.8% | 7 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 172 | 217 | 79.3% | 172 | 11 | 0 | 31 | 3 | 0 | 0 | 20 | 0 |
-| testing_layer / php_http | 271 | 464 | 58.4% | 271 | 111 | 0 | 37 | 45 | 0 | 0 | 24 | 0 |
+| testing_layer / php_http | 272 | 464 | 58.6% | 272 | 110 | 0 | 37 | 45 | 0 | 0 | 24 | 0 |
 | testing_layer / php_unit | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_fields | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_stored_credential | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / audit | 53 | 68 | 77.9% | 53 | 0 | 0 | 12 | 3 | 0 | 0 | 8 | 0 |
-| scenario_type / authorization | 96 | 155 | 61.9% | 96 | 42 | 0 | 17 | 0 | 0 | 0 | 7 | 0 |
+| scenario_type / authorization | 97 | 155 | 62.6% | 97 | 41 | 0 | 17 | 0 | 0 | 0 | 7 | 0 |
 | scenario_type / cancel | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 |
 | scenario_type / client_error | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / client_payload | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -269,7 +269,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ADM-AUDIT-STATE | administration | UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR · `#data-table-tblEventLog [data-onclick="eventlog/clear"]`; `#data-table-tblTracks [data-onclick="track/clear"]`, `track/unlock` | ACT-POST-EVENTLOG-CLEAR | covered | partial | covered | missing | partial | P1 | GAP-ACT-POST-EVENTLOG-CLEAR-REJECTION-PHP-HTTP GAP-ACT-POST-EVENTLOG-CLEAR-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-REJECTION-BROWSER-WIRING |
 | UI-ADM-AUDIT-STATE | administration | UI-ADM-AUDIT-STATE-B-TRACK-CLEAR · `#data-table-tblEventLog [data-onclick="eventlog/clear"]`; `#data-table-tblTracks [data-onclick="track/clear"]`, `track/unlock` | ACT-POST-TRACK-CLEAR | covered | partial | covered | missing | partial | P1 | GAP-ACT-POST-TRACK-CLEAR-REJECTION-PHP-HTTP GAP-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-REJECTION-BROWSER-WIRING |
 | UI-ADM-AUDIT-STATE | administration | UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK · `#data-table-tblEventLog [data-onclick="eventlog/clear"]`; `#data-table-tblTracks [data-onclick="track/clear"]`, `track/unlock` | ACT-GET-TRACK-UNLOCK | covered | covered | covered | covered | covered | P1 |  |
-| UI-ADM-USER-SETTINGS-SAVE | administration | UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE · `#frmPreferences` submit | ACT-POST-USERSETTINGSGENERAL-SAVE | covered | partial | covered | missing | partial | P1 | GAP-ACT-POST-USERSETTINGSGENERAL-SAVE-REJECTION-PHP-HTTP GAP-ACT-POST-USERSETTINGSGENERAL-SAVE-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-REJECTION-BROWSER-WIRING |
+| UI-ADM-USER-SETTINGS-SAVE | administration | UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE · `#frmPreferences` submit | ACT-POST-USERSETTINGSGENERAL-SAVE | covered | partial | covered | missing | partial | P1 | GAP-ACT-POST-USERSETTINGSGENERAL-SAVE-REJECTION-PHP-HTTP GAP-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-REJECTION-BROWSER-WIRING |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-USER-SEARCH-SEARCH · #frmSearchUser | ACT-GET-USER-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-USER-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-USER-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-USER-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-USER-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-USER-SEARCH-SEARCH-REJECTION-BROWSER-WIRING |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-USER-SEARCH-PAGER · .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-USER-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-USER-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-USER-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-USER-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-USER-SEARCH-PAGER-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-USER-SEARCH-PAGER-REJECTION-BROWSER-WIRING |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-USERGROUP-SEARCH-SEARCH · #frmSearchGroup | ACT-GET-USERGROUP-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-USERGROUP-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-USERGROUP-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-USERGROUP-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-USERGROUP-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-USERGROUP-SEARCH-SEARCH-REJECTION-BROWSER-WIRING |
@@ -1838,6 +1838,7 @@ A case result establishes execution of the mapped test. Structural status record
 | RUN-AUTHTOKEN-SEARCH-AUTHORIZATION-SUCCESS-HTTP-REGRESSION | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice --filter 'VaultMetadataBoundaryTest&#124;AuthTokenTest::search$' tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenTest.php` | passed | 0 | {'passed': 152, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | 152 tests and 941 assertions passed. Executed via the ephemeral Docker PHP wrapper with the working-tree test addition. |
 | RUN-PHP-HTTP-EVENTLOG-SEARCH-BOUNDARY | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php` | passed | 0 | {'passed': 15, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43. Fifteen tests and 93 assertions passed on the working tree at the recorded base commit. Synthetic sessions and substituted search service. MariaDB and browser tests were not rerun. |
 | RUN-PHP-HTTP-EVENTLOG-REJECTION-AUDIT | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php` | passed | 0 | {'passed': 15, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43. Fifteen tests and 93 assertions passed. The sandboxed attempt exited 1 because the Docker socket was inaccessible. The same command passed with elevated sandbox permissions. The rerun confirms the existing ACL denial during the rejection audit. |
+| RUN-PHP-HTTP-POST-USERSETTINGSGENERAL-SAVE-20261209 | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --display-phpunit-notices --filter 'userSettingsGeneralAcceptsUnvalidatedThemeLangAndNonPositiveResultsPerPage&#124;anonymousAndIncompleteSessionsAreBlockedAcrossIdentityAndItemsRoutes.*userSettingsGeneral/save&#124;UserSettingsGeneralTest'` | passed | 0 | {'passed': 5, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43 passed 5 tests with 31 assertions. Sandboxed Docker socket access was denied. The same focused command passed with elevated sandbox permissions through the ephemeral PHP wrapper. |
 
 ## Blockers and limits
 

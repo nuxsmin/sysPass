@@ -32,19 +32,6 @@ Anonymous and incomplete session rejection is verified. For a completed session,
 - Blockers — —
 - Acceptance — Anonymous and incomplete session rejection is verified. For a completed session, the current handler lacks the recorded EVENTLOG_CLEAR check. Maintainer security review is needed to resolve the authorization discrepancy before asserting denial and absence of mutation for a profile without the grant. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-USERSETTINGSGENERAL-SAVE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization for userSettingsGeneral/save
-
-Resolve the exact missing evidence described for this scenario.
-
-Anonymous and incomplete session rejection and the signed-in user write target are verified. The matrix lists USERSETTINGS_GENERAL (5011), which the ACL action catalog associates with userSettings/general. The save handler uses the shared session check and the HTTP test succeeds for an authenticated non-admin with a blank profile. Maintainer security review is needed to confirm the intended save authorization contract before closing this requirement.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE
-- Traceability — REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-AUTHORIZATION-PHP-HTTP, GAP-ACT-POST-USERSETTINGSGENERAL-SAVE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/UserSettingsGeneral/SaveController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php
-- Blockers — —
-- Acceptance — Anonymous and incomplete session rejection and the signed-in user write target are verified. The matrix lists USERSETTINGS_GENERAL (5011), which the ACL action catalog associates with userSettings/general. The save handler uses the shared session check and the HTTP test succeeds for an authenticated non-admin with a blank profile. Maintainer security review is needed to confirm the intended save authorization contract before closing this requirement. Record inspectable assertion evidence against each requirement ID.
-
 ## P1 / security_review / php_http / administration/shell
 
 ### TASK-ACT-GET-USER-EDITPASS-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for user/editPass
