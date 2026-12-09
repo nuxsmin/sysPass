@@ -38666,12 +38666,14 @@
         "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSSECURITYROUTES-SOURCE-EVENTLOG-CLEAR-BOUNDARY",
         "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSSECURITYROUTES-RUN-EVENTLOG-CLEAR-BOUNDARY",
         "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-EVENTLOGCLEARLACKSACLCHECKANDPERMITSBLANKPROFILEUSERANDEMPTYNOOP-SOURCE-EVENTLOG-CLEAR-BOUNDARY",
-        "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-EVENTLOGCLEARLACKSACLCHECKANDPERMITSBLANKPROFILEUSERANDEMPTYNOOP-RUN-EVENTLOG-CLEAR-BOUNDARY"
+        "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-EVENTLOGCLEARLACKSACLCHECKANDPERMITSBLANKPROFILEUSERANDEMPTYNOOP-RUN-EVENTLOG-CLEAR-BOUNDARY",
+        "EV-EVENTLOG-CLEAR-AUTHORIZATION-SESSION-REVIEW-SOURCE",
+        "EV-EVENTLOG-CLEAR-AUTHORIZATION-SESSION-REVIEW-RUN"
       ],
       "gap_ids": [
         "GAP-ACT-POST-EVENTLOG-CLEAR-AUTHORIZATION-PHP-HTTP"
       ],
-      "assessment_commit": "6f64ad3956e071b0bae5285e2abef952620714d3"
+      "assessment_commit": "8266b831c03d0c1e1420f8ae358d8d7d6698e891"
     },
     {
       "id": "REQ-ACT-POST-EVENTLOG-CLEAR-PERSISTENCE-PHP-DB",
@@ -148964,6 +148966,42 @@
       ]
     },
     {
+      "id": "EV-EVENTLOG-CLEAR-AUTHORIZATION-SESSION-REVIEW-SOURCE",
+      "type": "source_inspection",
+      "commit": "8266b831c03d0c1e1420f8ae358d8d7d6698e891",
+      "test_id": "TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSSECURITYROUTES",
+      "requirement_ids": [
+        "REQ-ACT-POST-EVENTLOG-CLEAR-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php",
+        "line": 102
+      },
+      "detail": "The eventlog/clear provider case checks an empty body and zero clear calls for anonymous and incomplete sessions. ClearController::clearAction has no EVENTLOG_CLEAR grant check before invoking the clear use case. Maintainer security review remains required for the denial contract.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-EVENTLOG-CLEAR-AUTHORIZATION-SESSION-REVIEW-RUN",
+      "type": "local_test_execution",
+      "commit": "8266b831c03d0c1e1420f8ae358d8d7d6698e891",
+      "test_id": "TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSSECURITYROUTES",
+      "requirement_ids": [
+        "REQ-ACT-POST-EVENTLOG-CLEAR-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-HTTP-EVENTLOG-CLEAR-AUTHORIZATION-REVIEW",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php",
+        "line": 102
+      },
+      "detail": "The selected POST case passed for anonymous and incomplete sessions. Both produced an empty response and zero event-log clear service calls. The same run passed the authorized event-log profile success case. Completed sessions without the grant still lack a denial and preservation assertion.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "anonymousAndIncompleteSessionsAreBlockedAcrossSecurityRoutes with data set \"eventlog/clear\""
+      ]
+    },
+    {
       "id": "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-EVENTLOGCLEARLACKSACLCHECKANDPERMITSBLANKPROFILEUSERANDEMPTYNOOP-SOURCE-EVENTLOG-CLEAR-BOUNDARY",
       "type": "source_inspection",
       "commit": "6f64ad3956e071b0bae5285e2abef952620714d3",
@@ -169372,6 +169410,21 @@
       "notes": "PHP 8.3.12 and PHPUnit 12.5.43. Fourteen tests and 84 assertions passed on the working tree at the recorded base commit. Non-DB dispatch uses synthetic session and service fixtures. MariaDB and browser tests were not rerun.",
       "artifact": null,
       "commit": "6f64ad3956e071b0bae5285e2abef952620714d3"
+    },
+    {
+      "id": "RUN-PHP-HTTP-EVENTLOG-CLEAR-AUTHORIZATION-REVIEW",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'eventlogClearReturnsSuccessAndEmitsAuditForEventlogProfile|anonymousAndIncompleteSessionsAreBlockedAcrossSecurityRoutes.*eventlog/clear' tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHP 8.3.12 and PHPUnit 12.5.43. Two routed HTTP fixture tests passed with 10 assertions. The initial sandboxed attempt could not access the Docker socket. The wrapper completed with approved Docker access.",
+      "artifact": null,
+      "commit": "8266b831c03d0c1e1420f8ae358d8d7d6698e891"
     },
     {
       "id": "RUN-UI-LOGOUT-BINDINGS-20261208",
