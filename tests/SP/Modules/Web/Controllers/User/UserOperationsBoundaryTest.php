@@ -394,6 +394,59 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
     }
 
     #[Test]
+    public function userGroupSearchRejectsProfileWithoutGroupManagement(): void
+    {
+        $this->sessionProfile = (new ProfileData())->setMgmUsers(true)->setMgmGroups(false);
+        $groups = $this->createMock(UserGroupService::class);
+        $groups->expects(self::never())->method('search');
+
+        $result = $this->dispatchWeb(
+            'get',
+            'userGroup/search',
+            overrides: [UserGroupService::class => $groups],
+            server: ['HTTP_ACCEPT' => 'application/json']
+        );
+
+        self::assertSame(200, $result['code']);
+        self::assertSame([
+            'status' => 'ERROR',
+            'description' => "You don't have permission to do this operation",
+            'data' => null,
+        ], json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR));
+    }
+
+    #[Test]
+    public function userGroupSearchRendersTheReturnedGroupForManageGroupsProfile(): void
+    {
+        $this->sessionProfile = (new ProfileData())->setMgmGroups(true);
+        $group = new UserGroup(['id' => 42, 'name' => 'Synthetic Group', 'description' => 'Synthetic description']);
+        $groups = $this->createMock(UserGroupService::class);
+        $groups->expects(self::once())
+            ->method('search')
+            ->with(new ItemSearchDto('synthetic', 2, 2))
+            ->willReturn(QueryResult::withTotalNumRows([$group], 3));
+
+        $result = $this->dispatchWeb(
+            'get',
+            'userGroup/search',
+            overrides: [UserGroupService::class => $groups],
+            server: ['HTTP_ACCEPT' => 'application/json'],
+            query: ['search' => 'synthetic', 'start' => '2', 'count' => '2']
+        );
+
+        self::assertSame(200, $result['code']);
+        $json = json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR);
+        $html = $json['data']['html'] ?? null;
+        self::assertIsString($html);
+        self::assertSame(['status' => 'OK', 'description' => '', 'data' => ['html' => $html]], $json);
+        $rows = (new Crawler($html))->filterXPath('//tbody[@id="data-rows-tblGroups"]/tr[@data-item-id]');
+        self::assertCount(1, $rows);
+        self::assertSame('42', $rows->attr('data-item-id'));
+        self::assertStringContainsString('Synthetic Group', $rows->text());
+        self::assertStringContainsString('Synthetic description', $rows->text());
+    }
+
+    #[Test]
     #[TestWith([false, false, false])]
     #[TestWith([true, false, true])]
     #[TestWith([false, true, true])]
