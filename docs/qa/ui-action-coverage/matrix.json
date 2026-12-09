@@ -39147,18 +39147,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-USERTEST-PHP-SEARCH"
+        "TEST-USERTEST-PHP-SEARCH",
+        "TEST-USER-SEARCH-HTTP-RESULT"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-USERTEST-PHP-SEARCH",
-        "EV-AUDITED-TEST-USERTEST-PHP-SEARCH-RUN"
+        "EV-AUDITED-TEST-USERTEST-PHP-SEARCH-RUN",
+        "EV-USER-SEARCH-HTTP-RESULT-REVIEWED",
+        "EV-USER-SEARCH-HTTP-RESULT-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-USER-SEARCH-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "e85b478abc3bcfc073d7f9837d41b48ee5207713"
     },
     {
       "id": "REQ-ACT-GET-USER-SEARCH-REJECTION-PHP-HTTP",
@@ -39183,18 +39185,23 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES"
+        "TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES",
+        "TEST-USER-SEARCH-HTTP-ACCESS",
+        "TEST-USER-SEARCH-HTTP-RESULT"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES",
-        "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES-RUN"
+        "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES-RUN",
+        "EV-USER-SEARCH-HTTP-ACCESS-REVIEWED",
+        "EV-USER-SEARCH-HTTP-ACCESS-RUN",
+        "EV-USER-SEARCH-HTTP-RESULT-REVIEWED",
+        "EV-USER-SEARCH-HTTP-RESULT-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-USER-SEARCH-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "e85b478abc3bcfc073d7f9837d41b48ee5207713"
     },
     {
       "id": "REQ-ACT-GET-USERGROUP-SEARCH-SUCCESS-PHP-HTTP",
@@ -69122,6 +69129,41 @@
       "requirement_ids": [
         "REQ-ACT-GET-TRACK-SEARCH-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-TRACK-SEARCH-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-USER-SEARCH-HTTP-ACCESS",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 321
+      },
+      "case": "userSearchRejectsSessionsWithoutAccess",
+      "layer": "php_http",
+      "assertions": "Literal GET user/search returns HTTP 200 and the exact timeout envelope for anonymous and incomplete sessions even with Manage Users granted. A complete non-admin session without that grant receives HTTP 200 and the exact permission-denied ERROR envelope with null data. All three denials skip UserService::search.",
+      "mocking": "Synthetic sessions and profiles with the real Web bootstrap, ACL, use case and presenter, using a substituted UserService.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-USER-SEARCH-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-USER-SEARCH-HTTP-RESULT",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 366
+      },
+      "case": "userSearchRendersTheReturnedUserForManageUsersProfile",
+      "layer": "php_http",
+      "assertions": "A complete non-admin session with Manage Users reaches UserService::search with the requested search string, offset and count. GET user/search returns HTTP 200 and the exact OK envelope with HTML containing one Users row with the synthetic ID, name and login.",
+      "mocking": "Synthetic sessions and profiles with the real Web bootstrap, ACL, use case and presenter, using a substituted UserService.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-USER-SEARCH-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-USER-SEARCH-SUCCESS-PHP-HTTP"
       ]
     }
   ],
@@ -152983,6 +153025,72 @@
       "run_id": null,
       "detail": "The route has a completed-session and TRACK_SEARCH ACL contract. Search filters are normalized and forwarded to the search service. The rejection requirement supplies no concrete non-authorization failure or expected response. Specify that contract before adding a rejection case.",
       "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-USER-SEARCH-HTTP-ACCESS-REVIEWED",
+      "type": "source_inspection",
+      "commit": "e85b478abc3bcfc073d7f9837d41b48ee5207713",
+      "test_id": "TEST-USER-SEARCH-HTTP-ACCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-USER-SEARCH-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 321
+      },
+      "run_id": null,
+      "detail": "Literal GET user/search returns HTTP 200 and the exact timeout envelope for anonymous and incomplete sessions even with Manage Users granted. A complete non-admin session without that grant receives HTTP 200 and the exact permission-denied ERROR envelope with null data. All three denials skip UserService::search.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USER-SEARCH-HTTP-ACCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "e85b478abc3bcfc073d7f9837d41b48ee5207713",
+      "test_id": "TEST-USER-SEARCH-HTTP-ACCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-USER-SEARCH-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 321
+      },
+      "run_id": "RUN-USER-SEARCH-HTTP",
+      "detail": "The case passed in the scoped integration regression.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-USER-SEARCH-HTTP-RESULT-REVIEWED",
+      "type": "source_inspection",
+      "commit": "e85b478abc3bcfc073d7f9837d41b48ee5207713",
+      "test_id": "TEST-USER-SEARCH-HTTP-RESULT",
+      "requirement_ids": [
+        "REQ-ACT-GET-USER-SEARCH-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-USER-SEARCH-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 366
+      },
+      "run_id": null,
+      "detail": "A complete non-admin session with Manage Users reaches UserService::search with the requested search string, offset and count. GET user/search returns HTTP 200 and the exact OK envelope with HTML containing one Users row with the synthetic ID, name and login.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USER-SEARCH-HTTP-RESULT-RUN",
+      "type": "local_test_execution",
+      "commit": "e85b478abc3bcfc073d7f9837d41b48ee5207713",
+      "test_id": "TEST-USER-SEARCH-HTTP-RESULT",
+      "requirement_ids": [
+        "REQ-ACT-GET-USER-SEARCH-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-USER-SEARCH-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 366
+      },
+      "run_id": "RUN-USER-SEARCH-HTTP",
+      "detail": "The case passed in the scoped integration regression.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -153627,16 +153735,6 @@
       "security": false
     },
     {
-      "id": "GAP-ACT-GET-USER-SEARCH-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-USER-SEARCH-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Literal GET request reaches user/search through the Web bootstrap. outputCheckerSearch (line 239) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-ACT-GET-USER-SEARCH-REJECTION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-USER-SEARCH-REJECTION-PHP-HTTP"
@@ -153645,16 +153743,6 @@
       "description": "The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-USER-SEARCH-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-USER-SEARCH-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "The identityAndItemsRoutesProvider provider supplies this exact GET route. The asserted common body rejects anonymous and incomplete sessions; it does not assert every logged-in role. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-GET-USERGROUP-SEARCH-SUCCESS-PHP-HTTP",
@@ -170548,6 +170636,21 @@
       "artifact": null,
       "commit": "2cb55c74df46003d6439e2f0d16220729c3642dc",
       "notes": "PHP 8.3.12 and PHPUnit 12.5.43 passed 22 tests with 122 assertions, including the four added Track search cases. The sandbox denied Docker socket access on the PHP version probe. The PHPUnit run passed with elevated sandbox permissions through the ephemeral PHP wrapper with the working-tree test addition."
+    },
+    {
+      "id": "RUN-USER-SEARCH-HTTP",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php tests/SP/Modules/Web/Controllers/User/UserTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 120,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "e85b478abc3bcfc073d7f9837d41b48ee5207713",
+      "notes": "PHP 8.3.12 and PHPUnit 12.5.43 passed 120 tests with 658 assertions, including the four added User search cases. Executed through the ephemeral PHP wrapper with elevated sandbox permissions after the sandbox denied Docker socket access. The initial test run failed on an incorrect ItemSearchDto import, which was corrected before the passing run."
     }
   ],
   "unmapped_routes": [

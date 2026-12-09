@@ -42,8 +42,10 @@ use SP\Domain\Core\Acl\AclInterface;
 use SP\Domain\Core\Acl\ActionsInterface;
 use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Context\SessionContext;
+use SP\Domain\Core\Dtos\ItemSearchDto;
 use SP\Domain\Core\Events\EventDispatcherInterface;
 use SP\Domain\CustomField\Ports\CustomFieldDataService;
+use SP\Domain\Database\Dtos\QueryResult;
 use SP\Domain\Notification\Ports\NotificationService;
 use SP\Domain\Tag\Ports\TagService;
 use SP\Domain\User\Dtos\UserDto;
@@ -312,6 +314,83 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
 
             self::assertSame('', $result['body']);
         }
+    }
+
+    #[Test]
+    #[DataProvider('userSearchAccessCases')]
+    public function userSearchRejectsSessionsWithoutAccess(
+        bool $loggedIn,
+        bool $authCompleted,
+        bool $manageUsers,
+        array $expectedError
+    ): void {
+        $this->sessionLoggedIn = $loggedIn;
+        $this->sessionAuthCompleted = $authCompleted;
+        $this->sessionProfile = (new ProfileData())->setMgmUsers($manageUsers);
+
+        $users = $this->createMock(UserService::class);
+        $users->expects(self::never())->method('search');
+
+        $result = $this->dispatchWeb(
+            'get',
+            'user/search',
+            overrides: [UserService::class => $users],
+            server: ['HTTP_ACCEPT' => 'application/json']
+        );
+
+        self::assertSame(200, $result['code']);
+        self::assertSame($expectedError, json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR));
+    }
+
+    public static function userSearchAccessCases(): array
+    {
+        $sessionError = [
+            'status' => 10,
+            'description' => 'Session not started or timed out',
+            'data' => [],
+            'messages' => [],
+        ];
+
+        return [
+            'anonymous' => [false, false, true, $sessionError],
+            'incomplete session' => [true, false, true, $sessionError],
+            'no user management grant' => [true, true, false, [
+                'status' => 'ERROR',
+                'description' => "You don't have permission to do this operation",
+                'data' => null,
+            ]],
+        ];
+    }
+
+    #[Test]
+    public function userSearchRendersTheReturnedUserForManageUsersProfile(): void
+    {
+        $this->sessionProfile = (new ProfileData())->setMgmUsers(true);
+        $user = new User(['id' => 42, 'name' => 'Synthetic User', 'login' => 'synthetic-user']);
+        $users = $this->createMock(UserService::class);
+        $users->expects(self::once())
+            ->method('search')
+            ->with(new ItemSearchDto('synthetic', 2, 2))
+            ->willReturn(QueryResult::withTotalNumRows([$user], 3));
+
+        $result = $this->dispatchWeb(
+            'get',
+            'user/search',
+            overrides: [UserService::class => $users],
+            server: ['HTTP_ACCEPT' => 'application/json'],
+            query: ['search' => 'synthetic', 'start' => '2', 'count' => '2']
+        );
+
+        self::assertSame(200, $result['code']);
+        $json = json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR);
+        $html = $json['data']['html'] ?? null;
+        self::assertIsString($html);
+        self::assertSame(['status' => 'OK', 'description' => '', 'data' => ['html' => $html]], $json);
+        $rows = (new Crawler($html))->filterXPath('//tbody[@id="data-rows-tblUsers"]/tr[@data-item-id]');
+        self::assertCount(1, $rows);
+        self::assertSame('42', $rows->attr('data-item-id'));
+        self::assertStringContainsString('Synthetic User', $rows->text());
+        self::assertStringContainsString('synthetic-user', $rows->text());
     }
 
     #[Test]
@@ -1229,6 +1308,7 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
      * @param array<string, mixed> $post
      * @param array<class-string, mixed> $overrides
      * @param array<string, string> $server
+     * @param array<string, string> $query
      * @return array{body: string, code: int}
      */
     private function dispatchWeb(
@@ -1237,9 +1317,10 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
         array $post = [],
         array $overrides = [],
         array $server = [],
-        ?string $sessionCsrf = null
+        ?string $sessionCsrf = null,
+        array $query = []
     ): array {
-        $request = IntegrationTestCase::buildRequest($method, 'index.php', ['r' => $route], $post, [], $server);
+        $request = IntegrationTestCase::buildRequest($method, 'index.php', ['r' => $route] + $query, $post, [], $server);
 
         $user = $this->sessionUser ?? $this->makeUserDto(1, false);
         $profile = $this->sessionProfile ?? new ProfileData();
