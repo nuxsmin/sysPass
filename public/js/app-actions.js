@@ -701,12 +701,13 @@ sysPass.Actions = function (log) {
                 }
             });
         },
-        listFiles: function ($obj) {
+        listFiles: function ($obj, preserveFocus = false) {
             log.info("account:getfiles");
 
             const opts = sysPassApp.requests.getRequestOpts();
             opts.method = "get";
             opts.type = "html";
+            opts.preserveFocus = preserveFocus;
             opts.url = sysPassApp.util.getUrl(ajaxUrl.entrypoint,
                 {
                     r: [$obj.data("action-route"), $obj.data("item-id")],
@@ -958,7 +959,7 @@ sysPass.Actions = function (log) {
      * @param $obj
      */
     const items = {
-        get: function ($obj) {
+        get: function ($obj, onSelected) {
             log.info("items:get");
 
             const $dst = $obj[0].selectize;
@@ -966,6 +967,7 @@ sysPass.Actions = function (log) {
             $dst.load(function (callback) {
                 const opts = sysPassApp.requests.getRequestOpts();
                 opts.method = "get";
+                opts.preserveFocus = true;
                 opts.url = sysPassApp.util.getUrl(ajaxUrl.entrypoint,
                     {
                         r: [$obj.data("action-route"), $obj.data("item-id")],
@@ -976,6 +978,7 @@ sysPass.Actions = function (log) {
                     callback(json.data);
 
                     $dst.setValue($obj.data("selected-id"), true);
+                    onSelected?.();
 
                     sysPassApp.triggers.updateFormHash();
                 });

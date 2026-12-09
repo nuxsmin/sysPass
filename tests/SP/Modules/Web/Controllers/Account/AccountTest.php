@@ -2594,6 +2594,7 @@ class AccountTest extends IntegrationTestCase
         )->extract(['id']);
 
         self::assertCount(3, $filter);
+        self::assertCount(1, $crawler->filterXPath('//div[@id="title"][text()[normalize-space(.) = "New Account"]]'));
     }
 
     /**

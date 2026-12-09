@@ -957,6 +957,8 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
         );
 
         $this->assertResponseWasDispatched($result);
+        $crawler = new \Symfony\Component\DomCrawler\Crawler($result['body']);
+        self::assertCount(1, $crawler->filterXPath('//div[@id="title"][text()[normalize-space(.) = "Copy Account"]]'));
         self::assertStringContainsString('data-action-route="account/saveCopy"', $result['body']);
         self::assertStringContainsString('data-item-id=""', $result['body']);
         self::assertStringNotContainsString('copy-source-publink-hash', $result['body']);

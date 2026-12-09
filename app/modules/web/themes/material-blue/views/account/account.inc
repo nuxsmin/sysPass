@@ -49,9 +49,18 @@ $showPermissions = $accountAcl->isShowPermission()
                    || $_getvar('allowPrivate', false)
                    || $_getvar('allowPrivateGroup', false);
 $showCustomFields = count($_getvar('customFields', 0)) > 0;
+$isCopy = $_getvar('copyAction', false);
+$tabs = [
+    'account' => [__('Account'), true],
+    'customfield' => [__('Custom Fields'), $showCustomFields],
+    'permission' => [__('Permissions'), $showPermissions],
+    'file' => [__('Files'), $showFiles],
+    'detail' => [__('Details'), $showDetails],
+    'linked' => [__('Links'), $showLinked],
+];
 ?>
 
-<div class="data-container sp-account-page">
+<div class="data-container sp-account-page<?= $isCopy ? ' sp-account-copy-page' : '' ?>">
     <div id="title" class="titleNormal">
         <i class="material-icons"><?php
             echo $_getvar('title')['icon']; ?></i>
@@ -59,51 +68,17 @@ $showCustomFields = count($_getvar('customFields', 0)) > 0;
         echo $_getvar('title')['name']; ?>
     </div>
 
-    <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect">
-        <div class="mdl-tabs__tab-bar">
-            <a href="#account-panel"
-               class="mdl-tabs__tab is-active"><?php
-                echo __('Account'); ?></a>
-
-            <?php
-            if ($showCustomFields): ?>
-                <a href="#customfield-panel"
-                   class="mdl-tabs__tab"><?php
-                    echo __('Custom Fields'); ?></a>
-            <?php
-            endif; ?>
-
-            <?php
-            if ($showPermissions): ?>
-                <a href="#permission-panel"
-                   class="mdl-tabs__tab"><?php
-                    echo __('Permissions'); ?></a>
-            <?php
-            endif; ?>
-
-            <?php
-            if ($showFiles): ?>
-                <a href="#file-panel"
-                   class="mdl-tabs__tab"><?php
-                    echo __('Files'); ?></a>
-            <?php
-            endif; ?>
-
-            <?php
-            if ($showDetails): ?>
-                <a href="#detail-panel"
-                   class="mdl-tabs__tab"><?php
-                    echo __('Details'); ?></a>
-            <?php
-            endif; ?>
-
-            <?php
-            if ($showLinked): ?>
-                <a href="#linked-panel"
-                   class="mdl-tabs__tab"><?php
-                    echo __('Links'); ?></a>
-            <?php
-            endif; ?>
+    <div class="mdl-tabs <?= $isCopy ? 'is-upgraded' : 'mdl-js-tabs mdl-js-ripple-effect' ?>"
+         <?php if ($isCopy): ?>data-tab-set<?php endif; ?>>
+        <div class="mdl-tabs__tab-bar"
+             <?php if ($isCopy): ?>role="tablist" data-tab-list aria-label="<?= htmlspecialchars(__('Account'), ENT_QUOTES) ?>"<?php endif; ?>>
+            <?php foreach ($tabs as $section => [$label, $visible]): ?>
+                <?php if (!$visible): continue; endif; ?>
+                <?php $active = $section === 'account'; ?>
+                <a href="#<?= $section ?>-panel" class="mdl-tabs__tab<?= $active ? ' is-active' : '' ?>"
+                   <?php if ($isCopy): ?>id="copy-<?= $section ?>-tab" role="tab" aria-controls="<?= $section ?>-panel"
+                   aria-selected="<?= $active ? 'true' : 'false' ?>" tabindex="<?= $active ? '0' : '-1' ?>"<?php endif; ?>><?= htmlspecialchars($label, ENT_QUOTES) ?></a>
+            <?php endforeach; ?>
         </div>
 
         <form method="post" name="frmaccount" id="frmAccount"
@@ -113,11 +88,13 @@ $showCustomFields = count($_getvar('customFields', 0)) > 0;
               echo $_getvar('formRoute') ?: ''; ?>"
               data-item-id="<?php
               echo $_getvar('accountId') ?: ''; ?>"
+              <?php if ($isCopy): ?>data-copy-source-id="<?= (int)$_getvar('copySourceId') ?>"<?php endif; ?>
               data-hash="">
 
             <input type="hidden" name="isAjax" value="1">
 
-            <div class="mdl-tabs__panel is-active" id="account-panel">
+            <div class="mdl-tabs__panel is-active" id="account-panel"
+                 <?php if ($isCopy): ?>role="tabpanel" aria-labelledby="copy-account-tab" tabindex="0"<?php endif; ?>>
                 <table class="data">
                     <?php if ($_getvar('passwordSourceName')): ?>
                         <tr class="sp-account-field--wide">
@@ -578,7 +555,8 @@ $showCustomFields = count($_getvar('customFields', 0)) > 0;
                 </table>
             </div>
 
-            <div class="mdl-tabs__panel" id="customfield-panel">
+            <div class="mdl-tabs__panel" id="customfield-panel"
+                 <?php if ($isCopy && $showCustomFields): ?>role="tabpanel" aria-labelledby="copy-customfield-tab" tabindex="0" hidden<?php endif; ?>>
                 <?php
                 if ($showCustomFields): ?>
                     <div id="data-customfields">
@@ -591,7 +569,8 @@ $showCustomFields = count($_getvar('customFields', 0)) > 0;
                 endif; ?>
             </div>
 
-            <div class="mdl-tabs__panel" id="permission-panel">
+            <div class="mdl-tabs__panel" id="permission-panel"
+                 <?php if ($isCopy && $showPermissions): ?>role="tabpanel" aria-labelledby="copy-permission-tab" tabindex="0" hidden<?php endif; ?>>
                 <?php
                 if ($showPermissions):
                     include $this->includeTemplate('account-permissions');
@@ -599,21 +578,24 @@ $showCustomFields = count($_getvar('customFields', 0)) > 0;
             </div>
         </form>
 
-        <div class="mdl-tabs__panel" id="file-panel">
+        <div class="mdl-tabs__panel" id="file-panel"
+             <?php if ($isCopy && $showFiles): ?>role="tabpanel" aria-labelledby="copy-file-tab" tabindex="0" hidden<?php endif; ?>>
             <?php
             if ($showFiles) :
                 include $this->includeTemplate('files');
             endif; ?>
         </div>
 
-        <div class="mdl-tabs__panel" id="detail-panel">
+        <div class="mdl-tabs__panel" id="detail-panel"
+             <?php if ($isCopy && $showDetails): ?>role="tabpanel" aria-labelledby="copy-detail-tab" tabindex="0" hidden<?php endif; ?>>
             <?php
             if ($showDetails):
                 include $this->includeTemplate('details');
             endif; ?>
         </div>
 
-        <div class="mdl-tabs__panel" id="linked-panel">
+        <div class="mdl-tabs__panel" id="linked-panel"
+             <?php if ($isCopy && $showLinked): ?>role="tabpanel" aria-labelledby="copy-linked-tab" tabindex="0" hidden<?php endif; ?>>
             <?php
             if ($showLinked):
                 include $this->includeTemplate('linkedAccounts');

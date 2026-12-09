@@ -476,6 +476,54 @@ body.maintenance {
       border-right: 0;
     }
 
+    &.sp-account-copy-page #customfield-panel .mdl-textfield {
+      display: flex;
+      flex-direction: column;
+      max-width: 100%;
+      padding: 0;
+      @include textfield-focus-underline;
+
+      .mdl-textfield__label {
+        order: -1;
+        position: static;
+        width: auto;
+        color: var(--sp-text);
+        overflow: visible;
+        overflow-wrap: anywhere;
+        white-space: normal;
+      }
+
+      .mdl-textfield__label::after {
+        display: none;
+      }
+    }
+
+    &.sp-account-copy-page #permission-panel {
+      .selectize-input > input::placeholder {
+        color: var(--sp-muted);
+        opacity: 1;
+      }
+
+      .selectize-control.multi .selectize-input > .item {
+        box-sizing: border-box;
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+
+      .selectize-control.multi .selectize-input.disabled > .item {
+        background-color: var(--sp-surface-alt);
+        color: var(--sp-muted);
+      }
+
+      @media (forced-colors: active) {
+        .selectize-input.focus {
+          outline: 2px solid CanvasText;
+          outline-offset: 2px;
+        }
+      }
+    }
+
     #account-panel > table {
       display: block;
       padding: var(--sp-space-4);

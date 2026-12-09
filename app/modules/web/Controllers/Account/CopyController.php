@@ -82,11 +82,12 @@ final class CopyController extends AccountViewBase
             'title',
             [
                 'class' => 'titleGreen',
-                'name' => __('New Account'),
+                'name' => __('Copy Account'),
                 'icon' => $this->icons->add()->getIcon(),
             ]
         );
         $this->view->assign('formRoute', 'account/saveCopy');
+        $this->view->assign('copySourceId', $id);
 
         $this->eventDispatcher->notify('show.account.copy', new Event($this));
 

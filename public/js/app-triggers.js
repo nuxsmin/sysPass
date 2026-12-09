@@ -307,7 +307,9 @@ sysPass.Triggers = function (log) {
 
     const selectTab = function (tab) {
         const tabs = Array.from(tab.parentElement.children);
-        const panels = tab.closest("[data-tab-set]").querySelectorAll(":scope > [role='tabpanel']");
+        const panels = tab.closest("[data-tab-set]").querySelectorAll(
+            ":scope > [role='tabpanel'], :scope > #frmAccount > [role='tabpanel']"
+        );
         const previous = tabs.find(control => control.getAttribute("aria-selected") === "true");
         const previousPanel = Array.from(panels).find(panel => panel.id === previous?.getAttribute("aria-controls"));
         if (previous !== tab && previousPanel && !allowTotpDeparture(previousPanel)) {
@@ -1298,12 +1300,42 @@ sysPass.Triggers = function (log) {
             const $accountPage = $(this).closest?.(".sp-account-page");
             const $editPassForm = $accountPage?.find("#frmEditPass[data-item-id]");
             const editPassAccountId = $editPassForm?.length ? $editPassForm.attr("data-item-id") : null;
+            const $copyForm = $accountPage?.find("#frmAccount[data-copy-source-id]");
+            const copySourceId = $copyForm?.length ? $copyForm.attr("data-copy-source-id") : null;
             const focusEditPass = editPassAccountId ? () => {
                 const launcher = Array.from(document.querySelectorAll(
                     '#content .sp-account-page .item-actions [data-onclick="account/editPass"]'
                 )).find(button => button.dataset.itemId === editPassAccountId);
                 launcher?.focus();
                 return document.activeElement === launcher;
+            } : undefined;
+            const focusCopy = copySourceId ? () => {
+                const launcher = Array.from(document.querySelectorAll(
+                    '#content [data-onclick="account/copy"]'
+                )).find(action => action.dataset.itemId === copySourceId);
+                const menu = launcher?.closest(".mdl-menu");
+                const opener = menu && document.getElementById(menu.getAttribute("for"));
+                if (!opener) {
+                    launcher?.focus();
+                    return Boolean(launcher && document.activeElement === launcher);
+                }
+
+                opener.focus();
+                // Let the fragment's theme update upgrade the menu before opening it.
+                window.requestAnimationFrame(() => {
+                    if (document.activeElement !== opener || !launcher.isConnected) {
+                        return;
+                    }
+                    if (!menu.parentElement.classList.contains("is-visible")) {
+                        opener.click();
+                    }
+                    window.requestAnimationFrame(() => {
+                        if (document.activeElement === opener && launcher.isConnected) {
+                            launcher.focus();
+                        }
+                    });
+                });
+                return document.activeElement === opener;
             } : undefined;
 
             const requests = sysPassApp.requests;
@@ -1327,12 +1359,16 @@ sysPass.Triggers = function (log) {
                 requests.getActionCall(opts, function (response) {
                     history.del();
                     previous.callback(response);
-                    if (focusEditPass?.()) {
+                    if (focusCopy?.() || focusEditPass?.()) {
                         opts.preserveFocus = true;
                     }
                 });
             } else {
-                if (editPassAccountId) {
+                if (copySourceId) {
+                    sysPassApp.actions.getContent(
+                        {r: ["account/view", copySourceId]}, "account", {afterRender: focusCopy}
+                    );
+                } else if (editPassAccountId) {
                     if (sysPassApp.actions && typeof sysPassApp.actions.getContent === 'function') {
                         sysPassApp.actions.getContent(
                             {r: ["account/view", editPassAccountId]}, "account", {afterRender: focusEditPass}
@@ -1687,7 +1723,7 @@ sysPass.Triggers = function (log) {
             const $listFiles = $("#list-account-files");
 
             if ($listFiles.length > 0) {
-                sysPassApp.actions.account.listFiles($listFiles);
+                sysPassApp.actions.account.listFiles($listFiles, true);
             }
 
             const $dropFiles = $("#drop-account-files");
@@ -1708,24 +1744,15 @@ sysPass.Triggers = function (log) {
             const $selParentAccount = $("#parent_account_id");
 
             if ($selParentAccount.length > 0) {
-                $selParentAccount.on("change", function () {
-                    const $this = $(this);
-                    const $pass = $("#accountpass,#accountpassR");
+                const $passwords = $selParentAccount.closest("#frmAccount")
+                    .find('input[name="password"], input[name="password_repeat"]');
+                const syncPasswordFields = function () {
+                    const hasParent = $selParentAccount.val() > 0;
+                    $passwords.prop({disabled: hasParent, required: !hasParent});
+                };
 
-                    if ($this[0].value > 0) {
-                        $pass.each(function () {
-                            $(this).prop("disabled", "true");
-                            $(this).prop("required", "false");
-                        });
-                    } else {
-                        $pass.each(function () {
-                            $(this).prop("disabled", "");
-                            $(this).prop("required", "true");
-                        });
-                    }
-                });
-
-                sysPassApp.actions.items.get($selParentAccount);
+                $selParentAccount.on("change", syncPasswordFields);
+                sysPassApp.actions.items.get($selParentAccount, syncPasswordFields);
             }
         },
         install: function () {

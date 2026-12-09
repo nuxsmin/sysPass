@@ -1676,6 +1676,72 @@ body.maintenance #wrap > footer {
 #content .sp-account-page .mdl-tabs__panel td.descField {
   border-right: 0;
 }
+#content .sp-account-page.sp-account-copy-page #customfield-panel .mdl-textfield {
+  display: flex;
+  flex-direction: column;
+  max-width: 100%;
+  padding: 0;
+}
+@supports selector(:has(> input:focus)) {
+  #content .sp-account-page.sp-account-copy-page #customfield-panel .mdl-textfield::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 2px;
+    background-color: var(--sp-textfield-indicator, var(--sp-accent));
+    pointer-events: none;
+    transform: scaleX(0);
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  @media (forced-colors: active) {
+    #content .sp-account-page.sp-account-copy-page #customfield-panel .mdl-textfield::after {
+      forced-color-adjust: none;
+      background-color: Highlight;
+    }
+  }
+  #content .sp-account-page.sp-account-copy-page #customfield-panel .mdl-textfield:has(> .mdl-textfield__input:focus)::after {
+    transform: scaleX(1);
+  }
+  #content .sp-account-page.sp-account-copy-page #customfield-panel .mdl-textfield:has(> .mdl-textfield__input[aria-invalid=true]) {
+    --sp-textfield-indicator: var(--sp-error);
+  }
+  #content .sp-account-page.sp-account-copy-page #customfield-panel .mdl-textfield > .mdl-textfield__input:focus {
+    outline: none;
+  }
+}
+#content .sp-account-page.sp-account-copy-page #customfield-panel .mdl-textfield .mdl-textfield__label {
+  order: -1;
+  position: static;
+  width: auto;
+  color: var(--sp-text);
+  overflow: visible;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+#content .sp-account-page.sp-account-copy-page #customfield-panel .mdl-textfield .mdl-textfield__label::after {
+  display: none;
+}
+#content .sp-account-page.sp-account-copy-page #permission-panel .selectize-input > input::placeholder {
+  color: var(--sp-muted);
+  opacity: 1;
+}
+#content .sp-account-page.sp-account-copy-page #permission-panel .selectize-control.multi .selectize-input > .item {
+  box-sizing: border-box;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#content .sp-account-page.sp-account-copy-page #permission-panel .selectize-control.multi .selectize-input.disabled > .item {
+  background-color: var(--sp-surface-alt);
+  color: var(--sp-muted);
+}
+@media (forced-colors: active) {
+  #content .sp-account-page.sp-account-copy-page #permission-panel .selectize-input.focus {
+    outline: 2px solid CanvasText;
+    outline-offset: 2px;
+  }
+}
 #content .sp-account-page #account-panel > table {
   display: block;
   padding: var(--sp-space-4);

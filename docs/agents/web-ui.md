@@ -87,6 +87,18 @@ editor, a rejected save restores focus to **Save** when the submit operation
 left focus on the document body. **Back** restores focus to **Edit Account
 Password** when the returned account view offers that action.
 
+The account copy form shows **Copy Account** above its tabs. **Back** replays
+the prior in-app view when one exists. On direct entry it loads Account Details
+for the source. When the returned view offers **Copy Account** for that source,
+Back opens its action menu and restores focus to the Copy item. The Account,
+Custom Fields, and Permissions panels use the shared keyboard tab binder and
+keep their inputs inside the copy form.
+
+On Copy Account, permission selectors retain a visible focus outline in
+forced colors. Long user and group names wrap inside grant chips with room
+for the remove control. Check placeholder and disabled chip text in both
+themes when changing these styles.
+
 The Material Blue theme uses the MDL label pseudo-element for standard fields.
 For fields with an external or static label, use the shared
 `textfield-focus-underline` mixin on the existing field wrapper. Both use the

@@ -469,6 +469,205 @@ test('account copy displays a synthetic error without navigating or creating a c
   }
 });
 
+test('linked account copy saves with the prefilled parent and no local password', async ({ sessionPage: { page, context, session } }) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  const sourceId = FIXTURE.ids.accounts.child;
+  const parentId = FIXTURE.ids.accounts.parent;
+  const name = `Synthetic linked copy ${Date.now()}`;
+  let destinationId: number | undefined;
+  try {
+    await openSeededShell(page, tracker, session);
+    await page.goto(`/index.php?r=account/view/${sourceId}`, { waitUntil: 'domcontentloaded' });
+    await page.locator('#actions-menu-account').click();
+    const since = Date.now();
+    await page.locator('.item-actions [data-onclick="account/copy"]').click();
+    await tracker.waitForReady({
+      name: 'linked account copy',
+      actions: [
+        { route: 'account/copy', format: 'html' },
+        { route: 'items/accountsUser', format: 'json' },
+      ],
+      conditions: [
+        { kind: 'attribute', selector: '#frmAccount', name: 'data-action-route', value: 'account/saveCopy' },
+        { kind: 'visible', selector: '#frmAccount[data-hash]:not([data-hash=""])' },
+      ],
+    }, since);
+
+    const form = page.locator('#frmAccount');
+    const parent = form.locator('#parent_account_id');
+    const password = form.locator('input[name="password"]');
+    const repeat = form.locator('input[name="password_repeat"]');
+    await expect(parent).toHaveValue(String(parentId));
+    await expect(password).toBeDisabled();
+    await expect(repeat).toBeDisabled();
+    await parent.evaluate(element => {
+      (element as HTMLSelectElement & { selectize: { clear(): void } }).selectize.clear();
+    });
+    await expect(password).toBeEnabled();
+    await expect(repeat).toBeEnabled();
+    await expect(password).toHaveAttribute('required', '');
+    await expect(repeat).toHaveAttribute('required', '');
+    await parent.evaluate((element, selectedId) => {
+      (element as HTMLSelectElement & { selectize: { setValue(value: string): void } }).selectize.setValue(String(selectedId));
+    }, parentId);
+    await expect(password).toBeDisabled();
+    await expect(repeat).toBeDisabled();
+    await form.locator('#name').fill(name);
+    const save = page.waitForResponse(response => response.request().method() === 'POST'
+      && parseActionRoute(response.url()) === 'account/saveCopy');
+    await page.locator('button[type="submit"][form="frmAccount"]').first().click();
+    const response = await save;
+    expect(response.status()).toBe(200);
+    const fields = new URLSearchParams(response.request().postData() ?? '');
+    expect(fields.get('parent_account_id')).toBe(String(parentId));
+    expect(fields.has('password')).toBe(false);
+    expect(fields.has('password_repeat')).toBe(false);
+    const result = await response.json();
+    expect(result.status).toBe('OK');
+    expect(result.data.itemId).toBeGreaterThan(0);
+    expect(result.data.itemId).not.toBe(sourceId);
+    expect(result.data.itemId).not.toBe(parentId);
+    destinationId = result.data.itemId;
+    const readback = await page.goto(`/index.php?r=account/view/${destinationId}`, { waitUntil: 'domcontentloaded' });
+    expect(readback?.status()).toBe(200);
+    await expect(form.locator('#name')).toHaveValue(name);
+    await expect(form.locator('#password-source-account')).toContainText(FIXTURE.names.parentAccount);
+    await page.goto(`/index.php?r=account/view/${sourceId}`, { waitUntil: 'domcontentloaded' });
+    await expect(form.locator('#name')).toHaveValue(FIXTURE.names.childAccount);
+    await expect(form.locator('#password-source-account')).toContainText(FIXTURE.names.parentAccount);
+  } finally {
+    tracker.dispose();
+    if (destinationId !== undefined) {
+      const { sk, csrf } = await page.evaluate(() => {
+        const app = (0, eval)('sysPassApp');
+        return { sk: app.sk.get() as string, csrf: app.config.CSRF as string };
+      });
+      const removed = await page.request.post(`/index.php?r=account/saveDelete/${destinationId}`, {
+        headers: { 'X-CSRF': csrf },
+        form: { sk, isAjax: '1' },
+      });
+      expect((await removed.json()).status).toBe('OK');
+    }
+  }
+});
+
+for (const entry of ['direct', 'in-app'] as const) {
+  test(`account copy Back returns to the source and restores Copy focus after ${entry} entry`, async ({ sessionPage: { page, context, session } }) => {
+    const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+    const sourceId = FIXTURE.ids.accounts.child;
+    const sourceRoute = `account/view/${sourceId}`;
+    const copyRoute = `account/copy/${sourceId}`;
+    const copy = page.locator(`.item-actions [data-onclick="account/copy"][data-item-id="${sourceId}"]`);
+    const form = page.locator('#frmAccount');
+    try {
+      await openSeededShell(page, tracker, session);
+      if (entry === 'direct') {
+        expect((await page.goto(`/index.php?r=${copyRoute}`))?.status()).toBe(200);
+      } else {
+        const row = page.locator('#search-rows .account-label', { hasText: FIXTURE.names.childAccount });
+        await row.locator('[data-onclick="account/view"]').first().click();
+        await page.locator('#actions-menu-account').click();
+        await copy.click();
+      }
+      await expect(form).toHaveAttribute('data-action-route', 'account/saveCopy');
+      const since = Date.now();
+      const source = page.waitForResponse(response => response.request().method() === 'GET'
+        && new URL(response.url()).searchParams.get('r') === sourceRoute);
+      await page.locator('.sp-account-page .btn-back').first().press('Enter');
+      expect((await source).status()).toBe(200);
+      await expect(form.locator('#name')).toHaveValue(FIXTURE.names.childAccount);
+      await expect(form).not.toHaveAttribute('data-action-route', 'account/saveCopy');
+      await tracker.waitForQuiet(since);
+      await expect(copy).toBeVisible();
+      await expect(copy).toBeFocused();
+    } finally {
+      tracker.dispose();
+    }
+  });
+}
+
+test('copy tabs preserve keyboard focus and fit a long custom-field label', async ({ sessionPage: { page, context, session } }) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  const label = `Synthetic account reference for technical support and operational handover ${Date.now()}`;
+  let customFieldId: string | undefined;
+  let sessionKey = '';
+  try {
+    await openSeededShell(page, tracker, session);
+    const { sk, csrf } = await page.evaluate(() => {
+      const app = (0, eval)('sysPassApp');
+      return { sk: app.sk.get() as string, csrf: app.config.CSRF as string };
+    });
+    sessionKey = sk;
+    const definition = await page.request.get('/index.php', { params: { r: 'customField/create', sk, isAjax: '1' } });
+    expect(definition.status()).toBe(200);
+    const dialog = await definition.json();
+    expect(dialog.status).toBe('OK');
+    const choices = await page.evaluate((html: string) => {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const type = Array.from(doc.querySelectorAll<HTMLOptionElement>('#sel-type option')).find(option => Number(option.value) > 0)?.value;
+      const module = Array.from(doc.querySelectorAll<HTMLOptionElement>('#sel-module option')).find(option => /account/i.test(option.textContent ?? ''))?.value;
+      return { type, module };
+    }, dialog.data.html);
+    expect(choices.type).toBeTruthy();
+    expect(choices.module).toBeTruthy();
+    const created = await page.request.post('/index.php?r=customField/saveCreate', {
+      headers: { 'X-CSRF': csrf },
+      form: { name: label, type: choices.type!, module: choices.module!, sk, isAjax: '1' },
+    });
+    expect((await created.json()).status).toBe('OK');
+    await page.goto(`/index.php?r=account/copy/${FIXTURE.ids.accounts.child}`);
+    await expect(page.locator('#frmAccount')).toHaveAttribute('data-action-route', 'account/saveCopy');
+    const input = page.locator('#customfield-panel').getByLabel(label, { exact: true });
+    const fieldName = await input.getAttribute('name');
+    customFieldId = fieldName?.match(/^customfield\[(\d+)\]$/)?.[1];
+    expect(customFieldId ?? '').toMatch(/^\d+$/);
+    const tabList = page.getByRole('tablist');
+    const account = tabList.getByRole('tab', { name: 'Account', exact: true });
+    const custom = tabList.getByRole('tab', { name: 'Custom Fields' });
+    const permissions = tabList.getByRole('tab', { name: 'Permissions' });
+    const customPanel = page.getByRole('tabpanel', { name: 'Custom Fields', includeHidden: true });
+    await expect(tabList).toHaveAccessibleName(/\S/);
+    await expect(account).toHaveAttribute('aria-selected', 'true');
+    await expect(account).toHaveAttribute('tabindex', '0');
+    await expect(custom).toHaveAttribute('tabindex', '-1');
+    await expect(customPanel).toBeHidden();
+    await account.press('ArrowRight');
+    await expect(custom).toBeFocused();
+    await expect(custom).toHaveAttribute('aria-selected', 'true');
+    await expect(custom).toHaveAttribute('tabindex', '0');
+    await expect(customPanel).toBeVisible();
+    await expect(custom).toHaveAttribute('aria-controls', 'customfield-panel');
+    const customId = await custom.getAttribute('id');
+    expect(customId).toBeTruthy();
+    await expect(customPanel).toHaveAttribute('aria-labelledby', customId!);
+    await expect(input).toBeVisible();
+    const caption = customPanel.locator('label').filter({ hasText: label });
+    for (const theme of ['light', 'dark']) {
+      await page.locator('body.sp-app').evaluate((body, mode) => { body.dataset.theme = mode; }, theme);
+      for (const width of [1440, 720, 390]) {
+        await page.setViewportSize({ width, height: 900 });
+        expect(await caption.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
+      }
+    }
+    await input.fill('Synthetic draft');
+    await custom.press('End');
+    await expect(permissions).toBeFocused();
+    await expect(page.getByRole('tabpanel', { name: 'Permissions' })).toBeVisible();
+    await permissions.press('Home');
+    await expect(account).toBeFocused();
+    await account.press('ArrowRight');
+    await expect(input).toHaveValue('Synthetic draft');
+  } finally {
+    tracker.dispose();
+    if (customFieldId && /^\d+$/.test(customFieldId)) {
+      const removed = await page.request.get('/index.php', {
+        params: { r: `customField/delete/${customFieldId}`, sk: sessionKey, isAjax: '1' },
+      });
+      expect((await removed.json()).status).toBe('OK');
+    }
+  }
+});
+
 test('account history restore displays a synthetic error without navigating or changing the account', async ({ sessionPage: { page, context, session } }) => {
   test.setTimeout(90_000);
   const tracker = new ActionTracker(page, context, { sessionEstablished: false });
