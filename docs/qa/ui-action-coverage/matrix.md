@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 59 original inventory entries, 43 additional entries, 237 binding records and 162 resolved controller mappings out of 162 action records.
 
-1365 scenarios, 1365 verification requirements and 787 assertion-mapped test cases.
+1365 scenarios, 1365 verification requirements and 791 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,8 +34,8 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 827 | 1197 | 69.1% | 827 | 127 | 0 | 137 | 106 | 0 | 79 | 89 | 0 |
-| Execution-verified requirements | 827 | 1197 | 69.1% | 827 | 127 | 0 | 137 | 106 | 0 | 79 | 89 | 0 |
+| All requirements | 828 | 1197 | 69.2% | 828 | 127 | 0 | 136 | 106 | 0 | 79 | 89 | 0 |
+| Execution-verified requirements | 828 | 1197 | 69.2% | 828 | 127 | 0 | 136 | 106 | 0 | 79 | 89 | 0 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts | 187 | 233 | 80.3% | 187 | 10 | 0 | 16 | 20 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 24 | 24 | 100.0% | 24 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -46,23 +46,23 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
 | module / configuration | 0 | 33 | 0.0% | 0 | 18 | 0 | 9 | 6 | 0 | 10 | 0 | 0 |
 | module / shared | 22 | 83 | 26.5% | 22 | 32 | 0 | 15 | 14 | 0 | 15 | 15 | 0 |
-| module / shell | 25 | 76 | 32.9% | 25 | 14 | 0 | 10 | 27 | 0 | 0 | 8 | 0 |
+| module / shell | 26 | 76 | 34.2% | 26 | 14 | 0 | 9 | 27 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 19 | 145 | 13.1% | 19 | 66 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | priority / P1 | 646 | 686 | 94.2% | 646 | 2 | 0 | 9 | 29 | 0 | 0 | 55 | 0 |
-| priority / P2 | 107 | 225 | 47.6% | 107 | 16 | 0 | 52 | 50 | 0 | 0 | 15 | 0 |
+| priority / P2 | 108 | 225 | 48.0% | 108 | 16 | 0 | 51 | 50 | 0 | 0 | 15 | 0 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
 | testing_layer / browser_wiring | 294 | 426 | 69.0% | 294 | 12 | 0 | 63 | 57 | 0 | 62 | 31 | 0 |
 | testing_layer / browser_write | 67 | 72 | 93.1% | 67 | 1 | 0 | 4 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 7 | 16 | 43.8% | 7 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 172 | 217 | 79.3% | 172 | 11 | 0 | 31 | 3 | 0 | 0 | 20 | 0 |
-| testing_layer / php_http | 285 | 464 | 61.4% | 285 | 97 | 0 | 36 | 46 | 0 | 0 | 24 | 0 |
+| testing_layer / php_http | 286 | 464 | 61.6% | 286 | 97 | 0 | 35 | 46 | 0 | 0 | 24 | 0 |
 | testing_layer / php_unit | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_fields | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_stored_credential | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / audit | 53 | 68 | 77.9% | 53 | 0 | 0 | 12 | 3 | 0 | 0 | 8 | 0 |
-| scenario_type / authorization | 104 | 155 | 67.1% | 104 | 35 | 0 | 16 | 0 | 0 | 0 | 7 | 0 |
+| scenario_type / authorization | 105 | 155 | 67.7% | 105 | 35 | 0 | 15 | 0 | 0 | 0 | 7 | 0 |
 | scenario_type / cancel | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 |
 | scenario_type / client_error | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / client_payload | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -110,7 +110,7 @@ A case result establishes execution of the mapped test. Structural status record
 | javascript | 11 | 0 | 0 | 0 | 15 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
 | php_db | 188 | 0 | 0 | 0 | 49 | 0 |
-| php_http | 388 | 0 | 0 | 0 | 100 | 0 |
+| php_http | 389 | 0 | 0 | 0 | 99 | 0 |
 | php_unit | 1 | 0 | 0 | 0 | 0 | 0 |
 
 | Discovery/traceability metric | Numerator | Denominator | Denominator definition |
@@ -133,8 +133,8 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-NAV-ADMIN-MENU | shell | UI-NAV-ADMIN-MENU-B-SECURITYMANAGER-INDEX-DRAWER · #btn-drawer-5003 | ACT-GET-SECURITYMANAGER-INDEX | partial | partial | missing | undefined | partial | P2 | GAP-ACT-GET-SECURITYMANAGER-INDEX-SUCCESS-PHP-HTTP GAP-ACT-GET-SECURITYMANAGER-INDEX-REJECTION-PHP-HTTP GAP-ACT-GET-SECURITYMANAGER-INDEX-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-ADMIN-MENU-B-SECURITYMANAGER-INDEX-DRAWER-SUCCESS-BROWSER-WIRING GAP-UI-NAV-ADMIN-MENU-B-SECURITYMANAGER-INDEX-DRAWER-REJECTION-BROWSER-WIRING |
 | UI-NAV-ADMIN-MENU | shell | UI-NAV-ADMIN-MENU-B-PLUGIN-INDEX · #btn-1101 | ACT-GET-PLUGIN-INDEX | not_applicable | not_applicable | covered | not_applicable | covered | P2 |  |
 | UI-NAV-ADMIN-MENU | shell | UI-NAV-ADMIN-MENU-B-PLUGIN-INDEX-DRAWER · #btn-drawer-1101 | ACT-GET-PLUGIN-INDEX | not_applicable | not_applicable | not_applicable | not_applicable | not_applicable | P2 |  |
-| UI-NAV-ADMIN-MENU | shell | UI-NAV-ADMIN-MENU-B-CONFIGMANAGER-INDEX · #btn-config | ACT-GET-CONFIGMANAGER-INDEX | covered | missing / undefined | covered | undefined | partial | P2 | GAP-ACT-GET-CONFIGMANAGER-INDEX-REJECTION-PHP-HTTP GAP-ACT-GET-CONFIGMANAGER-INDEX-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-ADMIN-MENU-B-CONFIGMANAGER-INDEX-REJECTION-BROWSER-WIRING |
-| UI-NAV-ADMIN-MENU | shell | UI-NAV-ADMIN-MENU-B-CONFIGMANAGER-INDEX-DRAWER · #btn-drawer-config | ACT-GET-CONFIGMANAGER-INDEX | covered | missing / undefined | missing | undefined | partial | P2 | GAP-ACT-GET-CONFIGMANAGER-INDEX-REJECTION-PHP-HTTP GAP-ACT-GET-CONFIGMANAGER-INDEX-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-ADMIN-MENU-B-CONFIGMANAGER-INDEX-DRAWER-SUCCESS-BROWSER-WIRING GAP-UI-NAV-ADMIN-MENU-B-CONFIGMANAGER-INDEX-DRAWER-REJECTION-BROWSER-WIRING |
+| UI-NAV-ADMIN-MENU | shell | UI-NAV-ADMIN-MENU-B-CONFIGMANAGER-INDEX · #btn-config | ACT-GET-CONFIGMANAGER-INDEX | covered | partial | covered | undefined | partial | P2 | GAP-ACT-GET-CONFIGMANAGER-INDEX-REJECTION-PHP-HTTP GAP-UI-NAV-ADMIN-MENU-B-CONFIGMANAGER-INDEX-REJECTION-BROWSER-WIRING |
+| UI-NAV-ADMIN-MENU | shell | UI-NAV-ADMIN-MENU-B-CONFIGMANAGER-INDEX-DRAWER · #btn-drawer-config | ACT-GET-CONFIGMANAGER-INDEX | covered | partial | missing | undefined | partial | P2 | GAP-ACT-GET-CONFIGMANAGER-INDEX-REJECTION-PHP-HTTP GAP-UI-NAV-ADMIN-MENU-B-CONFIGMANAGER-INDEX-DRAWER-SUCCESS-BROWSER-WIRING GAP-UI-NAV-ADMIN-MENU-B-CONFIGMANAGER-INDEX-DRAWER-REJECTION-BROWSER-WIRING |
 | UI-NAV-HOME-SEARCH | shell | UI-NAV-HOME-SEARCH-B-LOGO · button.sp-brand-home | ACT-GET-ACCOUNT-INDEX | covered | partial | partial | undefined | partial | P2 | GAP-ACT-GET-ACCOUNT-INDEX-REJECTION-PHP-HTTP GAP-UI-NAV-HOME-SEARCH-B-LOGO-SUCCESS-BROWSER-WIRING GAP-UI-NAV-HOME-SEARCH-B-LOGO-REJECTION-BROWSER-WIRING |
 | UI-NAV-HOME-SEARCH | shell | UI-NAV-HOME-SEARCH-B-MENU · #btn-1 | ACT-GET-ACCOUNT-INDEX | covered | partial | missing | undefined | partial | P2 | GAP-ACT-GET-ACCOUNT-INDEX-REJECTION-PHP-HTTP GAP-UI-NAV-HOME-SEARCH-B-MENU-SUCCESS-BROWSER-WIRING GAP-UI-NAV-HOME-SEARCH-B-MENU-REJECTION-BROWSER-WIRING |
 | UI-NAV-HOME-SEARCH | shell | UI-NAV-HOME-SEARCH-B-DRAWER · #btn-drawer-1 | ACT-GET-ACCOUNT-INDEX | covered | partial | missing | undefined | partial | P2 | GAP-ACT-GET-ACCOUNT-INDEX-REJECTION-PHP-HTTP GAP-UI-NAV-HOME-SEARCH-B-DRAWER-SUCCESS-BROWSER-WIRING GAP-UI-NAV-HOME-SEARCH-B-DRAWER-REJECTION-BROWSER-WIRING |
@@ -1155,6 +1155,10 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-USERPROFILE-SEARCH-HTTP-RESULT | [tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php:1383](../../../tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php#L1383) | PHPUnit modules integration | A completed session with Manage Profiles reaches the profile search service with the requested text, offset and count. GET userProfile/search returns HTTP 200 and the exact OK envelope with HTML containing one profile row with the synthetic ID and name. |
 | TEST-ACCESSMANAGER-INDEX-HTTP | [tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php:1506](../../../tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php#L1506) | PHPUnit modules integration | An AJAX GET to accessManager/index with a completed session and valid CSRF token returns HTTP 200 and a fragment containing exactly the permitted grid. The delegated profile cases assert the grid search DTO and forbid all ungranted searches. A profile without grants and a Public Links manager with links disabled get the empty section without invoking any grid search. |
 | TEST-ACCOUNT-INDEX-HTTP-COMPLETED-SESSION | [tests/SP/Modules/Web/Controllers/Account/AccountTest.php:3603](../../../tests/SP/Modules/Web/Controllers/Account/AccountTest.php#L3603) | PHPUnit modules integration | Routes GET account/index as AJAX with anonymous and incomplete sessions. Both receive HTTP 200 and the exact logout script as the entire response, with no account markup. |
+| TEST-CONFIGMANAGER-INDEX-HTTP-BROWSER-SESSION | [tests/SP/Modules/Web/SessionTimeoutTest.php:81](../../../tests/SP/Modules/Web/SessionTimeoutTest.php#L81) | PHPUnit modules integration | The configManager/index provider case asserts HTTP 302 to login without a from parameter. |
+| TEST-CONFIGMANAGER-INDEX-HTTP-AJAX-SESSION | [tests/SP/Modules/Web/SessionTimeoutTest.php:198](../../../tests/SP/Modules/Web/SessionTimeoutTest.php#L198) | PHPUnit modules integration | The configManager/index provider case asserts HTTP 200, HTML content type, the exact logout script and lock release. |
+| TEST-CONFIGMANAGER-INDEX-HTTP-INCOMPLETE-SESSION | [tests/SP/Modules/Web/Controllers/ConfigManager/IndexControllerTest.php:244](../../../tests/SP/Modules/Web/Controllers/ConfigManager/IndexControllerTest.php#L244) | PHPUnit modules integration | A logged-in but incomplete HTML AJAX session receives HTTP 200 with the exact logout script as the body. |
+| TEST-CONFIGMANAGER-INDEX-HTTP-PROFILE-PANELS | [tests/SP/Modules/Web/Controllers/ConfigManager/IndexControllerTest.php:275](../../../tests/SP/Modules/Web/Controllers/ConfigManager/IndexControllerTest.php#L275) | PHPUnit modules integration | All five completed-session cases assert HTTP 200. No grants yields the empty configuration state. Each single-grant profile renders the exact allowed panel count and form IDs, with configuration route hooks on each panel. |
 
 ## Execution
 
@@ -1857,6 +1861,7 @@ A case result establishes execution of the mapped test. Structural status record
 | RUN-USERPROFILE-SEARCH-HTTP | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php tests/SP/Modules/Web/Controllers/UserProfile/UserProfileTest.php` | passed | 0 | {'passed': 118, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43 passed 118 tests with 639 assertions, including the two new cases and existing anonymous and incomplete-session coverage. Executed with working-tree test additions through the ephemeral PHP wrapper with elevated sandbox permissions after Docker socket access was denied. Earlier runs failed in the new name assertion because the whole row includes action text, the optional CSS selector component is absent, and the relative XPath returned an empty node list. The final assertion uses document-root XPath for the profile name cell. |
 | RUN-ACCESSMANAGER-INDEX-HTTP | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php tests/SP/Modules/Web/Controllers/AccessManager/IndexControllerTest.php` | passed | 0 | {'passed': 118, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43 passed 118 tests with 658 assertions with the working-tree test additions through the ephemeral PHP wrapper. The first sandbox probe could not access the Docker socket. The first elevated suite run had five assertion failures because the grid ID is on the wrapper div. After correcting the test selector, the final suite passed. |
 | RUN-ACCOUNT-INDEX-HTTP-COMPLETED-SESSION | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice --filter 'AccountTest::(getIndex&#124;indexSearchBox)' tests/SP/Modules/Web/Controllers/Account/AccountTest.php` | passed | 0 | {'passed': 5, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43 passed 5 tests with 40 assertions with the working-tree test addition. The initial sandbox run could not access the Docker socket. The elevated PHP-wrapper run passed. |
+| RUN-CONFIGMANAGER-INDEX-HTTP-AUTHORIZATION | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice --filter 'ConfigManager.*IndexControllerTest::(index&#124;.*[Ww]iki)&#124;SessionTimeoutTest::.*configManager/index' tests/SP/Modules/Web/Controllers/ConfigManager/IndexControllerTest.php tests/SP/Modules/Web/SessionTimeoutTest.php` | passed | 0 | {'passed': 11, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43 passed 11 tests with 59 assertions with working-tree test additions. The sandbox probe could not access the Docker socket. The first elevated test run had four failures because the fixture still used the default allow-all ACL stub and its numeric route. The corrected run used the real ACL and passed. |
 
 ## Blockers and limits
 

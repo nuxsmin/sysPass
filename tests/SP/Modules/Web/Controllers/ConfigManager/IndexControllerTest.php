@@ -34,7 +34,11 @@ use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\MockObject\Exception;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use SP\Core\Acl\Acl;
 use SP\Domain\Config\Ports\ConfigDataInterface;
+use SP\Domain\Core\Acl\AclInterface;
+use SP\Domain\Core\Context\Context;
+use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Totp\Ports\TotpRecoveryService;
 use SP\Domain\User\Models\ProfileData;
@@ -43,6 +47,7 @@ use SP\Modules\Web\Mvc\View\TemplateInterface;
 use SP\Modules\Web\Presenters\ConfigManagerPresenter;
 use SP\Tests\IntegrationTestCase;
 use Symfony\Component\DomCrawler\Crawler;
+use function DI\autowire;
 
 /**
  * Class IndexControllerTest
@@ -233,6 +238,75 @@ class IndexControllerTest extends IntegrationTestCase
 
         self::assertSame(200, $container->get(Response::class)->status()->getCode());
         $this->outputCheckerIndex($output);
+    }
+
+    #[Test]
+    public function indexRejectsIncompleteAjaxSession(): void
+    {
+        $context = $this->createConfiguredStub(SessionContext::class, [
+            'isLoggedIn' => true,
+            'getAuthCompleted' => false,
+            'getUserData' => $this->getUserDataDto(),
+            'getUserProfile' => $this->getUserProfile(),
+        ]);
+        $container = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'configManager/index', 'isAjax' => '1']),
+            [Context::class => $context, AclInterface::class => autowire(Acl::class)]
+        );
+
+        ob_start();
+        try {
+            self::runApp($container);
+        } finally {
+            ob_end_clean();
+        }
+
+        $response = $container->get(Response::class);
+        self::assertSame(200, $response->code());
+        self::assertSame('<script>sysPassApp.actions.main.logout();</script>', (string) $response->body());
+    }
+
+    #[Test]
+    #[TestWith([[], 0, []], 'no configuration grants')]
+    #[TestWith([['configGeneral' => true], 5, ['frmConfig', 'frmAccounts', 'frmWiki', 'frmLdap', 'frmMail']], 'general')]
+    #[TestWith([['configEncryption' => true], 1, ['frmTempMasterPass']], 'encryption')]
+    #[TestWith([['configBackup' => true], 1, ['frmExport']], 'backup')]
+    #[TestWith([['configImport' => true], 1, ['fileUploadForm']], 'import')]
+    public function indexRendersOnlyPanelsAllowedByProfile(array $grants, int $panelCount, array $formIds): void
+    {
+        $_SERVER['SERVER_SOFTWARE'] ??= 'synthetic';
+        $context = $this->createConfiguredStub(SessionContext::class, [
+            'isLoggedIn' => true,
+            'getAuthCompleted' => true,
+            'getUserData' => $this->getUserDataDto(),
+            'getUserProfile' => new ProfileData($grants),
+        ]);
+        $container = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'configManager/index', 'isAjax' => '1']),
+            [Context::class => $context, AclInterface::class => autowire(Acl::class)]
+        );
+
+        ob_start();
+        try {
+            self::runApp($container);
+            $output = (string) ob_get_contents();
+        } finally {
+            ob_end_clean();
+        }
+
+        self::assertSame(200, $container->get(Response::class)->code());
+        $crawler = new Crawler($output);
+        $panels = $crawler->filterXPath('//div[@data-tab-set]/div[@role="tabpanel"]');
+        self::assertCount($panelCount, $panels);
+        self::assertSame($formIds, $panels->filterXPath('.//form')->extract(['id']));
+        if ($panelCount === 0) {
+            self::assertStringContainsString('No sections available', $crawler->text());
+        } else {
+            self::assertSame(
+                array_fill(0, $panelCount, 'configManager/index'),
+                $panels->extract(['data-tab-route'])
+            );
+        }
     }
 
     #[Test]

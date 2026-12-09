@@ -9937,7 +9937,7 @@
       "route_parameters": [],
       "request_fields": null,
       "response_type": "PLAIN_TEXT",
-      "authorization": "`ACCESS_MANAGE` 5002, `ITEMS_MANAGE` 5001, `SECURITY_MANAGE` 5003, `PLUGIN` 1101, `CONFIG` 1501; `app/modules/web/Presenters/Helpers/LayoutHelper.php:297-367`",
+      "authorization": "Completed Web session. Configuration panels are gated by CONFIG_GENERAL, CONFIG_ACCOUNT, CONFIG_WIKI, CONFIG_LDAP, CONFIG_MAIL, CONFIG_CRYPT, CONFIG_BACKUP and CONFIG_IMPORT. CONFIG gates the navigation entry in LayoutHelper. A completed session with no configuration grants receives the empty panel state.",
       "mutation": false,
       "service": null,
       "audit_effects": [
@@ -14650,7 +14650,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-CONFIGMANAGER-INDEX",
       "category": "authorization",
-      "expected_outcome": null,
+      "expected_outcome": "Anonymous browser GET redirects to login. Anonymous and incomplete HTML AJAX requests receive the logout script. Completed sessions receive HTTP 200 and only the permitted configuration panels, or the empty configuration state when the profile has no grants.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -28418,17 +28418,29 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CONFIGMANAGER-INDEX-HTTP-BROWSER-SESSION",
+        "TEST-CONFIGMANAGER-INDEX-HTTP-AJAX-SESSION",
+        "TEST-CONFIGMANAGER-INDEX-HTTP-INCOMPLETE-SESSION",
+        "TEST-CONFIGMANAGER-INDEX-HTTP-PROFILE-PANELS"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-CONFIGMANAGER-INDEX-AUTHORIZATION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-GET-CONFIGMANAGER-INDEX-AUTHORIZATION-PHP-HTTP-2",
-        "EV-AUDIT-REQ-ACT-GET-CONFIGMANAGER-INDEX-AUTHORIZATION-PHP-HTTP-3"
+        "EV-AUDIT-REQ-ACT-GET-CONFIGMANAGER-INDEX-AUTHORIZATION-PHP-HTTP-3",
+        "EV-CONFIGMANAGER-INDEX-HTTP-BROWSER-SESSION-SOURCE",
+        "EV-CONFIGMANAGER-INDEX-HTTP-BROWSER-SESSION-RUN",
+        "EV-CONFIGMANAGER-INDEX-HTTP-AJAX-SESSION-SOURCE",
+        "EV-CONFIGMANAGER-INDEX-HTTP-AJAX-SESSION-RUN",
+        "EV-CONFIGMANAGER-INDEX-HTTP-INCOMPLETE-SESSION-SOURCE",
+        "EV-CONFIGMANAGER-INDEX-HTTP-INCOMPLETE-SESSION-RUN",
+        "EV-CONFIGMANAGER-INDEX-HTTP-PROFILE-PANELS-SOURCE",
+        "EV-CONFIGMANAGER-INDEX-HTTP-PROFILE-PANELS-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-CONFIGMANAGER-INDEX-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "b5b6b10ca9ceb78b37bcc98237b9e351746c68da"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNT-INDEX-SUCCESS-PHP-HTTP",
@@ -69291,6 +69303,74 @@
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
         "REQ-ACT-GET-ACCOUNT-INDEX-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-CONFIGMANAGER-INDEX-HTTP-BROWSER-SESSION",
+      "locator": {
+        "path": "tests/SP/Modules/Web/SessionTimeoutTest.php",
+        "line": 81
+      },
+      "case": "unauthenticatedBrowserGetRedirectsToLogin",
+      "layer": "php_http",
+      "assertions": "The configManager/index provider case asserts HTTP 302 to login without a from parameter.",
+      "mocking": "Anonymous session fixture and real Web routing.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-CONFIGMANAGER-INDEX-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-CONFIGMANAGER-INDEX-HTTP-AJAX-SESSION",
+      "locator": {
+        "path": "tests/SP/Modules/Web/SessionTimeoutTest.php",
+        "line": 198
+      },
+      "case": "unauthenticatedAjaxHtmlReturnsLogoutScriptWithoutExitingAndReleasesLock",
+      "layer": "php_http",
+      "assertions": "The configManager/index provider case asserts HTTP 200, HTML content type, the exact logout script and lock release.",
+      "mocking": "Anonymous session and request-lock fixtures with real Web routing.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-CONFIGMANAGER-INDEX-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-CONFIGMANAGER-INDEX-HTTP-INCOMPLETE-SESSION",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ConfigManager/IndexControllerTest.php",
+        "line": 244
+      },
+      "case": "indexRejectsIncompleteAjaxSession",
+      "layer": "php_http",
+      "assertions": "A logged-in but incomplete HTML AJAX session receives HTTP 200 with the exact logout script as the body.",
+      "mocking": "Synthetic incomplete session with real Web routing.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-CONFIGMANAGER-INDEX-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-CONFIGMANAGER-INDEX-HTTP-PROFILE-PANELS",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ConfigManager/IndexControllerTest.php",
+        "line": 275
+      },
+      "case": "indexRendersOnlyPanelsAllowedByProfile",
+      "layer": "php_http",
+      "assertions": "All five completed-session cases assert HTTP 200. No grants yields the empty configuration state. Each single-grant profile renders the exact allowed panel count and form IDs, with configuration route hooks on each panel.",
+      "mocking": "Synthetic non-admin session, ProfileData and backing services with real Web routing, ACL and rendering.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-CONFIGMANAGER-INDEX-AUTHORIZATION-PHP-HTTP"
       ]
     }
   ],
@@ -153432,6 +153512,134 @@
       "run_id": null,
       "detail": "The completed fixture session and real ACL receive HTTP 200, the account search form, and the synthetic result. IndexController inherits session enforcement; this route declares no separate profile grant or target account ID.",
       "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CONFIGMANAGER-INDEX-HTTP-BROWSER-SESSION-SOURCE",
+      "type": "source_inspection",
+      "commit": "b5b6b10ca9ceb78b37bcc98237b9e351746c68da",
+      "test_id": "TEST-CONFIGMANAGER-INDEX-HTTP-BROWSER-SESSION",
+      "requirement_ids": [
+        "REQ-ACT-GET-CONFIGMANAGER-INDEX-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/SessionTimeoutTest.php",
+        "line": 81
+      },
+      "run_id": null,
+      "detail": "The configManager/index provider case asserts HTTP 302 to login without a from parameter.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CONFIGMANAGER-INDEX-HTTP-BROWSER-SESSION-RUN",
+      "type": "local_test_execution",
+      "commit": "b5b6b10ca9ceb78b37bcc98237b9e351746c68da",
+      "test_id": "TEST-CONFIGMANAGER-INDEX-HTTP-BROWSER-SESSION",
+      "requirement_ids": [
+        "REQ-ACT-GET-CONFIGMANAGER-INDEX-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/SessionTimeoutTest.php",
+        "line": 81
+      },
+      "run_id": "RUN-CONFIGMANAGER-INDEX-HTTP-AUTHORIZATION",
+      "detail": "The scoped case or provider cases passed in the focused PHP integration run.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CONFIGMANAGER-INDEX-HTTP-AJAX-SESSION-SOURCE",
+      "type": "source_inspection",
+      "commit": "b5b6b10ca9ceb78b37bcc98237b9e351746c68da",
+      "test_id": "TEST-CONFIGMANAGER-INDEX-HTTP-AJAX-SESSION",
+      "requirement_ids": [
+        "REQ-ACT-GET-CONFIGMANAGER-INDEX-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/SessionTimeoutTest.php",
+        "line": 198
+      },
+      "run_id": null,
+      "detail": "The configManager/index provider case asserts HTTP 200, HTML content type, the exact logout script and lock release.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CONFIGMANAGER-INDEX-HTTP-AJAX-SESSION-RUN",
+      "type": "local_test_execution",
+      "commit": "b5b6b10ca9ceb78b37bcc98237b9e351746c68da",
+      "test_id": "TEST-CONFIGMANAGER-INDEX-HTTP-AJAX-SESSION",
+      "requirement_ids": [
+        "REQ-ACT-GET-CONFIGMANAGER-INDEX-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/SessionTimeoutTest.php",
+        "line": 198
+      },
+      "run_id": "RUN-CONFIGMANAGER-INDEX-HTTP-AUTHORIZATION",
+      "detail": "The scoped case or provider cases passed in the focused PHP integration run.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CONFIGMANAGER-INDEX-HTTP-INCOMPLETE-SESSION-SOURCE",
+      "type": "source_inspection",
+      "commit": "b5b6b10ca9ceb78b37bcc98237b9e351746c68da",
+      "test_id": "TEST-CONFIGMANAGER-INDEX-HTTP-INCOMPLETE-SESSION",
+      "requirement_ids": [
+        "REQ-ACT-GET-CONFIGMANAGER-INDEX-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ConfigManager/IndexControllerTest.php",
+        "line": 244
+      },
+      "run_id": null,
+      "detail": "A logged-in but incomplete HTML AJAX session receives HTTP 200 with the exact logout script as the body.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CONFIGMANAGER-INDEX-HTTP-INCOMPLETE-SESSION-RUN",
+      "type": "local_test_execution",
+      "commit": "b5b6b10ca9ceb78b37bcc98237b9e351746c68da",
+      "test_id": "TEST-CONFIGMANAGER-INDEX-HTTP-INCOMPLETE-SESSION",
+      "requirement_ids": [
+        "REQ-ACT-GET-CONFIGMANAGER-INDEX-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ConfigManager/IndexControllerTest.php",
+        "line": 244
+      },
+      "run_id": "RUN-CONFIGMANAGER-INDEX-HTTP-AUTHORIZATION",
+      "detail": "The scoped case or provider cases passed in the focused PHP integration run.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CONFIGMANAGER-INDEX-HTTP-PROFILE-PANELS-SOURCE",
+      "type": "source_inspection",
+      "commit": "b5b6b10ca9ceb78b37bcc98237b9e351746c68da",
+      "test_id": "TEST-CONFIGMANAGER-INDEX-HTTP-PROFILE-PANELS",
+      "requirement_ids": [
+        "REQ-ACT-GET-CONFIGMANAGER-INDEX-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ConfigManager/IndexControllerTest.php",
+        "line": 275
+      },
+      "run_id": null,
+      "detail": "All five completed-session cases assert HTTP 200. No grants yields the empty configuration state. Each single-grant profile renders the exact allowed panel count and form IDs, with configuration route hooks on each panel.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CONFIGMANAGER-INDEX-HTTP-PROFILE-PANELS-RUN",
+      "type": "local_test_execution",
+      "commit": "b5b6b10ca9ceb78b37bcc98237b9e351746c68da",
+      "test_id": "TEST-CONFIGMANAGER-INDEX-HTTP-PROFILE-PANELS",
+      "requirement_ids": [
+        "REQ-ACT-GET-CONFIGMANAGER-INDEX-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ConfigManager/IndexControllerTest.php",
+        "line": 275
+      },
+      "run_id": "RUN-CONFIGMANAGER-INDEX-HTTP-AUTHORIZATION",
+      "detail": "The scoped case or provider cases passed in the focused PHP integration run.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -153514,16 +153722,6 @@
       "description": "The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-CONFIGMANAGER-INDEX-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-CONFIGMANAGER-INDEX-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "The reviewed cases do not establish authorization for this exact GET boundary. A successful fixture request, a different route, or a rendered menu does not assert the applicable session or profile decision.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-GET-ACCOUNT-INDEX-REJECTION-PHP-HTTP",
@@ -170982,6 +171180,21 @@
       "artifact": null,
       "commit": "d4a97fec1201fb2122af1815c3fea557c43235db",
       "notes": "PHP 8.3.12 and PHPUnit 12.5.43 passed 5 tests with 40 assertions with the working-tree test addition. The initial sandbox run could not access the Docker socket. The elevated PHP-wrapper run passed."
+    },
+    {
+      "id": "RUN-CONFIGMANAGER-INDEX-HTTP-AUTHORIZATION",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice --filter 'ConfigManager.*IndexControllerTest::(index|.*[Ww]iki)|SessionTimeoutTest::.*configManager/index' tests/SP/Modules/Web/Controllers/ConfigManager/IndexControllerTest.php tests/SP/Modules/Web/SessionTimeoutTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "b5b6b10ca9ceb78b37bcc98237b9e351746c68da",
+      "notes": "PHP 8.3.12 and PHPUnit 12.5.43 passed 11 tests with 59 assertions with working-tree test additions. The sandbox probe could not access the Docker socket. The first elevated test run had four failures because the fixture still used the default allow-all ACL stub and its numeric route. The corrected run used the real ACL and passed."
     }
   ],
   "unmapped_routes": [
