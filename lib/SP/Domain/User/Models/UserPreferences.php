@@ -40,7 +40,7 @@ class UserPreferences extends Model
 
     protected ?string $lang                     = null;
     protected ?string $theme                    = null;
-    protected ?string $themeMode                = null;
+    protected ?string $themeMode;
     protected int     $resultsPerPage           = 0;
     protected bool    $accountLink              = false;
     protected bool    $sortViews                = false;
@@ -53,8 +53,9 @@ class UserPreferences extends Model
 
     public function __construct(?array $properties = [])
     {
-        if (isset($properties['themeMode'])) {
-            $properties['themeMode'] = AppearanceMode::parse($properties['themeMode'])?->value;
+        if (array_key_exists('themeMode', $properties ?? [])) {
+            $this->themeMode = AppearanceMode::parse($properties['themeMode'])?->value;
+            unset($properties['themeMode']);
         }
 
         parent::__construct($properties);
@@ -83,7 +84,7 @@ class UserPreferences extends Model
 
     public function getThemeMode(): ?string
     {
-        return $this->themeMode;
+        return $this->themeMode ?? null;
     }
 
     public function getResultsPerPage(): int
