@@ -141,6 +141,7 @@ final class IndexController extends ControllerBase implements ExtensibleTabContr
                              )
         );
         $template->assign('userPreferences', $userPreferences);
+        $template->assign('themeMode', $userPreferences->getThemeMode());
         $template->assign('route', 'userSettingsGeneral/save');
 
         return new DataTab(__('Preferences'), $template);

@@ -143,6 +143,13 @@ interface UserRepository extends Repository
     public function updatePreferencesById(int $id, UserPreferences $userPreferences): int;
 
     /**
+     * Merge the supplied fields into the stored preferences in one transaction.
+     *
+     * @param array<string, mixed> $changes
+     */
+    public function patchPreferencesById(int $id, array $changes): UserPreferences;
+
+    /**
      * Obtener el email de los usuarios de un grupo
      *
      * @param int $groupId

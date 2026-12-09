@@ -48,6 +48,7 @@ use SP\Domain\User\Exceptions\UserUpdateException;
 use SP\Domain\User\Models\ProfileData;
 use SP\Domain\User\Models\UserProfile;
 use SP\Domain\User\Models\User as UserModel;
+use SP\Domain\User\Models\UserPreferences;
 use SP\Domain\Core\Exceptions\DuplicatedItemException;
 use SP\Infrastructure\Database\QueryData;
 use SP\Domain\Database\Dtos\QueryResult;
@@ -789,6 +790,37 @@ class UserTest extends UnitaryTestCase
             ->willReturn(new QueryResult(null, 1));
 
         $this->user->updatePreferencesById(100, $userPreferences);
+    }
+
+    #[Test]
+    public function locksAndMergesTheStoredPreferencesBeforeSaving(): void
+    {
+        $stored = new UserModel(['preferences' => '{"themeMode":"auto","resultsPerPage":27}']);
+        $this->database->expects(self::once())->method('beginTransaction')->willReturn(true);
+        $this->database->expects(self::once())->method('endTransaction')->willReturn(true);
+        $this->database->expects(self::exactly(2))->method('runQuery')->willReturnCallback(
+            static function (QueryData $arg) use ($stored): QueryResult {
+                $query = $arg->getQuery();
+                $params = $query->getBindValues();
+                self::assertSame(100, $params['id']);
+                if ($query instanceof SelectInterface) {
+                    self::assertStringContainsString('FOR UPDATE', $query->getStatement());
+                    return new QueryResult([$stored]);
+                }
+
+                self::assertInstanceOf(UpdateInterface::class, $query);
+                $preferences = json_decode($params['preferences'], true, 512, JSON_THROW_ON_ERROR);
+                self::assertSame('dark', $preferences['themeMode']);
+                self::assertSame(27, $preferences['resultsPerPage']);
+                return new QueryResult(null, 1);
+            }
+        );
+
+        $saved = $this->user->patchPreferencesById(100, ['themeMode' => 'dark']);
+
+        self::assertInstanceOf(UserPreferences::class, $saved);
+        self::assertSame('dark', $saved->getThemeMode());
+        self::assertSame(27, $saved->getResultsPerPage());
     }
 
     /**

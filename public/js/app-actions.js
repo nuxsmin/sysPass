@@ -38,7 +38,7 @@ sysPass.Actions = function (log) {
     Object.freeze(ajaxUrl);
 
     // Función para cargar el contenido de la acción del menú seleccionada
-    const getContent = function (data, view) {
+    const getContent = function (data, view, {canApply, refreshPanel} = {}) {
         log.info("getContent");
 
         if (sysPassApp.triggers?.allowTotpDeparture?.() === false) {
@@ -51,17 +51,25 @@ sysPass.Actions = function (log) {
         const opts = sysPassApp.requests.getRequestOpts();
         opts.method = "get";
         opts.type = "html";
-        opts.addHistory = true;
-        opts.beforeApply = () => sysPassApp.triggers?.allowTotpDeparture?.() !== false;
+        opts.addHistory = refreshPanel === undefined;
+        opts.preserveFocus = refreshPanel !== undefined;
+        let appearanceVersionAtRequest = confirmedAppearanceVersion;
+        opts.beforeSend = () => { appearanceVersionAtRequest = confirmedAppearanceVersion; };
+        opts.beforeApply = () => canApply?.() !== false && sysPassApp.triggers?.allowTotpDeparture?.() !== false;
         opts.url = sysPassApp.util.getUrl(ajaxUrl.entrypoint, data);
 
         return sysPassApp.requests.getActionCall(opts, function (response) {
+            if (refreshPanel) {
+                refreshPanel(response);
+                return;
+            }
             const $content = $("#content");
 
             $content.empty().html(response);
 
             const views = sysPassApp.triggers.views;
             views.common($content);
+            reconcileAppearanceForms($content.find(appearanceForms), appearanceVersionAtRequest);
 
             if (view !== undefined && typeof views[view] === "function") {
                 views[view]();
@@ -72,7 +80,7 @@ sysPass.Actions = function (log) {
             if ($mdlContent.scrollTop() > 0) {
                 $mdlContent.animate({scrollTop: 0}, 1000);
             }
-        });
+        }, refreshPanel ? () => sysPassApp.msg.error(sysPassApp.config.LANG[1]) : undefined);
     };
 
     let lastPopupTrigger = null;
@@ -987,6 +995,173 @@ sysPass.Actions = function (log) {
         }
     };
 
+    let appearanceSavePending = false;
+    let appearanceSaveVersion = 0;
+    let confirmedAppearanceVersion = 0;
+    const confirmedAppearance = new Map();
+    const appearanceFormBaselines = new WeakMap();
+    const appearanceForms = "form[data-appearance-save]";
+
+    const otherAppearanceFields = function (field, serialized) {
+        const fields = new URLSearchParams(serialized);
+        fields.delete(field);
+        fields.delete("sk");
+        return fields.toString();
+    };
+
+    const rememberAppearanceForm = function ($form, serialized) {
+        appearanceFormBaselines.set($form[0], serialized);
+        $form.attr("data-hash", sysPassApp.util.hash.md5(serialized));
+    };
+
+    const reconcileAppearanceForms = function ($forms, sinceVersion) {
+        $forms?.each(function () {
+            const $form = $(this);
+            const form = $form[0];
+            const field = $form.attr("data-appearance-save");
+            const confirmed = confirmedAppearance.get(field);
+            const baseline = appearanceFormBaselines.get(form);
+            const mode = form?.elements?.namedItem?.(field);
+            if (!confirmed || confirmed.version <= sinceVersion || baseline === undefined || !mode) {
+                return;
+            }
+
+            if (mode.value === new URLSearchParams(baseline).get(field)) {
+                if (mode.selectize) {
+                    mode.selectize.setValue(confirmed.mode, true);
+                } else {
+                    mode.value = confirmed.mode;
+                }
+            }
+
+            const saved = baseline.split("&").map(part =>
+                part.startsWith(field + "=") ? field + "=" + encodeURIComponent(confirmed.mode) : part
+            ).join("&");
+            rememberAppearanceForm($form, saved);
+        });
+    };
+
+    const showAppearanceSaveState = function ($form) {
+        if (appearanceSavePending) {
+            $form.attr("aria-busy", "true");
+        } else {
+            $form.removeAttr("aria-busy");
+        }
+
+        const form = $form[0];
+        if (!form?.id) {
+            return;
+        }
+        const status = document.querySelector(`[data-appearance-save-status="${form.id}"]`);
+        if (status) {
+            const message = appearanceSavePending ? status.dataset.pendingMessage : "";
+            if (status.textContent !== message) {
+                status.textContent = message;
+            }
+        }
+        for (const control of form.elements) {
+            if (control.type === "submit") {
+                if (appearanceSavePending) {
+                    control.setAttribute("aria-disabled", "true");
+                } else {
+                    control.removeAttribute("aria-disabled");
+                }
+            }
+        }
+    };
+
+    const initAppearanceSaveForms = function ($container) {
+        $container.find(appearanceForms).each(function () {
+            const $form = $(this);
+            const form = $form[0];
+            if (!appearanceFormBaselines.has(form)) {
+                rememberAppearanceForm($form, $form.serialize());
+            }
+            showAppearanceSaveState($form);
+        });
+    };
+
+    const setAppearanceSavePending = function ($form, pending) {
+        appearanceSavePending = pending;
+        showAppearanceSaveState($form);
+        $(appearanceForms).each(function () { showAppearanceSaveState($(this)); });
+    };
+
+    const refreshGeneralPanel = function (form, panel, response) {
+        const content = panel?.querySelector(".tab-data");
+        const fragment = document.createElement("template");
+        fragment.innerHTML = response;
+        const replacement = fragment.content.getElementById(form.id)?.closest(".tab-data");
+        if (!content || !replacement) {
+            sysPassApp.msg.error(sysPassApp.config.LANG[1]);
+            return;
+        }
+
+        const focused = document.activeElement;
+        const restoreFocus = content.contains(focused);
+        const scroller = panel.closest(".mdl-layout__content");
+        const scrollTop = scroller?.scrollTop;
+        const scrollLeft = scroller?.scrollLeft;
+        const $content = $(content);
+        $content.find("select").each(function () { this.selectize?.destroy(); });
+        $content.empty();
+        content.append(...replacement.childNodes);
+        sysPassApp.triggers.views.common($content);
+        scroller?.scrollTo(scrollLeft, scrollTop);
+        if (restoreFocus) {
+            const replacementControl = focused.id ? document.getElementById(focused.id) : null;
+            (content.contains(replacementControl) ? replacementControl : panel).focus({preventScroll: true});
+        }
+    };
+
+    const saveAppearance = function ($form) {
+        if (appearanceSavePending) {
+            return;
+        }
+
+        const form = $form[0];
+        const field = $form.attr("data-appearance-save");
+        const submitted = $form.serialize();
+        const baseline = appearanceFormBaselines.get(form);
+        const mode = new URLSearchParams(submitted).get(field);
+        const modeChanged = mode !== null && (baseline === undefined || new URLSearchParams(baseline).get(field) !== mode);
+        const appearanceOnly = baseline !== undefined
+            && otherAppearanceFields(field, baseline) === otherAppearanceFields(field, submitted);
+        const userPreferences = $form.data("action-route") === "userSettingsGeneral/save";
+        const panel = form?.closest?.("[role='tabpanel']");
+        const version = ++appearanceSaveVersion;
+        const canRefresh = () => !appearanceOnly
+            && version === appearanceSaveVersion
+            && form?.isConnected !== false
+            && !panel?.hidden
+            && $form.serialize() === submitted;
+
+        const data = field && !modeChanged
+            ? submitted.split("&").filter(part => !part.startsWith(field + "=")).join("&")
+            : submitted;
+
+        setAppearanceSavePending($form, true);
+        tabs.save($form, function (json) {
+            if (json.data?.themeMode) {
+                sysPassApp.theme.setAppearanceMode?.(json.data.themeMode);
+            }
+            if (form?.isConnected) {
+                rememberAppearanceForm($form, submitted);
+            }
+            if (modeChanged) {
+                const previousVersion = confirmedAppearanceVersion++;
+                confirmedAppearance.set(field, {mode: mode, version: confirmedAppearanceVersion});
+                reconcileAppearanceForms($(appearanceForms), previousVersion);
+            }
+        }, {
+            canRefresh: canRefresh,
+            refreshPanel: userPreferences ? undefined : response => refreshGeneralPanel(form, panel, response),
+            data: appearanceOnly && modeChanged && userPreferences ? data + "&appearanceOnly=1" : data
+        }).always(function () {
+            setAppearanceSavePending($form, false);
+        });
+    };
+
     /**
      * Objeto con las acciones de usuario
      */
@@ -1002,8 +1177,7 @@ sysPass.Actions = function (log) {
         },
         saveSettings: function ($obj) {
             log.info("user:saveSettings");
-
-            tabs.save($obj);
+            saveAppearance($obj);
         },
         password: function ($obj) {
             log.info("user:password");
@@ -1744,6 +1918,8 @@ sysPass.Actions = function (log) {
                         positive: {title: sysPassApp.config.LANG[43]}
                     });
                 });
+            } else if ($obj.data("action-route") === "configGeneral/save") {
+                saveAppearance($obj);
             } else {
                 tabs.save($obj);
             }
@@ -2066,16 +2242,17 @@ sysPass.Actions = function (log) {
                 }
             }
         },
-        save: function ($obj, onSuccess) {
+        save: function ($obj, onSuccess, {canRefresh, refreshPanel, data} = {}) {
             log.info("tabs:save");
 
             tabs.state.update($obj);
+            const tab = {...tabs.state.tab};
 
             const route = $obj.data("action-route");
             const opts = sysPassApp.requests.getRequestOpts();
             opts.url = ajaxUrl.entrypoint + "?r=" + route;
             opts.method = $obj.data("action-method") || "post";
-            opts.data = $obj.serialize();
+            opts.data = data ?? $obj.serialize();
             opts.data += "&sk=" + sysPassApp.sk.get();
 
             // Sets which "select" elements should be updated
@@ -2083,7 +2260,7 @@ sysPass.Actions = function (log) {
                 opts.data += "&" + value.getAttribute("id") + "_update=1";
             });
 
-            sysPassApp.requests.getActionCall(opts, function (json) {
+            return sysPassApp.requests.getActionCall(opts, function (json) {
                 if ($obj.data("action-route") === "configEncryption/saveTemp" && json.data && json.data.temporaryPassword) {
                     sysPassApp.msg.out({status: json.status, description: json.description});
                 } else {
@@ -2102,19 +2279,23 @@ sysPass.Actions = function (log) {
                         log.info("redirect");
 
                         sysPassApp.util.redirect(json.data.url);
+                    } else if (canRefresh?.() === false) {
+                        return;
                     } else if ($obj.data("reload") !== undefined) {
                         log.info('reload');
 
                         setTimeout(function () {
-                            sysPassApp.util.redirect("index.php");
+                            if (canRefresh?.() !== false) {
+                                sysPassApp.util.redirect("index.php");
+                            }
                         }, 2000);
-                    } else if (tabs.state.tab.refresh === true) {
+                    } else if (tab.refresh === true) {
                         log.info("refresh");
 
                         getContent({
-                            r: tabs.state.tab.route,
-                            tabIndex: tabs.state.tab.index
-                        });
+                            r: tab.route,
+                            tabIndex: tab.index
+                        }, undefined, {canApply: canRefresh, refreshPanel: refreshPanel});
                     }
                 }
             });
@@ -2863,6 +3044,7 @@ sysPass.Actions = function (log) {
 
     return {
         getContent: getContent,
+        initAppearanceSaveForms: initAppearanceSaveForms,
         showFloatingBox: showFloatingBox,
         closeFloatingBox: closeFloatingBox,
         appMgmt: appMgmt,

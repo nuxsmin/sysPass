@@ -91,6 +91,7 @@ interface ConfigDataInterface extends JsonSerializable
     public const SESSION_TIMEOUT               = 'sessionTimeout';
     public const SITE_LANG                     = 'siteLang';
     public const SITE_THEME                    = 'siteTheme';
+    public const SITE_THEME_MODE               = 'siteThemeMode';
     public const CONFIG_VERSION                = 'configVersion';
     public const WIKI_ENABLED                  = 'wikiEnabled';
     public const WIKI_FILTER                   = 'wikiFilter';
@@ -365,6 +366,10 @@ interface ConfigDataInterface extends JsonSerializable
     public function getSiteTheme(): string;
 
     public function setSiteTheme(?string $siteTheme): ConfigDataInterface;
+
+    public function getSiteThemeMode(): ?string;
+
+    public function setSiteThemeMode(?string $siteThemeMode): ConfigDataInterface;
 
     public function getConfigVersion(): ?string;
 

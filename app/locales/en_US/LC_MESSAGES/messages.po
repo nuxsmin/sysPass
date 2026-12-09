@@ -7806,3 +7806,27 @@ msgstr "Request password reset"
 #: app/modules/web/themes/material-blue/views/userPassReset/request.inc
 msgid "Back to sign in"
 msgstr "Back to sign in"
+
+msgid "Appearance"
+msgstr "Appearance"
+
+msgid "Light"
+msgstr "Light"
+
+msgid "Dark"
+msgstr "Dark"
+
+msgid "System"
+msgstr "System"
+
+msgid "Invalid appearance mode"
+msgstr "Invalid appearance mode"
+
+msgid "Default appearance"
+msgstr "Default appearance"
+
+msgid "Use site appearance"
+msgstr "Use site appearance"
+
+msgid "Saving settings…"
+msgstr "Saving settings…"

@@ -243,3 +243,31 @@ working-tree evidence only and is never committed. Because it is not CI
 evidence, the discovery selection skips the standard `run-summary.json` /
 `junit.xml` / `upload-manifest.json` retention set; the runner still owns and
 removes the isolated containers.
+
+## Desktop screenshots
+
+Build the current checkout's assets and install the browser harness using the
+prerequisites above. To capture the working tree against a disposable database
+with synthetic fixtures, run from the repository root:
+
+```bash
+bash scripts/ui-screenshots.sh /tmp/syspass-desktop-gallery
+```
+
+Choose a new absolute output directory on each run. The script runs the
+seeded gallery, the installer selection and the synthetic TOTP gallery in
+disposable environments. It writes matched 1440×900 PNGs under `light/` and
+`dark/`. The script verifies the dimensions and matching pairs against the
+capture manifests, then writes an `index.json` and a `.tar.gz` bundle. A
+failed run leaves captured PNGs and completed manifests in the output directory.
+
+The gallery selects the application's appearance in the browser without
+saving preferences. It uses the app's toast API to display success, error,
+warning, info and sticky warning examples. The manifests list the rendered
+views and any failed capture sections.
+
+The seeded selection includes administrator and restricted-user views, a
+synthetic public link, and a reset form driven by a disposable password-reset
+token. The TOTP selection covers challenge, enrollment, recovery, activation
+and administrator reset dialogs. The capture masks displayed credentials,
+public-link hashes, authenticator QR codes and recovery codes.

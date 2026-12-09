@@ -9,6 +9,35 @@ const require = createRequire(import.meta.url);
 require("../../public/js/app-triggers.js");
 require("../../public/js/app-requests.js");
 
+test("pending Appearance forms suppress unchanged-submit feedback", t => {
+    const handlers = {};
+    const form = {
+        attr(name) {
+            return {"aria-busy": "true", "data-appearance-save": "themeMode", "data-hash": "unchanged"}[name];
+        },
+        serialize: () => "themeMode=dark"
+    };
+    const messages = [];
+    const {$, sysPassApp} = globalThis;
+    t.after(() => Object.assign(globalThis, {$, sysPassApp}));
+    globalThis.$ = value => value === form ? form : {
+        on(event, selector, handler) {
+            handlers[event + " " + selector] = handler;
+            return this;
+        }
+    };
+    globalThis.sysPassApp = {
+        util: {hash: {md5: () => "unchanged"}},
+        msg: {ok: message => messages.push(message)},
+        config: {LANG: {55: "No changes"}}
+    };
+
+    globalThis.sysPass.Triggers({info() {}}).bodyHooks();
+    handlers["submit .form-action"].call(form, {preventDefault() {}});
+
+    assert.deepEqual(messages, []);
+});
+
 test("copies the displayed recovery codes exactly and reports clipboard failure", async t => {
     const savedWindow = globalThis.window;
     const savedDollar = globalThis.$;

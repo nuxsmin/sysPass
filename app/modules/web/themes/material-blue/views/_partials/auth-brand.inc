@@ -4,7 +4,12 @@
 /** @var callable $_getvar */
 ?>
 <div class="sp-auth-brand">
-    <img class="sp-auth-logo"
-         src="<?= htmlspecialchars($_getvar('logo_stacked_primary'), ENT_QUOTES) ?>"
-         alt="<?= htmlspecialchars($_getvar('app_name'), ENT_QUOTES) ?>"/>
+    <?php foreach (['light' => 'primary', 'dark' => 'reversed'] as $scheme => $variant): ?>
+        <img class="sp-auth-logo sp-brand-variant--<?= $scheme ?>"
+             src="<?= htmlspecialchars($_getvar('logo_stacked_' . $variant), ENT_QUOTES) ?>"
+             alt="<?= htmlspecialchars($_getvar('app_name'), ENT_QUOTES) ?>"/>
+    <?php endforeach; ?>
+    <?php if (isset($authBrandHeading)): ?>
+        <h1 class="sp-auth-title"><?= htmlspecialchars($authBrandHeading, ENT_QUOTES) ?></h1>
+    <?php endif; ?>
 </div>

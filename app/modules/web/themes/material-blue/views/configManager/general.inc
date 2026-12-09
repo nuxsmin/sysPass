@@ -43,6 +43,7 @@ $ui->rootStart('config-general');
 <form method="post" name="frmConfig" id="frmConfig" class="form-action sp-cfg-form"
       data-onsubmit="config/save"
       data-action-route="configGeneral/save"
+      data-appearance-save="site_theme_mode"
       data-hash="">
 
     <?php
@@ -55,6 +56,7 @@ $ui->rootStart('config-general');
         $ui->button([
             'type' => 'submit',
             'form' => 'frmConfig',
+            'id' => 'btnSave-general',
             'variant' => 'primary',
             'label' => __('Save settings'),
         ]),
@@ -62,6 +64,8 @@ $ui->rootStart('config-general');
     ]);
     ?>
 </form>
+<div role="status" data-appearance-save-status="frmConfig"
+     data-pending-message="<?= htmlspecialchars(__('Saving settings…'), ENT_QUOTES, 'UTF-8') ?>"></div>
 
 <?php
 $ui->rootEnd();

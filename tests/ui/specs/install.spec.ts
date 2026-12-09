@@ -3,6 +3,7 @@ import path from 'node:path';
 import { test, expect } from '../src/session';
 
 import { installPageContract, installShellContract } from '../src/contracts';
+import { captureDesktopPair, desktopViewport } from '../src/desktop-screenshot';
 import { ADMIN_CREDENTIALS, FIXTURE } from '../src/fixture';
 import { getInstallEnvironment } from '../src/install-env';
 import { loginThroughUi } from '../src/login';
@@ -11,6 +12,7 @@ import { ActionTracker } from '../src/readiness';
 const INSTALL_ROUTE = 'install/index';
 const SUBMIT_ROUTE = 'install/install';
 const SCREENSHOT_DIR = process.env.SP_UI_SCREENSHOT_DIR ?? '';
+const GALLERY_DIR = process.env.SP_UI_DESKTOP_GALLERY_DIR;
 
 async function maybeCapture(page: import('@playwright/test').Page, name: string): Promise<void> {
   if (!SCREENSHOT_DIR) {
@@ -72,6 +74,12 @@ test('the normal browser installer page exposes the current required fields', as
     }
 
     await tracker.waitForReady(contract, since);
+
+    if (GALLERY_DIR) {
+      await page.setViewportSize(desktopViewport);
+      const images = await captureDesktopPair(page, GALLERY_DIR, 'installer');
+      fs.writeFileSync(path.join(GALLERY_DIR, 'installer.json'), JSON.stringify({ viewport: desktopViewport, images }, null, 2) + '\n');
+    }
 
     const boot = tracker.getJson('bootstrap/getEnvironment') as BootPayload | undefined;
 
@@ -475,6 +483,13 @@ test('the wizard creates its own database, logs in as the new admin and loads th
       await expect(page.locator('#content')).toBeVisible();
       await expect(page.locator('#searchbox')).toBeVisible();
       await expect(page.locator('#res-content .noRes')).toContainText('No records found');
+      if (GALLERY_DIR) {
+        await page.setViewportSize(desktopViewport);
+        const manifestFile = path.join(GALLERY_DIR, 'installer.json');
+        const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
+        manifest.images.push(...await captureDesktopPair(page, GALLERY_DIR, 'account-search/empty-vault'));
+        fs.writeFileSync(manifestFile, JSON.stringify(manifest, null, 2) + '\n');
+      }
     } finally {
       shellTracker.dispose();
     }

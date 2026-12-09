@@ -32,10 +32,10 @@ sysPass.Theme = function (log) {
      * @type {{complete: ajax.complete}}
      */
     const ajax = {
-        complete: function () {
+        complete: function (preserveFocus) {
             log.info("ajax:complete");
 
-            update();
+            update(preserveFocus);
         }
     };
 
@@ -986,24 +986,26 @@ sysPass.Theme = function (log) {
     /**
      * Triggers an update of the theme components
      */
-    const update = function () {
+    const update = function (preserveFocus = false) {
         log.info("theme:update");
 
         // Actualizar componentes de MDL cargados con AJAX
         componentHandler.upgradeDom();
 
-        $("body").trigger(updateEvent);
+        $("body").trigger(updateEvent, [preserveFocus]);
     };
 
-    /**
-     * Initialization
-     */
-    const init = function () {
+    const setAppearanceMode = function (mode) {
+        document.body.dataset.theme = mode;
+        for (const scheme of ["light", "dark"]) {
+            document.querySelector(`[data-theme-color="${scheme}"]`).media = mode === "auto"
+                ? `(prefers-color-scheme: ${scheme})`
+                : (mode === scheme ? "all" : "not all");
+        }
     };
-
-    init();
 
     return {
+        setAppearanceMode: setAppearanceMode,
         passwordDetect: passwordDetect,
         password: randomPassword,
         update: update,

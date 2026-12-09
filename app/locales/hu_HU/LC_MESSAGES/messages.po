@@ -8005,3 +8005,27 @@ msgstr "%1$d. oldal / %2$d"
 #: app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc:66
 msgid "Sorted by views"
 msgstr "Megtekintések szerint rendezve"
+
+msgid "Appearance"
+msgstr "Megjelenés"
+
+msgid "Light"
+msgstr "Világos"
+
+msgid "Dark"
+msgstr "Sötét"
+
+msgid "System"
+msgstr "Rendszer"
+
+msgid "Invalid appearance mode"
+msgstr "Érvénytelen megjelenési mód"
+
+msgid "Default appearance"
+msgstr "Alapértelmezett megjelenés"
+
+msgid "Use site appearance"
+msgstr "A webhely megjelenésének használata"
+
+msgid "Saving settings…"
+msgstr "Beállítások mentése…"

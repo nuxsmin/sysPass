@@ -144,7 +144,7 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
             $this->sessionAuthCompleted = false;
 
             $userService = $this->createMock(UserService::class);
-            $userService->expects(self::never())->method('updatePreferencesById');
+            $userService->expects(self::never())->method('patchPreferencesById');
             $userService->expects(self::never())->method('create');
             $userService->expects(self::never())->method('delete');
 
@@ -428,15 +428,12 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
         $capturedPrefs = null;
         $userService = $this->createMock(UserService::class);
         $userService->expects(self::once())
-            ->method('updatePreferencesById')
-            ->with(
-                42,
-                self::callback(static function (UserPreferences $prefs) use (&$capturedPrefs): bool {
-                    $capturedPrefs = $prefs;
+            ->method('patchPreferencesById')
+            ->willReturnCallback(function (int $id, array $changes) use (&$capturedPrefs): UserPreferences {
+                self::assertSame(42, $id);
 
-                    return true;
-                })
-            );
+                return $capturedPrefs = new UserPreferences($changes);
+            });
 
         $res = $this->dispatchWeb('post', 'userSettingsGeneral/save', [
             'usertheme' => '../../nonexistent-theme',

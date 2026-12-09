@@ -7808,3 +7808,27 @@ msgstr "Side %1$d af %2$d"
 #: app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc:66
 msgid "Sorted by views"
 msgstr "Sorteret efter visninger"
+
+msgid "Appearance"
+msgstr "Udseende"
+
+msgid "Light"
+msgstr "Lys"
+
+msgid "Dark"
+msgstr "Mørk"
+
+msgid "System"
+msgstr "System"
+
+msgid "Invalid appearance mode"
+msgstr "Ugyldig visningstilstand"
+
+msgid "Default appearance"
+msgstr "Standardudseende"
+
+msgid "Use site appearance"
+msgstr "Brug webstedets udseende"
+
+msgid "Saving settings…"
+msgstr "Gemmer indstillinger…"

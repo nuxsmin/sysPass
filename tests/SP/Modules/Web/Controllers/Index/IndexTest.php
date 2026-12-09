@@ -30,8 +30,12 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use SP\Domain\Core\Context\Context;
+use SP\Domain\Core\Context\SessionContext;
+use SP\Domain\User\Models\UserPreferences;
 use SP\Tests\BodyChecker;
 use SP\Tests\IntegrationTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 
 /**
  * Characterisation tests for the Index web area.
@@ -39,6 +43,13 @@ use SP\Tests\IntegrationTestCase;
 #[Group('integration')]
 final class IndexTest extends IntegrationTestCase
 {
+    private ?string $siteThemeMode = null;
+
+    protected function getConfigData(): array
+    {
+        return parent::getConfigData() + ['getSiteThemeMode' => $this->siteThemeMode];
+    }
+
     #[Test]
     #[BodyChecker('outputCheckerIndex')]
     public function index(): void
@@ -50,6 +61,47 @@ final class IndexTest extends IntegrationTestCase
         IntegrationTestCase::runApp($container);
     }
 
+    #[Test]
+    #[BodyChecker('outputCheckerDarkIndex')]
+    public function indexWithSavedDarkAppearance(): void
+    {
+        $this->siteThemeMode = 'light';
+        $user = $this->getUserDataDto()->mutate(['preferences' => new UserPreferences(['themeMode' => 'dark'])]);
+        $context = $this->createConfiguredStub(SessionContext::class, [
+            'getUserData' => $user,
+            'isLoggedIn' => true,
+            'getAuthCompleted' => true,
+            'getUserProfile' => $this->getUserProfile(),
+        ]);
+        $container = $this->buildContainer(
+            IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'index/index']),
+            [Context::class => $context]
+        );
+
+        IntegrationTestCase::runApp($container);
+    }
+
+    #[Test]
+    #[BodyChecker('outputCheckerDarkIndex')]
+    public function indexInheritsTheSiteAppearance(): void
+    {
+        $this->siteThemeMode = 'dark';
+        $container = $this->buildContainer(
+            IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'index/index'])
+        );
+
+        IntegrationTestCase::runApp($container);
+    }
+
+    private function outputCheckerDarkIndex(string $output): void
+    {
+        $crawler = new Crawler($output);
+        self::assertCount(1, $crawler->filterXPath('//body[@data-theme="dark"]'));
+        self::assertCount(1, $crawler->filterXPath(
+            '//meta[@name="theme-color" and @content="#131B2B" and @media="all"]'
+        ));
+    }
+
     private function outputCheckerIndex(string $output): void
     {
         self::assertStringContainsString('<body', $output);
@@ -59,7 +111,10 @@ final class IndexTest extends IntegrationTestCase
         self::assertStringContainsString('favicon.svg', $output);
         self::assertStringContainsString('icon-180.png', $output);
         self::assertStringContainsString('manifest.webmanifest', $output);
-        self::assertStringContainsString('name="theme-color" content="#3949AB"', $output);
+        $crawler = new Crawler($output);
+        self::assertCount(1, $crawler->filterXPath(
+            '//meta[@name="theme-color" and @content="#FFFFFF" and @media="all"]'
+        ));
         self::assertStringContainsString('sp-header-primary', $output);
         self::assertStringContainsString('syspass-horizontal-reversed.svg', $output);
         self::assertStringContainsString('syspass-symbol-reversed.svg', $output);

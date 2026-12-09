@@ -54,6 +54,7 @@ $userPreferences = $_getvar('userPreferences');
       data-onsubmit="user/saveSettings"
       data-action-route="<?php
       echo $_getvar('route'); ?>"
+      data-appearance-save="themeMode"
       data-reload="1"
       data-hash="">
 
@@ -99,6 +100,16 @@ $userPreferences = $_getvar('userPreferences');
                             echo $theme->getName(); ?></option>
                     <?php
                     endforeach; ?>
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <td class="descField"><label for="settings-theme-mode"><?= __('Appearance') ?></label></td>
+            <td class="valField">
+                <div class="lowres-title"><?= __('Appearance') ?></div>
+                <select name="themeMode" id="settings-theme-mode" size="1"
+                        class="select-box sel-chosen-ns sp-selectize-accessible" data-allow-empty-option="true">
+                    <?php include $this->includePartial('appearance-options'); ?>
                 </select>
             </td>
         </tr>
@@ -309,4 +320,6 @@ $userPreferences = $_getvar('userPreferences');
             </button>
         </li>
     </ul>
+    <div role="status" data-appearance-save-status="frmPreferences"
+         data-pending-message="<?= htmlspecialchars(__('Saving settings…'), ENT_QUOTES, 'UTF-8') ?>"></div>
 </div>

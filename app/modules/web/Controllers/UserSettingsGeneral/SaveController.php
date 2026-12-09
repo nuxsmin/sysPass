@@ -31,8 +31,8 @@ use SP\Domain\Common\Enums\ResponseType;
 use SP\Domain\Core\Events\Event;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Core\LanguageInterface;
-use SP\Domain\User\Dtos\UserDto;
-use SP\Domain\User\Models\UserPreferences;
+use SP\Domain\Core\UI\AppearanceMode;
+use SP\Domain\Http\Method;
 use SP\Domain\User\Ports\UserService;
 use SP\Modules\Web\Controllers\SimpleControllerBase;
 use SP\Modules\Web\Mvc\Controller\SimpleControllerHelper;
@@ -66,16 +66,39 @@ final class SaveController extends SimpleControllerBase
     {
         try {
             $userData = $this->session->getUserData();
+            $appearanceOnly = $this->request->analyzeBool('appearanceOnly');
+            $updatesThemeMode = $appearanceOnly || $this->request->hasParam('themeMode');
+            $themeMode = $updatesThemeMode && $this->request->getMethod() === Method::POST
+                ? $this->request->getRequest()->paramsPost()->get('themeMode')
+                : null;
 
-            $userPreferencesData = $this->getUserPreferencesData($userData);
+            $appearance = AppearanceMode::parse($themeMode);
+            if ($updatesThemeMode && $themeMode !== '' && $appearance === null) {
+                return ActionResponse::error(__u('Invalid appearance mode'));
+            }
 
-            $this->userService->updatePreferencesById($userData->id, $userPreferencesData);
+            $changes = $appearanceOnly ? [] : $this->getGeneralPreferences($userData->id);
+
+            if ($updatesThemeMode) {
+                $changes['themeMode'] = $appearance?->value;
+            }
+
+            $userPreferencesData = $this->userService->patchPreferencesById($userData->id, $changes);
 
             // Save preferences in current session
             $this->session->setUserData($userData->mutate(['preferences' => $userPreferencesData]));
-            $this->language->setLanguage(true);
 
-            return ActionResponse::ok(__u('Preferences updated'));
+            if (!$appearanceOnly) {
+                $this->language->setLanguage(true);
+            }
+
+            $effectiveMode = AppearanceMode::resolve(
+                $userPreferencesData->getThemeMode(),
+                $this->configData->getSiteThemeMode(),
+                authenticated: true,
+            );
+
+            return ActionResponse::ok(__u('Preferences updated'), ['themeMode' => $effectiveMode->value]);
         } catch (Exception $e) {
             processException($e);
 
@@ -88,29 +111,23 @@ final class SaveController extends SimpleControllerBase
         }
     }
 
-    /**
-     * @param UserDto $userData
-     *
-     * @return UserPreferences
-     */
-    private function getUserPreferencesData(UserDto $userData): UserPreferences
+    /** @return array<string, mixed> */
+    private function getGeneralPreferences(int $userId): array
     {
         $theme = $this->request->analyzeString('usertheme', 'material-blue');
 
-        return ($userData->preferences ?? new UserPreferences())->mutate(
-            [
-                'user_id' => $userData->id,
-                'lang' => $this->request->analyzeString('userlang'),
-                'theme' => $theme !== null && $theme !== '' ? $theme : null,
-                'resultsPerPage' => $this->request->analyzeInt('resultsperpage', 12),
-                'accountLink' => $this->request->analyzeBool('account_link', false),
-                'sortViews' => $this->request->analyzeBool('sort_views', false),
-                'topNavbar' => $this->request->analyzeBool('top_navbar', false),
-                'optionalActions' => $this->request->analyzeBool('optional_actions', false),
-                'resultsAsCards' => $this->request->analyzeBool('resultsascards', false),
-                'checkNotifications' => $this->request->analyzeBool('check_notifications', false),
-                'showAccountSearchFilters' => $this->request->analyzeBool('show_account_search_filters', false),
-            ]
-        );
+        return [
+            'user_id' => $userId,
+            'lang' => $this->request->analyzeString('userlang'),
+            'theme' => $theme !== null && $theme !== '' ? $theme : null,
+            'resultsPerPage' => $this->request->analyzeInt('resultsperpage', 12),
+            'accountLink' => $this->request->analyzeBool('account_link', false),
+            'sortViews' => $this->request->analyzeBool('sort_views', false),
+            'topNavbar' => $this->request->analyzeBool('top_navbar', false),
+            'optionalActions' => $this->request->analyzeBool('optional_actions', false),
+            'resultsAsCards' => $this->request->analyzeBool('resultsascards', false),
+            'checkNotifications' => $this->request->analyzeBool('check_notifications', false),
+            'showAccountSearchFilters' => $this->request->analyzeBool('show_account_search_filters', false),
+        ];
     }
 }

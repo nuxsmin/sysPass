@@ -39,6 +39,8 @@ use SP\Domain\Core\Exceptions\SessionTimeout;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Core\Exceptions\ValidationException;
 use SP\Domain\Core\Ports\AppLockHandler;
+use SP\Domain\Core\UI\AppearanceMode;
+use SP\Domain\Http\Method;
 use SP\Domain\Totp\Exceptions\TotpPolicyException;
 use SP\Domain\Totp\UseCases\Dtos\UpdateTotpPolicyCommand;
 use SP\Domain\Totp\UseCases\UpdateTotpPolicyUseCase;
@@ -73,6 +75,20 @@ final class SaveController extends ConfigSaveControllerBase
     public function saveAction(): ActionResponse
     {
         $configData = $this->config->getConfigData();
+        $updatesSiteThemeMode = $this->request->hasParam('site_theme_mode');
+        $appearance = null;
+        if ($updatesSiteThemeMode) {
+            $mode = $this->request->getMethod() === Method::POST
+                ? $this->request->getRequest()->paramsPost()->get('site_theme_mode')
+                : null;
+            $appearance = AppearanceMode::parse($mode);
+            if ($mode !== 'default' && $appearance === null) {
+                return ActionResponse::error(__u('Invalid appearance mode'));
+            }
+
+            $configData->setSiteThemeMode($appearance?->value);
+        }
+
         $eventMessage = EventMessage::build();
 
         $this->handleGeneralConfig($configData);
@@ -117,6 +133,16 @@ final class SaveController extends ConfigSaveControllerBase
             }
 
             return ActionResponse::ok(__u('Configuration updated'), ['url' => 'index.php?r=login/index']);
+        }
+
+        if ($response->status === ResponseStatus::OK && $updatesSiteThemeMode) {
+            $effectiveMode = AppearanceMode::resolve(
+                $this->session->getUserData()->preferences?->getThemeMode(),
+                $appearance?->value,
+                authenticated: true,
+            );
+
+            return ActionResponse::ok(__u('Configuration updated'), ['themeMode' => $effectiveMode->value]);
         }
 
         return $response;

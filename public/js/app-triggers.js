@@ -102,6 +102,7 @@ sysPass.Triggers = function (log) {
             syncDescription();
         });
         selectize.on("change", syncDescription);
+        selectize.on("item_add", syncDescription);
         syncDescription();
     };
 
@@ -127,7 +128,8 @@ sysPass.Triggers = function (log) {
                 if ($selectBoxAddIcon.length === 1) {
                     $wrapper.append($selectBoxAddIcon);
                 }
-                if ($input.hasClass("sp-selectize-bordered") || $input.closest(".sp-cfg, .sp-config-import").length > 0) {
+                if ($input.hasClass("sp-selectize-bordered") || $input.hasClass("sp-selectize-accessible")
+                    || $input.closest(".sp-cfg, .sp-config-import").length > 0) {
                     makeAssignmentSelectorAccessible(this);
                 }
             }
@@ -136,6 +138,10 @@ sysPass.Triggers = function (log) {
         $container.find(".select-box").each(function (e) {
             const $this = $(this);
             const self_options = {};
+
+            if ($this.data("allow-empty-option") === true) {
+                self_options.allowEmptyOption = true;
+            }
 
             if ($this.data("create") === true) {
                 self_options.create = true;
@@ -221,6 +227,10 @@ sysPass.Triggers = function (log) {
      */
     const handleFormAction = function ($obj) {
         log.info("formAction");
+
+        if ($obj.attr("data-appearance-save") && $obj.attr("aria-busy") === "true") {
+            return false;
+        }
 
         const lastHash = $obj.attr("data-hash");
         const currentHash = sysPassApp.util.hash.md5($obj.serialize());
@@ -1352,8 +1362,12 @@ sysPass.Triggers = function (log) {
             $this.submit();
         }).on("click", ".btn-popup-close", function (e) {
             $.magnificPopup.close();
-        }).on("theme:update", function () {
+        }).on("theme:update", function (event, preserveFocus) {
             log.debug("on:theme:update");
+
+            if (preserveFocus) {
+                return;
+            }
 
             const $box = $("#box-popup");
 
@@ -1527,6 +1541,7 @@ sysPass.Triggers = function (log) {
             initializeTags($container);
 
             sysPassApp.triggers.updateFormHash($container);
+            sysPassApp.actions?.initAppearanceSaveForms?.($container);
         },
         datatabs: function () {
             log.info("views:datatabs");

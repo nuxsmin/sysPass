@@ -4,6 +4,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import jsQR from 'jsqr';
 import { authenticatorCode } from '../src/authenticator-code.cjs';
+import { captureDesktopPair, desktopViewport } from '../src/desktop-screenshot';
 import { ADMIN_CREDENTIALS, DEMO_CREDENTIALS, FIXTURE, RESTRICTED_CREDENTIALS, type FixtureCredential } from '../src/fixture';
 
 const provider = process.env.SP_UI_TOTP_PROVIDER ?? 'browser';
@@ -441,6 +442,145 @@ async function submitRecoveryForm(page: Page, button: string, fields: Record<str
   expect(cacheControl.split(',').map(directive => directive.trim())).toContain('no-store');
   return headers;
 }
+
+test('capture synthetic Web authenticator views @desktop-gallery', async ({ browser, baseURL }) => {
+  const directory = process.env.SP_UI_DESKTOP_GALLERY_DIR;
+  test.skip(!directory || provider !== 'browser', 'Requires the trusted HTTP gallery fixture');
+  test.setTimeout(180_000);
+  if (!baseURL || !directory || process.env.SP_UI_TOTP_AUTH !== '1') {
+    throw new Error('Missing runner-owned TOTP gallery environment');
+  }
+
+  const images: string[] = [];
+  const capture = async (page: Page, name: string, marker: Locator) => {
+    await expect(marker).toBeVisible();
+    await marker.scrollIntoViewIfNeeded();
+    images.push(...await captureDesktopPair(page, directory, `totp/${name}`));
+  };
+  const withUser = async (
+    { login, password }: Pick<FixtureCredential, 'login' | 'password'>,
+    action: (page: Page) => Promise<void>,
+  ) => {
+    const context = await browser.newContext({
+      baseURL,
+      viewport: desktopViewport,
+      httpCredentials: { username: login, password },
+    });
+    try {
+      await action(await context.newPage());
+    } finally {
+      await context.close();
+    }
+  };
+  const openSecurity = async (page: Page) => {
+    await page.goto('/index.php?r=userSettingsManager/index&tab=security');
+    await page.waitForFunction("typeof sysPassApp !== 'undefined' && Object.isFrozen(sysPassApp)");
+    const security = page.getByRole('tabpanel', { name: 'Security' });
+    await expect(security).toBeVisible();
+    return security;
+  };
+
+  await test.step('Capture sign-in methods, enabled settings and administrator dialogs', async () => {
+    await withUser(ADMIN_CREDENTIALS, async page => {
+      await primaryLogin(page);
+      const code = page.locator('input[name="verificationCode"]');
+      const method = page.locator('select[name="action"]');
+      await capture(page, 'challenge', code);
+      await method.selectOption('recover');
+      await capture(page, 'recovery-code-sign-in', code);
+      await method.selectOption('authenticator');
+      await submitRecoveryForm(page, 'Sign in', { verificationCode: authenticatorCode(FIXTURE.totpSeed) });
+      await page.waitForURL(/r=index$/);
+
+      const security = await openSecurity(page);
+      const regenerate = security.getByRole('button', { name: 'Regenerate recovery codes' });
+      await capture(page, 'security-enrolled', security.getByRole('heading', { name: 'Authenticator', exact: true }));
+      await regenerate.click();
+      const regeneration = page.getByRole('dialog', { name: 'Regenerate recovery codes?' });
+      await capture(page, 'regenerate-codes-confirmation', regeneration);
+      await regeneration.getByRole('button', { name: 'Cancel' }).click();
+
+      await page.locator('#btn-5002').click();
+      const row = page.locator(`#data-table-tblUsers tr[data-item-id="${FIXTURE.ids.users.demo}"]`);
+      const menu = row.getByRole('button', { name: `Security actions for ${DEMO_CREDENTIALS.login}` });
+      await menu.click();
+      const reset = row.getByRole('button', { name: 'Reset authenticator' });
+      await capture(page, 'administrator-security-actions', reset);
+      await row.getByRole('button', { name: 'Revoke recovery codes' }).click();
+      const confirmation = page.getByRole('dialog');
+      await capture(page, 'administrator-revoke-confirmation', confirmation);
+      await confirmation.getByRole('button', { name: 'Cancel' }).click();
+      await menu.click();
+      await row.getByRole('button', { name: 'Disable authenticator' }).click();
+      await capture(page, 'administrator-disable-confirmation', confirmation);
+      await confirmation.getByRole('button', { name: 'Cancel' }).click();
+      await menu.click();
+      await reset.click();
+      await capture(page, 'administrator-reset-confirmation', confirmation);
+      await confirmation.getByRole('button', { name: 'Reset authenticator' }).click();
+      await expect(row.getByText('Setup pending', { exact: true })).toBeVisible();
+    });
+  });
+
+  await test.step('Capture required authenticator setup after administrator reset', async () => {
+    await withUser(DEMO_CREDENTIALS, async page => {
+      await submitPrimary(page, DEMO_CREDENTIALS, 'enrollment');
+      await capture(page, 'required-enrollment', page.getByRole('button', { name: 'Set up a new authenticator' }));
+      await submitRecoveryForm(page, 'Set up a new authenticator');
+      const qr = page.getByRole('img', { name: 'Authenticator setup QR code' });
+      await capture(page, 'required-enrollment-qr', qr);
+      const seed = await scanAuthenticatorQr(page);
+      await submitRecoveryForm(page, 'Confirm authenticator', { totpCode: authenticatorCode(seed) });
+      await capture(page, 'required-enrollment-recovery-codes', page.getByRole('heading', { name: 'Save your recovery codes' }));
+    });
+  });
+
+  await test.step('Capture inline enrollment and recovery-code sign-in', async () => {
+    let recoveryCode = '';
+    await withUser(FIXTURE.trustedHttpLogout, async page => {
+      await page.goto('/index.php?r=login/index');
+      await page.waitForURL(/r=index$/);
+      const security = await openSecurity(page);
+      await capture(page, 'inline-enrollment', security.getByRole('heading', { name: 'Enable authenticator' }));
+      await submitRecoveryForm(page, 'Enable authenticator', { enrollPassword: FIXTURE.trustedHttpLogout.password });
+      const qr = security.getByRole('img', { name: 'Authenticator setup QR code' });
+      await capture(page, 'inline-enrollment-qr', qr);
+      const seed = await scanAuthenticatorQr(page);
+      await submitRecoveryForm(page, 'Confirm authenticator', { totpCode: authenticatorCode(seed) });
+      await capture(page, 'inline-enrollment-recovery-codes', security.getByRole('heading', { name: 'New recovery codes' }));
+      recoveryCode = (await security.locator('li code').first().textContent()) ?? '';
+    });
+    expect(recoveryCode.length).toBeGreaterThan(0);
+    await withUser(FIXTURE.trustedHttpLogout, async page => {
+      await page.goto('/index.php?r=login/index');
+      await page.waitForURL(/r=login(?:%2F|\/)challenge/);
+      await submitRecoveryForm(page, 'Sign in with a recovery code', { recoveryCode });
+      await page.waitForURL(/r=index$/);
+      await capture(page, 'recovery-notice', shellRecoveryNotice(page));
+      await shellRecoveryNotice(page).getByRole('button', { name: 'Open Security' }).click();
+      const security = page.getByRole('tabpanel', { name: 'Security' });
+      await capture(page, 'recovery-security', security.locator('[data-totp-recovery-notice]'));
+      await submitRecoveryForm(page, 'Replace authenticator');
+      await capture(page, 'replacement-qr', security.getByRole('img', { name: 'Authenticator setup QR code' }));
+    });
+  });
+
+  await test.step('Capture activation of a preserved authenticator', async () => {
+    await withUser(FIXTURE.trustedHttpActivation, async page => {
+      await page.goto('/index.php?r=login/index');
+      await page.waitForURL(/r=index$/);
+      const security = await openSecurity(page);
+      await capture(page, 'activate-authenticator', security.getByRole('heading', { name: 'Activate authenticator' }));
+      await submitRecoveryForm(page, 'Activate authenticator', {
+        enrollPassword: FIXTURE.trustedHttpActivation.password,
+        totpCode: authenticatorCode(FIXTURE.totpSeed),
+      });
+      await capture(page, 'activate-authenticator-recovery-codes', security.getByRole('heading', { name: 'New recovery codes' }));
+    });
+  });
+
+  await writeFile(join(directory, 'totp.json'), JSON.stringify({ viewport: desktopViewport, images, failed: [] }, null, 2) + '\n');
+});
 
 async function verifyInlineRegenerationFailures(page: Page): Promise<void> {
   const region = page.getByRole('region', { name: 'Recovery codes', exact: true });
@@ -1916,9 +2056,9 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
   await expect(page.getByRole('heading', { name: 'Two-factor verification' })).toBeVisible();
   await expectRecoveryStylesheets(page);
   await expect(page.locator('#box-login')).toBeVisible();
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(245, 246, 252)');
-  await expect(page.locator('.sp-auth-logo')).toHaveJSProperty('complete', true);
-  await expect.poll(() => page.locator('.sp-auth-logo').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(page.locator('.sp-auth-logo:visible')).toHaveJSProperty('complete', true);
+  await expect.poll(() => page.locator('.sp-auth-logo:visible').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
   await expect(page.locator('input[name="user"]')).toHaveCount(provider === 'ldap' ? 1 : 0);
   await expect(page.locator('input[name="pass"]')).toHaveCount(provider === 'ldap' ? 1 : 0);
   await expect(page.getByText('Additional unlock credentials')).toHaveCount(0);
@@ -2420,6 +2560,12 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
     await submitRecoveryForm(enrollmentPage, 'Set up a new authenticator', {}, DEMO_CREDENTIALS);
     await expectRecoveryStylesheets(enrollmentPage);
     await expect(enrollmentPage.locator('script')).toHaveCount(0);
+    const enrollmentBody = enrollmentPage.locator('body.sp-app');
+    const enrollmentLogo = enrollmentPage.locator('.sp-auth-logo:visible');
+    await expect(enrollmentBody).toHaveAttribute('data-theme', 'auto');
+    await enrollmentPage.emulateMedia({ colorScheme: 'dark' });
+    await expect(enrollmentLogo).toHaveAttribute('src', /syspass-stacked-reversed\.svg$/);
+    await enrollmentPage.emulateMedia({ colorScheme: null });
     await expect(enrollmentPage.locator('input[name="pass"]')).toHaveCount(0);
     await expect(enrollmentPage.locator('main code')).toHaveCount(0);
     const resetSeed = await scanAuthenticatorQr(enrollmentPage);
@@ -2503,34 +2649,17 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
     await expect(continueLink).toHaveCSS('outline-width', '3px');
     await captureRecoveryCodes(enrollmentPage, '05-keyboard-focus');
 
-    const tokensPath = join(import.meta.dirname, '../../../app/modules/web/themes/material-blue/tokens/tokens.json');
-    const { themes: { dark } } = JSON.parse(await readFile(tokensPath, 'utf8'));
-    const preview = await enrollmentPage.addStyleTag({ content: `
-      body.login.sp-app[data-theme="dark"] {
-        ${Object.entries(dark).map(([name, value]) => `--sp-${name.replaceAll('_', '-')}: ${value};`).join('\n')}
-        background-color: var(--sp-background);
-      }
-      body.login[data-theme="dark"] #box-pub-noheader .box-form {
-        background-color: var(--sp-background);
-        border-color: var(--sp-border);
-      }
-    ` });
-    const logo = enrollmentPage.locator('.sp-auth-logo');
-    const lightLogo = (await logo.getAttribute('src'))!;
-    await enrollmentPage.locator('body').evaluate(body => { body.dataset.theme = 'dark'; });
-    await logo.evaluate((image: HTMLImageElement) => {
-      image.src = image.src.replace('stacked-primary.svg', 'stacked-reversed.svg');
-      return image.decode();
-    });
+    await expect(enrollmentBody).toHaveAttribute('data-theme', 'light');
+    await enrollmentBody.evaluate(body => { body.dataset.theme = 'dark'; });
+    await expect(enrollmentLogo).toHaveAttribute('src', /syspass-stacked-reversed\.svg$/);
     await enrollmentPage.setViewportSize({ width: 1440, height: 900 });
     await expect(recoveryList).toHaveCSS('background-color', 'rgb(28, 41, 64)');
     await expect(continueLink).toBeFocused();
-    await expect(continueLink).toHaveCSS('background-color', 'rgb(184, 195, 255)');
+    await expect(continueLink).toHaveCSS('background-color', 'rgb(199, 209, 255)');
+    await expect(continueLink).toHaveCSS('outline-color', 'rgb(184, 195, 255)');
     await expect(continueLink).toHaveCSS('color', 'rgb(19, 27, 43)');
     await captureRecoveryCodes(enrollmentPage, '02-enrollment-dark-token-preview');
-    await logo.evaluate((image: HTMLImageElement, src) => { image.src = src; }, lightLogo);
-    await enrollmentPage.locator('body').evaluate(body => { body.dataset.theme = 'light'; });
-    await preview.evaluate(style => style.parentNode?.removeChild(style));
+    await enrollmentBody.evaluate(body => { body.dataset.theme = 'light'; });
     await enrollmentPage.setViewportSize(originalViewport);
 
     await enrollmentPage.keyboard.press('Enter');

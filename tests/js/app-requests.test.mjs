@@ -241,6 +241,21 @@ test("a declined view response leaves the current content and history in place",
     assert.deepEqual(ctx.record.contentHtml, []);
 });
 
+test("HTML completion can preserve focus during a panel refresh", function () {
+    const {requests, record, sysPassApp} = setupRequests();
+    const focusOptions = [];
+    sysPassApp.theme.ajax.complete = preserveFocus => focusOptions.push(preserveFocus);
+    for (const preserveFocus of [false, true]) {
+        const opts = requests.getRequestOpts();
+        opts.type = "html";
+        opts.preserveFocus = preserveFocus;
+        requests.getActionCall(opts, () => {});
+        record.ajaxCalls.at(-1).config.complete({});
+    }
+
+    assert.deepEqual(focusOptions, [false, true]);
+});
+
 test("getActionCall intercepts JSON status 10, logs out once, skips history and callbackOk", function () {
     const ctx = setupRequests();
     const opts = ctx.requests.getRequestOpts();

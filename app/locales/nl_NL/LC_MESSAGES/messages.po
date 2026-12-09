@@ -7739,3 +7739,27 @@ msgstr "Pagina %1$d van %2$d"
 #: app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc:66
 msgid "Sorted by views"
 msgstr "Gesorteerd op weergaven"
+
+msgid "Appearance"
+msgstr "Weergave"
+
+msgid "Light"
+msgstr "Licht"
+
+msgid "Dark"
+msgstr "Donker"
+
+msgid "System"
+msgstr "Systeem"
+
+msgid "Invalid appearance mode"
+msgstr "Ongeldige weergavemodus"
+
+msgid "Default appearance"
+msgstr "Standaardweergave"
+
+msgid "Use site appearance"
+msgstr "Weergave van de site gebruiken"
+
+msgid "Saving settings…"
+msgstr "Instellingen opslaan…"

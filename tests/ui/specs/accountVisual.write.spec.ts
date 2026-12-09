@@ -79,6 +79,25 @@ test('new account layout and controls', async ({ sessionPage: { page, context, s
       await control.fill(itemName);
       await page.locator('.selectize-dropdown:visible').getByText(itemName, { exact: true }).click();
       await expect(page.locator(`#${dest} + .selectize-control .item`).filter({ hasText: itemName })).toBeVisible();
+      if (dest === 'tags') {
+        const chip = page.locator('#tags + .selectize-control .item').filter({ hasText: itemName });
+        for (const [mode, accent, background] of [
+          ['light', 'rgb(57, 73, 171)', 'rgb(255, 255, 255)'],
+          ['dark', 'rgb(174, 187, 255)', 'rgb(19, 27, 43)'],
+        ] as const) {
+          await page.locator('body.sp-app').evaluate((body, value) => { body.dataset.theme = value; }, mode);
+          await control.focus();
+          await expect(chip).not.toHaveClass(/\bactive\b/);
+          await control.press('Shift+ArrowLeft');
+          await expect(chip).toHaveClass(/\bactive\b/);
+          await expect(chip).toHaveCSS('background-color', background);
+          await expect(chip).toHaveCSS('color', accent);
+          await expect(chip).toHaveCSS('outline-color', accent);
+          await expect(chip).toHaveCSS('outline-width', '2px');
+          await page.locator('#name').focus();
+        }
+        await page.locator('body.sp-app').evaluate(body => { body.dataset.theme = 'light'; });
+      }
     }
     const parent = page.locator('#parent_account_id + .selectize-control input');
     await parent.fill(FIXTURE.names.parentAccount);
@@ -547,10 +566,57 @@ test('populated account listing handles long values, multiple tags, properties, 
     const viewPassResp = page.waitForResponse((res) => new URL(res.url()).searchParams.get('r')?.startsWith('account/viewPass') ?? false);
     await syntheticRow.locator('button[data-action-route="account/viewPass"]').click();
     expect((await (await viewPassResp).json()).status).toBe('OK');
-    await expect(page.locator('#box-popup')).toBeVisible();
-    await expect(page.locator('#box-popup .dialog-pass-text')).toContainText('Synthetic!Populated42');
+    const passwordDialog = page.locator('#box-popup');
+    await expect(passwordDialog).toBeVisible();
+    await expect(passwordDialog.locator('.dialog-pass-text')).toContainText('Synthetic!Populated42');
+    for (const [mode, width] of [['light', 1440], ['dark', 1440], ['dark', 375]] as const) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.locator('body.sp-app').evaluate((body, theme) => { body.dataset.theme = theme; }, mode);
+      await page.keyboard.press('Tab');
+      for (const label of ['Copy Username', 'Copy Password']) {
+        const button = passwordDialog.getByTitle(label, { exact: true });
+        await expect(button).toBeVisible();
+        await button.focus();
+        await expect(async () => {
+          const contrast = await button.evaluate((element) => {
+            const buttonStyle = getComputedStyle(element);
+            const popupBackground = getComputedStyle(element.closest('#box-popup')!).backgroundColor;
+            const iconColor = getComputedStyle(element.querySelector('.material-icons')!).color;
+            const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+            const luminance = (...colors: string[]) => {
+              canvas.clearRect(0, 0, 1, 1);
+              for (const color of colors) {
+                canvas.fillStyle = color;
+                canvas.fillRect(0, 0, 1, 1);
+              }
+              const [r, g, b] = Array.from(canvas.getImageData(0, 0, 1, 1).data).map((byte) => {
+                const channel = byte / 255;
+                return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+              });
+              return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+            };
+            const ratio = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+            const buttonBackground = [popupBackground, buttonStyle.backgroundColor];
+            const background = luminance(...buttonBackground);
+            return {
+              text: ratio(luminance(...buttonBackground, buttonStyle.color), background),
+              icon: ratio(luminance(...buttonBackground, iconColor), background),
+              outline: element.matches(':focus-visible') && parseFloat(buttonStyle.outlineWidth) > 0
+                && buttonStyle.outlineStyle !== 'none'
+                ? ratio(luminance(popupBackground, buttonStyle.outlineColor), luminance(popupBackground)) : 0,
+            };
+          });
+          const description = `${label}, ${mode}, ${width}px`;
+          expect(contrast.text, `Text contrast (${description})`).toBeGreaterThanOrEqual(4.5);
+          expect(contrast.icon, `Icon contrast (${description})`).toBeGreaterThanOrEqual(3);
+          expect(contrast.outline, `Focus contrast (${description})`).toBeGreaterThanOrEqual(3);
+        }).toPass({ timeout: 3000 });
+      }
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.locator('body.sp-app').evaluate((body) => { body.dataset.theme = 'light'; });
     await page.keyboard.press('Escape');
-    await expect(page.locator('#box-popup')).toHaveCount(0);
+    await expect(passwordDialog).toHaveCount(0);
 
     const copyPassResp = page.waitForResponse((res) => new URL(res.url()).searchParams.get('r')?.startsWith('account/copyPass') ?? false);
     await syntheticRow.locator('button[data-action-route="account/copyPass"]').click();

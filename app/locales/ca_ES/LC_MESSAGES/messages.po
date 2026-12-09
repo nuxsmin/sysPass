@@ -7306,3 +7306,27 @@ msgstr "Pàgina %1$d de %2$d"
 #: app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc:66
 msgid "Sorted by views"
 msgstr "Ordenats per visualitzacions"
+
+msgid "Appearance"
+msgstr "Aparença"
+
+msgid "Light"
+msgstr "Clar"
+
+msgid "Dark"
+msgstr "Fosc"
+
+msgid "System"
+msgstr "Sistema"
+
+msgid "Invalid appearance mode"
+msgstr "Mode d’aparença no vàlid"
+
+msgid "Default appearance"
+msgstr "Aparença predeterminada"
+
+msgid "Use site appearance"
+msgstr "Utilitza l’aparença del lloc"
+
+msgid "Saving settings…"
+msgstr "S’està desant la configuració…"
