@@ -78,6 +78,39 @@ final class UserPassResetTest extends IntegrationTestCase
     }
 
     #[Test]
+    #[DataProvider('unavailableResetCases')]
+    public function unavailableResetEmitsOneWarningAndBackButton(string $route, bool $mailEnabled): void
+    {
+        $this->mailEnabled = $mailEnabled;
+        $container = $this->buildContainer(self::buildRequest('get', 'index.php', ['r' => $route]));
+
+        ob_start();
+        try {
+            self::runApp($container);
+        } finally {
+            $output = (string) ob_get_clean();
+        }
+
+        self::assertSame(200, (int) $container->get(\Klein\Response::class)->code());
+        self::assertSame(1, substr_count($output, 'Option unavailable'));
+        self::assertSame(1, substr_count($output, 'id="btnBack"'));
+        self::assertStringNotContainsString('id="frmUserPassReset"', $output);
+
+        $document = new \DOMDocument();
+        $document->loadHTML('<?xml encoding="UTF-8">' . $output, LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new \DOMXPath($document);
+        $back = '//button[@id="btnBack"]';
+        self::assertContains('sp-btn-secondary', explode(' ', $xpath->evaluate("string($back/@class)")));
+        self::assertSame('true', $xpath->evaluate("string($back/i/@aria-hidden)"));
+    }
+
+    public static function unavailableResetCases(): iterable
+    {
+        yield 'missing parameter' => ['userPassReset/reset', true];
+        yield 'mail disabled' => ['userPassReset/reset/abc123', false];
+    }
+
+    #[Test]
     #[BodyChecker('checkRequested')]
     public function saveRequest(): void
     {

@@ -43,7 +43,7 @@ final class ResetController extends ControllerBase
         if ($hash !== null && $this->configData->isMailEnabled()) {
             $this->view->assign('hash', $hash);
         } else {
-            ErrorUtil::showErrorInView($this->view, self::ERR_UNAVAILABLE, true, 'reset');
+            ErrorUtil::showErrorInView($this->view, self::ERR_UNAVAILABLE, false, 'reset');
         }
 
         return ActionResponse::ok($this->render());

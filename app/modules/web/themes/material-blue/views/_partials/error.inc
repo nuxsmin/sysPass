@@ -64,10 +64,9 @@ use function SP\__;
     <?php
     if (!$_getvar('skipBackButton')): ?>
         <div class="buttons">
-            <button id="btnBack"
-                    class="btn-back mdl-button mdl-js-button mdl-button--raised mdl-button--accent">
-                <i class="material-icons"
-                   title="<?php echo __('Back'); ?>"><?php echo $icons->back()->getIcon(); ?></i>
+            <button id="btnBack" type="button"
+                    class="btn-back mdl-button mdl-js-button sp-btn-secondary">
+                <i class="material-icons" aria-hidden="true"><?php echo $icons->back()->getIcon(); ?></i>
                 <?php
                 echo __('Back'); ?>
             </button>
