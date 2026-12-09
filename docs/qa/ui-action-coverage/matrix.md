@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 59 original inventory entries, 43 additional entries, 237 binding records and 162 resolved controller mappings out of 162 action records.
 
-1365 scenarios, 1365 verification requirements and 795 assertion-mapped test cases.
+1365 scenarios, 1365 verification requirements and 797 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,8 +34,8 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 832 | 1197 | 69.5% | 832 | 123 | 0 | 136 | 106 | 0 | 79 | 89 | 0 |
-| Execution-verified requirements | 832 | 1197 | 69.5% | 832 | 123 | 0 | 136 | 106 | 0 | 79 | 89 | 0 |
+| All requirements | 834 | 1197 | 69.7% | 834 | 121 | 0 | 136 | 106 | 0 | 79 | 89 | 0 |
+| Execution-verified requirements | 834 | 1197 | 69.7% | 834 | 121 | 0 | 136 | 106 | 0 | 79 | 89 | 0 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts | 187 | 233 | 80.3% | 187 | 10 | 0 | 16 | 20 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 24 | 24 | 100.0% | 24 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -46,23 +46,23 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
 | module / configuration | 0 | 33 | 0.0% | 0 | 18 | 0 | 9 | 6 | 0 | 10 | 0 | 0 |
 | module / shared | 22 | 83 | 26.5% | 22 | 32 | 0 | 15 | 14 | 0 | 15 | 15 | 0 |
-| module / shell | 30 | 76 | 39.5% | 30 | 10 | 0 | 9 | 27 | 0 | 0 | 8 | 0 |
+| module / shell | 32 | 76 | 42.1% | 32 | 8 | 0 | 9 | 27 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 19 | 145 | 13.1% | 19 | 66 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | priority / P1 | 646 | 686 | 94.2% | 646 | 2 | 0 | 9 | 29 | 0 | 0 | 55 | 0 |
-| priority / P2 | 112 | 225 | 49.8% | 112 | 12 | 0 | 51 | 50 | 0 | 0 | 15 | 0 |
+| priority / P2 | 114 | 225 | 50.7% | 114 | 10 | 0 | 51 | 50 | 0 | 0 | 15 | 0 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
 | testing_layer / browser_wiring | 294 | 426 | 69.0% | 294 | 12 | 0 | 63 | 57 | 0 | 62 | 31 | 0 |
 | testing_layer / browser_write | 67 | 72 | 93.1% | 67 | 1 | 0 | 4 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 7 | 16 | 43.8% | 7 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 172 | 217 | 79.3% | 172 | 11 | 0 | 31 | 3 | 0 | 0 | 20 | 0 |
-| testing_layer / php_http | 290 | 464 | 62.5% | 290 | 93 | 0 | 35 | 46 | 0 | 0 | 24 | 0 |
+| testing_layer / php_http | 292 | 464 | 62.9% | 292 | 91 | 0 | 35 | 46 | 0 | 0 | 24 | 0 |
 | testing_layer / php_unit | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_fields | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_stored_credential | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / audit | 53 | 68 | 77.9% | 53 | 0 | 0 | 12 | 3 | 0 | 0 | 8 | 0 |
-| scenario_type / authorization | 107 | 155 | 69.0% | 107 | 33 | 0 | 15 | 0 | 0 | 0 | 7 | 0 |
+| scenario_type / authorization | 108 | 155 | 69.7% | 108 | 32 | 0 | 15 | 0 | 0 | 0 | 7 | 0 |
 | scenario_type / cancel | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 |
 | scenario_type / client_error | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / client_payload | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -89,12 +89,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 242 | 347 | 69.7% | 242 | 55 | 0 | 43 | 7 | 0 | 31 | 15 | 0 |
+| scenario_type / success | 243 | 347 | 70.0% | 243 | 54 | 0 | 43 | 7 | 0 | 31 | 15 | 0 |
 | scenario_type / transport | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| php_http / success | 114 | 155 | 73.5% | 114 | 38 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
+| php_http / success | 115 | 155 | 74.2% | 115 | 37 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 68 | 152 | 44.7% | 68 | 22 | 0 | 17 | 45 | 0 | 0 | 10 | 0 |
 | browser_wiring / success | 126 | 181 | 69.6% | 126 | 11 | 0 | 37 | 7 | 0 | 31 | 8 | 0 |
 | browser_wiring / rejection | 100 | 177 | 56.5% | 100 | 1 | 0 | 26 | 50 | 0 | 31 | 10 | 0 |
@@ -142,8 +142,8 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-NAV-NEW-ACCOUNT | shell | UI-NAV-NEW-ACCOUNT-B-DRAWER · #btn-drawer-4 | ACT-GET-ACCOUNT-CREATE | covered | partial | covered | undefined | partial | P1 | GAP-ACT-GET-ACCOUNT-CREATE-REJECTION-PHP-HTTP GAP-UI-NAV-NEW-ACCOUNT-B-DRAWER-REJECTION-BROWSER-WIRING |
 | UI-NAV-NOTIFICATIONS | shell | UI-NAV-NOTIFICATIONS-B-HEADER · #notifications | ACT-GET-NOTIFICATION-INDEX | covered | partial | covered | undefined | partial | P2 | GAP-ACT-GET-NOTIFICATION-INDEX-REJECTION-PHP-HTTP GAP-ACT-GET-NOTIFICATION-INDEX-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-NOTIFICATIONS-B-HEADER-REJECTION-BROWSER-WIRING |
 | UI-NAV-NOTIFICATIONS | shell | UI-NAV-NOTIFICATIONS-B-DRAWER · #notifications-drawer | ACT-GET-NOTIFICATION-INDEX | covered | partial | covered | undefined | partial | P2 | GAP-ACT-GET-NOTIFICATION-INDEX-REJECTION-PHP-HTTP GAP-ACT-GET-NOTIFICATION-INDEX-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-NOTIFICATIONS-B-DRAWER-REJECTION-BROWSER-WIRING |
-| UI-NAV-USER-PREFS | shell | UI-NAV-USER-PREFS-B-HEADER · #btnPrefs | ACT-GET-USERSETTINGSMANAGER-INDEX | partial | partial | partial | undefined | partial | P2 | GAP-ACT-GET-USERSETTINGSMANAGER-INDEX-SUCCESS-PHP-HTTP GAP-ACT-GET-USERSETTINGSMANAGER-INDEX-REJECTION-PHP-HTTP GAP-ACT-GET-USERSETTINGSMANAGER-INDEX-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-USER-PREFS-B-HEADER-SUCCESS-BROWSER-WIRING GAP-UI-NAV-USER-PREFS-B-HEADER-REJECTION-BROWSER-WIRING |
-| UI-NAV-USER-PREFS | shell | UI-NAV-USER-PREFS-B-DRAWER · .mdl-layout__drawer [data-onclick="user/showSettings"] | ACT-GET-USERSETTINGSMANAGER-INDEX | partial | partial | missing | undefined | partial | P2 | GAP-ACT-GET-USERSETTINGSMANAGER-INDEX-SUCCESS-PHP-HTTP GAP-ACT-GET-USERSETTINGSMANAGER-INDEX-REJECTION-PHP-HTTP GAP-ACT-GET-USERSETTINGSMANAGER-INDEX-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-USER-PREFS-B-DRAWER-SUCCESS-BROWSER-WIRING GAP-UI-NAV-USER-PREFS-B-DRAWER-REJECTION-BROWSER-WIRING |
+| UI-NAV-USER-PREFS | shell | UI-NAV-USER-PREFS-B-HEADER · #btnPrefs | ACT-GET-USERSETTINGSMANAGER-INDEX | covered | partial | partial | undefined | partial | P2 | GAP-ACT-GET-USERSETTINGSMANAGER-INDEX-REJECTION-PHP-HTTP GAP-UI-NAV-USER-PREFS-B-HEADER-SUCCESS-BROWSER-WIRING GAP-UI-NAV-USER-PREFS-B-HEADER-REJECTION-BROWSER-WIRING |
+| UI-NAV-USER-PREFS | shell | UI-NAV-USER-PREFS-B-DRAWER · .mdl-layout__drawer [data-onclick="user/showSettings"] | ACT-GET-USERSETTINGSMANAGER-INDEX | covered | partial | missing | undefined | partial | P2 | GAP-ACT-GET-USERSETTINGSMANAGER-INDEX-REJECTION-PHP-HTTP GAP-UI-NAV-USER-PREFS-B-DRAWER-SUCCESS-BROWSER-WIRING GAP-UI-NAV-USER-PREFS-B-DRAWER-REJECTION-BROWSER-WIRING |
 | UI-NAV-USER-PASS | shell | UI-NAV-USER-PASS-B-HEADER · #btnUserPass | ACT-GET-USER-EDITPASS | covered | partial | covered | covered | partial | P1 | GAP-ACT-GET-USER-EDITPASS-REJECTION-PHP-HTTP |
 | UI-NAV-USER-PASS | shell | UI-NAV-USER-PASS-B-DRAWER · .mdl-layout__drawer [data-action-route="user/editPass"] | ACT-GET-USER-EDITPASS | covered | partial | covered | covered | partial | P1 | GAP-ACT-GET-USER-EDITPASS-REJECTION-PHP-HTTP |
 | UI-NAV-LOGOUT | shell | UI-NAV-LOGOUT-B-HEADER · header [data-onclick="main/logout"] | ACT-GET-LOGIN-LOGOUT | covered | partial | covered | undefined | partial | P1 | GAP-ACT-GET-LOGIN-LOGOUT-REJECTION-PHP-HTTP GAP-ACT-GET-LOGIN-LOGOUT-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-LOGOUT-B-HEADER-REJECTION-BROWSER-WIRING |
@@ -1163,6 +1163,8 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-ITEMMANAGER-INDEX-HTTP-GRIDS | [tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php:932](../../../tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php#L932) | PHPUnit modules integration | AJAX GET itemManager/index returns HTTP 200 and an HTML fragment with exactly the permitted grid wrappers. All permitted searches receive the default search DTO, and unpermitted searches never run. A blank profile and a file manager with files disabled receive the empty-state message. |
 | TEST-SECURITYMANAGER-INDEX-HTTP-SESSION | [tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php:400](../../../tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php#L400) | PHPUnit modules integration | GET securityManager/index with JSON negotiation returns HTTP 200 and the exact locked timeout envelope for anonymous and incomplete sessions. Neither grid service is queried. |
 | TEST-SECURITYMANAGER-INDEX-HTTP-GRIDS | [tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php:433](../../../tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php#L433) | PHPUnit modules integration | GET securityManager/index returns HTTP 200 and renders exactly the expected grids for blank, individual and combined grants and application administrators. Disabled logging suppresses the event log regardless of grant. Only included grids query their service with the default search DTO, and cases without grids render the empty-state message. |
+| TEST-USERSETTINGSMANAGER-INDEX-HTTP-SESSION | [tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php:1036](../../../tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php#L1036) | PHPUnit modules integration | AJAX GET userSettingsManager/index returns HTTP 200 and the exact locked session-timeout JSON envelope for anonymous and incomplete sessions. |
+| TEST-USERSETTINGSMANAGER-INDEX-HTTP-PREFERENCES | [tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php:1059](../../../tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php#L1059) | PHPUnit modules integration | AJAX GET userSettingsManager/index with a completed session and valid CSRF token returns HTTP 200 and one preferences form bound to userSettingsGeneral/save. The results-per-page field equals the current session user’s synthetic preference for ordinary users with no grants, account administrators and application administrators. |
 
 ## Execution
 
@@ -1868,6 +1870,7 @@ A case result establishes execution of the mapped test. Structural status record
 | RUN-CONFIGMANAGER-INDEX-HTTP-AUTHORIZATION | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice --filter 'ConfigManager.*IndexControllerTest::(index&#124;.*[Ww]iki)&#124;SessionTimeoutTest::.*configManager/index' tests/SP/Modules/Web/Controllers/ConfigManager/IndexControllerTest.php tests/SP/Modules/Web/SessionTimeoutTest.php` | passed | 0 | {'passed': 11, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43 passed 11 tests with 59 assertions with working-tree test additions. The sandbox probe could not access the Docker socket. The first elevated test run had four failures because the fixture still used the default allow-all ACL stub and its numeric route. The corrected run used the real ACL and passed. |
 | RUN-ITEMMANAGER-INDEX-HTTP | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/ItemManager/ItemManagerTest.php` | passed | 0 | {'passed': 167, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43 passed 167 tests with 1,075 assertions with the working-tree test changes. The approved ephemeral PHP wrapper ran with elevated sandbox permissions after Docker socket access was denied. The initial suite run failed ten cases because the harness did not expose a Content-Type header for this plain-text action. The final cases verify the HTTP status and rendered HTML body. |
 | RUN-SECURITYMANAGER-INDEX-HTTP | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php tests/SP/Modules/Web/Controllers/SecurityManager/SecurityManagerTest.php` | passed | 0 | {'passed': 28, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43 passed 28 tests with 155 assertions with the working-tree test changes. The approved ephemeral PHP wrapper ran with elevated sandbox permissions after the sandbox probe could not access the Docker socket. |
+| RUN-USERSETTINGSMANAGER-INDEX-HTTP | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php tests/SP/Modules/Web/Controllers/UserSettingsManager/UserSettingsManagerTest.php` | passed | 0 | {'passed': 123, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43 passed 123 tests with 672 assertions from the working tree. The sandbox denied access to the Docker socket. The first elevated run encountered three test errors because the CSS selector component was unavailable. The final elevated run used XPath and passed. |
 
 ## Blockers and limits
 

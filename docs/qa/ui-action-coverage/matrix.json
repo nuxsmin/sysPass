@@ -28669,18 +28669,19 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-USERSETTINGSMANAGERTEST-PHP-INDEX"
+        "TEST-USERSETTINGSMANAGERTEST-PHP-INDEX",
+        "TEST-USERSETTINGSMANAGER-INDEX-HTTP-PREFERENCES"
       ],
       "evidence_ids": [
         "EV-TEST-USERSETTINGSMANAGERTEST-PHP-INDEX",
-        "EV-TEST-USERSETTINGSMANAGERTEST-PHP-INDEX-CURRENT"
+        "EV-TEST-USERSETTINGSMANAGERTEST-PHP-INDEX-CURRENT",
+        "EV-USERSETTINGSMANAGER-INDEX-HTTP-PREFERENCES-SOURCE",
+        "EV-USERSETTINGSMANAGER-INDEX-HTTP-PREFERENCES-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-USERSETTINGSMANAGER-INDEX-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-USERSETTINGSMANAGER-INDEX-REJECTION-PHP-HTTP",
@@ -28706,18 +28707,22 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES"
+        "TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES",
+        "TEST-USERSETTINGSMANAGER-INDEX-HTTP-SESSION",
+        "TEST-USERSETTINGSMANAGER-INDEX-HTTP-PREFERENCES"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES",
-        "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES-RUN"
+        "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES-RUN",
+        "EV-USERSETTINGSMANAGER-INDEX-HTTP-SESSION-SOURCE",
+        "EV-USERSETTINGSMANAGER-INDEX-HTTP-SESSION-RUN",
+        "EV-USERSETTINGSMANAGER-INDEX-HTTP-PREFERENCES-SOURCE",
+        "EV-USERSETTINGSMANAGER-INDEX-HTTP-PREFERENCES-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-USERSETTINGSMANAGER-INDEX-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-USER-EDITPASS-SUCCESS-PHP-HTTP",
@@ -69453,6 +69458,41 @@
       "requirement_ids": [
         "REQ-ACT-GET-SECURITYMANAGER-INDEX-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-SECURITYMANAGER-INDEX-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-USERSETTINGSMANAGER-INDEX-HTTP-SESSION",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 1036
+      },
+      "case": "userSettingsManagerIndexRequiresCompletedSession",
+      "layer": "php_http",
+      "assertions": "AJAX GET userSettingsManager/index returns HTTP 200 and the exact locked session-timeout JSON envelope for anonymous and incomplete sessions.",
+      "mocking": "Synthetic session context with the real Web bootstrap and ACL.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERSETTINGSMANAGER-INDEX-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-USERSETTINGSMANAGER-INDEX-HTTP-PREFERENCES",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 1059
+      },
+      "case": "userSettingsManagerIndexRendersCurrentUserPreferences",
+      "layer": "php_http",
+      "assertions": "AJAX GET userSettingsManager/index with a completed session and valid CSRF token returns HTTP 200 and one preferences form bound to userSettingsGeneral/save. The results-per-page field equals the current session user’s synthetic preference for ordinary users with no grants, account administrators and application administrators.",
+      "mocking": "Synthetic session context with the real Web bootstrap and ACL.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERSETTINGSMANAGER-INDEX-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-USERSETTINGSMANAGER-INDEX-SUCCESS-PHP-HTTP"
       ]
     }
   ],
@@ -153854,6 +153894,72 @@
       "run_id": "RUN-SECURITYMANAGER-INDEX-HTTP",
       "detail": "All seven grant and logging configuration cases passed.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-USERSETTINGSMANAGER-INDEX-HTTP-SESSION-SOURCE",
+      "type": "source_inspection",
+      "commit": "9a260a15c1bab731ee29241caac5d9279877e86f",
+      "test_id": "TEST-USERSETTINGSMANAGER-INDEX-HTTP-SESSION",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERSETTINGSMANAGER-INDEX-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 1036
+      },
+      "run_id": null,
+      "detail": "AJAX GET userSettingsManager/index returns HTTP 200 and the exact locked session-timeout JSON envelope for anonymous and incomplete sessions.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERSETTINGSMANAGER-INDEX-HTTP-SESSION-RUN",
+      "type": "local_test_execution",
+      "commit": "9a260a15c1bab731ee29241caac5d9279877e86f",
+      "test_id": "TEST-USERSETTINGSMANAGER-INDEX-HTTP-SESSION",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERSETTINGSMANAGER-INDEX-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 1036
+      },
+      "run_id": "RUN-USERSETTINGSMANAGER-INDEX-HTTP",
+      "detail": "Both rejected-session cases passed.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-USERSETTINGSMANAGER-INDEX-HTTP-PREFERENCES-SOURCE",
+      "type": "source_inspection",
+      "commit": "9a260a15c1bab731ee29241caac5d9279877e86f",
+      "test_id": "TEST-USERSETTINGSMANAGER-INDEX-HTTP-PREFERENCES",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERSETTINGSMANAGER-INDEX-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-USERSETTINGSMANAGER-INDEX-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 1059
+      },
+      "run_id": null,
+      "detail": "AJAX GET userSettingsManager/index with a completed session and valid CSRF token returns HTTP 200 and one preferences form bound to userSettingsGeneral/save. The results-per-page field equals the current session user’s synthetic preference for ordinary users with no grants, account administrators and application administrators.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERSETTINGSMANAGER-INDEX-HTTP-PREFERENCES-RUN",
+      "type": "local_test_execution",
+      "commit": "9a260a15c1bab731ee29241caac5d9279877e86f",
+      "test_id": "TEST-USERSETTINGSMANAGER-INDEX-HTTP-PREFERENCES",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERSETTINGSMANAGER-INDEX-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-USERSETTINGSMANAGER-INDEX-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 1059
+      },
+      "run_id": "RUN-USERSETTINGSMANAGER-INDEX-HTTP",
+      "detail": "All three completed-session cases passed.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -153938,16 +154044,6 @@
       "security": true
     },
     {
-      "id": "GAP-ACT-GET-USERSETTINGSMANAGER-INDEX-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-USERSETTINGSMANAGER-INDEX-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-ACT-GET-USERSETTINGSMANAGER-INDEX-REJECTION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-USERSETTINGSMANAGER-INDEX-REJECTION-PHP-HTTP"
@@ -153956,16 +154052,6 @@
       "description": "The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-USERSETTINGSMANAGER-INDEX-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-USERSETTINGSMANAGER-INDEX-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "The identityAndItemsRoutesProvider provider supplies this exact GET route. The asserted common body rejects anonymous and incomplete sessions; it does not assert every logged-in role. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-GET-USER-EDITPASS-REJECTION-PHP-HTTP",
@@ -171399,6 +171485,21 @@
       "artifact": null,
       "commit": "3dfb3a51346714807db21c3a66806a4482fdcea4",
       "notes": "PHP 8.3.12 and PHPUnit 12.5.43 passed 28 tests with 155 assertions with the working-tree test changes. The approved ephemeral PHP wrapper ran with elevated sandbox permissions after the sandbox probe could not access the Docker socket."
+    },
+    {
+      "id": "RUN-USERSETTINGSMANAGER-INDEX-HTTP",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php tests/SP/Modules/Web/Controllers/UserSettingsManager/UserSettingsManagerTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 123,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "9a260a15c1bab731ee29241caac5d9279877e86f",
+      "notes": "PHP 8.3.12 and PHPUnit 12.5.43 passed 123 tests with 672 assertions from the working tree. The sandbox denied access to the Docker socket. The first elevated run encountered three test errors because the CSS selector component was unavailable. The final elevated run used XPath and passed."
     }
   ],
   "unmapped_routes": [

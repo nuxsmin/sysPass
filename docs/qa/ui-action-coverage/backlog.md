@@ -576,19 +576,6 @@ Session and AJAX token checks are verified for GET notification/index. The route
 - Blockers — —
 - Acceptance — Session and AJAX token checks are verified for GET notification/index. The route admits ordinary completed sessions and administrators. Recipient scoping remains partial because IndexController uses the same notification search use case as notification/search. A reviewed recipient policy change and denied-result test for admin-only sticky notifications are still needed. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-USERSETTINGSMANAGER-INDEX-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for userSettingsManager/index
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the response contract and action-specific observable result. The identityAndItemsRoutesProvider provider supplies this exact GET route. The asserted common body rejects anonymous and incomplete sessions; it does not assert every logged-in role. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-NAV-USER-PREFS-B-DRAWER, UI-NAV-USER-PREFS-B-HEADER
-- Traceability — REQ-ACT-GET-USERSETTINGSMANAGER-INDEX-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-USERSETTINGSMANAGER-INDEX-SUCCESS-PHP-HTTP, GAP-ACT-GET-USERSETTINGSMANAGER-INDEX-SUCCESS-PHP-HTTP, GAP-ACT-GET-USERSETTINGSMANAGER-INDEX-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/UserSettingsManager/IndexController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php, tests/SP/Modules/Web/Controllers/UserSettingsManager/UserSettingsManagerTest.php
-- Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. The identityAndItemsRoutesProvider provider supplies this exact GET route. The asserted common body rejects anonymous and incomplete sessions; it does not assert every logged-in role. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ## P2 / functional / browser_wiring / accounts
 
 ### TASK-UI-ACC-EDIT-OPEN-B-ACCOUNT-EDIT-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for account/edit

@@ -1018,7 +1018,7 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
     }
 
     #[Test]
-    public function accessManagerAndUserSettingsManagerReturnOkWithNoPermissionsAndRenderEmptyContainer(): void
+    public function accessManagerReturnsOkWithNoPermissionsAndRendersEmptyContainer(): void
     {
         $this->sessionUser = $this->makeUserDto(50, false);
         $this->sessionProfile = new ProfileData();
@@ -1028,11 +1028,64 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
         self::assertStringNotContainsString('tblUsers', $accessRes['body']);
         self::assertStringNotContainsString('tblUserGroups', $accessRes['body']);
         self::assertStringNotContainsString('tblUserProfiles', $accessRes['body']);
+    }
 
-        $settingsRes = $this->dispatchWeb('get', 'userSettingsManager/index', [], [
-            UserService::class => $this->createStub(UserService::class),
+    #[Test]
+    #[TestWith([false], 'anonymous')]
+    #[TestWith([true], 'incomplete session')]
+    public function userSettingsManagerIndexRequiresCompletedSession(bool $loggedIn): void
+    {
+        $this->sessionLoggedIn = $loggedIn;
+        $this->sessionAuthCompleted = false;
+
+        $response = $this->dispatchWeb('get', 'userSettingsManager/index', server: [
+            'HTTP_ACCEPT' => 'application/json',
+            'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
         ]);
-        self::assertSame(200, $settingsRes['code']);
+
+        self::assertSame(200, $response['code']);
+        self::assertSame([
+            'status' => 10,
+            'description' => 'Session not started or timed out',
+            'data' => [],
+            'messages' => [],
+        ], json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR));
+    }
+
+    #[Test]
+    #[TestWith([false, false, 24], 'ordinary user without grants')]
+    #[TestWith([true, false, 36], 'account administrator')]
+    #[TestWith([false, true, 48], 'application administrator')]
+    public function userSettingsManagerIndexRendersCurrentUserPreferences(
+        bool $accountAdmin,
+        bool $appAdmin,
+        int $resultsPerPage
+    ): void {
+        $this->sessionProfile = new ProfileData();
+        $this->sessionUser = new UserDto(
+            id: 50,
+            login: 'user_50',
+            isAdminApp: $appAdmin,
+            isAdminAcc: $accountAdmin,
+            preferences: new UserPreferences(['resultsPerPage' => $resultsPerPage])
+        );
+
+        $response = $this->dispatchWeb(
+            'get',
+            'userSettingsManager/index',
+            server: [
+                'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+                'HTTP_X_CSRF' => self::USER_WRITE_CSRF,
+            ],
+            sessionCsrf: self::USER_WRITE_CSRF
+        );
+
+        self::assertSame(200, $response['code']);
+        $form = (new Crawler($response['body']))->filterXPath(
+            '//form[@id="frmPreferences" and @data-action-route="userSettingsGeneral/save"]'
+        );
+        self::assertCount(1, $form);
+        self::assertSame((string)$resultsPerPage, $form->filterXPath('.//input[@id="resultsperpage"]')->attr('value'));
     }
 
     protected function getConfigData(): array
