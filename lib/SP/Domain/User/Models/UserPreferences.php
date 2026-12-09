@@ -51,6 +51,9 @@ class UserPreferences extends Model
     protected bool    $showAccountSearchFilters = false;
     protected ?int    $user_id                  = null;
 
+    /**
+     * @param array<array-key, mixed>|null $properties
+     */
     public function __construct(?array $properties = [])
     {
         if (array_key_exists('themeMode', $properties ?? [])) {
@@ -61,6 +64,9 @@ class UserPreferences extends Model
         parent::__construct($properties);
     }
 
+    /**
+     * @param array<array-key, mixed> $data
+     */
     public function __unserialize(array $data): void
     {
         foreach ($data as $name => $value) {
