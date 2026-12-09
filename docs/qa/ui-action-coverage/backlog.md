@@ -1951,18 +1951,18 @@ GET customField/search defines no non-authorization validation or business rejec
 - Blockers — —
 - Acceptance — GET customField/search defines no non-authorization validation or business rejection. After the session and CUSTOMFIELD_SEARCH checks, it reads filter and paging parameters, runs the read query and returns JSON OK with a grid, including when no fields match. Unexpected query, input or rendering failures use shared exception handling. A defined validation or business-rejection trigger and expected HTTP response are needed before adding a test. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-EVENTLOG-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Rejection for eventlog/search
+### TASK-ACT-GET-EVENTLOG-SEARCH-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for eventlog/search
 
-Resolve the exact missing evidence described for this scenario.
+Confirm intended feedback and resulting state with a maintainer before writing a test.
 
-Explicit GET case uses the real ACL, asserts an ERROR denial response and requires the substituted search service not to run. Extend the remaining requirement only where the cited assertions fall short.
+GET eventlog/search defines no validation or business rejection beyond session and ACL enforcement. Authorized requests filter and page the event log and return JSON OK with a grid, including when no events match. A defined non-authorization trigger and expected HTTP response are needed before adding a rejection test.
 
-- Category and status — `extend_php_integration_assertions`, `open`
+- Category and status — `resolve_undefined_contract`, `open`
 - Scope — UI-ADM-AUDIT-REFRESH-B-EVENTLOG-SEARCH, UI-ADM-GRID-SEARCH-NAV-B-EVENTLOG-SEARCH-PAGER, UI-ADM-GRID-SEARCH-NAV-B-EVENTLOG-SEARCH-SEARCH
 - Traceability — REQ-ACT-GET-EVENTLOG-SEARCH-REJECTION-PHP-HTTP, GAP-ACT-GET-EVENTLOG-SEARCH-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Eventlog/SearchController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php
+- Sources — app/modules/web/Controllers/Eventlog/SearchController.php, public/js/app-actions.js
 - Blockers — —
-- Acceptance — Explicit GET case uses the real ACL, asserts an ERROR denial response and requires the substituted search service not to run. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — GET eventlog/search defines no validation or business rejection beyond session and ACL enforcement. Authorized requests filter and page the event log and return JSON OK with a grid, including when no events match. A defined non-authorization trigger and expected HTTP response are needed before adding a rejection test. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-ITEMPRESET-SEARCH-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for itemPreset/search
 

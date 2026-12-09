@@ -34,13 +34,13 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 813 | 1197 | 67.9% | 813 | 142 | 0 | 138 | 104 | 0 | 79 | 89 | 0 |
-| Execution-verified requirements | 813 | 1197 | 67.9% | 813 | 142 | 0 | 138 | 104 | 0 | 79 | 89 | 0 |
+| All requirements | 813 | 1197 | 67.9% | 813 | 141 | 0 | 138 | 105 | 0 | 79 | 89 | 0 |
+| Execution-verified requirements | 813 | 1197 | 67.9% | 813 | 141 | 0 | 138 | 105 | 0 | 79 | 89 | 0 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts | 187 | 233 | 80.3% | 187 | 10 | 0 | 16 | 20 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 24 | 24 | 100.0% | 24 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts/shell | 2 | 3 | 66.7% | 2 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
-| module / administration | 527 | 680 | 77.5% | 527 | 50 | 0 | 76 | 27 | 0 | 37 | 62 | 0 |
+| module / administration | 527 | 680 | 77.5% | 527 | 49 | 0 | 76 | 28 | 0 | 37 | 62 | 0 |
 | module / administration/shared | 24 | 27 | 88.9% | 24 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 2 | 3 | 66.7% | 2 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
@@ -50,14 +50,14 @@ Requirement denominators include all applicable and undetermined candidates in t
 | priority / unassigned | 19 | 145 | 13.1% | 19 | 66 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | priority / P1 | 645 | 686 | 94.0% | 645 | 3 | 0 | 9 | 29 | 0 | 0 | 55 | 0 |
-| priority / P2 | 94 | 225 | 41.8% | 94 | 30 | 0 | 53 | 48 | 0 | 0 | 15 | 0 |
+| priority / P2 | 94 | 225 | 41.8% | 94 | 29 | 0 | 53 | 49 | 0 | 0 | 15 | 0 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
 | testing_layer / browser_wiring | 294 | 426 | 69.0% | 294 | 12 | 0 | 63 | 57 | 0 | 62 | 31 | 0 |
 | testing_layer / browser_write | 67 | 72 | 93.1% | 67 | 1 | 0 | 4 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 7 | 16 | 43.8% | 7 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 172 | 217 | 79.3% | 172 | 11 | 0 | 31 | 3 | 0 | 0 | 20 | 0 |
-| testing_layer / php_http | 271 | 464 | 58.4% | 271 | 112 | 0 | 37 | 44 | 0 | 0 | 24 | 0 |
+| testing_layer / php_http | 271 | 464 | 58.4% | 271 | 111 | 0 | 37 | 45 | 0 | 0 | 24 | 0 |
 | testing_layer / php_unit | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_fields | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_stored_credential | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -77,7 +77,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / persistence | 55 | 70 | 78.6% | 55 | 6 | 0 | 9 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / preservation | 55 | 70 | 78.6% | 55 | 5 | 0 | 10 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / read_back | 67 | 72 | 93.1% | 67 | 1 | 0 | 4 | 0 | 0 | 17 | 4 | 0 |
-| scenario_type / rejection | 168 | 329 | 51.1% | 168 | 25 | 0 | 43 | 93 | 0 | 31 | 30 | 0 |
+| scenario_type / rejection | 168 | 329 | 51.1% | 168 | 24 | 0 | 43 | 94 | 0 | 31 | 30 | 0 |
 | scenario_type / search_pagination | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_all | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_any | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -95,7 +95,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / validation | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | php_http / success | 106 | 155 | 68.4% | 106 | 46 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
-| php_http / rejection | 68 | 152 | 44.7% | 68 | 24 | 0 | 17 | 43 | 0 | 0 | 10 | 0 |
+| php_http / rejection | 68 | 152 | 44.7% | 68 | 23 | 0 | 17 | 44 | 0 | 0 | 10 | 0 |
 | browser_wiring / success | 126 | 181 | 69.6% | 126 | 11 | 0 | 37 | 7 | 0 | 31 | 8 | 0 |
 | browser_wiring / rejection | 100 | 177 | 56.5% | 100 | 1 | 0 | 26 | 50 | 0 | 31 | 10 | 0 |
 
@@ -110,7 +110,7 @@ A case result establishes execution of the mapped test. Structural status record
 | javascript | 11 | 0 | 0 | 0 | 15 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
 | php_db | 188 | 0 | 0 | 0 | 49 | 0 |
-| php_http | 389 | 0 | 0 | 0 | 99 | 0 |
+| php_http | 388 | 0 | 0 | 0 | 100 | 0 |
 | php_unit | 1 | 0 | 0 | 0 | 0 | 0 |
 
 | Discovery/traceability metric | Numerator | Denominator | Denominator definition |
@@ -1836,6 +1836,7 @@ A case result establishes execution of the mapped test. Structural status record
 | RUN-AUTHTOKEN-SEARCH-AUTHORIZATION-SUCCESS-HTTP-WIDER-REGRESSION | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenTest.php` | failed | 1 | {'passed': 173, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | All 173 cases completed with 989 assertions. Strict verification exited 1 because AuthTokenTest::saveCreateForActionWithoutPermissionIsDenied has an existing PHPUnit notice about a mock without expectations. Executed via the ephemeral Docker PHP wrapper with the working-tree test addition. |
 | RUN-AUTHTOKEN-SEARCH-AUTHORIZATION-SUCCESS-HTTP-REGRESSION | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice --filter 'VaultMetadataBoundaryTest&#124;AuthTokenTest::search$' tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenTest.php` | passed | 0 | {'passed': 152, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | 152 tests and 941 assertions passed. Executed via the ephemeral Docker PHP wrapper with the working-tree test addition. |
 | RUN-PHP-HTTP-EVENTLOG-SEARCH-BOUNDARY | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php` | passed | 0 | {'passed': 15, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43. Fifteen tests and 93 assertions passed on the working tree at the recorded base commit. Synthetic sessions and substituted search service. MariaDB and browser tests were not rerun. |
+| RUN-PHP-HTTP-EVENTLOG-REJECTION-AUDIT | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php` | passed | 0 | {'passed': 15, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43. Fifteen tests and 93 assertions passed. The sandboxed attempt exited 1 because the Docker socket was inaccessible. The same command passed with elevated sandbox permissions. The rerun confirms the existing ACL denial during the rejection audit. |
 
 ## Blockers and limits
 

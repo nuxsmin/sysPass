@@ -39957,18 +39957,17 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "partial",
-      "execution_status": "passed",
-      "test_ids": [
-        "TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDEVENTLOGINDEXSEARCHANDTRACKACTIONSUNDERREALACL"
-      ],
+      "assessment_status": "undefined",
+      "execution_status": "not_run",
+      "test_ids": [],
       "evidence_ids": [
-        "EV-AUDITED-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDEVENTLOGINDEXSEARCHANDTRACKACTIONSUNDERREALACL",
-        "EV-AUDITED-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDEVENTLOGINDEXSEARCHANDTRACKACTIONSUNDERREALACL-RUN"
+        "EV-AUDIT-REQ-ACT-GET-EVENTLOG-SEARCH-REJECTION-PHP-HTTP-CONTROLLER",
+        "EV-AUDIT-REQ-ACT-GET-EVENTLOG-SEARCH-REJECTION-PHP-HTTP-QUERY"
       ],
       "gap_ids": [
         "GAP-ACT-GET-EVENTLOG-SEARCH-REJECTION-PHP-HTTP"
-      ]
+      ],
+      "assessment_commit": "1e67b117fcaea157696d0efad37475d11d1aaab7"
     },
     {
       "id": "REQ-ACT-GET-EVENTLOG-SEARCH-AUTHORIZATION-PHP-HTTP",
@@ -39989,7 +39988,8 @@
         "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSSECURITYROUTES-SOURCE-EVENTLOG-SEARCH-BOUNDARY",
         "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSSECURITYROUTES-RUN-EVENTLOG-SEARCH-BOUNDARY",
         "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDEVENTLOGINDEXSEARCHANDTRACKACTIONSUNDERREALACL-SOURCE-EVENTLOG-SEARCH-BOUNDARY",
-        "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDEVENTLOGINDEXSEARCHANDTRACKACTIONSUNDERREALACL-RUN-EVENTLOG-SEARCH-BOUNDARY"
+        "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDEVENTLOGINDEXSEARCHANDTRACKACTIONSUNDERREALACL-RUN-EVENTLOG-SEARCH-BOUNDARY",
+        "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDEVENTLOGINDEXSEARCHANDTRACKACTIONSUNDERREALACL-RUN-EVENTLOG-SEARCH-BOUNDARY-RECHECK"
       ],
       "gap_ids": [],
       "assessment_commit": "de904e338e50a216efd9c7528503ce6fadcb470f"
@@ -60384,7 +60384,6 @@
         "REQ-ACT-POST-TRACK-CLEAR-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-TRACK-SEARCH-REJECTION-PHP-HTTP",
         "REQ-ACT-GET-TRACK-SEARCH-AUTHORIZATION-PHP-HTTP",
-        "REQ-ACT-GET-EVENTLOG-SEARCH-REJECTION-PHP-HTTP",
         "REQ-ACT-GET-EVENTLOG-SEARCH-AUTHORIZATION-PHP-HTTP"
       ]
     },
@@ -84808,7 +84807,6 @@
       "commit": "7e6ab643568feef8c2e6103f117eec0a7f364920",
       "test_id": "TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDEVENTLOGINDEXSEARCHANDTRACKACTIONSUNDERREALACL",
       "requirement_ids": [
-        "REQ-ACT-GET-EVENTLOG-SEARCH-REJECTION-PHP-HTTP",
         "REQ-ACT-GET-TRACK-SEARCH-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-TRACK-SEARCH-REJECTION-PHP-HTTP",
         "REQ-ACT-POST-TRACK-CLEAR-AUTHORIZATION-PHP-HTTP"
@@ -84827,7 +84825,6 @@
       "commit": "7e6ab643568feef8c2e6103f117eec0a7f364920",
       "test_id": "TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDEVENTLOGINDEXSEARCHANDTRACKACTIONSUNDERREALACL",
       "requirement_ids": [
-        "REQ-ACT-GET-EVENTLOG-SEARCH-REJECTION-PHP-HTTP",
         "REQ-ACT-GET-TRACK-SEARCH-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-TRACK-SEARCH-REJECTION-PHP-HTTP",
         "REQ-ACT-POST-TRACK-CLEAR-AUTHORIZATION-PHP-HTTP"
@@ -152600,6 +152597,58 @@
       "case_titles": [
         "authorizedEventlogSearchRendersTheReturnedEvent"
       ]
+    },
+    {
+      "id": "EV-AUDIT-REQ-ACT-GET-EVENTLOG-SEARCH-REJECTION-PHP-HTTP-CONTROLLER",
+      "type": "source_inspection",
+      "commit": "1e67b117fcaea157696d0efad37475d11d1aaab7",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-EVENTLOG-SEARCH-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "app/modules/web/Controllers/Eventlog/SearchController.php",
+        "line": 59
+      },
+      "detail": "The controller checks EVENTLOG_SEARCH, reads the search and paging parameters, and returns JSON OK with the rendered grid. The JSON ERROR permission denial is assessed under the authorization requirement.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-AUDIT-REQ-ACT-GET-EVENTLOG-SEARCH-REJECTION-PHP-HTTP-QUERY",
+      "type": "source_inspection",
+      "commit": "1e67b117fcaea157696d0efad37475d11d1aaab7",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-EVENTLOG-SEARCH-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "lib/SP/Infrastructure/Security/Repositories/Eventlog.php",
+        "line": 99
+      },
+      "detail": "The repository returns the result of the filtered, paginated SELECT, including an empty result. It defines no business rejection. Query exceptions propagate through shared error handling.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDEVENTLOGINDEXSEARCHANDTRACKACTIONSUNDERREALACL-RUN-EVENTLOG-SEARCH-BOUNDARY-RECHECK",
+      "type": "local_test_execution",
+      "commit": "1e67b117fcaea157696d0efad37475d11d1aaab7",
+      "test_id": "TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDEVENTLOGINDEXSEARCHANDTRACKACTIONSUNDERREALACL",
+      "requirement_ids": [
+        "REQ-ACT-GET-EVENTLOG-SEARCH-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-HTTP-EVENTLOG-REJECTION-AUDIT",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php",
+        "line": 127
+      },
+      "detail": "The existing real-ACL denial case passed again during the rejection audit.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "unprivilegedUserIsDeniedEventlogIndexSearchAndTrackActionsUnderRealAcl"
+      ]
     }
   ],
   "gaps": [
@@ -153448,8 +153497,8 @@
       "requirement_ids": [
         "REQ-ACT-GET-EVENTLOG-SEARCH-REJECTION-PHP-HTTP"
       ],
-      "category": "extend_php_integration_assertions",
-      "description": "Explicit GET case uses the real ACL, asserts an ERROR denial response and requires the substituted search service not to run. Extend the remaining requirement only where the cited assertions fall short.",
+      "category": "resolve_undefined_contract",
+      "description": "GET eventlog/search defines no validation or business rejection beyond session and ACL enforcement. Authorized requests filter and page the event log and return JSON OK with a grid, including when no events match. A defined non-authorization trigger and expected HTTP response are needed before adding a rejection test.",
       "blocking_ids": [],
       "security": false
     },
@@ -170140,6 +170189,21 @@
       "notes": "PHP 8.3.12 and PHPUnit 12.5.43. Fifteen tests and 93 assertions passed on the working tree at the recorded base commit. Synthetic sessions and substituted search service. MariaDB and browser tests were not rerun.",
       "artifact": null,
       "commit": "de904e338e50a216efd9c7528503ce6fadcb470f"
+    },
+    {
+      "id": "RUN-PHP-HTTP-EVENTLOG-REJECTION-AUDIT",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHP 8.3.12 and PHPUnit 12.5.43. Fifteen tests and 93 assertions passed. The sandboxed attempt exited 1 because the Docker socket was inaccessible. The same command passed with elevated sandbox permissions. The rerun confirms the existing ACL denial during the rejection audit.",
+      "artifact": null,
+      "commit": "1e67b117fcaea157696d0efad37475d11d1aaab7"
     }
   ],
   "unmapped_routes": [

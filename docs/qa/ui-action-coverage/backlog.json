@@ -7675,10 +7675,10 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-GET-EVENTLOG-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
+    "id": "TASK-ACT-GET-EVENTLOG-SEARCH-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT",
+    "category": "resolve_undefined_contract",
     "title": "Rejection for eventlog/search",
-    "description": "Explicit GET case uses the real ACL, asserts an ERROR denial response and requires the substituted search service not to run. Extend the remaining requirement only where the cited assertions fall short.",
+    "description": "GET eventlog/search defines no validation or business rejection beyond session and ACL enforcement. Authorized requests filter and page the event log and return JSON OK with a grid, including when no events match. A defined non-authorization trigger and expected HTTP response are needed before adding a rejection test.",
     "priority": "P2",
     "remediation_priority": "functional",
     "interaction_ids": [
@@ -7703,25 +7703,23 @@
       "GAP-ACT-GET-EVENTLOG-SEARCH-REJECTION-PHP-HTTP"
     ],
     "existing_evidence": [
-      "EV-AUDITED-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDEVENTLOGINDEXSEARCHANDTRACKACTIONSUNDERREALACL",
-      "EV-AUDITED-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDEVENTLOGINDEXSEARCHANDTRACKACTIONSUNDERREALACL-RUN"
+      "EV-AUDIT-REQ-ACT-GET-EVENTLOG-SEARCH-REJECTION-PHP-HTTP-CONTROLLER",
+      "EV-AUDIT-REQ-ACT-GET-EVENTLOG-SEARCH-REJECTION-PHP-HTTP-QUERY"
     ],
-    "missing": "Explicit GET case uses the real ACL, asserts an ERROR denial response and requires the substituted search service not to run. Extend the remaining requirement only where the cited assertions fall short.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
+    "missing": "GET eventlog/search defines no validation or business rejection beyond session and ACL enforcement. Authorized requests filter and page the event log and return JSON OK with a grid, including when no events match. A defined non-authorization trigger and expected HTTP response are needed before adding a rejection test.",
+    "approach": "Confirm intended feedback and resulting state with a maintainer before writing a test.",
     "testing_layer": "php_http",
     "module": "administration",
     "production_files": [
       "app/modules/web/Controllers/Eventlog/SearchController.php",
       "public/js/app-actions.js"
     ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php"
-    ],
+    "existing_test_files": [],
     "fixtures": [],
     "dependencies": [],
     "blockers": [],
     "acceptance_criteria": [
-      "Explicit GET case uses the real ACL, asserts an ERROR denial response and requires the substituted search service not to run. Extend the remaining requirement only where the cited assertions fall short.",
+      "GET eventlog/search defines no validation or business rejection beyond session and ACL enforcement. Authorized requests filter and page the event log and return JSON OK with a grid, including when no events match. A defined non-authorization trigger and expected HTTP response are needed before adding a rejection test.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
