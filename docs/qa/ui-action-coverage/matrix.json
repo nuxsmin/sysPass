@@ -28283,18 +28283,19 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-SECURITYMANAGERTEST-PHP-INDEX"
+        "TEST-SECURITYMANAGERTEST-PHP-INDEX",
+        "TEST-SECURITYMANAGER-INDEX-HTTP-GRIDS"
       ],
       "evidence_ids": [
         "EV-TEST-SECURITYMANAGERTEST-PHP-INDEX",
-        "EV-TEST-SECURITYMANAGERTEST-PHP-INDEX-CURRENT"
+        "EV-TEST-SECURITYMANAGERTEST-PHP-INDEX-CURRENT",
+        "EV-SECURITYMANAGER-INDEX-HTTP-GRIDS-SOURCE",
+        "EV-SECURITYMANAGER-INDEX-HTTP-GRIDS-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-SECURITYMANAGER-INDEX-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-SECURITYMANAGER-INDEX-REJECTION-PHP-HTTP",
@@ -28320,18 +28321,22 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSSECURITYROUTES"
+        "TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSSECURITYROUTES",
+        "TEST-SECURITYMANAGER-INDEX-HTTP-SESSION",
+        "TEST-SECURITYMANAGER-INDEX-HTTP-GRIDS"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSSECURITYROUTES",
-        "EV-AUDITED-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSSECURITYROUTES-RUN"
+        "EV-AUDITED-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSSECURITYROUTES-RUN",
+        "EV-SECURITYMANAGER-INDEX-HTTP-SESSION-SOURCE",
+        "EV-SECURITYMANAGER-INDEX-HTTP-SESSION-RUN",
+        "EV-SECURITYMANAGER-INDEX-HTTP-GRIDS-SOURCE",
+        "EV-SECURITYMANAGER-INDEX-HTTP-GRIDS-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-SECURITYMANAGER-INDEX-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-PLUGIN-INDEX-SUCCESS-PHP-HTTP",
@@ -69413,6 +69418,41 @@
       "requirement_ids": [
         "REQ-ACT-GET-ITEMMANAGER-INDEX-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-ITEMMANAGER-INDEX-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-SECURITYMANAGER-INDEX-HTTP-SESSION",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php",
+        "line": 400
+      },
+      "case": "securityManagerIndexRequiresCompletedSession",
+      "layer": "php_http",
+      "assertions": "GET securityManager/index with JSON negotiation returns HTTP 200 and the exact locked timeout envelope for anonymous and incomplete sessions. Neither grid service is queried.",
+      "mocking": "Synthetic sessions and grid service mocks with the real Web bootstrap and ACL.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-SECURITYMANAGER-INDEX-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-SECURITYMANAGER-INDEX-HTTP-GRIDS",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php",
+        "line": 433
+      },
+      "case": "securityManagerIndexRespectsTabPermissionsAndLogEnabledFlag",
+      "layer": "php_http",
+      "assertions": "GET securityManager/index returns HTTP 200 and renders exactly the expected grids for blank, individual and combined grants and application administrators. Disabled logging suppresses the event log regardless of grant. Only included grids query their service with the default search DTO, and cases without grids render the empty-state message.",
+      "mocking": "Synthetic sessions and grid service mocks with the real Web bootstrap and ACL.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-SECURITYMANAGER-INDEX-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-SECURITYMANAGER-INDEX-SUCCESS-PHP-HTTP"
       ]
     }
   ],
@@ -153748,6 +153788,72 @@
       "run_id": "RUN-ITEMMANAGER-INDEX-HTTP",
       "detail": "All ten profile and files-configuration cases passed.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-SECURITYMANAGER-INDEX-HTTP-SESSION-SOURCE",
+      "type": "source_inspection",
+      "commit": "3dfb3a51346714807db21c3a66806a4482fdcea4",
+      "test_id": "TEST-SECURITYMANAGER-INDEX-HTTP-SESSION",
+      "requirement_ids": [
+        "REQ-ACT-GET-SECURITYMANAGER-INDEX-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php",
+        "line": 400
+      },
+      "run_id": null,
+      "detail": "GET securityManager/index with JSON negotiation returns HTTP 200 and the exact locked timeout envelope for anonymous and incomplete sessions. Neither grid service is queried.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-SECURITYMANAGER-INDEX-HTTP-SESSION-RUN",
+      "type": "local_test_execution",
+      "commit": "3dfb3a51346714807db21c3a66806a4482fdcea4",
+      "test_id": "TEST-SECURITYMANAGER-INDEX-HTTP-SESSION",
+      "requirement_ids": [
+        "REQ-ACT-GET-SECURITYMANAGER-INDEX-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php",
+        "line": 400
+      },
+      "run_id": "RUN-SECURITYMANAGER-INDEX-HTTP",
+      "detail": "Both session cases passed.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-SECURITYMANAGER-INDEX-HTTP-GRIDS-SOURCE",
+      "type": "source_inspection",
+      "commit": "3dfb3a51346714807db21c3a66806a4482fdcea4",
+      "test_id": "TEST-SECURITYMANAGER-INDEX-HTTP-GRIDS",
+      "requirement_ids": [
+        "REQ-ACT-GET-SECURITYMANAGER-INDEX-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-SECURITYMANAGER-INDEX-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php",
+        "line": 433
+      },
+      "run_id": null,
+      "detail": "GET securityManager/index returns HTTP 200 and renders exactly the expected grids for blank, individual and combined grants and application administrators. Disabled logging suppresses the event log regardless of grant. Only included grids query their service with the default search DTO, and cases without grids render the empty-state message.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-SECURITYMANAGER-INDEX-HTTP-GRIDS-RUN",
+      "type": "local_test_execution",
+      "commit": "3dfb3a51346714807db21c3a66806a4482fdcea4",
+      "test_id": "TEST-SECURITYMANAGER-INDEX-HTTP-GRIDS",
+      "requirement_ids": [
+        "REQ-ACT-GET-SECURITYMANAGER-INDEX-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-SECURITYMANAGER-INDEX-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php",
+        "line": 433
+      },
+      "run_id": "RUN-SECURITYMANAGER-INDEX-HTTP",
+      "detail": "All seven grant and logging configuration cases passed.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -153772,16 +153878,6 @@
       "security": false
     },
     {
-      "id": "GAP-ACT-GET-SECURITYMANAGER-INDEX-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-SECURITYMANAGER-INDEX-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-ACT-GET-SECURITYMANAGER-INDEX-REJECTION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-SECURITYMANAGER-INDEX-REJECTION-PHP-HTTP"
@@ -153790,16 +153886,6 @@
       "description": "The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-SECURITYMANAGER-INDEX-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-SECURITYMANAGER-INDEX-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "The securityRoutesProvider provider supplies this exact GET route. The asserted common body rejects anonymous and incomplete sessions; it does not assert every logged-in role. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-GET-CONFIGMANAGER-INDEX-REJECTION-PHP-HTTP",
@@ -171298,6 +171384,21 @@
       "artifact": null,
       "commit": "fcb6538a2843ab69a36f8125834edaad097106b9",
       "notes": "PHP 8.3.12 and PHPUnit 12.5.43 passed 167 tests with 1,075 assertions with the working-tree test changes. The approved ephemeral PHP wrapper ran with elevated sandbox permissions after Docker socket access was denied. The initial suite run failed ten cases because the harness did not expose a Content-Type header for this plain-text action. The final cases verify the HTTP status and rendered HTML body."
+    },
+    {
+      "id": "RUN-SECURITYMANAGER-INDEX-HTTP",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php tests/SP/Modules/Web/Controllers/SecurityManager/SecurityManagerTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "3dfb3a51346714807db21c3a66806a4482fdcea4",
+      "notes": "PHP 8.3.12 and PHPUnit 12.5.43 passed 28 tests with 155 assertions with the working-tree test changes. The approved ephemeral PHP wrapper ran with elevated sandbox permissions after the sandbox probe could not access the Docker socket."
     }
   ],
   "unmapped_routes": [

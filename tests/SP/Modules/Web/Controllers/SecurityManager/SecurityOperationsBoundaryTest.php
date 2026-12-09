@@ -31,6 +31,7 @@ use Klein\Response;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use Psr\Container\ContainerInterface;
 use SP\Core\Acl\Acl;
 use SP\Core\Events\EventDispatcher;
@@ -394,33 +395,76 @@ final class SecurityOperationsBoundaryTest extends IntegrationTestCase
     }
 
     #[Test]
-    public function securityManagerIndexRespectsTabPermissionsAndLogEnabledFlag(): void
+    #[TestWith([false], 'anonymous')]
+    #[TestWith([true], 'incomplete session')]
+    public function securityManagerIndexRequiresCompletedSession(bool $loggedIn): void
     {
-        $eventlog = $this->createStub(EventlogService::class);
-        $eventlog->method('search')->willReturn(new QueryResult());
+        $this->sessionLoggedIn = $loggedIn;
+        $this->sessionAuthCompleted = false;
+        $eventlog = $this->createMock(EventlogService::class);
+        $eventlog->expects(self::never())->method('search');
+        $track = $this->createMock(TrackService::class);
+        $track->expects(self::never())->method('search');
 
-        $track = $this->createStub(TrackService::class);
-        $track->method('search')->willReturn(new QueryResult());
+        $result = $this->dispatchWeb(
+            'get',
+            'securityManager/index',
+            overrides: [EventlogService::class => $eventlog, TrackService::class => $track],
+            server: ['HTTP_ACCEPT' => 'application/json']
+        );
 
-        // Blank profile: renders no security tabs, returns empty OK payload
-        $this->sessionUser = $this->makeUserDto(20, false);
-        $this->sessionProfile = new ProfileData();
-        $blankResult = $this->dispatchWeb('get', 'securityManager/index', [], [
-            EventlogService::class => $eventlog,
-            TrackService::class => $track,
-        ]);
-        self::assertSame(200, $blankResult['code']);
-        self::assertStringNotContainsString('tblEventLog', $blankResult['body']);
-        self::assertStringNotContainsString('tblTracks', $blankResult['body']);
+        self::assertSame(200, $result['code']);
+        self::assertSame([
+            'status' => 10,
+            'description' => 'Session not started or timed out',
+            'data' => [],
+            'messages' => [],
+        ], json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR));
+    }
 
-        // isEvl=true but isLogEnabled=false: hides EventLog tab
-        $this->sessionProfile = (new ProfileData())->setEvl(true);
-        $this->configOverrides['isLogEnabled'] = false;
-        $disabledLogResult = $this->dispatchWeb('get', 'securityManager/index', [], [
-            EventlogService::class => $eventlog,
-            TrackService::class => $track,
-        ]);
-        self::assertStringNotContainsString('tblEventLog', $disabledLogResult['body']);
+    #[Test]
+    #[TestWith([[], true, false, []], 'no grants')]
+    #[TestWith([['evl' => true], true, false, ['tblEventLog']], 'event log grant')]
+    #[TestWith([['evl' => true], false, false, []], 'event log disabled')]
+    #[TestWith([['mgmUsers' => true], true, false, ['tblTracks']], 'user management grant')]
+    #[TestWith([['evl' => true, 'mgmUsers' => true], true, false, ['tblEventLog', 'tblTracks']], 'both grants')]
+    #[TestWith([[], true, true, ['tblEventLog', 'tblTracks']], 'application administrator')]
+    #[TestWith([[], false, true, ['tblTracks']], 'application administrator with logging disabled')]
+    public function securityManagerIndexRespectsTabPermissionsAndLogEnabledFlag(
+        array $grants,
+        bool $logEnabled,
+        bool $isAdminApp,
+        array $expectedGrids
+    ): void {
+        $this->sessionUser = $this->makeUserDto(20, $isAdminApp);
+        $this->sessionProfile = new ProfileData($grants);
+        $this->configOverrides['isLogEnabled'] = $logEnabled;
+
+        $overrides = [];
+        foreach (['tblEventLog' => EventlogService::class, 'tblTracks' => TrackService::class] as $grid => $serviceClass) {
+            $service = $this->createMock($serviceClass);
+            if (in_array($grid, $expectedGrids, true)) {
+                $service->expects(self::once())
+                    ->method('search')
+                    ->with(new ItemSearchDto(null, 0, 10))
+                    ->willReturn(QueryResult::withTotalNumRows([]));
+            } else {
+                $service->expects(self::never())->method('search');
+            }
+            $overrides[$serviceClass] = $service;
+        }
+
+        $result = $this->dispatchWeb('get', 'securityManager/index', overrides: $overrides);
+
+        self::assertSame(200, $result['code']);
+        $html = new Crawler($result['body']);
+        $grids = $html->filterXPath(
+            '//div[@role="tabpanel" and @data-tab-route="securityManager/index"]//div[starts-with(@id, "data-table-")]'
+        )->extract(['id']);
+        self::assertSame(array_map(static fn(string $id): string => 'data-table-' . $id, $expectedGrids), $grids);
+        if ($expectedGrids === []) {
+            self::assertStringContainsString('No sections available', $html->text());
+        }
     }
 
     protected function getConfigData(): array
