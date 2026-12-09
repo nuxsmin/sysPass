@@ -561,19 +561,6 @@ The session and AJAX CSRF rejection assertions pass. The documented UC-NOTIF-SEA
 - Blockers — —
 - Acceptance — The session and AJAX CSRF rejection assertions pass. The documented UC-NOTIF-SEARCH recipient-scoping gap remains open. Current results for administrator-only sticky notifications still need a reviewed visibility implementation and a denied-result test. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-TAG-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for tag/search
-
-Resolve the exact missing evidence described for this scenario.
-
-Literal GET request reaches tag/search through the Web bootstrap. outputCheckerSearch (line 244) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. The metadataRoutesProvider provider supplies this exact GET route. The asserted common body rejects anonymous and incomplete sessions; it does not assert every logged-in role. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-GRID-SEARCH-NAV-B-TAG-SEARCH-PAGER, UI-ADM-GRID-SEARCH-NAV-B-TAG-SEARCH-SEARCH
-- Traceability — REQ-ACT-GET-TAG-SEARCH-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-TAG-SEARCH-SUCCESS-PHP-HTTP, GAP-ACT-GET-TAG-SEARCH-SUCCESS-PHP-HTTP, GAP-ACT-GET-TAG-SEARCH-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/SearchGridControllerBase.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php, tests/SP/Modules/Web/Controllers/Tag/TagTest.php
-- Blockers — —
-- Acceptance — Literal GET request reaches tag/search through the Web bootstrap. outputCheckerSearch (line 244) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. The metadataRoutesProvider provider supplies this exact GET route. The asserted common body rejects anonymous and incomplete sessions; it does not assert every logged-in role. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-TRACK-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for track/search
 
 Resolve the exact missing evidence described for this scenario.

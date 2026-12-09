@@ -1746,6 +1746,54 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
 
     #[Test]
     #[DataProvider('metadataAuthorizationCases')]
+    public function tagSearchRequiresCompleteSessionAndTagPermissionBeforeSearch(
+        bool $loggedIn,
+        bool $authCompleted,
+        bool $manageTags,
+        ?array $expectedError
+    ): void {
+        $this->sessionLoggedIn = $loggedIn;
+        $this->sessionAuthCompleted = $authCompleted;
+        $this->sessionProfile = (new ProfileData())->setMgmTags($manageTags);
+
+        $repository = $this->createMock(TagRepository::class);
+        if ($expectedError === null) {
+            $tag = new Tag(['id' => 17, 'name' => 'Synthetic Tag']);
+            $repository->expects(self::once())->method('search')
+                ->with(self::callback(static fn(ItemSearchDto $search): bool =>
+                    $search->getSeachString() === 'Synthetic'
+                    && $search->getLimitStart() === 2
+                    && $search->getLimitCount() === 2
+                ))
+                ->willReturn(QueryResult::withTotalNumRows([$tag], 3));
+        } else {
+            $repository->expects(self::never())->method('search');
+        }
+
+        $response = $this->dispatchWeb(
+            'get',
+            'tag/search',
+            overrides: [TagRepository::class => $repository],
+            server: ['HTTP_ACCEPT' => 'application/json'],
+            query: ['search' => 'Synthetic', 'start' => '2', 'count' => '2']
+        );
+        self::assertSame(200, $response['code']);
+        $json = json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR);
+
+        if ($expectedError !== null) {
+            self::assertSame($expectedError, $json);
+            return;
+        }
+
+        $grid = $this->assertHtmlSuccessResponse($response['contentType'], $json);
+        $rows = $grid->filterXPath('//tbody[@id="data-rows-tblTags"]//tr[@data-item-id]');
+        self::assertCount(1, $rows);
+        self::assertSame('17', $rows->attr('data-item-id'));
+        self::assertSame('Synthetic Tag', $rows->filterXPath('.//td[@class="cell-data"]')->text());
+    }
+
+    #[Test]
+    #[DataProvider('metadataAuthorizationCases')]
     public function tagEditRequiresCompleteSessionAndTagPermissionBeforeLookup(
         bool $loggedIn,
         bool $authCompleted,
