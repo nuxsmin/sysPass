@@ -10,14 +10,14 @@ Unknown results require an assertion audit before test implementation. Existing 
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.
 
-Existing AJAX tests cover session and CSRF rejection and owner success. A maintainer needs to define the explicit grant for cross-user and admin-only marking, how an override selects a broadcast recipient without changing other recipients' read state, and the resource denial response. Complete coverage requires implementation with maintainer security review, then HTTP assertions for denied targets, authorized overrides and state preservation.
+Existing AJAX GET tests cover session and CSRF rejection and owner success. A maintainer needs to define the explicit grant for cross-user and admin-only marking, how an override selects a broadcast recipient, and the HTTP status and JSON envelope for resource denial. After implementation and maintainer security review, exercise the exact GET route and independently verify that denials preserve notification and audit state and that a broadcast override changes read state only for the selected recipient.
 
 - Category and status — `resolve_undefined_contract`, `open`
 - Scope — UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK
 - Traceability — REQ-ACT-GET-NOTIFICATION-CHECK-AUTHORIZATION-PHP-HTTP, GAP-ACT-GET-NOTIFICATION-CHECK-AUTHORIZATION-PHP-HTTP
 - Sources — app/modules/web/Controllers/Notification/CheckController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php
 - Blockers — —
-- Acceptance — Existing AJAX tests cover session and CSRF rejection and owner success. A maintainer needs to define the explicit grant for cross-user and admin-only marking, how an override selects a broadcast recipient without changing other recipients' read state, and the resource denial response. Complete coverage requires implementation with maintainer security review, then HTTP assertions for denied targets, authorized overrides and state preservation. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — Existing AJAX GET tests cover session and CSRF rejection and owner success. A maintainer needs to define the explicit grant for cross-user and admin-only marking, how an override selects a broadcast recipient, and the HTTP status and JSON envelope for resource denial. After implementation and maintainer security review, exercise the exact GET route and independently verify that denials preserve notification and audit state and that a broadcast override changes read state only for the selected recipient. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-POST-EVENTLOG-CLEAR-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization for eventlog/clear
 

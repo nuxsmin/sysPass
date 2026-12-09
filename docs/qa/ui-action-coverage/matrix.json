@@ -38047,12 +38047,13 @@
         "EV-NOTIFICATION-CHECK-GET-HTTP-AUTHORIZATION-RUN",
         "EV-NOTIFICATION-CHECK-GET-HTTP-AUTHORIZATION-REGRESSION",
         "EV-NOTIFICATION-CHECK-GET-HTTP-AUTHORIZATION-CURRENT-ASSERTIONS",
-        "EV-NOTIFICATION-CHECK-GET-HTTP-AUTHORIZATION-CURRENT-ACL"
+        "EV-NOTIFICATION-CHECK-GET-HTTP-AUTHORIZATION-CURRENT-ACL",
+        "EV-NOTIFICATION-CHECK-GET-HTTP-AUTHORIZATION-CONTRACT-REVIEW"
       ],
       "gap_ids": [
         "GAP-ACT-GET-NOTIFICATION-CHECK-AUTHORIZATION-PHP-HTTP"
       ],
-      "assessment_commit": "c28d52984ee4a455b0706363586cc97f796134d1"
+      "assessment_commit": "ba3570e0ede6f63d8197ae1a32e83dfb8e3540d8"
     },
     {
       "id": "REQ-ACT-GET-NOTIFICATION-CHECK-PERSISTENCE-PHP-DB",
@@ -144429,6 +144430,22 @@
       "assertion_status": "scope_reviewed"
     },
     {
+      "id": "EV-NOTIFICATION-CHECK-GET-HTTP-AUTHORIZATION-CONTRACT-REVIEW",
+      "type": "source_inspection",
+      "commit": "ba3570e0ede6f63d8197ae1a32e83dfb8e3540d8",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CHECKGETPRESERVESROWSONREJECTIONANDPERSISTSAUDITONSUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-CHECK-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 327
+      },
+      "run_id": null,
+      "detail": "The routed GET case compares notification and audit snapshots after session, CSRF and missing-target rejection and verifies the owner's successful update and audit entry. The separate POST characterization records legacy behavior. The rendered GET and fresh search readback verify an eligible recipient's flow. The GET controller still forwards only the ID after the general action check, and persistence has one shared checked flag. The resource rules remain undefined. This was a source review without a new test execution.",
+      "assertion_status": "reviewed"
+    },
+    {
       "id": "EV-NOTIFICATION-CHECK-GET-HTTP-MISSING-NOTIFICATION",
       "type": "source_inspection",
       "commit": "65b1a321bc01feb743b6d4323ac1a1e1af1da0e2",
@@ -153286,7 +153303,7 @@
         "REQ-ACT-GET-NOTIFICATION-CHECK-AUTHORIZATION-PHP-HTTP"
       ],
       "category": "resolve_undefined_contract",
-      "description": "Existing AJAX tests cover session and CSRF rejection and owner success. A maintainer needs to define the explicit grant for cross-user and admin-only marking, how an override selects a broadcast recipient without changing other recipients' read state, and the resource denial response. Complete coverage requires implementation with maintainer security review, then HTTP assertions for denied targets, authorized overrides and state preservation.",
+      "description": "Existing AJAX GET tests cover session and CSRF rejection and owner success. A maintainer needs to define the explicit grant for cross-user and admin-only marking, how an override selects a broadcast recipient, and the HTTP status and JSON envelope for resource denial. After implementation and maintainer security review, exercise the exact GET route and independently verify that denials preserve notification and audit state and that a broadcast override changes read state only for the selected recipient.",
       "blocking_ids": [],
       "security": true
     },
