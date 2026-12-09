@@ -43,11 +43,13 @@ use SP\Domain\Core\Events\EventDispatcherInterface;
 use SP\Domain\Core\Exceptions\NoSuchItemException;
 use SP\Domain\Database\Dtos\QueryResult;
 use SP\Domain\Security\Models\Eventlog;
+use SP\Domain\Security\Models\Track;
 use SP\Domain\Security\Ports\EventlogService;
 use SP\Domain\Security\Ports\TrackService;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\ProfileData;
 use SP\Tests\IntegrationTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 
 use function DI\factory;
 
@@ -160,6 +162,82 @@ final class SecurityOperationsBoundaryTest extends IntegrationTestCase
             self::assertSame('ERROR', $json['status'] ?? null, $route);
             self::assertSame('You don\'t have permission to do this operation', $json['description'] ?? null, $route);
         }
+    }
+
+    #[Test]
+    #[DataProvider('trackSearchAccessCases')]
+    public function trackSearchRequiresCompleteSessionAndManageUsersPermission(
+        bool $loggedIn,
+        bool $authCompleted,
+        bool $manageUsers,
+        array $expectedError
+    ): void {
+        $this->sessionLoggedIn = $loggedIn;
+        $this->sessionAuthCompleted = $authCompleted;
+        $this->sessionProfile = (new ProfileData())->setMgmUsers($manageUsers);
+
+        $track = $this->createMock(TrackService::class);
+        $track->expects(self::never())->method('search');
+
+        $result = $this->dispatchWeb(
+            'get',
+            'track/search',
+            overrides: [TrackService::class => $track],
+            server: ['HTTP_ACCEPT' => 'application/json']
+        );
+
+        self::assertSame(200, $result['code']);
+        self::assertSame($expectedError, json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR));
+    }
+
+    public static function trackSearchAccessCases(): array
+    {
+        $sessionError = [
+            'status' => 10,
+            'description' => 'Session not started or timed out',
+            'data' => [],
+            'messages' => [],
+        ];
+
+        return [
+            'anonymous' => [false, false, true, $sessionError],
+            'incomplete session' => [true, false, true, $sessionError],
+            'unprivileged' => [true, true, false, [
+                'status' => 'ERROR',
+                'description' => "You don't have permission to do this operation",
+                'data' => null,
+            ]],
+        ];
+    }
+
+    #[Test]
+    public function manageUsersProfileCanSearchAndSeeTheReturnedTrack(): void
+    {
+        $this->sessionProfile = (new ProfileData())->setMgmUsers(true);
+        $record = new Track(['id' => 42, 'source' => 'synthetic-track-source', 'userId' => 17]);
+        $track = $this->createMock(TrackService::class);
+        $track->expects(self::once())
+            ->method('search')
+            ->with(new ItemSearchDto('synthetic', 2, 2))
+            ->willReturn(QueryResult::withTotalNumRows([$record], 3));
+
+        $result = $this->dispatchWeb(
+            'get',
+            'track/search',
+            overrides: [TrackService::class => $track],
+            query: ['search' => 'synthetic', 'start' => '2', 'count' => '2'],
+            server: ['HTTP_ACCEPT' => 'application/json']
+        );
+
+        self::assertSame(200, $result['code']);
+        $json = json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR);
+        $html = $json['data']['html'] ?? null;
+        self::assertIsString($html);
+        self::assertSame(['status' => 'OK', 'description' => '', 'data' => ['html' => $html]], $json);
+        $rows = (new Crawler($html))->filterXPath('//tbody[@id="data-rows-tblTracks"]/tr[@data-item-id]');
+        self::assertCount(1, $rows);
+        self::assertSame('42', $rows->attr('data-item-id'));
+        self::assertStringContainsString('synthetic-track-source', $rows->text());
     }
 
     #[Test]
@@ -367,6 +445,7 @@ final class SecurityOperationsBoundaryTest extends IntegrationTestCase
      * @param array<string, mixed> $post
      * @param array<class-string, mixed> $overrides
      * @param array<string, mixed> $query
+     * @param array<string, mixed> $server
      * @return array{body: string, code: int}
      */
     private function dispatchWeb(
@@ -374,9 +453,16 @@ final class SecurityOperationsBoundaryTest extends IntegrationTestCase
         string $route,
         array $post = [],
         array $overrides = [],
-        array $query = []
+        array $query = [],
+        array $server = []
     ): array {
-        $request = IntegrationTestCase::buildRequest($method, 'index.php', ['r' => $route] + $query, $post);
+        $request = IntegrationTestCase::buildRequest(
+            $method,
+            'index.php',
+            ['r' => $route] + $query,
+            $post,
+            server: $server
+        );
 
         $user = $this->sessionUser ?? $this->makeUserDto(1, false);
         $profile = $this->sessionProfile ?? new ProfileData();

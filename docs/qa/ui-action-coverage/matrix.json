@@ -40009,18 +40009,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-TRACKTEST-PHP-SEARCH"
+        "TEST-TRACKTEST-PHP-SEARCH",
+        "TEST-TRACK-SEARCH-HTTP-RESULT"
       ],
       "evidence_ids": [
         "EV-TEST-TRACKTEST-PHP-SEARCH",
-        "EV-TEST-TRACKTEST-PHP-SEARCH-CURRENT"
+        "EV-TEST-TRACKTEST-PHP-SEARCH-CURRENT",
+        "EV-TRACK-SEARCH-HTTP-RESULT-REVIEWED",
+        "EV-TRACK-SEARCH-HTTP-RESULT-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-TRACK-SEARCH-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "2cb55c74df46003d6439e2f0d16220729c3642dc"
     },
     {
       "id": "REQ-ACT-GET-TRACK-SEARCH-REJECTION-PHP-HTTP",
@@ -40028,18 +40030,16 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "partial",
-      "execution_status": "passed",
-      "test_ids": [
-        "TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDEVENTLOGINDEXSEARCHANDTRACKACTIONSUNDERREALACL"
-      ],
+      "assessment_status": "undefined",
+      "execution_status": "not_run",
+      "test_ids": [],
       "evidence_ids": [
-        "EV-AUDITED-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDEVENTLOGINDEXSEARCHANDTRACKACTIONSUNDERREALACL",
-        "EV-AUDITED-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDEVENTLOGINDEXSEARCHANDTRACKACTIONSUNDERREALACL-RUN"
+        "EV-TRACK-SEARCH-HTTP-REJECTION-CONTRACT-REVIEW"
       ],
       "gap_ids": [
         "GAP-ACT-GET-TRACK-SEARCH-REJECTION-PHP-HTTP"
-      ]
+      ],
+      "assessment_commit": "2cb55c74df46003d6439e2f0d16220729c3642dc"
     },
     {
       "id": "REQ-ACT-GET-TRACK-SEARCH-AUTHORIZATION-PHP-HTTP",
@@ -40047,18 +40047,23 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDEVENTLOGINDEXSEARCHANDTRACKACTIONSUNDERREALACL"
+        "TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDEVENTLOGINDEXSEARCHANDTRACKACTIONSUNDERREALACL",
+        "TEST-TRACK-SEARCH-HTTP-ACCESS",
+        "TEST-TRACK-SEARCH-HTTP-RESULT"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDEVENTLOGINDEXSEARCHANDTRACKACTIONSUNDERREALACL",
-        "EV-AUDITED-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDEVENTLOGINDEXSEARCHANDTRACKACTIONSUNDERREALACL-RUN"
+        "EV-AUDITED-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDEVENTLOGINDEXSEARCHANDTRACKACTIONSUNDERREALACL-RUN",
+        "EV-TRACK-SEARCH-HTTP-ACCESS-REVIEWED",
+        "EV-TRACK-SEARCH-HTTP-ACCESS-RUN",
+        "EV-TRACK-SEARCH-HTTP-RESULT-REVIEWED",
+        "EV-TRACK-SEARCH-HTTP-RESULT-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-TRACK-SEARCH-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "2cb55c74df46003d6439e2f0d16220729c3642dc"
     },
     {
       "id": "REQ-ACT-POST-CONFIGGENERAL-SAVE-SUCCESS-PHP-HTTP",
@@ -60391,7 +60396,6 @@
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
         "REQ-ACT-POST-TRACK-CLEAR-AUTHORIZATION-PHP-HTTP",
-        "REQ-ACT-GET-TRACK-SEARCH-REJECTION-PHP-HTTP",
         "REQ-ACT-GET-TRACK-SEARCH-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-EVENTLOG-SEARCH-AUTHORIZATION-PHP-HTTP"
       ]
@@ -69083,6 +69087,41 @@
       "requirement_ids": [
         "REQ-ACT-GET-TAG-SEARCH-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-TAG-SEARCH-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-TRACK-SEARCH-HTTP-ACCESS",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php",
+        "line": 169
+      },
+      "case": "trackSearchRequiresCompleteSessionAndManageUsersPermission",
+      "layer": "php_http",
+      "assertions": "Literal GET track/search through the Web bootstrap returns HTTP 200 and the exact timeout envelope for anonymous and incomplete sessions even with Manage Users granted. A complete non-admin session without the grant receives HTTP 200 and the exact permission-denied ERROR envelope with null data. No denial calls TrackService::search.",
+      "mocking": "Synthetic sessions and profiles with the real Web bootstrap and ACL and a substituted TrackService.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-TRACK-SEARCH-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-TRACK-SEARCH-HTTP-RESULT",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php",
+        "line": 214
+      },
+      "case": "manageUsersProfileCanSearchAndSeeTheReturnedTrack",
+      "layer": "php_http",
+      "assertions": "A complete non-admin session with Manage Users reaches TrackService::search with the requested search string, offset and count. The literal GET route returns HTTP 200 and the exact OK envelope with HTML containing one Track row with the synthetic ID and source.",
+      "mocking": "Synthetic sessions and profiles with the real Web bootstrap and ACL and a substituted TrackService.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-TRACK-SEARCH-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-TRACK-SEARCH-SUCCESS-PHP-HTTP"
       ]
     }
   ],
@@ -84835,7 +84874,6 @@
       "test_id": "TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDEVENTLOGINDEXSEARCHANDTRACKACTIONSUNDERREALACL",
       "requirement_ids": [
         "REQ-ACT-GET-TRACK-SEARCH-AUTHORIZATION-PHP-HTTP",
-        "REQ-ACT-GET-TRACK-SEARCH-REJECTION-PHP-HTTP",
         "REQ-ACT-POST-TRACK-CLEAR-AUTHORIZATION-PHP-HTTP"
       ],
       "run_id": null,
@@ -84853,7 +84891,6 @@
       "test_id": "TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDEVENTLOGINDEXSEARCHANDTRACKACTIONSUNDERREALACL",
       "requirement_ids": [
         "REQ-ACT-GET-TRACK-SEARCH-AUTHORIZATION-PHP-HTTP",
-        "REQ-ACT-GET-TRACK-SEARCH-REJECTION-PHP-HTTP",
         "REQ-ACT-POST-TRACK-CLEAR-AUTHORIZATION-PHP-HTTP"
       ],
       "run_id": "RUN-PHP-MARIADB-MODULES",
@@ -152864,6 +152901,88 @@
       "run_id": "RUN-TAG-SEARCH-AUTHORIZATION-SUCCESS-HTTP",
       "detail": "The regression passed with all four Tag search boundary cases included.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-TRACK-SEARCH-HTTP-ACCESS-REVIEWED",
+      "type": "source_inspection",
+      "commit": "2cb55c74df46003d6439e2f0d16220729c3642dc",
+      "test_id": "TEST-TRACK-SEARCH-HTTP-ACCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-TRACK-SEARCH-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php",
+        "line": 169
+      },
+      "run_id": null,
+      "detail": "Literal GET track/search through the Web bootstrap returns HTTP 200 and the exact timeout envelope for anonymous and incomplete sessions even with Manage Users granted. A complete non-admin session without the grant receives HTTP 200 and the exact permission-denied ERROR envelope with null data. No denial calls TrackService::search.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TRACK-SEARCH-HTTP-ACCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "2cb55c74df46003d6439e2f0d16220729c3642dc",
+      "test_id": "TEST-TRACK-SEARCH-HTTP-ACCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-TRACK-SEARCH-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php",
+        "line": 169
+      },
+      "run_id": "RUN-TRACK-SEARCH-HTTP",
+      "detail": "The case passed in the scoped integration regression.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-TRACK-SEARCH-HTTP-RESULT-REVIEWED",
+      "type": "source_inspection",
+      "commit": "2cb55c74df46003d6439e2f0d16220729c3642dc",
+      "test_id": "TEST-TRACK-SEARCH-HTTP-RESULT",
+      "requirement_ids": [
+        "REQ-ACT-GET-TRACK-SEARCH-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-TRACK-SEARCH-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php",
+        "line": 214
+      },
+      "run_id": null,
+      "detail": "A complete non-admin session with Manage Users reaches TrackService::search with the requested search string, offset and count. The literal GET route returns HTTP 200 and the exact OK envelope with HTML containing one Track row with the synthetic ID and source.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TRACK-SEARCH-HTTP-RESULT-RUN",
+      "type": "local_test_execution",
+      "commit": "2cb55c74df46003d6439e2f0d16220729c3642dc",
+      "test_id": "TEST-TRACK-SEARCH-HTTP-RESULT",
+      "requirement_ids": [
+        "REQ-ACT-GET-TRACK-SEARCH-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-TRACK-SEARCH-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php",
+        "line": 214
+      },
+      "run_id": "RUN-TRACK-SEARCH-HTTP",
+      "detail": "The case passed in the scoped integration regression.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-TRACK-SEARCH-HTTP-REJECTION-CONTRACT-REVIEW",
+      "type": "source_inspection",
+      "commit": "2cb55c74df46003d6439e2f0d16220729c3642dc",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-TRACK-SEARCH-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "app/modules/web/Controllers/Track/SearchController.php",
+        "line": 54
+      },
+      "run_id": null,
+      "detail": "The route has a completed-session and TRACK_SEARCH ACL contract. Search filters are normalized and forwarded to the search service. The rejection requirement supplies no concrete non-authorization failure or expected response. Specify that contract before adding a rejection case.",
+      "assertion_status": "scope_reviewed"
     }
   ],
   "gaps": [
@@ -153688,34 +153807,14 @@
       "security": false
     },
     {
-      "id": "GAP-ACT-GET-TRACK-SEARCH-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-TRACK-SEARCH-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-ACT-GET-TRACK-SEARCH-REJECTION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-TRACK-SEARCH-REJECTION-PHP-HTTP"
       ],
-      "category": "extend_php_integration_assertions",
-      "description": "Explicit GET case uses the real ACL, asserts an ERROR denial response and requires the substituted search service not to run. Extend the remaining requirement only where the cited assertions fall short.",
+      "category": "resolve_undefined_contract",
+      "description": "The route has a completed-session and TRACK_SEARCH ACL contract. Search filters are normalized and forwarded to the search service. The rejection requirement supplies no concrete non-authorization failure or expected response. Specify that contract before adding a rejection case.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-TRACK-SEARCH-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-TRACK-SEARCH-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Explicit GET case uses the real ACL, asserts an ERROR denial response and requires the substituted search service not to run. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-POST-CONFIGGENERAL-SAVE-SUCCESS-PHP-HTTP",
@@ -170434,6 +170533,21 @@
       "artifact": null,
       "commit": "446084642e2a023f836699d5d7835ebfd56d1e9d",
       "notes": "PHP 8.3.12 and PHPUnit 12.5.43 passed 156 tests with 956 assertions, including the four added Tag search cases. Sandboxed Docker socket access was denied. The same command passed with elevated sandbox permissions through the ephemeral PHP wrapper with the working-tree test addition."
+    },
+    {
+      "id": "RUN-TRACK-SEARCH-HTTP",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php tests/SP/Modules/Web/Controllers/Track/TrackTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "2cb55c74df46003d6439e2f0d16220729c3642dc",
+      "notes": "PHP 8.3.12 and PHPUnit 12.5.43 passed 22 tests with 122 assertions, including the four added Track search cases. The sandbox denied Docker socket access on the PHP version probe. The PHPUnit run passed with elevated sandbox permissions through the ephemeral PHP wrapper with the working-tree test addition."
     }
   ],
   "unmapped_routes": [

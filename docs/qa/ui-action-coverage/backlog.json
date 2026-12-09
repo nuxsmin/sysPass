@@ -2138,69 +2138,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-GET-TRACK-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Authorization, rejection, success for track/search",
-    "description": "Assert the response contract and action-specific observable result. Explicit GET case uses the real ACL, asserts an ERROR denial response and requires the substituted search service not to run. Extend the remaining requirement only where the cited assertions fall short.",
-    "priority": "P2",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ADM-AUDIT-REFRESH",
-      "UI-ADM-GRID-SEARCH-NAV"
-    ],
-    "binding_ids": [
-      "UI-ADM-AUDIT-REFRESH-B-TRACK-SEARCH",
-      "UI-ADM-GRID-SEARCH-NAV-B-TRACK-SEARCH-PAGER",
-      "UI-ADM-GRID-SEARCH-NAV-B-TRACK-SEARCH-SEARCH"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-TRACK-SEARCH"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-TRACK-SEARCH-AUTHORIZATION",
-      "SCN-ACT-GET-TRACK-SEARCH-REJECTION",
-      "SCN-ACT-GET-TRACK-SEARCH-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-TRACK-SEARCH-AUTHORIZATION-PHP-HTTP",
-      "REQ-ACT-GET-TRACK-SEARCH-REJECTION-PHP-HTTP",
-      "REQ-ACT-GET-TRACK-SEARCH-SUCCESS-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-TRACK-SEARCH-SUCCESS-PHP-HTTP",
-      "GAP-ACT-GET-TRACK-SEARCH-REJECTION-PHP-HTTP",
-      "GAP-ACT-GET-TRACK-SEARCH-AUTHORIZATION-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDITED-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDEVENTLOGINDEXSEARCHANDTRACKACTIONSUNDERREALACL",
-      "EV-AUDITED-TEST-SECURITYOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDEVENTLOGINDEXSEARCHANDTRACKACTIONSUNDERREALACL-RUN",
-      "EV-TEST-TRACKTEST-PHP-SEARCH",
-      "EV-TEST-TRACKTEST-PHP-SEARCH-CURRENT"
-    ],
-    "missing": "Assert the response contract and action-specific observable result. Explicit GET case uses the real ACL, asserts an ERROR denial response and requires the substituted search service not to run. Extend the remaining requirement only where the cited assertions fall short.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/SearchGridControllerBase.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php",
-      "tests/SP/Modules/Web/Controllers/Track/TrackTest.php"
-    ],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Assert the response contract and action-specific observable result.",
-      "Explicit GET case uses the real ACL, asserts an ERROR denial response and requires the substituted search service not to run. Extend the remaining requirement only where the cited assertions fall short.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-GET-USER-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
     "category": "extend_php_integration_assertions",
     "title": "Authorization, success for user/search",
@@ -7776,6 +7713,56 @@
     "blockers": [],
     "acceptance_criteria": [
       "The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.",
+      "Record inspectable assertion evidence against each requirement ID."
+    ],
+    "verification_commands": [],
+    "status": "open"
+  },
+  {
+    "id": "TASK-ACT-GET-TRACK-SEARCH-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT",
+    "category": "resolve_undefined_contract",
+    "title": "Rejection for track/search",
+    "description": "The route has a completed-session and TRACK_SEARCH ACL contract. Search filters are normalized and forwarded to the search service. The rejection requirement supplies no concrete non-authorization failure or expected response. Specify that contract before adding a rejection case.",
+    "priority": "P2",
+    "remediation_priority": "functional",
+    "interaction_ids": [
+      "UI-ADM-AUDIT-REFRESH",
+      "UI-ADM-GRID-SEARCH-NAV"
+    ],
+    "binding_ids": [
+      "UI-ADM-AUDIT-REFRESH-B-TRACK-SEARCH",
+      "UI-ADM-GRID-SEARCH-NAV-B-TRACK-SEARCH-PAGER",
+      "UI-ADM-GRID-SEARCH-NAV-B-TRACK-SEARCH-SEARCH"
+    ],
+    "backend_action_ids": [
+      "ACT-GET-TRACK-SEARCH"
+    ],
+    "scenario_ids": [
+      "SCN-ACT-GET-TRACK-SEARCH-REJECTION"
+    ],
+    "requirement_ids": [
+      "REQ-ACT-GET-TRACK-SEARCH-REJECTION-PHP-HTTP"
+    ],
+    "gap_ids": [
+      "GAP-ACT-GET-TRACK-SEARCH-REJECTION-PHP-HTTP"
+    ],
+    "existing_evidence": [
+      "EV-TRACK-SEARCH-HTTP-REJECTION-CONTRACT-REVIEW"
+    ],
+    "missing": "The route has a completed-session and TRACK_SEARCH ACL contract. Search filters are normalized and forwarded to the search service. The rejection requirement supplies no concrete non-authorization failure or expected response. Specify that contract before adding a rejection case.",
+    "approach": "Confirm intended feedback and resulting state with a maintainer before writing a test.",
+    "testing_layer": "php_http",
+    "module": "administration",
+    "production_files": [
+      "app/modules/web/Controllers/SearchGridControllerBase.php",
+      "public/js/app-actions.js"
+    ],
+    "existing_test_files": [],
+    "fixtures": [],
+    "dependencies": [],
+    "blockers": [],
+    "acceptance_criteria": [
+      "The route has a completed-session and TRACK_SEARCH ACL contract. Search filters are normalized and forwarded to the search service. The rejection requirement supplies no concrete non-authorization failure or expected response. Specify that contract before adding a rejection case.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],

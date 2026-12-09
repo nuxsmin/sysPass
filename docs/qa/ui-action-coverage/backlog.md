@@ -561,19 +561,6 @@ The session and AJAX CSRF rejection assertions pass. The documented UC-NOTIF-SEA
 - Blockers — —
 - Acceptance — The session and AJAX CSRF rejection assertions pass. The documented UC-NOTIF-SEARCH recipient-scoping gap remains open. Current results for administrator-only sticky notifications still need a reviewed visibility implementation and a denied-result test. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-TRACK-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for track/search
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the response contract and action-specific observable result. Explicit GET case uses the real ACL, asserts an ERROR denial response and requires the substituted search service not to run. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-AUDIT-REFRESH-B-TRACK-SEARCH, UI-ADM-GRID-SEARCH-NAV-B-TRACK-SEARCH-PAGER, UI-ADM-GRID-SEARCH-NAV-B-TRACK-SEARCH-SEARCH
-- Traceability — REQ-ACT-GET-TRACK-SEARCH-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-TRACK-SEARCH-REJECTION-PHP-HTTP, REQ-ACT-GET-TRACK-SEARCH-SUCCESS-PHP-HTTP, GAP-ACT-GET-TRACK-SEARCH-SUCCESS-PHP-HTTP, GAP-ACT-GET-TRACK-SEARCH-REJECTION-PHP-HTTP, GAP-ACT-GET-TRACK-SEARCH-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/SearchGridControllerBase.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php, tests/SP/Modules/Web/Controllers/Track/TrackTest.php
-- Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. Explicit GET case uses the real ACL, asserts an ERROR denial response and requires the substituted search service not to run. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-USER-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for user/search
 
 Resolve the exact missing evidence described for this scenario.
@@ -1976,6 +1963,19 @@ The broad rejection scenario does not specify a non-authorization trigger or exp
 - Sources — app/modules/web/Controllers/SearchGridControllerBase.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-ACT-GET-TRACK-SEARCH-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for track/search
+
+Confirm intended feedback and resulting state with a maintainer before writing a test.
+
+The route has a completed-session and TRACK_SEARCH ACL contract. Search filters are normalized and forwarded to the search service. The rejection requirement supplies no concrete non-authorization failure or expected response. Specify that contract before adding a rejection case.
+
+- Category and status — `resolve_undefined_contract`, `open`
+- Scope — UI-ADM-AUDIT-REFRESH-B-TRACK-SEARCH, UI-ADM-GRID-SEARCH-NAV-B-TRACK-SEARCH-PAGER, UI-ADM-GRID-SEARCH-NAV-B-TRACK-SEARCH-SEARCH
+- Traceability — REQ-ACT-GET-TRACK-SEARCH-REJECTION-PHP-HTTP, GAP-ACT-GET-TRACK-SEARCH-REJECTION-PHP-HTTP
+- Sources — app/modules/web/Controllers/SearchGridControllerBase.php, public/js/app-actions.js
+- Blockers — —
+- Acceptance — The route has a completed-session and TRACK_SEARCH ACL contract. Search filters are normalized and forwarded to the search service. The rejection requirement supplies no concrete non-authorization failure or expected response. Specify that contract before adding a rejection case. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-USER-SEARCH-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for user/search
 
