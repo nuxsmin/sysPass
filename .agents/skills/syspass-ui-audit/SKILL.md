@@ -13,6 +13,27 @@ Work on **one package and one slice** per session. The maintainer approved the c
 2. Locate the canonical JSON pair (suggested `docs/qa/ui-ux-audit/`; use actual maintainer-selected paths). Never read or paste either complete JSON into model context. Use the read-only helper below, invoked through repository-approved commands if required. If Python 3 is unavailable or not permitted, use an equivalent bounded JSON query; do not install dependencies without permission.
 3. Run `python3 <skill>/scripts/audit_context.py --data <directory> next` to identify the first eligible unfinished slice, or use the explicitly requested ID. A candidate is not permission to implement. Check dependency completion and approval yourself. For a selected package, run `... package WP-SYS-01 --slice WP-SYS-01-01` (replace IDs). This returns compact scope, reconciliations, finding excerpts and screenshot reference index, not complete screenshot records. Use `... evidence WP-SYS-01 --screens S003-L S003-D` for exact requirements and notes. Add `--findings G01` to retrieve one complete original finding including nested comparisons; add `--prior` to review prior execution evidence before repeating work. For a large slice, add `--findings G02` as appropriate, and use only relevant screenshot IDs. Load `references/execution-contract.md` for status rules and reporting; load only relevant sections of the companion project reference snapshots if repository guidance is insufficient.
 
+## Original screenshot evidence and historical provenance
+
+Original screenshots are available under `docs/qa/ui-ux-audit/evidence/screenshots/`. Resolve screenshot paths using the canonical matrix `path` field. Preserve original filenames, directory structure and recorded hashes.
+
+Inspect only screenshots referenced by the selected package or slice when visual evidence is necessary. Do not load the complete screenshot inventory.
+
+Distinguish historical capture provenance from current implementation verification:
+
+- Recover original revision, fixture, response and timing metadata where available.
+- Never invent missing historical metadata.
+- If historical provenance cannot be recovered, record the limitation and attempt controlled reproduction against the current repository revision using equivalent synthetic fixtures.
+- Capture current HTTP status, response, DOM, timing and applicable visual evidence.
+- Missing historical metadata alone must not block current implementation verification or unrelated work packages.
+- If equivalent failure conditions cannot be reproduced, retain the affected historical reproduction requirement as unresolved.
+- Do not claim that a historical defect has been fixed solely because the current implementation passes a different scenario.
+- Keep unexecuted acceptance criteria open. Record exact blockers and continue with other eligible slices when dependencies permit.
+
+Store sanitized reproduction artifacts under `docs/qa/ui-ux-audit/evidence/reproductions/<work-package-id>/<slice-id>/`.
+
+Keep the original audit matrix immutable.
+
 ## Execute
 
 4. Establish evidence roles: actual affected observation, positive comparison, historical candidate, unknown cause or contract. Trace the real route, template, CSS/JS binding, server policy and exact existing test assertions. Compare current revision with unknown screenshot revision; reproduce with synthetic fixtures and settled states. Do not change comparison-only surfaces without independent evidence. For initial viewport clipping check scroll end; for redactions do not infer hidden geometry. For G01 start with reproduction only.

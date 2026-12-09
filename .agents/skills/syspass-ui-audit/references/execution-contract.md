@@ -35,6 +35,23 @@ Append an object to `implementation_evidence` in the selected package, e.g. (pla
     "findings": [],
     "unresolved_blockers": [],
     "evidence_reference": null
+  },
+  "historical_provenance": {
+    "status": "unavailable",
+    "capture_revision": null,
+    "fixture": null,
+    "original_http_response": null,
+    "original_timing_trace": null
+  },
+  "current_verification": {
+    "status": "partial",
+    "revision": null,
+    "equivalent_fixture_verified": false,
+    "outstanding_checks": [
+      "zoom",
+      "forced_colors",
+      "long_locale_layout"
+    ]
   }
 }
 ```
