@@ -114,7 +114,7 @@ test('site appearance applies globally and User Preferences can override or inhe
   await page.waitForFunction("typeof sysPassApp !== 'undefined' && Boolean(sysPassApp.config.CSRF)");
   const {
     body, globalMode, userMode, configSave, userSave, configStatus, userStatus,
-    selectGlobal, selectUser, openUserMenu, openPreferences, saveUser, menuItems,
+    selectGlobal, selectUser, userPicker, openUserMenu, openPreferences, saveUser, menuItems,
   } = appearanceControls(page);
 
   await expect(body).toHaveAttribute('data-theme', 'light');
@@ -207,7 +207,7 @@ test('site appearance applies globally and User Preferences can override or inhe
   await openPreferences();
   expect(await saveUser('')).toBe('OK');
   await expect(body).toHaveAttribute('data-theme', 'dark');
-  await expect(userMode).toBeVisible();
+  await expect(userPicker).toBeVisible();
   await page.locator('#btn-config').click();
   await selectGlobal('default');
   const reset = page.waitForResponse(response => configRoute(new URL(response.url())));
