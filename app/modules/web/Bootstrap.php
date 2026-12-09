@@ -55,8 +55,10 @@ use SP\Domain\Core\Exceptions\ValidationException;
 use SP\Domain\Http\Code;
 use SP\Domain\Http\Header;
 use SP\Domain\Http\Ports\RequestService;
+use SP\Modules\Web\Controllers\Error\IndexController as ErrorIndexController;
 use SP\Modules\Web\Mvc\View\TemplateInterface;
 use SP\Modules\Web\Presenters\Helpers\LayoutHelper;
+use SP\Modules\Web\Presenters\StandaloneErrorPage;
 use SP\Modules\Web\Util\ErrorUtil;
 use SP\Util\Util;
 use Throwable;
@@ -203,36 +205,36 @@ final class Bootstrap extends BootstrapBase
                 );
 
                 $response->code(Code::BAD_REQUEST->value);
-            } catch (SPException $e) {
-                processException($e);
-
-                $this->eventDispatcher->notify('exception', new Event($e));
-
-                $message = $e instanceof QueryException ? __u('Internal error') : $e->getMessage();
-
-                $this->buildResponse(
-                    $method,
-                    ActionResponse::error($message),
-                    $response
-                );
-
-                $response->code(Code::INTERNAL_SERVER_ERROR->value);
             } catch (Throwable $e) {
                 processException($e);
 
                 $this->eventDispatcher->notify('exception', new Event($e));
 
-                $this->buildResponse(
-                    $method,
-                    ActionResponse::error(__u('Internal error')),
-                    $response
-                );
+                if ($controllerClass === ErrorIndexController::class && !$response->isLocked()) {
+                    $this->renderStandaloneError($response);
+                } else {
+                    $message = $e instanceof SPException && !($e instanceof QueryException)
+                        ? $e->getMessage()
+                        : __u('Internal error');
+                    $this->buildResponse($method, ActionResponse::error($message), $response);
+                }
 
                 $response->code(Code::INTERNAL_SERVER_ERROR->value);
             }
 
             return $response->send(true);
         };
+    }
+
+    private function renderStandaloneError(Response $response): void
+    {
+        // The themed renderer may be the source of the failure.
+        $response->body(StandaloneErrorPage::render());
+        // The layout can queue its Content-Type before rendering fails.
+        if (!headers_sent()) {
+            header_remove(Header::CONTENT_TYPE->value);
+        }
+        $response->header(Header::CONTENT_TYPE->value, Header::CONTENT_TYPE_HTML->value);
     }
 
     /**

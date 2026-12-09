@@ -36,6 +36,13 @@ limitation and needs its own review of secret handling.
 
 ## Reuse existing theme components
 
+The generic error page uses a named region with a heading, a short explanation
+and a link to the application entry point. If rendering this route fails, its
+HTTP 500 response discards partial layout output and serves a standalone
+document with translated guidance and native browser styles. The normal page
+uses the active theme, and the `StandaloneErrorPage` presenter owns the
+emergency HTML.
+
 1. **Find a shipped reference.** Prefer a shared component for the same
    interaction in the active theme. Otherwise, look for a comparable control
    on the same screen, then on a similar screen. If no suitable reference

@@ -22,11 +22,14 @@
  * along with sysPass.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-use SP\Modules\Web\Mvc\View\TemplateInterface;
-
-/** @var TemplateInterface $this */
+use function SP\__;
 ?>
-<div id="actions" align="center">
-    <?php
-    include $this->includePartial('error-list'); ?>
-</div>
+<section class="sp-maintenance-state" aria-labelledby="generic-error-title">
+    <h1 id="generic-error-title" class="mdl-typography--display-1">
+        <?= htmlspecialchars(__('Internal error'), ENT_QUOTES) ?>
+    </h1>
+    <p><?= htmlspecialchars(__('The request could not be completed. Please try again.'), ENT_QUOTES) ?></p>
+    <a class="mdl-button sp-btn-primary" href="index.php">
+        <?= htmlspecialchars(__('Continue to sysPass'), ENT_QUOTES) ?>
+    </a>
+</section>

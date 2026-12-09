@@ -33,10 +33,17 @@ final class OutputHandler implements OutputHandlerInterface
 {
     public function bufferedContent(callable $callback): string
     {
+        $level = ob_get_level();
         ob_start();
 
-        $callback();
+        try {
+            $callback();
 
-        return ob_get_clean();
+            return ob_get_contents();
+        } finally {
+            while (ob_get_level() > $level) {
+                ob_end_clean();
+            }
+        }
     }
 }

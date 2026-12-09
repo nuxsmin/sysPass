@@ -560,6 +560,7 @@ the installer root in a combined run. The two overrides stay independent.
 | `SP_UI_DIAGNOSTIC_RETRY=1` | Enables one retry with `failOnFlakyTests`. A retry-success is reported flaky and rejected as complete evidence. CI exposes this only through the `workflow_dispatch` `diagnostic_retry` input. |
 | `SP_UI_LOCAL_TRACE=1` | Enables a Playwright trace only for a local run against the runner-owned synthetic instance. Forced off in CI and never uploaded. |
 | `SP_UI_CHROMIUM_EXECUTABLE` | Local explicit Chromium executable fallback. Not the pinned-Chromium CI path. |
+| `SP_UI_ERROR_RENDER_FAULT=1` | With `SP_UI_SPECS=wp-sys-01-fallback.spec.ts`, mounts an error view that emits partial output and throws inside the isolated web server. The spec checks the emitted HTTP 500 document in both themes. |
 | `SP_UI_KNOWN_FAILURES` | Local override for the Known Failure registry. CI uses the committed file. |
 | `SP_UI_TIER_B_FAULT=accessManager/index` | Scratch-only Tier B fault canary. Never set in CI. |
 | `SP_UI_INSTALL_FAULT=remove-master-password` | Scratch-only installer fault canary. Never set in CI. |

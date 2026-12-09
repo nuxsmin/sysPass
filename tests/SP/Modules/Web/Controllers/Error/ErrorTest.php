@@ -26,12 +26,19 @@ declare(strict_types=1);
 
 namespace SP\Modules\Web\Controllers\Error;
 
+use Klein\Response;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\MockObject\Stub;
 use Psr\Container\ContainerExceptionInterface;
+use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use SP\Domain\Common\Enums\ResponseStatus;
+use SP\Domain\Core\Context\SessionContext;
+use SP\Modules\Web\Mvc\View\TemplateResolverInterface;
 use SP\Tests\IntegrationTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 
 /**
  * Integration tests for the error area.
@@ -39,10 +46,99 @@ use SP\Tests\IntegrationTestCase;
 #[Group('integration')]
 final class ErrorTest extends IntegrationTestCase
 {
+    private string $locale = 'en_US';
+
+    protected function getContext(): SessionContext|Stub
+    {
+        $context = parent::getContext();
+        $context->method('getLocale')->willReturn($this->locale);
+
+        return $context;
+    }
+
     #[Test]
     public function index(): void
     {
-        $this->checkPage(IndexController::class, 'indexAction');
+        $container = $this->buildContainer(
+            self::buildRequest('get', '/index.php', ['r' => 'error/index'])
+        );
+        $this->dispatch($container);
+
+        $response = $container->get(Response::class);
+        self::assertSame(200, $response->code());
+        $this->assertFallback($response->body());
+    }
+
+    #[Test]
+    public function renderFailureUsesStandaloneFallback(): void
+    {
+        $output = $this->renderFailure();
+        $this->assertFallback($output);
+    }
+
+    #[Test]
+    #[RunInSeparateProcess]
+    public function renderFailurePreservesTheActiveLocale(): void
+    {
+        if (setlocale(LC_MESSAGES, 'es_ES.utf8') === false) {
+            self::markTestSkipped('Spanish locale is not installed');
+        }
+
+        $this->locale = 'es_ES';
+        $output = $this->renderFailure();
+        $dom = new Crawler($output);
+        self::assertSame('es', $dom->filterXPath('//html')->attr('lang'), (string)setlocale(LC_MESSAGES, '0'));
+        self::assertSame('Error interno | sysPass', $dom->filterXPath('//title')->text());
+        self::assertSame('Error interno', $dom->filterXPath('//h1')->text());
+        self::assertSame('No se pudo completar la solicitud. Inténtalo de nuevo.', $dom->filterXPath('//p')->text());
+        self::assertSame('Continuar a sysPass', $dom->filterXPath('//a')->text());
+    }
+
+    private function renderFailure(): string
+    {
+        $resolver = $this->createStub(TemplateResolverInterface::class);
+        $resolver->method('getTemplateFor')->willReturnCallback(
+            static fn(string $base, string $name): string => $base === 'error' && $name === 'error'
+                ? __DIR__ . '/fixtures/partial-render.inc'
+                : REAL_APP_ROOT . "/app/modules/web/themes/material-blue/views/$base/$name.inc"
+        );
+        $container = $this->buildContainer(
+            self::buildRequest('get', '/index.php', ['r' => 'error/index']),
+            [TemplateResolverInterface::class => $resolver]
+        );
+        $output = $this->dispatch($container);
+
+        $response = $container->get(Response::class);
+        self::assertSame(500, $response->code());
+        self::assertSame('text/html; charset=utf-8', $response->headers()->get('Content-type'));
+        self::assertStringStartsWith('<!DOCTYPE html>', ltrim($output));
+        self::assertSame(1, substr_count($output, '<!DOCTYPE html>'));
+        self::assertStringNotContainsString('synthetic-partial-layout', $output);
+        self::assertStringNotContainsString('synthetic-render-detail', $output);
+        self::assertStringNotContainsString('ErrorTest', $output);
+        self::assertSame($response->body(), $output);
+        self::assertCount(0, (new Crawler($output))->filterXPath('//script'));
+        return $output;
+    }
+
+    private function assertFallback(string $html): void
+    {
+        $section = (new Crawler($html))->filterXPath('//section[@aria-labelledby="generic-error-title"]');
+        self::assertCount(1, $section);
+        self::assertSame('Internal error', $section->filterXPath('.//h1[@id="generic-error-title"]')->text());
+        self::assertSame('The request could not be completed. Please try again.', $section->filterXPath('.//p')->text());
+        self::assertSame('Continue to sysPass', $section->filterXPath('.//a[@href="index.php"]')->text());
+    }
+
+    private function dispatch(ContainerInterface $container): string
+    {
+        ob_start();
+        try {
+            self::runApp($container);
+            return ob_get_contents();
+        } finally {
+            ob_end_clean();
+        }
     }
 
     #[Test]

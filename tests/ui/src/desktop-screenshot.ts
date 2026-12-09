@@ -8,7 +8,7 @@ export const signedOutViews = [
   ['login', 'login/index', '#frmLogin'],
   ['password-reset-invalid-link', 'userPassReset/reset', 'li.msg-warning'],
   ['upgrade', 'upgrade/index', '#frmUpgrade'],
-  ['errors/generic', 'error/index', 'body.sp-app'],
+  ['errors/generic', 'error/index', '#generic-error-title'],
   ['errors/database', 'error/databaseError', 'li.msg-critical'],
   ['errors/database-connection', 'error/databaseConnection', 'li.msg-critical'],
   ['errors/maintenance', 'error/maintenanceError', '#maintenance-title'],

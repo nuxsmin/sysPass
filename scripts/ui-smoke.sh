@@ -256,6 +256,12 @@ if [ -n "${E2E_BASE_URL:-}" ]; then
   fail "E2E_BASE_URL is runner-owned; unset it and start the suite through scripts/ui-smoke.sh"
 fi
 
+if [ "${SP_UI_ERROR_RENDER_FAULT:-0}" != 0 ] && [ "${SP_UI_ERROR_RENDER_FAULT:-0}" != 1 ]; then
+  fail "SP_UI_ERROR_RENDER_FAULT must be 0 or 1"
+fi
+if [ "${SP_UI_ERROR_RENDER_FAULT:-0}" = 1 ] && [ "${SP_UI_SPECS:-}" != 'wp-sys-01-fallback.spec.ts' ]; then
+  fail "SP_UI_ERROR_RENDER_FAULT requires the generic error fallback spec"
+fi
 if [ "${SP_UI_TOTP_AUTH:-0}" != 0 ] && [ "${SP_UI_TOTP_AUTH:-0}" != 1 ]; then
   fail "SP_UI_TOTP_AUTH must be 0 or 1"
 fi
@@ -289,7 +295,7 @@ fi
 echo "Running the UI harness unit tests..."
 (
   cd "$UI_DIR"
-  SP_UI_TOTP_AUTH=0 node --test src/*.test.mjs
+  SP_UI_TOTP_AUTH=0 SP_UI_ERROR_RENDER_FAULT=0 node --test src/*.test.mjs
 )
 
 fingerprint() {
@@ -578,6 +584,10 @@ web_server_failure_report() {
 }
 
 echo "Starting the run-owned web server..."
+ERROR_RENDER_FAULT_ARGS=()
+if [ "${SP_UI_ERROR_RENDER_FAULT:-0}" = 1 ]; then
+  ERROR_RENDER_FAULT_ARGS=(-v "$REPO_ROOT/tests/SP/Modules/Web/Controllers/Error/fixtures/partial-render.inc:$REPO_ROOT/app/modules/web/themes/material-blue/views/error/error.inc:ro")
+fi
 INFORMATION_PHP_ARGS=()
 if [ "${SP_UI_INFORMATION_BACKUP:-0}" = 1 ]; then
   INFORMATION_PHP_ARGS=(-d opcache.enable_cli=1)
@@ -598,6 +608,7 @@ set +e
   -v "$RUN_ROOT/app-cache:$REPO_ROOT/app/cache" \
   -v "$RUN_ROOT/app-temp:$REPO_ROOT/app/temp" \
   "${TOTP_WEB_ARGS[@]}" \
+  "${ERROR_RENDER_FAULT_ARGS[@]}" \
   "$PHP_IMAGE" \
   php \
   "${INFORMATION_PHP_ARGS[@]}" \

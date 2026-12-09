@@ -38,8 +38,6 @@ final class IndexController extends ErrorBase
     {
         $this->layoutHelper->getPublicLayout('error');
 
-        $this->view->assign('errors', []);
-
-        return ActionResponse::ok($this->render());
+        return ActionResponse::ok($this->view->render());
     }
 }
