@@ -36,6 +36,8 @@ use RuntimeException;
 use SP\Core\Acl\Acl;
 use SP\Core\Bootstrap\Path;
 use SP\Domain\Account\Ports\AccountService;
+use SP\Domain\Account\Ports\PublicLinkService;
+use SP\Domain\Auth\Ports\AuthTokenService;
 use SP\Domain\Category\Ports\CategoryService;
 use SP\Domain\Client\Ports\ClientService;
 use SP\Domain\Core\Acl\AclInterface;
@@ -1496,6 +1498,71 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
         return [
             'body' => (string)$response->body() ?: $output,
             'code' => $response->status()->getCode(),
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('accessManagerTabCases')]
+    public function accessManagerIndexLoadsOnlyGrantedTabs(
+        array $grants,
+        bool $publicLinksEnabled,
+        ?string $expectedGrid
+    ): void {
+        $this->sessionProfile = new ProfileData($grants);
+        $this->configOverrides['isPublinksEnabled'] = $publicLinksEnabled;
+
+        $overrides = [];
+        foreach ([
+            'tblUsers' => UserService::class,
+            'tblGroups' => UserGroupService::class,
+            'tblProfiles' => UserProfileService::class,
+            'tblTokens' => AuthTokenService::class,
+            'tblLinks' => PublicLinkService::class,
+        ] as $grid => $serviceClass) {
+            $service = $this->createMock($serviceClass);
+            if ($grid === $expectedGrid) {
+                $service->expects(self::once())
+                    ->method('search')
+                    ->with(new ItemSearchDto(null, 0, 10))
+                    ->willReturn(QueryResult::withTotalNumRows([]));
+            } else {
+                $service->expects(self::never())->method('search');
+            }
+            $overrides[$serviceClass] = $service;
+        }
+
+        $result = $this->dispatchWeb(
+            'get',
+            'accessManager/index',
+            overrides: $overrides,
+            server: [
+                'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+                'HTTP_X_CSRF' => self::USER_WRITE_CSRF,
+            ],
+            sessionCsrf: self::USER_WRITE_CSRF
+        );
+
+        self::assertSame(200, $result['code']);
+        $html = new Crawler($result['body']);
+        $grids = $html->filterXPath(
+            '//div[@role="tabpanel" and @data-tab-route="accessManager/index"]//div[starts-with(@id, "data-table-")]'
+        )->extract(['id']);
+        self::assertSame($expectedGrid === null ? [] : ['data-table-' . $expectedGrid], $grids);
+        if ($expectedGrid === null) {
+            self::assertStringContainsString('No sections available', $html->text());
+        }
+    }
+
+    public static function accessManagerTabCases(): array
+    {
+        return [
+            'no grants' => [[], true, null],
+            'users' => [['mgmUsers' => true], true, 'tblUsers'],
+            'groups' => [['mgmGroups' => true], true, 'tblGroups'],
+            'profiles' => [['mgmProfiles' => true], true, 'tblProfiles'],
+            'API tokens' => [['mgmApiTokens' => true], true, 'tblTokens'],
+            'public links enabled' => [['mgmPublicLinks' => true], true, 'tblLinks'],
+            'public links disabled' => [['mgmPublicLinks' => true], false, null],
         ];
     }
 }

@@ -9832,7 +9832,7 @@
       "route_parameters": [],
       "request_fields": null,
       "response_type": "PLAIN_TEXT",
-      "authorization": "`ACCESS_MANAGE` 5002, `ITEMS_MANAGE` 5001, `SECURITY_MANAGE` 5003, `PLUGIN` 1101, `CONFIG` 1501; `app/modules/web/Presenters/Helpers/LayoutHelper.php:297-367`",
+      "authorization": "Completed session; AJAX CSRF checked by Web bootstrap. The controller checks USER, GROUP, PROFILE, AUTHTOKEN and PUBLICLINK before their respective grid searches. Public Links also requires the feature enabled. ACCESS_MANAGE governs menu visibility.",
       "mutation": false,
       "service": null,
       "audit_effects": [
@@ -28162,18 +28162,19 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-INDEXCONTROLLERTEST-PHP-INDEX"
+        "TEST-INDEXCONTROLLERTEST-PHP-INDEX",
+        "TEST-ACCESSMANAGER-INDEX-HTTP"
       ],
       "evidence_ids": [
         "EV-TEST-INDEXCONTROLLERTEST-PHP-INDEX",
-        "EV-TEST-INDEXCONTROLLERTEST-PHP-INDEX-CURRENT"
+        "EV-TEST-INDEXCONTROLLERTEST-PHP-INDEX-CURRENT",
+        "EV-ACCESSMANAGER-INDEX-HTTP-REVIEWED",
+        "EV-ACCESSMANAGER-INDEX-HTTP-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCESSMANAGER-INDEX-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-ACCESSMANAGER-INDEX-REJECTION-PHP-HTTP",
@@ -28199,18 +28200,19 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES"
+        "TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES",
+        "TEST-ACCESSMANAGER-INDEX-HTTP"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES",
-        "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES-RUN"
+        "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES-RUN",
+        "EV-ACCESSMANAGER-INDEX-HTTP-REVIEWED",
+        "EV-ACCESSMANAGER-INDEX-HTTP-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCESSMANAGER-INDEX-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-ITEMMANAGER-INDEX-SUCCESS-PHP-HTTP",
@@ -69248,6 +69250,24 @@
       "requirement_ids": [
         "REQ-ACT-GET-USERPROFILE-SEARCH-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-USERPROFILE-SEARCH-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCESSMANAGER-INDEX-HTTP",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 1506
+      },
+      "case": "accessManagerIndexLoadsOnlyGrantedTabs",
+      "layer": "php_http",
+      "assertions": "An AJAX GET to accessManager/index with a completed session and valid CSRF token returns HTTP 200 and a fragment containing exactly the permitted grid. The delegated profile cases assert the grid search DTO and forbid all ungranted searches. A profile without grants and a Public Links manager with links disabled get the empty section without invoking any grid search.",
+      "mocking": "Synthetic sessions and profiles with the real Web bootstrap, ACL and grid presenter. The five grid search services return empty fixture results when authorized.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCESSMANAGER-INDEX-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-ACCESSMANAGER-INDEX-SUCCESS-PHP-HTTP"
       ]
     }
   ],
@@ -153307,19 +153327,43 @@
       "run_id": "RUN-USERPROFILE-SEARCH-HTTP",
       "detail": "The case passed in the scoped integration regression.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-ACCESSMANAGER-INDEX-HTTP-REVIEWED",
+      "type": "source_inspection",
+      "commit": "faabdc99adea60d9a6ec9b7c97a5b8ef6f685999",
+      "test_id": "TEST-ACCESSMANAGER-INDEX-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCESSMANAGER-INDEX-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-ACCESSMANAGER-INDEX-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 1506
+      },
+      "run_id": null,
+      "detail": "An AJAX GET to accessManager/index with a completed session and valid CSRF token returns HTTP 200 and a fragment containing exactly the permitted grid. The delegated profile cases assert the grid search DTO and forbid all ungranted searches. A profile without grants and a Public Links manager with links disabled get the empty section without invoking any grid search.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCESSMANAGER-INDEX-HTTP-RUN",
+      "type": "local_test_execution",
+      "commit": "faabdc99adea60d9a6ec9b7c97a5b8ef6f685999",
+      "test_id": "TEST-ACCESSMANAGER-INDEX-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCESSMANAGER-INDEX-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-ACCESSMANAGER-INDEX-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 1506
+      },
+      "run_id": "RUN-ACCESSMANAGER-INDEX-HTTP",
+      "detail": "All seven profile and configuration cases passed. The same run exercised the existing anonymous and incomplete-session route case and the five-grid success case.",
+      "assertion_status": null
     }
   ],
   "gaps": [
-    {
-      "id": "GAP-ACT-GET-ACCESSMANAGER-INDEX-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCESSMANAGER-INDEX-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
     {
       "id": "GAP-ACT-GET-ACCESSMANAGER-INDEX-REJECTION-PHP-HTTP",
       "requirement_ids": [
@@ -153329,16 +153373,6 @@
       "description": "The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-ACCESSMANAGER-INDEX-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCESSMANAGER-INDEX-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "The identityAndItemsRoutesProvider provider supplies this exact GET route. The asserted common body rejects anonymous and incomplete sessions; it does not assert every logged-in role. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-GET-ITEMMANAGER-INDEX-SUCCESS-PHP-HTTP",
@@ -170857,6 +170891,21 @@
       "artifact": null,
       "commit": "193bfbf237bb3df14dbe40aa053ed160f4293d39",
       "notes": "PHP 8.3.12 and PHPUnit 12.5.43 passed 118 tests with 639 assertions, including the two new cases and existing anonymous and incomplete-session coverage. Executed with working-tree test additions through the ephemeral PHP wrapper with elevated sandbox permissions after Docker socket access was denied. Earlier runs failed in the new name assertion because the whole row includes action text, the optional CSS selector component is absent, and the relative XPath returned an empty node list. The final assertion uses document-root XPath for the profile name cell."
+    },
+    {
+      "id": "RUN-ACCESSMANAGER-INDEX-HTTP",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php tests/SP/Modules/Web/Controllers/AccessManager/IndexControllerTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 118,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "faabdc99adea60d9a6ec9b7c97a5b8ef6f685999",
+      "notes": "PHP 8.3.12 and PHPUnit 12.5.43 passed 118 tests with 658 assertions with the working-tree test additions through the ephemeral PHP wrapper. The first sandbox probe could not access the Docker socket. The first elevated suite run had five assertion failures because the grid ID is on the wrapper div. After correcting the test selector, the final suite passed."
     }
   ],
   "unmapped_routes": [

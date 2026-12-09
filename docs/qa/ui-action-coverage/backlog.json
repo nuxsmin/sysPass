@@ -2138,65 +2138,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-GET-ACCESSMANAGER-INDEX-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Authorization, success for accessManager/index",
-    "description": "Assert the response contract and action-specific observable result. The identityAndItemsRoutesProvider provider supplies this exact GET route. The asserted common body rejects anonymous and incomplete sessions; it does not assert every logged-in role. Extend the remaining requirement only where the cited assertions fall short.",
-    "priority": "P2",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-NAV-ADMIN-MENU"
-    ],
-    "binding_ids": [
-      "UI-NAV-ADMIN-MENU-B-ACCESSMANAGER-INDEX",
-      "UI-NAV-ADMIN-MENU-B-ACCESSMANAGER-INDEX-DRAWER"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-ACCESSMANAGER-INDEX"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-ACCESSMANAGER-INDEX-AUTHORIZATION",
-      "SCN-ACT-GET-ACCESSMANAGER-INDEX-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-ACCESSMANAGER-INDEX-AUTHORIZATION-PHP-HTTP",
-      "REQ-ACT-GET-ACCESSMANAGER-INDEX-SUCCESS-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-ACCESSMANAGER-INDEX-SUCCESS-PHP-HTTP",
-      "GAP-ACT-GET-ACCESSMANAGER-INDEX-AUTHORIZATION-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES",
-      "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES-RUN",
-      "EV-TEST-INDEXCONTROLLERTEST-PHP-INDEX",
-      "EV-TEST-INDEXCONTROLLERTEST-PHP-INDEX-CURRENT"
-    ],
-    "missing": "Assert the response contract and action-specific observable result. The identityAndItemsRoutesProvider provider supplies this exact GET route. The asserted common body rejects anonymous and incomplete sessions; it does not assert every logged-in role. Extend the remaining requirement only where the cited assertions fall short.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "shell",
-    "production_files": [
-      "app/modules/web/Controllers/AccessManager/IndexController.php",
-      "app/modules/web/themes/material-blue/views/_partials/fixed-header.inc",
-      "public/js/app-triggers.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/AccessManager/IndexControllerTest.php",
-      "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php"
-    ],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Assert the response contract and action-specific observable result.",
-      "The identityAndItemsRoutesProvider provider supplies this exact GET route. The asserted common body rejects anonymous and incomplete sessions; it does not assert every logged-in role. Extend the remaining requirement only where the cited assertions fall short.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-GET-ACCOUNT-INDEX-PHP-HTTP-ADD-PHP-INTEGRATION-TEST",
     "category": "add_php_integration_test",
     "title": "Authorization for account/index",

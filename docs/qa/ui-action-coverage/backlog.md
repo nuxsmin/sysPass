@@ -563,19 +563,6 @@ The session and AJAX CSRF rejection assertions pass. The documented UC-NOTIF-SEA
 
 ## P2 / security_review / php_http / shell
 
-### TASK-ACT-GET-ACCESSMANAGER-INDEX-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for accessManager/index
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the response contract and action-specific observable result. The identityAndItemsRoutesProvider provider supplies this exact GET route. The asserted common body rejects anonymous and incomplete sessions; it does not assert every logged-in role. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-NAV-ADMIN-MENU-B-ACCESSMANAGER-INDEX, UI-NAV-ADMIN-MENU-B-ACCESSMANAGER-INDEX-DRAWER
-- Traceability — REQ-ACT-GET-ACCESSMANAGER-INDEX-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-ACCESSMANAGER-INDEX-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCESSMANAGER-INDEX-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCESSMANAGER-INDEX-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/AccessManager/IndexController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-triggers.js, tests/SP/Modules/Web/Controllers/AccessManager/IndexControllerTest.php, tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php
-- Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. The identityAndItemsRoutesProvider provider supplies this exact GET route. The asserted common body rejects anonymous and incomplete sessions; it does not assert every logged-in role. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-ACCOUNT-INDEX-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for account/index
 
 Resolve the exact missing evidence described for this scenario.
