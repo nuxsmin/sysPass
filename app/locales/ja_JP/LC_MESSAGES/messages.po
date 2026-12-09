@@ -5163,13 +5163,9 @@ msgstr "デモ"
 msgid "Tells whether the connection uses HTTPS or not."
 msgstr "赤く表示される場合はHTTPS通信ではありません。"
 
-#: app/modules/web/themes/material-blue/views/_partials/footer.inc:44
-msgid ""
-"Passwords sent from forms are encrypted using PKI, the remain data don't."
-msgstr ""
-"ブラウザからサーバーに送信されるパスワードはすべてPKIで暗号化された後に送信さ"
-"れますが、HTTPの場合はパスワード以外の情報だけはそのまま送信されます。HTTPSの"
-"場合は全ての情報が暗号化されています。"
+#: app/modules/web/themes/material-blue/views/_partials/footer.inc:49
+msgid "Use HTTPS for a secure connection."
+msgstr "安全な接続には HTTPS を使用してください。"
 
 #: app/modules/web/themes/material-blue/views/_partials/footer.inc:66
 msgid "Help :: FAQ :: Changelog"

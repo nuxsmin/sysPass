@@ -192,7 +192,6 @@ final class LoginTest extends IntegrationTestCase
 
     #[Test]
     #[RunInSeparateProcess]
-    #[BodyChecker('outputCheckerIndex')]
     public function index(): void
     {
         $context = $this->createConfiguredStub(SessionContext::class, [
@@ -200,7 +199,10 @@ final class LoginTest extends IntegrationTestCase
             'isLoggedIn' => false,
             'getAuthCompleted' => false,
         ]);
-        $this->runRoute('get', 'login/index', definitions: [Context::class => $context]);
+        $result = $this->dispatchRoute('get', 'login/index', definitions: [Context::class => $context]);
+
+        self::assertSame(200, $result['code']);
+        $this->outputCheckerIndex($result['body']);
     }
 
     #[Test]
@@ -721,7 +723,13 @@ final class LoginTest extends IntegrationTestCase
         self::assertCount(1, $crawler->filterXPath('//div[@id="box-login"]/h1'));
         self::assertCount(1, $crawler->filterXPath('//form[@id="frmLogin"]//input[@name="user" and @autocomplete="username"]'));
         self::assertCount(1, $crawler->filterXPath('//form[@id="frmLogin"]//input[@name="pass" and @autocomplete="current-password"]'));
-        self::assertCount(1, $crawler->filterXPath('//footer//*[@id="secure-info"]//*[contains(@class, "sp-auth-connection-warning")]'));
+        $warning = 'Use HTTPS for a secure connection.';
+        $inlineWarning = $crawler->filterXPath(
+            '//footer//*[@id="secure-info"]//*[contains(@class, "sp-auth-connection-warning")]'
+        );
+        self::assertCount(1, $inlineWarning);
+        self::assertSame($warning, $inlineWarning->text());
+        self::assertSame($warning, $crawler->filterXPath('//footer//*[@for="secure-info"]')->text());
         self::assertStringNotContainsString('logo_icon.png', $output);
     }
 

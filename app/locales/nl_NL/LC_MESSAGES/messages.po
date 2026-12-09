@@ -4920,11 +4920,9 @@ msgstr "Demo"
 msgid "Tells whether the connection uses HTTPS or not."
 msgstr "Laat zien of de verbinding HTTPS is"
 
-#: app/modules/web/themes/material-blue/views/_partials/footer.inc:44
-msgid ""
-"Passwords sent from forms are encrypted using PKI, the remain data don't."
-msgstr ""
-"De verzonden wachtwoorden worden versleuteld via PKI, de andere data niet. "
+#: app/modules/web/themes/material-blue/views/_partials/footer.inc:49
+msgid "Use HTTPS for a secure connection."
+msgstr "Gebruik HTTPS voor een veilige verbinding."
 
 #: app/modules/web/themes/material-blue/views/_partials/footer.inc:66
 msgid "Help :: FAQ :: Changelog"

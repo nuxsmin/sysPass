@@ -5124,12 +5124,9 @@ msgstr "Demo"
 msgid "Tells whether the connection uses HTTPS or not."
 msgstr "Indique si la connexion utilise le protocol HTTPS."
 
-#: app/modules/web/themes/material-blue/views/_partials/footer.inc:44
-msgid ""
-"Passwords sent from forms are encrypted using PKI, the remain data don't."
-msgstr ""
-"Les mots de passe envoyés à partir du formulaire sont chiffrés avec PKI, les "
-"autres données ne le sont pas."
+#: app/modules/web/themes/material-blue/views/_partials/footer.inc:49
+msgid "Use HTTPS for a secure connection."
+msgstr "Utilisez HTTPS pour sécuriser la connexion."
 
 #: app/modules/web/themes/material-blue/views/_partials/footer.inc:66
 msgid "Help :: FAQ :: Changelog"

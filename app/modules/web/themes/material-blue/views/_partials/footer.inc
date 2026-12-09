@@ -46,15 +46,16 @@ use function SP\__;
                 <span for="secure-info"
                       class="mdl-tooltip mdl-tooltip--top"><?php echo 'HTTPS'; ?></span>
             <?php else: ?>
+                <?php $httpWarning = __('Use HTTPS for a secure connection.'); ?>
                 <span id="secure-info" class="status-info sp-status-badge sp-status-badge--error">
                     <i class="material-icons sp-color-text--error" aria-hidden="true">http</i>
                     <span>HTTP</span>
                     <?php if (in_array($_getvar('page'), ['login', 'logout'], true)): ?>
-                        <span class="sp-auth-connection-warning"><?php echo __('Passwords sent from forms are encrypted using PKI, the remain data don\'t.'); ?></span>
+                        <span class="sp-auth-connection-warning"><?php echo htmlspecialchars($httpWarning, ENT_QUOTES, 'UTF-8'); ?></span>
                     <?php endif; ?>
                 </span>
                 <span for="secure-info"
-                      class="mdl-tooltip mdl-tooltip--top mdl-tooltip--large"><?php echo __('Tells whether the connection uses HTTPS or not.') . '<br><br>' . __('Passwords sent from forms are encrypted using PKI, the remain data don\'t.'); ?></span>
+                      class="mdl-tooltip mdl-tooltip--top mdl-tooltip--large"><?php echo htmlspecialchars($httpWarning, ENT_QUOTES, 'UTF-8'); ?></span>
             <?php endif; ?>
 
             <?php if (DEBUG): ?>

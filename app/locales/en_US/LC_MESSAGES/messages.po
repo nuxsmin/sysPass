@@ -4755,10 +4755,8 @@ msgid "Tells whether the connection uses HTTPS or not."
 msgstr "Tells whether the connection uses HTTPS or not."
 
 #: app/modules/web/themes/material-blue/views/_partials/footer.inc:49
-msgid ""
-"Passwords sent from forms are encrypted using PKI, the remain data don't."
-msgstr ""
-"Passwords sent from forms are encrypted using PKI, the remain data don't."
+msgid "Use HTTPS for a secure connection."
+msgstr "Use HTTPS for a secure connection."
 
 #: app/modules/web/themes/material-blue/views/_partials/footer.inc:74
 msgid "Help :: FAQ :: Changelog"
