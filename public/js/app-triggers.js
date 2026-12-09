@@ -1295,6 +1295,17 @@ sysPass.Triggers = function (log) {
             if (!allowTotpDeparture()) {
                 return;
             }
+            const $accountPage = $(this).closest?.(".sp-account-page");
+            const $editPassForm = $accountPage?.find("#frmEditPass[data-item-id]");
+            const editPassAccountId = $editPassForm?.length ? $editPassForm.attr("data-item-id") : null;
+            const focusEditPass = editPassAccountId ? () => {
+                const launcher = Array.from(document.querySelectorAll(
+                    '#content .sp-account-page .item-actions [data-onclick="account/editPass"]'
+                )).find(button => button.dataset.itemId === editPassAccountId);
+                launcher?.focus();
+                return document.activeElement === launcher;
+            } : undefined;
+
             const requests = sysPassApp.requests;
             const history = requests.history;
             const entries = history.get();
@@ -1316,18 +1327,18 @@ sysPass.Triggers = function (log) {
                 requests.getActionCall(opts, function (response) {
                     history.del();
                     previous.callback(response);
+                    if (focusEditPass?.()) {
+                        opts.preserveFocus = true;
+                    }
                 });
             } else {
-                const $accountPage = $(this).closest('.sp-account-page');
-                const $editPassForm = $accountPage.find('#frmEditPass[data-item-id]');
-
-                if ($editPassForm.length > 0 && $editPassForm.attr('data-item-id')) {
-                    const itemId = $editPassForm.attr('data-item-id');
-
+                if (editPassAccountId) {
                     if (sysPassApp.actions && typeof sysPassApp.actions.getContent === 'function') {
-                        sysPassApp.actions.getContent({r: ['account/view', itemId]}, 'account');
+                        sysPassApp.actions.getContent(
+                            {r: ["account/view", editPassAccountId]}, "account", {afterRender: focusEditPass}
+                        );
                     } else {
-                        window.location.assign(window.location.pathname + '?r=account/view/' + encodeURIComponent(itemId));
+                        window.location.assign(window.location.pathname + "?r=account/view/" + encodeURIComponent(editPassAccountId));
                     }
                 } else if ($accountPage.find('#frmAccount[data-action-route="account/saveCreate"]').length > 0) {
                     // A directly loaded create page has no in-app navigation history.

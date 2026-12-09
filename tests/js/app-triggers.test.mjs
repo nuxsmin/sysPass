@@ -735,7 +735,7 @@ test("Back keeps history when a delayed response is declined and consumes it whe
     assert.equal(previous.data, "");
 });
 
-test("bodyHooks .btn-back on direct-loaded editPass navigates back to account/view/{id} when history is empty", function () {
+test("Back from a direct-loaded password editor restores focus to that account's Edit Password action", function (t) {
     const bodyListeners = {};
     const bodyEl = {
         on(events, selector, fn) {
@@ -762,6 +762,18 @@ test("bodyHooks .btn-back on direct-loaded editPass navigates back to account/vi
     const backBtn = makeNode("button", {id: "btnBack", class: "btn-back"});
     backBtn.closestMap[".sp-account-page"] = accountPage;
 
+    const previousDocument = globalThis.document;
+    const document = {activeElement: null};
+    const launcher = {
+        dataset: {itemId: "42"},
+        focus() { document.activeElement = this; }
+    };
+    document.querySelectorAll = selector => selector.includes('data-onclick="account/editPass"')
+        ? [{dataset: {itemId: "43"}}, launcher]
+        : [];
+    globalThis.document = document;
+    t.after(() => { globalThis.document = previousDocument; });
+
     const contentCalls = [];
     globalThis.$ = (sel) => {
         if (sel === "body") return bodyEl;
@@ -775,8 +787,8 @@ test("bodyHooks .btn-back on direct-loaded editPass navigates back to account/vi
             }
         },
         actions: {
-            getContent(data, view) {
-                contentCalls.push({data, view});
+            getContent(data, view, options) {
+                contentCalls.push({data, view, options});
             }
         }
     };
@@ -788,7 +800,12 @@ test("bodyHooks .btn-back on direct-loaded editPass navigates back to account/vi
     assert.ok(backHandler);
     backHandler.fn.call(backBtn, {preventDefault: () => {}});
 
-    assert.deepEqual(contentCalls, [{data: {r: ["account/view", "42"]}, view: "account"}]);
+    assert.equal(contentCalls.length, 1);
+    const [{data, view, options}] = contentCalls;
+    assert.deepEqual(data, {r: ["account/view", "42"]});
+    assert.equal(view, "account");
+    assert.equal(options.afterRender(), true);
+    assert.equal(document.activeElement, launcher);
 });
 
 test("administrator require-user TOTP action confirms, posts confirmRequire, updates row to Setup pending, and refreshes", function (t) {

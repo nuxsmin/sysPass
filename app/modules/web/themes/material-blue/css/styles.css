@@ -3373,6 +3373,34 @@ body.maintenance #wrap > footer {
 #box-popup .list-actions i:hover {
   opacity: 1;
 }
+#content .data .list-actions .sp-linked-account-action,
+#box-popup .list-actions .sp-linked-account-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--sp-radius-sm);
+  background: transparent;
+  cursor: pointer;
+  vertical-align: middle;
+}
+#content .data .list-actions .sp-linked-account-action:hover,
+#box-popup .list-actions .sp-linked-account-action:hover {
+  background-color: var(--sp-surface-alt);
+}
+#content .data .list-actions .sp-linked-account-action:focus-visible,
+#box-popup .list-actions .sp-linked-account-action:focus-visible {
+  outline: 2px solid var(--sp-focus);
+  outline-offset: 2px;
+}
+#content .data .list-actions .sp-linked-account-action i,
+#box-popup .list-actions .sp-linked-account-action i {
+  font-size: 20px;
+  opacity: 1;
+}
 
 #content .sp-config-tabs label.mdl-switch,
 #box-popup label.mdl-switch {

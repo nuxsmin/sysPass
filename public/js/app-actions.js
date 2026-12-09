@@ -38,7 +38,7 @@ sysPass.Actions = function (log) {
     Object.freeze(ajaxUrl);
 
     // Función para cargar el contenido de la acción del menú seleccionada
-    const getContent = function (data, view, {canApply, refreshPanel} = {}) {
+    const getContent = function (data, view, {canApply, refreshPanel, afterRender} = {}) {
         log.info("getContent");
 
         if (sysPassApp.triggers?.allowTotpDeparture?.() === false) {
@@ -73,6 +73,10 @@ sysPass.Actions = function (log) {
 
             if (view !== undefined && typeof views[view] === "function") {
                 views[view]();
+            }
+
+            if (afterRender?.()) {
+                opts.preserveFocus = true;
             }
 
             const $mdlContent = $(".mdl-layout__content");
@@ -899,6 +903,17 @@ sysPass.Actions = function (log) {
                 }
             };
 
+            const recoverFromSaveFailure = function (restoreFocus = true) {
+                setSubmittingState(false);
+
+                const button = $submitBtn?.[0];
+                if (restoreFocus && formId === "frmEditPass" && button?.isConnected
+                    && button.ownerDocument.activeElement === button.ownerDocument.body
+                ) {
+                    button.focus();
+                }
+            };
+
             setSubmittingState(true);
 
             const opts = sysPassApp.requests.getRequestOpts();
@@ -916,7 +931,7 @@ sysPass.Actions = function (log) {
                 sysPassApp.msg.out(json);
 
                 if (json.status !== 0 || json.data === null || typeof json.data !== "object") {
-                    setSubmittingState(false);
+                    recoverFromSaveFailure(json.status !== 10);
                     return;
                 }
 
@@ -925,18 +940,14 @@ sysPass.Actions = function (log) {
                 ) {
                     getContent({r: [json.data.nextAction, json.data.itemId]}, "account");
                 } else {
-                    setSubmittingState(false);
+                    recoverFromSaveFailure();
                 }
             });
 
             if (req && typeof req.fail === "function") {
-                req.fail(function () {
-                    setSubmittingState(false);
-                });
+                req.fail(() => recoverFromSaveFailure());
             } else if (req && typeof req.catch === "function") {
-                req.catch(function () {
-                    setSubmittingState(false);
-                });
+                req.catch(() => recoverFromSaveFailure());
             }
         }
     };

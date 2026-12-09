@@ -81,6 +81,12 @@ also retain a visible keyboard focus indicator appropriate to their geometry.
 Verify focus and validation states at narrow widths and zoom, including after
 asynchronous replacement.
 
+On Account Details, the Linked Accounts row actions use named buttons for
+**Edit Account** and **Account Details**. In the dedicated account password
+editor, a rejected save restores focus to **Save** when the submit operation
+left focus on the document body. **Back** restores focus to **Edit Account
+Password** when the returned account view offers that action.
+
 The Material Blue theme uses the MDL label pseudo-element for standard fields.
 For fields with an external or static label, use the shared
 `textfield-focus-underline` mixin on the existing field wrapper. Both use the

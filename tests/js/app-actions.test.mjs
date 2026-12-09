@@ -1824,6 +1824,14 @@ test("account.delete, appMgmt.delete, notification.check, notification.delete, a
 
 test("account.save prevents duplicate concurrent submissions and restores submit button state on failure", function () {
     const submitBtn = makeElement();
+    const ownerDocument = {body: {}};
+    ownerDocument.activeElement = ownerDocument.body;
+    const button = {
+        isConnected: true,
+        ownerDocument,
+        focus() { ownerDocument.activeElement = this; }
+    };
+    submitBtn[0] = button;
     submitBtn.propValue = false;
     submitBtn.prop = function (name, value) {
         if (value === undefined) {
@@ -1867,6 +1875,21 @@ test("account.save prevents duplicate concurrent submissions and restores submit
     assert.equal(submitBtn.attr("disabled"), undefined);
     assert.equal(submitBtn.attr("aria-busy"), undefined);
     assert.equal(submitBtn.classesRemoved.includes("is-loading"), true);
+    assert.equal(ownerDocument.activeElement, button);
+
+    // A later rejection must leave focus where the user moved it.
+    const otherControl = {};
+    context.actions.account.save($form);
+    ownerDocument.activeElement = otherControl;
+    context.record.calls[1].callback({status: 1, description: "Invalid password", data: null});
+    assert.equal(ownerDocument.activeElement, otherControl);
+
+    // A response for a form that has since been replaced must not move focus.
+    context.actions.account.save($form);
+    ownerDocument.activeElement = ownerDocument.body;
+    button.isConnected = false;
+    context.record.calls[2].callback({status: 1, description: "Invalid password", data: null});
+    assert.equal(ownerDocument.activeElement, ownerDocument.body);
 });
 
 function createDomStubEnvironment() {

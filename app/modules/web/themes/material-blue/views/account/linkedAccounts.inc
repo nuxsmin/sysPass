@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -50,27 +50,27 @@ use function SP\__;
                         ); ?>
                     </span>
                     <span class="list-actions">
-                        <i class="material-icons btn-action mdl-list__item-icon <?php
-                        echo $icons->edit()->getClass(); ?>"
-                           title="<?php
-                           echo __('Edit Account'); ?>"
-                           data-action-route="account/edit"
-                           data-item-id="<?php
-                           echo $account->id; ?>"
-                           data-onclick="account/edit">
-                            <?php
-                            echo $icons->edit()->getIcon(); ?></i>
+                        <button type="button" class="btn-action sp-linked-account-action"
+                                title="<?php echo htmlspecialchars(__('Edit Account'), ENT_QUOTES); ?>"
+                                aria-label="<?php
+                                echo htmlspecialchars(sprintf('%s: %s', __('Edit Account'), $account->name), ENT_QUOTES); ?>"
+                                data-action-route="account/edit"
+                                data-item-id="<?php echo $account->id; ?>"
+                                data-onclick="account/edit">
+                            <i class="material-icons <?php echo $icons->edit()->getClass(); ?>" aria-hidden="true"><?php
+                                echo $icons->edit()->getIcon(); ?></i>
+                        </button>
 
-                        <i class="material-icons btn-action mdl-list__item-icon <?php
-                        echo $icons->view()->getClass(); ?>"
-                           title="<?php
-                           echo __('Account Details'); ?>"
-                           data-action-route="account/view"
-                           data-item-id="<?php
-                           echo $account->id; ?>"
-                           data-onclick="account/view">
-                        <?php
-                        echo $icons->view()->getIcon(); ?></i>
+                        <button type="button" class="btn-action sp-linked-account-action"
+                                title="<?php echo htmlspecialchars(__('Account Details'), ENT_QUOTES); ?>"
+                                aria-label="<?php
+                                echo htmlspecialchars(sprintf('%s: %s', __('Account Details'), $account->name), ENT_QUOTES); ?>"
+                                data-action-route="account/view"
+                                data-item-id="<?php echo $account->id; ?>"
+                                data-onclick="account/view">
+                            <i class="material-icons <?php echo $icons->view()->getClass(); ?>" aria-hidden="true"><?php
+                                echo $icons->view()->getIcon(); ?></i>
+                        </button>
                     </span>
                 </li>
             <?php
