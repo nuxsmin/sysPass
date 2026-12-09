@@ -131,6 +131,13 @@ The current checkout's [`getContent`](../../public/js/app-actions.js) replaces
 in-app Back control. Verify browser history separately for any new or changed
 addressable view.
 
+## Database error recovery
+
+The database connection and table-check error pages use the shared Back button
+and offer Install only on fresh instances. The Web installer redirects an
+installed instance's page request to sign-in and rejects its installation
+submission with HTTP 403. Back retries the normal application entry point.
+
 ## Maintenance page
 
 The public maintenance page uses the shared header and footer. **Try again**

@@ -154,6 +154,7 @@ final class HttpInitializationRedirectTest extends TestCase
         $hop2 = $this->httpGet($this->locationToPathAndQuery($location), 'db_connection_fail');
         self::assertSame(200, $hop2['status']);
         self::assertStringContainsString('Unable to connect to DB', $hop2['body']);
+        self::assertStringNotContainsString('r=install', $hop2['body']);
     }
 
     #[Test]
@@ -167,6 +168,51 @@ final class HttpInitializationRedirectTest extends TestCase
         $hop2 = $this->httpGet($this->locationToPathAndQuery($location), 'db_tables_fail');
         self::assertSame(200, $hop2['status']);
         self::assertStringContainsString('Error while checking the database', $hop2['body']);
+        self::assertStringNotContainsString('r=install', $hop2['body']);
+    }
+
+    #[Test]
+    #[TestWith(['error/databaseConnection'])]
+    #[TestWith(['error/databaseError'])]
+    public function freshErrorPageOffersInstall(string $route): void
+    {
+        $response = $this->httpGet('/index.php?r=' . $route, 'uninstalled');
+        self::assertSame(200, $response['status']);
+        self::assertStringContainsString('href="index.php?r=install"', $response['body']);
+    }
+
+    #[Test]
+    #[TestWith(['error/databaseConnection', 'No es posible conectar con la BD'])]
+    #[TestWith(['error/databaseError', 'Error al comprobar la base de datos'])]
+    public function freshErrorPageUsesShippedSpanishLabels(string $route, string $message): void
+    {
+        $response = $this->httpGet('/index.php?r=' . $route, 'uninstalled_spanish');
+        self::assertSame(200, $response['status']);
+        $document = new DOMDocument();
+        $document->loadHTML('<?xml encoding="UTF-8">' . $response['body'], LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new DOMXPath($document);
+        self::assertSame($message, $xpath->evaluate('normalize-space(//li[@class="msg-critical"]/strong)'));
+        self::assertStringContainsString('Volver', $xpath->evaluate('normalize-space(//button[@id="btnBack"])'));
+        self::assertStringContainsString('Instalar', $xpath->evaluate('normalize-space(//a[@href="index.php?r=install"])'));
+    }
+
+    #[Test]
+    #[TestWith(['install'])]
+    #[TestWith(['install/index'])]
+    public function installedInstallerPageRedirectsToSignIn(string $route): void
+    {
+        $response = $this->httpGet('/index.php?r=' . $route . '&skipInstalled=true', 'db_connection_fail');
+        self::assertSame(302, $response['status']);
+        self::assertStringContainsString('r=login', $response['headers']['location'] ?? '');
+        self::assertStringNotContainsString('id="frmInstall"', $response['body']);
+    }
+
+    #[Test]
+    public function installedInstallerSubmissionReturnsForbidden(): void
+    {
+        $response = $this->httpRequest('/index.php?r=install/install', 'db_connection_fail', null, 'POST');
+        self::assertSame(403, $response['status']);
+        self::assertSame('ERROR', json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR)['status']);
     }
 
     #[Test]
@@ -299,12 +345,20 @@ final class HttpInitializationRedirectTest extends TestCase
      */
     private function httpGet(string $pathAndQuery, string $scenario, ?string $cookie = null): array
     {
+        return $this->httpRequest($pathAndQuery, $scenario, $cookie, 'GET');
+    }
+
+    /**
+     * @return array{status: int, headers: array<string, string>, cookies: list<string>, body: string}
+     */
+    private function httpRequest(string $pathAndQuery, string $scenario, ?string $cookie, string $method): array
+    {
         $client = @stream_socket_client('tcp://' . self::$hostPort, $errno, $errstr, 5.0);
         self::assertNotFalse($client, 'HTTP socket connect failed: ' . $errstr);
 
         stream_set_timeout($client, 5);
 
-        $request = "GET {$pathAndQuery} HTTP/1.1\r\n"
+        $request = "{$method} {$pathAndQuery} HTTP/1.1\r\n"
             . 'Host: ' . self::$hostPort . "\r\n"
             . "X-Test-Scenario: {$scenario}\r\n"
             . ($cookie === null ? '' : "Cookie: {$cookie}\r\n")
@@ -509,7 +563,7 @@ if ($logoutScenario || $scenario === 'maintenance_ended') {
     ];
 }
 $configData = new ConfigData();
-$configData->setSiteLang('en_US');
+$configData->setSiteLang($scenario === 'uninstalled_spanish' ? 'es_ES' : 'en_US');
 $configData->setSiteTheme('material-blue');
 $configData->setPasswordSalt('synthetic-http-redirect-salt-2026');
 $configData->setDbHost('127.0.0.1');
@@ -521,7 +575,7 @@ $currentVersion = \SP\Domain\Common\Providers\Version::getVersionStringNormalize
 $configData->setAppVersion($currentVersion);
 $configData->setDatabaseVersion($currentVersion);
 $configData->setConfigVersion($currentVersion);
-$configData->setInstalled($scenario !== 'uninstalled');
+$configData->setInstalled(!in_array($scenario, ['uninstalled', 'uninstalled_spanish'], true));
 $configData->setMaintenance($scenario === 'maintenance_loop');
 
 $configFileService = new class ($configData) implements ConfigFileService {

@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -30,6 +30,7 @@ use function SP\__;
 /**
  * @var ThemeIconsInterface $icons
  * @var TemplateInterface $this
+ * @var callable $_getvar
  */
 ?>
 <div id="actions" align="center">
@@ -38,22 +39,19 @@ use function SP\__;
 
     <div class="buttons">
         <button id="btnBack"
-                class="btn-back mdl-button mdl-js-button mdl-button--raised mdl-button--colored">
+                type="button"
+                class="btn-back mdl-button mdl-js-button sp-btn-secondary">
             <i class="material-icons"
-               title="<?php
-               echo __('Back'); ?>"><?php
+               aria-hidden="true"><?php
                 echo $icons->back()->getIcon(); ?></i>
-            <?php
-            echo __('Back'); ?>
+            <?= htmlspecialchars(__('Back'), ENT_QUOTES) ?>
         </button>
-        <a class="mdl-button mdl-js-button mdl-button--raised mdl-button--colored"
-           href="index.php?r=install&skipInstalled=true">
-            <?php
-            echo __('Install'); ?>
-            <i class="material-icons"
-               title="<?php
-               echo __('Install'); ?>"><?php
-                echo $icons->play()->getIcon(); ?></i>
-        </a>
+        <?php if ($_getvar('isInstalled') === false): ?>
+            <a class="mdl-button mdl-js-button sp-btn-primary"
+               href="index.php?r=install">
+                <?= htmlspecialchars(__('Install'), ENT_QUOTES) ?>
+                <i class="material-icons" aria-hidden="true"><?= $icons->play()->getIcon() ?></i>
+            </a>
+        <?php endif; ?>
     </div>
 </div>

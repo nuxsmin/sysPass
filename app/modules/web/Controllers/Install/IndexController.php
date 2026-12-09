@@ -52,9 +52,7 @@ final class IndexController extends ControllerBase
     #[Action(ResponseType::PLAIN_TEXT)]
     public function indexAction(): ActionResponse
     {
-        $skipInstalled = $this->request->analyzeBool('skipInstalled', false);
-
-        if ($skipInstalled === false && $this->configData->isInstalled()) {
+        if ($this->configData->isInstalled()) {
             $this->router->response()->redirect('index.php?r=login');
 
             return ActionResponse::ok('');

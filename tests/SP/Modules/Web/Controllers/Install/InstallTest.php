@@ -56,7 +56,7 @@ final class InstallTest extends IntegrationTestCase
     #[BodyChecker('outputCheckerIndex')]
     public function index(): void
     {
-        $this->runRoute('get', 'install/index', ['skipInstalled' => 1]);
+        $this->runRoute('get', 'install/index');
     }
 
     #[Test]
@@ -187,7 +187,7 @@ final class InstallTest extends IntegrationTestCase
     }
 
     #[Test]
-    public function installWhenAlreadyInstalledDispatchesToInstallerWithoutControllerGuard(): void
+    public function installWhenAlreadyInstalledRejectsWithoutDispatching(): void
     {
         $installedConfig = self::createConfiguredStub(
             \SP\Domain\Config\Ports\ConfigDataInterface::class,
@@ -197,7 +197,7 @@ final class InstallTest extends IntegrationTestCase
         $configService->method('getConfigData')->willReturn($installedConfig);
 
         $installer = $this->createMock(InstallerService::class);
-        $installer->expects(self::once())->method('run');
+        $installer->expects(self::never())->method('run');
 
         $container = $this->buildContainer(
             IntegrationTestCase::buildRequest(
@@ -230,8 +230,8 @@ final class InstallTest extends IntegrationTestCase
         }
 
         $json = json_decode($output, true, 512, JSON_THROW_ON_ERROR);
-        self::assertSame('OK', $json['status']);
-        self::assertSame('Installation finished', $json['description']);
+        self::assertSame('ERROR', $json['status']);
+        self::assertSame("You don't have permission to do this operation", $json['description']);
     }
 
     #[Test]

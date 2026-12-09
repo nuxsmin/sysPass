@@ -28,6 +28,7 @@ use Exception;
 use SP\Domain\Common\Attributes\Action;
 use SP\Domain\Common\Dtos\ActionResponse;
 use SP\Domain\Common\Enums\ResponseType;
+use SP\Domain\Core\Acl\UnauthorizedActionException;
 use SP\Domain\Core\Events\Event;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Install\Adapters\InstallData;
@@ -55,6 +56,10 @@ final class InstallController extends ControllerBase
     #[Action(ResponseType::JSON)]
     public function installAction(): ActionResponse
     {
+        if ($this->configData->isInstalled()) {
+            throw new UnauthorizedActionException();
+        }
+
         try {
             $this->installer->run($this->installData);
 
