@@ -34,6 +34,9 @@ use PHPUnit\Framework\Attributes\TestWith;
 use Psr\Container\ContainerInterface;
 use SP\Core\Acl\Acl;
 use SP\Core\Bootstrap\Path;
+use SP\Domain\Account\Ports\AccountFileService;
+use SP\Domain\Account\Ports\AccountHistoryService;
+use SP\Domain\Account\Ports\AccountService;
 use SP\Domain\Auth\Models\AuthToken;
 use SP\Domain\Auth\Ports\AuthTokenService;
 use SP\Domain\Category\Models\Category;
@@ -899,18 +902,103 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
     }
 
     #[Test]
-    public function itemManagerIndexRendersEmptyShellForBlankProfile(): void
+    #[TestWith([false], 'anonymous')]
+    #[TestWith([true], 'incomplete session')]
+    public function itemManagerIndexRequiresCompletedSession(bool $loggedIn): void
     {
-        $this->sessionUser = $this->makeUserDto(50, false);
-        $this->sessionProfile = new ProfileData();
+        $this->sessionLoggedIn = $loggedIn;
+        $this->sessionAuthCompleted = false;
+        $categoryService = $this->createMock(CategoryService::class);
+        $categoryService->expects(self::never())->method('search');
 
-        $res = $this->dispatchWeb('get', 'itemManager/index');
-        self::assertSame(200, $res['code']);
-        self::assertStringNotContainsString('tblCategories', $res['body']);
-        self::assertStringNotContainsString('tblClients', $res['body']);
-        self::assertStringNotContainsString('tblTags', $res['body']);
-        self::assertStringNotContainsString('tblCustomFields', $res['body']);
-        self::assertStringNotContainsString('tblItemPresets', $res['body']);
+        $result = $this->dispatchWeb(
+            'get',
+            'itemManager/index',
+            overrides: [CategoryService::class => $categoryService],
+            server: ['HTTP_ACCEPT' => 'application/json']
+        );
+
+        self::assertSame(200, $result['code']);
+        self::assertSame([
+            'status' => 10,
+            'description' => 'Session not started or timed out',
+            'data' => [],
+            'messages' => [],
+        ], json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR));
+    }
+
+    #[Test]
+    #[DataProvider('itemManagerTabCases')]
+    public function itemManagerIndexLoadsOnlyAllowedGrids(
+        array $grants,
+        bool $filesEnabled,
+        bool $isAdminApp,
+        array $expectedGrids
+    ): void {
+        $this->sessionUser = $this->makeUserDto(50, $isAdminApp);
+        $this->sessionProfile = new ProfileData($grants);
+        $this->configOverrides['isFilesEnabled'] = $filesEnabled;
+
+        $overrides = [];
+        foreach ([
+            'tblCategories' => CategoryService::class,
+            'tblTags' => TagService::class,
+            'tblClients' => ClientService::class,
+            'tblCustomFields' => CustomFieldDefinitionService::class,
+            'tblFiles' => AccountFileService::class,
+            'tblAccounts' => AccountService::class,
+            'tblAccountsHistory' => AccountHistoryService::class,
+            'tblItemPreset' => ItemPresetService::class,
+        ] as $grid => $serviceClass) {
+            $service = $this->createMock($serviceClass);
+            if (in_array($grid, $expectedGrids, true)) {
+                $service->expects(self::once())
+                    ->method('search')
+                    ->with(new ItemSearchDto(null, 0, 10))
+                    ->willReturn(QueryResult::withTotalNumRows([]));
+            } else {
+                $service->expects(self::never())->method('search');
+            }
+            $overrides[$serviceClass] = $service;
+        }
+
+        $token = 'v2.synthetic-item-manager-token';
+        $result = $this->dispatchWeb(
+            'get',
+            'itemManager/index',
+            overrides: $overrides,
+            server: ['HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest', 'HTTP_X_CSRF' => $token],
+            sessionCsrf: $token
+        );
+
+        self::assertSame(200, $result['code']);
+        $html = new Crawler($result['body']);
+        $grids = $html->filterXPath(
+            '//div[@role="tabpanel" and @data-tab-route="itemManager/index"]//div[starts-with(@id, "data-table-")]'
+        )->extract(['id']);
+        self::assertSame(array_map(static fn(string $id): string => 'data-table-' . $id, $expectedGrids), $grids);
+        if ($expectedGrids === []) {
+            self::assertStringContainsString('No sections available', $html->text());
+        }
+    }
+
+    public static function itemManagerTabCases(): array
+    {
+        return [
+            'no grants' => [[], true, false, []],
+            'categories' => [['mgmCategories' => true], true, false, ['tblCategories']],
+            'tags' => [['mgmTags' => true], true, false, ['tblTags']],
+            'clients' => [['mgmCustomers' => true], true, false, ['tblClients']],
+            'custom fields' => [['mgmCustomFields' => true], true, false, ['tblCustomFields']],
+            'files enabled' => [['mgmFiles' => true], true, false, ['tblFiles']],
+            'files disabled' => [['mgmFiles' => true], false, false, []],
+            'accounts and history' => [['mgmAccounts' => true], true, false, ['tblAccounts', 'tblAccountsHistory']],
+            'item presets' => [['mgmItemsPreset' => true], true, false, ['tblItemPreset']],
+            'application administrator' => [[], true, true, [
+                'tblCategories', 'tblTags', 'tblClients', 'tblCustomFields', 'tblFiles',
+                'tblAccounts', 'tblAccountsHistory', 'tblItemPreset',
+            ]],
+        ];
     }
 
     #[Test]

@@ -28220,18 +28220,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ITEMMANAGERTEST-PHP-INDEX"
+        "TEST-ITEMMANAGERTEST-PHP-INDEX",
+        "TEST-ITEMMANAGER-INDEX-HTTP-GRIDS"
       ],
       "evidence_ids": [
         "EV-TEST-ITEMMANAGERTEST-PHP-INDEX",
-        "EV-TEST-ITEMMANAGERTEST-PHP-INDEX-CURRENT"
+        "EV-TEST-ITEMMANAGERTEST-PHP-INDEX-CURRENT",
+        "EV-ITEMMANAGER-INDEX-HTTP-GRIDS-SOURCE",
+        "EV-ITEMMANAGER-INDEX-HTTP-GRIDS-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ITEMMANAGER-INDEX-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "fcb6538a2843ab69a36f8125834edaad097106b9"
     },
     {
       "id": "REQ-ACT-GET-ITEMMANAGER-INDEX-REJECTION-PHP-HTTP",
@@ -28257,18 +28259,23 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES"
+        "TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES",
+        "TEST-ITEMMANAGER-INDEX-HTTP-SESSION",
+        "TEST-ITEMMANAGER-INDEX-HTTP-GRIDS"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES",
-        "EV-AUDITED-TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES-RUN"
+        "EV-AUDITED-TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES-RUN",
+        "EV-ITEMMANAGER-INDEX-HTTP-SESSION-SOURCE",
+        "EV-ITEMMANAGER-INDEX-HTTP-SESSION-RUN",
+        "EV-ITEMMANAGER-INDEX-HTTP-GRIDS-SOURCE",
+        "EV-ITEMMANAGER-INDEX-HTTP-GRIDS-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ITEMMANAGER-INDEX-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "fcb6538a2843ab69a36f8125834edaad097106b9"
     },
     {
       "id": "REQ-ACT-GET-SECURITYMANAGER-INDEX-SUCCESS-PHP-HTTP",
@@ -69371,6 +69378,41 @@
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
         "REQ-ACT-GET-CONFIGMANAGER-INDEX-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ITEMMANAGER-INDEX-HTTP-SESSION",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 907
+      },
+      "case": "itemManagerIndexRequiresCompletedSession",
+      "layer": "php_http",
+      "assertions": "GET itemManager/index with JSON negotiation returns HTTP 200 and the exact locked timeout envelope for anonymous and incomplete sessions. The granted category search must never run.",
+      "mocking": "Synthetic sessions and a category service mock, using the real Web bootstrap and session gate.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMMANAGER-INDEX-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ITEMMANAGER-INDEX-HTTP-GRIDS",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 932
+      },
+      "case": "itemManagerIndexLoadsOnlyAllowedGrids",
+      "layer": "php_http",
+      "assertions": "AJAX GET itemManager/index returns HTTP 200 and an HTML fragment with exactly the permitted grid wrappers. All permitted searches receive the default search DTO, and unpermitted searches never run. A blank profile and a file manager with files disabled receive the empty-state message.",
+      "mocking": "Synthetic users and profiles with the real Web bootstrap, ACL and grid presenters. Permitted grid services return empty fixture results.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMMANAGER-INDEX-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-ITEMMANAGER-INDEX-SUCCESS-PHP-HTTP"
       ]
     }
   ],
@@ -153640,6 +153682,72 @@
       "run_id": "RUN-CONFIGMANAGER-INDEX-HTTP-AUTHORIZATION",
       "detail": "The scoped case or provider cases passed in the focused PHP integration run.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-ITEMMANAGER-INDEX-HTTP-SESSION-SOURCE",
+      "type": "source_inspection",
+      "commit": "fcb6538a2843ab69a36f8125834edaad097106b9",
+      "test_id": "TEST-ITEMMANAGER-INDEX-HTTP-SESSION",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMMANAGER-INDEX-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 907
+      },
+      "run_id": null,
+      "detail": "GET itemManager/index with JSON negotiation returns HTTP 200 and the exact locked timeout envelope for anonymous and incomplete sessions. The granted category search must never run.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ITEMMANAGER-INDEX-HTTP-SESSION-RUN",
+      "type": "local_test_execution",
+      "commit": "fcb6538a2843ab69a36f8125834edaad097106b9",
+      "test_id": "TEST-ITEMMANAGER-INDEX-HTTP-SESSION",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMMANAGER-INDEX-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 907
+      },
+      "run_id": "RUN-ITEMMANAGER-INDEX-HTTP",
+      "detail": "Both the anonymous and incomplete-session cases passed.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-ITEMMANAGER-INDEX-HTTP-GRIDS-SOURCE",
+      "type": "source_inspection",
+      "commit": "fcb6538a2843ab69a36f8125834edaad097106b9",
+      "test_id": "TEST-ITEMMANAGER-INDEX-HTTP-GRIDS",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMMANAGER-INDEX-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-ITEMMANAGER-INDEX-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 932
+      },
+      "run_id": null,
+      "detail": "AJAX GET itemManager/index returns HTTP 200 and an HTML fragment with exactly the permitted grid wrappers. All permitted searches receive the default search DTO, and unpermitted searches never run. A blank profile and a file manager with files disabled receive the empty-state message.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ITEMMANAGER-INDEX-HTTP-GRIDS-RUN",
+      "type": "local_test_execution",
+      "commit": "fcb6538a2843ab69a36f8125834edaad097106b9",
+      "test_id": "TEST-ITEMMANAGER-INDEX-HTTP-GRIDS",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMMANAGER-INDEX-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-ITEMMANAGER-INDEX-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 932
+      },
+      "run_id": "RUN-ITEMMANAGER-INDEX-HTTP",
+      "detail": "All ten profile and files-configuration cases passed.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -153654,16 +153762,6 @@
       "security": false
     },
     {
-      "id": "GAP-ACT-GET-ITEMMANAGER-INDEX-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ITEMMANAGER-INDEX-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-ACT-GET-ITEMMANAGER-INDEX-REJECTION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-ITEMMANAGER-INDEX-REJECTION-PHP-HTTP"
@@ -153672,16 +153770,6 @@
       "description": "The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-ITEMMANAGER-INDEX-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ITEMMANAGER-INDEX-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "The metadataRoutesProvider provider supplies this exact GET route. The asserted common body rejects anonymous and incomplete sessions; it does not assert every logged-in role. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-GET-SECURITYMANAGER-INDEX-SUCCESS-PHP-HTTP",
@@ -171195,6 +171283,21 @@
       "artifact": null,
       "commit": "b5b6b10ca9ceb78b37bcc98237b9e351746c68da",
       "notes": "PHP 8.3.12 and PHPUnit 12.5.43 passed 11 tests with 59 assertions with working-tree test additions. The sandbox probe could not access the Docker socket. The first elevated test run had four failures because the fixture still used the default allow-all ACL stub and its numeric route. The corrected run used the real ACL and passed."
+    },
+    {
+      "id": "RUN-ITEMMANAGER-INDEX-HTTP",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/ItemManager/ItemManagerTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 167,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "fcb6538a2843ab69a36f8125834edaad097106b9",
+      "notes": "PHP 8.3.12 and PHPUnit 12.5.43 passed 167 tests with 1,075 assertions with the working-tree test changes. The approved ephemeral PHP wrapper ran with elevated sandbox permissions after Docker socket access was denied. The initial suite run failed ten cases because the harness did not expose a Content-Type header for this plain-text action. The final cases verify the HTTP status and rendered HTML body."
     }
   ],
   "unmapped_routes": [

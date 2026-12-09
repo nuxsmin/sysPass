@@ -2138,65 +2138,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-GET-ITEMMANAGER-INDEX-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Authorization, success for itemManager/index",
-    "description": "Assert the response contract and action-specific observable result. The metadataRoutesProvider provider supplies this exact GET route. The asserted common body rejects anonymous and incomplete sessions; it does not assert every logged-in role. Extend the remaining requirement only where the cited assertions fall short.",
-    "priority": "P2",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-NAV-ADMIN-MENU"
-    ],
-    "binding_ids": [
-      "UI-NAV-ADMIN-MENU-B-ITEMMANAGER-INDEX",
-      "UI-NAV-ADMIN-MENU-B-ITEMMANAGER-INDEX-DRAWER"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-ITEMMANAGER-INDEX"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-ITEMMANAGER-INDEX-AUTHORIZATION",
-      "SCN-ACT-GET-ITEMMANAGER-INDEX-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-ITEMMANAGER-INDEX-AUTHORIZATION-PHP-HTTP",
-      "REQ-ACT-GET-ITEMMANAGER-INDEX-SUCCESS-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-ITEMMANAGER-INDEX-SUCCESS-PHP-HTTP",
-      "GAP-ACT-GET-ITEMMANAGER-INDEX-AUTHORIZATION-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDITED-TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES",
-      "EV-AUDITED-TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES-RUN",
-      "EV-TEST-ITEMMANAGERTEST-PHP-INDEX",
-      "EV-TEST-ITEMMANAGERTEST-PHP-INDEX-CURRENT"
-    ],
-    "missing": "Assert the response contract and action-specific observable result. The metadataRoutesProvider provider supplies this exact GET route. The asserted common body rejects anonymous and incomplete sessions; it does not assert every logged-in role. Extend the remaining requirement only where the cited assertions fall short.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "shell",
-    "production_files": [
-      "app/modules/web/Controllers/ItemManager/IndexController.php",
-      "app/modules/web/themes/material-blue/views/_partials/fixed-header.inc",
-      "public/js/app-triggers.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
-      "tests/SP/Modules/Web/Controllers/ItemManager/ItemManagerTest.php"
-    ],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Assert the response contract and action-specific observable result.",
-      "The metadataRoutesProvider provider supplies this exact GET route. The asserted common body rejects anonymous and incomplete sessions; it does not assert every logged-in role. Extend the remaining requirement only where the cited assertions fall short.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-GET-NOTIFICATION-INDEX-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
     "category": "extend_php_integration_assertions",
     "title": "Authorization for notification/index",
