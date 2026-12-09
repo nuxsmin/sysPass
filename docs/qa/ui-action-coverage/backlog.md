@@ -2511,19 +2511,6 @@ Independent queries examine imported users and groups under synthetic LDAP resul
 
 ## P3 / functional / php_http / administration
 
-### TASK-ACT-POST-CONFIGACCOUNT-SAVE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Rejection for configAccount/save
-
-Resolve the exact missing evidence described for this scenario.
-
-The reviewed tests do not assert a sufficient rejection outcome for this exact POST route. Related controller-level and other-method tests do not establish the mapped response boundary.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ADM-CONFIG-GENERAL-ACCOUNT-WIKI-B-CONFIGACCOUNT-SAVE
-- Traceability — REQ-ACT-POST-CONFIGACCOUNT-SAVE-REJECTION-PHP-HTTP, GAP-ACT-POST-CONFIGACCOUNT-SAVE-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/ConfigAccount/SaveController.php, app/modules/web/themes/material-blue/views/configManager/accounts.inc, public/js/app-actions.js
-- Blockers — —
-- Acceptance — The reviewed tests do not assert a sufficient rejection outcome for this exact POST route. Related controller-level and other-method tests do not establish the mapped response boundary. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-CONFIGLDAP-CHECK-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Rejection for configLdap/check
 
 Resolve the exact missing evidence described for this scenario.

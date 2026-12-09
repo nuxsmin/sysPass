@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 59 original inventory entries, 43 additional entries, 237 binding records and 162 resolved controller mappings out of 162 action records.
 
-1365 scenarios, 1365 verification requirements and 797 assertion-mapped test cases.
+1365 scenarios, 1365 verification requirements and 798 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,13 +34,13 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 834 | 1197 | 69.7% | 834 | 121 | 0 | 136 | 106 | 0 | 79 | 89 | 0 |
-| Execution-verified requirements | 834 | 1197 | 69.7% | 834 | 121 | 0 | 136 | 106 | 0 | 79 | 89 | 0 |
+| All requirements | 835 | 1197 | 69.8% | 835 | 121 | 0 | 135 | 106 | 0 | 79 | 89 | 0 |
+| Execution-verified requirements | 835 | 1197 | 69.8% | 835 | 121 | 0 | 135 | 106 | 0 | 79 | 89 | 0 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts | 187 | 233 | 80.3% | 187 | 10 | 0 | 16 | 20 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 24 | 24 | 100.0% | 24 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts/shell | 2 | 3 | 66.7% | 2 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
-| module / administration | 538 | 680 | 79.1% | 538 | 37 | 0 | 76 | 29 | 0 | 37 | 62 | 0 |
+| module / administration | 539 | 680 | 79.3% | 539 | 37 | 0 | 75 | 29 | 0 | 37 | 62 | 0 |
 | module / administration/shared | 24 | 27 | 88.9% | 24 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 2 | 3 | 66.7% | 2 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
@@ -51,13 +51,13 @@ Requirement denominators include all applicable and undetermined candidates in t
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | priority / P1 | 646 | 686 | 94.2% | 646 | 2 | 0 | 9 | 29 | 0 | 0 | 55 | 0 |
 | priority / P2 | 114 | 225 | 50.7% | 114 | 10 | 0 | 51 | 50 | 0 | 0 | 15 | 0 |
-| priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
+| priority / P3 | 28 | 113 | 24.8% | 28 | 43 | 0 | 40 | 2 | 0 | 57 | 3 | 0 |
 | testing_layer / browser_wiring | 294 | 426 | 69.0% | 294 | 12 | 0 | 63 | 57 | 0 | 62 | 31 | 0 |
 | testing_layer / browser_write | 67 | 72 | 93.1% | 67 | 1 | 0 | 4 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 7 | 16 | 43.8% | 7 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 172 | 217 | 79.3% | 172 | 11 | 0 | 31 | 3 | 0 | 0 | 20 | 0 |
-| testing_layer / php_http | 292 | 464 | 62.9% | 292 | 91 | 0 | 35 | 46 | 0 | 0 | 24 | 0 |
+| testing_layer / php_http | 293 | 464 | 63.1% | 293 | 91 | 0 | 34 | 46 | 0 | 0 | 24 | 0 |
 | testing_layer / php_unit | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_fields | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_stored_credential | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -77,7 +77,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / persistence | 55 | 70 | 78.6% | 55 | 6 | 0 | 9 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / preservation | 55 | 70 | 78.6% | 55 | 5 | 0 | 10 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / read_back | 67 | 72 | 93.1% | 67 | 1 | 0 | 4 | 0 | 0 | 17 | 4 | 0 |
-| scenario_type / rejection | 168 | 329 | 51.1% | 168 | 23 | 0 | 43 | 95 | 0 | 31 | 30 | 0 |
+| scenario_type / rejection | 169 | 329 | 51.4% | 169 | 23 | 0 | 42 | 95 | 0 | 31 | 30 | 0 |
 | scenario_type / search_pagination | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_all | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_any | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -95,7 +95,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / validation | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | php_http / success | 115 | 155 | 74.2% | 115 | 37 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
-| php_http / rejection | 68 | 152 | 44.7% | 68 | 22 | 0 | 17 | 45 | 0 | 0 | 10 | 0 |
+| php_http / rejection | 69 | 152 | 45.4% | 69 | 22 | 0 | 16 | 45 | 0 | 0 | 10 | 0 |
 | browser_wiring / success | 126 | 181 | 69.6% | 126 | 11 | 0 | 37 | 7 | 0 | 31 | 8 | 0 |
 | browser_wiring / rejection | 100 | 177 | 56.5% | 100 | 1 | 0 | 26 | 50 | 0 | 31 | 10 | 0 |
 
@@ -110,7 +110,7 @@ A case result establishes execution of the mapped test. Structural status record
 | javascript | 11 | 0 | 0 | 0 | 15 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
 | php_db | 188 | 0 | 0 | 0 | 49 | 0 |
-| php_http | 389 | 0 | 0 | 0 | 99 | 0 |
+| php_http | 390 | 0 | 0 | 0 | 98 | 0 |
 | php_unit | 1 | 0 | 0 | 0 | 0 | 0 |
 
 | Discovery/traceability metric | Numerator | Denominator | Denominator definition |
@@ -303,7 +303,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ADM-AUDIT-REFRESH | administration | UI-ADM-AUDIT-REFRESH-B-EVENTLOG-SEARCH · `[data-onclick="eventlog/refresh"]`, `[data-onclick="track/refresh"]` | ACT-GET-EVENTLOG-SEARCH | covered | partial | missing | missing | partial | P2 | GAP-ACT-GET-EVENTLOG-SEARCH-REJECTION-PHP-HTTP GAP-UI-ADM-AUDIT-REFRESH-B-EVENTLOG-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-AUDIT-REFRESH-B-EVENTLOG-SEARCH-REJECTION-BROWSER-WIRING |
 | UI-ADM-AUDIT-REFRESH | administration | UI-ADM-AUDIT-REFRESH-B-TRACK-SEARCH · `[data-onclick="eventlog/refresh"]`, `[data-onclick="track/refresh"]` | ACT-GET-TRACK-SEARCH | covered | partial | missing | missing | partial | P2 | GAP-ACT-GET-TRACK-SEARCH-REJECTION-PHP-HTTP GAP-UI-ADM-AUDIT-REFRESH-B-TRACK-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-AUDIT-REFRESH-B-TRACK-SEARCH-REJECTION-BROWSER-WIRING |
 | UI-ADM-CONFIG-GENERAL-ACCOUNT-WIKI | administration | UI-ADM-CONFIG-GENERAL-ACCOUNT-WIKI-B-CONFIGGENERAL-SAVE · `#frmConfig`, `#frmAccounts`, `#frmWiki`; `[data-onsubmit="config/save"]` with `data-action-route="configGeneral/save"`, `configAccount/save`, `configWiki/save` | ACT-POST-CONFIGGENERAL-SAVE | partial | partial | excluded | excluded | partial | P3 | GAP-ACT-POST-CONFIGGENERAL-SAVE-SUCCESS-PHP-HTTP GAP-ACT-POST-CONFIGGENERAL-SAVE-REJECTION-PHP-HTTP GAP-ACT-POST-CONFIGGENERAL-SAVE-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-CONFIGGENERAL-SAVE-PERSISTENCE-PHP-DB GAP-ACT-POST-CONFIGGENERAL-SAVE-PRESERVATION-PHP-DB GAP-ACT-POST-CONFIGGENERAL-SAVE-AUDIT-PHP-DB |
-| UI-ADM-CONFIG-GENERAL-ACCOUNT-WIKI | administration | UI-ADM-CONFIG-GENERAL-ACCOUNT-WIKI-B-CONFIGACCOUNT-SAVE · `#frmConfig`, `#frmAccounts`, `#frmWiki`; `[data-onsubmit="config/save"]` with `data-action-route="configGeneral/save"`, `configAccount/save`, `configWiki/save` | ACT-POST-CONFIGACCOUNT-SAVE | partial | partial | excluded | excluded | partial | P3 | GAP-ACT-POST-CONFIGACCOUNT-SAVE-SUCCESS-PHP-HTTP GAP-ACT-POST-CONFIGACCOUNT-SAVE-REJECTION-PHP-HTTP GAP-ACT-POST-CONFIGACCOUNT-SAVE-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-CONFIGACCOUNT-SAVE-PERSISTENCE-PHP-DB GAP-ACT-POST-CONFIGACCOUNT-SAVE-PRESERVATION-PHP-DB GAP-ACT-POST-CONFIGACCOUNT-SAVE-AUDIT-PHP-DB |
+| UI-ADM-CONFIG-GENERAL-ACCOUNT-WIKI | administration | UI-ADM-CONFIG-GENERAL-ACCOUNT-WIKI-B-CONFIGACCOUNT-SAVE · `#frmConfig`, `#frmAccounts`, `#frmWiki`; `[data-onsubmit="config/save"]` with `data-action-route="configGeneral/save"`, `configAccount/save`, `configWiki/save` | ACT-POST-CONFIGACCOUNT-SAVE | partial | partial | excluded | excluded | partial | P3 | GAP-ACT-POST-CONFIGACCOUNT-SAVE-SUCCESS-PHP-HTTP GAP-ACT-POST-CONFIGACCOUNT-SAVE-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-CONFIGACCOUNT-SAVE-PERSISTENCE-PHP-DB GAP-ACT-POST-CONFIGACCOUNT-SAVE-PRESERVATION-PHP-DB GAP-ACT-POST-CONFIGACCOUNT-SAVE-AUDIT-PHP-DB |
 | UI-ADM-CONFIG-GENERAL-ACCOUNT-WIKI | administration | UI-ADM-CONFIG-GENERAL-ACCOUNT-WIKI-B-CONFIGWIKI-SAVE · `#frmConfig`, `#frmAccounts`, `#frmWiki`; `[data-onsubmit="config/save"]` with `data-action-route="configGeneral/save"`, `configAccount/save`, `configWiki/save` | ACT-POST-CONFIGWIKI-SAVE | partial | partial | excluded | excluded | partial | P3 | GAP-ACT-POST-CONFIGWIKI-SAVE-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-CONFIGWIKI-SAVE-PERSISTENCE-PHP-DB GAP-ACT-POST-CONFIGWIKI-SAVE-PRESERVATION-PHP-DB GAP-ACT-POST-CONFIGWIKI-SAVE-AUDIT-PHP-DB |
 | UI-ADM-CONFIG-DOKUWIKI | administration | Retired | — | not_applicable | not_applicable | not_applicable | not_applicable | not_applicable | P3 |  |
 | UI-ADM-CONFIG-LDAP-MAIL | administration | UI-ADM-CONFIG-LDAP-MAIL-B-CONFIGLDAP-SAVE · `[data-onsubmit="config/save"]` for `configLdap/save`, `configMail/save`; `[data-onclick="ldap/check"]`, `ldap/import`, `config/mailCheck` | ACT-POST-CONFIGLDAP-SAVE | partial | partial | excluded | excluded | partial | P3 | GAP-ACT-POST-CONFIGLDAP-SAVE-SUCCESS-PHP-HTTP GAP-ACT-POST-CONFIGLDAP-SAVE-REJECTION-PHP-HTTP GAP-ACT-POST-CONFIGLDAP-SAVE-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-CONFIGLDAP-SAVE-PERSISTENCE-PHP-DB GAP-ACT-POST-CONFIGLDAP-SAVE-PRESERVATION-PHP-DB GAP-ACT-POST-CONFIGLDAP-SAVE-AUDIT-PHP-DB |
@@ -1165,6 +1165,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-SECURITYMANAGER-INDEX-HTTP-GRIDS | [tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php:433](../../../tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php#L433) | PHPUnit modules integration | GET securityManager/index returns HTTP 200 and renders exactly the expected grids for blank, individual and combined grants and application administrators. Disabled logging suppresses the event log regardless of grant. Only included grids query their service with the default search DTO, and cases without grids render the empty-state message. |
 | TEST-USERSETTINGSMANAGER-INDEX-HTTP-SESSION | [tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php:1036](../../../tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php#L1036) | PHPUnit modules integration | AJAX GET userSettingsManager/index returns HTTP 200 and the exact locked session-timeout JSON envelope for anonymous and incomplete sessions. |
 | TEST-USERSETTINGSMANAGER-INDEX-HTTP-PREFERENCES | [tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php:1059](../../../tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php#L1059) | PHPUnit modules integration | AJAX GET userSettingsManager/index with a completed session and valid CSRF token returns HTTP 200 and one preferences form bound to userSettingsGeneral/save. The results-per-page field equals the current session user’s synthetic preference for ordinary users with no grants, account administrators and application administrators. |
+| TEST-CONFIGACCOUNT-SAVE-HTTP-ATTACHMENT-LIMIT | [tests/SP/Modules/Web/Controllers/ConfigAccount/ConfigAccountTest.php:82](../../../tests/SP/Modules/Web/Controllers/ConfigAccount/ConfigAccountTest.php#L82) | PHPUnit modules integration | POST configAccount/save with attachments enabled and a limit of 16896 KB returns HTTP 400 and the exact ERROR envelope with the 16 MB validation message and null data. The config save port is never called. |
 
 ## Execution
 
@@ -1871,6 +1872,7 @@ A case result establishes execution of the mapped test. Structural status record
 | RUN-ITEMMANAGER-INDEX-HTTP | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/ItemManager/ItemManagerTest.php` | passed | 0 | {'passed': 167, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43 passed 167 tests with 1,075 assertions with the working-tree test changes. The approved ephemeral PHP wrapper ran with elevated sandbox permissions after Docker socket access was denied. The initial suite run failed ten cases because the harness did not expose a Content-Type header for this plain-text action. The final cases verify the HTTP status and rendered HTML body. |
 | RUN-SECURITYMANAGER-INDEX-HTTP | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php tests/SP/Modules/Web/Controllers/SecurityManager/SecurityManagerTest.php` | passed | 0 | {'passed': 28, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43 passed 28 tests with 155 assertions with the working-tree test changes. The approved ephemeral PHP wrapper ran with elevated sandbox permissions after the sandbox probe could not access the Docker socket. |
 | RUN-USERSETTINGSMANAGER-INDEX-HTTP | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php tests/SP/Modules/Web/Controllers/UserSettingsManager/UserSettingsManagerTest.php` | passed | 0 | {'passed': 123, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43 passed 123 tests with 672 assertions from the working tree. The sandbox denied access to the Docker socket. The first elevated run encountered three test errors because the CSS selector component was unavailable. The final elevated run used XPath and passed. |
+| RUN-CONFIGACCOUNT-SAVE-HTTP-ATTACHMENT-LIMIT | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice tests/SP/Modules/Web/Controllers/ConfigAccount/ConfigAccountTest.php` | passed | 0 | {'passed': 2, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43 passed 2 tests with 4 assertions from the working tree. The approved ephemeral PHP wrapper ran with elevated sandbox permissions after the sandbox denied Docker socket access. |
 
 ## Blockers and limits
 

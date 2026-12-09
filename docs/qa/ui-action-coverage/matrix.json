@@ -40269,16 +40269,19 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CONFIGACCOUNT-SAVE-HTTP-ATTACHMENT-LIMIT"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-CONFIGACCOUNT-SAVE-REJECTION-PHP-HTTP-1",
-        "EV-AUDIT-REQ-ACT-POST-CONFIGACCOUNT-SAVE-REJECTION-PHP-HTTP-2"
+        "EV-AUDIT-REQ-ACT-POST-CONFIGACCOUNT-SAVE-REJECTION-PHP-HTTP-2",
+        "EV-CONFIGACCOUNT-SAVE-HTTP-ATTACHMENT-LIMIT-SOURCE",
+        "EV-CONFIGACCOUNT-SAVE-HTTP-ATTACHMENT-LIMIT-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-CONFIGACCOUNT-SAVE-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "02a732c178e6081594cc410c6b6898ac4b1a8d50"
     },
     {
       "id": "REQ-ACT-POST-CONFIGACCOUNT-SAVE-AUTHORIZATION-PHP-HTTP",
@@ -69493,6 +69496,23 @@
       "requirement_ids": [
         "REQ-ACT-GET-USERSETTINGSMANAGER-INDEX-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-USERSETTINGSMANAGER-INDEX-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-CONFIGACCOUNT-SAVE-HTTP-ATTACHMENT-LIMIT",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ConfigAccount/ConfigAccountTest.php",
+        "line": 82
+      },
+      "case": "rejectsAttachmentLimitAboveMaximumBeforeSaving",
+      "layer": "php_http",
+      "assertions": "POST configAccount/save with attachments enabled and a limit of 16896 KB returns HTTP 400 and the exact ERROR envelope with the 16 MB validation message and null data. The config save port is never called.",
+      "mocking": "Synthetic configuration and a mocked configuration save port with the real Web bootstrap and controller validation.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-CONFIGACCOUNT-SAVE-REJECTION-PHP-HTTP"
       ]
     }
   ],
@@ -153960,6 +153980,38 @@
       "run_id": "RUN-USERSETTINGSMANAGER-INDEX-HTTP",
       "detail": "All three completed-session cases passed.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-CONFIGACCOUNT-SAVE-HTTP-ATTACHMENT-LIMIT-SOURCE",
+      "type": "source_inspection",
+      "commit": "02a732c178e6081594cc410c6b6898ac4b1a8d50",
+      "test_id": "TEST-CONFIGACCOUNT-SAVE-HTTP-ATTACHMENT-LIMIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-CONFIGACCOUNT-SAVE-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ConfigAccount/ConfigAccountTest.php",
+        "line": 82
+      },
+      "run_id": null,
+      "detail": "POST configAccount/save with attachments enabled and a limit of 16896 KB returns HTTP 400 and the exact ERROR envelope with the 16 MB validation message and null data. The config save port is never called.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CONFIGACCOUNT-SAVE-HTTP-ATTACHMENT-LIMIT-RUN",
+      "type": "local_test_execution",
+      "commit": "02a732c178e6081594cc410c6b6898ac4b1a8d50",
+      "test_id": "TEST-CONFIGACCOUNT-SAVE-HTTP-ATTACHMENT-LIMIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-CONFIGACCOUNT-SAVE-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ConfigAccount/ConfigAccountTest.php",
+        "line": 82
+      },
+      "run_id": "RUN-CONFIGACCOUNT-SAVE-HTTP-ATTACHMENT-LIMIT",
+      "detail": "The routed rejection and existing nominal save case both passed.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -154700,16 +154752,6 @@
       ],
       "category": "extend_php_integration_assertions",
       "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-CONFIGACCOUNT-SAVE-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-CONFIGACCOUNT-SAVE-REJECTION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "The reviewed tests do not assert a sufficient rejection outcome for this exact POST route. Related controller-level and other-method tests do not establish the mapped response boundary.",
       "blocking_ids": [],
       "security": false
     },
@@ -171500,6 +171542,21 @@
       "artifact": null,
       "commit": "9a260a15c1bab731ee29241caac5d9279877e86f",
       "notes": "PHP 8.3.12 and PHPUnit 12.5.43 passed 123 tests with 672 assertions from the working tree. The sandbox denied access to the Docker socket. The first elevated run encountered three test errors because the CSS selector component was unavailable. The final elevated run used XPath and passed."
+    },
+    {
+      "id": "RUN-CONFIGACCOUNT-SAVE-HTTP-ATTACHMENT-LIMIT",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice tests/SP/Modules/Web/Controllers/ConfigAccount/ConfigAccountTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "02a732c178e6081594cc410c6b6898ac4b1a8d50",
+      "notes": "PHP 8.3.12 and PHPUnit 12.5.43 passed 2 tests with 4 assertions from the working tree. The approved ephemeral PHP wrapper ran with elevated sandbox permissions after the sandbox denied Docker socket access."
     }
   ],
   "unmapped_routes": [

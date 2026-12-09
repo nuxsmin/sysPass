@@ -26,11 +26,14 @@ declare(strict_types=1);
 
 namespace SP\Tests\Modules\Web\Controllers\ConfigAccount;
 
+use Klein\Response;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use SP\Domain\Config\Ports\ConfigDataInterface;
+use SP\Domain\Config\Ports\ConfigFileService;
 use SP\Tests\IntegrationTestCase;
 
 /**
@@ -73,5 +76,27 @@ class ConfigAccountTest extends IntegrationTestCase
         IntegrationTestCase::runApp($container);
 
         $this->expectOutputString('{"status":"OK","description":"Configuration updated","data":null}');
+    }
+
+    #[Test]
+    public function rejectsAttachmentLimitAboveMaximumBeforeSaving(): void
+    {
+        $configData = $this->createConfiguredStub(ConfigDataInterface::class, $this->getConfigData());
+        $config = $this->createMock(ConfigFileService::class);
+        $config->method('getConfigData')->willReturn($configData);
+        $config->expects(self::never())->method('save');
+
+        $container = $this->buildContainer(
+            self::buildRequest('post', 'index.php', ['r' => 'configAccount/save'], [
+                'files_enabled' => true,
+                'files_allowed_size' => 16896,
+            ]),
+            [ConfigFileService::class => $config]
+        );
+
+        self::runApp($container);
+
+        self::assertSame(400, $container->get(Response::class)->status()->getCode());
+        $this->expectOutputString('{"status":"ERROR","description":"Maximum size per file is 16MB","data":null}');
     }
 }
