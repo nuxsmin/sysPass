@@ -630,19 +630,6 @@ Confirm which server rejection the rendered history selector should exercise and
 - Blockers — —
 - Acceptance — Confirm which server rejection the rendered history selector should exercise and define the expected view and feedback. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-UI-ACC-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/search
-
-Resolve the exact missing evidence described for this scenario.
-
-No reviewed case activates this rendered control and asserts the mapped request and resulting UI. Direct requests, different controls and handler-unit checks cover narrower paths.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ACC-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH
-- Traceability — REQ-UI-ACC-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/SearchController.php, app/modules/web/themes/material-blue/js/app-theme.js, app/modules/web/themes/material-blue/views/account/search-searchbox.inc
-- Blockers — —
-- Acceptance — No reviewed case activates this rendered control and asserts the mapped request and resulting UI. Direct requests, different controls and handler-unit checks cover narrower paths. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ACC-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for account/search
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.
@@ -656,19 +643,6 @@ Use the rendered control and assert dispatch, resulting UI and user feedback.
 - Blockers — —
 - Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-UI-ACC-SEARCH-FILTERS-B-FILTER-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/search
-
-Resolve the exact missing evidence described for this scenario.
-
-No reviewed case activates this rendered control and asserts the mapped request and resulting UI. Direct requests, different controls and handler-unit checks cover narrower paths.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ACC-SEARCH-FILTERS-B-FILTER
-- Traceability — REQ-UI-ACC-SEARCH-FILTERS-B-FILTER-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-SEARCH-FILTERS-B-FILTER-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/SearchController.php, app/modules/web/themes/material-blue/views/account/search-searchbox.inc, public/js/app-triggers.js
-- Blockers — —
-- Acceptance — No reviewed case activates this rendered control and asserts the mapped request and resulting UI. Direct requests, different controls and handler-unit checks cover narrower paths. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ACC-SEARCH-FILTERS-B-FILTER-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for account/search
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.
@@ -681,19 +655,6 @@ Use the rendered control and assert dispatch, resulting UI and user feedback.
 - Sources — app/modules/web/Controllers/Account/SearchController.php, app/modules/web/themes/material-blue/views/account/search-searchbox.inc, public/js/app-triggers.js
 - Blockers — —
 - Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-SEARCH-FILTERS-B-RPP-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/search
-
-Resolve the exact missing evidence described for this scenario.
-
-No reviewed case activates this rendered control and asserts the mapped request and resulting UI. Direct requests, different controls and handler-unit checks cover narrower paths.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ACC-SEARCH-FILTERS-B-RPP
-- Traceability — REQ-UI-ACC-SEARCH-FILTERS-B-RPP-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-SEARCH-FILTERS-B-RPP-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/SearchController.php, app/modules/web/themes/material-blue/views/account/search-searchbox.inc, public/js/app-triggers.js
-- Blockers — —
-- Acceptance — No reviewed case activates this rendered control and asserts the mapped request and resulting UI. Direct requests, different controls and handler-unit checks cover narrower paths. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ACC-SEARCH-FILTERS-B-RPP-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for account/search
 

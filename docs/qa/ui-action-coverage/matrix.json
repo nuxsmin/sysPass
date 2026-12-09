@@ -44263,9 +44263,11 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNT-SEARCH-CONTROLS-WIRING"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ACC-SEARCH-FILTERS-B-FILTER-SUCCESS-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ACC-SEARCH-FILTERS-B-FILTER-SUCCESS-BROWSER-WIRING-2",
@@ -44273,11 +44275,12 @@
         "EV-AUDIT-REQ-UI-ACC-SEARCH-FILTERS-B-FILTER-SUCCESS-BROWSER-WIRING-4",
         "EV-AUDIT-REQ-UI-ACC-SEARCH-FILTERS-B-FILTER-SUCCESS-BROWSER-WIRING-5",
         "EV-AUDIT-REQ-UI-ACC-SEARCH-FILTERS-B-FILTER-SUCCESS-BROWSER-WIRING-6",
-        "EV-AUDIT-REQ-UI-ACC-SEARCH-FILTERS-B-FILTER-SUCCESS-BROWSER-WIRING-7"
+        "EV-AUDIT-REQ-UI-ACC-SEARCH-FILTERS-B-FILTER-SUCCESS-BROWSER-WIRING-7",
+        "EV-ACCOUNT-SEARCH-FILTERS-B-FILTER-WIRING-SOURCE",
+        "EV-ACCOUNT-SEARCH-FILTERS-B-FILTER-WIRING-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-SEARCH-FILTERS-B-FILTER-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "cd52709057bb3cf49aa1a699ccd57f68b35d5632"
     },
     {
       "id": "REQ-UI-ACC-SEARCH-FILTERS-B-FILTER-REJECTION-BROWSER-WIRING",
@@ -44299,9 +44302,11 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNT-SEARCH-CONTROLS-WIRING"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ACC-SEARCH-FILTERS-B-RPP-SUCCESS-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ACC-SEARCH-FILTERS-B-RPP-SUCCESS-BROWSER-WIRING-2",
@@ -44309,11 +44314,12 @@
         "EV-AUDIT-REQ-UI-ACC-SEARCH-FILTERS-B-RPP-SUCCESS-BROWSER-WIRING-4",
         "EV-AUDIT-REQ-UI-ACC-SEARCH-FILTERS-B-RPP-SUCCESS-BROWSER-WIRING-5",
         "EV-AUDIT-REQ-UI-ACC-SEARCH-FILTERS-B-RPP-SUCCESS-BROWSER-WIRING-6",
-        "EV-AUDIT-REQ-UI-ACC-SEARCH-FILTERS-B-RPP-SUCCESS-BROWSER-WIRING-7"
+        "EV-AUDIT-REQ-UI-ACC-SEARCH-FILTERS-B-RPP-SUCCESS-BROWSER-WIRING-7",
+        "EV-ACCOUNT-SEARCH-FILTERS-B-RPP-WIRING-SOURCE",
+        "EV-ACCOUNT-SEARCH-FILTERS-B-RPP-WIRING-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-SEARCH-FILTERS-B-RPP-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "cd52709057bb3cf49aa1a699ccd57f68b35d5632"
     },
     {
       "id": "REQ-UI-ACC-SEARCH-FILTERS-B-RPP-REJECTION-BROWSER-WIRING",
@@ -44371,9 +44377,11 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNT-SEARCH-CONTROLS-WIRING"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ACC-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH-SUCCESS-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ACC-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH-SUCCESS-BROWSER-WIRING-2",
@@ -44381,11 +44389,12 @@
         "EV-AUDIT-REQ-UI-ACC-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH-SUCCESS-BROWSER-WIRING-4",
         "EV-AUDIT-REQ-UI-ACC-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH-SUCCESS-BROWSER-WIRING-5",
         "EV-AUDIT-REQ-UI-ACC-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH-SUCCESS-BROWSER-WIRING-6",
-        "EV-AUDIT-REQ-UI-ACC-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH-SUCCESS-BROWSER-WIRING-7"
+        "EV-AUDIT-REQ-UI-ACC-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH-SUCCESS-BROWSER-WIRING-7",
+        "EV-ACCOUNT-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH-WIRING-SOURCE",
+        "EV-ACCOUNT-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH-WIRING-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "cd52709057bb3cf49aa1a699ccd57f68b35d5632"
     },
     {
       "id": "REQ-UI-ACC-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH-REJECTION-BROWSER-WIRING",
@@ -69513,6 +69522,25 @@
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
         "REQ-ACT-POST-CONFIGACCOUNT-SAVE-REJECTION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-SEARCH-CONTROLS-WIRING",
+      "locator": {
+        "path": "tests/ui/specs/accountSearch.wiring.spec.ts",
+        "line": 8
+      },
+      "case": "account search controls apply client, favorites and page-size filters",
+      "layer": "browser_wiring",
+      "assertions": "The rendered client option dispatches GET account/search with one client parameter for the secondary client. HTTP 200 returns an OK HTML fragment. The shell selects that client, displays zero matching rows and announces the returned summary. Home on the rendered slider dispatches GET account/search with rpp=3. HTTP 200 returns an OK HTML fragment. The shell renders three of four matches, enables the next page, shows 3 in the slider readout and announces the returned summary. Clicks on the rendered favorites button dispatch GET account/search with searchfav=1 and searchfav=0. Both HTTP 200 responses return OK HTML fragments. The shell updates aria-pressed, renders zero matches then restores three rows, and announces the returned summaries.",
+      "mocking": "None. Real shell requests with synthetic accounts on the disposable seeded instance.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "Playwright WIRING, explicit reporting-only subset",
+      "requirement_ids": [
+        "REQ-UI-ACC-SEARCH-FILTERS-B-FILTER-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ACC-SEARCH-FILTERS-B-RPP-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ACC-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH-SUCCESS-BROWSER-WIRING"
       ]
     }
   ],
@@ -154012,6 +154040,102 @@
       "run_id": "RUN-CONFIGACCOUNT-SAVE-HTTP-ATTACHMENT-LIMIT",
       "detail": "The routed rejection and existing nominal save case both passed.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-ACCOUNT-SEARCH-FILTERS-B-FILTER-WIRING-SOURCE",
+      "type": "source_inspection",
+      "commit": "cd52709057bb3cf49aa1a699ccd57f68b35d5632",
+      "test_id": "TEST-ACCOUNT-SEARCH-CONTROLS-WIRING",
+      "requirement_ids": [
+        "REQ-UI-ACC-SEARCH-FILTERS-B-FILTER-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/accountSearch.wiring.spec.ts",
+        "line": 70
+      },
+      "run_id": null,
+      "detail": "The rendered client option dispatches GET account/search with one client parameter for the secondary client. HTTP 200 returns an OK HTML fragment. The shell selects that client, displays zero matching rows and announces the returned summary.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-SEARCH-FILTERS-B-FILTER-WIRING-RUN",
+      "type": "local_test_execution",
+      "commit": "cd52709057bb3cf49aa1a699ccd57f68b35d5632",
+      "test_id": "TEST-ACCOUNT-SEARCH-CONTROLS-WIRING",
+      "requirement_ids": [
+        "REQ-UI-ACC-SEARCH-FILTERS-B-FILTER-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/accountSearch.wiring.spec.ts",
+        "line": 70
+      },
+      "run_id": "RUN-ACCOUNT-SEARCH-CONTROLS-WIRING",
+      "detail": "The selected Chromium case passed on the first attempt.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-ACCOUNT-SEARCH-FILTERS-B-RPP-WIRING-SOURCE",
+      "type": "source_inspection",
+      "commit": "cd52709057bb3cf49aa1a699ccd57f68b35d5632",
+      "test_id": "TEST-ACCOUNT-SEARCH-CONTROLS-WIRING",
+      "requirement_ids": [
+        "REQ-UI-ACC-SEARCH-FILTERS-B-RPP-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/accountSearch.wiring.spec.ts",
+        "line": 51
+      },
+      "run_id": null,
+      "detail": "Home on the rendered slider dispatches GET account/search with rpp=3. HTTP 200 returns an OK HTML fragment. The shell renders three of four matches, enables the next page, shows 3 in the slider readout and announces the returned summary.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-SEARCH-FILTERS-B-RPP-WIRING-RUN",
+      "type": "local_test_execution",
+      "commit": "cd52709057bb3cf49aa1a699ccd57f68b35d5632",
+      "test_id": "TEST-ACCOUNT-SEARCH-CONTROLS-WIRING",
+      "requirement_ids": [
+        "REQ-UI-ACC-SEARCH-FILTERS-B-RPP-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/accountSearch.wiring.spec.ts",
+        "line": 51
+      },
+      "run_id": "RUN-ACCOUNT-SEARCH-CONTROLS-WIRING",
+      "detail": "The selected Chromium case passed on the first attempt.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-ACCOUNT-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH-WIRING-SOURCE",
+      "type": "source_inspection",
+      "commit": "cd52709057bb3cf49aa1a699ccd57f68b35d5632",
+      "test_id": "TEST-ACCOUNT-SEARCH-CONTROLS-WIRING",
+      "requirement_ids": [
+        "REQ-UI-ACC-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/accountSearch.wiring.spec.ts",
+        "line": 58
+      },
+      "run_id": null,
+      "detail": "Clicks on the rendered favorites button dispatch GET account/search with searchfav=1 and searchfav=0. Both HTTP 200 responses return OK HTML fragments. The shell updates aria-pressed, renders zero matches then restores three rows, and announces the returned summaries.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH-WIRING-RUN",
+      "type": "local_test_execution",
+      "commit": "cd52709057bb3cf49aa1a699ccd57f68b35d5632",
+      "test_id": "TEST-ACCOUNT-SEARCH-CONTROLS-WIRING",
+      "requirement_ids": [
+        "REQ-UI-ACC-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/accountSearch.wiring.spec.ts",
+        "line": 58
+      },
+      "run_id": "RUN-ACCOUNT-SEARCH-CONTROLS-WIRING",
+      "detail": "The selected Chromium case passed on the first attempt.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -156466,32 +156590,12 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ACC-SEARCH-FILTERS-B-FILTER-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-SEARCH-FILTERS-B-FILTER-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "No reviewed case activates this rendered control and asserts the mapped request and resulting UI. Direct requests, different controls and handler-unit checks cover narrower paths.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-UI-ACC-SEARCH-FILTERS-B-FILTER-REJECTION-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ACC-SEARCH-FILTERS-B-FILTER-REJECTION-BROWSER-WIRING"
       ],
       "category": "resolve_undefined_contract",
       "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ACC-SEARCH-FILTERS-B-RPP-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-SEARCH-FILTERS-B-RPP-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "No reviewed case activates this rendered control and asserts the mapped request and resulting UI. Direct requests, different controls and handler-unit checks cover narrower paths.",
       "blocking_ids": [],
       "security": false
     },
@@ -156522,16 +156626,6 @@
       ],
       "category": "resolve_undefined_contract",
       "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ACC-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "No reviewed case activates this rendered control and asserts the mapped request and resulting UI. Direct requests, different controls and handler-unit checks cover narrower paths.",
       "blocking_ids": [],
       "security": false
     },
@@ -171557,6 +171651,44 @@
       "artifact": null,
       "commit": "02a732c178e6081594cc410c6b6898ac4b1a8d50",
       "notes": "PHP 8.3.12 and PHPUnit 12.5.43 passed 2 tests with 4 assertions from the working tree. The approved ephemeral PHP wrapper ran with elevated sandbox permissions after the sandbox denied Docker socket access."
+    },
+    {
+      "id": "RUN-ACCOUNT-SEARCH-CONTROLS-SANDBOX",
+      "command": "source .ai-cli/env.sh && TESTS_UI_ENABLED=true SP_UI_TIER=WIRING SP_UI_SPECS=accountSearch.wiring.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "blocked",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Sandbox denied Docker socket access. The runner reported the PHP image unavailable during setup and did not execute Chromium. Elevated Docker inspection confirmed both required images were installed.",
+      "artifact": "tests/ui/summaries/tier-wiring/ui-smoke.setup-20261209T103919Z-6/run-summary.json",
+      "commit": "cd52709057bb3cf49aa1a699ccd57f68b35d5632",
+      "external_run_id": "ui-smoke.setup-20261209T103919Z-6",
+      "artifact_sha256": "0f21cfced23dcd128cff6d6e86b06dd1ea34d9c1e33b31d718c8abf9166da19e",
+      "case_artifact": "tests/ui/summaries/tier-wiring/ui-smoke.setup-20261209T103919Z-6/junit.xml",
+      "case_artifact_sha256": "bd37300ccab535a9d535a723b8da01e239aaceba430681c75e690272b8d7f8d4"
+    },
+    {
+      "id": "RUN-ACCOUNT-SEARCH-CONTROLS-WIRING",
+      "command": "source .ai-cli/env.sh && TESTS_UI_ENABLED=true SP_UI_TIER=WIRING SP_UI_SPECS=accountSearch.wiring.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "With elevated Docker access, all 359 harness checks and the selected Chromium case passed with zero retries. The runner verified two allowlisted artifacts. Run summary status partial denotes the reporting-only subset.",
+      "artifact": "tests/ui/summaries/tier-wiring/sp-ui-smoke.FzfFx1-20261209T104001Z/run-summary.json",
+      "commit": "cd52709057bb3cf49aa1a699ccd57f68b35d5632",
+      "external_run_id": "sp-ui-smoke.FzfFx1-20261209T104001Z",
+      "artifact_sha256": "0672c215ed90fa7b32fb06f40b37f8af21d83ef1445f55d4ccaa6539619066af",
+      "case_artifact": "tests/ui/summaries/tier-wiring/sp-ui-smoke.FzfFx1-20261209T104001Z/junit.xml",
+      "case_artifact_sha256": "abc703fe6d754f093be31e2bc791765dc05e7bd36b67dfc788bccab3e718cd47"
     }
   ],
   "unmapped_routes": [

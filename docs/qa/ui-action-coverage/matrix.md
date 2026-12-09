@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 59 original inventory entries, 43 additional entries, 237 binding records and 162 resolved controller mappings out of 162 action records.
 
-1365 scenarios, 1365 verification requirements and 798 assertion-mapped test cases.
+1365 scenarios, 1365 verification requirements and 799 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,10 +34,10 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 835 | 1197 | 69.8% | 835 | 121 | 0 | 135 | 106 | 0 | 79 | 89 | 0 |
-| Execution-verified requirements | 835 | 1197 | 69.8% | 835 | 121 | 0 | 135 | 106 | 0 | 79 | 89 | 0 |
+| All requirements | 838 | 1197 | 70.0% | 838 | 121 | 0 | 132 | 106 | 0 | 79 | 89 | 0 |
+| Execution-verified requirements | 838 | 1197 | 70.0% | 838 | 121 | 0 | 132 | 106 | 0 | 79 | 89 | 0 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| module / accounts | 187 | 233 | 80.3% | 187 | 10 | 0 | 16 | 20 | 0 | 17 | 4 | 0 |
+| module / accounts | 190 | 233 | 81.5% | 190 | 10 | 0 | 13 | 20 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 24 | 24 | 100.0% | 24 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts/shell | 2 | 3 | 66.7% | 2 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / administration | 539 | 680 | 79.3% | 539 | 37 | 0 | 75 | 29 | 0 | 37 | 62 | 0 |
@@ -50,9 +50,9 @@ Requirement denominators include all applicable and undetermined candidates in t
 | priority / unassigned | 19 | 145 | 13.1% | 19 | 66 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | priority / P1 | 646 | 686 | 94.2% | 646 | 2 | 0 | 9 | 29 | 0 | 0 | 55 | 0 |
-| priority / P2 | 114 | 225 | 50.7% | 114 | 10 | 0 | 51 | 50 | 0 | 0 | 15 | 0 |
+| priority / P2 | 117 | 225 | 52.0% | 117 | 10 | 0 | 48 | 50 | 0 | 0 | 15 | 0 |
 | priority / P3 | 28 | 113 | 24.8% | 28 | 43 | 0 | 40 | 2 | 0 | 57 | 3 | 0 |
-| testing_layer / browser_wiring | 294 | 426 | 69.0% | 294 | 12 | 0 | 63 | 57 | 0 | 62 | 31 | 0 |
+| testing_layer / browser_wiring | 297 | 426 | 69.7% | 297 | 12 | 0 | 60 | 57 | 0 | 62 | 31 | 0 |
 | testing_layer / browser_write | 67 | 72 | 93.1% | 67 | 1 | 0 | 4 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 7 | 16 | 43.8% | 7 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -89,14 +89,14 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 243 | 347 | 70.0% | 243 | 54 | 0 | 43 | 7 | 0 | 31 | 15 | 0 |
+| scenario_type / success | 246 | 347 | 70.9% | 246 | 54 | 0 | 40 | 7 | 0 | 31 | 15 | 0 |
 | scenario_type / transport | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | php_http / success | 115 | 155 | 74.2% | 115 | 37 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 69 | 152 | 45.4% | 69 | 22 | 0 | 16 | 45 | 0 | 0 | 10 | 0 |
-| browser_wiring / success | 126 | 181 | 69.6% | 126 | 11 | 0 | 37 | 7 | 0 | 31 | 8 | 0 |
+| browser_wiring / success | 129 | 181 | 71.3% | 129 | 11 | 0 | 34 | 7 | 0 | 31 | 8 | 0 |
 | browser_wiring / rejection | 100 | 177 | 56.5% | 100 | 1 | 0 | 26 | 50 | 0 | 31 | 10 | 0 |
 
 ## Execution status by testing layer
@@ -105,7 +105,7 @@ A case result establishes execution of the mapped test. Structural status record
 
 | Layer | Passed | Failed | Skipped | Blocked | Not run | Unknown |
 | --- | --- | --- | --- | --- | --- | --- |
-| browser_wiring | 302 | 0 | 0 | 0 | 217 | 0 |
+| browser_wiring | 305 | 0 | 0 | 0 | 214 | 0 |
 | browser_write | 67 | 0 | 0 | 0 | 26 | 0 |
 | javascript | 11 | 0 | 0 | 0 | 15 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
@@ -151,10 +151,10 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-NAV-STATUS-RELEASE | shell | UI-NAV-STATUS-RELEASE-B-STATUS-CHECKRELEASE · `main.getUpdates` when `CHECK_UPDATES` is true | ACT-GET-STATUS-CHECKRELEASE | partial | partial | not_applicable | not_applicable | partial | P3 | GAP-ACT-GET-STATUS-CHECKRELEASE-SUCCESS-PHP-HTTP GAP-ACT-GET-STATUS-CHECKRELEASE-REJECTION-PHP-HTTP GAP-ACT-GET-STATUS-CHECKRELEASE-AUTHORIZATION-PHP-HTTP |
 | UI-NAV-STATUS-NOTICES | shell | UI-NAV-STATUS-NOTICES-B-STATUS-CHECKNOTICES · `main.getNotices` when `CHECK_NOTICES` is true | ACT-GET-STATUS-CHECKNOTICES | missing | partial | not_applicable | not_applicable | partial | P3 | GAP-ACT-GET-STATUS-CHECKNOTICES-SUCCESS-PHP-HTTP GAP-ACT-GET-STATUS-CHECKNOTICES-REJECTION-PHP-HTTP GAP-ACT-GET-STATUS-CHECKNOTICES-AUTHORIZATION-PHP-HTTP |
 | UI-ACC-SEARCH-SUBMIT | accounts | UI-ACC-SEARCH-SUBMIT-B-ACCOUNT-SEARCH · `#frmSearch` submit | ACT-GET-ACCOUNT-SEARCH | covered | partial | partial | partial | partial | P2 | GAP-ACT-GET-ACCOUNT-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-SEARCH-SUBMIT-B-ACCOUNT-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ACC-SEARCH-SUBMIT-B-ACCOUNT-SEARCH-REJECTION-BROWSER-WIRING |
-| UI-ACC-SEARCH-FILTERS | accounts | UI-ACC-SEARCH-FILTERS-B-FILTER · #frmSearch select excluding #rpp | ACT-GET-ACCOUNT-SEARCH | covered | partial | missing | undefined | partial | P2 | GAP-ACT-GET-ACCOUNT-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-SEARCH-FILTERS-B-FILTER-SUCCESS-BROWSER-WIRING GAP-UI-ACC-SEARCH-FILTERS-B-FILTER-REJECTION-BROWSER-WIRING |
-| UI-ACC-SEARCH-FILTERS | accounts | UI-ACC-SEARCH-FILTERS-B-RPP · #rpp | ACT-GET-ACCOUNT-SEARCH | covered | partial | missing | undefined | partial | P2 | GAP-ACT-GET-ACCOUNT-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-SEARCH-FILTERS-B-RPP-SUCCESS-BROWSER-WIRING GAP-UI-ACC-SEARCH-FILTERS-B-RPP-REJECTION-BROWSER-WIRING |
+| UI-ACC-SEARCH-FILTERS | accounts | UI-ACC-SEARCH-FILTERS-B-FILTER · #frmSearch select excluding #rpp | ACT-GET-ACCOUNT-SEARCH | covered | partial | covered | undefined | partial | P2 | GAP-ACT-GET-ACCOUNT-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-SEARCH-FILTERS-B-FILTER-REJECTION-BROWSER-WIRING |
+| UI-ACC-SEARCH-FILTERS | accounts | UI-ACC-SEARCH-FILTERS-B-RPP · #rpp | ACT-GET-ACCOUNT-SEARCH | covered | partial | covered | undefined | partial | P2 | GAP-ACT-GET-ACCOUNT-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-SEARCH-FILTERS-B-RPP-REJECTION-BROWSER-WIRING |
 | UI-ACC-SEARCH-GLOBAL | accounts | UI-ACC-SEARCH-GLOBAL-B-ACCOUNT-SEARCH · `#globalSearch` click | ACT-GET-ACCOUNT-SEARCH | covered | partial | missing | undefined | partial | P2 | GAP-ACT-GET-ACCOUNT-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-SEARCH-GLOBAL-B-ACCOUNT-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ACC-SEARCH-GLOBAL-B-ACCOUNT-SEARCH-REJECTION-BROWSER-WIRING |
-| UI-ACC-SEARCH-FAVORITE-FILTER | accounts | UI-ACC-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH · `.icon-searchfav` click | ACT-GET-ACCOUNT-SEARCH | covered | partial | missing | undefined | partial | P2 | GAP-ACT-GET-ACCOUNT-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ACC-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH-REJECTION-BROWSER-WIRING |
+| UI-ACC-SEARCH-FAVORITE-FILTER | accounts | UI-ACC-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH · `.icon-searchfav` click | ACT-GET-ACCOUNT-SEARCH | covered | partial | covered | undefined | partial | P2 | GAP-ACT-GET-ACCOUNT-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-SEARCH-FAVORITE-FILTER-B-ACCOUNT-SEARCH-REJECTION-BROWSER-WIRING |
 | UI-ACC-SEARCH-RESET | accounts | UI-ACC-SEARCH-RESET-B-RESET · #btn-reset | ACT-GET-ACCOUNT-SEARCH | covered | partial | missing | undefined | partial | P2 | GAP-ACT-GET-ACCOUNT-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-SEARCH-RESET-B-RESET-SUCCESS-BROWSER-WIRING GAP-UI-ACC-SEARCH-RESET-B-RESET-REJECTION-BROWSER-WIRING |
 | UI-ACC-SEARCH-RESET | accounts | UI-ACC-SEARCH-RESET-B-CLEAR · button.btn-clear | ACT-GET-ACCOUNT-SEARCH | covered | partial | missing | undefined | partial | P2 | GAP-ACT-GET-ACCOUNT-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-SEARCH-RESET-B-CLEAR-SUCCESS-BROWSER-WIRING GAP-UI-ACC-SEARCH-RESET-B-CLEAR-REJECTION-BROWSER-WIRING |
 | UI-ACC-SEARCH-PAGE | accounts | UI-ACC-SEARCH-PAGE-B-ACCOUNT-SEARCH · `.btn-action-pager[data-onclick="account/sort"]` | ACT-GET-ACCOUNT-SEARCH | covered | partial | missing | partial | partial | P2 | GAP-ACT-GET-ACCOUNT-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-SEARCH-PAGE-B-ACCOUNT-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ACC-SEARCH-PAGE-B-ACCOUNT-SEARCH-REJECTION-BROWSER-WIRING |
@@ -1166,6 +1166,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-USERSETTINGSMANAGER-INDEX-HTTP-SESSION | [tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php:1036](../../../tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php#L1036) | PHPUnit modules integration | AJAX GET userSettingsManager/index returns HTTP 200 and the exact locked session-timeout JSON envelope for anonymous and incomplete sessions. |
 | TEST-USERSETTINGSMANAGER-INDEX-HTTP-PREFERENCES | [tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php:1059](../../../tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php#L1059) | PHPUnit modules integration | AJAX GET userSettingsManager/index with a completed session and valid CSRF token returns HTTP 200 and one preferences form bound to userSettingsGeneral/save. The results-per-page field equals the current session user’s synthetic preference for ordinary users with no grants, account administrators and application administrators. |
 | TEST-CONFIGACCOUNT-SAVE-HTTP-ATTACHMENT-LIMIT | [tests/SP/Modules/Web/Controllers/ConfigAccount/ConfigAccountTest.php:82](../../../tests/SP/Modules/Web/Controllers/ConfigAccount/ConfigAccountTest.php#L82) | PHPUnit modules integration | POST configAccount/save with attachments enabled and a limit of 16896 KB returns HTTP 400 and the exact ERROR envelope with the 16 MB validation message and null data. The config save port is never called. |
+| TEST-ACCOUNT-SEARCH-CONTROLS-WIRING | [tests/ui/specs/accountSearch.wiring.spec.ts:8](../../../tests/ui/specs/accountSearch.wiring.spec.ts#L8) | Playwright WIRING, explicit reporting-only subset | The rendered client option dispatches GET account/search with one client parameter for the secondary client. HTTP 200 returns an OK HTML fragment. The shell selects that client, displays zero matching rows and announces the returned summary. Home on the rendered slider dispatches GET account/search with rpp=3. HTTP 200 returns an OK HTML fragment. The shell renders three of four matches, enables the next page, shows 3 in the slider readout and announces the returned summary. Clicks on the rendered favorites button dispatch GET account/search with searchfav=1 and searchfav=0. Both HTTP 200 responses return OK HTML fragments. The shell updates aria-pressed, renders zero matches then restores three rows, and announces the returned summaries. |
 
 ## Execution
 
@@ -1873,6 +1874,8 @@ A case result establishes execution of the mapped test. Structural status record
 | RUN-SECURITYMANAGER-INDEX-HTTP | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php tests/SP/Modules/Web/Controllers/SecurityManager/SecurityManagerTest.php` | passed | 0 | {'passed': 28, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43 passed 28 tests with 155 assertions with the working-tree test changes. The approved ephemeral PHP wrapper ran with elevated sandbox permissions after the sandbox probe could not access the Docker socket. |
 | RUN-USERSETTINGSMANAGER-INDEX-HTTP | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php tests/SP/Modules/Web/Controllers/UserSettingsManager/UserSettingsManagerTest.php` | passed | 0 | {'passed': 123, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43 passed 123 tests with 672 assertions from the working tree. The sandbox denied access to the Docker socket. The first elevated run encountered three test errors because the CSS selector component was unavailable. The final elevated run used XPath and passed. |
 | RUN-CONFIGACCOUNT-SAVE-HTTP-ATTACHMENT-LIMIT | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice tests/SP/Modules/Web/Controllers/ConfigAccount/ConfigAccountTest.php` | passed | 0 | {'passed': 2, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43 passed 2 tests with 4 assertions from the working tree. The approved ephemeral PHP wrapper ran with elevated sandbox permissions after the sandbox denied Docker socket access. |
+| ui-smoke.setup-20261209T103919Z-6 | `source .ai-cli/env.sh && TESTS_UI_ENABLED=true SP_UI_TIER=WIRING SP_UI_SPECS=accountSearch.wiring.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh` | blocked | 1 | {'passed': 0, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-wiring/ui-smoke.setup-20261209T103919Z-6/run-summary.json | Sandbox denied Docker socket access. The runner reported the PHP image unavailable during setup and did not execute Chromium. Elevated Docker inspection confirmed both required images were installed. |
+| sp-ui-smoke.FzfFx1-20261209T104001Z | `source .ai-cli/env.sh && TESTS_UI_ENABLED=true SP_UI_TIER=WIRING SP_UI_SPECS=accountSearch.wiring.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-wiring/sp-ui-smoke.FzfFx1-20261209T104001Z/run-summary.json | With elevated Docker access, all 359 harness checks and the selected Chromium case passed with zero retries. The runner verified two allowlisted artifacts. Run summary status partial denotes the reporting-only subset. |
 
 ## Blockers and limits
 

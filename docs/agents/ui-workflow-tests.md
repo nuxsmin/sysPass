@@ -87,6 +87,13 @@ the cancellation and intercepted-error cases verify that their Accounts remain.
 The runner discards the instance after the selection. Never point either
 selection at developer or production data.
 
+The [account search case](../../tests/ui/specs/accountSearch.wiring.spec.ts)
+uses synthetic accounts to verify the rendered client selector, favorites
+toggle and results-per-page slider. It checks each GET query parameter,
+the returned search fragment and the results and status rendered in the shell.
+Run it on a fresh instance with
+`TESTS_UI_ENABLED=true SP_UI_TIER=WIRING SP_UI_SPECS=accountSearch.wiring.spec.ts ./scripts/ui-smoke.sh`.
+
 The account-delete cases open the rendered row menu or the editable Account
 detail menu. Detail success and intercepted error return to the search page
 through `GET account/index`. Dismissing either confirmation leaves its current
