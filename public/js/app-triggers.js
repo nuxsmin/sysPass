@@ -410,6 +410,10 @@ sysPass.Triggers = function (log) {
         const reveal = section.querySelector("[data-totp-issued-codes]");
         if (reveal && !reveal.hidden) {
             reveal.querySelector("[data-totp-code-list]").replaceChildren();
+            const confirmation = reveal.querySelector("[data-totp-confirmation]");
+            if (confirmation) {
+                confirmation.textContent = "";
+            }
             reveal.hidden = true;
             section.removeAttribute("data-totp-unsaved-codes");
             const regenerated = section.hasAttribute("data-totp-regenerated");
@@ -443,6 +447,28 @@ sysPass.Triggers = function (log) {
         window.removeEventListener("beforeunload", protectTotpUnload);
     };
 
+    const readActiveTotpSecurity = function (panel, onActive, onFailure) {
+        const opts = sysPassApp.requests.getRequestOpts();
+        opts.url = sysPassApp.util.getUrl(sysPassApp.actions.ajaxUrl.entrypoint, {
+            r: panel.dataset.tabRoute, tab: "security", isAjax: 1, sk: sysPassApp.sk.get()
+        });
+        opts.method = "get";
+        opts.type = "html";
+        opts.useLoading = false;
+        opts.preserveFocus = true;
+        opts.timeout = 15000;
+        sysPassApp.requests.getActionCall(opts, function (html) {
+            const response = new DOMParser().parseFromString(html, "text/html");
+            const heading = response.querySelector("[data-totp-security-heading][data-totp-active-enrollment]");
+            const updated = heading?.closest("[role='tabpanel']");
+            if (updated && !updated.querySelector("[data-totp-enrollment]")) {
+                onActive(updated);
+            } else {
+                onFailure?.();
+            }
+        }, onFailure ?? (() => {}));
+    };
+
     const refreshTotpSecurity = function (section, focus = false) {
         const panel = section.closest("[role='tabpanel']");
         const refresh = section.querySelector("[data-totp-enrollment-complete]");
@@ -462,29 +488,15 @@ sysPass.Triggers = function (log) {
             button.removeAttribute("aria-disabled");
             status.textContent = status.dataset.failure;
         };
-        const opts = sysPassApp.requests.getRequestOpts();
-        opts.url = sysPassApp.util.getUrl(sysPassApp.actions.ajaxUrl.entrypoint, {
-            r: panel.dataset.tabRoute, tab: "security", isAjax: 1, sk: sysPassApp.sk.get()
-        });
-        opts.method = "get";
-        opts.type = "html";
-        opts.useLoading = false;
-        opts.timeout = 15000;
-        sysPassApp.requests.getActionCall(opts, function (html) {
+        readActiveTotpSecurity(panel, function (updated) {
             if (!section.isConnected) {
-                return;
-            }
-            const heading = new DOMParser().parseFromString(html, "text/html").querySelector("[data-totp-security-heading]");
-            const updated = heading?.closest("[role='tabpanel']");
-            if (!updated || updated.querySelector("[data-totp-enrollment]")) {
-                fail();
                 return;
             }
             const restoreFocus = !panel.hidden && section.contains(document.activeElement);
             panel.replaceChildren(...updated.childNodes);
             sysPassApp.triggers.views.common($(panel));
             if (restoreFocus) {
-                heading.focus();
+                panel.querySelector("[data-totp-security-heading]").focus();
             }
         }, fail);
     };
@@ -645,8 +657,21 @@ sysPass.Triggers = function (log) {
             }
             signIn.hidden = true;
             section.setAttribute("data-totp-unsaved-codes", "");
+            const heading = reveal.querySelector("[data-totp-issued-heading]");
+            const confirmation = reveal.querySelector("[data-totp-confirmation]");
+            if (confirmation) {
+                section.querySelectorAll("[data-totp-setup-copy]").forEach(copy => { copy.hidden = true; });
+                section.setAttribute("aria-labelledby", heading.id);
+            }
             reveal.hidden = false;
-            reveal.querySelector("[data-totp-issued-heading]").focus();
+            heading.focus();
+            if (confirmation) {
+                readActiveTotpSecurity(panel, function () {
+                    if (reveal.isConnected && !reveal.hidden) {
+                        confirmation.textContent = confirmation.dataset.totpConfirmation;
+                    }
+                });
+            }
         };
         const complete = function (result, transportFailure) {
             try {

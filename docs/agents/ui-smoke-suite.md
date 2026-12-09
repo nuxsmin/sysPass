@@ -299,6 +299,9 @@ dismissal. A fresh sign-in then reaches the dedicated verification page.
 The same selection activates a separate User's preserved inactive enrollment.
 It checks rejected credentials and inline issuance, then signs in through the
 dedicated verification page using one of the newly issued recovery codes.
+Both inline result checks verify that the setup instructions clear and the
+confirmation follows an independent Security read. Done clears the reveal
+and returns keyboard focus to the refreshed Authenticator heading.
 It also checks that the challenge uses the sign-in panel and background.
 The local selection enables a factor-only challenge for ordinary sign-in.
 The local and LDAP selections use the isolated pending-key mount during

@@ -18,7 +18,12 @@ if ($showActions): ?>
            default => __('Replacement could not be confirmed. Try signing in with the new authenticator.'),
        }) ?>"></p>
     <div data-totp-issued-codes data-sensitive hidden>
-        <h4 class="sp-totp-subheading" tabindex="-1" data-totp-issued-heading><?= $escape(__('New recovery codes')) ?></h4>
+        <?php $resultHeadingTag = ($activation || $enrollment) ? 'h3' : 'h4'; ?>
+        <<?= $resultHeadingTag ?><?= $activation ? ' id="totp-activation-result"' : ($enrollment ? ' id="totp-enrollment-result"' : '') ?>
+            class="sp-totp-subheading" tabindex="-1" data-totp-issued-heading><?= $escape(__('New recovery codes')) ?></<?= $resultHeadingTag ?>>
+        <?php if ($activation || $enrollment): ?>
+        <div role="status" data-totp-confirmation="<?= $escape($activation ? __('Your authenticator is now active.') : __('Your authenticator is now enabled.')) ?>"></div>
+        <?php endif; ?>
         <p><?= $escape(__('Save these recovery codes in a secure place. They are shown only once, and each code can be used once.')) ?></p>
         <?php
         $issuedRecoveryCodes = [];
@@ -33,8 +38,8 @@ if ($showActions): ?>
 <?php if ($enrollment || $activation): ?>
     <div data-totp-enrollment-complete hidden>
         <p role="status" data-totp-enrollment-status
-           data-pending="<?= $escape($activation ? __('Authenticator activated. Refreshing Security…') : __('Authenticator enabled. Refreshing Security…')) ?>"
-           data-failure="<?= $escape($activation ? __('Authenticator activated. Security could not be refreshed.') : __('Authenticator enabled. Security could not be refreshed.')) ?>"></p>
+           data-pending="<?= $escape(__('Refreshing Security…')) ?>"
+           data-failure="<?= $escape(__('Security could not be refreshed.')) ?>"></p>
         <button type="button" class="mdl-button sp-btn-secondary" data-totp-security-refresh><?= $escape(__('Refresh Security')) ?></button>
     </div>
 <?php endif; ?>

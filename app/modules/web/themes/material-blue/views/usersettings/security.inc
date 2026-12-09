@@ -16,14 +16,14 @@ $renderFeedback = static function (bool $showActions, bool $enrollment = false, 
     include __DIR__ . '/recovery-feedback.inc';
 };
 ?>
-<h2 class="sp-settings-heading" tabindex="-1" data-totp-security-heading><i class="material-icons" aria-hidden="true">security</i> <?= $escape(__('Authenticator')) ?></h2>
+<h2 class="sp-settings-heading" tabindex="-1" data-totp-security-heading<?= $activeEnrollment ? ' data-totp-active-enrollment' : '' ?>><i class="material-icons" aria-hidden="true">security</i> <?= $escape(__('Authenticator')) ?></h2>
 <?php if ($_getvar('totpRetry')): ?>
     <p role="alert" tabindex="-1" autofocus><?= $escape(__('The recovery change could not be completed. Follow the available steps below.')) ?></p>
 <?php endif; ?>
 <?php if ($canActivate): ?>
 <section class="sp-totp-recovery-group" aria-labelledby="totp-activate-title" data-totp-recovery-codes data-totp-enrollment>
-    <h3 id="totp-activate-title"><?= $escape(__('Activate authenticator')) ?></h3>
-    <p><?= $escape(__('Your previously configured authenticator is stored in an inactive state. Enter your current password and a live code from that authenticator to activate it.')) ?></p>
+    <h3 id="totp-activate-title" data-totp-setup-copy><?= $escape(__('Activate authenticator')) ?></h3>
+    <p data-totp-setup-copy><?= $escape(__('Your previously configured authenticator is stored in an inactive state. Enter your current password and a live code from that authenticator to activate it.')) ?></p>
     <form method="post" action="index.php?r=login/recovery" data-totp-management
           data-pending="<?= $escape(__('Activating authenticator…')) ?>">
         <input type="hidden" name="csrf" value="<?= $escape($options['enrollCsrf']) ?>">
@@ -76,7 +76,7 @@ $renderFeedback = static function (bool $showActions, bool $enrollment = false, 
 <?php endif; ?>
 <?php if ($canEnroll || $activeEnrollment || $canRegenerate || $canReplace): ?>
 <section class="sp-totp-recovery-group" aria-labelledby="totp-codes-title" data-totp-recovery-codes<?= $canEnroll ? ' data-totp-enrollment' : '' ?>>
-    <h3 id="totp-codes-title"><?= $escape($canEnroll ? __('Enable authenticator') : __('Recovery codes')) ?></h3>
+    <h3 id="totp-codes-title"<?= $canEnroll ? ' data-totp-setup-copy' : '' ?>><?= $escape($canEnroll ? __('Enable authenticator') : __('Recovery codes')) ?></h3>
 <?php if (!empty($options['usedRecoveryCode'])): ?>
     <p data-totp-recovery-notice><?= $escape(__('You signed in with a recovery code. Replace your authenticator or regenerate your recovery codes.')) ?></p>
 <?php endif; ?>

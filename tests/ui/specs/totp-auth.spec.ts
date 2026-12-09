@@ -547,6 +547,7 @@ test('capture synthetic Web authenticator views @desktop-gallery', async ({ brow
       await capture(page, 'inline-enrollment-qr', qr);
       const seed = await scanAuthenticatorQr(page);
       await submitRecoveryForm(page, 'Confirm authenticator', { totpCode: authenticatorCode(seed) });
+      await expect(security.getByText('Your authenticator is now enabled.', { exact: true })).toBeVisible();
       await capture(page, 'inline-enrollment-recovery-codes', security.getByRole('heading', { name: 'New recovery codes' }));
       recoveryCode = (await security.locator('li code').first().textContent()) ?? '';
     });
@@ -575,6 +576,7 @@ test('capture synthetic Web authenticator views @desktop-gallery', async ({ brow
         enrollPassword: FIXTURE.trustedHttpActivation.password,
         totpCode: authenticatorCode(FIXTURE.totpSeed),
       });
+      await expect(security.getByText('Your authenticator is now active.', { exact: true })).toBeVisible();
       await capture(page, 'activate-authenticator-recovery-codes', security.getByRole('heading', { name: 'New recovery codes' }));
     });
   });
@@ -971,7 +973,7 @@ historyTest.describe('trusted HTTP history navigation', () => {
 
 async function verifyIssuedRecoveryCodes(page: Page) {
   const reveal = page.locator('[data-totp-issued-codes]:visible');
-  const heading = reveal.getByRole('heading', { name: 'New recovery codes', level: 4 });
+  const heading = reveal.getByRole('heading', { name: 'New recovery codes' });
   const list = reveal.getByRole('list');
   const codes = list.getByRole('listitem').locator('code');
   const copy = reveal.getByRole('button', { name: 'Copy codes', exact: true });
@@ -991,7 +993,7 @@ async function verifyIssuedRecoveryCodes(page: Page) {
       const layout = await reveal.evaluate(element => {
         const bounds = element.getBoundingClientRect();
         const list = element.querySelector('ul')!;
-        const heading = element.querySelector('h4')!;
+        const heading = element.querySelector('[data-totp-issued-heading]')!;
         const parentHeading = element.closest('section')!.querySelector('h3')!;
         const rows = Array.from(list.querySelectorAll('code'), code => code.getBoundingClientRect());
         const buttons = Array.from(element.querySelectorAll('button'), button => button.getBoundingClientRect());
@@ -1016,7 +1018,7 @@ async function verifyIssuedRecoveryCodes(page: Page) {
       await page.keyboard.press('Tab');
       await expect(copy).toBeFocused();
       await page.keyboard.press('Enter');
-      await expect(reveal.getByRole('status')).toHaveText('Recovery codes copied.');
+      await expect(reveal.locator('[data-totp-copy-status]')).toHaveText('Recovery codes copied.');
       const copiedExactly = await page.evaluate(async expected => (await navigator.clipboard.readText()) === expected, expectedCodes);
       expect(copiedExactly, `Clipboard matches the displayed codes at ${width}px`).toBe(true);
       if (width === 1440) await captureRecoveryCodes(page, '04-copy-feedback');
@@ -1250,12 +1252,27 @@ test('enables an authenticator inline and refreshes Security after the codes are
     await expect(code).toHaveValue('');
     await expect(qr).toBeVisible();
     await capture('04-rejected-code');
+    let releaseReadback!: () => void;
+    const holdReadback = new Promise<void>(resolve => { releaseReadback = resolve; });
+    await page.route(url => url.searchParams.get('r') === 'userSettingsManager/index'
+      && url.searchParams.get('isAjax') === '1', async route => {
+      await holdReadback;
+      await route.continue();
+    }, { times: 1 });
     const confirmed = page.waitForResponse(response => response.request().method() === 'POST'
       && new URL(response.url()).searchParams.get('r') === 'login/recovery');
-    await code.fill(authenticatorCode(seed));
-    await code.press('Enter');
-    expect((await confirmed).headers()['cache-control']).toContain('no-store');
-    await expect(security.getByRole('heading', { name: 'New recovery codes' })).toBeVisible();
+    const confirmation = security.getByText('Your authenticator is now enabled.', { exact: true });
+    try {
+      await code.fill(authenticatorCode(seed));
+      await code.press('Enter');
+      expect((await confirmed).headers()['cache-control']).toContain('no-store');
+      await expect(security.getByRole('heading', { name: 'New recovery codes', level: 3 })).toBeVisible();
+      await expect(enable).toBeHidden();
+      await expect(confirmation).toBeHidden();
+    } finally {
+      releaseReadback();
+    }
+    await expect(confirmation).toBeVisible();
     await capture('07-recovery-codes');
     await verifyIssuedRecoveryCodes(page);
     await expect(qr).not.toHaveAttribute('src', /.+/);
@@ -1271,6 +1288,7 @@ test('enables an authenticator inline and refreshes Security after the codes are
     await refresh.press('Enter');
     await page.setViewportSize(viewport);
     await expect(security.getByRole('heading', { name: 'Recovery codes', exact: true })).toBeVisible();
+    await expect(security.locator('[data-totp-security-heading]')).toBeFocused();
     await expect(enable).toHaveCount(0);
     await expect(security.locator('li code')).toHaveCount(0);
     await expect(securityTab).toHaveAttribute('aria-selected', 'true');
@@ -1348,15 +1366,21 @@ test('activates a preserved authenticator inline and issues recovery codes once'
     const response = await activated;
     expect(response.headers()['cache-control']).toContain('no-store');
     expect(response.headers()['referrer-policy']).toBe('no-referrer');
-    await expect(security.getByRole('heading', { name: 'New recovery codes' })).toBeFocused();
-    const codes = activation.locator('li code');
+    await expect(security.getByRole('heading', { name: 'New recovery codes', level: 3 })).toBeFocused();
+    await expect(security.getByText('is stored in an inactive state', { exact: false })).toBeHidden();
+    await expect(security.getByRole('heading', { name: 'Activate authenticator' })).toBeHidden();
+    await expect(security.getByText('Your authenticator is now active.', { exact: true })).toBeVisible();
+    const reveal = security.getByRole('region', { name: 'New recovery codes' });
+    const codes = reveal.locator('li code');
     await expect(codes).toHaveCount(10);
     const recoveryCode = await codes.first().textContent();
     if (!recoveryCode) throw new Error('Missing synthetic recovery code after activation');
     await expect(qr).toHaveCount(0);
 
-    await activation.getByRole('button', { name: 'Done' }).press('Enter');
+    await page.setViewportSize({ width: 320, height: 900 });
+    await reveal.getByRole('button', { name: 'Done' }).press('Enter');
     await expect(security.getByRole('heading', { name: 'Recovery codes', exact: true })).toBeVisible();
+    await expect(security.locator('[data-totp-security-heading]')).toBeFocused();
     await expect(activation).toHaveCount(0);
     await expect(securityTab).toHaveAttribute('aria-selected', 'true');
     await expect(resultsPerPage).toHaveValue('17');
