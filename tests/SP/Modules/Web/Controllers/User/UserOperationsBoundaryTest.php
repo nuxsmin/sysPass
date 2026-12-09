@@ -1357,6 +1357,60 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
         self::assertSame('Synthetic profile', $name->attr('value'));
     }
 
+    #[Test]
+    public function userProfileSearchRejectsProfileWithoutProfileManagement(): void
+    {
+        $this->sessionProfile = (new ProfileData())->setMgmUsers(true)->setMgmProfiles(false);
+        $profiles = $this->createMock(UserProfileService::class);
+        $profiles->expects(self::never())->method('search');
+
+        $result = $this->dispatchWeb(
+            'get',
+            'userProfile/search',
+            overrides: [UserProfileService::class => $profiles],
+            server: ['HTTP_ACCEPT' => 'application/json']
+        );
+
+        self::assertSame(200, $result['code']);
+        self::assertSame([
+            'status' => 'ERROR',
+            'description' => "You don't have permission to do this operation",
+            'data' => null,
+        ], json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR));
+    }
+
+    #[Test]
+    public function userProfileSearchRendersTheReturnedProfileForManageProfilesGrant(): void
+    {
+        $this->sessionProfile = (new ProfileData())->setMgmProfiles(true);
+        $profile = new UserProfile(['id' => 42, 'name' => 'Synthetic Profile']);
+        $profiles = $this->createMock(UserProfileService::class);
+        $profiles->expects(self::once())
+            ->method('search')
+            ->with(new ItemSearchDto('synthetic', 2, 2))
+            ->willReturn(QueryResult::withTotalNumRows([$profile], 3));
+
+        $result = $this->dispatchWeb(
+            'get',
+            'userProfile/search',
+            overrides: [UserProfileService::class => $profiles],
+            server: ['HTTP_ACCEPT' => 'application/json'],
+            query: ['search' => 'synthetic', 'start' => '2', 'count' => '2']
+        );
+
+        self::assertSame(200, $result['code']);
+        $json = json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR);
+        $html = $json['data']['html'] ?? null;
+        self::assertIsString($html);
+        self::assertSame(['status' => 'OK', 'description' => '', 'data' => ['html' => $html]], $json);
+        $grid = new Crawler($html);
+        $rowPath = '//tbody[@id="data-rows-tblProfiles"]/tr[@data-item-id]';
+        $rows = $grid->filterXPath($rowPath);
+        self::assertCount(1, $rows);
+        self::assertSame('42', $rows->attr('data-item-id'));
+        self::assertSame('Synthetic Profile', $grid->filterXPath($rowPath . '/td[@class="cell-data"]')->text());
+    }
+
     /**
      * @param array<string, mixed> $post
      * @param array<class-string, mixed> $overrides

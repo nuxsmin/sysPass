@@ -2138,64 +2138,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-GET-USERPROFILE-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Authorization, success for userProfile/search",
-    "description": "Literal GET request reaches userProfile/search through the Web bootstrap. outputCheckerSearch (line 262) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. The identityAndItemsRoutesProvider provider supplies this exact GET route. The asserted common body rejects anonymous and incomplete sessions; it does not assert every logged-in role. Extend the remaining requirement only where the cited assertions fall short.",
-    "priority": "P2",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ADM-GRID-SEARCH-NAV"
-    ],
-    "binding_ids": [
-      "UI-ADM-GRID-SEARCH-NAV-B-USERPROFILE-SEARCH-PAGER",
-      "UI-ADM-GRID-SEARCH-NAV-B-USERPROFILE-SEARCH-SEARCH"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-USERPROFILE-SEARCH"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-USERPROFILE-SEARCH-AUTHORIZATION",
-      "SCN-ACT-GET-USERPROFILE-SEARCH-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-USERPROFILE-SEARCH-AUTHORIZATION-PHP-HTTP",
-      "REQ-ACT-GET-USERPROFILE-SEARCH-SUCCESS-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-USERPROFILE-SEARCH-SUCCESS-PHP-HTTP",
-      "GAP-ACT-GET-USERPROFILE-SEARCH-AUTHORIZATION-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES",
-      "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES-RUN",
-      "EV-AUDITED-TEST-USERPROFILETEST-PHP-SEARCH",
-      "EV-AUDITED-TEST-USERPROFILETEST-PHP-SEARCH-RUN"
-    ],
-    "missing": "Literal GET request reaches userProfile/search through the Web bootstrap. outputCheckerSearch (line 262) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. The identityAndItemsRoutesProvider provider supplies this exact GET route. The asserted common body rejects anonymous and incomplete sessions; it does not assert every logged-in role. Extend the remaining requirement only where the cited assertions fall short.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/SearchGridControllerBase.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
-      "tests/SP/Modules/Web/Controllers/UserProfile/UserProfileTest.php"
-    ],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Literal GET request reaches userProfile/search through the Web bootstrap. outputCheckerSearch (line 262) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short.",
-      "The identityAndItemsRoutesProvider provider supplies this exact GET route. The asserted common body rejects anonymous and incomplete sessions; it does not assert every logged-in role. Extend the remaining requirement only where the cited assertions fall short.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-GET-ACCESSMANAGER-INDEX-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
     "category": "extend_php_integration_assertions",
     "title": "Authorization, success for accessManager/index",

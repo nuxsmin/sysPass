@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 59 original inventory entries, 43 additional entries, 237 binding records and 162 resolved controller mappings out of 162 action records.
 
-1365 scenarios, 1365 verification requirements and 783 assertion-mapped test cases.
+1365 scenarios, 1365 verification requirements and 785 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,13 +34,13 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 822 | 1197 | 68.7% | 822 | 131 | 0 | 138 | 106 | 0 | 79 | 89 | 0 |
-| Execution-verified requirements | 822 | 1197 | 68.7% | 822 | 131 | 0 | 138 | 106 | 0 | 79 | 89 | 0 |
+| All requirements | 824 | 1197 | 68.8% | 824 | 129 | 0 | 138 | 106 | 0 | 79 | 89 | 0 |
+| Execution-verified requirements | 824 | 1197 | 68.8% | 824 | 129 | 0 | 138 | 106 | 0 | 79 | 89 | 0 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts | 187 | 233 | 80.3% | 187 | 10 | 0 | 16 | 20 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 24 | 24 | 100.0% | 24 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts/shell | 2 | 3 | 66.7% | 2 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
-| module / administration | 536 | 680 | 78.8% | 536 | 39 | 0 | 76 | 29 | 0 | 37 | 62 | 0 |
+| module / administration | 538 | 680 | 79.1% | 538 | 37 | 0 | 76 | 29 | 0 | 37 | 62 | 0 |
 | module / administration/shared | 24 | 27 | 88.9% | 24 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 2 | 3 | 66.7% | 2 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
@@ -50,19 +50,19 @@ Requirement denominators include all applicable and undetermined candidates in t
 | priority / unassigned | 19 | 145 | 13.1% | 19 | 66 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | priority / P1 | 646 | 686 | 94.2% | 646 | 2 | 0 | 9 | 29 | 0 | 0 | 55 | 0 |
-| priority / P2 | 102 | 225 | 45.3% | 102 | 20 | 0 | 53 | 50 | 0 | 0 | 15 | 0 |
+| priority / P2 | 104 | 225 | 46.2% | 104 | 18 | 0 | 53 | 50 | 0 | 0 | 15 | 0 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
 | testing_layer / browser_wiring | 294 | 426 | 69.0% | 294 | 12 | 0 | 63 | 57 | 0 | 62 | 31 | 0 |
 | testing_layer / browser_write | 67 | 72 | 93.1% | 67 | 1 | 0 | 4 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 7 | 16 | 43.8% | 7 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 172 | 217 | 79.3% | 172 | 11 | 0 | 31 | 3 | 0 | 0 | 20 | 0 |
-| testing_layer / php_http | 280 | 464 | 60.3% | 280 | 101 | 0 | 37 | 46 | 0 | 0 | 24 | 0 |
+| testing_layer / php_http | 282 | 464 | 60.8% | 282 | 99 | 0 | 37 | 46 | 0 | 0 | 24 | 0 |
 | testing_layer / php_unit | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_fields | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_stored_credential | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / audit | 53 | 68 | 77.9% | 53 | 0 | 0 | 12 | 3 | 0 | 0 | 8 | 0 |
-| scenario_type / authorization | 101 | 155 | 65.2% | 101 | 37 | 0 | 17 | 0 | 0 | 0 | 7 | 0 |
+| scenario_type / authorization | 102 | 155 | 65.8% | 102 | 36 | 0 | 17 | 0 | 0 | 0 | 7 | 0 |
 | scenario_type / cancel | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 |
 | scenario_type / client_error | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / client_payload | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -89,12 +89,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 238 | 347 | 68.6% | 238 | 59 | 0 | 43 | 7 | 0 | 31 | 15 | 0 |
+| scenario_type / success | 239 | 347 | 68.9% | 239 | 58 | 0 | 43 | 7 | 0 | 31 | 15 | 0 |
 | scenario_type / transport | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| php_http / success | 110 | 155 | 71.0% | 110 | 42 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
+| php_http / success | 111 | 155 | 71.6% | 111 | 41 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 68 | 152 | 44.7% | 68 | 22 | 0 | 17 | 45 | 0 | 0 | 10 | 0 |
 | browser_wiring / success | 126 | 181 | 69.6% | 126 | 11 | 0 | 37 | 7 | 0 | 31 | 8 | 0 |
 | browser_wiring / rejection | 100 | 177 | 56.5% | 100 | 1 | 0 | 26 | 50 | 0 | 31 | 10 | 0 |
@@ -274,8 +274,8 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-USER-SEARCH-PAGER · .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-USER-SEARCH | covered | partial | missing | missing | partial | P2 | GAP-ACT-GET-USER-SEARCH-REJECTION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-USER-SEARCH-PAGER-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-USER-SEARCH-PAGER-REJECTION-BROWSER-WIRING |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-USERGROUP-SEARCH-SEARCH · #frmSearchGroup | ACT-GET-USERGROUP-SEARCH | covered | partial | missing | missing | partial | P2 | GAP-ACT-GET-USERGROUP-SEARCH-REJECTION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-USERGROUP-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-USERGROUP-SEARCH-SEARCH-REJECTION-BROWSER-WIRING |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-USERGROUP-SEARCH-PAGER · .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-USERGROUP-SEARCH | covered | partial | missing | missing | partial | P2 | GAP-ACT-GET-USERGROUP-SEARCH-REJECTION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-USERGROUP-SEARCH-PAGER-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-USERGROUP-SEARCH-PAGER-REJECTION-BROWSER-WIRING |
-| UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-USERPROFILE-SEARCH-SEARCH · #frmSearchProfile | ACT-GET-USERPROFILE-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-USERPROFILE-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-USERPROFILE-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-USERPROFILE-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-USERPROFILE-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-USERPROFILE-SEARCH-SEARCH-REJECTION-BROWSER-WIRING |
-| UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-USERPROFILE-SEARCH-PAGER · .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-USERPROFILE-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-USERPROFILE-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-USERPROFILE-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-USERPROFILE-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-USERPROFILE-SEARCH-PAGER-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-USERPROFILE-SEARCH-PAGER-REJECTION-BROWSER-WIRING |
+| UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-USERPROFILE-SEARCH-SEARCH · #frmSearchProfile | ACT-GET-USERPROFILE-SEARCH | covered | partial | missing | missing | partial | P2 | GAP-ACT-GET-USERPROFILE-SEARCH-REJECTION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-USERPROFILE-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-USERPROFILE-SEARCH-SEARCH-REJECTION-BROWSER-WIRING |
+| UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-USERPROFILE-SEARCH-PAGER · .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-USERPROFILE-SEARCH | covered | partial | missing | missing | partial | P2 | GAP-ACT-GET-USERPROFILE-SEARCH-REJECTION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-USERPROFILE-SEARCH-PAGER-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-USERPROFILE-SEARCH-PAGER-REJECTION-BROWSER-WIRING |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-CLIENT-SEARCH-SEARCH · #frmSearchClient | ACT-GET-CLIENT-SEARCH | covered | partial | missing | missing | partial | P2 | GAP-ACT-GET-CLIENT-SEARCH-REJECTION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-CLIENT-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-CLIENT-SEARCH-SEARCH-REJECTION-BROWSER-WIRING |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-CLIENT-SEARCH-PAGER · .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-CLIENT-SEARCH | covered | partial | missing | missing | partial | P2 | GAP-ACT-GET-CLIENT-SEARCH-REJECTION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-CLIENT-SEARCH-PAGER-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-CLIENT-SEARCH-PAGER-REJECTION-BROWSER-WIRING |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-SEARCH · #frmSearchCategory[data-onsubmit="appMgmt/search"][data-action-route="category/search"] | ACT-GET-CATEGORY-SEARCH | covered | partial | covered | covered | partial | P2 | GAP-ACT-GET-CATEGORY-SEARCH-REJECTION-PHP-HTTP |
@@ -1151,6 +1151,8 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-USER-SEARCH-HTTP-RESULT | [tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php:366](../../../tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php#L366) | PHPUnit modules integration | A complete non-admin session with Manage Users reaches UserService::search with the requested search string, offset and count. GET user/search returns HTTP 200 and the exact OK envelope with HTML containing one Users row with the synthetic ID, name and login. |
 | TEST-USERGROUP-SEARCH-HTTP-ACCESS | [tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php:397](../../../tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php#L397) | PHPUnit modules integration | A complete session with Manage Users but without Manage Groups gets HTTP 200 and the exact permission-denied ERROR envelope with null data on GET userGroup/search. UserGroupService::search is never called. |
 | TEST-USERGROUP-SEARCH-HTTP-RESULT | [tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php:419](../../../tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php#L419) | PHPUnit modules integration | A complete session with Manage Groups reaches UserGroupService::search with the requested search string, offset and count. GET userGroup/search returns HTTP 200 and the exact OK envelope with HTML containing one group row with the synthetic ID, name and description. |
+| TEST-USERPROFILE-SEARCH-HTTP-ACCESS | [tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php:1361](../../../tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php#L1361) | PHPUnit modules integration | GET userProfile/search returns HTTP 200 and the exact permission-denied ERROR envelope with null data for a completed session with Manage Users but without Manage Profiles. The profile search service is never called. |
+| TEST-USERPROFILE-SEARCH-HTTP-RESULT | [tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php:1383](../../../tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php#L1383) | PHPUnit modules integration | A completed session with Manage Profiles reaches the profile search service with the requested text, offset and count. GET userProfile/search returns HTTP 200 and the exact OK envelope with HTML containing one profile row with the synthetic ID and name. |
 
 ## Execution
 
@@ -1850,6 +1852,7 @@ A case result establishes execution of the mapped test. Structural status record
 | RUN-TRACK-SEARCH-HTTP | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php tests/SP/Modules/Web/Controllers/Track/TrackTest.php` | passed | 0 | {'passed': 22, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43 passed 22 tests with 122 assertions, including the four added Track search cases. The sandbox denied Docker socket access on the PHP version probe. The PHPUnit run passed with elevated sandbox permissions through the ephemeral PHP wrapper with the working-tree test addition. |
 | RUN-USER-SEARCH-HTTP | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php tests/SP/Modules/Web/Controllers/User/UserTest.php` | passed | 0 | {'passed': 120, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43 passed 120 tests with 658 assertions, including the four added User search cases. Executed through the ephemeral PHP wrapper with elevated sandbox permissions after the sandbox denied Docker socket access. The initial test run failed on an incorrect ItemSearchDto import, which was corrected before the passing run. |
 | RUN-USERGROUP-SEARCH-HTTP | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php tests/SP/Modules/Web/Controllers/UserGroup/UserGroupTest.php` | passed | 0 | {'passed': 120, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43 passed 120 tests with 650 assertions, including both new UserGroup search cases and existing anonymous and incomplete session coverage. Executed with the working-tree test additions through the ephemeral PHP wrapper with elevated sandbox permissions after the sandbox denied Docker socket access. |
+| RUN-USERPROFILE-SEARCH-HTTP | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php tests/SP/Modules/Web/Controllers/UserProfile/UserProfileTest.php` | passed | 0 | {'passed': 118, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43 passed 118 tests with 639 assertions, including the two new cases and existing anonymous and incomplete-session coverage. Executed with working-tree test additions through the ephemeral PHP wrapper with elevated sandbox permissions after Docker socket access was denied. Earlier runs failed in the new name assertion because the whole row includes action text, the optional CSS selector component is absent, and the relative XPath returned an empty node list. The final assertion uses document-root XPath for the profile name cell. |
 
 ## Blockers and limits
 

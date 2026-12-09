@@ -39271,18 +39271,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-USERPROFILETEST-PHP-SEARCH"
+        "TEST-USERPROFILETEST-PHP-SEARCH",
+        "TEST-USERPROFILE-SEARCH-HTTP-RESULT"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-USERPROFILETEST-PHP-SEARCH",
-        "EV-AUDITED-TEST-USERPROFILETEST-PHP-SEARCH-RUN"
+        "EV-AUDITED-TEST-USERPROFILETEST-PHP-SEARCH-RUN",
+        "EV-USERPROFILE-SEARCH-HTTP-RESULT-REVIEWED",
+        "EV-USERPROFILE-SEARCH-HTTP-RESULT-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-USERPROFILE-SEARCH-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "193bfbf237bb3df14dbe40aa053ed160f4293d39"
     },
     {
       "id": "REQ-ACT-GET-USERPROFILE-SEARCH-REJECTION-PHP-HTTP",
@@ -39307,18 +39309,23 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES"
+        "TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES",
+        "TEST-USERPROFILE-SEARCH-HTTP-ACCESS",
+        "TEST-USERPROFILE-SEARCH-HTTP-RESULT"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES",
-        "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES-RUN"
+        "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSIDENTITYANDITEMSROUTES-RUN",
+        "EV-USERPROFILE-SEARCH-HTTP-ACCESS-REVIEWED",
+        "EV-USERPROFILE-SEARCH-HTTP-ACCESS-RUN",
+        "EV-USERPROFILE-SEARCH-HTTP-RESULT-REVIEWED",
+        "EV-USERPROFILE-SEARCH-HTTP-RESULT-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-USERPROFILE-SEARCH-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "193bfbf237bb3df14dbe40aa053ed160f4293d39"
     },
     {
       "id": "REQ-ACT-GET-CLIENT-SEARCH-SUCCESS-PHP-HTTP",
@@ -69206,6 +69213,41 @@
       "requirement_ids": [
         "REQ-ACT-GET-USERGROUP-SEARCH-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-USERGROUP-SEARCH-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-USERPROFILE-SEARCH-HTTP-ACCESS",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 1361
+      },
+      "case": "userProfileSearchRejectsProfileWithoutProfileManagement",
+      "layer": "php_http",
+      "assertions": "GET userProfile/search returns HTTP 200 and the exact permission-denied ERROR envelope with null data for a completed session with Manage Users but without Manage Profiles. The profile search service is never called.",
+      "mocking": "Synthetic sessions and profiles with the real Web bootstrap, ACL, use case and presenter, using a substituted UserProfileService.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERPROFILE-SEARCH-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-USERPROFILE-SEARCH-HTTP-RESULT",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 1383
+      },
+      "case": "userProfileSearchRendersTheReturnedProfileForManageProfilesGrant",
+      "layer": "php_http",
+      "assertions": "A completed session with Manage Profiles reaches the profile search service with the requested text, offset and count. GET userProfile/search returns HTTP 200 and the exact OK envelope with HTML containing one profile row with the synthetic ID and name.",
+      "mocking": "Synthetic sessions and profiles with the real Web bootstrap, ACL, use case and presenter, using a substituted UserProfileService.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERPROFILE-SEARCH-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-USERPROFILE-SEARCH-SUCCESS-PHP-HTTP"
       ]
     }
   ],
@@ -153199,6 +153241,72 @@
       "run_id": "RUN-USERGROUP-SEARCH-HTTP",
       "detail": "The case passed in the scoped integration regression.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-USERPROFILE-SEARCH-HTTP-ACCESS-REVIEWED",
+      "type": "source_inspection",
+      "commit": "193bfbf237bb3df14dbe40aa053ed160f4293d39",
+      "test_id": "TEST-USERPROFILE-SEARCH-HTTP-ACCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERPROFILE-SEARCH-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 1361
+      },
+      "run_id": null,
+      "detail": "GET userProfile/search returns HTTP 200 and the exact permission-denied ERROR envelope with null data for a completed session with Manage Users but without Manage Profiles. The profile search service is never called.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERPROFILE-SEARCH-HTTP-ACCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "193bfbf237bb3df14dbe40aa053ed160f4293d39",
+      "test_id": "TEST-USERPROFILE-SEARCH-HTTP-ACCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERPROFILE-SEARCH-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 1361
+      },
+      "run_id": "RUN-USERPROFILE-SEARCH-HTTP",
+      "detail": "The case passed in the scoped integration regression.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-USERPROFILE-SEARCH-HTTP-RESULT-REVIEWED",
+      "type": "source_inspection",
+      "commit": "193bfbf237bb3df14dbe40aa053ed160f4293d39",
+      "test_id": "TEST-USERPROFILE-SEARCH-HTTP-RESULT",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERPROFILE-SEARCH-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-USERPROFILE-SEARCH-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 1383
+      },
+      "run_id": null,
+      "detail": "A completed session with Manage Profiles reaches the profile search service with the requested text, offset and count. GET userProfile/search returns HTTP 200 and the exact OK envelope with HTML containing one profile row with the synthetic ID and name.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERPROFILE-SEARCH-HTTP-RESULT-RUN",
+      "type": "local_test_execution",
+      "commit": "193bfbf237bb3df14dbe40aa053ed160f4293d39",
+      "test_id": "TEST-USERPROFILE-SEARCH-HTTP-RESULT",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERPROFILE-SEARCH-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-USERPROFILE-SEARCH-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 1383
+      },
+      "run_id": "RUN-USERPROFILE-SEARCH-HTTP",
+      "detail": "The case passed in the scoped integration regression.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -153863,16 +153971,6 @@
       "security": false
     },
     {
-      "id": "GAP-ACT-GET-USERPROFILE-SEARCH-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-USERPROFILE-SEARCH-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Literal GET request reaches userProfile/search through the Web bootstrap. outputCheckerSearch (line 262) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-ACT-GET-USERPROFILE-SEARCH-REJECTION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-USERPROFILE-SEARCH-REJECTION-PHP-HTTP"
@@ -153881,16 +153979,6 @@
       "description": "The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-USERPROFILE-SEARCH-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-USERPROFILE-SEARCH-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "The identityAndItemsRoutesProvider provider supplies this exact GET route. The asserted common body rejects anonymous and incomplete sessions; it does not assert every logged-in role. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-GET-CLIENT-SEARCH-REJECTION-PHP-HTTP",
@@ -170754,6 +170842,21 @@
       "artifact": null,
       "commit": "56589b87dcf2bf38d3ce4ed25d3f6094a11a0bec",
       "notes": "PHP 8.3.12 and PHPUnit 12.5.43 passed 120 tests with 650 assertions, including both new UserGroup search cases and existing anonymous and incomplete session coverage. Executed with the working-tree test additions through the ephemeral PHP wrapper with elevated sandbox permissions after the sandbox denied Docker socket access."
+    },
+    {
+      "id": "RUN-USERPROFILE-SEARCH-HTTP",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php tests/SP/Modules/Web/Controllers/UserProfile/UserProfileTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 118,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "193bfbf237bb3df14dbe40aa053ed160f4293d39",
+      "notes": "PHP 8.3.12 and PHPUnit 12.5.43 passed 118 tests with 639 assertions, including the two new cases and existing anonymous and incomplete-session coverage. Executed with working-tree test additions through the ephemeral PHP wrapper with elevated sandbox permissions after Docker socket access was denied. Earlier runs failed in the new name assertion because the whole row includes action text, the optional CSS selector component is absent, and the relative XPath returned an empty node list. The final assertion uses document-root XPath for the profile name cell."
     }
   ],
   "unmapped_routes": [
