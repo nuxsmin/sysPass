@@ -26,7 +26,16 @@ Append an object to `implementation_evidence` in the selected package, e.g. (pla
   "acceptance_criteria": [],
   "outcome": "partial",
   "blockers": [],
-  "next_action": "<next bounded action>"
+  "next_action": "<next bounded action>",
+  "code_review": {
+    "skill": "code-review",
+    "status": "not_run",
+    "reviewed_revision": null,
+    "reviewed_diff_sha256": null,
+    "findings": [],
+    "unresolved_blockers": [],
+    "evidence_reference": null
+  }
 }
 ```
 
@@ -35,3 +44,5 @@ For commands record command, exit code, environment/runtime and sanitized output
 Preserve all original verification requirements, including nested evidence and screenshots without findings. Common V1 requirements apply by scope. Use separate evidence for browser layout/accessibility vs wiring, domain/HTTP authorization and persistence. Audit current existing coverage before adding tests, including any moved UI action coverage artifacts; prior 404 is not proof of absence. Do not promote reporting-only tests to mandatory CI or expand sensitive browser wiring scope without maintainer decision. Use repository-approved Docker PHP wrappers and pre-push gates if authorized to push.
 
 If a required check is blocked, explain the missing fixture, runtime, approval or undefined contract; keep status open. Do not change historical dispositions, finding ownership or original references merely to make validation pass.
+
+For implementation-bearing slices, terminal `verified` status requires a completed code review of the final scoped changes, no unresolved blocking review findings, and successful applicable regression checks after remediation. Material changes invalidate previous review evidence for the affected scope. Record deferred non-blocking findings with rationale and any required maintainer approval. Code review does not replace functional, accessibility or security verification.
