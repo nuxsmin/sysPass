@@ -3598,6 +3598,25 @@ class AccountTest extends IntegrationTestCase
     }
 
     #[Test]
+    #[TestWith([false], 'anonymous')]
+    #[TestWith([true], 'incomplete authentication')]
+    public function getIndexRequiresCompletedSession(bool $loggedIn): void
+    {
+        $container = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'account/index', 'isAjax' => '1']),
+            [Context::class => $this->getUnauthenticatedContext($loggedIn)]
+        );
+
+        self::runApp($container);
+
+        $response = $container->get(\Klein\Response::class);
+        $logout = '<script>sysPassApp.actions.main.logout();</script>';
+        self::assertSame(200, $response->code());
+        self::assertSame($logout, $response->body());
+        $this->expectOutputString($logout);
+    }
+
+    #[Test]
     public function getIndexReturnsAccountSearchMarkup(): void
     {
         $name = 'Synthetic Account Index Result';

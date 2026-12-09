@@ -2138,58 +2138,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-GET-ACCOUNT-INDEX-PHP-HTTP-ADD-PHP-INTEGRATION-TEST",
-    "category": "add_php_integration_test",
-    "title": "Authorization for account/index",
-    "description": "The reviewed cases do not establish authorization for this exact GET boundary. A successful fixture request, a different route, or a rendered menu does not assert the applicable session or profile decision.",
-    "priority": "P2",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-NAV-HOME-SEARCH"
-    ],
-    "binding_ids": [
-      "UI-NAV-HOME-SEARCH-B-DRAWER",
-      "UI-NAV-HOME-SEARCH-B-LOGO",
-      "UI-NAV-HOME-SEARCH-B-MENU"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-ACCOUNT-INDEX"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-ACCOUNT-INDEX-AUTHORIZATION"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-ACCOUNT-INDEX-AUTHORIZATION-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-ACCOUNT-INDEX-AUTHORIZATION-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNT-INDEX-AUTHORIZATION-PHP-HTTP-1",
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNT-INDEX-AUTHORIZATION-PHP-HTTP-2",
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNT-INDEX-AUTHORIZATION-PHP-HTTP-3"
-    ],
-    "missing": "The reviewed cases do not establish authorization for this exact GET boundary. A successful fixture request, a different route, or a rendered menu does not assert the applicable session or profile decision.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "shell",
-    "production_files": [
-      "app/modules/web/Controllers/Account/IndexController.php",
-      "app/modules/web/themes/material-blue/views/_partials/fixed-header.inc",
-      "public/js/app-triggers.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "The reviewed cases do not establish authorization for this exact GET boundary. A successful fixture request, a different route, or a rendered menu does not assert the applicable session or profile decision.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-GET-CONFIGMANAGER-INDEX-PHP-HTTP-ADD-PHP-INTEGRATION-TEST",
     "category": "add_php_integration_test",
     "title": "Authorization for configManager/index",

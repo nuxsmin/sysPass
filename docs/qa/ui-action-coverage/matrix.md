@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 59 original inventory entries, 43 additional entries, 237 binding records and 162 resolved controller mappings out of 162 action records.
 
-1365 scenarios, 1365 verification requirements and 786 assertion-mapped test cases.
+1365 scenarios, 1365 verification requirements and 787 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,8 +34,8 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 826 | 1197 | 69.0% | 826 | 127 | 0 | 138 | 106 | 0 | 79 | 89 | 0 |
-| Execution-verified requirements | 826 | 1197 | 69.0% | 826 | 127 | 0 | 138 | 106 | 0 | 79 | 89 | 0 |
+| All requirements | 827 | 1197 | 69.1% | 827 | 127 | 0 | 137 | 106 | 0 | 79 | 89 | 0 |
+| Execution-verified requirements | 827 | 1197 | 69.1% | 827 | 127 | 0 | 137 | 106 | 0 | 79 | 89 | 0 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts | 187 | 233 | 80.3% | 187 | 10 | 0 | 16 | 20 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 24 | 24 | 100.0% | 24 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -46,23 +46,23 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
 | module / configuration | 0 | 33 | 0.0% | 0 | 18 | 0 | 9 | 6 | 0 | 10 | 0 | 0 |
 | module / shared | 22 | 83 | 26.5% | 22 | 32 | 0 | 15 | 14 | 0 | 15 | 15 | 0 |
-| module / shell | 24 | 76 | 31.6% | 24 | 14 | 0 | 11 | 27 | 0 | 0 | 8 | 0 |
+| module / shell | 25 | 76 | 32.9% | 25 | 14 | 0 | 10 | 27 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 19 | 145 | 13.1% | 19 | 66 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | priority / P1 | 646 | 686 | 94.2% | 646 | 2 | 0 | 9 | 29 | 0 | 0 | 55 | 0 |
-| priority / P2 | 106 | 225 | 47.1% | 106 | 16 | 0 | 53 | 50 | 0 | 0 | 15 | 0 |
+| priority / P2 | 107 | 225 | 47.6% | 107 | 16 | 0 | 52 | 50 | 0 | 0 | 15 | 0 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
 | testing_layer / browser_wiring | 294 | 426 | 69.0% | 294 | 12 | 0 | 63 | 57 | 0 | 62 | 31 | 0 |
 | testing_layer / browser_write | 67 | 72 | 93.1% | 67 | 1 | 0 | 4 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 7 | 16 | 43.8% | 7 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 172 | 217 | 79.3% | 172 | 11 | 0 | 31 | 3 | 0 | 0 | 20 | 0 |
-| testing_layer / php_http | 284 | 464 | 61.2% | 284 | 97 | 0 | 37 | 46 | 0 | 0 | 24 | 0 |
+| testing_layer / php_http | 285 | 464 | 61.4% | 285 | 97 | 0 | 36 | 46 | 0 | 0 | 24 | 0 |
 | testing_layer / php_unit | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_fields | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_stored_credential | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / audit | 53 | 68 | 77.9% | 53 | 0 | 0 | 12 | 3 | 0 | 0 | 8 | 0 |
-| scenario_type / authorization | 103 | 155 | 66.5% | 103 | 35 | 0 | 17 | 0 | 0 | 0 | 7 | 0 |
+| scenario_type / authorization | 104 | 155 | 67.1% | 104 | 35 | 0 | 16 | 0 | 0 | 0 | 7 | 0 |
 | scenario_type / cancel | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 |
 | scenario_type / client_error | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / client_payload | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -110,7 +110,7 @@ A case result establishes execution of the mapped test. Structural status record
 | javascript | 11 | 0 | 0 | 0 | 15 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
 | php_db | 188 | 0 | 0 | 0 | 49 | 0 |
-| php_http | 387 | 0 | 0 | 0 | 101 | 0 |
+| php_http | 388 | 0 | 0 | 0 | 100 | 0 |
 | php_unit | 1 | 0 | 0 | 0 | 0 | 0 |
 
 | Discovery/traceability metric | Numerator | Denominator | Denominator definition |
@@ -135,9 +135,9 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-NAV-ADMIN-MENU | shell | UI-NAV-ADMIN-MENU-B-PLUGIN-INDEX-DRAWER · #btn-drawer-1101 | ACT-GET-PLUGIN-INDEX | not_applicable | not_applicable | not_applicable | not_applicable | not_applicable | P2 |  |
 | UI-NAV-ADMIN-MENU | shell | UI-NAV-ADMIN-MENU-B-CONFIGMANAGER-INDEX · #btn-config | ACT-GET-CONFIGMANAGER-INDEX | covered | missing / undefined | covered | undefined | partial | P2 | GAP-ACT-GET-CONFIGMANAGER-INDEX-REJECTION-PHP-HTTP GAP-ACT-GET-CONFIGMANAGER-INDEX-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-ADMIN-MENU-B-CONFIGMANAGER-INDEX-REJECTION-BROWSER-WIRING |
 | UI-NAV-ADMIN-MENU | shell | UI-NAV-ADMIN-MENU-B-CONFIGMANAGER-INDEX-DRAWER · #btn-drawer-config | ACT-GET-CONFIGMANAGER-INDEX | covered | missing / undefined | missing | undefined | partial | P2 | GAP-ACT-GET-CONFIGMANAGER-INDEX-REJECTION-PHP-HTTP GAP-ACT-GET-CONFIGMANAGER-INDEX-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-ADMIN-MENU-B-CONFIGMANAGER-INDEX-DRAWER-SUCCESS-BROWSER-WIRING GAP-UI-NAV-ADMIN-MENU-B-CONFIGMANAGER-INDEX-DRAWER-REJECTION-BROWSER-WIRING |
-| UI-NAV-HOME-SEARCH | shell | UI-NAV-HOME-SEARCH-B-LOGO · button.sp-brand-home | ACT-GET-ACCOUNT-INDEX | covered | missing / undefined | partial | undefined | partial | P2 | GAP-ACT-GET-ACCOUNT-INDEX-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-INDEX-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-HOME-SEARCH-B-LOGO-SUCCESS-BROWSER-WIRING GAP-UI-NAV-HOME-SEARCH-B-LOGO-REJECTION-BROWSER-WIRING |
-| UI-NAV-HOME-SEARCH | shell | UI-NAV-HOME-SEARCH-B-MENU · #btn-1 | ACT-GET-ACCOUNT-INDEX | covered | missing / undefined | missing | undefined | partial | P2 | GAP-ACT-GET-ACCOUNT-INDEX-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-INDEX-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-HOME-SEARCH-B-MENU-SUCCESS-BROWSER-WIRING GAP-UI-NAV-HOME-SEARCH-B-MENU-REJECTION-BROWSER-WIRING |
-| UI-NAV-HOME-SEARCH | shell | UI-NAV-HOME-SEARCH-B-DRAWER · #btn-drawer-1 | ACT-GET-ACCOUNT-INDEX | covered | missing / undefined | missing | undefined | partial | P2 | GAP-ACT-GET-ACCOUNT-INDEX-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-INDEX-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-HOME-SEARCH-B-DRAWER-SUCCESS-BROWSER-WIRING GAP-UI-NAV-HOME-SEARCH-B-DRAWER-REJECTION-BROWSER-WIRING |
+| UI-NAV-HOME-SEARCH | shell | UI-NAV-HOME-SEARCH-B-LOGO · button.sp-brand-home | ACT-GET-ACCOUNT-INDEX | covered | partial | partial | undefined | partial | P2 | GAP-ACT-GET-ACCOUNT-INDEX-REJECTION-PHP-HTTP GAP-UI-NAV-HOME-SEARCH-B-LOGO-SUCCESS-BROWSER-WIRING GAP-UI-NAV-HOME-SEARCH-B-LOGO-REJECTION-BROWSER-WIRING |
+| UI-NAV-HOME-SEARCH | shell | UI-NAV-HOME-SEARCH-B-MENU · #btn-1 | ACT-GET-ACCOUNT-INDEX | covered | partial | missing | undefined | partial | P2 | GAP-ACT-GET-ACCOUNT-INDEX-REJECTION-PHP-HTTP GAP-UI-NAV-HOME-SEARCH-B-MENU-SUCCESS-BROWSER-WIRING GAP-UI-NAV-HOME-SEARCH-B-MENU-REJECTION-BROWSER-WIRING |
+| UI-NAV-HOME-SEARCH | shell | UI-NAV-HOME-SEARCH-B-DRAWER · #btn-drawer-1 | ACT-GET-ACCOUNT-INDEX | covered | partial | missing | undefined | partial | P2 | GAP-ACT-GET-ACCOUNT-INDEX-REJECTION-PHP-HTTP GAP-UI-NAV-HOME-SEARCH-B-DRAWER-SUCCESS-BROWSER-WIRING GAP-UI-NAV-HOME-SEARCH-B-DRAWER-REJECTION-BROWSER-WIRING |
 | UI-NAV-NEW-ACCOUNT | shell | UI-NAV-NEW-ACCOUNT-B-HEADER · #btn-4 | ACT-GET-ACCOUNT-CREATE | covered | partial | covered | undefined | partial | P1 | GAP-ACT-GET-ACCOUNT-CREATE-REJECTION-PHP-HTTP GAP-UI-NAV-NEW-ACCOUNT-B-HEADER-REJECTION-BROWSER-WIRING |
 | UI-NAV-NEW-ACCOUNT | shell | UI-NAV-NEW-ACCOUNT-B-DRAWER · #btn-drawer-4 | ACT-GET-ACCOUNT-CREATE | covered | partial | covered | undefined | partial | P1 | GAP-ACT-GET-ACCOUNT-CREATE-REJECTION-PHP-HTTP GAP-UI-NAV-NEW-ACCOUNT-B-DRAWER-REJECTION-BROWSER-WIRING |
 | UI-NAV-NOTIFICATIONS | shell | UI-NAV-NOTIFICATIONS-B-HEADER · #notifications | ACT-GET-NOTIFICATION-INDEX | covered | partial | covered | undefined | partial | P2 | GAP-ACT-GET-NOTIFICATION-INDEX-REJECTION-PHP-HTTP GAP-ACT-GET-NOTIFICATION-INDEX-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-NOTIFICATIONS-B-HEADER-REJECTION-BROWSER-WIRING |
@@ -1120,7 +1120,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-ACCOUNTTEST-PHP-VIEWHISTORYREQUIRESHISTORYPERMISSION | [tests/SP/Modules/Web/Controllers/Account/AccountTest.php:1106](../../../tests/SP/Modules/Web/Controllers/Account/AccountTest.php#L1106) | PHPUnit modules integration | A completed non-admin session with ordinary account view permission but without history view permission receives HTTP 403, the access-denied header and markup, without a snapshot lookup. |
 | TEST-ACCOUNTTEST-PHP-VIEWHISTORYREJECTSMISSINGSNAPSHOT | [tests/SP/Modules/Web/Controllers/Account/AccountTest.php:1135](../../../tests/SP/Modules/Web/Controllers/Account/AccountTest.php#L1135) | PHPUnit modules integration | AJAX GET account/viewHistory/42 with no matching snapshot returns HTTP 500 and the exact plain-text body "Error while retrieving account's data". |
 | TEST-ACCOUNTTEST-PHP-VIEWHISTORYREJECTSMALFORMEDEDITDATEBEFOREACL | [tests/SP/Modules/Web/Controllers/Account/AccountTest.php:1156](../../../tests/SP/Modules/Web/Controllers/Account/AccountTest.php#L1156) | PHPUnit modules integration | Malformed snapshot dates return HTTP 403 and denial markup before the account ACL runs. AJAX receives a fragment and non-AJAX receives the full page. |
-| TEST-ACCOUNTTEST-PHP-GETINDEXRETURNSACCOUNTSEARCHMARKUP | [tests/SP/Modules/Web/Controllers/Account/AccountTest.php:3601](../../../tests/SP/Modules/Web/Controllers/Account/AccountTest.php#L3601) | PHPUnit modules integration | AJAX GET account/index returns HTTP 200 with a raw HTML body containing the search form bound to account/search and exactly one result with the synthetic account name. |
+| TEST-ACCOUNTTEST-PHP-GETINDEXRETURNSACCOUNTSEARCHMARKUP | [tests/SP/Modules/Web/Controllers/Account/AccountTest.php:3620](../../../tests/SP/Modules/Web/Controllers/Account/AccountTest.php#L3620) | PHPUnit modules integration | AJAX GET account/index returns HTTP 200 with a raw HTML body containing the search form bound to account/search and exactly one result with the synthetic account name. |
 | TEST-VAULTMETADATABOUNDARYTEST-PHP-CLIENTSEARCHREQUIRESCOMPLETESESSIONANDCLIENTPERMISSIONBEFORESEARCH | [tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php:1789](../../../tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php#L1789) | PHPUnit modules integration | Routed GET client/search with real ACL returns HTTP 200 and exact session timeout envelopes for anonymous and incomplete sessions. A complete unprivileged session receives the exact permission error envelope. All three denials prevent the client service search. A non-admin profile with Manage Clients can search. Routed GET client/search with Manage Clients forwards the synthetic search term and pagination to the client service. Asserts HTTP 200, JSON content type, the exact OK envelope, and a single client grid row with the fixture ID, name, description and Global value. |
 | TEST-UI-ACC-SEARCH-TAGS-B-TOGGLE-SUCCESS-JAVASCRIPT | [tests/js/app-theme.test.mjs:1143](../../../tests/js/app-theme.test.mjs#L1143) | node tests/js/app-theme.test.mjs | Clicks the Tags toggle twice and asserts both drawer visibility and aria-expanded after opening and closing. |
 | TEST-UI-ACC-SEARCH-TAGS-B-ADD-SUCCESS-BROWSER-WIRING | [tests/ui/specs/accountVisual.write.spec.ts:431](../../../tests/ui/specs/accountVisual.write.spec.ts#L431) | TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountVisual.write.spec.ts ./scripts/ui-smoke.sh | Activates the rendered row tag with Enter, waits for account/search HTTP 200, and asserts the matching chip and selected tag ID while the drawer stays closed. |
@@ -1154,6 +1154,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-USERPROFILE-SEARCH-HTTP-ACCESS | [tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php:1361](../../../tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php#L1361) | PHPUnit modules integration | GET userProfile/search returns HTTP 200 and the exact permission-denied ERROR envelope with null data for a completed session with Manage Users but without Manage Profiles. The profile search service is never called. |
 | TEST-USERPROFILE-SEARCH-HTTP-RESULT | [tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php:1383](../../../tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php#L1383) | PHPUnit modules integration | A completed session with Manage Profiles reaches the profile search service with the requested text, offset and count. GET userProfile/search returns HTTP 200 and the exact OK envelope with HTML containing one profile row with the synthetic ID and name. |
 | TEST-ACCESSMANAGER-INDEX-HTTP | [tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php:1506](../../../tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php#L1506) | PHPUnit modules integration | An AJAX GET to accessManager/index with a completed session and valid CSRF token returns HTTP 200 and a fragment containing exactly the permitted grid. The delegated profile cases assert the grid search DTO and forbid all ungranted searches. A profile without grants and a Public Links manager with links disabled get the empty section without invoking any grid search. |
+| TEST-ACCOUNT-INDEX-HTTP-COMPLETED-SESSION | [tests/SP/Modules/Web/Controllers/Account/AccountTest.php:3603](../../../tests/SP/Modules/Web/Controllers/Account/AccountTest.php#L3603) | PHPUnit modules integration | Routes GET account/index as AJAX with anonymous and incomplete sessions. Both receive HTTP 200 and the exact logout script as the entire response, with no account markup. |
 
 ## Execution
 
@@ -1855,6 +1856,7 @@ A case result establishes execution of the mapped test. Structural status record
 | RUN-USERGROUP-SEARCH-HTTP | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php tests/SP/Modules/Web/Controllers/UserGroup/UserGroupTest.php` | passed | 0 | {'passed': 120, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43 passed 120 tests with 650 assertions, including both new UserGroup search cases and existing anonymous and incomplete session coverage. Executed with the working-tree test additions through the ephemeral PHP wrapper with elevated sandbox permissions after the sandbox denied Docker socket access. |
 | RUN-USERPROFILE-SEARCH-HTTP | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php tests/SP/Modules/Web/Controllers/UserProfile/UserProfileTest.php` | passed | 0 | {'passed': 118, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43 passed 118 tests with 639 assertions, including the two new cases and existing anonymous and incomplete-session coverage. Executed with working-tree test additions through the ephemeral PHP wrapper with elevated sandbox permissions after Docker socket access was denied. Earlier runs failed in the new name assertion because the whole row includes action text, the optional CSS selector component is absent, and the relative XPath returned an empty node list. The final assertion uses document-root XPath for the profile name cell. |
 | RUN-ACCESSMANAGER-INDEX-HTTP | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php tests/SP/Modules/Web/Controllers/AccessManager/IndexControllerTest.php` | passed | 0 | {'passed': 118, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43 passed 118 tests with 658 assertions with the working-tree test additions through the ephemeral PHP wrapper. The first sandbox probe could not access the Docker socket. The first elevated suite run had five assertion failures because the grid ID is on the wrapper div. After correcting the test selector, the final suite passed. |
+| RUN-ACCOUNT-INDEX-HTTP-COMPLETED-SESSION | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice --filter 'AccountTest::(getIndex&#124;indexSearchBox)' tests/SP/Modules/Web/Controllers/Account/AccountTest.php` | passed | 0 | {'passed': 5, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and PHPUnit 12.5.43 passed 5 tests with 40 assertions with the working-tree test addition. The initial sandbox run could not access the Docker socket. The elevated PHP-wrapper run passed. |
 
 ## Blockers and limits
 

@@ -563,19 +563,6 @@ The session and AJAX CSRF rejection assertions pass. The documented UC-NOTIF-SEA
 
 ## P2 / security_review / php_http / shell
 
-### TASK-ACT-GET-ACCOUNT-INDEX-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for account/index
-
-Resolve the exact missing evidence described for this scenario.
-
-The reviewed cases do not establish authorization for this exact GET boundary. A successful fixture request, a different route, or a rendered menu does not assert the applicable session or profile decision.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-NAV-HOME-SEARCH-B-DRAWER, UI-NAV-HOME-SEARCH-B-LOGO, UI-NAV-HOME-SEARCH-B-MENU
-- Traceability — REQ-ACT-GET-ACCOUNT-INDEX-AUTHORIZATION-PHP-HTTP, GAP-ACT-GET-ACCOUNT-INDEX-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Account/IndexController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-triggers.js
-- Blockers — —
-- Acceptance — The reviewed cases do not establish authorization for this exact GET boundary. A successful fixture request, a different route, or a rendered menu does not assert the applicable session or profile decision. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-CONFIGMANAGER-INDEX-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for configManager/index
 
 Resolve the exact missing evidence described for this scenario.

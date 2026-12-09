@@ -14680,7 +14680,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-ACCOUNT-INDEX",
       "category": "authorization",
-      "expected_outcome": null,
+      "expected_outcome": "GET account/index requires a completed, browser-valid session. Anonymous and incomplete AJAX requests receive the logout script. A completed session can render the search page and its scoped results.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -28474,17 +28474,22 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNT-INDEX-HTTP-COMPLETED-SESSION",
+        "TEST-ACCOUNTTEST-PHP-GETINDEXRETURNSACCOUNTSEARCHMARKUP"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-ACCOUNT-INDEX-AUTHORIZATION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-GET-ACCOUNT-INDEX-AUTHORIZATION-PHP-HTTP-2",
-        "EV-AUDIT-REQ-ACT-GET-ACCOUNT-INDEX-AUTHORIZATION-PHP-HTTP-3"
+        "EV-AUDIT-REQ-ACT-GET-ACCOUNT-INDEX-AUTHORIZATION-PHP-HTTP-3",
+        "EV-ACCOUNT-INDEX-SESSION-SOURCE",
+        "EV-ACCOUNT-INDEX-SESSION-RUN",
+        "EV-ACCOUNT-INDEX-SESSION-AUTHENTICATED-SOURCE"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNT-INDEX-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "d4a97fec1201fb2122af1815c3fea557c43235db"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNT-CREATE-SUCCESS-PHP-HTTP",
@@ -68685,7 +68690,7 @@
       "id": "TEST-ACCOUNTTEST-PHP-GETINDEXRETURNSACCOUNTSEARCHMARKUP",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
-        "line": 3601
+        "line": 3620
       },
       "case": "getIndexReturnsAccountSearchMarkup",
       "layer": "php_http",
@@ -68695,7 +68700,8 @@
       "independent_read_back": false,
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNT-INDEX-SUCCESS-PHP-HTTP"
+        "REQ-ACT-GET-ACCOUNT-INDEX-SUCCESS-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNT-INDEX-AUTHORIZATION-PHP-HTTP"
       ]
     },
     {
@@ -69268,6 +69274,23 @@
       "requirement_ids": [
         "REQ-ACT-GET-ACCESSMANAGER-INDEX-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-ACCESSMANAGER-INDEX-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-INDEX-HTTP-COMPLETED-SESSION",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 3603
+      },
+      "case": "getIndexRequiresCompletedSession",
+      "layer": "php_http",
+      "assertions": "Routes GET account/index as AJAX with anonymous and incomplete sessions. Both receive HTTP 200 and the exact logout script as the entire response, with no account markup.",
+      "mocking": "Synthetic session contexts; real Web routing and response handling.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-INDEX-AUTHORIZATION-PHP-HTTP"
       ]
     }
   ],
@@ -153361,6 +153384,54 @@
       "run_id": "RUN-ACCESSMANAGER-INDEX-HTTP",
       "detail": "All seven profile and configuration cases passed. The same run exercised the existing anonymous and incomplete-session route case and the five-grid success case.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-ACCOUNT-INDEX-SESSION-SOURCE",
+      "type": "source_inspection",
+      "commit": "d4a97fec1201fb2122af1815c3fea557c43235db",
+      "test_id": "TEST-ACCOUNT-INDEX-HTTP-COMPLETED-SESSION",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-INDEX-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 3603
+      },
+      "run_id": null,
+      "detail": "Routes GET account/index as AJAX with anonymous and incomplete sessions. Both receive HTTP 200 and the exact logout script as the entire response, with no account markup.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-INDEX-SESSION-RUN",
+      "type": "local_test_execution",
+      "commit": "d4a97fec1201fb2122af1815c3fea557c43235db",
+      "test_id": "TEST-ACCOUNT-INDEX-HTTP-COMPLETED-SESSION",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-INDEX-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 3603
+      },
+      "run_id": "RUN-ACCOUNT-INDEX-HTTP-COMPLETED-SESSION",
+      "detail": "Both session rejection cases and the authenticated index regressions passed.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-ACCOUNT-INDEX-SESSION-AUTHENTICATED-SOURCE",
+      "type": "source_inspection",
+      "commit": "d4a97fec1201fb2122af1815c3fea557c43235db",
+      "test_id": "TEST-ACCOUNTTEST-PHP-GETINDEXRETURNSACCOUNTSEARCHMARKUP",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-INDEX-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 3620
+      },
+      "run_id": null,
+      "detail": "The completed fixture session and real ACL receive HTTP 200, the account search form, and the synthetic result. IndexController inherits session enforcement; this route declares no separate profile grant or target account ID.",
+      "assertion_status": "reviewed"
     }
   ],
   "gaps": [
@@ -153463,16 +153534,6 @@
       "description": "The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNT-INDEX-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNT-INDEX-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "The reviewed cases do not establish authorization for this exact GET boundary. A successful fixture request, a different route, or a rendered menu does not assert the applicable session or profile decision.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-GET-ACCOUNT-CREATE-REJECTION-PHP-HTTP",
@@ -170906,6 +170967,21 @@
       "artifact": null,
       "commit": "faabdc99adea60d9a6ec9b7c97a5b8ef6f685999",
       "notes": "PHP 8.3.12 and PHPUnit 12.5.43 passed 118 tests with 658 assertions with the working-tree test additions through the ephemeral PHP wrapper. The first sandbox probe could not access the Docker socket. The first elevated suite run had five assertion failures because the grid ID is on the wrapper div. After correcting the test selector, the final suite passed."
+    },
+    {
+      "id": "RUN-ACCOUNT-INDEX-HTTP-COMPLETED-SESSION",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice --filter 'AccountTest::(getIndex|indexSearchBox)' tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "d4a97fec1201fb2122af1815c3fea557c43235db",
+      "notes": "PHP 8.3.12 and PHPUnit 12.5.43 passed 5 tests with 40 assertions with the working-tree test addition. The initial sandbox run could not access the Docker socket. The elevated PHP-wrapper run passed."
     }
   ],
   "unmapped_routes": [
