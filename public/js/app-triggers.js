@@ -784,6 +784,19 @@ sysPass.Triggers = function (log) {
                 };
                 cancel.addEventListener("click", dismiss);
                 dialog.addEventListener("cancel", dismiss);
+                dialog.addEventListener("keydown", function (event) {
+                    if (event.key !== "Tab") {
+                        return;
+                    }
+                    const last = submit.disabled ? code : submit;
+                    if (event.shiftKey && event.target === password) {
+                        event.preventDefault();
+                        last.focus();
+                    } else if (!event.shiftKey && event.target === last) {
+                        event.preventDefault();
+                        password.focus();
+                    }
+                });
                 form.addEventListener("submit", function (event) {
                     event.preventDefault();
                     if (pending) {

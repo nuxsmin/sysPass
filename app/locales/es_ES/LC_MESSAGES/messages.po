@@ -8723,3 +8723,41 @@ msgstr "Usar la apariencia del sitio"
 
 msgid "Saving settings…"
 msgstr "Guardando la configuración…"
+
+msgid "Setup pending"
+msgstr "Configuración pendiente"
+
+msgid "Security actions"
+msgstr "Acciones de seguridad"
+
+#, php-format
+msgid "Security actions for %s"
+msgstr "Acciones de seguridad para %s"
+
+msgid "Reset authenticator"
+msgstr "Restablecer el autenticador"
+
+msgid "Require authenticator"
+msgstr "Requerir un autenticador"
+
+msgid "Revoke recovery codes"
+msgstr "Revocar los códigos de recuperación"
+
+msgid "Revoke codes"
+msgstr "Revocar los códigos"
+
+#, php-format
+msgid "The authenticator and recovery codes for %s will stop working. Their web sessions will end, and they can sign in without an authenticator. Confirm only after verifying the user’s identity."
+msgstr "El autenticador y los códigos de recuperación de %s dejarán de funcionar. Se cerrarán sus sesiones web y podrá iniciar sesión sin autenticador. Confirma solo después de verificar la identidad del usuario."
+
+#, php-format
+msgid "Existing recovery codes for %s will stop working. Their authenticator will remain active. They can generate replacement codes in Security after signing in with their authenticator."
+msgstr "Los códigos de recuperación actuales de %s dejarán de funcionar. Su autenticador seguirá activo. Podrá generar nuevos códigos en Seguridad después de iniciar sesión con su autenticador."
+
+#, php-format
+msgid "The authenticator and recovery codes for %s will stop working. Their existing web sessions will end, and they must set up an authenticator at their next sign-in."
+msgstr "El autenticador y los códigos de recuperación de %s dejarán de funcionar. Se cerrarán sus sesiones web actuales y tendrá que configurar un autenticador la próxima vez que inicie sesión."
+
+#, php-format
+msgid "Existing web sessions for %s will end, and they must set up an authenticator at their next sign-in."
+msgstr "Se cerrarán las sesiones web actuales de %s y tendrá que configurar un autenticador la próxima vez que inicie sesión."

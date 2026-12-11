@@ -1414,6 +1414,7 @@ async function verifyInlineDisablePrompt(
   const dialog = page.locator('[data-totp-disable-dialog]');
   const password = dialog.getByLabel('Current password');
   const code = dialog.getByLabel('Authenticator code');
+  const cancel = dialog.getByRole('button', { name: 'Cancel' });
   const submit = dialog.getByRole('button', { name: 'Disable authenticator' });
   let credentialPosts = 0;
   await page.route(isRecovery, async route => {
@@ -1437,6 +1438,18 @@ async function verifyInlineDisablePrompt(
   try {
     await confirm();
     await expect(password).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(submit).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(password).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(code).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(cancel).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(submit).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(password).toBeFocused();
     await expect(submit).toHaveClass(/sp-btn-destructive/);
     if (targetLogin) {
       await expect(dialog).toContainText(targetLogin);
@@ -1451,7 +1464,7 @@ async function verifyInlineDisablePrompt(
     await expect(code).toHaveValue('');
     await password.fill('synthetic cancelled password');
     await code.fill('654321');
-    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await cancel.click();
     await expect(dialog).toHaveCount(0);
     expect(credentialPosts).toBe(1);
     await confirm();

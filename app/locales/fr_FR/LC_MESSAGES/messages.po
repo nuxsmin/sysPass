@@ -7764,3 +7764,50 @@ msgstr "Utiliser l’apparence du site"
 
 msgid "Saving settings…"
 msgstr "Enregistrement des paramètres…"
+
+msgid "Setup pending"
+msgstr "Configuration en attente"
+
+msgid "Security actions"
+msgstr "Actions de sécurité"
+
+#, php-format
+msgid "Security actions for %s"
+msgstr "Actions de sécurité pour %s"
+
+msgid "Disable authenticator"
+msgstr "Désactiver l’authentificateur"
+
+msgid "Reset authenticator"
+msgstr "Réinitialiser l’authentificateur"
+
+msgid "Require authenticator"
+msgstr "Exiger un authentificateur"
+
+msgid "Revoke recovery codes"
+msgstr "Révoquer les codes de récupération"
+
+msgid "Revoke codes"
+msgstr "Révoquer les codes"
+
+msgid "Current password"
+msgstr "Mot de passe actuel"
+
+msgid "Enter your sysPass or LDAP password and a current authenticator code."
+msgstr "Saisissez votre mot de passe sysPass ou LDAP et un code actuel de l’authentificateur."
+
+#, php-format
+msgid "The authenticator and recovery codes for %s will stop working. Their web sessions will end, and they can sign in without an authenticator. Confirm only after verifying the user’s identity."
+msgstr "L’authentificateur et les codes de récupération de %s cesseront de fonctionner. Ses sessions Web seront fermées et cette personne pourra se connecter sans authentificateur. Confirmez uniquement après avoir vérifié son identité."
+
+#, php-format
+msgid "Existing recovery codes for %s will stop working. Their authenticator will remain active. They can generate replacement codes in Security after signing in with their authenticator."
+msgstr "Les codes de récupération actuels de %s cesseront de fonctionner. Son authentificateur restera actif. Cette personne pourra générer de nouveaux codes dans Sécurité après s’être connectée avec son authentificateur."
+
+#, php-format
+msgid "The authenticator and recovery codes for %s will stop working. Their existing web sessions will end, and they must set up an authenticator at their next sign-in."
+msgstr "L’authentificateur et les codes de récupération de %s cesseront de fonctionner. Ses sessions Web en cours seront fermées. Cette personne devra configurer un authentificateur à sa prochaine connexion."
+
+#, php-format
+msgid "Existing web sessions for %s will end, and they must set up an authenticator at their next sign-in."
+msgstr "Les sessions Web en cours de %s seront fermées. Cette personne devra configurer un authentificateur à sa prochaine connexion."
