@@ -7721,6 +7721,38 @@ msgstr "Code de l’authentificateur"
 msgid "Recovery code"
 msgstr "Code de récupération"
 
+#: app/modules/web/themes/material-blue/views/login/recovery.inc
+msgid "Two-factor verification"
+msgstr "Vérification à deux facteurs"
+
+#: app/modules/web/themes/material-blue/views/login/recovery.inc
+msgid "Enter the six-digit code from your authenticator app."
+msgstr "Saisissez le code à six chiffres affiché dans votre application d’authentification."
+
+#: app/modules/web/themes/material-blue/views/login/recovery.inc
+msgid "For the recovery method, enter the full recovery code, including hyphens. Each recovery code works once."
+msgstr "Pour la méthode de récupération, saisissez le code de récupération complet, tirets compris. Chaque code de récupération ne peut être utilisé qu’une seule fois."
+
+#: app/modules/web/themes/material-blue/views/login/recovery.inc
+msgid "Set up your authenticator"
+msgstr "Configurez votre application d’authentification"
+
+#: app/modules/web/themes/material-blue/views/login/recovery.inc
+msgid "Two-factor authentication is required for your account. Set up an authenticator before you can access sysPass."
+msgstr "L’authentification à deux facteurs est obligatoire pour votre compte. Configurez une application d’authentification pour accéder à sysPass."
+
+#: app/modules/web/themes/material-blue/views/login/recovery.inc
+msgid "Set up a new authenticator"
+msgstr "Configurer une nouvelle application d’authentification"
+
+#: app/modules/web/Controllers/Login/WebTotpRecovery.php
+msgid "Recovery verification failed"
+msgstr "La vérification a échoué."
+
+#: app/modules/web/themes/material-blue/views/login/recovery.inc
+msgid "Return to sign-in"
+msgstr "Revenir à la page de connexion"
+
 #: app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc:29 app/modules/web/themes/material-blue/views/account/search-index.inc:57
 msgid "Showing 0 accounts"
 msgstr "Affichage de 0 compte"

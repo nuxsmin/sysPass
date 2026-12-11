@@ -402,14 +402,20 @@ final class PendingWebLoginTest extends IntegrationTestCase
     #[TestWith([true])]
     #[TestWith([true, true])]
     #[TestWith([false])]
-    public function testPendingChallengeRendersABrowserForm(bool $https, bool $unlockRequired = false): void
+    #[TestWith([true, false, true])]
+    #[TestWith([false, false, true])]
+    public function testPendingTotpRendersABrowserForm(
+        bool $https,
+        bool $unlockRequired = false,
+        bool $enrollment = false,
+    ): void
     {
-        $session = $this->beginPending(PendingLoginStep::Challenge);
+        $session = $this->beginPending($enrollment ? PendingLoginStep::Enrollment : PendingLoginStep::Challenge);
         $session->setPendingUnlockRequired($unlockRequired);
         $token = $session->getCSRF();
         Session::close();
         $container = $this->buildContainer(
-            self::buildRequest('get', 'index.php', ['r' => 'login/challenge'], [], [], [
+            self::buildRequest('get', 'index.php', ['r' => $enrollment ? 'login/enrollment' : 'login/challenge'], [], [], [
                 'REMOTE_ADDR' => '127.0.0.1', 'HTTP_ACCEPT' => 'text/html', 'HTTPS' => $https ? 'on' : 'off',
             ]),
             [
@@ -426,23 +432,63 @@ final class PendingWebLoginTest extends IntegrationTestCase
             Session::close();
         }
         $response = $container->get(Response::class);
+        $body = (string)$response->body();
         self::assertStringStartsWith('text/html', $response->headers()->get('Content-Type'));
         self::assertSame('no-store', $response->headers()->get('Cache-Control'));
         if (!$https) {
-            self::assertStringNotContainsString('<form', (string)$response->body());
-            self::assertStringNotContainsString($token, (string)$response->body());
+            self::assertFalse(str_contains($body, '<form'), 'Insecure responses must omit the proof form.');
+            self::assertFalse(str_contains($body, $token), 'Insecure responses must omit the CSRF token.');
+            self::assertFalse(
+                str_contains($body, 'Two-factor authentication is required for your account.'),
+                'Insecure responses must omit setup guidance.',
+            );
+            self::assertFalse(
+                str_contains($body, 'Enter the six-digit code from your authenticator app.'),
+                'Insecure responses must omit challenge guidance.',
+            );
             return;
         }
-        self::assertStringContainsString('method="post"', (string)$response->body());
-        self::assertSame(1, substr_count((string)$response->body(), 'name="verificationCode"'));
-        self::assertStringContainsString('<select name="action">', (string)$response->body());
-        self::assertStringContainsString('<option value="authenticator">', (string)$response->body());
-        self::assertStringContainsString('<option value="recover">', (string)$response->body());
-        self::assertStringContainsString('Two-factor verification', (string)$response->body());
-        self::assertStringNotContainsString('Authenticator recovery', (string)$response->body());
-        self::assertSame($unlockRequired, str_contains((string)$response->body(), 'name="oldpass"'));
-        self::assertSame($unlockRequired, str_contains((string)$response->body(), 'name="mpass"'));
-        self::assertStringContainsString($token, (string)$response->body());
+
+        self::assertTrue(str_contains($body, 'method="post"'), 'The form must use POST.');
+        self::assertTrue(str_contains($body, $token), 'The secure form must include the CSRF token.');
+        if ($enrollment) {
+            self::assertTrue(
+                str_contains(
+                    $body,
+                    'Two-factor authentication is required for your account. Set up an authenticator before you can access sysPass.',
+                ),
+                'Required enrollment must explain why setup comes before access.',
+            );
+            self::assertTrue(str_contains($body, 'value="start"'), 'The enrollment form must submit the start action.');
+            self::assertTrue(str_contains($body, 'Set up a new authenticator'), 'The setup action must be visible.');
+            self::assertFalse(str_contains($body, 'name="verificationCode"'), 'The setup entry must omit the challenge field.');
+            return;
+        }
+
+        self::assertSame(1, substr_count($body, 'name="verificationCode"'));
+        self::assertTrue(str_contains($body, '<select name="action">'), 'The challenge must offer a native method selector.');
+        self::assertTrue(str_contains($body, '<option value="authenticator">'), 'The selector must offer authenticator codes.');
+        self::assertTrue(str_contains($body, '<option value="recover">'), 'The selector must offer recovery codes.');
+        self::assertTrue(str_contains($body, 'Two-factor verification'), 'The challenge heading must be present.');
+        self::assertTrue(
+            str_contains($body, 'aria-describedby="totp-authenticator-help totp-recovery-help"'),
+            'The code input must reference both instructions.',
+        );
+        self::assertTrue(
+            str_contains($body, 'id="totp-authenticator-help">Enter the six-digit code from your authenticator app.'),
+            'Authenticator guidance must describe a six-digit code.',
+        );
+        self::assertTrue(
+            str_contains(
+                $body,
+                'id="totp-recovery-help">For the recovery method, enter the full recovery code, including hyphens. '
+                    . 'Each recovery code works once.',
+            ),
+            'Recovery guidance must explain the full single-use code.',
+        );
+        self::assertFalse(str_contains($body, 'Authenticator recovery'), 'The management heading must not appear on the challenge.');
+        self::assertSame($unlockRequired, str_contains($body, 'name="oldpass"'));
+        self::assertSame($unlockRequired, str_contains($body, 'name="mpass"'));
     }
 
     #[TestWith([true, true, true, false, false, PendingLoginStep::Challenge])]

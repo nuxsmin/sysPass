@@ -72,11 +72,15 @@ $heading = match (true) {
                             <option value="recover"><?= $escape(__('Recovery code')) ?></option>
                         </select>
                     </label></p>
+                    <p id="totp-authenticator-help"><?= $escape(__('Enter the six-digit code from your authenticator app.')) ?></p>
+                    <p id="totp-recovery-help"><?= $escape(__('For the recovery method, enter the full recovery code, including hyphens. Each recovery code works once.')) ?></p>
                     <p><label><?= $escape(__('Verification code')) ?>
-                        <input name="verificationCode" autocomplete="one-time-code" required>
+                        <input name="verificationCode" autocomplete="one-time-code"
+                               aria-describedby="totp-authenticator-help totp-recovery-help" required>
                     </label></p>
                     <p><button type="submit"><?= $escape(__('Sign in')) ?></button></p>
                 <?php else: ?>
+                    <p><?= $escape(__('Two-factor authentication is required for your account. Set up an authenticator before you can access sysPass.')) ?></p>
                     <p><button type="submit"><?= $escape(__('Set up a new authenticator')) ?></button></p>
                 <?php endif; ?>
             </form>
