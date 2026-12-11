@@ -708,6 +708,11 @@ class AuthTokenTest extends IntegrationTestCase
         self::assertStringContainsString('***', $json->data->html);
         self::assertStringContainsString('Expiration', $json->data->html);
         self::assertStringNotContainsString('secret-view-token-2026', $json->data->html);
+
+        $close = $crawler->filterXPath('//button[@type="button" and contains(@class, "btn-popup-close")]');
+        self::assertCount(1, $close);
+        self::assertSame('Close', $close->text());
+        self::assertCount(0, $crawler->filterXPath('//button[@form="frmTokens"]'));
     }
 
     /**

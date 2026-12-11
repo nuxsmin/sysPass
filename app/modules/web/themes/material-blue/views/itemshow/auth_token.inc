@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -39,6 +39,7 @@ use SP\Modules\Web\Mvc\View\TemplateInterface;
 use function SP\__;
 
 $authToken = $_getvar('authToken');
+$isView = (bool)$_getvar('isView');
 ?>
 <div id="box-popup">
     <h2 class="center"><?php
@@ -106,7 +107,7 @@ $authToken = $_getvar('authToken');
                 </td>
             </tr>
             <?php
-            if (!$_getvar('isView')): ?>
+            if (!$isView): ?>
                 <tr>
                     <td class="descField"><?php
                         echo __('Password'); ?></td>
@@ -207,15 +208,24 @@ $authToken = $_getvar('authToken');
 
         <input type="hidden" name="isAjax" value="1">
     </form>
-    <div class="action-in-box">
-        <button
-                class="mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored <?php
-                echo $icons->save()->getClassButton(); ?>"
-                form="frmTokens"
-                title="<?php
-                echo $icons->save()->getTitle(); ?>">
-            <i class="material-icons"><?php
-                echo $icons->save()->getIcon(); ?></i>
-        </button>
-    </div>
+    <?php if ($isView): ?>
+        <div class="action-in-box sp-dialog-footer">
+            <button type="button"
+                    class="btn-popup-close mdl-button mdl-js-button sp-btn-secondary">
+                <?php echo __('Close'); ?>
+            </button>
+        </div>
+    <?php else: ?>
+        <div class="action-in-box">
+            <button
+                    class="mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored <?php
+                    echo $icons->save()->getClassButton(); ?>"
+                    form="frmTokens"
+                    title="<?php
+                    echo $icons->save()->getTitle(); ?>">
+                <i class="material-icons"><?php
+                    echo $icons->save()->getIcon(); ?></i>
+            </button>
+        </div>
+    <?php endif; ?>
 </div>
