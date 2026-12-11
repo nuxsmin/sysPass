@@ -5,6 +5,7 @@
 
 .sp-totp-status--active {
   color: var(--sp-success);
+  color: light-dark(#286f2d, var(--sp-success));
 }
 
 #content #data-table-tblUsers .sp-table-with-status {
@@ -75,11 +76,14 @@
 }
 
 @supports (position-area: block-end span-inline-start) {
-  .sp-totp-actions:popover-open {
-    inset: auto;
-    margin: 0;
-    position-area: block-end span-inline-start;
-    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  // Keep the native centered popover when zoom leaves little vertical space.
+  @media (min-height: 321px) {
+    .sp-totp-actions:popover-open {
+      inset: auto;
+      margin: 0;
+      position-area: block-end span-inline-start;
+      position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    }
   }
 }
 

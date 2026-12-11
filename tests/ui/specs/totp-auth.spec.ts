@@ -4,6 +4,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import jsQR from 'jsqr';
 import { authenticatorCode } from '../src/authenticator-code.cjs';
+import { measureContrast } from '../src/contrast';
 import { captureDesktopPair, desktopViewport } from '../src/desktop-screenshot';
 import { ADMIN_CREDENTIALS, DEMO_CREDENTIALS, FIXTURE, RESTRICTED_CREDENTIALS, type FixtureCredential } from '../src/fixture';
 
@@ -2189,6 +2190,34 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
   });
   const reset = row.getByRole('button', { name: 'Reset authenticator' });
   const disableAuthenticator = row.getByRole('button', { name: 'Disable authenticator', exact: true });
+
+  const selection = row.locator('label.mdl-checkbox');
+  await selection.click();
+  await expect(row).toHaveClass(/is-selected/);
+  await row.evaluate(async element => {
+    await Promise.all(element.getAnimations().map(animation => animation.finished));
+  });
+  expect(await measureContrast(page, [{
+    selector: '#data-table-tblUsers tr.is-selected .sp-totp-status--active',
+    minRatio: 4.5,
+  }])).toEqual([]);
+  await selection.click();
+
+  const desktopViewport = page.viewportSize()!;
+  try {
+    await page.setViewportSize({ width: 360, height: 225 });
+    await security.focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    await expect(disableAuthenticator).toBeFocused();
+    await disableAuthenticator.scrollIntoViewIfNeeded();
+    await expect(disableAuthenticator).toBeInViewport({ ratio: 0.99 });
+    await page.keyboard.press('Escape');
+    await expect(security).toBeFocused();
+  } finally {
+    await page.setViewportSize(desktopViewport);
+  }
+
   await security.focus();
   await page.keyboard.press('Enter');
   await expect(reset).toBeInViewport({ ratio: 0.95 });
