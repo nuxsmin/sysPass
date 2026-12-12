@@ -8761,3 +8761,15 @@ msgstr "El autenticador y los códigos de recuperación de %s dejarán de funcio
 #, php-format
 msgid "Existing web sessions for %s will end, and they must set up an authenticator at their next sign-in."
 msgstr "Se cerrarán las sesiones web actuales de %s y tendrá que configurar un autenticador la próxima vez que inicie sesión."
+
+msgid "Close"
+msgstr "Cerrar"
+
+msgid "The save could not be confirmed. Reopen the field and check its saved settings before trying again."
+msgstr "No se pudo confirmar el guardado. Vuelve a abrir el campo y comprueba su configuración guardada antes de intentarlo de nuevo."
+
+msgid "Supported inputs require a value when editing an item in the selected module. Changing this switch alone leaves existing values unchanged."
+msgstr "Los controles compatibles requieren un valor al editar un elemento del módulo seleccionado. Cambiar solo este interruptor deja intactos los valores existentes."
+
+msgid "This setting controls encryption the next time a value is written in the selected module. Changing this switch alone keeps the storage format of existing values."
+msgstr "Este ajuste controla el cifrado la próxima vez que se guarde un valor en el módulo seleccionado. Cambiar solo este interruptor conserva el formato de almacenamiento de los valores existentes."

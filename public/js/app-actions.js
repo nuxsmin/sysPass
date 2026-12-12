@@ -2261,6 +2261,8 @@ sysPass.Actions = function (log) {
         }
     };
 
+    const activeTabPanel = "[data-tab-set] > [data-tab-route].is-active";
+
     /**
      * sysPassApp tabs actions
      * @type {{state: {tab: {index: number, refresh: boolean, route: string}, itemId: number, update: update}, save: save, refresh: refresh}}
@@ -2274,7 +2276,7 @@ sysPass.Actions = function (log) {
             },
             itemId: 0,
             update: function ($obj) {
-                const $currentTab = $("#content").find("[data-tab-set] > [data-tab-route].is-active");
+                const $currentTab = $("#content").find(activeTabPanel);
 
                 if ($currentTab.length > 0) {
                     tabs.state.tab.refresh = !$obj.data("item-dst");
@@ -2284,7 +2286,7 @@ sysPass.Actions = function (log) {
                 }
             }
         },
-        save: function ($obj, onSuccess, {canRefresh, refreshPanel, data, onError, timeout} = {}) {
+        save: function ($obj, onSuccess, {canRefresh, refreshPanel, data, onError, timeout, acceptResponse} = {}) {
             log.info("tabs:save");
 
             tabs.state.update($obj);
@@ -2308,6 +2310,11 @@ sysPass.Actions = function (log) {
             });
 
             return sysPassApp.requests.getActionCall(opts, function (json) {
+                if (acceptResponse && !acceptResponse(json)) {
+                    onError();
+                    return;
+                }
+
                 if ($obj.data("action-route") === "configEncryption/saveTemp" && json.data && json.data.temporaryPassword) {
                     sysPassApp.msg.out({status: json.status, description: json.description});
                 } else {
@@ -2390,6 +2397,7 @@ sysPass.Actions = function (log) {
                     const $itemDst = $obj.data("item-dst");
 
                     showFloatingBox(json.data.html, {
+                        trigger: $obj.data("action-route")?.startsWith("customField/") ? $obj[0] : undefined,
                         enableEscapeKey: !$obj.data("action-route")?.startsWith("authToken/"),
                         open: function () {
                             if ($itemDst) {
@@ -2492,6 +2500,51 @@ sysPass.Actions = function (log) {
                     appMgmt.showGeneratedTokenDialog(json.data.token);
                 }
             };
+
+            if ($obj.attr("id") === "frmCustomFields") {
+                if ($obj.attr("aria-busy") === "true") {
+                    return;
+                }
+
+                const form = $obj[0];
+                const save = form.querySelector('button[type="submit"]');
+                const restoreFocus = document.activeElement === save;
+                const $panel = $("#content").find(activeTabPanel);
+                const $search = $panel.find("#frmSearchCustomField");
+                const unconfirmedMessage = $obj.attr("data-unconfirmed-message");
+                $obj.attr("aria-busy", "true");
+                save.disabled = true;
+
+                tabs.save($obj, () => {
+                    if (form.isConnected) {
+                        closeFloatingBox();
+                    }
+                    if ($search.length && $panel[0].isConnected) {
+                        grid.search($search);
+                    }
+                }, {
+                    canRefresh: () => false,
+                    timeout: 30000,
+                    acceptResponse: response => [0, 1, "OK", "ERROR"].includes(response?.status)
+                        && (response.description === undefined || typeof response.description === "string")
+                        && (response.messages === undefined || (Array.isArray(response.messages)
+                            && response.messages.every(message => typeof message === "string")))
+                        && (![1, "ERROR"].includes(response.status) || Boolean(response.description?.trim())
+                            || response.messages?.some(message => message.trim())),
+                    onError: response => {
+                        const message = response?.status === 1 && typeof response.description === "string"
+                            && response.description || unconfirmedMessage;
+                        sysPassApp.msg.error(message, {escapeHtml: true});
+                    }
+                }).always(() => {
+                    $obj.removeAttr("aria-busy");
+                    save.disabled = false;
+                    if (form.isConnected && restoreFocus && document.activeElement === document.body) {
+                        save.focus();
+                    }
+                });
+                return;
+            }
 
             if ($obj.attr("id") !== "frmTokens") {
                 tabs.save($obj, showResult);
@@ -2826,6 +2879,7 @@ sysPass.Actions = function (log) {
      * @type {{search: search, nav: nav, delete: delete, getSelection: getSelection}}
      */
     const userGridReads = new WeakMap();
+    const customFieldGridReads = new WeakMap();
     const grid = {
         search: function ($obj, submittedData = $obj.serialize()) {
             log.info("grid:search");
@@ -2867,6 +2921,48 @@ sysPass.Actions = function (log) {
                 opts.useLoading = false;
                 opts.updateTheme = false;
                 sysPassApp.requests.getActionCall(opts, finish, finish);
+                return;
+            }
+
+            if ($obj[0]?.id === "frmSearchCustomField") {
+                const form = $obj[0];
+                const panel = form.closest("[role='tabpanel']");
+                const table = $target[0];
+                const read = {};
+                customFieldGridReads.set(form, read);
+                const canApply = () => panel?.isConnected && customFieldGridReads.get(form) === read;
+                const showError = () => {
+                    if (canApply() && !panel.hidden) {
+                        sysPassApp.msg.error(sysPassApp.config.LANG[1]);
+                    }
+                };
+                opts.beforeApply = canApply;
+                opts.updateTheme = false;
+                sysPassApp.requests.getActionCall(opts, function (json) {
+                    if (json?.status !== 0 || typeof json.data?.html !== "string") {
+                        showError();
+                        return;
+                    }
+                    const focused = document.activeElement;
+                    const restoreFocus = !panel.hidden && table.contains(focused);
+                    const restorePopupTrigger = table.contains(lastPopupTrigger);
+                    $target.html(json.data.html);
+                    const findReplacement = control => {
+                        const {itemId, actionRoute, actionForm} = control.dataset;
+                        const replacement = actionForm === form.id
+                            ? table.querySelector("#" + CSS.escape(control.id))
+                            : Array.from(table.querySelectorAll("button[data-item-id][data-action-route]"))
+                                .find(button => button.dataset.itemId === itemId && button.dataset.actionRoute === actionRoute);
+                        return replacement || form.querySelector('input[name="search"]');
+                    };
+                    if (restorePopupTrigger) {
+                        lastPopupTrigger = findReplacement(lastPopupTrigger);
+                    }
+                    sysPassApp.theme.ajax.complete(true);
+                    if (restoreFocus) {
+                        findReplacement(focused)?.focus({preventScroll: true});
+                    }
+                }, showError);
                 return;
             }
 

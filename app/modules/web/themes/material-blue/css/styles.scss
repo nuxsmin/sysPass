@@ -3089,6 +3089,41 @@ body.maintenance {
   }
 }
 
+#box-popup.sp-custom-field-dialog {
+  width: min(100%, 36rem);
+  overflow-wrap: anywhere;
+
+  .btn-popup-close {
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .btn-popup-close:focus-visible {
+    outline: 2px solid var(--sp-focus);
+    outline-offset: 2px;
+  }
+
+  .popup-data {
+    table-layout: fixed;
+  }
+
+  .popup-data td {
+    box-sizing: border-box;
+    min-width: 0;
+  }
+
+  .sp-custom-field-help {
+    margin: 0 0 var(--sp-space-2);
+    color: var(--sp-muted);
+  }
+}
+
+@media (forced-colors: active) {
+  #box-popup.sp-custom-field-dialog .btn-popup-close:focus-visible {
+    outline-color: Highlight;
+  }
+}
+
 #box-popup.sp-auth-token-dialog {
   width: min(100%, 38rem);
   margin-inline: auto;

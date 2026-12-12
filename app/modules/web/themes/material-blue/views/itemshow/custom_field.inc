@@ -41,16 +41,22 @@ use function SP\__;
 $field = $_getvar('field');
 ?>
 
-<div id="box-popup">
-    <h2 class="center"><?php
-        echo $_getvar('header'); ?><i
-                class="btn-popup-close material-icons">close</i></h2>
+<div id="box-popup" class="sp-custom-field-dialog" aria-labelledby="custom-field-title">
+    <h2 class="center">
+        <span id="custom-field-title"><?php echo $_getvar('header'); ?></span>
+        <button type="button" class="btn-popup-close mdl-button mdl-js-button mdl-button--icon"
+                aria-label="<?php echo htmlspecialchars(__('Close'), ENT_QUOTES); ?>">
+            <i class="material-icons" aria-hidden="true">close</i>
+        </button>
+    </h2>
 
     <form method="post" name="frmCustomFields" id="frmCustomFields"
           class="form-action"
           data-onsubmit="appMgmt/save"
           data-action-route="<?php
           echo $_getvar('route', ''); ?>"
+          data-unconfirmed-message="<?php
+          echo htmlspecialchars(__('The save could not be confirmed. Reopen the field and check its saved settings before trying again.'), ENT_QUOTES); ?>"
           data-hash="">
         <table class="popup-data">
             <tbody>
@@ -137,11 +143,14 @@ $field = $_getvar('field');
                         <input type="checkbox" id="required"
                                class="mdl-switch__input mdl-color-text--indigo-400"
                                name="required"
+                               aria-describedby="custom-field-required-help"
                             <?php
                             echo $field->getRequired() ? 'checked' : ''; ?>/>
                         <span class="mdl-switch__label"><?php
                             echo __('Required'); ?></span>
                     </label>
+                    <p class="sp-custom-field-help" id="custom-field-required-help"><?php
+                        echo htmlspecialchars(__('Supported inputs require a value when editing an item in the selected module. Changing this switch alone leaves existing values unchanged.'), ENT_QUOTES); ?></p>
                 </td>
             </tr>
             <tr>
@@ -151,27 +160,27 @@ $field = $_getvar('field');
                            for="encrypted">
                         <input type="checkbox" id="encrypted"
                                class="mdl-switch__input mdl-color-text--indigo-400"
+                               aria-describedby="custom-field-encrypted-help"
                                name="encrypted" <?php
                         echo $field->getIsEncrypted() ? 'checked' : ''; ?>/>
                         <span class="mdl-switch__label"><?php
                             echo __('Encrypted'); ?></span>
                     </label>
+                    <p class="sp-custom-field-help" id="custom-field-encrypted-help"><?php
+                        echo htmlspecialchars(__('This setting controls encryption the next time a value is written in the selected module. Changing this switch alone keeps the storage format of existing values.'), ENT_QUOTES); ?></p>
                 </td>
             </tr>
             </tbody>
         </table>
 
         <input type="hidden" name="isAjax" value="1">
+        <div class="action-in-box">
+            <button type="submit"
+                    class="mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored <?php
+                    echo $icons->save()->getClassButton(); ?>"
+                    title="<?php echo $icons->save()->getTitle(); ?>">
+                <i class="material-icons" aria-hidden="true"><?php echo $icons->save()->getIcon(); ?></i>
+            </button>
+        </div>
     </form>
-    <div class="action-in-box">
-        <button
-                class="mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored <?php
-                echo $icons->save()->getClassButton(); ?>"
-                form="frmCustomFields"
-                title="<?php
-                echo $icons->save()->getTitle(); ?>">
-            <i class="material-icons"><?php
-                echo $icons->save()->getIcon(); ?></i>
-        </button>
-    </div>
 </div>

@@ -113,6 +113,16 @@ For fields with an external or static label, use the shared
 theme accent and a system highlight in forced colors. Keep composite dropdown
 and native select focus indicators on the control users operate.
 
+The Custom Field definition dialog keeps Required and Encrypted independent.
+Their descriptions explain supported input validation and encryption on the
+next value write. Saving a definition in the same module leaves existing
+values in their stored representation. The dialog allows one Save request
+at a time and retains the draft after rejection. If a Save cannot be
+confirmed, the user is asked to reopen the field and check its saved settings,
+even if they already closed the dialog. A confirmed Save refreshes the
+originating grid while its screen remains open. The refresh preserves the
+selected tab and any reopened draft.
+
 ## Choose the scope of each update
 
 | User interaction | Expected behavior |

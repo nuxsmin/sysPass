@@ -129,8 +129,9 @@ function setup(options) {
     const frmSearch = makeElement({"action-route": "account/search"});
     const resContent = makeElement();
     const contentEl = makeElement();
+    let activeTab;
     if (opts.activeTab) {
-        const activeTab = makeElement(opts.activeTab);
+        activeTab = makeElement(opts.activeTab);
         activeTab.length = 1;
         contentEl.find = function (selector) {
             if (selector === "[data-tab-set] > [data-tab-route].is-active") {
@@ -261,6 +262,7 @@ function setup(options) {
 
     return {
         actions: globalThis.sysPass.Actions(log),
+        activeTab,
         badge: badge,
         content: contentEl,
         listAccountFiles: listAccountFiles,
@@ -677,6 +679,134 @@ test("authorization save submits encrypted proof once and clears it while keepin
     assert.deepEqual(record.errors, ["Invalid expiration date"]);
     assert.equal(record.magnificClosed, 0);
     assert.equal(form.attr("aria-busy"), undefined);
+});
+
+test("custom field Save dispatches once, keeps a rejected draft, and reports an unconfirmed save", async function () {
+    const {actions, record} = setup();
+    const form = makeForm({"action-route": "customField/saveEdit/42"});
+    const save = {disabled: false, focus() {}};
+    form[0] = {isConnected: true, querySelector: () => save};
+    form.attr("id", "frmCustomFields");
+    form.attr("data-unconfirmed-message", "Reopen the field and check its saved settings before trying again.");
+    form.serialize = () => "name=Draft&type=1&module=401";
+
+    actions.appMgmt.save(form);
+    actions.appMgmt.save(form);
+    assert.equal(record.calls.length, 1);
+    assert.equal(save.disabled, true);
+    assert.equal(form.attr("aria-busy"), "true");
+    assert.equal(record.calls[0].opts.data, "name=Draft&type=1&module=401&sk=sk");
+    record.calls[0].callback({status: 1, description: "Field name not set"});
+    record.calls[0].resolve();
+    await Promise.resolve();
+    assert.equal(record.magnificClosed, 0);
+    assert.equal(save.disabled, false);
+    assert.equal(form.attr("aria-busy"), undefined);
+
+    actions.appMgmt.save(form);
+    record.calls[1].callbackError();
+    record.calls[1].resolve();
+    await Promise.resolve();
+    assert.deepEqual(record.errors, ["Reopen the field and check its saved settings before trying again."]);
+    assert.equal(save.disabled, false);
+
+    const invalidEnvelopes = [
+        undefined, null, {}, {status: 1, messages: null}, {status: 0, messages: "unexpected"},
+        {status: 0, messages: [{toString: "unexpected"}]}, {status: 1},
+        {status: 1, description: {toString: "unexpected"}, messages: ["Validation failed"]}
+    ];
+    for (const invalidEnvelope of invalidEnvelopes) {
+        actions.appMgmt.save(form);
+        const call = record.calls.at(-1);
+        const errorCount = record.errors.length;
+        call.callback(invalidEnvelope);
+        call.resolve();
+        await Promise.resolve();
+        assert.equal(record.errors.length, errorCount + 1);
+        assert.equal(record.errors.at(-1), "Reopen the field and check its saved settings before trying again.");
+        assert.equal(save.disabled, false);
+    }
+
+    actions.appMgmt.save(form);
+    form[0].isConnected = false;
+    const errorsBeforeDismissedFailure = record.errors.length;
+    record.calls.at(-1).callbackError();
+    record.calls.at(-1).resolve();
+    await Promise.resolve();
+    assert.equal(record.errors.length, errorsBeforeDismissedFailure + 1);
+    assert.equal(record.errors.at(-1), "Reopen the field and check its saved settings before trying again.");
+
+    actions.appMgmt.save(form);
+    record.calls.at(-1).callback({status: 0});
+    record.calls.at(-1).resolve();
+    await Promise.resolve();
+    assert.equal(record.magnificClosed, 0);
+});
+
+test("custom field Save refreshes its originating grid after dismissal and discards stale reads", function () {
+    const search = makeForm({target: "#data-table-tblCustomFields", "action-route": "customField/search"});
+    const grid = makeElement();
+    const panel = {isConnected: true, hidden: false};
+    search[0] = {id: "frmSearchCustomField", closest: () => panel};
+    search.length = 1;
+    search.serialize = () => "search=Audit&start=10&count=10";
+    const previousPager = {id: "btn-pager-next", dataset: {actionForm: "frmSearchCustomField"}};
+    let restoredPagerFocus = false;
+    grid[0] = {
+        contains: node => node === previousPager,
+        querySelector: selector => {
+            assert.equal(selector, "#btn-pager-next");
+            return {focus() { restoredPagerFocus = true; }};
+        }
+    };
+    const context = setup({
+        activeTab: {"tab-route": "itemManager/index", "tab-index": 1},
+        elements: {"#data-table-tblCustomFields": grid}
+    });
+    const {actions, record} = context;
+    const refreshedFocusOptions = [];
+    globalThis.sysPassApp.theme.ajax = {
+        complete(preserveFocus) { refreshedFocusOptions.push(preserveFocus); }
+    };
+    globalThis.CSS = {escape: value => value};
+    context.activeTab[0] = panel;
+    context.activeTab.find = () => search;
+    const form = makeForm({"action-route": "customField/saveEdit/42"});
+    form[0] = {isConnected: true, querySelector: () => ({disabled: false})};
+    form.attr("id", "frmCustomFields");
+
+    actions.appMgmt.save(form);
+    form[0].isConnected = false;
+    record.calls[0].callback({status: 0});
+    assert.equal(record.magnificClosed, 0);
+    assert.equal(record.calls[1].opts.url, "/index.php?r=customField/search");
+    assert.equal(record.calls[1].opts.data, "search=Audit&start=10&count=10");
+    const refresh = record.calls[1];
+    assert.equal(refresh.opts.beforeApply(), true);
+    panel.hidden = true;
+    assert.equal(refresh.opts.beforeApply(), true);
+    refresh.callback({status: 0, data: {html: "Confirmed rows in the hidden panel"}});
+    assert.deepEqual(grid.htmlValues, ["Confirmed rows in the hidden panel"]);
+    panel.hidden = false;
+    panel.isConnected = false;
+    assert.equal(refresh.opts.beforeApply(), false);
+    panel.isConnected = true;
+
+    actions.appMgmt.search(search);
+    assert.equal(refresh.opts.beforeApply(), false);
+    assert.equal(record.calls[2].opts.beforeApply(), true);
+    document.activeElement = previousPager;
+    record.calls[2].callback({status: 0, data: {html: "Current rows"}});
+    assert.deepEqual(grid.htmlValues, ["Confirmed rows in the hidden panel", "Current rows"]);
+    assert.deepEqual(refreshedFocusOptions, [true, true]);
+    assert.equal(restoredPagerFocus, true);
+    assert.equal(context.content.emptied, false);
+
+    form.removeAttr("aria-busy");
+    actions.appMgmt.save(form);
+    panel.isConnected = false;
+    record.calls[3].callback({status: 0});
+    assert.equal(record.calls.length, 4);
 });
 
 test("appMgmt.save closes the form without opening a token modal on metadata-only update", function () {
