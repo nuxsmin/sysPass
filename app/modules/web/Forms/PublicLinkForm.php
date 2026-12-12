@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -57,7 +57,6 @@ final class PublicLinkForm extends FormBase implements FormInterface
 
         switch ($action) {
             case AclActionsInterface::PUBLICLINK_CREATE:
-            case AclActionsInterface::PUBLICLINK_EDIT:
                 $this->analyzeRequestData();
                 $this->checkCommon();
                 break;

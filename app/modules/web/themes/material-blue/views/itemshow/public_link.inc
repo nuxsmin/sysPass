@@ -40,10 +40,13 @@ use function SP\__;
 
 $publicLink = $_getvar('publicLink');
 ?>
-<div id="box-popup">
-    <h2 class="center"><?php
-        echo $_getvar('header'); ?><i
-                class="btn-popup-close material-icons">close</i></h2>
+<div id="box-popup" aria-labelledby="public-link-dialog-title">
+    <h2 class="center"><span id="public-link-dialog-title"><?php
+        echo $_getvar('header'); ?></span><button type="button"
+                class="btn-popup-close mdl-button mdl-js-button mdl-button--icon"
+                aria-label="<?php echo htmlspecialchars(__('Close'), ENT_QUOTES); ?>">
+            <i class="material-icons" aria-hidden="true">close</i>
+        </button></h2>
     <form method="post" name="frmPublickLink" id="frmPublickLink"
           class="form-action"
           data-onsubmit="appMgmt/save"
@@ -53,14 +56,14 @@ $publicLink = $_getvar('publicLink');
         <table class="popup-data">
             <tbody>
             <tr>
-                <td class="descField"><?php
-                    echo __('Account'); ?></td>
+                <td class="descField"><label for="accountId"><?php
+                    echo __('Account'); ?></label></td>
                 <td class="valField">
-                    <div class="lowres-title"><?php
+                    <div class="lowres-title" aria-hidden="true"><?php
                         echo __('Account'); ?></div>
 
                     <select id="accountId" name="accountId"
-                            class="select-box" <?php
+                            class="select-box<?php echo $_getvar('isView') ? '' : ' sp-selectize-accessible'; ?>" <?php
                     echo $_getvar('disabled'); ?>>
                         <option value=""><?php
                             echo __('Select Account'); ?></option>
@@ -215,12 +218,12 @@ $publicLink = $_getvar('publicLink');
     <?php
     if (!$_getvar('isView')): ?>
         <div class="action-in-box">
-            <button form="frmPublickLink"
+            <button type="submit" form="frmPublickLink"
                     class="mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored <?php
                     echo $icons->save()->getClassButton(); ?>"
-                    title="<?php
-                    echo $icons->save()->getTitle(); ?>">
-                <i class="material-icons"><?php
+                    title="<?php echo htmlspecialchars($icons->save()->getTitle(), ENT_QUOTES); ?>"
+                    aria-label="<?php echo htmlspecialchars($icons->save()->getTitle(), ENT_QUOTES); ?>">
+                <i class="material-icons" aria-hidden="true"><?php
                     echo $icons->save()->getIcon(); ?></i>
             </button>
         </div>

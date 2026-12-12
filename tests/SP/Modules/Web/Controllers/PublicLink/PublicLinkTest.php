@@ -108,10 +108,20 @@ final class PublicLinkTest extends IntegrationTestCase
     }
 
     #[Test]
-    #[BodyChecker('checkEdit')]
-    public function edit(): void
+    public function removedEditRouteReturnsNotFound(): void
     {
-        $this->runRoute('get', 'publicLink/edit/100', $this->serviceStub());
+        $container = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'publicLink/edit/100']),
+            $this->serviceStub()
+        );
+        ob_start();
+        try {
+            self::runApp($container);
+        } finally {
+            ob_end_clean();
+        }
+
+        self::assertSame(404, $container->get(\Klein\Response::class)->code());
     }
 
     #[Test]
@@ -198,14 +208,6 @@ final class PublicLinkTest extends IntegrationTestCase
 
         self::assertSame('OK', $response['status']);
         self::assertStringContainsString('saveCreate', $response['data']['html']);
-    }
-
-    public function checkEdit(string $output): void
-    {
-        $response = $this->decode($output);
-
-        self::assertSame('OK', $response['status']);
-        self::assertStringContainsString('saveEdit/100', $response['data']['html']);
     }
 
     public function checkView(string $output): void

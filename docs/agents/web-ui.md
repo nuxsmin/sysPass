@@ -245,6 +245,12 @@ tooltips, status indicators and documentation links serve their own controls.
 
 ## Verify affected interactions
 
+In **Access Management → Public Links**, each row offers **View Link**,
+**Renew Link**, and **Delete Link** according to the user's permissions.
+Renew rotates the URL and resets its current visit count. **New Link** remains
+available to users with create permission. Enabling **Notify** asks sysPass to
+send the link creator an in-app notification on a successful visit.
+
 Configuration → General, Accounts (including Wiki), LDAP, Mail, Encryption,
 Backup, Import accounts and Information share the configuration tab container,
 explicit section headings, shared contextual help,

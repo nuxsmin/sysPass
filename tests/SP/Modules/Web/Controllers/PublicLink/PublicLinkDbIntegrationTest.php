@@ -123,6 +123,8 @@ final class PublicLinkDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertSame(3, (int) $this->fetchValue('SELECT userId FROM PublicLink WHERE itemId = 1'));
         self::assertSame(3, (int) $this->fetchValue('SELECT userId FROM PublicLink WHERE itemId = 2'));
 
+        $notificationCount = (int) $this->fetchValue('SELECT COUNT(*) FROM Notification');
+        $ownerNotificationCount = (int) $this->fetchValue('SELECT COUNT(*) FROM Notification WHERE userId = 3');
         $createdHash = (string) $this->fetchValue('SELECT hash FROM PublicLink WHERE itemId = 1');
         $visitorResult = $this->dispatch(
             'get',
@@ -137,6 +139,23 @@ final class PublicLinkDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertSame('Google', $visitorView->filterXPath('//input[@id="name"]')->attr('value'));
         self::assertCount(1, $visitorView->filterXPath('//input[@id="password" and @type="password"]'));
         self::assertSame(1, (int) $this->fetchValue('SELECT countViews FROM PublicLink WHERE itemId = 1'));
+        self::assertSame($notificationCount, (int) $this->fetchValue('SELECT COUNT(*) FROM Notification'));
+
+        $notifyingHash = (string) $this->fetchValue('SELECT hash FROM PublicLink WHERE itemId = 2');
+        $notifyingVisit = $this->dispatch(
+            'get',
+            'account/viewLink/' . $notifyingHash,
+            [],
+            [],
+            [Context::class => $this->getUnauthenticatedContext()]
+        );
+        self::assertSame(200, $notifyingVisit['code']);
+        self::assertSame(1, (int) $this->fetchValue('SELECT countViews FROM PublicLink WHERE itemId = 2'));
+        self::assertSame($notificationCount + 1, (int) $this->fetchValue('SELECT COUNT(*) FROM Notification'));
+        self::assertSame(
+            $ownerNotificationCount + 1,
+            (int) $this->fetchValue('SELECT COUNT(*) FROM Notification WHERE userId = 3')
+        );
     }
 
     /**
@@ -172,7 +191,6 @@ final class PublicLinkDbIntegrationTest extends DatabaseIntegrationTestCase
 
         $this->assertJsonDenied($this->dispatch('get', 'publicLink/search', [], [], $limitedUserOverrides), self::DENIED_OP);
         $this->assertJsonDenied($this->dispatch('get', 'publicLink/view/' . $linkId, [], [], $limitedUserOverrides), self::DENIED_OP);
-        $this->assertJsonDenied($this->dispatch('get', 'publicLink/edit/' . $linkId, [], [], $limitedUserOverrides), self::DENIED_OP);
         $this->assertJsonDenied($this->dispatch('get', 'publicLink/delete/' . $linkId, [], [], $limitedUserOverrides), self::DENIED_OP);
         self::assertSame(1, (int) $this->fetchValue('SELECT COUNT(*) FROM PublicLink WHERE id = ' . $linkId));
 
@@ -200,7 +218,6 @@ final class PublicLinkDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertStringNotContainsString('data-item-id="' . $linkId . '"', (string) ($orBypassSearchJson['data']['html'] ?? ''));
 
         $this->assertJsonDenied($this->dispatch('get', 'publicLink/view/' . $linkId, [], [], $otherManagerOverrides), self::DENIED_OP);
-        $this->assertJsonDenied($this->dispatch('get', 'publicLink/edit/' . $linkId, [], [], $otherManagerOverrides), self::DENIED_OP);
         $this->assertJsonDenied($this->dispatch('get', 'publicLink/refresh/' . $linkId, [], [], $otherManagerOverrides), self::DENIED_OP);
         self::assertSame($initialHash, (string) $this->fetchValue('SELECT hash FROM PublicLink WHERE id = ' . $linkId));
         self::assertSame(2, (int) $this->fetchValue('SELECT countViews FROM PublicLink WHERE id = ' . $linkId));
@@ -229,11 +246,6 @@ final class PublicLinkDbIntegrationTest extends DatabaseIntegrationTestCase
             $this->dispatch('get', 'publicLink/view/' . $linkId, [], [], $creatorOverrides)
         );
         self::assertStringContainsString($initialHash, (string) ($creatorViewJson['data']['html'] ?? ''));
-
-        $creatorEditJson = $this->assertJsonOk(
-            $this->dispatch('get', 'publicLink/edit/' . $linkId, [], [], $creatorOverrides)
-        );
-        self::assertStringContainsString('saveEdit/' . $linkId, (string) ($creatorEditJson['data']['html'] ?? ''));
 
         $this->assertJsonOk(
             $this->dispatch('get', 'publicLink/refresh/' . $linkId, [], [], $creatorOverrides),

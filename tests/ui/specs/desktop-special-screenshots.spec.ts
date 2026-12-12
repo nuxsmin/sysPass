@@ -13,6 +13,31 @@ import { openSeededShell, runTierBIndex, TIER_B_INDEX_CASES } from '../src/tier-
 const output = process.env.SP_UI_SCREENSHOT_DIR;
 test.skip(!output || !path.isAbsolute(output), 'Set an absolute SP_UI_SCREENSHOT_DIR to capture the gallery');
 
+function measureContrast(element: Element, channel: 'text' | 'outline'): number {
+  const style = getComputedStyle(element);
+  const backgrounds = ['white'];
+  const paintedLayers: string[] = [];
+  for (let layer: Element | null = element; layer; layer = layer.parentElement) {
+    paintedLayers.unshift(getComputedStyle(layer).backgroundColor);
+  }
+  backgrounds.push(...paintedLayers);
+  const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+  const luminance = (foreground?: string) => {
+    canvas.clearRect(0, 0, 1, 1);
+    for (const color of foreground ? [...backgrounds, foreground] : backgrounds) {
+      canvas.fillStyle = color;
+      canvas.fillRect(0, 0, 1, 1);
+    }
+    const [red, green, blue] = Array.from(canvas.getImageData(0, 0, 1, 1).data).map(value => {
+      const channel = value / 255;
+      return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * red! + 0.7152 * green! + 0.0722 * blue!;
+  };
+  const colors = [luminance(), luminance(channel === 'text' ? style.color : style.outlineColor)];
+  return (Math.max(...colors) + 0.05) / (Math.min(...colors) + 0.05);
+}
+
 async function postAsAdmin(page: Page, route: string, fields: Record<string, string>, status = 'OK') {
   const security = await page.evaluate(() => {
     const app = (0, eval)('sysPassApp');
@@ -69,27 +94,94 @@ test('capture the public link manager and an active public account link', async 
     await page.locator(`[data-tab-list] [aria-controls="${panelId}"]`).click();
     const row = linksGrid.getByRole('row').filter({ hasText: FIXTURE.names.parentAccount });
     await expect(row).toBeVisible();
-    images.push(...await captureDesktopPair(page, output!, 'access-manager/tabs/public-links-populated'));
-    for (const action of ['view', 'edit', 'create']) {
-      const scope = action === 'create' ? page.locator(`[id="${panelId}"]`) : row;
-      if (action === 'edit') {
-        // The edit renderer has a route but the grid offers View and Renew.
-        // Use the ordinary modal loader with the selected row's item ID.
-        await row.locator('[data-action-route="publicLink/view"]').evaluate(control => {
-          const app = (0, eval)('sysPassApp');
-          const $control = (0, eval)('jQuery')(control);
-          const route = $control.data('action-route');
-          try {
-            $control.data('action-route', 'publicLink/edit');
-            app.actions.appMgmt.show($control);
-          } finally {
-            $control.data('action-route', route);
-          }
+    const viewLink = row.getByRole('button', { name: 'View Link', exact: true });
+    const renewLink = row.getByRole('button', { name: 'Renew Link', exact: true });
+    const deleteLink = row.getByRole('button', { name: 'Delete Link', exact: true });
+    const newLink = page.locator(`[id="${panelId}"] [data-action-route="publicLink/create"]`);
+    const dialog = page.locator('#box-popup');
+    await expect(row.locator('.sp-row-action')).toHaveCount(3);
+
+    for (const appearance of ['light', 'dark'] as const) {
+      for (const profile of ['desktop', 'narrow', 'zoom'] as const) {
+        await page.setViewportSize(profile === 'narrow' ? { width: 390, height: 700 } : viewport);
+        await page.evaluate(zoom => { document.documentElement.style.zoom = zoom ? '2' : ''; }, profile === 'zoom');
+        await page.emulateMedia({
+          colorScheme: appearance,
+          forcedColors: profile === 'narrow' ? 'active' : 'none',
+          reducedMotion: 'reduce',
         });
-      } else {
-        await scope.locator(`[data-action-route="publicLink/${action}"]`).click();
+        await page.evaluate(mode => (0, eval)('sysPassApp').theme.setAppearanceMode(mode), appearance);
+        if (profile === 'narrow') {
+          expect(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(true);
+          await expect(page.locator('body.sp-app')).toHaveAttribute('data-theme', appearance);
+        } else {
+          await expect(page.locator('body.sp-app')).toHaveCSS('color-scheme', appearance);
+        }
+        await viewLink.focus();
+        await page.keyboard.press('Tab');
+        await expect(renewLink).toBeFocused();
+        await expect(renewLink).toHaveCSS('outline-style', 'solid');
+        if (profile !== 'narrow') {
+          await expect.poll(() => renewLink.evaluate(measureContrast, 'outline'), {
+            message: `Renew focus contrast in ${appearance}, ${profile}`,
+          })
+            .toBeGreaterThanOrEqual(3);
+        }
+        await page.keyboard.press('Tab');
+        await expect(deleteLink).toBeFocused();
+        await page.keyboard.press('Shift+Tab');
+        await page.keyboard.press('Shift+Tab');
+        await expect(viewLink).toBeFocused();
+        await page.keyboard.press('Enter');
+        const close = dialog.getByRole('button', { name: 'Close', exact: true });
+        await expect(dialog).toHaveAttribute('role', 'dialog');
+        await expect(dialog).toHaveAccessibleName('View Link');
+        await close.focus();
+        await page.keyboard.press('Enter');
+        await expect(dialog).toBeHidden();
+        await expect(viewLink).toBeFocused();
+
+        await newLink.click();
+        await expect(dialog).toHaveAccessibleName('New Public Link');
+        const account = dialog.getByRole('combobox', { name: 'Account', exact: true });
+        await expect(account).toBeVisible();
+        await account.focus();
+        await page.keyboard.press('ArrowDown');
+        await expect(account).toHaveAttribute('aria-expanded', 'true');
+        await expect(dialog.getByRole('option', { name: new RegExp(FIXTURE.names.parentAccount) })).toBeVisible();
+        const notify = dialog.getByRole('checkbox', { name: 'Notify', exact: true });
+        await expect(dialog.locator('label[for="notify"]')).toBeVisible();
+        await notify.focus();
+        await expect(notify).toBeFocused();
+        await page.keyboard.press('Space');
+        await expect(notify).toBeChecked();
+        await page.keyboard.press('Space');
+        await expect(notify).not.toBeChecked();
+        await expect(dialog.getByRole('button', { name: 'Save', exact: true })).toBeVisible();
+        const title = dialog.locator('#public-link-dialog-title');
+        if (profile !== 'narrow') {
+          expect(await title.evaluate(measureContrast, 'text'), `Dialog title contrast in ${appearance}`)
+            .toBeGreaterThanOrEqual(4.5);
+        }
+        if (profile === 'narrow') {
+          await title.evaluate(element => { element.textContent = 'Eine neue öffentliche Verknüpfung für dieses Konto erstellen'; });
+          const titleBox = await title.boundingBox();
+          const dialogBox = await dialog.boundingBox();
+          expect(titleBox!.x + titleBox!.width).toBeLessThanOrEqual(dialogBox!.x + dialogBox!.width);
+        }
+        await dialog.getByRole('button', { name: 'Close', exact: true }).focus();
+        await page.keyboard.press('Escape');
+        await expect(dialog).toBeHidden();
       }
-      const dialog = page.locator('#box-popup');
+    }
+
+    await page.setViewportSize(viewport);
+    await page.evaluate(() => { document.documentElement.style.zoom = ''; });
+    await page.emulateMedia({ forcedColors: 'none' });
+    images.push(...await captureDesktopPair(page, output!, 'access-manager/tabs/public-links-populated'));
+    for (const action of ['view', 'create']) {
+      const scope = action === 'create' ? page.locator(`[id="${panelId}"]`) : row;
+      await scope.locator(`[data-action-route="publicLink/${action}"]`).click();
       await expect(dialog.locator('#frmPublickLink')).toBeVisible();
       images.push(...await captureDesktopPair(page, output!, `access-manager/dialogs/public-link-${action}`));
       await page.keyboard.press('Escape');

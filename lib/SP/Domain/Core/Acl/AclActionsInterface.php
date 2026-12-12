@@ -5,7 +5,7 @@ declare(strict_types=1);
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -87,7 +87,6 @@ interface AclActionsInterface
     public const PUBLICLINK_SEARCH          = 502;
     public const PUBLICLINK_VIEW            = 503;
     public const PUBLICLINK_CREATE          = 504;
-    public const PUBLICLINK_EDIT            = 505;
     public const PUBLICLINK_DELETE          = 506;
     public const PUBLICLINK_REFRESH         = 507;
     public const FILE                       = 601;
