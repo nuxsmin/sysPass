@@ -101,6 +101,16 @@ final class PublicLinkDbIntegrationTest extends DatabaseIntegrationTestCase
                 ->setMgmPublicLinks(true)
         );
 
+        $rejectedCreate = $this->dispatch(
+            'post',
+            'publicLink/saveCreate',
+            [],
+            ['accountId' => '', 'notify' => '1'],
+            $creatorOverrides
+        );
+        $this->assertJsonDenied($rejectedCreate, 'An account is needed');
+        self::assertSame(0, (int) $this->fetchValue('SELECT COUNT(*) FROM PublicLink'));
+
         $createResult = $this->dispatch(
             'post',
             'publicLink/saveCreate',
