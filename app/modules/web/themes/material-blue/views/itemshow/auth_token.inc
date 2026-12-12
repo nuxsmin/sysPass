@@ -41,26 +41,31 @@ use function SP\__;
 $authToken = $_getvar('authToken');
 $isView = (bool)$_getvar('isView');
 ?>
-<div id="box-popup">
-    <h2 class="center"><?php
-        echo $_getvar('header'); ?><i
-                class="btn-popup-close material-icons">close</i></h2>
+<div id="box-popup" class="sp-auth-token-dialog" aria-labelledby="auth-token-title">
+    <h2 class="center">
+        <span id="auth-token-title"><?php echo $_getvar('header'); ?></span>
+        <button type="button" class="btn-popup-close mdl-button mdl-js-button mdl-button--icon"
+                aria-label="<?php echo htmlspecialchars(__('Close'), ENT_QUOTES); ?>">
+            <i class="material-icons" aria-hidden="true">close</i>
+        </button>
+    </h2>
 
     <form method="post" name="frmTokens" id="frmTokens" class="form-action"
           data-onsubmit="appMgmt/save"
           data-action-route="<?php
           echo $_getvar('route', ''); ?>"
+          data-unconfirmed-message="<?php
+          echo htmlspecialchars(__('The save could not be confirmed. Check the authorization before trying again.'), ENT_QUOTES); ?>"
           data-hash="">
         <table class="popup-data">
             <tbody>
             <tr>
-                <td class="descField"><?php
-                    echo __('User'); ?></td>
+                <td class="descField"><label for="selUsers"><?php echo __('User'); ?></label></td>
                 <td class="valField">
                     <div class="lowres-title"><?php
                         echo __('User'); ?></div>
 
-                    <select id="selUsers" name="users" class="select-box"
+                    <select id="selUsers" name="users" class="select-box sp-selectize-accessible"
                             required <?php
                     echo $_getvar('disabled'); ?>>
                         <option value=""><?php
@@ -82,14 +87,13 @@ $isView = (bool)$_getvar('isView');
                 </td>
             </tr>
             <tr>
-                <td class="descField"><?php
-                    echo __('Action'); ?></td>
+                <td class="descField"><label for="selActions"><?php echo __('Action'); ?></label></td>
                 <td class="valField">
                     <div class="lowres-title"><?php
                         echo __('Action'); ?></div>
 
                     <select id="selActions" name="actions"
-                            class="select-box"
+                            class="select-box sp-selectize-accessible"
                             required <?php
                     echo $_getvar('disabled'); ?>>
                         <option value=""><?php
@@ -114,12 +118,14 @@ $isView = (bool)$_getvar('isView');
                     <td class="valField">
                         <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
                             <input id="pass" name="pass" type="password"
-                                   class="mdl-textfield__input passwordfield__input mdl-color-text--indigo-400"
-                                   maxlength="50">
+                                   class="mdl-textfield__input mdl-color-text--indigo-400 passwordfield__no-pki"
+                                   autocomplete="new-password" aria-describedby="auth-token-password-help" maxlength="50">
                             <label class="mdl-textfield__label"
                                    for="pass"><?php
                                 echo __('Password'); ?></label>
                         </div>
+                        <p id="auth-token-password-help" class="sp-auth-token-help"><?php
+                            echo __('Set the API password for actions that require one. Refresh requires a password.'); ?></p>
                     </td>
                 </tr>
                 <tr>
@@ -129,6 +135,7 @@ $isView = (bool)$_getvar('isView');
                         <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
                             <input id="expire_date" name="expire_date" type="date"
                                    class="mdl-textfield__input mdl-color-text--indigo-400"
+                                   aria-describedby="auth-token-expiry-help"
                                    value="<?php
                                    echo htmlspecialchars((string)$_getvar('expireDateValue', ''), ENT_QUOTES); ?>"
                                    max="<?php
@@ -140,6 +147,8 @@ $isView = (bool)$_getvar('isView');
                                     (int)$_getvar('defaultTokenDays', 90)
                                 ); ?></label>
                         </div>
+                        <p id="auth-token-expiry-help" class="sp-auth-token-help"><?php
+                            echo __('A new expiry must be in the future. New dates are calculated in 24-hour increments from submission.'); ?></p>
                         <input type="hidden" name="expire_date_initial"
                                value="<?php
                                echo htmlspecialchars((string)$_getvar('expireDateInitial', '__new__'), ENT_QUOTES); ?>">
@@ -155,24 +164,27 @@ $isView = (bool)$_getvar('isView');
                                echo __('Refresh Authorization'); ?>">
                             <input type="checkbox" id="refreshtoken"
                                    class="mdl-switch__input mdl-color-text--indigo-400"
-                                   name="refreshtoken"/>
+                                   name="refreshtoken" aria-describedby="auth-token-refresh-help"/>
                             <span class="mdl-switch__label"><?php
                                 echo __('Refresh Authorization'); ?></span>
                         </label>
+                        <p id="auth-token-refresh-help" class="sp-auth-token-help"><?php
+                            echo __('On edit, refreshing replaces this token immediately. Update clients that use the previous token.'); ?></p>
                         <?php
                         if ($_getvar('isAdminApp')): ?>
-                            <br>
                             <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
                                    for="no_expiry"
                                    title="<?php
                                    echo __('No Expiration'); ?>">
                                 <input type="checkbox" id="no_expiry"
                                        class="mdl-switch__input mdl-color-text--indigo-400"
-                                       name="no_expiry" <?php
+                                       name="no_expiry" aria-describedby="auth-token-no-expiry-help" <?php
                                 echo $_getvar('isNoExpiry') ? 'checked' : ''; ?>/>
                                 <span class="mdl-switch__label"><?php
                                     echo __('No Expiration'); ?></span>
                             </label>
+                            <p id="auth-token-no-expiry-help" class="sp-auth-token-help"><?php
+                                echo __('The token has no expiry date. Leave the date unchanged or blank.'); ?></p>
                         <?php
                         endif; ?>
                     </td>

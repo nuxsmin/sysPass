@@ -3089,6 +3089,58 @@ body.maintenance {
   }
 }
 
+#box-popup.sp-auth-token-dialog {
+  width: min(100%, 38rem);
+  margin-inline: auto;
+
+  #auth-token-title,
+  .sp-auth-token-help {
+    overflow-wrap: anywhere;
+  }
+
+  .btn-popup-close {
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .popup-data {
+    table-layout: fixed;
+  }
+
+  .popup-data td {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .selectize-dropdown {
+    position: static;
+    width: 100% !important;
+    margin-top: 0;
+  }
+
+  .selectize-dropdown [data-selectable] {
+    overflow-wrap: anywhere;
+  }
+
+  .selectize-input.focus {
+    outline: 2px solid var(--sp-focus);
+    outline-offset: -2px;
+  }
+
+  .sp-auth-token-help {
+    margin: 0 0 var(--sp-space-2);
+    color: var(--sp-muted);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+}
+
+@media (forced-colors: active) {
+  #box-popup.sp-auth-token-dialog .selectize-input.focus {
+    outline-color: Highlight;
+  }
+}
+
 .popup-data {
   width: 100%;
   min-width: 0;

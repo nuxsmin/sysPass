@@ -118,6 +118,10 @@ sysPass.Actions = function (log) {
             return false;
         }
 
+        if ($form.attr("id") === "frmTokens" && $form.attr("aria-busy") === "true") {
+            return true;
+        }
+
         const route = $form.attr("data-action-route") || $form.attr("data-route");
 
         if (!route) {
@@ -171,6 +175,7 @@ sysPass.Actions = function (log) {
      * @param {function} callback.open
      * @param {function} callback.close
      * @param {Element} callback.trigger
+     * @param {boolean} callback.enableEscapeKey
      */
     const showFloatingBox = function (response, callback) {
         response = response || "";
@@ -189,7 +194,7 @@ sysPass.Actions = function (log) {
                 type: "inline"
             },
             closeOnBgClick: false,
-            enableEscapeKey: true,
+            enableEscapeKey: callback?.enableEscapeKey ?? true,
             autoFocusLast: false,
             callbacks: {
                 open: function () {
@@ -211,6 +216,29 @@ sysPass.Actions = function (log) {
                                     $boxPopup.attr("aria-labelledby", $heading.attr("id"));
                                 }
                             }
+                        }
+
+                        if ($boxPopup[0]?.classList?.contains("sp-auth-token-dialog")) {
+                            $boxPopup[0].addEventListener("keydown", function (event) {
+                                if (event.key !== "Escape") {
+                                    return;
+                                }
+
+                                const select = Array.from(this.querySelectorAll("select"))
+                                    .find(field => field.selectize?.isOpen);
+                                event.preventDefault();
+                                event.stopPropagation();
+                                if (select) {
+                                    const control = select.selectize;
+                                    const openOnFocus = control.settings.openOnFocus;
+                                    control.close();
+                                    control.settings.openOnFocus = false;
+                                    control.$control_input[0].focus();
+                                    control.settings.openOnFocus = openOnFocus;
+                                } else if (!this.querySelector('#frmTokens[aria-busy="true"]')) {
+                                    closeFloatingBox();
+                                }
+                            }, true);
                         }
 
                         if (typeof $boxPopup.on === "function") {
@@ -2256,7 +2284,7 @@ sysPass.Actions = function (log) {
                 }
             }
         },
-        save: function ($obj, onSuccess, {canRefresh, refreshPanel, data} = {}) {
+        save: function ($obj, onSuccess, {canRefresh, refreshPanel, data, onError, timeout} = {}) {
             log.info("tabs:save");
 
             tabs.state.update($obj);
@@ -2266,6 +2294,11 @@ sysPass.Actions = function (log) {
             const opts = sysPassApp.requests.getRequestOpts();
             opts.url = ajaxUrl.entrypoint + "?r=" + route;
             opts.method = $obj.data("action-method") || "post";
+            if (onError) {
+                opts.useStructuredErrors = true;
+                opts.preserveFocus = true;
+                opts.timeout = timeout;
+            }
             opts.data = data ?? $obj.serialize();
             opts.data += "&sk=" + sysPassApp.sk.get();
 
@@ -2312,7 +2345,7 @@ sysPass.Actions = function (log) {
                         }, undefined, {canApply: canRefresh, refreshPanel: refreshPanel});
                     }
                 }
-            });
+            }, onError);
         },
         refresh: function ($obj) {
             this.state.update($obj);
@@ -2357,6 +2390,7 @@ sysPass.Actions = function (log) {
                     const $itemDst = $obj.data("item-dst");
 
                     showFloatingBox(json.data.html, {
+                        enableEscapeKey: !$obj.data("action-route")?.startsWith("authToken/"),
                         open: function () {
                             if ($itemDst) {
                                 tabs.state.tab.refresh = false;
@@ -2446,7 +2480,7 @@ sysPass.Actions = function (log) {
         save: function ($obj) {
             log.info("appMgmt:save");
 
-            tabs.save($obj, function (json) {
+            const showResult = function (json) {
                 closeFloatingBox();
 
                 if (json
@@ -2457,6 +2491,45 @@ sysPass.Actions = function (log) {
                 ) {
                     appMgmt.showGeneratedTokenDialog(json.data.token);
                 }
+            };
+
+            if ($obj.attr("id") !== "frmTokens") {
+                tabs.save($obj, showResult);
+                return;
+            }
+
+            if ($obj.attr("aria-busy") === "true") {
+                return;
+            }
+
+            const $password = $obj.find('input[name="pass"]');
+            let data;
+            try {
+                sysPassApp.encryptFormValue($password);
+                data = $obj.serialize();
+            } catch {
+                sysPassApp.msg.error(sysPassApp.config.LANG[1]);
+                return;
+            } finally {
+                $password.val("").removeAttr("data-length data-pass");
+                const textfield = $password[0]?.closest(".mdl-textfield")?.MaterialTextfield;
+                textfield?.checkDirty();
+                textfield?.checkValidity();
+            }
+
+            const $close = $obj.closest?.(".sp-auth-token-dialog")?.find(".btn-popup-close");
+            $close?.prop("disabled", true);
+            $obj.attr("aria-busy", "true");
+            tabs.save($obj, showResult, {
+                data,
+                timeout: 30000,
+                onError: response => {
+                    const message = response?.description || $obj.attr("data-unconfirmed-message");
+                    sysPassApp.msg.error(message || sysPassApp.config.LANG[1], {escapeHtml: true});
+                }
+            }).always(() => {
+                $obj.removeAttr("aria-busy");
+                $close?.prop("disabled", false);
             });
         },
         search: function ($obj) {

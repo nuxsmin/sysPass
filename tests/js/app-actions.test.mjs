@@ -649,6 +649,36 @@ test("appMgmt.save displays generated token once in a DOM-escaped modal on creat
     assert.equal(copyButton.attrs["data-clipboard-target"], ".dialog-token-text");
 });
 
+test("authorization save submits encrypted proof once and clears it while keeping a rejected draft", async function () {
+    const {actions, record} = setup();
+    const form = makeForm({"action-route": "authToken/saveEdit/42"});
+    const password = makeElement();
+    form.attr("id", "frmTokens");
+    password.val("synthetic-proof");
+    form.find = () => password;
+    form.serialize = () => "expire_date=2000-01-01&refreshtoken=on&pass=" + password.val();
+    globalThis.sysPassApp.encryptFormValue = field => field.val("encrypted-synthetic-proof");
+
+    actions.appMgmt.save(form);
+    actions.appMgmt.save(form);
+
+    assert.equal(record.calls.length, 1);
+    const call = record.calls[0];
+    assert.equal(call.opts.data, "expire_date=2000-01-01&refreshtoken=on&pass=encrypted-synthetic-proof&sk=sk");
+    assert.equal(call.opts.useStructuredErrors, true);
+    assert.equal(call.opts.timeout, 30000);
+    assert.equal(password.val(), "");
+    assert.equal(form.attr("aria-busy"), "true");
+
+    call.callbackError({description: "Invalid expiration date"});
+    call.resolve();
+    await Promise.resolve();
+
+    assert.deepEqual(record.errors, ["Invalid expiration date"]);
+    assert.equal(record.magnificClosed, 0);
+    assert.equal(form.attr("aria-busy"), undefined);
+});
+
 test("appMgmt.save closes the form without opening a token modal on metadata-only update", function () {
     const context = setup();
     const $form = makeForm({"action-route": "authToken/saveEdit/42"});

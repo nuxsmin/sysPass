@@ -34,6 +34,14 @@ pattern validation for the six-digit text field. Inline setup currently requires
 scanning the QR code. A manual setup option would address that accessibility
 limitation and needs its own review of secret handling.
 
+In **Access Management → API Authorizations**, keep the User and Action selectors
+searchable and labelled. The open list stays in the dialog's layout so subsequent
+controls remain reachable. Escape first closes the open list. Closing the dialog
+returns focus to its launcher. Submit token passwords using the existing request
+encryption and clear the Password field as soon as the request is prepared.
+A rejected save keeps the non-secret draft so the user can correct it and re-enter
+the password. Keep the token's one-time reveal on a confirmed save response.
+
 ## Reuse existing theme components
 
 The generic error page uses a named region with a heading, a short explanation

@@ -4006,6 +4006,49 @@ body.maintenance #wrap > footer {
   text-align: center;
 }
 
+#box-popup.sp-auth-token-dialog {
+  width: min(100%, 38rem);
+  margin-inline: auto;
+}
+#box-popup.sp-auth-token-dialog #auth-token-title,
+#box-popup.sp-auth-token-dialog .sp-auth-token-help {
+  overflow-wrap: anywhere;
+}
+#box-popup.sp-auth-token-dialog .btn-popup-close {
+  position: relative;
+  flex-shrink: 0;
+}
+#box-popup.sp-auth-token-dialog .popup-data {
+  table-layout: fixed;
+}
+#box-popup.sp-auth-token-dialog .popup-data td {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#box-popup.sp-auth-token-dialog .selectize-dropdown {
+  position: static;
+  width: 100% !important;
+  margin-top: 0;
+}
+#box-popup.sp-auth-token-dialog .selectize-dropdown [data-selectable] {
+  overflow-wrap: anywhere;
+}
+#box-popup.sp-auth-token-dialog .selectize-input.focus {
+  outline: 2px solid var(--sp-focus);
+  outline-offset: -2px;
+}
+#box-popup.sp-auth-token-dialog .sp-auth-token-help {
+  margin: 0 0 var(--sp-space-2);
+  color: var(--sp-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+@media (forced-colors: active) {
+  #box-popup.sp-auth-token-dialog .selectize-input.focus {
+    outline-color: Highlight;
+  }
+}
 .popup-data {
   width: 100%;
   min-width: 0;
