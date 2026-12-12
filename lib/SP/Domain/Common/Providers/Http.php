@@ -54,4 +54,42 @@ final class Http
             );
         }
     }
+
+    public static function getHttpsRedirectUrl(RequestService $request, ?string $applicationUrl): ?string
+    {
+        $authority = $request->getServer('HTTP_HOST');
+        $hasApplicationUrl = $applicationUrl !== null && $applicationUrl !== '';
+        $source = parse_url($hasApplicationUrl ? $applicationUrl : 'http://' . $authority);
+        $host = $source['host'] ?? '';
+        $port = $source['port'] ?? null;
+        $scheme = strtolower($source['scheme'] ?? '');
+        $target = $request->getServer('REQUEST_URI');
+
+        if (!in_array($scheme, ['http', 'https'], true)
+            || (!filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)
+                && !(str_starts_with($host, '[')
+                    && str_ends_with($host, ']')
+                    && filter_var(substr($host, 1, -1), FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)))
+            || isset($source['user']) || isset($source['pass'])
+            || (!$hasApplicationUrl && $authority !== $host . ($port === null ? '' : ':' . $port))
+            || $port === 0
+            || !str_starts_with($target, '/')
+            || preg_match('/[\x00-\x20\x7f]/', $target)
+        ) {
+            return null;
+        }
+
+        $httpsPort = $port === null || $port === 443 || ($scheme === 'http' && $port === 80)
+            ? ''
+            : ':' . $port;
+        $basePath = $hasApplicationUrl ? rtrim($source['path'] ?? '', '/') : '';
+        $requestPath = explode('?', $target, 2)[0];
+
+        // A reverse proxy may strip the configured mount path before forwarding.
+        if ($basePath !== '' && $requestPath !== $basePath && !str_starts_with($requestPath, $basePath . '/')) {
+            $target = $basePath . $target;
+        }
+
+        return 'https://' . $host . $httpsPort . $target;
+    }
 }

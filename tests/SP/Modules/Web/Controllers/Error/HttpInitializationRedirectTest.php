@@ -144,6 +144,27 @@ final class HttpInitializationRedirectTest extends TestCase
     }
 
     #[Test]
+    #[TestWith(['force_https', '/vault', null])]
+    #[TestWith(['force_https_proxy', '', 'https://vault.example:9443/vault'])]
+    public function forceHttpsRedirectsPublicLinkBeforeWebInitialization(
+        string $scenario,
+        string $requestPrefix,
+        ?string $externalBase
+    ): void
+    {
+        $target = '/index.php?r=account/viewLink/syntheticlink&fixture=encoded%2Bvalue';
+        $response = $this->httpGet($requestPrefix . $target, $scenario);
+
+        self::assertSame(302, $response['status']);
+        self::assertSame(
+            ($externalBase ?? 'https://' . self::$hostPort . $requestPrefix) . $target,
+            $response['headers']['location'] ?? ''
+        );
+        self::assertSame('no-store', $response['headers']['cache-control'] ?? '');
+        self::assertSame('', $response['body']);
+    }
+
+    #[Test]
     public function dbConnectionFailureFollowsReal302RedirectToDatabaseConnectionPage(): void
     {
         $hop1 = $this->httpGet('/index.php?r=account/search', 'db_connection_fail');
@@ -577,6 +598,10 @@ $configData->setDatabaseVersion($currentVersion);
 $configData->setConfigVersion($currentVersion);
 $configData->setInstalled(!in_array($scenario, ['uninstalled', 'uninstalled_spanish'], true));
 $configData->setMaintenance($scenario === 'maintenance_loop');
+$configData->setHttpsEnabled(in_array($scenario, ['force_https', 'force_https_proxy'], true));
+if ($scenario === 'force_https_proxy') {
+    $configData->setApplicationUrl('https://vault.example:9443/vault');
+}
 
 $configFileService = new class ($configData) implements ConfigFileService {
     public function __construct(private ConfigDataInterface $data)

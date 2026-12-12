@@ -27,6 +27,7 @@ namespace SP\Tests\Domain\Common\Providers;
 
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\TestCase;
 use SP\Domain\Common\Providers\Http;
@@ -128,5 +129,32 @@ class HttpTest extends TestCase
                 ->method('getServer');
 
         Http::checkHttps($configData, $request);
+    }
+
+    #[Test]
+    #[TestWith(['http-vault.example:80', null, 'https://http-vault.example'])]
+    #[TestWith(['vault.example:8443', null, 'https://vault.example:8443'])]
+    #[TestWith(['[2001:db8::1]:8443', '', 'https://[2001:db8::1]:8443'])]
+    #[TestWith(['internal.example:8080', 'https://vault.example:9443/vault', 'https://vault.example:9443'])]
+    #[TestWith(['internal.example', 'https://vault.example:443/vault', 'https://vault.example'])]
+    #[TestWith(['internal.example', 'https://vault.example:9443/vault', 'https://vault.example:9443/vault', '/index.php?r=account/viewLink/synthetic'])]
+    #[TestWith(['vault.example/other', null, null])]
+    #[TestWith(['vault.example', 'https://user@vault.example', null])]
+    public function buildsAnHttpsRedirectFromAValidAuthority(
+        string $authority,
+        ?string $applicationUrl,
+        ?string $expectedOrigin,
+        string $target = '/vault/index.php?r=account/viewLink/synthetic&value=encoded%2Bfixture'
+    ): void {
+        $request = self::createStub(RequestService::class);
+        $request->method('getServer')->willReturnMap([
+            ['HTTP_HOST', $authority],
+            ['REQUEST_URI', $target],
+        ]);
+
+        self::assertSame(
+            $expectedOrigin === null ? null : $expectedOrigin . $target,
+            Http::getHttpsRedirectUrl($request, $applicationUrl)
+        );
     }
 }

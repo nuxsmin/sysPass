@@ -38,7 +38,6 @@ use SP\Core\ModuleDependencies;
 use SP\Core\ProvidersHelper;
 use SP\Domain\Auth\Dtos\PendingLoginStep;
 use SP\Domain\Common\Providers\Address;
-use SP\Domain\Common\Providers\Http;
 use SP\Domain\Core\Acl\UnauthorizedPageException;
 use SP\Domain\Core\Bootstrap\UriContextInterface;
 use SP\Domain\Core\Context\ContextException;
@@ -235,9 +234,6 @@ final class Init extends HttpModuleBase
 
         // Setup language
         $this->language->setLanguage($isReload);
-
-        // Comprobar si es necesario cambiar a HTTPS
-        Http::checkHttps($this->configData, $this->request);
 
         $partialInit = in_array($controller, self::PARTIAL_INIT, true)
             || ($controller === LogoutController::class && $this->context instanceof Session

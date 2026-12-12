@@ -157,6 +157,16 @@ The current checkout's [`getContent`](../../public/js/app-actions.js) replaces
 in-app Back control. Verify browser history separately for any new or changed
 addressable view.
 
+## Force HTTPS
+
+When Force HTTPS is enabled, the Web router answers plain HTTP with an empty
+302 before module initialization and action dispatch. It keeps the original
+request path and query and uses the configured Application URL authority when
+present. If a reverse proxy strips the configured mount path, the redirect
+restores it. With no Application URL, the redirect uses the validated request
+authority. A public-link visit is recorded only when the HTTPS request reaches
+the public-link handler.
+
 ## Database error recovery
 
 The database connection and table-check error pages use the shared Back button

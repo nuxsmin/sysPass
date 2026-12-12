@@ -44,6 +44,7 @@ use SP\Domain\Common\Attributes\Action;
 use SP\Domain\Common\Dtos\ActionResponse;
 use SP\Domain\Common\Enums\ResponseStatus;
 use SP\Domain\Common\Enums\ResponseType;
+use SP\Domain\Common\Providers\Http;
 use SP\Domain\Core\Bootstrap\BootstrapInterface;
 use SP\Domain\Core\Bootstrap\ModuleInterface;
 use SP\Domain\Core\Exceptions\DuplicatedItemException;
@@ -113,6 +114,19 @@ final class Bootstrap extends BootstrapBase
     {
         return function (Request $request, Response $response) {
             logger('WEB route');
+
+            if ($this->configData->isHttpsEnabled() && !$this->request->isHttps()) {
+                $location = Http::getHttpsRedirectUrl($this->request, $this->configData->getApplicationUrl());
+                $response->header(Header::CACHE_CONTROL->value, 'no-store');
+
+                if ($location === null) {
+                    $response->code(Code::BAD_REQUEST->value);
+
+                    return $response;
+                }
+
+                return $response->redirect($location);
+            }
 
             $controllerClass = self::getClassFor(
                 $this->module->getName(),
