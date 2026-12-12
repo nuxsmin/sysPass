@@ -33,6 +33,7 @@
 use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Core\UI\ThemeIconsInterface;
 use SP\Domain\ItemPreset\Models\ItemPreset;
+use SP\Domain\ItemPreset\Ports\ItemPresetInterface;
 use SP\Modules\Web\Mvc\View\Components\SelectItem;
 use SP\Modules\Web\Mvc\View\TemplateInterface;
 
@@ -41,6 +42,7 @@ use SP\Modules\Web\Html\ContextualHelp;
 use function SP\__;
 
 $preset = $_getvar('preset');
+$isPasswordPreset = $preset->getType() === ItemPresetInterface::ITEM_TYPE_ACCOUNT_PASSWORD;
 ?>
 
 <div id="box-popup">
@@ -160,7 +162,11 @@ $preset = $_getvar('preset');
                             <?= ContextualHelp::render(
                                 'preset-priority-help',
                                 __('Priority'),
-                                __('Assignment priority if values match with others assigned by user, group or profile.')
+                                $isPasswordPreset ? [
+                                    __('A preset is eligible when any selected scope matches your user, primary group, an additional group you belong to, or your profile.'),
+                                    __('sysPass selects the eligible preset with the highest score. The score is the entered priority plus one bonus based on the first filled scope in this order: User (+3), Group (+2), Profile (+1).'),
+                                    __('Avoid equal scores for matching presets. If scores tie, the selected preset can vary.'),
+                                ] : __('Assignment priority if values match with others assigned by user, group or profile.')
                             ) ?>
                         </td>
                         <td class="valField">
@@ -169,7 +175,8 @@ $preset = $_getvar('preset');
                                        type="number" step="1"
                                        pattern="[0-9]{1,3}"
                                        class="mdl-textfield__input mdl-color-text--indigo-400"
-                                       maxlength="3" min="0" max="128"
+                                       maxlength="3" min="<?= ItemPreset::PRIORITY_MIN ?>"
+                                       max="<?= $isPasswordPreset ? ItemPreset::PRIORITY_MAX : 128 ?>"
                                        value="<?php
                                        echo $preset->getPriority(); ?>"/>
                                 <label class="mdl-textfield__label"
@@ -199,11 +206,15 @@ $preset = $_getvar('preset');
                                 <span><?php
                                     echo __('Forced'); ?></span>
                                 <span class="mdl-list__item-sub-title">
-                                    <?php
-                                    echo __('Enforces the values to be set either on creating or updating an item.'); ?>
-                                    <br>
-                                    <?php
-                                    echo __('Values will be merged with the existing ones.'); ?>
+                                    <?php if ($isPasswordPreset): ?>
+                                        <?= __('With Forced on, a password you supply must meet the selected preset’s rules.') ?>
+                                        <?= __('With Forced off, the normal password checks apply.') ?>
+                                        <?= __('Only the selected preset can supply preset rules.') ?>
+                                    <?php else: ?>
+                                        <?= __('Enforces the values to be set either on creating or updating an item.') ?>
+                                        <br>
+                                        <?= __('Values will be merged with the existing ones.') ?>
+                                    <?php endif; ?>
                                 </span>
                             </span>
                                 </li>

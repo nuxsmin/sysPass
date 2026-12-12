@@ -45,6 +45,10 @@ class ItemPreset extends Model implements HydratableModel
 
     public const TABLE = 'ItemPreset';
 
+    // Bounds of the unsigned ItemPreset.priority column.
+    public const PRIORITY_MIN = 0;
+    public const PRIORITY_MAX = 255;
+
     protected ?int    $id            = null;
     protected ?string $type          = null;
     protected ?int    $userId        = null;

@@ -80,14 +80,17 @@ final class ItemsPresetForm extends FormBase implements FormInterface
      */
     protected function analyzeRequestData(): void
     {
+        $type = $this->request->analyzeString('type');
         $itemPresetData = new ItemPreset([
             'id' => $this->itemId > 0 ? $this->itemId : null,
             'userId' => $this->request->analyzeInt('user_id') ?: null,
             'userGroupId' => $this->request->analyzeInt('user_group_id') ?: null,
             'userProfileId' => $this->request->analyzeInt('user_profile_id') ?: null,
             'fixed' => (int)$this->request->analyzeBool('fixed_enabled', false),
-            'priority' => $this->request->analyzeInt('priority', 0),
-            'type' => $this->request->analyzeString('type'),
+            'priority' => $type === ItemPresetInterface::ITEM_TYPE_ACCOUNT_PASSWORD
+                ? $this->parsePasswordPriority()
+                : $this->request->analyzeInt('priority', ItemPreset::PRIORITY_MIN),
+            'type' => $type,
         ]);
 
         switch ($itemPresetData->getType()) {
@@ -108,6 +111,36 @@ final class ItemsPresetForm extends FormBase implements FormInterface
         }
 
         $this->itemPreset = $itemPresetData->dehydrate($preset);
+    }
+
+    /**
+     * @throws ValidationException
+     */
+    private function parsePasswordPriority(): int
+    {
+        $value = $this->request->analyzeArray('priority', static fn(array $values): array => $values) === null
+            ? $this->request->analyzeUnsafeString('priority', '')
+            : null;
+
+        if ($value === '') {
+            return ItemPreset::PRIORITY_MIN;
+        }
+
+        $priority = (int)$value;
+
+        if ($value === null || !preg_match('/\A[+-]?[0-9]+\z/', $value)
+            || $priority < ItemPreset::PRIORITY_MIN || $priority > ItemPreset::PRIORITY_MAX
+        ) {
+            throw new ValidationException(
+                sprintf(
+                    __u('Priority must be a whole number between %d and %d'),
+                    ItemPreset::PRIORITY_MIN,
+                    ItemPreset::PRIORITY_MAX
+                )
+            );
+        }
+
+        return $priority;
     }
 
     /**

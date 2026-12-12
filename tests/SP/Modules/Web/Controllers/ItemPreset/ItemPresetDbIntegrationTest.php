@@ -28,6 +28,7 @@ namespace SP\Tests\Modules\Web\Controllers\ItemPreset;
 
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\MockObject\Exception;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -96,6 +97,7 @@ final class ItemPresetDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertStringContainsString('name="length"', $html);
         self::assertStringContainsString('name="use_numbers_enabled"', $html);
         self::assertStringContainsString('itemPreset/saveCreate', $html);
+        self::assertMatchesRegularExpression('/<input id="priority"[^>]+min="0"\s+max="255"/', $html);
     }
 
     /**
@@ -115,6 +117,67 @@ final class ItemPresetDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertStringContainsString('name="users_view[]"', $html);
         self::assertStringContainsString('name="user_groups_edit[]"', $html);
         self::assertStringContainsString('itemPreset/saveCreate', $html);
+        self::assertMatchesRegularExpression('/<input id="priority"[^>]+min="0"\s+max="128"/', $html);
+    }
+
+    #[Test]
+    #[TestWith(['0', 0])]
+    #[TestWith(['255', 255])]
+    #[TestWith([null, 0])]
+    #[TestWith(['', 0])]
+    public function passwordPriorityBoundariesPersistOnCreateAndEdit(?string $input, int $priority): void
+    {
+        $form = ['type' => ItemPresetInterface::ITEM_TYPE_ACCOUNT_PASSWORD, 'length' => '16'];
+        if ($input !== null) {
+            $form['priority'] = $input;
+        }
+        $create = $this->dispatch(
+            'post',
+            'itemPreset/saveCreate',
+            [],
+            $form + ['user_id' => '1']
+        );
+        $this->assertJsonOk($create, 'Value created');
+        $createdId = (int)$this->fetchValue("SELECT id FROM ItemPreset WHERE type = 'account.password' AND userId = 1");
+        self::assertSame($priority, $this->getItemPresetModel($createdId)->getPriority());
+
+        $edit = $this->dispatch(
+            'post',
+            'itemPreset/saveEdit/'.$this->passwordPresetId,
+            [],
+            $form + ['user_id' => '2']
+        );
+        $this->assertJsonOk($edit, 'Value updated');
+        self::assertSame($priority, $this->getItemPresetModel($this->passwordPresetId)->getPriority());
+        $read = $this->dispatch('get', 'itemPreset/edit/'.$this->passwordPresetId);
+        self::assertMatchesRegularExpression(
+            '/<input id="priority"[^>]+min="0"\s+max="255"[^>]+value="'.$priority.'"/',
+            $this->assertJsonOk($read)['data']['html']
+        );
+    }
+
+    #[Test]
+    #[TestWith(['-1'])]
+    #[TestWith(['256'])]
+    #[TestWith(['2.5'])]
+    #[TestWith(['a25'])]
+    #[TestWith([['25']])]
+    #[TestWith([[['25']]])]
+    public function invalidPasswordPriorityIsRejectedBeforePersistence(string|array $priority): void
+    {
+        $message = 'Priority must be a whole number between 0 and 255';
+        $before = $this->getRowCount('ItemPreset');
+        $form = ['type' => ItemPresetInterface::ITEM_TYPE_ACCOUNT_PASSWORD, 'length' => '16', 'priority' => $priority];
+
+        $create = $this->dispatch('post', 'itemPreset/saveCreate', [], $form + ['user_id' => '1']);
+        $this->assertJsonDenied($create, $message);
+        self::assertSame($before, $this->getRowCount('ItemPreset'));
+
+        $edit = $this->dispatch('post', 'itemPreset/saveEdit/'.$this->passwordPresetId, [], $form + ['user_id' => '2']);
+        $this->assertJsonDenied($edit, $message);
+        $stored = $this->getItemPresetModel($this->passwordPresetId);
+        self::assertSame(7, $stored->getPriority());
+        self::assertSame(12, $stored->hydrate(Password::class)->getLength());
     }
 
     /**
