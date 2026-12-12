@@ -167,6 +167,14 @@ restores it. With no Application URL, the redirect uses the validated request
 authority. A public-link visit is recorded only when the HTTPS request reaches
 the public-link handler.
 
+## Public link credential copy
+
+On the public Account Details page, **Copy Password** writes the password only
+when the visitor activates the button. After a successful write, the page
+reports that the device may retain the password in clipboard history. sysPass
+leaves the clipboard contents in place when the visitor re-masks the password
+or leaves the page.
+
 ## Database error recovery
 
 The database connection and table-check error pages use the shared Back button

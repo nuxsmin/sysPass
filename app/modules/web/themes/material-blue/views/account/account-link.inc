@@ -191,6 +191,12 @@ $accountView = $_getvar('accountData');
                                 aria-label="<?php echo htmlspecialchars(__('Copy Password'), ENT_QUOTES); ?>"
                                 title="<?php echo htmlspecialchars(__('Copy Password'), ENT_QUOTES); ?>"
                                 data-clipboard-target="#password"
+                                data-clipboard-history-note="<?php
+                                echo htmlspecialchars(
+                                    __('Your device may retain the password in clipboard history.'),
+                                    ENT_QUOTES | ENT_SUBSTITUTE,
+                                    'UTF-8'
+                                ); ?>"
                                 data-item-id="<?php
                                 echo $accountView->getId(); ?>"
                                 data-history="0"

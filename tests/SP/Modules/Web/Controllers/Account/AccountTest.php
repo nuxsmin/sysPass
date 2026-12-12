@@ -2390,6 +2390,11 @@ class AccountTest extends IntegrationTestCase
 
         self::assertCount(2, $filter);
         self::assertCount(1, $crawler->filterXPath('//button[@id="btnClipPass" and contains(@class, "sp-btn-primary") and @aria-label]'));
+        self::assertSame(
+            'Your device may retain the password in clipboard history.',
+            $crawler->filterXPath('//div[@id="actions" and @class="public-link"]//button[@id="btnClipPass"]')
+                ->attr('data-clipboard-history-note')
+        );
         self::assertCount(1, $crawler->filterXPath('//input[@id="password" and contains(concat(" ", normalize-space(@class), " "), " passwordfield__no-pki ")]'));
         self::assertCount(1, $crawler->filterXPath('//input[@id="password" and @type="password" and contains(concat(" ", normalize-space(@class), " "), " passwordfield__input-show ")]'));
         self::assertStringNotContainsString('mdl-color--indigo-A200', $output);

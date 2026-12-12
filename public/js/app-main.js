@@ -204,12 +204,18 @@ sysPass.Main = function () {
                 );
         }).on("click", ".clip-pass-icon", function () {
             const $target = $(this.dataset.clipboardTarget);
+            const historyNote = this.dataset.clipboardHistoryNote;
 
             clipboard
-                    .copy($target.val())
+                .copy($target.val())
                 .then(
                     function () {
-                        msg.ok(oPublic.config.LANG[45]);
+                        const confirmation = oPublic.config.LANG[45];
+                        if (historyNote) {
+                            msg.ok(`${confirmation}. ${historyNote}`, {escapeHtml: true});
+                        } else {
+                            msg.ok(confirmation);
+                        }
                     },
                     function (err) {
                         msg.error(oPublic.config.LANG[46]);

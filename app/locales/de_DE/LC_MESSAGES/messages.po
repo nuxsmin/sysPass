@@ -4996,6 +4996,10 @@ msgstr "Abbrechen"
 msgid "Password Copied into Clipboard"
 msgstr "Passwort in die Zwischenablage kopiert"
 
+#: ../../modules/web/themes/material-blue/views/account/account-link.inc:196
+msgid "Your device may retain the password in clipboard history."
+msgstr "Ihr Gerät speichert das Passwort möglicherweise im Verlauf der Zwischenablage."
+
 #: app/resources/strings.js.inc:71
 msgid "Error while copying to clipboard"
 msgstr "Fehler beim Kopieren in die Zwischenablage"

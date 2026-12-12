@@ -64,17 +64,29 @@ test("rejects missing, null and non-string required values", function () {
     assert.equal(getActionResponseData({status: 0, data: {accpass: []}}, "accpass"), undefined);
 });
 
-async function initializePasswordHandlers() {
+async function initializePasswordHandlers({copyFails = false} = {}) {
     const handlers = {};
     const copied = [];
+    const successMessages = [];
+    const errorMessages = [];
     const encrypted = [];
     const redirects = [];
-    const config = {DEBUG: false, LANG: {}, PKI: {AVAILABLE: true, MAX_SIZE: 100, CRYPTO: {encrypt: value => { encrypted.push(value); return `encrypted:${value}`; }}}, BROWSER: {COOKIES_ENABLED: true}, PLUGINS: [], AUTH: {LOGGEDIN: false}, STATUS: {}};
+    const config = {DEBUG: false, LANG: {45: 'Password Copied into Clipboard', 46: 'Unable to copy to clipboard'}, PKI: {AVAILABLE: true, MAX_SIZE: 100, CRYPTO: {encrypt: value => { encrypted.push(value); return `encrypted:${value}`; }}}, BROWSER: {COOKIES_ENABLED: true}, PLUGINS: [], AUTH: {LOGGEDIN: false}, STATUS: {}};
     const configHandler = new Proxy({getConfig: () => config}, {get: (target, name) => target[name] ?? (() => {})});
     globalThis.window = {location: {pathname: '/index.php', protocol: 'http:', host: 'localhost', href: 'http://localhost/index.php'}};
     globalThis.document = {getElementById: () => ({dataset: {pass: 'literal&amp;value'}})};
-    globalThis.toastr = {success() {}, error() {}, warning() {}};
-    globalThis.clipboard = {isSupported: () => true, copy: value => { copied.push(value); return Promise.resolve(); }};
+    globalThis.toastr = {
+        success: message => successMessages.push(message),
+        error: message => errorMessages.push(message),
+        warning() {},
+    };
+    globalThis.clipboard = {
+        isSupported: () => true,
+        copy: value => {
+            copied.push(value);
+            return copyFails ? Promise.reject(new Error('Clipboard write rejected')) : Promise.resolve();
+        },
+    };
     const body = {on(event, selector, handler) { handlers[`${event}:${selector}`] = handler; return this; }};
     globalThis.$ = function (target) {
         if (target === 'body') return body;
@@ -100,7 +112,7 @@ async function initializePasswordHandlers() {
     });
     globalThis.sysPass.Main();
     await new Promise(resolve => setImmediate(resolve));
-    return {handlers, copied, encrypted, redirects};
+    return {handlers, copied, encrypted, redirects, successMessages, errorMessages};
 }
 
 test('Enter submits a no-PKI password field without encrypting its value', async function () {
@@ -139,9 +151,25 @@ test('Enter encrypts a PKI password before submitting its form', async function 
 });
 
 test('copying an input preserves literal HTML entity text', async function () {
-    const {handlers, copied} = await initializePasswordHandlers();
+    const {handlers, copied, successMessages} = await initializePasswordHandlers();
     handlers['click:.clip-pass-icon'].call({dataset: {clipboardTarget: '#password'}});
+    await Promise.resolve();
     assert.deepEqual(copied, ['literal&amp;value']);
+    assert.deepEqual(successMessages, ['Password Copied into Clipboard']);
+});
+
+test('public password copy shows the clipboard history note only on success', async function () {
+    const clipboardHistoryNote = 'Your device may retain the password in clipboard history.';
+    for (const copyFails of [false, true]) {
+        const {handlers, copied, successMessages, errorMessages} = await initializePasswordHandlers({copyFails});
+        assert.deepEqual(successMessages, []);
+        handlers['click:.clip-pass-icon'].call({dataset: {clipboardTarget: '#password', clipboardHistoryNote}});
+        await Promise.resolve();
+
+        assert.deepEqual(copied, ['literal&amp;value']);
+        assert.deepEqual(successMessages, copyFails ? [] : [`Password Copied into Clipboard. ${clipboardHistoryNote}`]);
+        assert.deepEqual(errorMessages, copyFails ? ['Unable to copy to clipboard'] : []);
+    }
 });
 
 test('copying a password field preserves literal HTML entity text', async function () {
