@@ -107,6 +107,18 @@ forced colors. Long user and group names wrap inside grant chips with room
 for the remove control. Check placeholder and disabled chip text in both
 themes when changing these styles.
 
+The Permission Preset dialog uses the shared keyboard tabs. Closing it returns
+focus to the preset menu or the edit action that opened it. Name each grant
+selector by principal type and grant mode. Keep the scope and score explanation
+in Priority help and the Forced behavior beside the switch. On save, accept a
+whole-number priority of 0 through 255. A blank priority defaults to 0.
+If native validation rejects Priority while the grants tab is active, reveal
+General so the browser can focus Priority and show its validation message.
+Allow one Save request at a time and retain the draft on rejection. A confirmed
+save refreshes the originating preset grid with its last requested filter and
+page, including while its tab is hidden. Preserve the active tab, scroll,
+unsubmitted search text, focus outside the grid, and navigation history.
+
 The Material Blue theme uses the MDL label pseudo-element for standard fields.
 For fields with an external or static label, use the shared
 `textfield-focus-underline` mixin on the existing field wrapper. Both use the

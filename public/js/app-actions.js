@@ -89,6 +89,15 @@ sysPass.Actions = function (log) {
 
     let lastPopupTrigger = null;
 
+    const findItemPresetControl = function (table, control) {
+        const rowId = control.closest("tr[data-item-id]")?.dataset.itemId;
+        const route = control.dataset.actionRoute;
+        const replacement = rowId && route
+            ? table?.querySelector(`tr[data-item-id="${CSS.escape(rowId)}"] [data-action-route="${CSS.escape(route)}"]`)
+            : control.id && table?.querySelector("#" + CSS.escape(control.id));
+        return replacement || document.getElementById("menu-tblItemPreset-menu-lower-right");
+    };
+
     const getFocusablePopupElements = function ($boxPopup) {
         if (!$boxPopup || $boxPopup.length === 0 || !$boxPopup[0] || typeof $boxPopup[0].querySelectorAll !== "function") {
             return [];
@@ -103,6 +112,7 @@ sysPass.Actions = function (log) {
         return nodes.filter(function (el) {
             return !el.hasAttribute("disabled")
                 && el.getAttribute("aria-hidden") !== "true"
+                && (!$boxPopup[0].classList?.contains("sp-permission-preset") || el.tabIndex >= 0)
                 && (el.offsetWidth > 0 || el.offsetHeight > 0 || el.getClientRects().length > 0);
         });
     };
@@ -281,7 +291,7 @@ sysPass.Actions = function (log) {
                     sysPassApp.triggers.views.common($boxPopup);
 
                     if (callback !== undefined && typeof callback.open === "function") {
-                        callback.open();
+                        callback.open($boxPopup);
                     }
 
                     if ($boxPopup && $boxPopup.length > 0) {
@@ -2349,7 +2359,7 @@ sysPass.Actions = function (log) {
                         getContent({
                             r: tab.route,
                             tabIndex: tab.index
-                        }, undefined, {canApply: canRefresh, refreshPanel: refreshPanel});
+                        }, undefined, {canApply: canRefresh, refreshPanel});
                     }
                 }
             }, onError);
@@ -2399,7 +2409,27 @@ sysPass.Actions = function (log) {
                     showFloatingBox(json.data.html, {
                         trigger: $obj.data("action-route")?.startsWith("customField/") ? $obj[0] : undefined,
                         enableEscapeKey: !$obj.data("action-route")?.startsWith("authToken/"),
-                        open: function () {
+                        open: function ($popup) {
+                            if ($popup.hasClass("sp-permission-preset")) {
+                                const priority = $popup[0].querySelector("#priority");
+                                const generalTab = $popup[0].querySelector("#permission-general-tab");
+                                priority.addEventListener("invalid", () => {
+                                    // Reveal the field before native validation focuses it.
+                                    if (generalTab.getAttribute("aria-selected") === "false") {
+                                        generalTab.click();
+                                    }
+                                });
+                                const menuButtonId = $obj.closest("[role='menu']").attr("for");
+                                if (menuButtonId) {
+                                    lastPopupTrigger = document.getElementById(menuButtonId);
+                                } else {
+                                    const opener = $obj[0];
+                                    lastPopupTrigger = opener.isConnected ? opener : findItemPresetControl(
+                                        document.getElementById("data-table-tblItemPreset"), opener
+                                    );
+                                }
+                                opts.preserveFocus = true;
+                            }
                             if ($itemDst) {
                                 tabs.state.tab.refresh = false;
                             }
@@ -2540,6 +2570,41 @@ sysPass.Actions = function (log) {
                     $obj.removeAttr("aria-busy");
                     save.disabled = false;
                     if (form.isConnected && restoreFocus && document.activeElement === document.body) {
+                        save.focus();
+                    }
+                });
+                return;
+            }
+
+            const permissionDialog = $obj.closest(".sp-permission-preset")[0];
+            if (permissionDialog) {
+                if ($obj.attr("aria-busy") === "true") {
+                    return;
+                }
+
+                const form = $obj[0];
+                const save = permissionDialog.querySelector('button[form="frmItemPreset"]');
+                const restoreSaveFocus = document.activeElement === save;
+                const $search = $("#frmSearchItemPreset");
+                $obj.attr("aria-busy", "true");
+                save.disabled = true;
+
+                tabs.save($obj, () => {
+                    if (form.isConnected) {
+                        closeFloatingBox();
+                    }
+                    if ($search[0]?.isConnected) {
+                        const criteria = itemPresetGridReads.get($search[0])?.data
+                            ?? new URLSearchParams(Array.from(
+                                $search[0].querySelectorAll("input[name]"),
+                                input => [input.name, input.defaultValue]
+                            )).toString();
+                        grid.search($search, criteria);
+                    }
+                }, {canRefresh: () => false}).always(() => {
+                    $obj.removeAttr("aria-busy");
+                    save.disabled = false;
+                    if (form.isConnected && restoreSaveFocus && document.activeElement === document.body) {
                         save.focus();
                     }
                 });
@@ -2880,6 +2945,7 @@ sysPass.Actions = function (log) {
      */
     const userGridReads = new WeakMap();
     const customFieldGridReads = new WeakMap();
+    const itemPresetGridReads = new WeakMap();
     const grid = {
         search: function ($obj, submittedData = $obj.serialize()) {
             log.info("grid:search");
@@ -2963,6 +3029,49 @@ sysPass.Actions = function (log) {
                         findReplacement(focused)?.focus({preventScroll: true});
                     }
                 }, showError);
+                return;
+            }
+
+            if ($obj[0]?.id === "frmSearchItemPreset") {
+                const form = $obj[0];
+                const table = $target[0];
+                const read = {data: submittedData};
+                itemPresetGridReads.set(form, read);
+                const isCurrent = () => form.isConnected && table.isConnected && itemPresetGridReads.get(form) === read;
+                opts.beforeApply = isCurrent;
+                opts.updateTheme = false;
+                sysPassApp.requests.getActionCall(opts, function (json) {
+                    if (json?.status !== 0 || typeof json.data?.html !== "string") {
+                        sysPassApp.msg.error(json?.description || sysPassApp.config.LANG[1]);
+                        return;
+                    }
+                    const focused = document.activeElement;
+                    const scroller = table.querySelector(".sp-table-scroll");
+                    const $markup = $("<div>").append($.parseHTML(json.data.html));
+                    const incomingScroller = $markup.children(".sp-table-scroll")[0];
+                    const keepScroller = scroller && incomingScroller;
+                    const restoreFocus = table.contains(focused) && (!keepScroller || focused !== scroller);
+                    const restoreOpener = table.contains(lastPopupTrigger);
+                    if (keepScroller) {
+                        // Keep the scrolling box mounted even when its tab is hidden.
+                        $(scroller).html(incomingScroller.innerHTML);
+                        $(scroller).siblings().remove();
+                        $(scroller).after($markup.children().not(incomingScroller));
+                    } else {
+                        $target.empty().append($markup.contents());
+                    }
+                    if (restoreOpener) {
+                        lastPopupTrigger = findItemPresetControl(table, lastPopupTrigger);
+                    }
+                    sysPassApp.theme.ajax.complete(true);
+                    if (restoreFocus) {
+                        findItemPresetControl(table, focused)?.focus({preventScroll: true});
+                    }
+                }, () => {
+                    if (isCurrent()) {
+                        sysPassApp.msg.error(sysPassApp.config.LANG[1]);
+                    }
+                });
                 return;
             }
 

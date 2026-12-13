@@ -21,6 +21,17 @@ Set `SP_UI_STABILIZATION_SCREENSHOTS=1` to capture synthetic views under
 `/tmp/syspass-stabilization/`. Browser zoom can be skipped by headless Chromium;
 the CSS scaling check is not a substitute for testing real browser zoom.
 
+Run the Permission Preset save and refresh checks with both theme palettes:
+
+```sh
+TESTS_UI_ENABLED=true SP_UI_TIER=B SP_UI_MANUAL_CHECKS=1 \
+  SP_UI_SPECS=itemPresetRefresh.manual.spec.ts ./scripts/ui-smoke.sh
+```
+
+The fixture exercises hidden Priority validation, grant retention, duplicate
+submission, rejection and retry, filtered pagination, focus across delayed
+grid updates, and in-app Back.
+
 Run the Information tab checks on a fresh synthetic instance with the
 following selection.
 

@@ -45,6 +45,7 @@ use function SP\__;
         <td class="valField">
             <div class="account-permissions">
                 <div class="tag-list-box">
+                    <label class="sp-sr-only" for="users_view"><?= __('Users') . ' - ' . __('View') ?></label>
                     <select id="users_view" name="users_view[]"
                             multiple="multiple"
                             class="select-box-tags">
@@ -65,13 +66,14 @@ use function SP\__;
                         endforeach; ?>
                     </select>
 
-                    <i class="material-icons select-icon"
+                    <i class="material-icons select-icon" aria-hidden="true"
                        title="<?php
                        echo __('View'); ?>"><?php
                         echo $icons->view()->getIcon(); ?></i>
                 </div>
 
                 <div class="tag-list-box">
+                    <label class="sp-sr-only" for="users_edit"><?= __('Users') . ' - ' . __('Edit') ?></label>
                     <select id="users_edit" name="users_edit[]"
                             multiple="multiple"
                             class="select-box-tags">
@@ -92,7 +94,7 @@ use function SP\__;
                         endforeach; ?>
                     </select>
 
-                    <i class="material-icons select-icon"
+                    <i class="material-icons select-icon" aria-hidden="true"
                        title="<?php
                        echo __('Edit'); ?>"><?php
                         echo $icons->edit()->getIcon(); ?></i>
@@ -107,6 +109,7 @@ use function SP\__;
         <td class="valField">
             <div class="account-permissions">
                 <div class="tag-list-box">
+                    <label class="sp-sr-only" for="user_groups_view"><?= __('Groups') . ' - ' . __('View') ?></label>
                     <select id="user_groups_view" name="user_groups_view[]"
                             multiple="multiple"
                             class="select-box-tags">
@@ -127,13 +130,14 @@ use function SP\__;
                         endforeach; ?>
                     </select>
 
-                    <i class="material-icons select-icon"
+                    <i class="material-icons select-icon" aria-hidden="true"
                        title="<?php
                        echo __('View'); ?>"><?php
                         echo $icons->view()->getIcon(); ?></i>
                 </div>
 
                 <div class="tag-list-box">
+                    <label class="sp-sr-only" for="user_groups_edit"><?= __('Groups') . ' - ' . __('Edit') ?></label>
                     <select id="user_groups_edit" name="user_groups_edit[]"
                             multiple="multiple"
                             class="select-box-tags">
@@ -154,7 +158,7 @@ use function SP\__;
                         endforeach; ?>
                     </select>
 
-                    <i class="material-icons select-icon"
+                    <i class="material-icons select-icon" aria-hidden="true"
                        title="<?php
                        echo __('Edit'); ?>"><?php
                         echo $icons->edit()->getIcon(); ?></i>

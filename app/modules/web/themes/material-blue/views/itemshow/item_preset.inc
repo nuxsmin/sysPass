@@ -43,31 +43,49 @@ use function SP\__;
 
 $preset = $_getvar('preset');
 $isPasswordPreset = $preset->getType() === ItemPresetInterface::ITEM_TYPE_ACCOUNT_PASSWORD;
+$isPermissionPreset = $preset->getType() === ItemPresetInterface::ITEM_TYPE_ACCOUNT_PERMISSION;
 ?>
 
-<div id="box-popup">
+<div id="box-popup"<?php if ($isPermissionPreset): ?> class="sp-permission-preset" aria-labelledby="permission-preset-title"<?php endif; ?>>
+    <?php if ($isPermissionPreset): ?>
+    <h2 class="center">
+        <span id="permission-preset-title"><?= htmlspecialchars(
+            $_getvar('isView') ? __('View Permission Preset')
+            : ($preset->getId() ? __('Edit Permission Preset') : __('New Permission Preset')),
+            ENT_QUOTES
+        ) ?></span>
+        <button type="button" class="btn-popup-close mdl-button mdl-js-button mdl-button--icon"
+                aria-label="<?= htmlspecialchars(__('Close'), ENT_QUOTES) ?>">
+            <i class="material-icons" aria-hidden="true">close</i>
+        </button>
+    </h2>
+    <?php else: ?>
     <h2 class="center"><?php
         echo $_getvar('header'); ?><i
                 class="btn-popup-close material-icons">close</i></h2>
+    <?php endif; ?>
 
-    <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect">
-        <div class="mdl-tabs__tab-bar">
-            <a href="#general-panel"
-               class="mdl-tabs__tab is-active"><?php
-                echo __('General'); ?></a>
-            <a href="#presets-panel"
-               class="mdl-tabs__tab"><?php
-                echo $_getvar('presetName'); ?></a>
-        </div>
-
+    <div class="mdl-tabs<?= $isPermissionPreset ? '' : ' mdl-js-tabs mdl-js-ripple-effect' ?>">
         <form method="post" name="frmItemPreset" id="frmItemPreset"
               class="form-action"
+              <?php if ($isPermissionPreset): ?>data-tab-set<?php endif; ?>
               data-onsubmit="appMgmt/save"
               data-action-route="<?php
               echo $_getvar('route', ''); ?>"
               data-hash="">
 
-            <div class="mdl-tabs__panel is-active" id="general-panel">
+            <div class="mdl-tabs__tab-bar"<?php if ($isPermissionPreset): ?>
+                 data-tab-list role="tablist" aria-labelledby="permission-preset-title"<?php endif; ?>>
+                <a href="#general-panel" class="mdl-tabs__tab is-active"<?php if ($isPermissionPreset): ?>
+                   id="permission-general-tab" role="tab" aria-controls="general-panel" aria-selected="true" tabindex="0"<?php endif; ?>>
+                    <?= __('General') ?></a>
+                <a href="#presets-panel" class="mdl-tabs__tab"<?php if ($isPermissionPreset): ?>
+                   id="permission-grants-tab" role="tab" aria-controls="presets-panel" aria-selected="false" tabindex="-1"<?php endif; ?>>
+                    <?= $_getvar('presetName') ?></a>
+            </div>
+
+            <div class="mdl-tabs__panel is-active" id="general-panel"<?php if ($isPermissionPreset): ?>
+                 role="tabpanel" aria-labelledby="permission-general-tab"<?php endif; ?>>
                 <table class="popup-data">
                     <tbody>
                     <tr>
@@ -162,7 +180,7 @@ $isPasswordPreset = $preset->getType() === ItemPresetInterface::ITEM_TYPE_ACCOUN
                             <?= ContextualHelp::render(
                                 'preset-priority-help',
                                 __('Priority'),
-                                $isPasswordPreset ? [
+                                ($isPasswordPreset || $isPermissionPreset) ? [
                                     __('A preset is eligible when any selected scope matches your user, primary group, an additional group you belong to, or your profile.'),
                                     __('sysPass selects the eligible preset with the highest score. The score is the entered priority plus one bonus based on the first filled scope in this order: User (+3), Group (+2), Profile (+1).'),
                                     __('Avoid equal scores for matching presets. If scores tie, the selected preset can vary.'),
@@ -176,7 +194,7 @@ $isPasswordPreset = $preset->getType() === ItemPresetInterface::ITEM_TYPE_ACCOUN
                                        pattern="[0-9]{1,3}"
                                        class="mdl-textfield__input mdl-color-text--indigo-400"
                                        maxlength="3" min="<?= ItemPreset::PRIORITY_MIN ?>"
-                                       max="<?= $isPasswordPreset ? ItemPreset::PRIORITY_MAX : 128 ?>"
+                                       max="<?= ($isPasswordPreset || $isPermissionPreset) ? ItemPreset::PRIORITY_MAX : 128 ?>"
                                        value="<?php
                                        echo $preset->getPriority(); ?>"/>
                                 <label class="mdl-textfield__label"
@@ -197,6 +215,7 @@ $isPasswordPreset = $preset->getType() === ItemPresetInterface::ITEM_TYPE_ACCOUN
                                             <input type="checkbox"
                                                    id="fixed_enabled"
                                                    class="mdl-switch__input"
+                                                   <?php if ($isPermissionPreset): ?>aria-describedby="permission-preset-forced-description"<?php endif; ?>
                                                    name="fixed_enabled" <?php
                                             echo $preset->getFixed() ? 'checked' : ''; ?>/>
                                         </label>
@@ -205,11 +224,15 @@ $isPasswordPreset = $preset->getType() === ItemPresetInterface::ITEM_TYPE_ACCOUN
                                     <span class="mdl-list__item-primary-content">
                                 <span><?php
                                     echo __('Forced'); ?></span>
-                                <span class="mdl-list__item-sub-title">
+                                <span class="mdl-list__item-sub-title"<?php if ($isPermissionPreset): ?>
+                                      id="permission-preset-forced-description"<?php endif; ?>>
                                     <?php if ($isPasswordPreset): ?>
                                         <?= __('With Forced on, a password you supply must meet the selected preset’s rules.') ?>
                                         <?= __('With Forced off, the normal password checks apply.') ?>
                                         <?= __('Only the selected preset can supply preset rules.') ?>
+                                    <?php elseif ($isPermissionPreset): ?>
+                                        <?= __('The selected preset fills in grants on the New Account form.') ?>
+                                        <?= __('With Forced on, sysPass applies those grants when you save a new or changed account. A preset grant can change the View or Edit permission for a user or group already listed.') ?>
                                     <?php else: ?>
                                         <?= __('Enforces the values to be set either on creating or updating an item.') ?>
                                         <br>
@@ -225,7 +248,8 @@ $isPasswordPreset = $preset->getType() === ItemPresetInterface::ITEM_TYPE_ACCOUN
                 </table>
             </div>
 
-            <div class="mdl-tabs__panel" id="presets-panel">
+            <div class="mdl-tabs__panel" id="presets-panel"<?php if ($isPermissionPreset): ?>
+                 role="tabpanel" aria-labelledby="permission-grants-tab" hidden<?php endif; ?>>
                 <?php
                 if ($_getvar('typeTemplate')) : include $this->includeTemplate(
                     $_getvar('typeTemplate'),

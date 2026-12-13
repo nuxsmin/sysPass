@@ -3176,6 +3176,80 @@ body.maintenance {
   }
 }
 
+#box-popup.sp-permission-preset {
+  .btn-popup-close {
+    flex-shrink: 0;
+  }
+
+  .mdl-tabs__tab-bar {
+    height: auto;
+    overflow: visible;
+  }
+
+  .mdl-tabs__tab {
+    flex: 0 1 auto;
+    min-width: 0;
+    height: auto;
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    padding-block: var(--sp-space-2);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+  }
+
+  .popup-data {
+    table-layout: fixed;
+  }
+
+  .popup-data td.descField,
+  .popup-data td.valField {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .mdl-list {
+    margin: 0;
+    padding: 0;
+  }
+
+  .mdl-list__item--two-line {
+    height: auto;
+    align-items: flex-start;
+    padding-inline: 0;
+    gap: var(--sp-space-2);
+  }
+
+  .mdl-switch__box {
+    flex-shrink: 0;
+  }
+
+  .mdl-list__item-primary-content {
+    min-width: 0;
+    height: auto;
+  }
+
+  .mdl-list__item-sub-title {
+    color: var(--sp-muted);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .selectize-input {
+    max-width: 100%;
+  }
+
+  select.select-box {
+    min-width: 0;
+  }
+
+  .selectize-input input::placeholder {
+    color: var(--sp-muted);
+    opacity: 1;
+  }
+}
+
 .popup-data {
   width: 100%;
   min-width: 0;

@@ -87,8 +87,11 @@ final class ItemsPresetForm extends FormBase implements FormInterface
             'userGroupId' => $this->request->analyzeInt('user_group_id') ?: null,
             'userProfileId' => $this->request->analyzeInt('user_profile_id') ?: null,
             'fixed' => (int)$this->request->analyzeBool('fixed_enabled', false),
-            'priority' => $type === ItemPresetInterface::ITEM_TYPE_ACCOUNT_PASSWORD
-                ? $this->parsePasswordPriority()
+            'priority' => in_array($type, [
+                ItemPresetInterface::ITEM_TYPE_ACCOUNT_PASSWORD,
+                ItemPresetInterface::ITEM_TYPE_ACCOUNT_PERMISSION,
+            ], true)
+                ? $this->parsePriority()
                 : $this->request->analyzeInt('priority', ItemPreset::PRIORITY_MIN),
             'type' => $type,
         ]);
@@ -116,7 +119,7 @@ final class ItemsPresetForm extends FormBase implements FormInterface
     /**
      * @throws ValidationException
      */
-    private function parsePasswordPriority(): int
+    private function parsePriority(): int
     {
         $value = $this->request->analyzeArray('priority', static fn(array $values): array => $values) === null
             ? $this->request->analyzeUnsafeString('priority', '')

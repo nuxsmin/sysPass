@@ -4078,6 +4078,66 @@ body.maintenance #wrap > footer {
     outline-color: Highlight;
   }
 }
+#box-popup.sp-permission-preset .btn-popup-close {
+  flex-shrink: 0;
+}
+#box-popup.sp-permission-preset .mdl-tabs__tab-bar {
+  height: auto;
+  overflow: visible;
+}
+#box-popup.sp-permission-preset .mdl-tabs__tab {
+  flex: 0 1 auto;
+  min-width: 0;
+  height: auto;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding-block: var(--sp-space-2);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+#box-popup.sp-permission-preset .popup-data {
+  table-layout: fixed;
+}
+#box-popup.sp-permission-preset .popup-data td.descField,
+#box-popup.sp-permission-preset .popup-data td.valField {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#box-popup.sp-permission-preset .mdl-list {
+  margin: 0;
+  padding: 0;
+}
+#box-popup.sp-permission-preset .mdl-list__item--two-line {
+  height: auto;
+  align-items: flex-start;
+  padding-inline: 0;
+  gap: var(--sp-space-2);
+}
+#box-popup.sp-permission-preset .mdl-switch__box {
+  flex-shrink: 0;
+}
+#box-popup.sp-permission-preset .mdl-list__item-primary-content {
+  min-width: 0;
+  height: auto;
+}
+#box-popup.sp-permission-preset .mdl-list__item-sub-title {
+  color: var(--sp-muted);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#box-popup.sp-permission-preset .selectize-input {
+  max-width: 100%;
+}
+#box-popup.sp-permission-preset select.select-box {
+  min-width: 0;
+}
+#box-popup.sp-permission-preset .selectize-input input::placeholder {
+  color: var(--sp-muted);
+  opacity: 1;
+}
+
 .popup-data {
   width: 100%;
   min-width: 0;

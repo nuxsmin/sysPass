@@ -117,7 +117,47 @@ final class ItemPresetDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertStringContainsString('name="users_view[]"', $html);
         self::assertStringContainsString('name="user_groups_edit[]"', $html);
         self::assertStringContainsString('itemPreset/saveCreate', $html);
-        self::assertMatchesRegularExpression('/<input id="priority"[^>]+min="0"\s+max="128"/', $html);
+        self::assertMatchesRegularExpression('/<input id="priority"[^>]+min="0"\s+max="255"/', $html);
+        self::assertStringContainsString('role="tablist"', $html);
+        self::assertStringContainsString('aria-label="Close"', $html);
+    }
+
+    #[Test]
+    #[TestWith([null, 0])]
+    #[TestWith(['', 0])]
+    #[TestWith(['0', 0])]
+    #[TestWith(['255', 255])]
+    #[TestWith(['-1', null])]
+    #[TestWith(['256', null])]
+    #[TestWith(['2.5', null])]
+    #[TestWith(['a25', null])]
+    #[TestWith([['25'], null])]
+    public function permissionPriorityValidatesBeforeCreateAndEdit(string|array|null $input, ?int $expected): void
+    {
+        $form = ['type' => ItemPresetInterface::ITEM_TYPE_ACCOUNT_PERMISSION, 'users_view' => ['4']];
+        if ($input !== null) {
+            $form['priority'] = $input;
+        }
+        $count = $this->getRowCount('ItemPreset');
+        $create = $this->dispatch('post', 'itemPreset/saveCreate', [], $form + ['user_id' => '1']);
+        $edit = $this->dispatch('post', 'itemPreset/saveEdit/'.$this->permissionPresetId, [], $form + ['user_id' => '3']);
+        $stored = $this->getItemPresetModel($this->permissionPresetId);
+        if ($expected === null) {
+            $message = 'Priority must be a whole number between 0 and 255';
+            $this->assertJsonDenied($create, $message);
+            $this->assertJsonDenied($edit, $message);
+            self::assertSame($count, $this->getRowCount('ItemPreset'));
+            self::assertSame(7, $stored->getPriority());
+            self::assertSame([2], $stored->hydrate(AccountPermission::class)->getUsersView());
+            return;
+        }
+        $this->assertJsonOk($create, 'Value created');
+        $this->assertJsonOk($edit, 'Value updated');
+        $createdId = (int)$this->fetchValue("SELECT id FROM ItemPreset WHERE type = 'account.permission' AND userId = 1");
+        self::assertGreaterThan(0, $createdId);
+        self::assertSame($expected, $this->getItemPresetModel($createdId)->getPriority());
+        self::assertSame($expected, $stored->getPriority());
+        self::assertSame([4], $stored->hydrate(AccountPermission::class)->getUsersView());
     }
 
     #[Test]
