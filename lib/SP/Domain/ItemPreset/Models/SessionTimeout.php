@@ -36,13 +36,16 @@ use SP\Domain\Common\Providers\Address;
  */
 readonly class SessionTimeout
 {
+    public const MIN_TIMEOUT = 0;
+    public const MAX_TIMEOUT = 604800;
+
     private string $address;
     private string $mask;
 
     /**
      * SessionTimeout constructor.
      *
-     * @param string $address IP address and/or mask
+     * @param string $address IPv4 address with an optional dotted mask or CIDR prefix
      * @param int $timeout Timeout in seconds
      *
      * @throws InvalidArgumentException
@@ -55,10 +58,13 @@ readonly class SessionTimeout
         $this->mask = $this->parseMask($parse);
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     private function parseMask(array $parse): string
     {
         if (isset($parse['cidr'])) {
-            return Address::cidrToDec($parse['cidr']);
+            return Address::cidrToDec((int)$parse['cidr']);
         } elseif (isset($parse['mask'])) {
             return $parse['mask'];
         } else {
@@ -79,5 +85,10 @@ readonly class SessionTimeout
     public function getTimeout(): int
     {
         return $this->timeout;
+    }
+
+    public function isTimeoutInRange(): bool
+    {
+        return $this->timeout >= self::MIN_TIMEOUT && $this->timeout <= self::MAX_TIMEOUT;
     }
 }

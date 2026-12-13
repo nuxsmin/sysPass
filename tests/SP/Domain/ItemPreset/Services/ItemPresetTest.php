@@ -32,7 +32,10 @@ use PHPUnit\Framework\MockObject\MockObject;
 use SP\Domain\Common\Services\ServiceException;
 use SP\Domain\Core\Exceptions\ConstraintException;
 use SP\Domain\Core\Exceptions\QueryException;
+use SP\Domain\ItemPreset\Exceptions\ItemPresetException;
 use SP\Domain\ItemPreset\Models\ItemPreset as ItemPresetModel;
+use SP\Domain\ItemPreset\Models\SessionTimeout;
+use SP\Domain\ItemPreset\Ports\ItemPresetInterface;
 use SP\Domain\ItemPreset\Ports\ItemPresetRepository;
 use SP\Domain\ItemPreset\Services\ItemPreset;
 use SP\Domain\Core\Exceptions\NoSuchItemException;
@@ -107,6 +110,39 @@ class ItemPresetTest extends UnitaryTestCase
             ->willReturn(new QueryResult(null, 0, 100));
 
         $this->assertEquals(100, $this->itemPreset->create($itemPreset));
+    }
+
+    #[Test]
+    public function createRejectsAnOutOfRangeTimeoutBeforeCallingTheRepository(): void
+    {
+        $preset = ItemPresetDataGenerator::factory()
+            ->buildItemPresetData(new SessionTimeout('192.0.2.10', 604801))
+            ->mutate(['type' => ItemPresetInterface::ITEM_TYPE_SESSION_TIMEOUT]);
+
+        $this->itemPresetRepository->expects(self::never())->method('create');
+        $this->expectException(ItemPresetException::class);
+        $this->expectExceptionCode(71701);
+        $this->expectExceptionMessage('Timeout must be a whole number between 0 and 604800');
+
+        $this->itemPreset->create($preset);
+    }
+
+    #[Test]
+    public function updateReportsWhenTheLegacyPresetChangedBeforeSaving(): void
+    {
+        $stored = ItemPresetDataGenerator::factory()
+            ->buildItemPresetData(new SessionTimeout('192.0.2.10', 604801))
+            ->mutate(['id' => 100, 'type' => ItemPresetInterface::ITEM_TYPE_SESSION_TIMEOUT]);
+        $draft = $stored->mutate(['priority' => 8]);
+
+        $this->itemPresetRepository->expects(self::once())->method('getById')
+            ->with(100)->willReturn(new QueryResult([$stored]));
+        $this->itemPresetRepository->expects(self::once())->method('update')->with($draft, $stored)->willReturn(0);
+        $this->expectException(ItemPresetException::class);
+        $this->expectExceptionCode(71702);
+        $this->expectExceptionMessage('The preset changed. Reopen it and try again.');
+
+        $this->itemPreset->update($draft);
     }
 
     /**

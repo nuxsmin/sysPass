@@ -30,6 +30,8 @@ use PHPUnit\Framework\Attributes\Test;
 use SP\Domain\Core\Dtos\ItemSearchDto;
 use SP\Domain\Core\Exceptions\ConstraintException;
 use SP\Domain\ItemPreset\Models\ItemPreset as ItemPresetModel;
+use SP\Domain\ItemPreset\Models\SessionTimeout;
+use SP\Domain\ItemPreset\Ports\ItemPresetInterface;
 use SP\Infrastructure\ItemPreset\Repositories\ItemPreset;
 use SP\Tests\DatabaseRepositoryTestCase;
 use SP\Tests\Generators\ItemPresetDataGenerator;
@@ -114,6 +116,28 @@ final class ItemPresetDbTest extends DatabaseRepositoryTestCase
             $preset->getHash(),
             $this->fetchValue('SELECT hash FROM ItemPreset WHERE id = 1')
         );
+    }
+
+    #[Test]
+    public function conditionalUpdateRejectsAStaleLegacyTimeoutEdit(): void
+    {
+        $legacy = $this->itemPresetModel(ItemPresetInterface::ITEM_TYPE_SESSION_TIMEOUT, 3, 7)
+            ->dehydrate(new SessionTimeout('192.0.2.10', 604801));
+        $id = $this->itemPreset->create($legacy)->getLastId();
+        $snapshot = $this->itemPreset->getById($id)->getData(ItemPresetModel::class);
+        $draft = $snapshot->mutate(['priority' => 8]);
+
+        $changed = $snapshot->mutate(['fixed' => 1]);
+        self::assertSame(1, $this->itemPreset->update($changed));
+        self::assertSame(0, $this->itemPreset->update($draft, $snapshot));
+        self::assertSame(1, $this->itemPreset->getById($id)->getData(ItemPresetModel::class)->getFixed());
+
+        $corrected = $changed->dehydrate(new SessionTimeout('192.0.2.10', 60));
+        self::assertSame(1, $this->itemPreset->update($corrected));
+        self::assertSame(0, $this->itemPreset->update($draft, $changed));
+        $stored = $this->itemPreset->getById($id)->getData(ItemPresetModel::class);
+        self::assertSame(60, $stored->hydrate(SessionTimeout::class)->getTimeout());
+        self::assertSame(7, $stored->getPriority());
     }
 
     private function itemPresetModel(

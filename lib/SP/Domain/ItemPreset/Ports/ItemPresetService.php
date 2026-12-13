@@ -29,6 +29,7 @@ use SP\Domain\Common\Services\ServiceException;
 use SP\Domain\Core\Dtos\ItemSearchDto;
 use SP\Domain\Core\Exceptions\ConstraintException;
 use SP\Domain\Core\Exceptions\QueryException;
+use SP\Domain\ItemPreset\Exceptions\ItemPresetException;
 use SP\Domain\ItemPreset\Models\ItemPreset as ItemPresetModel;
 use SP\Domain\Core\Exceptions\NoSuchItemException;
 use SP\Domain\Database\Dtos\QueryResult;
@@ -43,12 +44,15 @@ interface ItemPresetService
     /**
      * @throws ConstraintException
      * @throws QueryException
+     * @throws ItemPresetException
      */
     public function create(ItemPresetModel $itemPreset): int;
 
     /**
      * @throws ConstraintException
      * @throws QueryException
+     * @throws NoSuchItemException
+     * @throws ItemPresetException
      */
     public function update(ItemPresetModel $itemPreset): int;
 

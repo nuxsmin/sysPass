@@ -34,7 +34,10 @@ use SP\Domain\Core\Dtos\ItemSearchDto;
 use SP\Domain\Core\Events\EventDispatcherInterface;
 use SP\Domain\Core\Exceptions\ConstraintException;
 use SP\Domain\Core\Exceptions\QueryException;
+use SP\Domain\ItemPreset\Exceptions\ItemPresetException;
 use SP\Domain\ItemPreset\Models\ItemPreset as ItemPresetModel;
+use SP\Domain\ItemPreset\Models\SessionTimeout;
+use SP\Domain\ItemPreset\Ports\ItemPresetInterface;
 use SP\Domain\ItemPreset\Ports\ItemPresetRepository;
 use SP\Domain\ItemPreset\Ports\ItemPresetService;
 use SP\Domain\Core\Exceptions\NoSuchItemException;
@@ -62,19 +65,53 @@ final class ItemPreset extends Service implements ItemPresetService
     /**
      * @throws ConstraintException
      * @throws QueryException
+     * @throws ItemPresetException
      */
     public function create(ItemPresetModel $itemPreset): int
     {
+        if ($this->getOutOfRangeTimeout($itemPreset) !== null) {
+            throw ItemPresetException::invalidTimeout();
+        }
+
         return $this->itemPresetRepository->create($itemPreset)->getLastId();
     }
 
     /**
      * @throws ConstraintException
      * @throws QueryException
+     * @throws NoSuchItemException
+     * @throws ItemPresetException
      */
     public function update(ItemPresetModel $itemPreset): int
     {
-        return $this->itemPresetRepository->update($itemPreset);
+        $timeout = $this->getOutOfRangeTimeout($itemPreset);
+        if ($timeout === null) {
+            return $this->itemPresetRepository->update($itemPreset);
+        }
+
+        $stored = $this->getById($itemPreset->getId() ?? 0);
+        if ($this->getOutOfRangeTimeout($stored) !== $timeout) {
+            throw ItemPresetException::invalidTimeout();
+        }
+
+        // Save only against the row used to approve the legacy exception.
+        $updated = $this->itemPresetRepository->update($itemPreset, $stored);
+        if ($updated === 0) {
+            throw ItemPresetException::presetChanged();
+        }
+
+        return $updated;
+    }
+
+    private function getOutOfRangeTimeout(ItemPresetModel $itemPreset): ?int
+    {
+        if ($itemPreset->getType() !== ItemPresetInterface::ITEM_TYPE_SESSION_TIMEOUT) {
+            return null;
+        }
+
+        $timeout = $itemPreset->hydrate(SessionTimeout::class);
+
+        return $timeout !== null && !$timeout->isTimeoutInRange() ? $timeout->getTimeout() : null;
     }
 
     /**

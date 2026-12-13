@@ -45,20 +45,26 @@ $preset = $_getvar('preset');
 $isPasswordPreset = $preset->getType() === ItemPresetInterface::ITEM_TYPE_ACCOUNT_PASSWORD;
 $isPermissionPreset = $preset->getType() === ItemPresetInterface::ITEM_TYPE_ACCOUNT_PERMISSION;
 $isPrivatePreset = $preset->getType() === ItemPresetInterface::ITEM_TYPE_ACCOUNT_PRIVATE;
-$usesPresetDialog = $isPermissionPreset || $isPrivatePreset;
-$isPrivateView = $isPrivatePreset && $_getvar('isView');
-$hasStandardPriority = $isPasswordPreset || $usesPresetDialog;
+$isTimeoutPreset = $preset->getType() === ItemPresetInterface::ITEM_TYPE_SESSION_TIMEOUT;
+$usesPresetDialog = $isPermissionPreset || $isPrivatePreset || $isTimeoutPreset;
+$isReadOnlyPreset = ($isPrivatePreset || $isTimeoutPreset) && $_getvar('isView');
+$hasStandardPriority = $isPasswordPreset || $isPermissionPreset || $isPrivatePreset;
 if ($isPrivatePreset) {
+    $dialogClass = 'sp-private-preset';
     $dialogTitle = $_getvar('isView') ? __('View Private Account Preset')
         : ($preset->getId() ? __('Edit Private Account Preset') : __('New Private Account Preset'));
 } elseif ($isPermissionPreset) {
+    $dialogClass = 'sp-permission-preset';
     $dialogTitle = $_getvar('isView') ? __('View Permission Preset')
         : ($preset->getId() ? __('Edit Permission Preset') : __('New Permission Preset'));
+} elseif ($isTimeoutPreset) {
+    $dialogClass = 'sp-timeout-preset';
+    $dialogTitle = sprintf('%s — %s', $_getvar('header'), $_getvar('presetName'));
 }
 ?>
 
 <div id="box-popup"<?php if ($usesPresetDialog): ?>
-     class="sp-item-preset-dialog <?= $isPrivatePreset ? 'sp-private-preset' : 'sp-permission-preset' ?>"
+     class="sp-item-preset-dialog <?= $dialogClass ?>"
      aria-labelledby="item-preset-title"<?php endif; ?>>
     <?php if ($usesPresetDialog): ?>
     <h2 class="center">
@@ -78,7 +84,7 @@ if ($isPrivatePreset) {
         <form method="post" name="frmItemPreset" id="frmItemPreset"
               class="form-action"
               <?php if ($usesPresetDialog): ?>data-tab-set<?php endif; ?>
-              <?php if (!$isPrivateView): ?>data-onsubmit="appMgmt/save"
+              <?php if (!$isReadOnlyPreset): ?>data-onsubmit="appMgmt/save"
               data-action-route="<?php
               echo $_getvar('route', ''); ?>"
               data-hash=""<?php endif; ?>>
@@ -95,7 +101,7 @@ if ($isPrivatePreset) {
 
             <div class="mdl-tabs__panel is-active" id="general-panel"<?php if ($usesPresetDialog): ?>
                  role="tabpanel" aria-labelledby="item-preset-general-tab"<?php endif; ?>
-                 <?= $isPrivateView ? 'tabindex="0"' : '' ?>>
+                 <?= $isReadOnlyPreset ? 'tabindex="0"' : '' ?>>
                 <table class="popup-data">
                     <tbody>
                     <tr>
@@ -190,11 +196,14 @@ if ($isPrivatePreset) {
                             <?= ContextualHelp::render(
                                 'preset-priority-help',
                                 __('Priority'),
-                                $hasStandardPriority ? [
+                                ($hasStandardPriority || $isTimeoutPreset) ? [
                                     __('A preset is eligible when any selected scope matches your user, primary group, an additional group you belong to, or your profile.'),
                                     __('sysPass selects the eligible preset with the highest score. The score is the entered priority plus one bonus based on the first filled scope in this order: User (+3), Group (+2), Profile (+1).'),
                                     __('Avoid equal scores for matching presets. If scores tie, the selected preset can vary.'),
                                     ...($isPrivatePreset ? [__('A private account preset with no scope matches nobody.')] : []),
+                                    ...($isTimeoutPreset ? [
+                                        __('sysPass checks the client address against the selected preset. If the address does not match, sysPass uses the current session timeout or the site setting.'),
+                                    ] : []),
                                 ] : __('Assignment priority if values match with others assigned by user, group or profile.')
                             ) ?>
                         </td>
@@ -206,7 +215,7 @@ if ($isPrivatePreset) {
                                        class="mdl-textfield__input mdl-color-text--indigo-400"
                                        maxlength="3" min="<?= ItemPreset::PRIORITY_MIN ?>"
                                        max="<?= $hasStandardPriority ? ItemPreset::PRIORITY_MAX : 128 ?>"
-                                       value="<?= $preset->getPriority() ?>" <?= $isPrivateView ? 'disabled' : '' ?>/>
+                                       value="<?= $preset->getPriority() ?>" <?= $isReadOnlyPreset ? 'disabled' : '' ?>/>
                                 <label class="mdl-textfield__label"
                                        for="priority"><?php
                                     echo __('Assignment Priority'); ?></label>
@@ -230,17 +239,23 @@ if ($isPrivatePreset) {
                                                    aria-labelledby="private-preset-forced-label"
                                                    aria-describedby="private-preset-forced-description"
                                                    <?php endif; ?>
+                                                   <?php if ($isTimeoutPreset): ?>
+                                                   aria-labelledby="timeout-preset-forced-label"
+                                                   aria-describedby="timeout-preset-forced-description"
+                                                   <?php endif; ?>
                                                    name="fixed_enabled" <?php
-                                            echo $preset->getFixed() ? 'checked' : ''; ?> <?= $isPrivateView ? 'disabled' : '' ?>/>
+                                            echo $preset->getFixed() ? 'checked' : ''; ?> <?= $isReadOnlyPreset ? 'disabled' : '' ?>/>
                                         </label>
                                     </div>
 
                                     <span class="mdl-list__item-primary-content">
-                                <span<?php if ($isPrivatePreset): ?> id="private-preset-forced-label"<?php endif; ?>>
+                                <span<?php if ($isPrivatePreset): ?> id="private-preset-forced-label"<?php elseif ($isTimeoutPreset): ?>
+                                      id="timeout-preset-forced-label"<?php endif; ?>>
                                     <?= __('Forced') ?></span>
                                 <span class="mdl-list__item-sub-title"<?php if ($isPermissionPreset): ?>
                                       id="permission-preset-forced-description"<?php elseif ($isPrivatePreset): ?>
-                                      id="private-preset-forced-description"<?php endif; ?>>
+                                      id="private-preset-forced-description"<?php elseif ($isTimeoutPreset): ?>
+                                      id="timeout-preset-forced-description"<?php endif; ?>>
                                     <?php if ($isPasswordPreset): ?>
                                         <?= __('With Forced on, a password you supply must meet the selected preset’s rules.') ?>
                                         <?= __('With Forced off, the normal password checks apply.') ?>
@@ -252,6 +267,8 @@ if ($isPrivatePreset) {
                                         <?= __('With Forced off, the selected preset supplies defaults for new and copied accounts. You can change them if you have permission.') ?>
                                         <?= __('With Forced on, sysPass replaces both privacy settings when you save an account.') ?>
                                         <?= __('An enabled user setting applies only when you own the account. An enabled group setting applies only when your primary group matches the account’s group.') ?>
+                                    <?php elseif ($isTimeoutPreset): ?>
+                                        <?= __('The selected timeout applies with Forced on or off.') ?>
                                     <?php else: ?>
                                         <?= __('Enforces the values to be set either on creating or updating an item.') ?>
                                         <br>
@@ -269,7 +286,7 @@ if ($isPrivatePreset) {
 
             <div class="mdl-tabs__panel" id="presets-panel"<?php if ($usesPresetDialog): ?>
                  role="tabpanel" aria-labelledby="item-preset-values-tab" hidden<?php endif; ?>
-                 <?= $isPrivateView ? 'tabindex="0"' : '' ?>>
+                 <?= $isReadOnlyPreset ? 'tabindex="0"' : '' ?>>
                 <?php
                 if ($_getvar('typeTemplate')) : include $this->includeTemplate(
                     $_getvar('typeTemplate'),
@@ -284,15 +301,16 @@ if ($isPrivatePreset) {
             <input type="hidden" name="isAjax" value="1">
         </form>
     </div>
-    <?php if (!$isPrivateView): ?>
+    <?php if (!$isReadOnlyPreset): ?>
     <div class="action-in-box">
         <button
                 class="mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored <?php
                 echo $icons->save()->getClassButton(); ?>"
                 form="frmItemPreset"
+                <?php if ($isTimeoutPreset): ?>aria-label="<?= htmlspecialchars($icons->save()->getTitle(), ENT_QUOTES) ?>"<?php endif; ?>
                 title="<?php
                 echo $icons->save()->getTitle(); ?>">
-            <i class="material-icons"><?php
+            <i class="material-icons"<?= $isTimeoutPreset ? ' aria-hidden="true"' : '' ?>><?php
                 echo $icons->save()->getIcon(); ?></i>
         </button>
     </div>

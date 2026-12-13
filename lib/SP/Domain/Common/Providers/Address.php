@@ -72,7 +72,10 @@ final class Address
      */
     public static function parse4(string $address): array
     {
-        if (preg_match(self::PATTERN_IP_ADDRESS, $address, $matches)) {
+        if (preg_match(self::PATTERN_IP_ADDRESS, $address, $matches)
+            && (!isset($matches['cidr'])
+                || filter_var($matches['address'], FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false)
+        ) {
             return $matches;
         }
 
@@ -80,7 +83,7 @@ final class Address
     }
 
     /**
-     * Checks whether an IP address is included within $inAddress and $inMask
+     * Checks whether an IPv4 address is included within the given IPv4 address and mask.
      *
      * @throws InvalidArgumentException
      */
@@ -96,15 +99,25 @@ final class Address
             throw new InvalidArgumentException(__u('Invalid IP'), SPException::ERROR, $address);
         }
 
-        // Obtains subnets based on mask ie.: subnet === subnet
-        return (ip2long($address) & ip2long($inMask)) === (ip2long($inAddress) & ip2long($inMask));
+        $client = ip2long($address);
+        $network = ip2long($inAddress);
+        $mask = ip2long($inMask);
+
+        return $client !== false && $network !== false && $mask !== false
+            && ($client & $mask) === ($network & $mask);
     }
 
     /**
-     * Converts a CIDR mask into decimal
+     * Converts an IPv4 CIDR prefix length into a dotted-decimal mask.
+     *
+     * @throws InvalidArgumentException
      */
     public static function cidrToDec(int $bits): string
     {
-        return long2ip(-1 << (32 - $bits));
+        if ($bits < 0 || $bits > 32) {
+            throw new InvalidArgumentException(__u('Invalid IP'), SPException::ERROR);
+        }
+
+        return $bits === 0 ? '0.0.0.0' : long2ip(-1 << (32 - $bits));
     }
 }

@@ -4138,26 +4138,55 @@ body.maintenance #wrap > footer {
   opacity: 1;
 }
 
+#box-popup.sp-timeout-preset .selectize-control {
+  max-width: 100%;
+  min-width: 0;
+}
+#box-popup.sp-timeout-preset .sp-timeout-help {
+  color: var(--sp-muted);
+}
+#box-popup.sp-timeout-preset label.mdl-switch .mdl-switch__track, #box-popup.sp-timeout-preset label.mdl-switch.is-checked .mdl-switch__track {
+  background: var(--sp-muted);
+  border-color: var(--sp-muted);
+}
+#box-popup.sp-timeout-preset label.mdl-switch .mdl-switch__thumb, #box-popup.sp-timeout-preset label.mdl-switch.is-checked .mdl-switch__thumb {
+  background: var(--sp-background);
+  border-color: var(--sp-muted);
+  box-shadow: none;
+}
+
 @media (forced-colors: active) {
   #box-popup.sp-private-preset label.mdl-switch .mdl-switch__track,
-  #box-popup.sp-private-preset label.mdl-switch .mdl-switch__thumb {
+  #box-popup.sp-private-preset label.mdl-switch .mdl-switch__thumb,
+  #box-popup.sp-timeout-preset label.mdl-switch .mdl-switch__track,
+  #box-popup.sp-timeout-preset label.mdl-switch .mdl-switch__thumb {
     forced-color-adjust: none;
     background: Canvas;
     border-color: ButtonText;
   }
-  #box-popup.sp-private-preset label.mdl-switch.is-checked .mdl-switch__thumb {
+  #box-popup.sp-private-preset label.mdl-switch.is-checked .mdl-switch__thumb,
+  #box-popup.sp-timeout-preset label.mdl-switch.is-checked .mdl-switch__thumb {
     background: Highlight;
     border-color: Highlight;
   }
-  #box-popup.sp-private-preset label.mdl-switch.is-disabled .mdl-switch__track, #box-popup.sp-private-preset label.mdl-switch.is-disabled .mdl-switch__thumb {
+  #box-popup.sp-private-preset label.mdl-switch.is-disabled .mdl-switch__track, #box-popup.sp-private-preset label.mdl-switch.is-disabled .mdl-switch__thumb,
+  #box-popup.sp-timeout-preset label.mdl-switch.is-disabled .mdl-switch__track,
+  #box-popup.sp-timeout-preset label.mdl-switch.is-disabled .mdl-switch__thumb {
     border-color: GrayText;
   }
-  #box-popup.sp-private-preset label.mdl-switch.is-disabled.is-checked .mdl-switch__thumb {
+  #box-popup.sp-private-preset label.mdl-switch.is-disabled.is-checked .mdl-switch__thumb,
+  #box-popup.sp-timeout-preset label.mdl-switch.is-disabled.is-checked .mdl-switch__thumb {
     background: GrayText;
   }
   #box-popup.sp-private-preset label.mdl-switch.is-focused .mdl-switch__thumb,
-  #box-popup.sp-private-preset label.mdl-switch .mdl-switch__input:focus-visible ~ .mdl-switch__thumb {
+  #box-popup.sp-private-preset label.mdl-switch .mdl-switch__input:focus-visible ~ .mdl-switch__thumb,
+  #box-popup.sp-timeout-preset label.mdl-switch.is-focused .mdl-switch__thumb,
+  #box-popup.sp-timeout-preset label.mdl-switch .mdl-switch__input:focus-visible ~ .mdl-switch__thumb {
     outline-color: Highlight;
+  }
+  #box-popup.sp-timeout-preset label.mdl-switch.is-checked .mdl-switch__track {
+    background: Canvas;
+    border-color: ButtonText;
   }
 }
 .popup-data {

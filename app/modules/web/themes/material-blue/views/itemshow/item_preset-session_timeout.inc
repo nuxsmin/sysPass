@@ -38,6 +38,8 @@ use SP\Modules\Web\Mvc\View\TemplateInterface;
 use function SP\__;
 
 $sessionTimeout = $_getvar('sessionTimeout');
+$timeoutLabel = sprintf('%s (%s)', __('Timeout'), __('Seconds'));
+$timeout = $sessionTimeout->getTimeout();
 ?>
 
 <table class="popup-data">
@@ -51,7 +53,8 @@ $sessionTimeout = $_getvar('sessionTimeout');
                        class="mdl-textfield__input mdl-color-text--indigo-400"
                        maxlength="33"
                        value="<?php
-                       printf('%s/%s', $sessionTimeout->getAddress(), $sessionTimeout->getMask()); ?>">
+                       printf('%s/%s', $sessionTimeout->getAddress(), $sessionTimeout->getMask()); ?>"
+                       <?= $_getvar('disabled') ?>>
                 <label class="mdl-textfield__label"
                        for="ip_address"><?php
                     echo __('IP Address'); ?></label>
@@ -60,18 +63,19 @@ $sessionTimeout = $_getvar('sessionTimeout');
     </tr>
     <tr>
         <td class="descField"><?php
-            echo __('Timeout'); ?></td>
+            echo htmlspecialchars($timeoutLabel, ENT_QUOTES); ?></td>
         <td class="valField">
             <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
                 <input id="timeout" name="timeout" type="number" required
                        class="mdl-textfield__input mdl-color-text--indigo-400"
-                       min="0" max="604800"
-                       value="<?php
-                       echo $sessionTimeout->getTimeout(); ?>">
+                       aria-describedby="timeout-inheritance-help"
+                       min="<?= min(SessionTimeout::MIN_TIMEOUT, $timeout) ?>"
+                       max="<?= max(SessionTimeout::MAX_TIMEOUT, $timeout) ?>"
+                       value="<?= $timeout ?>" <?= $_getvar('disabled') ?>>
                 <label class="mdl-textfield__label"
-                       for="ip_address"><?php
-                    echo __('Timeout'); ?></label>
+                       for="timeout"><?= htmlspecialchars($timeoutLabel, ENT_QUOTES) ?></label>
             </div>
+            <div class="sp-timeout-help" id="timeout-inheritance-help"><?= __('Use 0 to inherit the site session timeout.') ?></div>
         </td>
     </tr>
     </tbody>

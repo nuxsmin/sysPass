@@ -74,7 +74,7 @@ class ItemPreset extends BaseRepository implements ItemPresetRepository
      * @throws ConstraintException
      * @throws QueryException
      */
-    public function update(ItemPresetModel $itemPreset): int
+    public function update(ItemPresetModel $itemPreset, ?ItemPresetModel $expected = null): int
     {
         $query = $this->queryFactory
             ->newUpdate()
@@ -87,6 +87,21 @@ class ItemPreset extends BaseRepository implements ItemPresetRepository
                     'id' => $itemPreset->getId()
                 ]
             );
+
+        if ($expected !== null) {
+            $query->where('type = :expectedType AND data <=> :expectedData')
+                ->where('userId <=> :expectedUser AND userGroupId <=> :expectedGroup AND userProfileId <=> :expectedProfile')
+                ->where('fixed = :expectedFixed AND priority = :expectedPriority')
+                ->bindValues([
+                    'expectedType' => $expected->getType(),
+                    'expectedUser' => $expected->getUserId(),
+                    'expectedGroup' => $expected->getUserGroupId(),
+                    'expectedProfile' => $expected->getUserProfileId(),
+                    'expectedFixed' => $expected->getFixed(),
+                    'expectedPriority' => $expected->getPriority(),
+                    'expectedData' => $expected->getData(),
+                ]);
+        }
 
         $queryData = QueryData::build($query)->setOnErrorMessage(__u('Error while updating the permission'));
 

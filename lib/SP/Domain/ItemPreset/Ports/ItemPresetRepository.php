@@ -49,12 +49,12 @@ interface ItemPresetRepository extends Repository
     public function create(ItemPresetModel $itemPreset): QueryResult;
 
     /**
-     * Updates an item
+     * Updates an item, optionally only while its stored values match the expected row.
      *
      * @throws ConstraintException
      * @throws QueryException
      */
-    public function update(ItemPresetModel $itemPreset): int;
+    public function update(ItemPresetModel $itemPreset, ?ItemPresetModel $expected = null): int;
 
     /**
      * Deletes an item

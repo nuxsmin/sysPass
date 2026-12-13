@@ -2419,6 +2419,17 @@ sysPass.Actions = function (log) {
                                         generalTab.click();
                                     }
                                 });
+                                if ($popup.hasClass("sp-timeout-preset")) {
+                                    const form = $popup[0].querySelector("#frmItemPreset");
+                                    const valuesTab = form.querySelector("#item-preset-values-tab");
+                                    form.addEventListener("invalid", event => {
+                                        if (event.target === form.querySelector(":invalid")
+                                            && event.target.closest("#presets-panel")
+                                            && valuesTab.getAttribute("aria-selected") === "false") {
+                                            valuesTab.click();
+                                        }
+                                    }, true);
+                                }
                                 const menuButtonId = $obj.closest("[role='menu']").attr("for");
                                 if (menuButtonId) {
                                     lastPopupTrigger = document.getElementById(menuButtonId);
@@ -2588,7 +2599,8 @@ sysPass.Actions = function (log) {
                 const save = presetDialog.querySelector('button[form="frmItemPreset"]');
                 // MDL blurs the button on mouseup before the form's submit handler.
                 const restoreSaveFocus = document.activeElement === save
-                    || (presetDialog.classList.contains("sp-private-preset") && document.activeElement === document.body);
+                    || ((presetDialog.classList.contains("sp-private-preset") || presetDialog.classList.contains("sp-timeout-preset"))
+                        && document.activeElement === document.body);
                 const $search = $("#frmSearchItemPreset");
                 $obj.attr("aria-busy", "true");
                 save.disabled = true;

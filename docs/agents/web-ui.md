@@ -127,6 +127,28 @@ description explains the form defaults and how the selected preset can replace
 both account privacy flags on save. The display-only dialog disables the scope,
 priority and privacy controls and omits Save.
 
+The Session Timeout Preset shares the preset dialog keyboard tabs, focus
+restoration and save handling. Give the address and timeout distinct labels
+and show the timeout unit and zero-value help in the Values panel. Explain
+how scope and score select one preset before the address check, and describe
+the timeout behavior with either Forced setting. When native validation
+rejects a value, reveal its tab so the browser can focus the field. View
+disables the scope, priority, Forced, address and timeout controls and omits
+Save.
+
+The timeout preset address accepts an IPv4 host, a dotted IPv4 mask, or an
+IPv4 CIDR prefix from 0 through 32. The preset stores the address and dotted
+mask. After scope and priority selection, a /0 prefix matches any IPv4
+client address.
+
+The server accepts whole-number timeouts from 0 through 604800 seconds on
+creation and when changing a stored timeout. The server reads it from the
+active request method's parameters, like the other preset fields. An omitted
+timeout defaults to 0 and inherits the site timeout. Edit can retain the same
+out-of-range value already stored for that preset while saving other fields.
+The browser allows submitting the displayed legacy value and the server applies
+the normal bounds to any replacement.
+
 The Material Blue theme uses the MDL label pseudo-element for standard fields.
 For fields with an external or static label, use the shared
 `textfield-focus-underline` mixin on the existing field wrapper. Both use the

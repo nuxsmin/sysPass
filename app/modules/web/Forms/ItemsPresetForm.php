@@ -27,6 +27,8 @@ namespace SP\Modules\Web\Forms;
 use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Exceptions\InvalidArgumentException;
 use SP\Domain\Core\Exceptions\ValidationException;
+use SP\Domain\Http\Method;
+use SP\Domain\ItemPreset\Exceptions\ItemPresetException;
 use SP\Domain\ItemPreset\Models\AccountPermission;
 use SP\Domain\ItemPreset\Models\AccountPrivate;
 use SP\Domain\ItemPreset\Models\ItemPreset;
@@ -187,11 +189,35 @@ final class ItemsPresetForm extends FormBase implements FormInterface
         try {
             return new SessionTimeout(
                 $this->request->analyzeString('ip_address', ''),
-                $this->request->analyzeInt('timeout', 0)
+                $this->parseTimeout()
             );
-        } catch (InvalidArgumentException $e) {
-            throw new ValidationException($e->getMessage());
+        } catch (InvalidArgumentException|ItemPresetException $e) {
+            throw ValidationException::from($e);
         }
+    }
+
+    private function parseTimeout(): int
+    {
+        $request = $this->request->getRequest();
+        $params = match ($this->request->getMethod()) {
+            Method::GET => $request->paramsGet(),
+            Method::POST => $request->paramsPost(),
+        };
+        $input = $params->get('timeout', '0');
+        if ((!is_string($input) && !is_int($input))
+            || !preg_match('/\A([+-]?)0*([0-9]+)\z/', trim((string)$input, " \t\r\n"), $parts)
+        ) {
+            throw ItemPresetException::invalidTimeout();
+        }
+
+        // Keep decimal inputs with leading zeros valid. Reject overflow before casting.
+        $timeout = filter_var($parts[1].$parts[2], FILTER_VALIDATE_INT);
+
+        if ($timeout === false) {
+            throw ItemPresetException::invalidTimeout();
+        }
+
+        return $timeout;
     }
 
     /**
