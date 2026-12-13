@@ -119,6 +119,14 @@ save refreshes the originating preset grid with its last requested filter and
 page, including while its tab is hidden. Preserve the active tab, scroll,
 unsubmitted search text, focus outside the grid, and navigation history.
 
+The Private Account Preset dialog shares keyboard tabs, focus restoration,
+Priority validation and save handling with Permission Preset. Priority accepts
+whole numbers from 0 through 255 and defaults to 0 when blank. The Priority help
+explains matching scopes and how sysPass picks one preset by score. The Forced
+description explains the form defaults and how the selected preset can replace
+both account privacy flags on save. The display-only dialog disables the scope,
+priority and privacy controls and omits Save.
+
 The Material Blue theme uses the MDL label pseudo-element for standard fields.
 For fields with an external or static label, use the shared
 `textfield-focus-underline` mixin on the existing field wrapper. Both use the

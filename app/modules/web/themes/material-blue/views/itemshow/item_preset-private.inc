@@ -52,20 +52,17 @@ $private = $_getvar('private');
                                for="private_user_enabled">
                             <input type="checkbox" id="private_user_enabled"
                                    class="mdl-switch__input"
-                                   name="private_user_enabled" <?php
-                            echo $private->isPrivateUser() ? 'checked' : ''; ?>/>
+                                   name="private_user_enabled"
+                                   aria-labelledby="private_user_enabled-label"
+                                   aria-describedby="private_user_enabled-description"
+                                   <?= $private->isPrivateUser() ? 'checked' : '' ?> <?= $_getvar('disabled') ?>/>
                         </label>
                     </div>
 
                     <span class="mdl-list__item-primary-content">
-                        <span><?php
-                            echo __('Private Account'); ?></span>
-                        <span class="mdl-list__item-sub-title">
-                            <?php
-                            echo __('Accounts will be only visible by the user.'); ?>
-                            <br>
-                            <?php
-                            echo __('Administrators won\'t be able to display the accounts.'); ?>
+                        <span id="private_user_enabled-label"><?= __('Private Account') ?></span>
+                        <span class="mdl-list__item-sub-title" id="private_user_enabled-description">
+                            <?= __('The account is visible only to its owner. Administrators must also meet this condition.') ?>
                         </span>
                     </span>
                 </li>
@@ -76,22 +73,18 @@ $private = $_getvar('private');
                                for="private_group_enabled">
                             <input type="checkbox" id="private_group_enabled"
                                    class="mdl-switch__input"
-                                   name="private_group_enabled" <?php
-                            echo $private->isPrivateGroup() ? 'checked' : ''; ?>/>
+                                   name="private_group_enabled"
+                                   aria-labelledby="private_group_enabled-label"
+                                   aria-describedby="private_group_enabled-description"
+                                   <?= $private->isPrivateGroup() ? 'checked' : '' ?> <?= $_getvar('disabled') ?>/>
                         </label>
                     </div>
 
                     <span class="mdl-list__item-primary-content">
-                        <span><?php
-                            echo __('Private Account for Group'); ?></span>
-                        <span class="mdl-list__item-sub-title">
-                            <?php
-                            echo __(
-                                'Accounts will be only visible by the user and users belonging to the main group.'
-                            ); ?>
-                            <br>
-                            <?php
-                            echo __('Administrators won\'t be able to display the accounts.'); ?>
+                        <span id="private_group_enabled-label"><?= __('Private Account for Group') ?></span>
+                        <span class="mdl-list__item-sub-title" id="private_group_enabled-description">
+                            <?= __('The account is visible only to users whose primary group matches the account’s group. Administrators must also meet this condition.') ?>
+                            <?= __('When both privacy settings are enabled, both conditions apply.') ?>
                         </span>
                     </span>
                 </li>

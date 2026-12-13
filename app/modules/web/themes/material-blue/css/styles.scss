@@ -3176,7 +3176,7 @@ body.maintenance {
   }
 }
 
-#box-popup.sp-permission-preset {
+#box-popup.sp-item-preset-dialog {
   .btn-popup-close {
     flex-shrink: 0;
   }
@@ -3247,6 +3247,36 @@ body.maintenance {
   .selectize-input input::placeholder {
     color: var(--sp-muted);
     opacity: 1;
+  }
+}
+
+@media (forced-colors: active) {
+  #box-popup.sp-private-preset label.mdl-switch {
+    .mdl-switch__track,
+    .mdl-switch__thumb {
+      forced-color-adjust: none;
+      background: Canvas;
+      border-color: ButtonText;
+    }
+
+    &.is-checked .mdl-switch__thumb {
+      background: Highlight;
+      border-color: Highlight;
+    }
+
+    &.is-disabled .mdl-switch__track,
+    &.is-disabled .mdl-switch__thumb {
+      border-color: GrayText;
+    }
+
+    &.is-disabled.is-checked .mdl-switch__thumb {
+      background: GrayText;
+    }
+
+    &.is-focused .mdl-switch__thumb,
+    .mdl-switch__input:focus-visible ~ .mdl-switch__thumb {
+      outline-color: Highlight;
+    }
   }
 }
 

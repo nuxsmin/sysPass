@@ -37,6 +37,7 @@ use SP\Domain\Core\Acl\AclInterface;
 use SP\Domain\Core\Exceptions\ConstraintException;
 use SP\Domain\Core\Exceptions\QueryException;
 use SP\Domain\ItemPreset\Models\AccountPermission;
+use SP\Domain\ItemPreset\Models\AccountPrivate;
 use SP\Domain\ItemPreset\Models\Password;
 use SP\Domain\ItemPreset\Ports\ItemPresetInterface;
 use SP\Tests\DatabaseIntegrationTestCase;
@@ -120,6 +121,78 @@ final class ItemPresetDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertMatchesRegularExpression('/<input id="priority"[^>]+min="0"\s+max="255"/', $html);
         self::assertStringContainsString('role="tablist"', $html);
         self::assertStringContainsString('aria-label="Close"', $html);
+    }
+
+    #[Test]
+    #[TestWith([null, 0])]
+    #[TestWith(['', 0])]
+    #[TestWith(['0', 0])]
+    #[TestWith(['255', 255])]
+    #[TestWith(['-1', null])]
+    #[TestWith(['256', null])]
+    #[TestWith(['2.5', null])]
+    #[TestWith(['a25', null])]
+    #[TestWith([['25'], null])]
+    public function privatePriorityValidatesBeforeCreateAndEdit(string|array|null $input, ?int $expected): void
+    {
+        $type = ItemPresetInterface::ITEM_TYPE_ACCOUNT_PRIVATE;
+        $id = $this->seedItemPreset($type, 2, null, null, 7, new AccountPrivate(false, true));
+        $form = ['type' => $type, 'private_user_enabled' => '1'];
+        if ($input !== null) {
+            $form['priority'] = $input;
+        }
+
+        $count = $this->getRowCount('ItemPreset');
+        $create = $this->dispatch('post', 'itemPreset/saveCreate', [], $form + ['user_id' => '1']);
+        $edit = $this->dispatch('post', 'itemPreset/saveEdit/'.$id, [], $form + ['user_id' => '2']);
+        $stored = $this->getItemPresetModel($id);
+        $privacy = $stored->hydrate(AccountPrivate::class);
+
+        if ($expected === null) {
+            $message = 'Priority must be a whole number between 0 and 255';
+            $this->assertJsonDenied($create, $message);
+            $this->assertJsonDenied($edit, $message);
+            self::assertSame($count, $this->getRowCount('ItemPreset'));
+            self::assertSame(7, $stored->getPriority());
+            self::assertFalse($privacy->isPrivateUser());
+            self::assertTrue($privacy->isPrivateGroup());
+
+            return;
+        }
+
+        $this->assertJsonOk($create, 'Value created');
+        $this->assertJsonOk($edit, 'Value updated');
+        $createdId = (int)$this->fetchValue("SELECT id FROM ItemPreset WHERE type = 'account.private' AND userId = 1");
+        self::assertGreaterThan(0, $createdId);
+        self::assertSame($expected, $this->getItemPresetModel($createdId)->getPriority());
+        self::assertSame($expected, $stored->getPriority());
+        self::assertTrue($privacy->isPrivateUser());
+        self::assertFalse($privacy->isPrivateGroup());
+    }
+
+    #[Test]
+    public function privatePresetRendersAccessibleEditAndDisplayControls(): void
+    {
+        $type = ItemPresetInterface::ITEM_TYPE_ACCOUNT_PRIVATE;
+        $id = $this->seedItemPreset($type, 1, null, null, 255, new AccountPrivate(true, true), 1);
+        $edit = $this->assertJsonOk($this->dispatch('get', 'itemPreset/edit/'.$id))['data']['html'];
+        $view = $this->assertJsonOk($this->dispatch('get', 'itemPreset/view/'.$id))['data']['html'];
+
+        self::assertStringContainsString('Edit Private Account Preset', $edit);
+        self::assertStringContainsString('role="tablist"', $edit);
+        self::assertStringContainsString('aria-label="Close"', $edit);
+        self::assertMatchesRegularExpression('/<input id="priority"[^>]+max="255"/', $edit);
+        self::assertStringContainsString('With Forced on, sysPass replaces both privacy settings', $edit);
+        self::assertStringContainsString('The account is visible only to its owner.', $edit);
+        self::assertStringContainsString('When both privacy settings are enabled, both conditions apply.', $edit);
+        self::assertStringContainsString('View Private Account Preset', $view);
+        self::assertMatchesRegularExpression('/<div[^>]+id="presets-panel"[^>]+tabindex="0"/', $view);
+        self::assertStringNotContainsString('data-onsubmit="appMgmt/save"', $view);
+        self::assertStringNotContainsString('form="frmItemPreset"', $view);
+
+        foreach (['priority', 'fixed_enabled', 'private_user_enabled', 'private_group_enabled'] as $name) {
+            self::assertMatchesRegularExpression('/<input[^>]+name="'.$name.'"[^>]+disabled/', $view);
+        }
     }
 
     #[Test]

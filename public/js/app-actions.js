@@ -112,7 +112,7 @@ sysPass.Actions = function (log) {
         return nodes.filter(function (el) {
             return !el.hasAttribute("disabled")
                 && el.getAttribute("aria-hidden") !== "true"
-                && (!$boxPopup[0].classList?.contains("sp-permission-preset") || el.tabIndex >= 0)
+                && (!$boxPopup[0].classList?.contains("sp-item-preset-dialog") || el.tabIndex >= 0)
                 && (el.offsetWidth > 0 || el.offsetHeight > 0 || el.getClientRects().length > 0);
         });
     };
@@ -2410,9 +2410,9 @@ sysPass.Actions = function (log) {
                         trigger: $obj.data("action-route")?.startsWith("customField/") ? $obj[0] : undefined,
                         enableEscapeKey: !$obj.data("action-route")?.startsWith("authToken/"),
                         open: function ($popup) {
-                            if ($popup.hasClass("sp-permission-preset")) {
+                            if ($popup.hasClass("sp-item-preset-dialog")) {
                                 const priority = $popup[0].querySelector("#priority");
-                                const generalTab = $popup[0].querySelector("#permission-general-tab");
+                                const generalTab = $popup[0].querySelector("#item-preset-general-tab");
                                 priority.addEventListener("invalid", () => {
                                     // Reveal the field before native validation focuses it.
                                     if (generalTab.getAttribute("aria-selected") === "false") {
@@ -2576,15 +2576,19 @@ sysPass.Actions = function (log) {
                 return;
             }
 
-            const permissionDialog = $obj.closest(".sp-permission-preset")[0];
-            if (permissionDialog) {
+            const presetDialog = $obj.attr("id") === "frmItemPreset"
+                ? $obj.closest(".sp-item-preset-dialog")[0]
+                : null;
+            if (presetDialog) {
                 if ($obj.attr("aria-busy") === "true") {
                     return;
                 }
 
                 const form = $obj[0];
-                const save = permissionDialog.querySelector('button[form="frmItemPreset"]');
-                const restoreSaveFocus = document.activeElement === save;
+                const save = presetDialog.querySelector('button[form="frmItemPreset"]');
+                // MDL blurs the button on mouseup before the form's submit handler.
+                const restoreSaveFocus = document.activeElement === save
+                    || (presetDialog.classList.contains("sp-private-preset") && document.activeElement === document.body);
                 const $search = $("#frmSearchItemPreset");
                 $obj.attr("aria-busy", "true");
                 save.disabled = true;

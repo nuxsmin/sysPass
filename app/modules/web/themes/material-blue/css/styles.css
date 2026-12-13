@@ -4078,14 +4078,14 @@ body.maintenance #wrap > footer {
     outline-color: Highlight;
   }
 }
-#box-popup.sp-permission-preset .btn-popup-close {
+#box-popup.sp-item-preset-dialog .btn-popup-close {
   flex-shrink: 0;
 }
-#box-popup.sp-permission-preset .mdl-tabs__tab-bar {
+#box-popup.sp-item-preset-dialog .mdl-tabs__tab-bar {
   height: auto;
   overflow: visible;
 }
-#box-popup.sp-permission-preset .mdl-tabs__tab {
+#box-popup.sp-item-preset-dialog .mdl-tabs__tab {
   flex: 0 1 auto;
   min-width: 0;
   height: auto;
@@ -4097,47 +4097,69 @@ body.maintenance #wrap > footer {
   overflow-wrap: anywhere;
   line-height: 1.4;
 }
-#box-popup.sp-permission-preset .popup-data {
+#box-popup.sp-item-preset-dialog .popup-data {
   table-layout: fixed;
 }
-#box-popup.sp-permission-preset .popup-data td.descField,
-#box-popup.sp-permission-preset .popup-data td.valField {
+#box-popup.sp-item-preset-dialog .popup-data td.descField,
+#box-popup.sp-item-preset-dialog .popup-data td.valField {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-#box-popup.sp-permission-preset .mdl-list {
+#box-popup.sp-item-preset-dialog .mdl-list {
   margin: 0;
   padding: 0;
 }
-#box-popup.sp-permission-preset .mdl-list__item--two-line {
+#box-popup.sp-item-preset-dialog .mdl-list__item--two-line {
   height: auto;
   align-items: flex-start;
   padding-inline: 0;
   gap: var(--sp-space-2);
 }
-#box-popup.sp-permission-preset .mdl-switch__box {
+#box-popup.sp-item-preset-dialog .mdl-switch__box {
   flex-shrink: 0;
 }
-#box-popup.sp-permission-preset .mdl-list__item-primary-content {
+#box-popup.sp-item-preset-dialog .mdl-list__item-primary-content {
   min-width: 0;
   height: auto;
 }
-#box-popup.sp-permission-preset .mdl-list__item-sub-title {
+#box-popup.sp-item-preset-dialog .mdl-list__item-sub-title {
   color: var(--sp-muted);
   white-space: normal;
   overflow-wrap: anywhere;
 }
-#box-popup.sp-permission-preset .selectize-input {
+#box-popup.sp-item-preset-dialog .selectize-input {
   max-width: 100%;
 }
-#box-popup.sp-permission-preset select.select-box {
+#box-popup.sp-item-preset-dialog select.select-box {
   min-width: 0;
 }
-#box-popup.sp-permission-preset .selectize-input input::placeholder {
+#box-popup.sp-item-preset-dialog .selectize-input input::placeholder {
   color: var(--sp-muted);
   opacity: 1;
 }
 
+@media (forced-colors: active) {
+  #box-popup.sp-private-preset label.mdl-switch .mdl-switch__track,
+  #box-popup.sp-private-preset label.mdl-switch .mdl-switch__thumb {
+    forced-color-adjust: none;
+    background: Canvas;
+    border-color: ButtonText;
+  }
+  #box-popup.sp-private-preset label.mdl-switch.is-checked .mdl-switch__thumb {
+    background: Highlight;
+    border-color: Highlight;
+  }
+  #box-popup.sp-private-preset label.mdl-switch.is-disabled .mdl-switch__track, #box-popup.sp-private-preset label.mdl-switch.is-disabled .mdl-switch__thumb {
+    border-color: GrayText;
+  }
+  #box-popup.sp-private-preset label.mdl-switch.is-disabled.is-checked .mdl-switch__thumb {
+    background: GrayText;
+  }
+  #box-popup.sp-private-preset label.mdl-switch.is-focused .mdl-switch__thumb,
+  #box-popup.sp-private-preset label.mdl-switch .mdl-switch__input:focus-visible ~ .mdl-switch__thumb {
+    outline-color: Highlight;
+  }
+}
 .popup-data {
   width: 100%;
   min-width: 0;

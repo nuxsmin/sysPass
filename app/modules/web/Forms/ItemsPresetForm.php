@@ -90,6 +90,7 @@ final class ItemsPresetForm extends FormBase implements FormInterface
             'priority' => in_array($type, [
                 ItemPresetInterface::ITEM_TYPE_ACCOUNT_PASSWORD,
                 ItemPresetInterface::ITEM_TYPE_ACCOUNT_PERMISSION,
+                ItemPresetInterface::ITEM_TYPE_ACCOUNT_PRIVATE,
             ], true)
                 ? $this->parsePriority()
                 : $this->request->analyzeInt('priority', ItemPreset::PRIORITY_MIN),
