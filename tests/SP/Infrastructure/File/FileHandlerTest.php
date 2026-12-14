@@ -47,7 +47,7 @@ class FileHandlerTest extends TestCase
             self::markTestSkipped('The fgetcsv() $escape argument is deprecated on PHP >= 8.4');
         }
 
-        $file = $this->createCsvFile('one;two;three');
+        $file = $this->createFixtureFile('one;two;three');
         $deprecations = [];
 
         set_error_handler(
@@ -80,7 +80,7 @@ class FileHandlerTest extends TestCase
     #[Test]
     public function testReadFromCsvKeepsBackslashEscapeBehaviour(): void
     {
-        $file = $this->createCsvFile('"foo\\"bar";baz');
+        $file = $this->createFixtureFile('"foo\\"bar";baz');
 
         try {
             $rows = iterator_to_array((new FileHandler($file))->readFromCsv(';'));
@@ -94,7 +94,7 @@ class FileHandlerTest extends TestCase
     #[Test]
     public function testReadFromCsvIgnoresTrailingBlankLines(): void
     {
-        $file = $this->createCsvFile("one;two;three\n\n");
+        $file = $this->createFixtureFile("one;two;three\n\n");
 
         try {
             $rows = iterator_to_array((new FileHandler($file))->readFromCsv(';'));
@@ -105,12 +105,34 @@ class FileHandlerTest extends TestCase
         self::assertSame([['one', 'two', 'three']], $rows);
     }
 
-    private function createCsvFile(string $contents): string
+    #[Test]
+    public function testOpenFileSizeAndContentsSurviveReplacement(): void
     {
-        $file = tempnam(sys_get_temp_dir(), 'syspass-csv-');
+        $previous = 'prior export';
+        $updated = 'replacement export with a different size';
+        $file = $this->createFixtureFile($previous);
+        $replacement = $this->createFixtureFile($updated);
+
+        try {
+            $open = new FileHandler($file);
+            self::assertTrue(rename($replacement, $file));
+            self::assertSame(strlen($previous), $open->getFileSize());
+            self::assertSame($previous, $open->fread(strlen($previous)));
+            self::assertSame($updated, file_get_contents($file));
+        } finally {
+            unlink($file);
+            if (is_file($replacement)) {
+                unlink($replacement);
+            }
+        }
+    }
+
+    private function createFixtureFile(string $contents): string
+    {
+        $file = tempnam(sys_get_temp_dir(), 'syspass-file-');
 
         if ($file === false) {
-            self::fail('Unable to create a temporary CSV file');
+            self::fail('Unable to create a temporary file');
         }
 
         file_put_contents($file, $contents);

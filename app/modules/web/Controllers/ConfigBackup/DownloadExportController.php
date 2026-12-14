@@ -85,7 +85,7 @@ final class DownloadExportController extends SimpleControllerBase
         return new ActionResponse(
             ResponseStatus::OK,
             function (Response $response) use ($file) {
-                $response->header('Cache-Control', 'max-age=60, must-revalidate')
+                $response->header('Cache-Control', 'private, no-store')
                          ->header('Content-length', $file->getFileSize())
                          ->header('Content-type', $file->getFileType())
                          ->header('Content-Description', ' sysPass file')

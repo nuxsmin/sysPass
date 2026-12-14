@@ -2734,6 +2734,28 @@ test("file.view re-evaluates scrollable body accessibility on window resize and 
     }
 });
 
+test("export initializes the configuration view after replacing the active tab set", function () {
+    const {actions, content, record} = setup({
+        activeTab: {"tab-route": "configManager/index", "tab-index": 5},
+        elements: {".mdl-layout__content": {scrollTop: () => 0}}
+    });
+    const initialized = [];
+    const markup = "<section id=\"config-import\"></section>";
+    sysPassApp.triggers.views.common = () => initialized.push("common");
+    sysPassApp.triggers.views.config = () => {
+        assert.equal(content.html(), markup);
+        initialized.push("config");
+    };
+
+    actions.config.export(makeElement({"action-route": "configBackup/xmlExport"}));
+    assert.equal(record.calls[0].opts.url, "/index.php?r=configBackup/xmlExport");
+    record.calls[0].callback({status: "OK", data: null});
+
+    assert.equal(record.calls[1].opts.url, "/index.php?r=configManager/index&tabIndex=5");
+    record.calls[1].callback(markup);
+    assert.deepEqual(initialized, ["common", "config"]);
+});
+
 test("tabs.save redirects immediately when response data includes a url", function () {
     const context = setup();
     const redirected = [];

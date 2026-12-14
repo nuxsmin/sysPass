@@ -93,6 +93,12 @@ final class ConfigData extends DataCollection implements ConfigDataInterface
             }
         }
 
+        // The serialized export reference uses the legacy snake-case key.
+        $exportHash = $items[ConfigDataInterface::EXPORT_HASH] ?? null;
+        if (is_string($exportHash)) {
+            $configData->setExportHash($exportHash);
+        }
+
         return $configData;
     }
 

@@ -637,18 +637,18 @@ class ConfigFileTest extends UnitaryTestCase
             ConfigDataInterface::CONFIG_DATE => self::$faker->unixTime()
         ];
 
-        $configData = new ConfigData($attributes);
+        $updated = $attributes + [ConfigDataInterface::EXPORT_HASH => 'currentexport'];
 
         $this->fileStorageService
             ->expects(self::exactly(2))
             ->method('load')
             ->with('config')
-            ->willReturn($attributes);
+            ->willReturn($attributes, $updated);
 
         $this->fileCacheService
             ->expects(self::exactly(2))
             ->method('save')
-            ->with($configData);
+            ->with(self::isInstanceOf(ConfigData::class));
 
         $configFile = new ConfigFile(
             $this->fileStorageService,
@@ -656,7 +656,9 @@ class ConfigFileTest extends UnitaryTestCase
             $this->context
         );
 
-        $configFile->reload();
+        self::assertNull($configFile->getConfigData()->getExportHash());
+        self::assertSame('currentexport', $configFile->reload()->getExportHash());
+        self::assertSame('currentexport', $configFile->getConfigData()->getExportHash());
     }
 
     #[Test]

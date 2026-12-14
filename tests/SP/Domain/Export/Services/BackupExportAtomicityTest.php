@@ -33,7 +33,6 @@ use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use SP\Domain\Common\Services\ServiceException;
 use SP\Domain\Config\Adapters\ConfigData;
-use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Config\Ports\ConfigFileService;
 use SP\Core\Bootstrap\BootstrapBase;
 use SP\Core\Bootstrap\Path;
@@ -360,13 +359,8 @@ final class BackupExportAtomicityTest extends UnitaryTestCase
         self::assertStringContainsString("INSERT INTO `Account` VALUES(1,'',NULL,'ok');", $sql);
     }
 
-    /**
-     * Characterization: XmlExport::export() deletes previous export files AND saves the new exportHash
-     * into ConfigFileService BEFORE exporting nodes or writing the XML file. If export fails midway,
-     * prior exports are destroyed and config.exportHash points to a non-existent archive.
-     */
     #[Test]
-    public function xmlExportDeletesPreviousExportsAndPersistsNewHashBeforeBuildingXml(): void
+    public function xmlExportGenerationFailurePreservesPriorExportsAndHash(): void
     {
         $this->context->setUserData(
             UserDto::fromModel(
@@ -384,18 +378,12 @@ final class BackupExportAtomicityTest extends UnitaryTestCase
         file_put_contents($priorExportGz, 'prior-export-gz');
         file_put_contents($priorExportXml, '<Root/>');
 
-        $savedHashes = [];
         $configData = (new ConfigData())->setExportHash('oldhash999');
 
         $configFile = $this->createMock(ConfigFileService::class);
         $configFile->method('getConfigData')->willReturn($configData);
-        $configFile->expects(self::once())
-            ->method('save')
-            ->willReturnCallback(static function (ConfigDataInterface $data) use (&$savedHashes, $configFile): ConfigFileService {
-                $savedHashes[] = $data->getExportHash();
-
-                return $configFile;
-            });
+        $configFile->method('reload')->willReturn($configData);
+        $configFile->expects(self::never())->method('save');
 
         $dirHandler = $this->createMock(DirectoryHandlerService::class);
         $dirHandler->expects(self::once())->method('checkOrCreate');
@@ -435,13 +423,92 @@ final class BackupExportAtomicityTest extends UnitaryTestCase
             self::assertSame('Error while exporting', $e->getMessage());
         }
 
-        // Old exports were deleted and new hash was persisted before Account export failed
-        self::assertFileDoesNotExist($priorExportGz);
-        self::assertFileDoesNotExist($priorExportXml);
-        self::assertCount(1, $savedHashes);
-        self::assertNotSame('oldhash999', $savedHashes[0]);
-        self::assertSame($savedHashes[0], $configData->getExportHash());
-        self::assertSame([], glob($this->tempDir . DIRECTORY_SEPARATOR . '*') ?: []);
+        self::assertSame('prior-export-gz', file_get_contents($priorExportGz));
+        self::assertSame('<Root/>', file_get_contents($priorExportXml));
+        self::assertSame('oldhash999', $configData->getExportHash());
+        self::assertSame(['.', '..', '.syspass-export.lock', basename($priorExportGz), basename($priorExportXml)], scandir($this->tempDir));
+    }
+
+    #[Test]
+    #[TestWith([true], 'raw export keeps a published Web archive independent of config cache writes')]
+    #[TestWith([false], 'raw export without a Web archive still reaches the cache write')]
+    public function rawExportCacheFailureCannotChangeAPublishedWebArchiveReference(bool $hasWebArchive): void
+    {
+        $this->context->setUserData(new UserDto(login: 'export_user', userGroupName: 'Admins'));
+        $priorHash = 'previouswebexport';
+        $archive = new BackupFileDto(BackupType::export, $priorHash, $this->tempDir, 'tar.gz');
+        $priorBytes = "synthetic archive bytes\x00";
+        if ($hasWebArchive) {
+            file_put_contents((string)$archive, $priorBytes);
+        }
+
+        $oldRaw = (string)$archive->withExtension('xml');
+        file_put_contents($oldRaw, '<Root/>');
+
+        $storage = new XmlFileStorage(new FileHandler($this->tempDir . '/config.xml', 'w+b'));
+        $initial = (new ConfigData())->setPasswordSalt('synthetic-export-salt')->setExportHash($priorHash);
+        $storage->save($initial->getAttributes(), 'config');
+
+        $cacheFaultTriggered = false;
+        $warmCache = $this->createStub(FileCacheService::class);
+        $warmCache->method('exists')->willReturn(true);
+        $warmCache->method('loadWith')->willReturn($initial);
+        $warmCache->method('save')->willReturnCallback(static function () use (&$cacheFaultTriggered): never {
+            $cacheFaultTriggered = true;
+            throw FileException::error('Synthetic config cache write failure');
+        });
+        $coldCache = $this->createStub(FileCacheService::class);
+        $coldCache->method('exists')->willReturn(false);
+        $config = new ConfigFile($storage, $warmCache, $this->context);
+
+        $dirHandler = $this->createStub(DirectoryHandlerService::class);
+        $dirHandler->method('getPath')->willReturn($this->tempDir);
+        $categoryExport = $this->createStub(XmlCategoryExportService::class);
+        $categoryExport->method('export')->willReturn(new DOMElement('Categories'));
+        $clientExport = $this->createStub(XmlClientExportService::class);
+        $clientExport->method('export')->willReturn(new DOMElement('Clients'));
+        $tagExport = $this->createStub(XmlTagExportService::class);
+        $tagExport->method('export')->willReturn(new DOMElement('Tags'));
+        $accountExport = $this->createStub(XmlAccountExportService::class);
+        $accountExport->method('export')->willReturn(new DOMElement('Accounts'));
+
+        $export = new XmlExport(
+            $config,
+            $this->eventDispatcherStub,
+            $this->context,
+            $this->createStub(PhpExtensionCheckerService::class),
+            $clientExport,
+            $accountExport,
+            $categoryExport,
+            $tagExport,
+            $this->createStub(CryptInterface::class),
+            new HashServiceAdapter()
+        );
+
+        $rawFile = null;
+        try {
+            $rawFile = $export->export($dirHandler);
+        } catch (FileException $e) {
+            self::assertSame('Synthetic config cache write failure', $e->getMessage());
+        }
+
+        $reloaded = new ConfigFile($storage, $coldCache, $this->context);
+        $persistedHash = $reloaded->getConfigData()->getExportHash();
+        if ($hasWebArchive) {
+            self::assertSame($priorHash, $persistedHash);
+            self::assertSame($priorBytes, file_get_contents((string)$archive->withHash($persistedHash)));
+            self::assertFalse($cacheFaultTriggered);
+            self::assertIsString($rawFile);
+            self::assertStringEndsWith('.xml', $rawFile);
+            self::assertFileExists($rawFile);
+            self::assertFileDoesNotExist($oldRaw);
+        } else {
+            self::assertTrue($cacheFaultTriggered);
+            self::assertNull($rawFile);
+            self::assertNotNull($persistedHash);
+            self::assertNotSame($priorHash, $persistedHash);
+            self::assertFileExists((string)$archive->withHash($persistedHash)->withExtension('xml'));
+        }
     }
 
     #[Test]

@@ -26,15 +26,22 @@ declare(strict_types=1);
 
 namespace SP\Tests\Modules\Web\Controllers\ConfigBackup;
 
+use DOMDocument;
 use DOMElement;
+use DOMXPath;
 use Klein\Response;
+use PharData;
+use phpseclib3\Crypt\PublicKeyLoader;
+use phpseclib3\Crypt\RSA;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use Psr\Container\ContainerInterface;
 use SP\Core\Acl\Acl;
 use SP\Core\AppLock;
 use SP\Core\Bootstrap\Path;
+use SP\Core\Crypt\CryptPKI;
 use SP\Domain\Common\Providers\Version;
 use SP\Domain\Common\Services\ServiceException;
 use SP\Domain\Config\Adapters\ConfigData;
@@ -45,6 +52,8 @@ use SP\Domain\Core\Acl\AclInterface;
 use SP\Domain\Core\Acl\ActionsInterface;
 use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Context\SessionContext;
+use SP\Domain\Core\Crypt\Crypt;
+use SP\Domain\Core\Crypt\CryptPKIHandler;
 use SP\Domain\Core\Events\Event;
 use SP\Domain\Core\Events\EventDispatcherInterface;
 use SP\Domain\Core\Ports\AppLockHandler;
@@ -63,6 +72,7 @@ use SP\Domain\User\Models\ProfileData;
 use SP\Infrastructure\File\FileHandlerFactory;
 use SP\Infrastructure\File\FileSystem;
 use SP\Tests\IntegrationTestCase;
+use SP\Tests\Stubs\InMemoryFileHandler;
 use Throwable;
 use function DI\decorate;
 use function DI\factory;
@@ -74,7 +84,7 @@ use function DI\factory;
  * - Real Acl denial behavior across JSON vs ResponseType::CALLBACK routes and ConfigWiki/save
  * - Demo-mode guards vs unguarded actions & ResponseType::CALLBACK warning suppression
  * - Shared hash download without requester ownership isolation & missing-file HTTP 500
- * - XmlExportController failed-verify unarchived XML retention & premature exportHash persistence
+ * - XmlExportController keeps the prior download available after a failed replacement
  * - DownloadConfigBackupController pre-validation event emission & unredacted JSON secrets
  * - ConfigEncryption stale lastUpdateMPass short-circuit & ConfigGeneral AppLock toggle
  */
@@ -300,14 +310,8 @@ final class ConfigOperationsBoundaryTest extends IntegrationTestCase
                 'Tag' => 0,
             ]));
 
-        $archiveHandler = $this->createMock(ArchiveHandlerInterface::class);
-        $archiveHandler->expects(self::once())->method('compressFile')->willReturn('compressed.tar.gz');
-        $archiveFactory = $this->createStub(ArchiveHandlerFactoryInterface::class);
-        $archiveFactory->method('create')->willReturn($archiveHandler);
-
         $xmlExportRes = $this->dispatchWeb('get', 'configBackup/xmlExport', [], [
             XmlVerifyService::class => $xmlVerify,
-            ArchiveHandlerFactoryInterface::class => $archiveFactory,
         ]);
         self::assertSame('OK', json_decode($xmlExportRes['body'], true, 512, JSON_THROW_ON_ERROR)['status']);
     }
@@ -346,14 +350,13 @@ final class ConfigOperationsBoundaryTest extends IntegrationTestCase
         self::assertSame('', $missingRes['body']);
     }
 
-    /**
-     * Characterization: XmlExportController password mismatch rejects before touching prior archive or hash;
-     * when XmlVerify throws after XmlExport::export(), prior .tar.gz export is already deleted, exportHash
-     * is already overwritten, and the unarchived raw .xml file remains on disk.
-     */
     #[Test]
-    public function xmlExportVerifyFailureLeavesRawXmlOnDiskAfterDeletingPriorArchiveAndUpdatingHash(): void
+    #[TestWith([false], 'verification failure')]
+    #[TestWith([true], 'compression failure')]
+    public function xmlExportReplacementFailurePreservesPreviouslyDownloadableArchive(bool $failCompression): void
     {
+        $this->backupDir = $this->tempDir . DIRECTORY_SEPARATOR . 'backup[export]';
+        mkdir($this->backupDir);
         $priorArchive = $this->backupDir . DIRECTORY_SEPARATOR . 'sysPass_export-priorhash.tar.gz';
         file_put_contents($priorArchive, 'prior-archive-contents');
 
@@ -368,9 +371,10 @@ final class ConfigOperationsBoundaryTest extends IntegrationTestCase
             ConfigDataInterface::EXPORT_HASH => 'priorhash',
         ]);
 
-        $configFileService = $this->createStub(ConfigFileService::class);
+        $configFileService = $this->createMock(ConfigFileService::class);
         $configFileService->method('getConfigData')->willReturn($configData);
-        $configFileService->method('save')->willReturn($configFileService);
+        $configFileService->method('reload')->willReturn($configData);
+        $configFileService->expects(self::never())->method('save');
 
         // 1. Password mismatch returns ERROR without touching prior archive or hash
         $mismatchRes = $this->dispatchWeb('post', 'configBackup/xmlExport', [
@@ -386,7 +390,7 @@ final class ConfigOperationsBoundaryTest extends IntegrationTestCase
         self::assertFileExists($priorArchive);
         self::assertSame('priorhash', $configData->getExportHash());
 
-        // 2. XmlVerify failure after XmlExport::export()
+        // 2. Fail after generation, before publishing the replacement.
         $catExport = $this->createStub(XmlCategoryExportService::class);
         $catExport->method('export')->willReturn(new DOMElement('Categories'));
         $cliExport = $this->createStub(XmlClientExportService::class);
@@ -396,13 +400,28 @@ final class ConfigOperationsBoundaryTest extends IntegrationTestCase
         $accExport = $this->createStub(XmlAccountExportService::class);
         $accExport->method('export')->willReturn(new DOMElement('Accounts'));
 
-        $failingVerify = $this->createMock(XmlVerifyService::class);
-        $failingVerify->expects(self::once())
-            ->method('verify')
-            ->willThrowException(ServiceException::error('Error while checking integrity hash'));
-
+        $verify = $this->createMock(XmlVerifyService::class);
+        $verifyCall = $verify->expects(self::once())->method('verify');
         $archiveFactory = $this->createMock(ArchiveHandlerFactoryInterface::class);
-        $archiveFactory->expects(self::never())->method('create');
+        if ($failCompression) {
+            $failure = 'Unable to compress archive';
+            $verifyCall->willReturn(new VerifyResult('330.0', false, [
+                'Account' => 0, 'Client' => 0, 'Category' => 0, 'Tag' => 0,
+            ]));
+            $archive = $this->createMock(ArchiveHandlerInterface::class);
+            $archive->expects(self::once())->method('compressFile')
+                ->willReturnCallback(static function (string $file) use ($failure): never {
+                    $prefix = substr($file, 0, -4);
+                    file_put_contents($prefix . '.tar', 'partial tar');
+                    file_put_contents($prefix . '.tar.gz', 'partial gzip');
+                    throw ServiceException::error($failure);
+                });
+            $archiveFactory->expects(self::once())->method('create')->willReturn($archive);
+        } else {
+            $failure = 'Error while checking integrity hash';
+            $verifyCall->willThrowException(ServiceException::error($failure));
+            $archiveFactory->expects(self::never())->method('create');
+        }
 
         $failRes = $this->dispatchWeb('post', 'configBackup/xmlExport', [], [
             ConfigFileService::class => $configFileService,
@@ -410,21 +429,98 @@ final class ConfigOperationsBoundaryTest extends IntegrationTestCase
             XmlClientExportService::class => $cliExport,
             XmlTagExportService::class => $tagExport,
             XmlAccountExportService::class => $accExport,
-            XmlVerifyService::class => $failingVerify,
+            XmlVerifyService::class => $verify,
             ArchiveHandlerFactoryInterface::class => $archiveFactory,
         ]);
 
         self::assertSame(500, $failRes['code']);
         $failJson = json_decode($failRes['body'], true, 512, JSON_THROW_ON_ERROR);
         self::assertSame('ERROR', $failJson['status']);
-        self::assertSame('Error while checking integrity hash', $failJson['description']);
+        self::assertSame($failure, $failJson['description']);
 
-        self::assertFileDoesNotExist($priorArchive);
-        self::assertNotSame('priorhash', $configData->getExportHash());
+        $download = $this->dispatchWeb('get', 'configBackup/downloadExport', [], [
+            ConfigFileService::class => $configFileService,
+        ]);
+        self::assertSame(200, $download['code']);
+        self::assertSame('prior-archive-contents', $download['body']);
+        self::assertSame('priorhash', $configData->getExportHash());
+        self::assertSame(['.', '..', '.syspass-export.lock', basename($priorArchive)], scandir($this->backupDir));
+    }
 
-        $leftoverXml = glob($this->backupDir . DIRECTORY_SEPARATOR . 'sysPass_export-*.xml') ?: [];
-        self::assertCount(1, $leftoverXml);
-        self::assertEmpty(glob($this->backupDir . DIRECTORY_SEPARATOR . 'sysPass_export-*.tar.gz') ?: []);
+    #[Test]
+    public function matchingZeroExportPasswordProtectsTheDownloadedXml(): void
+    {
+        $archiveName = 'sysPass_export-priorhash.tar.gz';
+        file_put_contents($this->backupDir . DIRECTORY_SEPARATOR . $archiveName, 'prior archive');
+        $configData = new ConfigData([
+            ConfigDataInterface::INSTALLED => true,
+            ConfigDataInterface::APP_VERSION => Version::getVersionStringNormalized(),
+            ConfigDataInterface::DATABASE_VERSION => Version::getVersionStringNormalized(),
+            ConfigDataInterface::DB_NAME => 'syspass_test',
+            ConfigDataInterface::AUTH_BASIC_ENABLED => false,
+            ConfigDataInterface::HTTPS_ENABLED => false,
+            ConfigDataInterface::PASSWORD_SALT => 'synthetic-export-salt',
+            ConfigDataInterface::EXPORT_HASH => 'priorhash',
+        ]);
+        $config = $this->createMock(ConfigFileService::class);
+        $config->method('getConfigData')->willReturn($configData);
+        $config->method('reload')->willReturn($configData);
+        $config->expects(self::never())->method('save');
+
+        $pki = new CryptPKI(new InMemoryFileHandler(), new InMemoryFileHandler());
+        $pki->createKeys();
+        $publicKey = PublicKeyLoader::load($pki->getPublicKey());
+        self::assertInstanceOf(RSA\PublicKey::class, $publicKey);
+        $publicKey = $publicKey->withPadding(RSA::ENCRYPTION_PKCS1);
+        $encryptField = static fn(string $password): string => base64_encode($publicKey->encrypt($password));
+
+        $sections = [
+            XmlCategoryExportService::class => 'Categories',
+            XmlClientExportService::class => 'Clients',
+            XmlTagExportService::class => 'Tags',
+            XmlAccountExportService::class => 'Accounts',
+        ];
+        $overrides = [ConfigFileService::class => $config, CryptPKIHandler::class => $pki];
+        foreach ($sections as $service => $section) {
+            $exporter = $this->createStub($service);
+            $exporter->method('export')->willReturn(new DOMElement($section));
+            $overrides[$service] = $exporter;
+        }
+
+        $mismatch = $this->dispatchWeb('post', 'configBackup/xmlExport', [
+            'exportPwd' => $encryptField('0'),
+            'exportPwdR' => $encryptField('00'),
+        ], $overrides);
+        self::assertSame(200, $mismatch['code'], $mismatch['body']);
+        self::assertSame('ERROR', json_decode($mismatch['body'], true, 512, JSON_THROW_ON_ERROR)['status']);
+        self::assertSame('prior archive', $this->dispatchWeb('get', 'configBackup/downloadExport', [], $overrides)['body']);
+
+        $matching = $this->dispatchWeb('post', 'configBackup/xmlExport', [
+            'exportPwd' => $encryptField('0'),
+            'exportPwdR' => $encryptField('0'),
+        ], $overrides);
+        self::assertSame(200, $matching['code']);
+        self::assertSame('OK', json_decode($matching['body'], true, 512, JSON_THROW_ON_ERROR)['status']);
+
+        $download = $this->dispatchWeb('get', 'configBackup/downloadExport', [], $overrides);
+        self::assertSame(200, $download['code']);
+        $downloadPath = $this->tempDir . DIRECTORY_SEPARATOR . 'download.tar.gz';
+        file_put_contents($downloadPath, $download['body']);
+        $archive = new PharData($downloadPath);
+        $xml = new DOMDocument();
+        self::assertTrue($xml->loadXML($archive['sysPass_export-priorhash.xml']->getContent()));
+        $xpath = new DOMXPath($xml);
+        $encrypted = $xpath->query('/Root/Encrypted/Data');
+        self::assertCount(count($sections), $encrypted);
+        $crypt = new Crypt();
+        foreach (array_values($sections) as $index => $section) {
+            self::assertSame(0, $xpath->query('/Root/' . $section)->length);
+            $node = $encrypted->item($index);
+            self::assertInstanceOf(DOMElement::class, $node);
+            $clear = new DOMDocument();
+            self::assertTrue($clear->loadXML($crypt->decrypt($node->textContent, $node->getAttribute('key'), '0')));
+            self::assertSame($section, $clear->documentElement->tagName);
+        }
     }
 
     /**

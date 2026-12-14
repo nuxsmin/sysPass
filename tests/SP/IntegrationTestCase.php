@@ -189,6 +189,7 @@ abstract class IntegrationTestCase extends TestCase
 
         $configFileService = $this->createStub(ConfigFileService::class);
         $configFileService->method('getConfigData')->willReturn($configData);
+        $configFileService->method('reload')->willReturn($configData);
 
         $databaseUtil = self::createStub(DatabaseUtilInterface::class);
         $databaseUtil->method('checkDatabaseConnection')->willReturn(true);

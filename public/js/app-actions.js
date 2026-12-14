@@ -1998,7 +1998,7 @@ sysPass.Actions = function (log) {
         export: function ($obj) {
             log.info("config:export");
 
-            tabs.save($obj);
+            tabs.save($obj, undefined, {refreshView: "config"});
         },
         import: function ($obj) {
             log.info("config:import");
@@ -2294,7 +2294,7 @@ sysPass.Actions = function (log) {
                 }
             }
         },
-        save: function ($obj, onSuccess, {canRefresh, refreshPanel, data, onError, timeout, acceptResponse} = {}) {
+        save: function ($obj, onSuccess, {canRefresh, refreshPanel, refreshView, data, onError, timeout, acceptResponse} = {}) {
             log.info("tabs:save");
 
             tabs.state.update($obj);
@@ -2357,7 +2357,7 @@ sysPass.Actions = function (log) {
                         getContent({
                             r: tab.route,
                             tabIndex: tab.index
-                        }, undefined, {canApply: canRefresh, refreshPanel});
+                        }, refreshView, {canApply: canRefresh, refreshPanel});
                     }
                 }
             }, onError);

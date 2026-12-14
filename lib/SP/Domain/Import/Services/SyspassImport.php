@@ -68,19 +68,20 @@ final class SyspassImport extends XmlImportBase implements ItemsImportService
 
             $this->version = $this->getXmlVersion();
 
+            $protectedLegacyAccounts = null;
             if ($this->detectEncrypted()) {
                 if ($importParams->getPassword() === '') {
                     throw ImportException::error(__u('Encryption password not set'));
                 }
 
-                $this->processEncrypted($importParams);
+                $protectedLegacyAccounts = $this->processEncrypted($importParams);
             }
 
             $this->checkIntegrity($importParams);
             $this->processCategories();
             $this->processClients();
             $this->processTags();
-            $this->processAccounts($importParams);
+            $this->processAccounts($importParams, $protectedLegacyAccounts);
 
             return $this;
         } catch (ImportException $e) {
@@ -113,17 +114,16 @@ final class SyspassImport extends XmlImportBase implements ItemsImportService
      *
      * @throws ImportException
      */
-    private function processEncrypted(ImportParamsDto $importParams): void
+    private function processEncrypted(ImportParamsDto $importParams): ?DOMElement
     {
-        $hash = $this->document
-            ->getElementsByTagName('Encrypted')
-            ->item(0)
-            ?->getAttribute('hash');
+        $envelope = $this->document->getElementsByTagName('Encrypted')->item(0);
+        $hash = $envelope?->getAttribute('hash');
 
         if (!empty($hash) && !$this->hashService->checkHashKey($importParams->getPassword(), $hash)) {
             throw ImportException::error(__u('Wrong encryption password'));
         }
 
+        $protectedLegacyAccounts = null;
         /** @var DOMElement $node */
         foreach ($this->document->getElementsByTagName('Data') as $node) {
             try {
@@ -131,6 +131,11 @@ final class SyspassImport extends XmlImportBase implements ItemsImportService
                     $encryptedNodeValue = base64_decode($node->nodeValue);
                 } elseif ($this->version >= 3200) {
                     $encryptedNodeValue = $node->nodeValue;
+
+                    // Released 3.2.x exporters wrap the hexadecimal ciphertext in base64.
+                    if ($this->version < 3300 && !ctype_xdigit($encryptedNodeValue)) {
+                        $encryptedNodeValue = base64_decode($encryptedNodeValue, true) ?: $encryptedNodeValue;
+                    }
                 } else {
                     throw ImportException::error(__u('The file was exported with an old sysPass version (<= 2.10).'));
                 }
@@ -147,15 +152,24 @@ final class SyspassImport extends XmlImportBase implements ItemsImportService
             }
 
             $document = new DOMDocument();
+            $document->preserveWhiteSpace = false;
 
             if ($document->loadXML($xmlDecrypted) === false) {
                 throw ImportException::error(__u('Wrong encryption password'));
             }
 
-            $this->document->documentElement
-                ->appendChild(
-                    $this->document->importNode($document->documentElement, true)
-                );
+            $section = $this->document->importNode($document->documentElement, true);
+            $this->document->documentElement->appendChild($section);
+
+            // Version 3.2.11 stores source credentials inside its protected Accounts section.
+            if ($this->version === 3211
+                && $section instanceof DOMElement
+                && $section->tagName === 'Accounts'
+                && $envelope->parentNode === $this->document->documentElement
+                && $node->parentNode === $envelope
+            ) {
+                $protectedLegacyAccounts ??= $section;
+            }
         }
 
         // Eliminar los datos encriptados tras desencriptar los mismos
@@ -170,6 +184,8 @@ final class SyspassImport extends XmlImportBase implements ItemsImportService
             'run.import.syspass.process.decryption',
             new Event($this, EventMessage::build()->addDescription(__u('Data unencrypted')))
         );
+
+        return $protectedLegacyAccounts;
     }
 
     /**
@@ -328,7 +344,7 @@ final class SyspassImport extends XmlImportBase implements ItemsImportService
         }
     }
 
-    private function processAccounts(ImportParamsDto $importParams): void
+    private function processAccounts(ImportParamsDto $importParams, ?DOMElement $protectedLegacyAccounts): void
     {
         foreach ($this->getNodesData('Accounts', 'Account') as $account) {
             $data = [];
@@ -359,10 +375,14 @@ final class SyspassImport extends XmlImportBase implements ItemsImportService
             }
 
             try {
-                $dto = AccountCreateDto::fromModel(new Account($data));
-                $dtoWithTags = $dto->withTags($data['tags']);
+                $dto = AccountCreateDto::fromModel(new Account($data))->withTags($data['tags']);
 
-                $this->addAccount($dtoWithTags, $importParams, true);
+                if ($protectedLegacyAccounts !== null && $protectedLegacyAccounts->isSameNode($account->parentNode)) {
+                    $dto = $this->decryptLegacyAccount($dto, $importParams->getMasterPassword());
+                    $this->addAccount($dto, $importParams);
+                } else {
+                    $this->addAccount($dto, $importParams, true);
+                }
 
                 $this->eventDispatcher->notify(
                     'run.import.syspass.process.account',
@@ -385,6 +405,22 @@ final class SyspassImport extends XmlImportBase implements ItemsImportService
                 $this->eventDispatcher->notify('exception', new Event($e));
             }
         }
+    }
+
+    private function decryptLegacyAccount(AccountCreateDto $dto, ?string $sourceMasterPassword): AccountCreateDto
+    {
+        if ($sourceMasterPassword === null || $sourceMasterPassword === '' || empty($dto->key)) {
+            throw ImportException::error(__u('Invalid or missing master password'));
+        }
+
+        try {
+            $password = $this->crypt->decrypt($dto->pass ?? '', $dto->key, $sourceMasterPassword);
+        } catch (CryptException $e) {
+            // Abort the import transaction if any source credential fails authentication.
+            throw ImportException::error(__u('Invalid or missing master password'), previous: $e);
+        }
+
+        return $dto->mutate(['pass' => $password, 'key' => '']);
     }
 
     /**

@@ -29,6 +29,7 @@ namespace SP\Tests\Domain\Import\Services;
 use DOMDocument;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\MockObject\Rule\InvokedCount;
@@ -584,8 +585,16 @@ class SyspassImportTest extends UnitaryTestCase
      * @throws Exception
      */
     #[Test]
-    public function testDoImportWithEncryptedFile()
-    {
+    #[TestWith([false], 'compact decrypted sections')]
+    #[TestWith([true], 'formatted decrypted sections')]
+    #[TestWith([false, '3211.22070201'], '3.2.11 base64-wrapped ciphertext')]
+    #[TestWith([false, '3211.22070201', true], '3.2.11 unwrapped ciphertext')]
+    #[TestWith([false, '400.0', true], 'current unwrapped ciphertext')]
+    public function testDoImportWithEncryptedFile(
+        bool $formatSections,
+        ?string $version = null,
+        bool $unwrapCiphertext = false
+    ): void {
         $importHelper = new ImportHelper(
             $this->accountService,
             $this->categoryService,
@@ -596,6 +605,16 @@ class SyspassImportTest extends UnitaryTestCase
 
         $document = new DOMDocument();
         $document->load(self::SYSPASS_ENCRYPTED_FILE, LIBXML_NOBLANKS);
+
+        if ($version !== null) {
+            $document->getElementsByTagName('Version')->item(0)->nodeValue = $version;
+        }
+
+        if ($unwrapCiphertext) {
+            foreach ($document->getElementsByTagName('Data') as $node) {
+                $node->nodeValue = base64_decode($node->nodeValue, true);
+            }
+        }
 
         $importParamsDto = $this->createStub(ImportParamsDto::class);
         $importParamsDto->method('getPassword')->willReturn('test_encrypt');
@@ -652,10 +671,25 @@ class SyspassImportTest extends UnitaryTestCase
         $this->crypt
             ->expects(self::exactly(6))
             ->method('decrypt')
-            ->willReturnCallback(static function (string $encrypted, string $key, string $password) {
-                return $password === 'test_encrypt'
-                    ? (new Crypt())->decrypt($encrypted, $key, $password)
-                    : 'synthetic credential';
+            ->willReturnCallback(static function (string $encrypted, string $key, string $password) use ($formatSections) {
+                if ($password !== 'test_encrypt') {
+                    return 'synthetic credential';
+                }
+
+                $section = (new Crypt())->decrypt($encrypted, $key, $password);
+
+                if (!$formatSections) {
+                    return $section;
+                }
+
+                $document = new DOMDocument();
+                $document->formatOutput = true;
+                self::assertTrue($document->loadXML($section, LIBXML_NOBLANKS));
+                $formattedSection = $document->saveXML($document->documentElement);
+                self::assertIsString($formattedSection);
+                self::assertStringContainsString("\n  <", $formattedSection);
+
+                return $formattedSection;
             });
 
         $accountCounter = new InvokedCount(2);
@@ -705,12 +739,114 @@ class SyspassImportTest extends UnitaryTestCase
         $this->assertEquals(2, $out->getCounter());
     }
 
+    #[Test]
+    #[TestWith(['3211.22070201', true, 'source'], 'protected 3.2.11 with correct source password')]
+    #[TestWith(['3211.22070201', true, 'destination'], 'protected 3.2.11 with destination password')]
+    #[TestWith(['3211.22070201', true, null], 'protected 3.2.11 without source password')]
+    #[TestWith(['3211.22070201', true, 'source', true], 'protected 3.2.11 aborts on a corrupt second credential')]
+    #[TestWith(['3211.22070201', false, 'source'], '3.2.11 with accounts outside the encrypted section')]
+    #[TestWith(['400.0', true, 'source'], 'protected current export keeps destination password validation')]
+    public function testProtected3211ImportWithDifferentMasterPasswords(
+        string $version,
+        bool $protectAccounts,
+        ?string $enteredPassword,
+        bool $corruptSecondCredential = false
+    ): void {
+        $crypt = new Crypt();
+        $sourcePassword = 'synthetic source master';
+        $destinationPassword = 'synthetic destination master';
+        $exportPassword = 'synthetic export password';
+        $password = match ($enteredPassword) {
+            'source' => $sourcePassword,
+            'destination' => $destinationPassword,
+            default => null,
+        };
+        $this->configService->method('getByParam')->with('masterPwd')
+            ->willReturn(Hash::hashMasterKey($destinationPassword));
+        $this->categoryService->method('getByName')->willReturn(new Category(['id' => 1]));
+        $this->clientService->method('getByName')->willReturn(new Client(['id' => 1]));
+
+        $document = new DOMDocument();
+        $document->loadXML("<Root><Meta><Generator>sysPass</Generator><Version>$version</Version></Meta><Encrypted/></Root>");
+        $sections = [
+            '<Categories><Category id="1"><name>Category</name></Category></Categories>',
+            '<Clients><Client id="1"><name>Client</name></Client></Clients>',
+            '<Tags/>',
+        ];
+        $accounts = '<Accounts>';
+        $credentials = ['First' => 'synthetic credential one', 'Second' => 'synthetic credential two'];
+        foreach ($credentials as $name => $credential) {
+            $key = $crypt->makeSecuredKey($sourcePassword);
+            $ciphertext = $crypt->encrypt($credential, $key, $sourcePassword);
+            if ($corruptSecondCredential && $name === 'Second') {
+                $ciphertext = 'invalid ciphertext';
+            }
+            $accounts .= "<Account><name>$name</name><clientId>1</clientId><categoryId>1</categoryId>"
+                . "<pass>$ciphertext</pass><key>$key</key><tags/></Account>";
+        }
+        $accounts .= '</Accounts>';
+
+        if ($protectAccounts) {
+            $sections[] = $accounts;
+        } else {
+            $fragment = $document->createDocumentFragment();
+            $fragment->appendXML($accounts);
+            $document->documentElement->appendChild($fragment);
+        }
+
+        $encrypted = $document->getElementsByTagName('Encrypted')->item(0);
+        $encrypted->setAttribute('hash', Hash::hashKey($exportPassword));
+        foreach ($sections as $section) {
+            $key = $crypt->makeSecuredKey($exportPassword);
+            $ciphertext = $crypt->encrypt($section, $key, $exportPassword);
+            $data = $document->createElement('Data', $version === '3211.22070201' ? base64_encode($ciphertext) : $ciphertext);
+            $data->setAttribute('key', $key);
+            $encrypted->appendChild($data);
+        }
+
+        $params = $this->createStub(ImportParamsDto::class);
+        $params->method('getDefaultUser')->willReturn(100);
+        $params->method('getDefaultGroup')->willReturn(200);
+        $params->method('getPassword')->willReturn($exportPassword);
+        $params->method('getMasterPassword')->willReturn($password);
+        $importer = new SyspassImport(
+            $this->config,
+            $this->eventDispatcherStub,
+            $this->context,
+            new ImportHelper($this->accountService, $this->categoryService, $this->clientService, $this->tagService, $this->configService),
+            $crypt,
+            new HashServiceAdapter(),
+            $document
+        );
+
+        if ($version !== '3211.22070201' || !$protectAccounts || $enteredPassword !== 'source' || $corruptSecondCredential) {
+            $this->accountService->expects(self::exactly($corruptSecondCredential ? 1 : 0))->method('create')
+                ->willReturn(1);
+            $this->expectException(ImportException::class);
+            $this->expectExceptionMessage('Invalid or missing master password');
+            $importer->doImport($params);
+            return;
+        }
+
+        $created = [];
+        $this->accountService->expects(self::exactly(2))->method('create')
+            ->willReturnCallback(static function (AccountCreateDto $dto) use (&$created): int {
+                self::assertSame('', $dto->key);
+                $created[$dto->name] = $dto->pass;
+                return count($created);
+            });
+        self::assertSame(2, $importer->doImport($params)->getCounter());
+        self::assertTrue($credentials === $created, 'Both recovered credentials match the fixture');
+    }
+
     /**
      * @throws ImportException
      * @throws Exception
      */
     #[Test]
-    public function testDoImportWithEncryptedFileAndCryptoException()
+    #[TestWith([false], 'decryption failure')]
+    #[TestWith([true], 'malformed 3.2.11 base64 envelope')]
+    public function testDoImportWithEncryptedFileAndCryptoException(bool $malformedLegacyEnvelope): void
     {
         $importHelper = new ImportHelper(
             $this->accountService,
@@ -722,6 +858,13 @@ class SyspassImportTest extends UnitaryTestCase
 
         $document = new DOMDocument();
         $document->load(self::SYSPASS_ENCRYPTED_FILE, LIBXML_NOBLANKS);
+
+        if ($malformedLegacyEnvelope) {
+            $document->getElementsByTagName('Version')->item(0)->nodeValue = '3211.22070201';
+            foreach ($document->getElementsByTagName('Data') as $node) {
+                $node->nodeValue = '!' . $node->nodeValue;
+            }
+        }
 
         $importParamsDto = $this->createStub(ImportParamsDto::class);
         $importParamsDto->method('getPassword')->willReturn('test_encrypt');
@@ -756,7 +899,13 @@ class SyspassImportTest extends UnitaryTestCase
             ->expects(self::exactly(4))
             ->method('decrypt')
             ->with(self::anything(), self::anything(), 'test_encrypt')
-            ->willThrowException(CryptException::error('test'));
+            ->willReturnCallback(static function (string $ciphertext, string $key, string $password) use ($malformedLegacyEnvelope) {
+                if ($malformedLegacyEnvelope) {
+                    return (new Crypt())->decrypt($ciphertext, $key, $password);
+                }
+
+                throw CryptException::error('test');
+            });
 
         $this->accountService
             ->expects(self::never())

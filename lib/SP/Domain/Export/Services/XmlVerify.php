@@ -76,6 +76,7 @@ final class XmlVerify extends Service implements XmlVerifyService
     public function verify(string $xmlFile, ?string $password = null): VerifyResult
     {
         $self = clone $this;
+        $password = $password === '' ? null : $password;
 
         $self->setup($xmlFile);
         $self->validateSchema();
@@ -84,13 +85,13 @@ final class XmlVerify extends Service implements XmlVerifyService
 
         self::checkVersion($version);
 
-        $key = $password ?: sha1($self->config->getConfigData()->getPasswordSalt());
+        $key = $password ?? sha1($self->config->getConfigData()->getPasswordSalt());
 
         if (!XmlIntegrity::checkHash($self->document, $key, $self->hashService)) {
             throw ServiceException::error(__u('Error while checking integrity hash'));
         }
 
-        if (!empty($password)) {
+        if ($password !== null) {
             $self->checkPassword($password);
             $self->processEncrypted($password);
         }

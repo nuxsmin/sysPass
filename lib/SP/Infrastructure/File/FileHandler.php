@@ -271,11 +271,9 @@ final class FileHandler extends SplFileObject implements FileHandlerInterface
      */
     public function getFileSize(bool $isExceptionOnZero = false): int
     {
-        $size = $this->getSize();
+        $size = $this->fstat()['size'];
 
-        if ($size === false
-            || ($isExceptionOnZero === true && $size === 0)
-        ) {
+        if ($isExceptionOnZero && $size === 0) {
             throw FileException::error(sprintf(__('Unable to read/write file (%s)'), $this->file));
         }
 

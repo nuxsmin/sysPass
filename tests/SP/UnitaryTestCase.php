@@ -171,6 +171,7 @@ abstract class UnitaryTestCase extends TestCase
 
         $config = $this->createMock(ConfigFileService::class);
         $config->method('getConfigData')->willReturn($configData);
+        $config->method('reload')->willReturn($configData);
 
         return $config;
     }

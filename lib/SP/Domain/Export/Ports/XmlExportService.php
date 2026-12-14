@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace SP\Domain\Export\Ports;
 
+use Closure;
 use SP\Domain\Common\Services\ServiceException;
 use SP\Domain\File\Ports\DirectoryHandlerService;
 use SP\Domain\Core\Exceptions\FileException;
@@ -40,9 +41,14 @@ interface XmlExportService
      * @param DirectoryHandlerService $exportPath The path where to store the exported file
      * @param string|null $password The password to encrypt the exported data
      *
-     * @return string The exported file
+     * @param (Closure(string): void)|null $prepareArchive Verify and compress the staged XML into a tar.gz archive
+     * @return string The published XML file or archive
      * @throws ServiceException
      * @throws FileException
      */
-    public function export(DirectoryHandlerService $exportPath, ?string $password = null): string;
+    public function export(
+        DirectoryHandlerService $exportPath,
+        ?string $password = null,
+        ?Closure $prepareArchive = null
+    ): string;
 }

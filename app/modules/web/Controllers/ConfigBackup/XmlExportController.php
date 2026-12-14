@@ -45,6 +45,7 @@ use SP\Domain\File\Ports\DirectoryHandlerFactoryInterface;
 use SP\Domain\Core\Exceptions\FileException;
 use SP\Modules\Web\Controllers\SimpleControllerBase;
 use SP\Modules\Web\Mvc\Controller\SimpleControllerHelper;
+use Throwable;
 
 use function SP\__u;
 
@@ -84,7 +85,7 @@ final class XmlExportController extends SimpleControllerBase
         $exportPassword = $this->request->analyzeEncrypted('exportPwd');
         $exportPasswordR = $this->request->analyzeEncrypted('exportPwdR');
 
-        if (!empty($exportPassword) && $exportPassword !== $exportPasswordR) {
+        if (($exportPassword ?? '') !== '' && $exportPassword !== $exportPasswordR) {
             return ActionResponse::error(__u('Passwords do not match'));
         }
 
@@ -95,16 +96,29 @@ final class XmlExportController extends SimpleControllerBase
 
         Session::close();
 
-        $file = $this->xmlExportService->export(
+        $this->xmlExportService->export(
             $this->directoryHandlerFactory->create($this->pathsContext[Path::BACKUP]),
-            $exportPassword
+            $exportPassword,
+            function (string $file) use ($exportPassword): void {
+                $this->verifyAndCompress($file, $exportPassword);
+            }
         );
 
-        $this->eventDispatcher->notify(
-            'run.export.end',
-            new Event($this, EventMessage::build(__u('Export process finished')))
-        );
+        try {
+            $this->eventDispatcher->notify(
+                'run.export.end',
+                new Event($this, EventMessage::build(__u('Export process finished')))
+            );
+        } catch (Throwable) {
+            // A failed observer cannot undo publication.
+            error_log('Unable to record export completion');
+        }
 
+        return ActionResponse::ok(__u('Export process finished'));
+    }
+
+    private function verifyAndCompress(string $file, ?string $exportPassword): void
+    {
         $verifyResult = $this->xmlVerifyService->verify($file, $exportPassword);
 
         $nodes = $verifyResult->getNodes();
@@ -126,7 +140,5 @@ final class XmlExportController extends SimpleControllerBase
         // Create the XML archive after verifying the export integrity
         $archive = $this->archiveHandlerFactory->create($file);
         $archive->compressFile($file);
-
-        return ActionResponse::ok(__u('Export process finished'));
     }
 }

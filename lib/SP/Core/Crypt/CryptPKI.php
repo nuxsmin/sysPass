@@ -120,9 +120,11 @@ final class CryptPKI implements CryptPKIHandler
                 return null;
             }
 
-            return $privateKey
-                       ->withPadding(RSA::ENCRYPTION_PKCS1)
-                       ->decrypt($data) ?: null;
+            $plaintext = $privateKey
+                ->withPadding(RSA::ENCRYPTION_PKCS1)
+                ->decrypt($data);
+
+            return is_string($plaintext) && $plaintext !== '' ? $plaintext : null;
         } catch (RuntimeException | LengthException | OutOfRangeException $e) {
             return null;
         }
