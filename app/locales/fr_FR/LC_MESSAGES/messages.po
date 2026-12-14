@@ -6068,13 +6068,30 @@ msgstr ""
 msgid "Maintenance mode"
 msgstr "Mode maintenance"
 
-#: app/modules/web/themes/material-blue/views/config/general-site.inc:169
+#: app/modules/web/themes/material-blue/views/configManager/general-site.inc:118
+msgid "Site options"
+msgstr "Options du site"
+
+#: app/modules/web/themes/material-blue/views/configManager/general-site.inc:138
 msgid ""
-"In this mode nobody can log into the application. To disable it, you need to "
-"either modify the configuration file or unset on the site tab."
+"New sign-ins are unavailable during maintenance. If your authorized session "
+"still holds the maintenance lock, turn off Maintenance mode under "
+"Configuration → General → Site options and save."
 msgstr ""
-"Dans ce mode, personne ne peut accéder à l'application. Pour le désactiver, "
-"vous devez modifier le fichier de configuration."
+"Les nouvelles connexions sont indisponibles pendant la maintenance. Si votre "
+"session autorisée détient toujours le verrou de maintenance, désactivez le "
+"mode maintenance dans Configuration → Générale → Options du site, puis enregistrez."
+
+#: app/modules/web/themes/material-blue/views/configManager/general-site.inc:139
+msgid ""
+"If that session is unavailable, a server operator can end maintenance once "
+"the work is complete. Set <maintenance>0</maintenance> in app/config/config.xml, "
+"then remove app/config/.lock and app/cache/config.cache if present."
+msgstr ""
+"Si cette session n’est plus disponible, un opérateur du serveur peut quitter "
+"le mode maintenance une fois les travaux terminés. Définissez "
+"<maintenance>0</maintenance> dans app/config/config.xml, puis supprimez "
+"app/config/.lock et app/cache/config.cache s’ils existent."
 
 #: app/modules/web/themes/material-blue/views/config/general-site.inc:184
 msgid "Check for updates"

@@ -5765,13 +5765,25 @@ msgstr ""
 msgid "Maintenance mode"
 msgstr "Maintenance mode"
 
-#: app/modules/web/themes/material-blue/views/config/general-site.inc:175
+#: app/modules/web/themes/material-blue/views/configManager/general-site.inc:138
 msgid ""
-"In this mode nobody can log into the application. To disable it, you need to "
-"either modify the configuration file or unset on the site tab."
+"New sign-ins are unavailable during maintenance. If your authorized session "
+"still holds the maintenance lock, turn off Maintenance mode under "
+"Configuration → General → Site options and save."
 msgstr ""
-"In this mode nobody can log into the application. To disable it, you need to "
-"either modify the configuration file or unset on the site tab."
+"New sign-ins are unavailable during maintenance. If your authorized session "
+"still holds the maintenance lock, turn off Maintenance mode under "
+"Configuration → General → Site options and save."
+
+#: app/modules/web/themes/material-blue/views/configManager/general-site.inc:139
+msgid ""
+"If that session is unavailable, a server operator can end maintenance once "
+"the work is complete. Set <maintenance>0</maintenance> in app/config/config.xml, "
+"then remove app/config/.lock and app/cache/config.cache if present."
+msgstr ""
+"If that session is unavailable, a server operator can end maintenance once "
+"the work is complete. Set <maintenance>0</maintenance> in app/config/config.xml, "
+"then remove app/config/.lock and app/cache/config.cache if present."
 
 #: app/modules/web/themes/material-blue/views/config/general-site.inc:190
 msgid "Check for updates"

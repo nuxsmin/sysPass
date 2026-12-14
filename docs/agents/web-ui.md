@@ -255,6 +255,16 @@ returns HTTP 200. Its public layout allows storage but requires revalidation.
 Review maintenance signaling (HTTP 503 and cache policy) separately from the
 page presentation. The page has no reliable recovery estimate.
 
+The help under **Configuration → General → Site options** describes both ways
+to end maintenance. An administrator with configuration permission can turn off
+the switch and save from an existing session for the user who holds the
+maintenance lock. If that session is unavailable, the server operator can set
+`<maintenance>0</maintenance>` in `app/config/config.xml` once the work is
+complete, then remove `app/config/.lock` and `app/cache/config.cache` if present.
+For a failed configuration save after a mandatory TOTP policy commit, follow
+the [TOTP recovery procedure](../operations/offline-totp-restore.md#recovery-if-maintenance-exit-fails-after-policy-commit)
+through fresh sign-in and policy readback.
+
 ## Implement tabs within one screen
 
 1. Use tabs for related, peer panels where the user needs one panel at a time.

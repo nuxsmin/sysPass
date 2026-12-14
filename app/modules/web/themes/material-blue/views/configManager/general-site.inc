@@ -134,9 +134,10 @@ $ui->toggle([
 $ui->toggle([
     'id' => 'maintenance_enabled',
     'label' => __('Maintenance mode'),
-    'description' => __(
-        'In this mode nobody can log into the application. To disable it, you need to either modify the configuration file or unset on the site tab.'
-    ),
+    'description' => [
+        __('New sign-ins are unavailable during maintenance. If your authorized session still holds the maintenance lock, turn off Maintenance mode under Configuration → General → Site options and save.'),
+        __('If that session is unavailable, a server operator can end maintenance once the work is complete. Set <maintenance>0</maintenance> in app/config/config.xml, then remove app/config/.lock and app/cache/config.cache if present.'),
+    ],
     'checked' => $configData->isMaintenance(),
 ]);
 
