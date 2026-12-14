@@ -355,9 +355,11 @@ labeled buttons without redundant operation icons, Material Icons font glyphs
 
 In Backup, the export guidance describes the optional encryption of account,
 category, client and tag records, the always-encrypted account passwords, and
-the readable export metadata. Import Accounts explains that the import password
-comes from the export and that decrypting the account passwords requires the
-source Master Password even when it matches the destination Master Password.
+the readable export metadata. A server password mismatch clears both export
+password fields and their browser draft while showing the error. Import Accounts
+explains that the import password comes from the export and that decrypting the
+account passwords requires the source Master Password even when it matches the
+destination Master Password.
 
 Configuration forms built with [the shared configuration kit](../../app/modules/web/Html/ConfigKit.php)
 use CSS Grid label/control rows (`.sp-cfg-row`, stacking automatically on narrow

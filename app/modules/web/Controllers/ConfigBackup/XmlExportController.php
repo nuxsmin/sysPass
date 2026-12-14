@@ -86,7 +86,7 @@ final class XmlExportController extends SimpleControllerBase
         $exportPasswordR = $this->request->analyzeEncrypted('exportPwdR');
 
         if (($exportPassword ?? '') !== '' && $exportPassword !== $exportPasswordR) {
-            return ActionResponse::error(__u('Passwords do not match'));
+            return ActionResponse::error(__u('Passwords do not match'), ['code' => 'EXPORT_PASSWORD_MISMATCH']);
         }
 
         $this->eventDispatcher->notify(

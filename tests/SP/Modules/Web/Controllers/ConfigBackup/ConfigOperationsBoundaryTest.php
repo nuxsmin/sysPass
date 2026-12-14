@@ -492,7 +492,9 @@ final class ConfigOperationsBoundaryTest extends IntegrationTestCase
             'exportPwdR' => $encryptField('00'),
         ], $overrides);
         self::assertSame(200, $mismatch['code'], $mismatch['body']);
-        self::assertSame('ERROR', json_decode($mismatch['body'], true, 512, JSON_THROW_ON_ERROR)['status']);
+        $mismatchBody = json_decode($mismatch['body'], true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame('ERROR', $mismatchBody['status']);
+        self::assertSame(['code' => 'EXPORT_PASSWORD_MISMATCH'], $mismatchBody['data']);
         self::assertSame('prior archive', $this->dispatchWeb('get', 'configBackup/downloadExport', [], $overrides)['body']);
 
         $matching = $this->dispatchWeb('post', 'configBackup/xmlExport', [

@@ -2756,6 +2756,29 @@ test("export initializes the configuration view after replacing the active tab s
     assert.deepEqual(initialized, ["common", "config"]);
 });
 
+test("export resets its password pair only for the server password mismatch", function () {
+    const {actions, record} = setup();
+    const form = makeElement({"action-route": "configBackup/xmlExport"});
+    let resets = 0;
+    form.find = selector => {
+        assert.equal(selector, "[name='exportPwd']");
+        return {triggerHandler: event => {
+            assert.equal(event, "password:clearDraft");
+            resets++;
+        }};
+    };
+
+    actions.config.export(form);
+    record.calls[0].callback({status: 1, description: "Export failed", data: null});
+    assert.equal(resets, 0);
+
+    actions.config.export(form);
+    record.calls[1].callback({status: 1, description: "Localized error",
+        data: {code: "EXPORT_PASSWORD_MISMATCH"}});
+    assert.equal(resets, 1);
+    assert.equal(record.calls.length, 2);
+});
+
 test("tabs.save redirects immediately when response data includes a url", function () {
     const context = setup();
     const redirected = [];

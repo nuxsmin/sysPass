@@ -258,6 +258,8 @@ sysPass.Theme = function (log) {
                 hidePassword();
             });
         }
+
+        return hidePassword;
     };
 
     const passwordDetect = function ($container) {
@@ -467,7 +469,7 @@ sysPass.Theme = function (log) {
             const $passwordActions = $this.parent().next();
             const $toggleBtn = $passwordActions.find(".showpass");
 
-            bindPasswordToggle($this, $toggleBtn);
+            const hidePassword = bindPasswordToggle($this, $toggleBtn);
 
             // Crear evento para generar clave aleatoria
             $passwordActions
@@ -501,33 +503,39 @@ sysPass.Theme = function (log) {
             });
 
             // Reset de los campos de clave
-            $passwordActions
-                .find(".reset")
-                .on("click", function () {
-                    $this.val("").removeAttr("data-length").removeAttr("aria-invalid");
-                    $this[0].dataset.pass = "";
-                    delete $this[0].dataset.encryptedPass;
-                    $this.parent().removeClass("is-dirty is-invalid is-touched");
+            const resetPassword = function () {
+                $this.val("").removeAttr("data-length").removeAttr("aria-invalid");
+                $this[0].dataset.pass = "";
+                delete $this[0].dataset.encryptedPass;
+                $this.parent().removeClass("is-dirty is-invalid is-touched");
 
-                    if ($requiredError.length > 0) {
-                        $requiredError.text("").attr("hidden", "hidden");
-                    }
+                if ($requiredError.length > 0) {
+                    $requiredError.text("").attr("hidden", "hidden");
+                }
 
-                    if ($passwordRepeat.length > 0) {
-                        $passwordRepeat.val("").removeAttr("data-length").removeAttr("aria-invalid");
-                        if ($passwordRepeat[0]) {
-                            $passwordRepeat[0].dataset.pass = "";
-                            if (typeof $passwordRepeat[0].setCustomValidity === "function") {
-                                $passwordRepeat[0].setCustomValidity("");
-                            }
+                if ($passwordRepeat.length > 0) {
+                    $passwordRepeat.val("").removeAttr("data-length").removeAttr("aria-invalid");
+                    if ($passwordRepeat[0]) {
+                        $passwordRepeat[0].dataset.pass = "";
+                        if (typeof $passwordRepeat[0].setCustomValidity === "function") {
+                            $passwordRepeat[0].setCustomValidity("");
                         }
-                        $passwordRepeat.parent().removeClass("is-dirty is-invalid is-touched");
                     }
-                    $form.find(".sp-password-match-error").text("").attr("hidden", "hidden");
+                    $passwordRepeat.parent().removeClass("is-dirty is-invalid is-touched");
+                }
+                $form.find(".sp-password-match-error").text("").attr("hidden", "hidden");
 
-                    // Actualizar objetos de MDL
-                    componentHandler.upgradeDom();
-                });
+                // Actualizar objetos de MDL
+                componentHandler.upgradeDom();
+            };
+
+            $passwordActions.find(".reset").on("click", resetPassword);
+            $this.on("password:clearDraft", function () {
+                resetPassword();
+                hidePassword();
+                $this.removeAttr("data-pass");
+                $passwordRepeat.removeAttr("data-pass data-encrypted-pass");
+            });
 
             $this.attr("data-pass-upgraded", "true");
 

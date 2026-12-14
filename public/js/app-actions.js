@@ -1998,7 +1998,15 @@ sysPass.Actions = function (log) {
         export: function ($obj) {
             log.info("config:export");
 
-            tabs.save($obj, undefined, {refreshView: "config"});
+            tabs.save($obj, undefined, {
+                refreshView: "config",
+                onResponse: function (json) {
+                    if ((json.status === 1 || json.status === "ERROR")
+                        && json.data?.code === "EXPORT_PASSWORD_MISMATCH") {
+                        $obj.find("[name='exportPwd']").triggerHandler("password:clearDraft");
+                    }
+                }
+            });
         },
         import: function ($obj) {
             log.info("config:import");
@@ -2294,7 +2302,9 @@ sysPass.Actions = function (log) {
                 }
             }
         },
-        save: function ($obj, onSuccess, {canRefresh, refreshPanel, refreshView, data, onError, timeout, acceptResponse} = {}) {
+        save: function ($obj, onSuccess, {
+            canRefresh, refreshPanel, refreshView, data, onError, timeout, acceptResponse, onResponse
+        } = {}) {
             log.info("tabs:save");
 
             tabs.state.update($obj);
@@ -2322,6 +2332,8 @@ sysPass.Actions = function (log) {
                     onError();
                     return;
                 }
+
+                onResponse?.(json);
 
                 if ($obj.data("action-route") === "configEncryption/saveTemp" && json.data && json.data.temporaryPassword) {
                     sysPassApp.msg.out({status: json.status, description: json.description});

@@ -317,7 +317,8 @@ function createFakeDom() {
         }
 
         removeAttr(key) {
-            this.elements.forEach((el) => el.removeAttribute(key));
+            const names = key.split(/\s+/);
+            this.elements.forEach((el) => names.forEach((name) => el.removeAttribute(name)));
             return this;
         }
 
@@ -964,10 +965,31 @@ test("passwordDetect supports R-suffix repeat field (masterpasswordR) for mismat
     dom.$fn(repeatInput).trigger("input");
     assert.equal(repeatInput.validationMessage, "Passwords do not match");
 
+    repeatInput.dataset.encryptedPass = "ENC:DifferentAfterGen";
+    const showButton = form.queryAll("button.showpass")[0];
+    dom.$fn(showButton).trigger("click");
+    assert.equal(passInput.getAttribute("type"), "text");
     const resetItem = form.queryAll("li.reset")[0];
     dom.$fn(resetItem).trigger("click");
     assert.equal(passInput.value, "");
     assert.equal(repeatInput.value, "");
+    assert.equal(passInput.getAttribute("type"), "text");
+    assert.equal(matchError.getAttribute("hidden"), "hidden");
+    assert.equal(repeatInput.getAttribute("aria-invalid"), undefined);
+    assert.equal(repeatInput.validationMessage, "");
+
+    passInput.value = "MatchingDraft";
+    dom.$fn(passInput).trigger("input");
+    repeatInput.value = "MatchingDraft";
+    dom.$fn(repeatInput).trigger("input");
+    repeatInput.dataset.encryptedPass = "ENC:MatchingDraft";
+    dom.$fn(passInput).trigger("password:clearDraft");
+    assert.equal(passInput.value, "");
+    assert.equal(repeatInput.value, "");
+    assert.equal(passInput.getAttribute("type"), "password");
+    assert.equal(passInput.dataset.pass, undefined);
+    assert.equal(repeatInput.dataset.pass, undefined);
+    assert.equal(repeatInput.dataset.encryptedPass, undefined);
     assert.equal(matchError.getAttribute("hidden"), "hidden");
     assert.equal(repeatInput.getAttribute("aria-invalid"), undefined);
     assert.equal(repeatInput.validationMessage, "");
