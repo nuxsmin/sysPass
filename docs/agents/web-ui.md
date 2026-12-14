@@ -95,6 +95,13 @@ editor, a rejected save restores focus to **Save** when the submit operation
 left focus on the document body. **Back** restores focus to **Edit Account
 Password** when the returned account view offers that action.
 
+The current and historical password reveal dialogs wrap long credentials and
+provide a keyboard-accessible Close button. Text mode focuses Copy Username
+first. Image mode focuses Close and describes the authorized Copy Password
+action outside the dialog. Label credential images without including their
+values in alternative text. Dismissal restores focus to the reveal button or
+the menu button that opened the action.
+
 The account copy form shows **Copy Account** above its tabs. **Back** replays
 the prior in-app view when one exists. On direct entry it loads Account Details
 for the source. When the returned view offers **Copy Account** for that source,

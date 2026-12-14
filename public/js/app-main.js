@@ -190,9 +190,10 @@ sysPass.Main = function () {
             });
         }).on("click", ".dialog-clip-button", function () {
             const $target = $(this.dataset.clipboardTarget);
+            const text = $target.text();
 
             clipboard
-                .copy($target.text().replace(/[\r\n]+/g, '')                )
+                .copy(this.closest(".sp-account-password-reveal") ? text : text.replace(/[\r\n]+/g, ""))
                 .then(
                     function () {
                         $(".dialog-text").removeClass("dialog-clip-copy");

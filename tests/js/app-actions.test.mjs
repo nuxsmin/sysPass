@@ -352,6 +352,15 @@ test("processed recovery requests replace the form with one accessible confirmat
     }
 });
 
+test("Details password copy uses the selected account or its linked parent", function () {
+    const context = setup();
+    for (const [parentId, expectedId] of [[undefined, 5], ["", 5], [0, 5], [7, 7]]) {
+        const control = makeElement({"action-route": "account/copyPass", "parent-id": parentId, "item-id": 5});
+        context.actions.account.copyPass(control);
+        assert.equal(context.record.calls.at(-1).opts.url, "/index.php?r=account/copyPass/" + expectedId);
+    }
+});
+
 test("history password copy uses the shared copy action without a recursive handler", function () {
     const context = setup();
     const control = makeElement({"action-route": "account/copyPassHistory", "parent-id": 0, "item-id": 5});

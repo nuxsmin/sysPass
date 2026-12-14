@@ -81,12 +81,6 @@ final class AccountSearchItem
         return $this->accountAcl->isShow();
     }
 
-    public function isShowCopyPass(): bool
-    {
-        return $this->accountAcl->isShowViewPass()
-               && !$this->configData->isAccountPassToImage();
-    }
-
     public function isShowViewPass(): bool
     {
         return $this->accountAcl->isShowViewPass();

@@ -5108,6 +5108,14 @@ msgstr "Select Tag"
 msgid "Copy Username"
 msgstr "Copy Username"
 
+#: app/modules/web/themes/material-blue/views/account/viewpass.inc:83
+msgid "Close"
+msgstr "Close"
+
+#: app/modules/web/themes/material-blue/views/account/viewpass.inc
+msgid "Use the account’s Copy Password action to copy the password."
+msgstr "Use the account’s Copy Password action to copy the password."
+
 #: app/modules/web/themes/material-blue/views/account/viewpass.inc:48
 msgid "Copy Password"
 msgstr "Copy Password"
@@ -5198,19 +5206,26 @@ msgstr ""
 msgid "Image to show password"
 msgstr "Image to show password"
 
-#: app/modules/web/themes/material-blue/views/config/accounts.inc:164
-#: app/modules/web/themes/material-blue/views/itemshow/item_preset-password.inc:168
-msgid "Generate an image with a text of the account password."
-msgstr "Generate an image with a text of the account password."
-
-#: app/modules/web/themes/material-blue/views/config/accounts.inc:166
-#: app/modules/web/themes/material-blue/views/itemshow/item_preset-password.inc:170
+#: app/modules/web/themes/material-blue/views/configManager/accounts.inc:96
 msgid ""
-"Useful for environments where copying a password to clipboard is a security "
-"risk."
+"The reveal dialog shows the username and password as images and hides its "
+"copy buttons."
 msgstr ""
-"Useful for environments where copying a password to clipboard is a security "
-"risk."
+"The reveal dialog shows the username and password as images and hides its "
+"copy buttons."
+
+#: app/modules/web/themes/material-blue/views/itemshow/item_preset-password.inc:219
+msgid ""
+"When this preset is Forced and matches the user, the reveal dialog shows "
+"the username and password as images and hides its copy buttons."
+msgstr ""
+"When this preset is Forced and matches the user, the reveal dialog shows "
+"the username and password as images and hides its copy buttons."
+
+#: app/modules/web/themes/material-blue/views/configManager/accounts.inc:97
+#: app/modules/web/themes/material-blue/views/itemshow/item_preset-password.inc:222
+msgid "Authorized copy actions outside the dialog remain available."
+msgstr "Authorized copy actions outside the dialog remain available."
 
 #: app/modules/web/themes/material-blue/views/config/accounts.inc:183
 #: app/modules/web/themes/material-blue/views/usersettings/general.inc:175
@@ -5226,17 +5241,17 @@ msgstr "Displays account's search results on a card like format."
 msgid "Secondary Groups Access"
 msgstr "Secondary Groups Access"
 
-#: app/modules/web/themes/material-blue/views/config/accounts.inc:204
-msgid "Grants access to users that are included in secondary groups."
-msgstr "Grants access to users that are included in secondary groups."
-
-#: app/modules/web/themes/material-blue/views/config/accounts.inc:206
+#: app/modules/web/themes/material-blue/views/configManager/accounts.inc:113
 msgid ""
-"By default, user in a secondary group is granted if the secondary group is "
-"set as user's main group."
+"By default, an account's additional group grants can match the user's "
+"primary group."
 msgstr ""
-"By default, user in a secondary group is granted if the secondary group is "
-"set as user's main group."
+"By default, an account's additional group grants can match the user's "
+"primary group."
+
+#: app/modules/web/themes/material-blue/views/configManager/accounts.inc:114
+msgid "Enable this setting to consider the user's other group memberships as well."
+msgstr "Enable this setting to consider the user's other group memberships as well."
 
 #: app/modules/web/themes/material-blue/views/config/accounts.inc:217
 #: app/modules/web/themes/material-blue/views/itemshow/user_profile.inc:412

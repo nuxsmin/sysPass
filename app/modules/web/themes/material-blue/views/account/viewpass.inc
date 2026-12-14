@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -22,9 +22,6 @@
  * along with sysPass.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-use SP\Domain\Account\Adapters\AccountPermission;
-use SP\Domain\Account\Models\AccountView;
-use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Core\UI\ThemeIconsInterface;
 
 use function SP\__;
@@ -32,12 +29,10 @@ use function SP\__;
 /**
  * @var callable $_getvar
  * @var ThemeIconsInterface $icons
- * @var AccountView $accountData
- * @var AccountPermission $accountAcl
- * @var ConfigDataInterface $configData
  */
 ?>
-<div id="box-popup" class="box-password-view">
+<div id="box-popup" class="box-password-view sp-account-password-reveal" <?php if ($_getvar('isImage')): ?>
+     aria-describedby="password-reveal-image-help"<?php endif; ?>>
     <h2 class="center"><?php
         echo $_getvar('header'); ?>&nbsp;
         <?php
@@ -49,60 +44,47 @@ use function SP\__;
         <?php
         endif; ?>
     </h2>
-    <table>
-        <tbody>
-        <tr>
-            <?php
-            if (!$_getvar('isImage')): ?>
-                <td class="dialog-text dialog-user-text"><?php
-                    echo wordwrap($_getvar('login'), 50, PHP_EOL, true); ?></td>
-                <td class="dialog-button right">
-                    <button class="dialog-clip-button mdl-button mdl-js-button mdl-js-ripple-effect"
-                            title="<?php
-                            echo __('Copy Username'); ?>"
-                            data-clipboard-target=".dialog-user-text">
-                        <?php
-                        echo __('User'); ?>
-                        <i class="material-icons"><?php
-                            echo $icons->clipboard()->getIcon(); ?></i>
-                    </button>
-                </td>
-            <?php
-            else: ?>
-                <td class="dialog-user-text">
-                    <img src="data:image/png;base64,<?php
-                    echo $_getvar('login'); ?>"/>
-                </td>
-                <td>&nbsp;</td>
-            <?php
-            endif; ?>
-        </tr>
-        <tr>
-            <?php
-            if (!$_getvar('isImage')): ?>
-                <td class="dialog-text dialog-pass-text"><?php
-                    echo wordwrap($_getvar('pass'), 50, PHP_EOL, true); ?></td>
-                <td class="dialog-button right">
-                    <button class="dialog-clip-button mdl-button mdl-js-button mdl-js-ripple-effect"
-                            title="<?php
-                            echo __('Copy Password'); ?>"
-                            data-clipboard-target=".dialog-pass-text">
-                        <?php
-                        echo __('Password'); ?>
-                        <i class="material-icons"><?php
-                            echo $icons->clipboard()->getIcon(); ?></i>
-                    </button>
-                </td>
-            <?php
-            else: ?>
-                <td class="dialog-pass-text">
-                    <img src="data:image/png;base64,<?php
-                    echo $_getvar('pass'); ?>"/>
-                </td>
-                <td>&nbsp;</td>
-            <?php
-            endif; ?>
-        </tr>
-        </tbody>
-    </table>
+    <?php if ($_getvar('isImage')): ?>
+        <div class="password-reveal-row">
+            <div class="dialog-user-text">
+                <img src="data:image/png;base64,<?= $_getvar('login') ?>"
+                     alt="<?= htmlspecialchars(__('User'), ENT_QUOTES) ?>">
+            </div>
+        </div>
+        <div class="password-reveal-row">
+            <div class="dialog-pass-text">
+                <img src="data:image/png;base64,<?= $_getvar('pass') ?>"
+                     alt="<?= htmlspecialchars(__('Password'), ENT_QUOTES) ?>">
+            </div>
+        </div>
+        <p id="password-reveal-image-help">
+            <?= __('Use the account’s Copy Password action to copy the password.') ?>
+        </p>
+    <?php else: ?>
+        <?php $copyUsername = htmlspecialchars(__('Copy Username'), ENT_QUOTES); ?>
+        <?php $copyPassword = htmlspecialchars(__('Copy Password'), ENT_QUOTES); ?>
+        <div class="password-reveal-row">
+            <div class="dialog-text dialog-user-text"><?= htmlspecialchars((string)$_getvar('login')) ?></div>
+            <button type="button" class="dialog-clip-button mdl-button mdl-js-button mdl-js-ripple-effect"
+                    title="<?= $copyUsername ?>" aria-label="<?= $copyUsername ?>"
+                    data-clipboard-target=".dialog-user-text">
+                <?= __('User') ?>
+                <i class="material-icons" aria-hidden="true"><?= $icons->clipboard()->getIcon() ?></i>
+            </button>
+        </div>
+        <div class="password-reveal-row">
+            <div class="dialog-text dialog-pass-text"><?= $_getvar('pass') ?></div>
+            <button type="button" class="dialog-clip-button mdl-button mdl-js-button mdl-js-ripple-effect"
+                    title="<?= $copyPassword ?>" aria-label="<?= $copyPassword ?>"
+                    data-clipboard-target=".dialog-pass-text">
+                <?= __('Password') ?>
+                <i class="material-icons" aria-hidden="true"><?= $icons->clipboard()->getIcon() ?></i>
+            </button>
+        </div>
+    <?php endif; ?>
+    <div class="action-in-box sp-dialog-footer">
+        <button type="button" class="btn-popup-close mdl-button mdl-js-button sp-btn-secondary">
+            <?= __('Close') ?>
+        </button>
+    </div>
 </div>

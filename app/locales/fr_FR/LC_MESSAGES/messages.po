@@ -4953,6 +4953,14 @@ msgstr "Afficher Mot de Passe"
 msgid "Copy Username"
 msgstr "Copier Nom d'Utilisateur"
 
+#: app/modules/web/themes/material-blue/views/account/viewpass.inc:83
+msgid "Close"
+msgstr "Fermer"
+
+#: app/modules/web/themes/material-blue/views/account/viewpass.inc
+msgid "Use the account’s Copy Password action to copy the password."
+msgstr "Pour copier le mot de passe, utilisez l’action Copier le mot de passe du compte."
+
 #. (itstool) path: action/text
 #: app/modules/web/themes/material-blue/views/account/viewpass.inc:41
 #: app/resources/strings.js.inc:60 app/resources/actions.xml:199
@@ -5502,19 +5510,29 @@ msgstr ""
 msgid "Image to show password"
 msgstr "Image pour visualiser le mot de passe"
 
-#: app/modules/web/themes/material-blue/views/config/accounts.inc:145
-#: app/modules/web/themes/material-blue/views/itemshow/item_preset-password.inc:156
-msgid "Generate an image with a text of the account password."
-msgstr "Génère une image avec le texte du mot de passe du compte."
-
-#: app/modules/web/themes/material-blue/views/config/accounts.inc:147
-#: app/modules/web/themes/material-blue/views/itemshow/item_preset-password.inc:158
+#: app/modules/web/themes/material-blue/views/configManager/accounts.inc:96
 msgid ""
-"Useful for environments where copying a password to clipboard is a security "
-"risk."
+"The reveal dialog shows the username and password as images and hides its "
+"copy buttons."
 msgstr ""
-"Utile pour les environnements où copier le mot de passe dans le presse-"
-"papier est un risque pour la sécurité."
+"La boîte de dialogue affiche le nom d’utilisateur et le mot de passe sous "
+"forme d’images et masque ses boutons de copie."
+
+#: app/modules/web/themes/material-blue/views/itemshow/item_preset-password.inc:219
+msgid ""
+"When this preset is Forced and matches the user, the reveal dialog shows "
+"the username and password as images and hides its copy buttons."
+msgstr ""
+"Lorsque ce préréglage est forcé et s’applique à l’utilisateur, la boîte de "
+"dialogue affiche le nom d’utilisateur et le mot de passe sous forme "
+"d’images et masque ses boutons de copie."
+
+#: app/modules/web/themes/material-blue/views/configManager/accounts.inc:97
+#: app/modules/web/themes/material-blue/views/itemshow/item_preset-password.inc:222
+msgid "Authorized copy actions outside the dialog remain available."
+msgstr ""
+"Les actions de copie autorisées restent disponibles en dehors de la boîte "
+"de dialogue."
 
 #: app/modules/web/themes/material-blue/views/config/accounts.inc:163
 #: app/modules/web/themes/material-blue/views/usersettings/general.inc:158
@@ -5530,17 +5548,19 @@ msgstr "Active l'affichage des résultats de recherche comme format carte."
 msgid "Secondary Groups Access"
 msgstr "Accès groupes secondaire"
 
-#: app/modules/web/themes/material-blue/views/config/accounts.inc:183
-msgid "Grants access to users that are included in secondary groups."
-msgstr "Donner accès aux utilisateurs inclus le groupe secondaire."
-
-#: app/modules/web/themes/material-blue/views/config/accounts.inc:185
+#: app/modules/web/themes/material-blue/views/configManager/accounts.inc:113
 msgid ""
-"By default, user in a secondary group is granted if the secondary group is "
-"set as user's main group."
+"By default, an account's additional group grants can match the user's "
+"primary group."
 msgstr ""
-"Par défaut, l'utilisateur d'un groupe secondaire est autorisé si le groupe "
-"secondaire est paramétré comme groupe principal pour l'utilisateur"
+"Par défaut, les droits attribués aux groupes supplémentaires d’un compte "
+"peuvent s’appliquer via le groupe principal de l’utilisateur."
+
+#: app/modules/web/themes/material-blue/views/configManager/accounts.inc:114
+msgid "Enable this setting to consider the user's other group memberships as well."
+msgstr ""
+"Activez cette option pour prendre aussi en compte les autres groupes "
+"auxquels appartient l’utilisateur."
 
 #. (itstool) path: action/text
 #: app/modules/web/themes/material-blue/views/config/accounts.inc:196

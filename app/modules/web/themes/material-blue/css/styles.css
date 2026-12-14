@@ -3549,6 +3549,41 @@ body.maintenance #wrap > footer {
   max-width: 480px;
   min-width: 0;
 }
+#box-popup.sp-account-password-reveal .password-reveal-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-space-2);
+}
+#box-popup.sp-account-password-reveal .password-reveal-row .dialog-user-text,
+#box-popup.sp-account-password-reveal .password-reveal-row .dialog-pass-text {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+#box-popup.sp-account-password-reveal .password-reveal-row .dialog-text, #box-popup.sp-account-password-reveal .password-reveal-row .dialog-pass-text, #box-popup.sp-account-password-reveal .password-reveal-row .dialog-user-text {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+#box-popup.sp-account-password-reveal .password-reveal-row img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+#box-popup.sp-account-password-reveal .password-reveal-row .dialog-clip-button {
+  flex: 0 1 auto;
+  max-width: 100%;
+  height: auto;
+  min-height: 36px;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#box-popup.sp-account-password-reveal .btn-popup-close:focus-visible,
+#box-popup.sp-account-password-reveal .password-reveal-row .dialog-clip-button:focus-visible {
+  outline: 2px solid var(--sp-focus);
+  outline-offset: 2px;
+}
 #box-popup > h2 {
   position: relative;
   display: flex;

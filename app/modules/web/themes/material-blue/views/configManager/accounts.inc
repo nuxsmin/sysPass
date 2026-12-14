@@ -93,8 +93,8 @@ if ($showAccounts):
             'id' => 'account_passtoimage_enabled',
             'label' => __('Image to show password'),
             'description' => [
-                __('Generate an image with a text of the account password.'),
-                __('Useful for environments where copying a password to clipboard is a security risk.'),
+                __('The reveal dialog shows the username and password as images and hides its copy buttons.'),
+                __('Authorized copy actions outside the dialog remain available.'),
             ],
             'checked' => $configData->isAccountPassToImage(),
         ]);
@@ -110,8 +110,8 @@ if ($showAccounts):
             'id' => 'account_fullgroup_access_enabled',
             'label' => $ui->label(__('Secondary groups access'), 'Secondary Groups Access'),
             'description' => [
-                __('Grants access to users that are included in secondary groups.'),
-                __('By default, user in a secondary group is granted if the secondary group is set as user\'s main group.'),
+                __('By default, an account\'s additional group grants can match the user\'s primary group.'),
+                __('Enable this setting to consider the user\'s other group memberships as well.'),
             ],
             'checked' => $configData->isAccountFullGroupAccess(),
         ]);

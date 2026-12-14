@@ -2568,6 +2568,49 @@ body.maintenance {
     min-width: 0;
   }
 
+  &.sp-account-password-reveal {
+    .password-reveal-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--sp-space-2);
+
+      .dialog-user-text,
+      .dialog-pass-text {
+        flex: 1 1 12rem;
+        min-width: 0;
+      }
+
+      .dialog-text {
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+
+      img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        margin-inline: auto;
+      }
+
+      .dialog-clip-button {
+        flex: 0 1 auto;
+        max-width: 100%;
+        height: auto;
+        min-height: 36px;
+        line-height: 1.35;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+    }
+
+    .btn-popup-close:focus-visible,
+    .password-reveal-row .dialog-clip-button:focus-visible {
+      outline: 2px solid var(--sp-focus);
+      outline-offset: 2px;
+    }
+  }
+
   > {
     h2 {
       position: relative;

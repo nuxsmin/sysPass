@@ -442,7 +442,7 @@ final class AccountActionsHelper extends HelperBase
         $action->addClass('btn-action');
         $action->addClass('clip-pass-button');
         $action->setIcon($this->icons->clipboard());
-        $action->setRuntimeFilter(AccountSearchItem::class, 'isShowCopyPass');
+        $action->setRuntimeFilter(AccountSearchItem::class, 'isShowViewPass');
         $action->addData('action-route', $this->acl->getRouteFor(AclActionsInterface::ACCOUNT_HISTORY_COPY_PASS));
         $action->addData('action-full', 0);
         $action->addData('useclipboard', '1');
@@ -485,7 +485,7 @@ final class AccountActionsHelper extends HelperBase
         $action->addClass('btn-action');
         $action->addClass('clip-pass-button');
         $action->setIcon($this->icons->clipboard());
-        $action->setRuntimeFilter(AccountSearchItem::class, 'isShowCopyPass');
+        $action->setRuntimeFilter(AccountSearchItem::class, 'isShowViewPass');
         $action->addData('action-route', $this->acl->getRouteFor(AclActionsInterface::ACCOUNT_COPY_PASS));
         $action->addData('action-full', 0);
         $action->addData('useclipboard', '1');

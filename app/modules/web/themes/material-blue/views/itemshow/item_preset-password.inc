@@ -216,12 +216,10 @@ $password = $_getvar('password');
                             echo __('Image to show password'); ?></span>
                         <span class="mdl-list__item-sub-title">
                             <?php
-                            echo __('Generate an image with a text of the account password.'); ?>
+                            echo __('When this preset is Forced and matches the user, the reveal dialog shows the username and password as images and hides its copy buttons.'); ?>
                             <br>
                             <?php
-                            echo __(
-                                'Useful for environments where copying a password to clipboard is a security risk.'
-                            ); ?>
+                            echo __('Authorized copy actions outside the dialog remain available.'); ?>
                         </span>
                     </span>
                 </li>

@@ -25,7 +25,6 @@ sysPass.Actions = function (log) {
     "use strict";
 
     // Variable para almacenar la llamada a setTimeout()
-    let timeout = 0;
 
     // Atributos de la ordenación de búsquedas
     const order = {key: 0, dir: 0};
@@ -576,6 +575,8 @@ sysPass.Actions = function (log) {
 
             const parentId = $obj.data("parent-id") || 0;
             const id = parentId === 0 ? $obj.data("item-id") : parentId;
+            const menuId = $obj.closest(".mdl-menu").attr("for");
+            const trigger = (menuId && document.getElementById(menuId)) || $obj[0];
 
             const opts = sysPassApp.requests.getRequestOpts();
             opts.method = "get";
@@ -591,23 +592,20 @@ sysPass.Actions = function (log) {
                     sysPassApp.msg.out(json);
                 } else {
                     const $container = $(json.data.html);
+                    let dismissTimer;
+                    const scheduleDismiss = () => {
+                        clearTimeout(dismissTimer);
+                        dismissTimer = setTimeout(closeFloatingBox, 30000);
+                    };
 
-                    showFloatingBox($container);
-
-                    timeout = setTimeout(function () {
-                        closeFloatingBox();
-                    }, 30000);
-
-                    $container.on("mouseleave", function () {
-                        clearTimeout(timeout);
-                        timeout = setTimeout(function () {
-                            closeFloatingBox();
-                        }, 30000);
-                    }).on("mouseenter", function () {
-                        if (timeout !== 0) {
-                            clearTimeout(timeout);
-                        }
+                    showFloatingBox($container, {
+                        trigger,
+                        close: () => clearTimeout(dismissTimer)
                     });
+
+                    scheduleDismiss();
+                    $container.on("mouseleave", scheduleDismiss)
+                        .on("mouseenter", () => clearTimeout(dismissTimer));
                 }
             });
         },
@@ -620,7 +618,7 @@ sysPass.Actions = function (log) {
         copyPass: function ($obj) {
             log.info("account:copyPass");
 
-            const parentId = $obj.data("parent-id");
+            const parentId = $obj.data("parent-id") || 0;
             const id = parentId === 0 ? $obj.data("item-id") : parentId;
 
             const opts = sysPassApp.requests.getRequestOpts();

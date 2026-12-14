@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -28,6 +28,8 @@ use SP\Domain\Account\Models\AccountView;
 use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Core\UI\ThemeIconsInterface;
 use SP\Modules\Web\Html\DataGrid\Action\DataGridActionInterface;
+
+use function SP\__;
 
 /**
  * @var ThemeIconsInterface $icons
@@ -68,9 +70,10 @@ use SP\Modules\Web\Html\DataGrid\Action\DataGridActionInterface;
     $accountActionsMenu = $_getvar('accountActionsMenu');
     if ($accountActionsMenu && count($accountActionsMenu) > 0): ?>
         <div>
-            <button id="actions-menu-account"
+            <button type="button" id="actions-menu-account"
+                    aria-label="<?= htmlspecialchars(__('More Actions'), ENT_QUOTES) ?>"
                     class="mdl-button mdl-js-button mdl-button--icon">
-                <i class="material-icons">more_vert</i>
+                <i class="material-icons" aria-hidden="true">more_vert</i>
             </button>
             <ul class="mdl-menu mdl-menu--top-right mdl-js-menu mdl-js-ripple-effect"
                 for="actions-menu-account">
