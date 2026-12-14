@@ -47,7 +47,7 @@ $password = $_getvar('password');
             echo __('Length'); ?></td>
         <td class="valField">
             <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
-                <input id="timeout" name="length" type="number"
+                <input id="length" name="length" type="number"
                        class="mdl-textfield__input mdl-color-text--indigo-400"
                        min="1" max="100"
                        value="<?php

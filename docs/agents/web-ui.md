@@ -107,6 +107,13 @@ forced colors. Long user and group names wrap inside grant chips with room
 for the remove control. Check placeholder and disabled chip text in both
 themes when changing these styles.
 
+The Account Password Preset Create and Edit dialogs use the shared keyboard tabs
+and a keyboard-accessible Close button. Close and confirmed Save return focus to
+the preset menu button in Create and the row's Edit action in Edit. Allow one
+Save request at a time and refresh only the originating preset grid on success.
+Keep the draft on rejection. If the response is lost, keep the draft, refresh the
+grid, and tell the user to check Preset Values before trying again.
+
 The Permission Preset dialog uses the shared keyboard tabs. Closing it returns
 focus to the preset menu or the edit action that opened it. Name each grant
 selector by principal type and grant mode. Keep the scope and score explanation

@@ -28,6 +28,7 @@ namespace SP\Modules\Web\Controllers\ItemPreset;
 
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\MockObject\Exception;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -46,6 +47,8 @@ use Symfony\Component\DomCrawler\Crawler;
 #[Group('integration')]
 class ItemPresetTest extends IntegrationTestCase
 {
+    private string $passwordFormResponse;
+
     /**
      * @throws ContainerExceptionInterface
      * @throws Exception
@@ -64,6 +67,39 @@ class ItemPresetTest extends IntegrationTestCase
         );
 
         IntegrationTestCase::runApp($container);
+    }
+
+    #[Test]
+    #[TestWith(['itemPreset/create/'.ItemPresetInterface::ITEM_TYPE_ACCOUNT_PASSWORD])]
+    #[TestWith(['itemPreset/edit/100'])]
+    #[BodyChecker('capturePasswordFormResponse')]
+    public function passwordDialogRendersAccessibleControls(string $route): void
+    {
+        $generator = ItemPresetDataGenerator::factory();
+        $preset = $generator->buildItemPresetData($generator->buildPassword())
+                            ->mutate([
+                                'id' => 100,
+                                'type' => ItemPresetInterface::ITEM_TYPE_ACCOUNT_PASSWORD
+                            ]);
+        $this->addDatabaseMapperResolver(ItemPreset::class, new QueryResult([$preset]));
+
+        $container = $this->buildContainer(
+            IntegrationTestCase::buildRequest('get', 'index.php', ['r' => $route])
+        );
+
+        IntegrationTestCase::runApp($container);
+
+        $json = $this->decodeSuccessfulResponse($this->passwordFormResponse);
+        $crawler = new Crawler($json['data']['html']);
+        $label = $crawler->filterXPath('//label[@for = //input[@name="length"]/@id]');
+
+        self::assertCount(1, $label);
+        self::assertSame('Length', $label->text());
+        self::assertCount(1, $crawler->filterXPath('//*[@id="box-popup"]//button[@type="button" and @aria-label="Close"]'));
+        self::assertCount(1, $crawler->filterXPath('//*[@data-tab-set]/*[@role="tablist"]'));
+        self::assertCount(1, $crawler->filterXPath('//*[@id="item-preset-general-tab" and @aria-selected="true" and @tabindex="0"]'));
+        self::assertCount(1, $crawler->filterXPath('//*[@id="item-preset-values-tab" and @aria-selected="false" and @tabindex="-1"]'));
+        self::assertCount(1, $crawler->filterXPath('//*[@id="presets-panel" and @role="tabpanel" and @hidden]'));
     }
 
     /**
@@ -250,6 +286,11 @@ class ItemPresetTest extends IntegrationTestCase
         $filter = $crawler->filterXPath('//div[@id="box-popup"]//form[@name="frmItemPreset"]');
 
         self::assertCount(1, $filter);
+    }
+
+    private function capturePasswordFormResponse(string $output): void
+    {
+        $this->passwordFormResponse = $output;
     }
 
     private function outputCheckerDeleteMultiple(string $output): void

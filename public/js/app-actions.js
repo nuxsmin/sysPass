@@ -2411,6 +2411,10 @@ sysPass.Actions = function (log) {
                         enableEscapeKey: !$obj.data("action-route")?.startsWith("authToken/"),
                         open: function ($popup) {
                             if ($popup.hasClass("sp-item-preset-dialog")) {
+                                if ($popup.hasClass("sp-password-preset")) {
+                                    // The dropdown clears and hides on input blur, so its header cannot retain Tab focus.
+                                    $popup.find(".selectize-dropdown-header-close").attr("tabindex", "-1");
+                                }
                                 const priority = $popup[0].querySelector("#priority");
                                 const generalTab = $popup[0].querySelector("#item-preset-general-tab");
                                 priority.addEventListener("invalid", () => {
@@ -2597,18 +2601,14 @@ sysPass.Actions = function (log) {
 
                 const form = $obj[0];
                 const save = presetDialog.querySelector('button[form="frmItemPreset"]');
+                const isPasswordPreset = presetDialog.classList.contains("sp-password-preset");
                 // MDL blurs the button on mouseup before the form's submit handler.
                 const restoreSaveFocus = document.activeElement === save
-                    || ((presetDialog.classList.contains("sp-private-preset") || presetDialog.classList.contains("sp-timeout-preset"))
+                    || ((isPasswordPreset || presetDialog.classList.contains("sp-private-preset")
+                        || presetDialog.classList.contains("sp-timeout-preset"))
                         && document.activeElement === document.body);
                 const $search = $("#frmSearchItemPreset");
-                $obj.attr("aria-busy", "true");
-                save.disabled = true;
-
-                tabs.save($obj, () => {
-                    if (form.isConnected) {
-                        closeFloatingBox();
-                    }
+                const refreshPresetGrid = () => {
                     if ($search[0]?.isConnected) {
                         const criteria = itemPresetGridReads.get($search[0])?.data
                             ?? new URLSearchParams(Array.from(
@@ -2617,7 +2617,35 @@ sysPass.Actions = function (log) {
                             )).toString();
                         grid.search($search, criteria);
                     }
-                }, {canRefresh: () => false}).always(() => {
+                };
+                const options = {canRefresh: () => false};
+                if (isPasswordPreset) {
+                    options.timeout = 30000;
+                    options.acceptResponse = response => [0, 1, "OK", "ERROR"].includes(response?.status)
+                        && (response.description === undefined || typeof response.description === "string")
+                        && (response.messages === undefined || (Array.isArray(response.messages)
+                            && response.messages.every(message => typeof message === "string")))
+                        && (![1, "ERROR"].includes(response.status) || Boolean(response.description?.trim())
+                            || response.messages?.some(message => message.trim()));
+                    options.onError = response => {
+                        const message = (response?.status === 1 || response?.status === "ERROR")
+                            && typeof response.description === "string" && response.description.trim();
+                        sysPassApp.msg.error(message || $obj.attr("data-unconfirmed-message"), {escapeHtml: true});
+                        if (!message) {
+                            refreshPresetGrid();
+                        }
+                    };
+                }
+
+                $obj.attr("aria-busy", "true");
+                save.disabled = true;
+
+                tabs.save($obj, () => {
+                    if (form.isConnected) {
+                        closeFloatingBox();
+                    }
+                    refreshPresetGrid();
+                }, options).always(() => {
                     $obj.removeAttr("aria-busy");
                     save.disabled = false;
                     if (form.isConnected && restoreSaveFocus && document.activeElement === document.body) {

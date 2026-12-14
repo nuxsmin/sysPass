@@ -809,6 +809,70 @@ test("custom field Save refreshes its originating grid after dismissal and disca
     assert.equal(record.calls.length, 4);
 });
 
+test("password preset Save allows one request, retains the draft on failure, and refreshes the preset grid", async function () {
+    const search = makeForm({target: "#data-table-tblItemPreset", "action-route": "itemPreset/search"});
+    search[0] = {
+        id: "frmSearchItemPreset",
+        isConnected: true,
+        querySelectorAll: () => [{name: "search", defaultValue: "Stored filter"}]
+    };
+    const table = makeElement();
+    table[0] = {isConnected: true};
+    const {actions, record} = setup({
+        activeTab: {"tab-route": "itemManager/index", "tab-index": 7},
+        elements: {"#frmSearchItemPreset": search, "#data-table-tblItemPreset": table}
+    });
+    document.body = {};
+    const save = {disabled: false, focus() { document.activeElement = this; }};
+    const dialog = {querySelector: () => save, classList: {contains: name => name === "sp-password-preset"}};
+    const form = makeForm({"action-route": "itemPreset/saveEdit/42"});
+    form[0] = {isConnected: true};
+    form.attr("id", "frmItemPreset");
+    form.attr("data-unconfirmed-message", "The save could not be confirmed.");
+    form.closest = selector => selector === ".sp-item-preset-dialog" ? [dialog] : [];
+    form.serialize = () => "type=account.password&length=37";
+
+    save.focus();
+    actions.appMgmt.save(form);
+    actions.appMgmt.save(form);
+    assert.equal(record.calls.length, 1);
+    assert.equal(form.attr("aria-busy"), "true");
+    assert.equal(save.disabled, true);
+    const attempt = record.calls[0];
+    assert.equal(attempt.opts.data, "type=account.password&length=37&sk=sk");
+    assert.equal(attempt.opts.useStructuredErrors, true);
+    document.activeElement = document.body;
+    attempt.callbackError();
+    attempt.resolve();
+    await Promise.resolve();
+    assert.deepEqual(record.errors, ["The save could not be confirmed."]);
+    assert.equal(record.magnificClosed, 0);
+    assert.equal(record.calls[1].opts.url, "/index.php?r=itemPreset/search");
+    assert.equal(record.calls[1].opts.data, "search=Stored+filter");
+    assert.equal(document.activeElement, save);
+    assert.equal(save.disabled, false);
+    assert.equal(form.attr("aria-busy"), undefined);
+
+    actions.appMgmt.save(form);
+    const rejected = record.calls[2];
+    const response = {status: 1, description: "Invalid length", messages: []};
+    rejected.callback(response);
+    rejected.resolve();
+    await Promise.resolve();
+    assert.deepEqual(record.out, [response]);
+    assert.equal(record.magnificClosed, 0);
+    assert.equal(record.calls.length, 3);
+
+    actions.appMgmt.save(form);
+    const confirmed = record.calls[3];
+    confirmed.callback({status: 0});
+    confirmed.resolve();
+    await Promise.resolve();
+    assert.equal(record.magnificClosed, 1);
+    assert.equal(record.calls[4].opts.url, "/index.php?r=itemPreset/search");
+    assert.equal(record.calls.length, 5);
+});
+
 test("appMgmt.save closes the form without opening a token modal on metadata-only update", function () {
     const context = setup();
     const $form = makeForm({"action-route": "authToken/saveEdit/42"});

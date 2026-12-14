@@ -46,10 +46,13 @@ $isPasswordPreset = $preset->getType() === ItemPresetInterface::ITEM_TYPE_ACCOUN
 $isPermissionPreset = $preset->getType() === ItemPresetInterface::ITEM_TYPE_ACCOUNT_PERMISSION;
 $isPrivatePreset = $preset->getType() === ItemPresetInterface::ITEM_TYPE_ACCOUNT_PRIVATE;
 $isTimeoutPreset = $preset->getType() === ItemPresetInterface::ITEM_TYPE_SESSION_TIMEOUT;
-$usesPresetDialog = $isPermissionPreset || $isPrivatePreset || $isTimeoutPreset;
+$usesPresetDialog = $isPasswordPreset || $isPermissionPreset || $isPrivatePreset || $isTimeoutPreset;
 $isReadOnlyPreset = ($isPrivatePreset || $isTimeoutPreset) && $_getvar('isView');
 $hasStandardPriority = $isPasswordPreset || $isPermissionPreset || $isPrivatePreset;
-if ($isPrivatePreset) {
+if ($isPasswordPreset) {
+    $dialogClass = 'sp-password-preset';
+    $dialogTitle = $_getvar('header');
+} elseif ($isPrivatePreset) {
     $dialogClass = 'sp-private-preset';
     $dialogTitle = $_getvar('isView') ? __('View Private Account Preset')
         : ($preset->getId() ? __('Edit Private Account Preset') : __('New Private Account Preset'));
@@ -84,6 +87,10 @@ if ($isPrivatePreset) {
         <form method="post" name="frmItemPreset" id="frmItemPreset"
               class="form-action"
               <?php if ($usesPresetDialog): ?>data-tab-set<?php endif; ?>
+              <?php if ($isPasswordPreset): ?>data-unconfirmed-message="<?= htmlspecialchars(
+                  __('The save could not be confirmed. Check the preset in Preset Values before trying again.'),
+                  ENT_QUOTES
+              ) ?>"<?php endif; ?>
               <?php if (!$isReadOnlyPreset): ?>data-onsubmit="appMgmt/save"
               data-action-route="<?php
               echo $_getvar('route', ''); ?>"
