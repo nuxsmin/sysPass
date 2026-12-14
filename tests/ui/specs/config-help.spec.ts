@@ -313,12 +313,14 @@ test('configuration contextual help popovers preserve layout geometry, accessibi
       );
     }
     await expect(exportDescription).toBeVisible();
-    await expect(exportDescription).toContainText('exported in an encrypted way');
+    await expect(exportDescription).toContainText('Account passwords are always exported encrypted.');
+    await expect(exportDescription).toContainText('An optional export password also encrypts the account, category, client and tag records.');
+    await expect(exportDescription).toContainText('Export metadata remains readable.');
 
     await tabLinks.nth(6).click();
     for (const [id, text] of [
-      ['importPwd', /XML files that have been encrypted/],
-      ['importMasterPwd', /different master password/],
+      ['importPwd', /Enter the export password if one was set when the sysPass XML file was exported/],
+      ['importMasterPwd', /source Master Password to decrypt the account passwords.*even if it matches the destination Master Password/],
     ] as const) {
       await expect(config.locator(`#${id}-hint`)).toBeVisible();
       await expect(config.locator(`#${id}`)).toHaveAccessibleDescription(text);

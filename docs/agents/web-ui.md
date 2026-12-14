@@ -352,6 +352,13 @@ lightweight semantic status labels (`.sp-cfg-status--*` with Material icon +
 text, reserving `.sp-status-badge` for operational result logs), operation-specific
 labeled buttons without redundant operation icons, Material Icons font glyphs
 (`aria-hidden="true"`), and the shared visible secondary Back action.
+
+In Backup, the export guidance describes the optional encryption of account,
+category, client and tag records, the always-encrypted account passwords, and
+the readable export metadata. Import Accounts explains that the import password
+comes from the export and that decrypting the account passwords requires the
+source Master Password even when it matches the destination Master Password.
+
 Configuration forms built with [the shared configuration kit](../../app/modules/web/Html/ConfigKit.php)
 use CSS Grid label/control rows (`.sp-cfg-row`, stacking automatically on narrow
 viewports), switch rows (`.sp-cfg-switch` with proximity/indentation `.sp-cfg-dependents`

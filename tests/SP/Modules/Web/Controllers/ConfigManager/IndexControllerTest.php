@@ -413,6 +413,19 @@ class IndexControllerTest extends IntegrationTestCase
         self::assertCount(0, $emptyCrawler->filterXPath('//a[contains(@class,"download")]'));
         self::assertCount(1, $emptyCrawler->filterXPath('//input[@id="export-password"][contains(@class,"passwordfield__input")]'));
         self::assertCount(1, $emptyCrawler->filterXPath('//input[@id="export-password_repeat"][@type="password"]'));
+        $exportGuidance = $emptyCrawler->filterXPath('//*[@id="export-password-guidance"]')->text();
+        self::assertStringContainsString('Account passwords are always exported encrypted.', $exportGuidance);
+        self::assertStringContainsString(
+            'An optional export password also encrypts the account, category, client and tag records.',
+            $exportGuidance
+        );
+        self::assertStringContainsString('Export metadata remains readable.', $exportGuidance);
+        foreach (['export-password', 'export-password_repeat'] as $fieldId) {
+            self::assertSame(
+                'export-password-guidance',
+                $emptyCrawler->filterXPath('//input[@id="' . $fieldId . '"]')->attr('aria-describedby')
+            );
+        }
 
         $existingFile = self::createStub(\SP\Domain\File\Ports\FileHandlerInterface::class);
         $existingFile->method('getFileTime')->willReturn(1700000000);
@@ -550,6 +563,15 @@ class IndexControllerTest extends IntegrationTestCase
             self::assertCount(1, $import->filterXPath('//p[@id="' . $hintId . '"][not(@hidden)]'));
             self::assertSame($hintId, $import->filterXPath('//input[@id="' . $fieldId . '"]')->attr('aria-describedby'));
         }
+        self::assertStringContainsString(
+            'Enter the export password if one was set when the sysPass XML file was exported.',
+            $import->filterXPath('//*[@id="importPwd-hint"]')->text()
+        );
+        self::assertStringContainsString(
+            'For sysPass XML, enter the source Master Password to decrypt the account passwords. '
+                . 'Enter it even if it matches the destination Master Password.',
+            $import->filterXPath('//*[@id="importMasterPwd-hint"]')->text()
+        );
 
         self::assertCount(3, $import->filterXPath('//section[contains(@class,"sp-import-section")]'));
         self::assertCount(1, $import->filterXPath('//button[@id="drop-import-files"]'));

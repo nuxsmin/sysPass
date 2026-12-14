@@ -159,8 +159,9 @@ $ui->info($exportRows);
       data-action-route="configBackup/xmlExport">
     <?php
     $ui->notice('info', [
-        __('Accounts\' password are exported in an encrypted way for better security.'),
-        __('It\'s possible to set an export password to save all the encrypted data in the XML file.'),
+        __('Account passwords are always exported encrypted.'),
+        __('An optional export password also encrypts the account, category, client and tag records.'),
+        __('Export metadata remains readable.'),
     ], ['id' => 'export-password-guidance']);
     $ui->field([
         'id' => 'export-password',

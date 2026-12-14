@@ -46,9 +46,10 @@ $assignments = [
         __('Sets the default group for the accounts imported.')],
 ];
 $passwords = [
-    ['importPwd', $fieldLabel(__('Import password'), 'Import Password'), __('It\'s only needed for sysPass XML files that have been encrypted.')],
+    ['importPwd', $fieldLabel(__('Import password'), 'Import Password'),
+        __('Enter the export password if one was set when the sysPass XML file was exported.')],
     ['importMasterPwd', $fieldLabel(__('Master password'), 'Master Password'), __(
-        'It\'s only needed for sysPass XML files that have been encrypted with a different master password from the current one.'
+        'For sysPass XML, enter the source Master Password to decrypt the account passwords. Enter it even if it matches the destination Master Password.'
     )],
 ];
 $fieldHelp = static function (string $id, string $label, string $text) use ($ui): void {
