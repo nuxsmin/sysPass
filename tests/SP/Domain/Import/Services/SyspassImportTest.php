@@ -51,6 +51,7 @@ use SP\Domain\Import\Dtos\ImportParamsDto;
 use SP\Domain\Import\Services\ImportException;
 use SP\Domain\Import\Services\ImportHelper;
 use SP\Domain\Import\Services\SyspassImport;
+use SP\Domain\Tag\Exceptions\TagException;
 use SP\Domain\Tag\Models\Tag;
 use SP\Domain\Tag\Ports\TagService;
 use SP\Tests\UnitaryTestCase;
@@ -424,7 +425,9 @@ class SyspassImportTest extends UnitaryTestCase
      * @throws Exception
      */
     #[Test]
-    public function testDoImportWithTagException()
+    #[TestWith([false], 'unexpected lookup failure')]
+    #[TestWith([true], 'tag error other than not found')]
+    public function testDoImportWithTagException(bool $domainError): void
     {
         $importParamsDto = $this->createStub(ImportParamsDto::class);
         $importParamsDto->method('getDefaultUser')->willReturn(100);
@@ -456,7 +459,7 @@ class SyspassImportTest extends UnitaryTestCase
             ->expects(self::once(1))
             ->method('getByName')
             ->with('Apache')
-            ->willThrowException(new RuntimeException('test'));
+            ->willThrowException($domainError ? TagException::nameRequired() : new RuntimeException('test'));
 
         $this->tagService
             ->expects(self::never())
@@ -471,7 +474,8 @@ class SyspassImportTest extends UnitaryTestCase
             ->method('create');
 
         $this->expectException(ImportException::class);
-        $this->expectExceptionMessage('test');
+        $this->expectExceptionCode($domainError ? TagException::NAME_REQUIRED : 0);
+        $this->expectExceptionMessage($domainError ? 'A tag name is needed' : 'test');
 
         $this->sysPassImport->doImport($importParamsDto);
     }
@@ -741,6 +745,8 @@ class SyspassImportTest extends UnitaryTestCase
 
     #[Test]
     #[TestWith(['3211.22070201', true, 'source'], 'protected 3.2.11 with correct source password')]
+    #[TestWith(['3211.22070201', true, 'source', false, 'not found'], 'protected 3.2.11 creates a missing source tag')]
+    #[TestWith(['3211.22070201', true, 'source', false, 'null'], 'protected 3.2.11 creates a tag after a null lookup')]
     #[TestWith(['3211.22070201', true, 'destination'], 'protected 3.2.11 with destination password')]
     #[TestWith(['3211.22070201', true, null], 'protected 3.2.11 without source password')]
     #[TestWith(['3211.22070201', true, 'source', true], 'protected 3.2.11 aborts on a corrupt second credential')]
@@ -750,7 +756,8 @@ class SyspassImportTest extends UnitaryTestCase
         string $version,
         bool $protectAccounts,
         ?string $enteredPassword,
-        bool $corruptSecondCredential = false
+        bool $corruptSecondCredential = false,
+        string $tagLookupResult = 'existing'
     ): void {
         $crypt = new Crypt();
         $sourcePassword = 'synthetic source master';
@@ -765,13 +772,27 @@ class SyspassImportTest extends UnitaryTestCase
             ->willReturn(Hash::hashMasterKey($destinationPassword));
         $this->categoryService->method('getByName')->willReturn(new Category(['id' => 1]));
         $this->clientService->method('getByName')->willReturn(new Client(['id' => 1]));
+        $destinationTagId = 99;
+        $tagLookup = $this->tagService->expects(self::once())->method('getByName')->with('Imported tag');
+        match ($tagLookupResult) {
+            'not found' => $tagLookup->willThrowException(TagException::notFound()),
+            'null' => $tagLookup->willReturn(null),
+            default => $tagLookup->willReturn(new Tag(['id' => $destinationTagId])),
+        };
+        if ($tagLookupResult !== 'existing') {
+            $this->tagService->expects(self::once())->method('create')
+                ->with(self::callback(static fn(Tag $tag): bool => $tag->getName() === 'Imported tag'))
+                ->willReturn($destinationTagId);
+        } else {
+            $this->tagService->expects(self::never())->method('create');
+        }
 
         $document = new DOMDocument();
         $document->loadXML("<Root><Meta><Generator>sysPass</Generator><Version>$version</Version></Meta><Encrypted/></Root>");
         $sections = [
             '<Categories><Category id="1"><name>Category</name></Category></Categories>',
             '<Clients><Client id="1"><name>Client</name></Client></Clients>',
-            '<Tags/>',
+            '<Tags><Tag id="42"><name>Imported tag</name></Tag></Tags>',
         ];
         $accounts = '<Accounts>';
         $credentials = ['First' => 'synthetic credential one', 'Second' => 'synthetic credential two'];
@@ -782,7 +803,7 @@ class SyspassImportTest extends UnitaryTestCase
                 $ciphertext = 'invalid ciphertext';
             }
             $accounts .= "<Account><name>$name</name><clientId>1</clientId><categoryId>1</categoryId>"
-                . "<pass>$ciphertext</pass><key>$key</key><tags/></Account>";
+                . "<pass>$ciphertext</pass><key>$key</key><tags><tag id=\"42\"/></tags></Account>";
         }
         $accounts .= '</Accounts>';
 
@@ -830,8 +851,9 @@ class SyspassImportTest extends UnitaryTestCase
 
         $created = [];
         $this->accountService->expects(self::exactly(2))->method('create')
-            ->willReturnCallback(static function (AccountCreateDto $dto) use (&$created): int {
+            ->willReturnCallback(static function (AccountCreateDto $dto) use (&$created, $destinationTagId): int {
                 self::assertSame('', $dto->key);
+                self::assertSame([$destinationTagId], $dto->tags);
                 $created[$dto->name] = $dto->pass;
                 return count($created);
             });

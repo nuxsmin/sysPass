@@ -50,6 +50,7 @@ use SP\Domain\Crypt\Ports\HashService;
 use SP\Domain\Import\Dtos\ImportParamsDto;
 use SP\Domain\Import\Ports\ImportHelperInterface;
 use SP\Domain\Import\Ports\ImportService;
+use SP\Domain\Tag\Exceptions\TagException;
 use SP\Domain\Tag\Models\Tag;
 use SP\Domain\Tag\Ports\TagService;
 use function SP\__u;
@@ -251,10 +252,16 @@ abstract class ImportBase extends Service implements ImportService
             $key,
             function () use ($tag): int {
                 try {
-                    return $this->tagService->getByName($tag->getName())?->getId();
-                } catch (NoSuchItemException) {
-                    return $this->tagService->create($tag);
+                    $existing = $this->tagService->getByName($tag->getName());
+                } catch (NoSuchItemException | TagException $e) {
+                    if ($e instanceof TagException && $e->getCode() !== TagException::NOT_FOUND) {
+                        throw $e;
+                    }
+
+                    $existing = null;
                 }
+
+                return $existing?->getId() ?? $this->tagService->create($tag);
             }
         );
     }

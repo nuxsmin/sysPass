@@ -359,7 +359,8 @@ the readable export metadata. A server password mismatch clears both export
 password fields and their browser draft while showing the error. Import Accounts
 explains that the import password comes from the export and that decrypting the
 account passwords requires the source Master Password even when it matches the
-destination Master Password.
+destination Master Password. A sysPass XML import reuses matching tags and
+creates missing tags before linking them to the imported accounts.
 
 Configuration forms built with [the shared configuration kit](../../app/modules/web/Html/ConfigKit.php)
 use CSS Grid label/control rows (`.sp-cfg-row`, stacking automatically on narrow

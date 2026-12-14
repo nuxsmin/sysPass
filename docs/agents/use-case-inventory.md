@@ -745,6 +745,8 @@ With synthetic connection and table failures still active, separately dispatchin
 
 **Option 3.1 isolation limitations:** Tests used synthetic fixtures/temp files (`sys_get_temp_dir()`), stubbed `SessionContext`, and mocked LDAP/Mailer transport boundaries for controller tests while exercising real MariaDB 10.3 persistence inside `ImportDbIntegrationTest`.
 
+The missing-tag failure above was fixed in [ImportBase::addTag()](../../lib/SP/Domain/Import/Services/ImportBase.php#L246). A sysPass XML import now creates a tag when the lookup reports it missing and links the imported accounts to the destination tag ID.
+
 **Identity, Vault Metadata, Security, Plugin Admin, `Items/*` & Metadata API audit (2026-11-20, Option 3.2 — PHP 8.3.12, PHPUnit 12.5.43, disposable MariaDB 10.3 `syspass-audit-mariadb` on `syspass-audit-net`, both removed and verified absent afterward):** Executed sequentially via `.ai-cli/env.sh` `$PHP_BIN` (`vendor/bin/phpunit -c tests/phpunit.xml --no-coverage ...`). All new tests characterize **current runtime behavior**; approved targets remain future contracts. No maintainer security review or persisted-data compatibility review was performed ([`SECURITY.md`](../../SECURITY.md)).
 
 1. **Non-DB Identity, Vault Metadata, Security & Plugin boundary suites** (`UserOperationsBoundaryTest`, `VaultMetadataBoundaryTest`, `SecurityOperationsBoundaryTest`, `PluginOperationsBoundaryTest` — **exit 0**: `Tests: 86, Assertions: 679, PHPUnit Notices: 86`):

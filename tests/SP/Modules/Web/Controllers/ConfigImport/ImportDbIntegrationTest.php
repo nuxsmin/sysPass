@@ -49,7 +49,7 @@ use function SP\Tests\getDbHandler;
 /**
  * DB-backed HTTP characterization tests for ConfigImport\ImportController & ConfigLdap\ImportController:
  * - CSV import persistence, category/client caching, duplicate names, and multiline notes
- * - sysPass XML import persistence & invalid Meta Hash still completing with verify warning event
+ * - sysPass XML tag persistence & verification warning for an invalid Meta Hash
  * - Encrypted XML wrong importPwd failing atomically vs wrong importMasterPwd committing metadata while importing 0 accounts
  * - KeePass XML group-to-category & entry-to-account persistence
  * - Real DB LDAP user & group import persistence, dropped group counts in response, and FK constraint error-counting on bypass
@@ -114,9 +114,12 @@ final class ImportDbIntegrationTest extends DatabaseIntegrationTestCase
     }
 
     #[Test]
-    public function syspassXmlWithInvalidHashEmitsVerifyWarningEventYetCompletesImport(): void
+    public function syspassXmlWithInvalidHashEmitsVerifyWarningAndPersistsTags(): void
     {
         $pdo = getDbHandler()->getConnection();
+        $existingTag = $this->fetchValue("SELECT id FROM Tag WHERE name = 'www'");
+        self::assertNotFalse($existingTag);
+        self::assertFalse($this->fetchValue("SELECT id FROM Tag WHERE name = 'Apache'"));
         $events = [];
 
         $dispatcher = new EventDispatcher();
@@ -151,15 +154,17 @@ final class ImportDbIntegrationTest extends DatabaseIntegrationTestCase
             ]
         );
 
-        // Emits verify warning on bad Meta/Hash, then ImportBase::addTag() only catches NoSuchItemException
-        // while real Tag::getByName() throws TagException::notFound() ("Tag not found"), aborting and rolling back!
-        self::assertSame(500, $result['code']);
+        // The legacy fixture's credentials cannot be decrypted, so only metadata is imported.
+        self::assertSame(200, $result['code']);
         $json = json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR);
-        self::assertSame('ERROR', $json['status']);
-        self::assertSame('Tag not found', $json['description']);
+        self::assertSame('WARNING', $json['status']);
+        self::assertSame('No accounts were imported', $json['description']);
         self::assertContains('run.import.syspass.process.verify', $events);
         self::assertSame(4, (int)$pdo->query('SELECT COUNT(*) FROM Account')->fetchColumn());
-        self::assertSame(3, (int)$pdo->query('SELECT COUNT(*) FROM Category')->fetchColumn());
+        self::assertNotFalse($this->fetchValue("SELECT id FROM Category WHERE name = 'CSV Category 1'"));
+        self::assertNotFalse($this->fetchValue("SELECT id FROM Tag WHERE name = 'Apache'"));
+        self::assertSame(1, (int)$this->fetchValue("SELECT COUNT(*) FROM Tag WHERE name = 'www'"));
+        self::assertSame($existingTag, $this->fetchValue("SELECT id FROM Tag WHERE name = 'www'"));
     }
 
     /**
@@ -168,8 +173,8 @@ final class ImportDbIntegrationTest extends DatabaseIntegrationTestCase
      *    because `Request::analyzeString('csvDelimiter')` returns `null`.
      * 2) With `csvDelimiter` supplied, wrong `importPwd` on `data_syspass_encrypted.xml` fails atomically inside the
      *    transaction before metadata insertion, preserving DB row counts.
-     * 3) Fixture `data_syspass.xml` aborts at `<Tags>` because `ImportBase::addTag()` catches `NoSuchItemException`
-     *    instead of `TagException` (`Tag not found`, rolling back earlier Categories/Clients).
+     * 3) An invalid Master Password on `data_syspass.xml` aborts account import and rolls back
+     *    the tags and other metadata created in that transaction.
      * 4) On a sysPass XML with no new `<Tags>` and wrong `importMasterPwd`, `SyspassImport::processAccounts()`
      *    swallows per-account decryption exceptions, returning WARNING "No accounts were imported" while committing
      *    newly created Categories/Clients from earlier XML sections.
@@ -232,7 +237,7 @@ final class ImportDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertSame(4, (int)$pdo->query('SELECT COUNT(*) FROM Account')->fetchColumn());
         self::assertSame(3, (int)$pdo->query('SELECT COUNT(*) FROM Category')->fetchColumn());
 
-        // Fixture data_syspass.xml hits TagException ('Tag not found') and rolls back Categories/Clients too
+        $tagCount = (int)$pdo->query('SELECT COUNT(*) FROM Tag')->fetchColumn();
         $syspassWithTags = $this->dispatchUpload(
             'configImport/import',
             [
@@ -245,8 +250,10 @@ final class ImportDbIntegrationTest extends DatabaseIntegrationTestCase
         );
         self::assertSame(500, $syspassWithTags['code']);
         $syspassWithTagsJson = json_decode($syspassWithTags['body'], true, 512, JSON_THROW_ON_ERROR);
-        self::assertSame('Tag not found', $syspassWithTagsJson['description']);
+        self::assertSame('Invalid or missing master password', $syspassWithTagsJson['description']);
+        self::assertSame(4, (int)$pdo->query('SELECT COUNT(*) FROM Account')->fetchColumn());
         self::assertSame(3, (int)$pdo->query('SELECT COUNT(*) FROM Category')->fetchColumn());
+        self::assertSame($tagCount, (int)$pdo->query('SELECT COUNT(*) FROM Tag')->fetchColumn());
 
         // Without new Tags, CryptException inside processAccounts() is swallowed and commits Category/Client despite 0 accounts
         $noNewTagsXml = $this->tempDir . DIRECTORY_SEPARATOR . 'syspass_no_tags.xml';
