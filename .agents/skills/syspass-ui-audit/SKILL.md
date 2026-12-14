@@ -3,15 +3,25 @@ name: syspass-ui-audit
 description: Execute one approved sysPass application UI/UX audit work package or slice from the consolidated matrix and backlog. Use for reproduction, contract investigation, approved visual fixes, targeted regression verification and evidence handoff; not for unrelated UI redesign or general UI action coverage.
 ---
 
+<!-- Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org -->
+
 # sysPass UI audit execution
 
 Work on **one package and one slice** per session. The maintainer approved the consolidation structure, not every proposed change. Do not treat screenshot evidence as runtime proof.
+
+## Choose work for the current pass
+
+Read the backlog's `current_pass` before selecting a slice. Use its named next slice while eligible and while it has current-pass work. When that work is complete or blocked, use the helper's `list` command to find the next eligible slice with work in scope, including later slices in the same package. A maintainer can explicitly select follow-up work.
+
+- Prioritize completion and recovery in core workflows, accurate security and policy guidance, and consistent behavior of shared navigation, forms, dialogs, tabs and feedback. Start with one representative binding per shared pattern and expand checks when other bindings differ or show a regression.
+- Reuse recorded evidence for matching revisions, fixtures and assertions. Use page smoke checks for rendering, browser workflow tests for wiring, and HTTP or backend checks for authorization, rejection and independent readback. Use targeted browser checks for observable behavior in the supported themes.
+- Defer broad keyboard, contrast, zoom, forced-colors, reduced-motion and long-locale sweeps, along with minor spacing, alignment and decorative polish. Keep reachability, focus and readability checks when they affect completion, recovery, or safe interpretation of a priority workflow. Preserve deferred criteria as open, record their follow-up, and keep the slice partial when required checks remain.
 
 ## Start
 
 1. Read checkout `AGENTS.md`, applicable nested instructions, `CONTEXT.md`, relevant ADRs and repository execution/permission rules. Record HEAD and dirty state; preserve unrelated changes. Read `docs/agents/web-ui.md` and `docs/agents/testing.md` as applicable. Security-sensitive work also requires `SECURITY.md` and current security guidance. Repository contracts take precedence over historical observations; escalate conflicts with approved design targets rather than silently overriding them.
 2. Locate the canonical JSON pair (suggested `docs/qa/ui-ux-audit/`; use actual maintainer-selected paths). Never read or paste either complete JSON into model context. Use the read-only helper below, invoked through repository-approved commands if required. If Python 3 is unavailable or not permitted, use an equivalent bounded JSON query; do not install dependencies without permission.
-3. Run `python3 <skill>/scripts/audit_context.py --data <directory> next` to identify the first eligible unfinished slice, or use the explicitly requested ID. A candidate is not permission to implement. Check dependency completion and approval yourself. For a selected package, run `... package WP-SYS-01 --slice WP-SYS-01-01` (replace IDs). This returns compact scope, reconciliations, finding excerpts and screenshot reference index, not complete screenshot records. Use `... evidence WP-SYS-01 --screens S003-L S003-D` for exact requirements and notes. Add `--findings G01` to retrieve one complete original finding including nested comparisons; add `--prior` to review prior execution evidence before repeating work. For a large slice, add `--findings G02` as appropriate, and use only relevant screenshot IDs. Load `references/execution-contract.md` for status rules and reporting; load only relevant sections of the companion project reference snapshots if repository guidance is insufficient.
+3. Run `python3 <skill>/scripts/audit_context.py --data <directory> next` for the first eligible unfinished candidate and apply the current-pass rules above, or use the explicitly requested ID. A candidate is not permission to implement. Check dependency completion and approval yourself. For a selected package, run `... package WP-SYS-01 --slice WP-SYS-01-01` (replace IDs). This returns compact scope, reconciliations, finding excerpts and screenshot reference index, not complete screenshot records. Use `... evidence WP-SYS-01 --screens S003-L S003-D` for exact requirements and notes. Add `--findings G01` to retrieve one complete original finding including nested comparisons; add `--prior` to review prior execution evidence before repeating work. For a large slice, add `--findings G02` as appropriate, and use only relevant screenshot IDs. Load `references/execution-contract.md` for status rules and reporting; load only relevant sections of the companion project reference snapshots if repository guidance is insufficient.
 
 ## Original screenshot evidence and historical provenance
 
