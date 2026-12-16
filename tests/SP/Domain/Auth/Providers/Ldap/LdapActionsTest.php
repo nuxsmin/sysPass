@@ -262,14 +262,14 @@ class LdapActionsTest extends UnitaryTestCase
         $this->ldap->expects(self::once())
                    ->method('search')
                    ->with(
-                       '(&(cn=\2a)test)',
+                       '(&(cn=AuditGroup)test)',
                        null,
                        Ldap::SEARCH_SCOPE_SUB,
                        ['dn'],
                    )
             ->willReturn($iterator);
 
-        $out = $this->ldapActions->searchGroupsDn($filter);
+        $out = $this->ldapActions->searchGroupsDn('AuditGroup', $filter, null);
 
         self::assertEquals($expected[1]['dn'], $out[0]);
     }
@@ -287,7 +287,7 @@ class LdapActionsTest extends UnitaryTestCase
         $this->ldap->expects(self::once())
                    ->method('search')
                    ->with(
-                       '(&(cn=\2a)test)',
+                       '(&(cn=MissingGroup)test)',
                        null,
                        Ldap::SEARCH_SCOPE_SUB,
                        ['dn'],
@@ -302,7 +302,7 @@ class LdapActionsTest extends UnitaryTestCase
         $this->expectExceptionMessage('Error while searching the group RDN');
         $this->expectExceptionCode(LdapCodeEnum::NO_SUCH_OBJECT->value);
 
-        $this->ldapActions->searchGroupsDn($filter);
+        $this->ldapActions->searchGroupsDn('MissingGroup', $filter, null);
     }
 
     /**
@@ -313,7 +313,7 @@ class LdapActionsTest extends UnitaryTestCase
     {
         $this->expectGetResultsError();
 
-        $this->ldapActions->searchGroupsDn('test');
+        $this->ldapActions->searchGroupsDn('AuditGroup', 'test', null);
     }
 
     protected function setUp(): void

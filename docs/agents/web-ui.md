@@ -384,6 +384,11 @@ formatted string. Both Information download links use the theme's Material
 download icon and retain the existing visibility gate, which requires a readable
 log, application administrator privileges and a non-demo instance.
 
+In LDAP, Test Connection uses the saved settings. The Group field accepts a
+full group DN or a short name that identifies one group within the configured
+search base and group object filter. If multiple groups share a short name,
+narrow the search base or group object filter to identify one group.
+
 Use [Testing](testing.md) for regression coverage and record the actual outcome
 of each applicable check in the handoff.
 

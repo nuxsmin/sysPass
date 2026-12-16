@@ -38,14 +38,12 @@ use SP\Domain\Auth\Dtos\LdapResults;
 interface LdapActionsService
 {
     /**
-     * Obtener el RDN del grupo.
+     * Resolve a short group name within the directory search base.
      *
-     * @param string $groupFilter
-     *
-     * @return array Groups' DN
+     * @return list<string> Matching group DNs
      * @throws LdapException
      */
-    public function searchGroupsDn(string $groupFilter): array;
+    public function searchGroupsDn(string $group, string $groupFilter, ?string $searchBase): array;
 
     /**
      * @param string $filter

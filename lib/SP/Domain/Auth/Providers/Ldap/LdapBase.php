@@ -125,7 +125,7 @@ abstract class LdapBase implements LdapService
             return '';
         }
 
-        if (stripos($group, 'cn') === 0) {
+        if (stripos($group, 'cn=') === 0) {
             return LdapUtil::getGroupName($group) ?: '';
         }
 
@@ -138,10 +138,24 @@ abstract class LdapBase implements LdapService
      */
     protected function getGroupDn(): string
     {
-        if (stripos($this->ldapParams->getGroup(), 'cn') === 0) {
-            return $this->ldapParams->getGroup();
+        $group = $this->ldapParams->getGroup() ?? '*';
+
+        if (stripos($group, 'cn=') === 0) {
+            return $group;
         }
 
-        return $this->ldapActions->searchGroupsDn($this->getGroupObjectFilter())[0] ?? '';
+        $groupDns = $this->ldapActions->searchGroupsDn(
+            $group,
+            $this->getGroupObjectFilter(),
+            $this->ldapParams->getSearchBase()
+        );
+
+        if (count(array_unique($groupDns)) > 1) {
+            throw LdapException::error(
+                __u('LDAP group name is ambiguous. Use a search base or group filter that identifies one group.')
+            );
+        }
+
+        return $groupDns[0] ?? '';
     }
 }

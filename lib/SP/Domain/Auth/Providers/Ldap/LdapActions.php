@@ -84,28 +84,20 @@ final class LdapActions implements LdapActionsService
      * @param LaminasLdap $ldap
      * @param EventDispatcherInterface $eventDispatcher
      * @param string|null $searchBase
-     * @param string|null $group
      */
     public function __construct(
         private readonly LaminasLdap              $ldap,
         private readonly EventDispatcherInterface $eventDispatcher,
         private readonly ?string                  $searchBase = null,
-        private readonly ?string                  $group = null,
     ) {
     }
 
     /**
-     * Obtener el RDN del grupo.
-     *
-     * @param string $groupFilter
-     *
-     * @return array Groups' DN
+     * @inheritDoc
      * @throws LdapException
      */
-    public function searchGroupsDn(string $groupFilter): array
+    public function searchGroupsDn(string $group, string $groupFilter, ?string $searchBase): array
     {
-        $group = $this->getGroupFromParams();
-
         /** @noinspection PhpComposerExtensionStubsInspection */
         $filter = sprintf(
             '(&(cn=%s)%s)',
@@ -113,7 +105,7 @@ final class LdapActions implements LdapActionsService
             $groupFilter
         );
 
-        $searchResults = $this->getResults($filter, ['dn']);
+        $searchResults = $this->getResults($filter, ['dn'], $searchBase);
 
         if (iterator_count($searchResults) === 0) {
             $this->eventDispatcher->notify(
@@ -148,19 +140,6 @@ final class LdapActions implements LdapActionsService
                 )
             )
         );
-    }
-
-    private function getGroupFromParams(): string
-    {
-        if ($this->group === null) {
-            return '*';
-        }
-
-        if (stripos($this->group, 'cn') === 0) {
-            return LdapUtil::getGroupName($this->group) ?: '';
-        }
-
-        return $this->group;
     }
 
     /**

@@ -133,7 +133,7 @@ class LdapMsAdsTest extends UnitaryTestCase
 
         $this->ldapActions->expects(self::once())
                           ->method('searchGroupsDn')
-                          ->with($this->ldap->getGroupObjectFilter())
+                          ->with('TestGroup', $this->ldap->getGroupObjectFilter(), $this->ldapParams->getSearchBase())
                           ->willReturn($groupsDn);
 
         $this->eventDispatcher
@@ -160,7 +160,7 @@ class LdapMsAdsTest extends UnitaryTestCase
 
         $this->ldapActions->expects(self::exactly(3))
                           ->method('searchGroupsDn')
-                          ->with($this->ldap->getGroupObjectFilter())
+                          ->with('TestGroup', $this->ldap->getGroupObjectFilter(), $this->ldapParams->getSearchBase())
                           ->willReturnOnConsecutiveCalls([], [], [$groupDn]);
 
         $groupsFilter = '(|(memberOf=cn=TestGroup,dc=groups,dc=syspass,dc=org)(groupMembership=cn=TestGroup,dc=groups,dc=syspass,dc=org)(memberof:1.2.840.113556.1.4.1941:=cn=TestGroup,dc=groups,dc=syspass,dc=org))';
@@ -195,7 +195,7 @@ class LdapMsAdsTest extends UnitaryTestCase
 
         $this->ldapActions->expects(self::exactly(3))
                           ->method('searchGroupsDn')
-                          ->with($this->ldap->getGroupObjectFilter())
+                          ->with('TestGroup', $this->ldap->getGroupObjectFilter(), $this->ldapParams->getSearchBase())
                           ->willReturnOnConsecutiveCalls([], [], [$groupDn]);
 
         $groupsFilter = '(|(memberOf=cn=TestGroup,dc=groups,dc=syspass,dc=org)(groupMembership=cn=TestGroup,dc=groups,dc=syspass,dc=org)(memberof:1.2.840.113556.1.4.1941:=cn=TestGroup,dc=groups,dc=syspass,dc=org))';
@@ -227,7 +227,7 @@ class LdapMsAdsTest extends UnitaryTestCase
 
         $this->ldapActions->expects(self::once())
                           ->method('searchGroupsDn')
-                          ->with($this->ldap->getGroupObjectFilter())
+                          ->with('TestGroup', $this->ldap->getGroupObjectFilter(), $this->ldapParams->getSearchBase())
                           ->willReturn([$groupDn]);
 
         $out = $this->ldap->getGroupMembershipIndirectFilter();
@@ -267,7 +267,7 @@ class LdapMsAdsTest extends UnitaryTestCase
 
         $this->ldapActions->expects(self::once())
                           ->method('searchGroupsDn')
-                          ->with($this->ldap->getGroupObjectFilter())
+                          ->with('TestGroup', $this->ldap->getGroupObjectFilter(), $this->ldapParams->getSearchBase())
                           ->willReturn([$groupDn]);
 
         $out = $this->ldap->getGroupMembershipIndirectFilter();
@@ -349,7 +349,7 @@ class LdapMsAdsTest extends UnitaryTestCase
 
         $this->ldapActions->expects(self::once())
                           ->method('searchGroupsDn')
-                          ->with($this->ldap->getGroupObjectFilter())
+                          ->with('TestGroup', $this->ldap->getGroupObjectFilter(), $this->ldapParams->getSearchBase())
                           ->willReturn([$groupDn]);
 
         $out = $this->ldap->getGroupMembershipDirectFilter();
@@ -373,7 +373,7 @@ class LdapMsAdsTest extends UnitaryTestCase
 
         $this->ldapActions->expects(self::once())
                           ->method('searchGroupsDn')
-                          ->with($this->ldap->getGroupObjectFilter())
+                          ->with('TestGroup', $this->ldap->getGroupObjectFilter(), $this->ldapParams->getSearchBase())
                           ->willReturn([$groupDn]);
 
         $out = $this->ldap->getGroupMembershipDirectFilter();

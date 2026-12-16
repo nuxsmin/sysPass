@@ -27,6 +27,8 @@ declare(strict_types=1);
 namespace SP\Tests\Domain\Auth\Services;
 
 use ArrayIterator;
+use Laminas\Ldap\Ldap;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -36,6 +38,7 @@ use SP\Domain\Auth\Exceptions\LdapException;
 use SP\Domain\Auth\Dtos\LdapParams;
 use SP\Domain\Auth\Dtos\LdapResults;
 use SP\Domain\Auth\Enums\LdapTypeEnum;
+use SP\Domain\Auth\Providers\Ldap\LdapActions;
 use SP\Domain\Auth\Services\LdapCheck;
 use SP\Tests\UnitaryTestCase;
 
@@ -182,6 +185,74 @@ class LdapCheckTest extends UnitaryTestCase
     /**
      * @throws LdapException
      */
+    #[Test]
+    #[DataProvider('shortGroupNames')]
+    public function testGetObjectsResolvesShortGroupName(string $group, string $escapedGroup): void
+    {
+        $base = 'ou=application,dc=example,dc=test';
+        $groupDn = "cn=$group,$base";
+        $userDn = "uid=audit-user,$base";
+        $params = $this->getLdapParams()->setGroup($group)->setSearchBase($base);
+        $params->setFilterGroupObject('(objectClass=groupOfNames)');
+        $params->setFilterUserObject('(objectClass=inetOrgPerson)');
+        $params->setFilterGroupAttributes(['memberOf']);
+
+        $this->ldapConnection->expects(self::once())->method('connect')->with($params);
+        $client = $this->createMock(Ldap::class);
+        $client->expects(self::exactly(3))->method('search')->with(
+            ...self::withConsecutive(
+                ["(&(cn=$escapedGroup)(objectClass=groupOfNames))", $base, Ldap::SEARCH_SCOPE_SUB, ['dn']],
+                ["(&(|(memberOf=cn=$escapedGroup,$base))(objectClass=inetOrgPerson))", null, Ldap::SEARCH_SCOPE_SUB, ['dn']],
+                ["(&(cn=$escapedGroup)(|(memberUid=*)(member=*)(uniqueMember=*))(objectClass=groupOfNames))",
+                    null, Ldap::SEARCH_SCOPE_SUB, ['member', 'memberUid', 'uniqueMember']],
+            )
+        )->willReturn(
+            new ArrayIterator([['dn' => $groupDn]]),
+            new ArrayIterator([['dn' => $userDn]]),
+            new ArrayIterator(),
+        );
+
+        $check = new LdapCheck(
+            $this->ldapConnection,
+            new LdapActions($client, $this->eventDispatcherStub),
+            $this->eventDispatcherStub
+        );
+        $result = $check->getObjects($params, false);
+
+        self::assertSame(1, $result->count());
+        self::assertSame([$userDn], $result->getResults()[0]['items']);
+    }
+
+    public static function shortGroupNames(): array
+    {
+        return [
+            'literal asterisk in CN' => ['audit*members', 'audit\\2amembers'],
+            'name beginning with cn' => ['cn-audit-members', 'cn-audit-members'],
+        ];
+    }
+
+    #[Test]
+    public function testGetObjectsRejectsAmbiguousShortGroupName(): void
+    {
+        $base = 'dc=example,dc=test';
+        $groupFilter = '(objectClass=groupOfNames)';
+        $params = $this->getLdapParams()->setGroup('audit-members')->setSearchBase($base);
+        $params->setFilterGroupObject($groupFilter);
+        $this->ldapActionsService->expects(self::once())
+            ->method('searchGroupsDn')
+            ->with('audit-members', $groupFilter, $base)
+            ->willReturn([
+                "cn=audit-members,ou=first,$base",
+                "cn=audit-members,ou=second,$base",
+            ]);
+        $this->ldapActionsService->expects(self::never())->method('getObjects');
+
+        $this->expectException(LdapException::class);
+        $this->expectExceptionMessage('LDAP group name is ambiguous. Use a search base or group filter that identifies one group.');
+        $this->ldapCheck->getObjects($params, false);
+    }
+
+    /** @throws LdapException */
     #[Test]
     public function testGetObjectsWithNoParams()
     {
