@@ -131,6 +131,39 @@ class MailTest extends UnitaryTestCase
         );
     }
 
+    #[Test]
+    public function reconfiguredMailerUsesDraftEnvelopeSenderAndReplyTo(): void
+    {
+        $sent = new \ArrayObject();
+        $transport = new class ($sent) extends PHPMailer {
+            public function __construct(private readonly \ArrayObject $sent)
+            {
+                parent::__construct();
+            }
+
+            public function send(): bool
+            {
+                $this->sent[] = [$this->Sender, array_column($this->getReplyToAddresses(), 0), $this->SMTPAuth];
+
+                return true;
+            }
+        };
+        $saved = (new PhpMailerService($transport))->configure(
+            new MailParams('smtp.test', 25, 'mailer', 'test-only', '', 'saved@example.test', true)
+        );
+        $draft = $saved->configure(
+            new MailParams('smtp.test', 25, '', '', '', 'draft@example.test', false)
+        );
+
+        $draft->send();
+        $saved->send();
+
+        self::assertSame([
+            ['draft@example.test', ['draft@example.test'], false],
+            ['saved@example.test', ['saved@example.test'], true],
+        ], $sent->getArrayCopy());
+    }
+
     /**
      * @throws ServiceException
      */
@@ -262,7 +295,8 @@ class MailTest extends UnitaryTestCase
 
         $this->mailer
             ->expects($this->once())
-            ->method('send');
+            ->method('send')
+            ->willReturn(true);
 
         $this->mail->check($mailParams, $to);
     }
@@ -271,7 +305,9 @@ class MailTest extends UnitaryTestCase
      * @throws ServiceException
      */
     #[Test]
-    public function testCheckWithException()
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function testCheckWithTransportFailure(bool $throws)
     {
         $configData = $this->config->getConfigData();
 
@@ -314,10 +350,12 @@ class MailTest extends UnitaryTestCase
             ->method('body')
             ->willReturn($this->mailer);
 
-        $this->mailer
-            ->expects($this->once())
-            ->method('send')
-            ->willThrowException(new RuntimeException('test'));
+        $send = $this->mailer->expects($this->once())->method('send');
+        if ($throws) {
+            $send->willThrowException(new RuntimeException('test'));
+        } else {
+            $send->willReturn(false);
+        }
 
         $this->expectException(ServiceException::class);
         $this->expectExceptionMessage('Error while sending the email');

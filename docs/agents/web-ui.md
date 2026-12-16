@@ -389,6 +389,11 @@ full group DN or a short name that identifies one group within the configured
 search base and group object filter. If multiple groups share a short name,
 narrow the search base or group object filter to identify one group.
 
+In Mail, **Send test email** uses the current form without saving it and sends
+to the first valid recipient in order. With SMTP authentication enabled, a
+masked password reuses the saved password for the same server, port, user and
+security mode. Enter the password to test a different SMTP connection.
+
 Use [Testing](testing.md) for regression coverage and record the actual outcome
 of each applicable check in the handoff.
 

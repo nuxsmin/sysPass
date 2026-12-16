@@ -56,8 +56,7 @@ use function DI\factory;
  * - Anonymous & incomplete-session rejection across configMail/{save,check}
  * - Real Acl denial (HTTP 403 JSON) when configGeneral permission is missing
  * - ConfigInput::mailAddresses() & ConfigInput::events() sparse array keys + untrimmed space rejection
- * - ConfigMail\CheckController missing demo check, null optional fields TypeError, sparse key 0 crash when first
- *   recipient invalid, raw '***' password forwarding, and MailService::check() ServiceException envelope
+ * - ConfigMail\CheckController draft delivery, masked password reuse, recipient validation and transport errors
  * - ConfigMail\SaveController ConfigSaveControllerBase demo guard, asymmetric disable clearing mailRequests/mailAuth
  */
 #[Group('integration')]
@@ -143,29 +142,27 @@ final class MailOperationsBoundaryTest extends IntegrationTestCase
     }
 
     /**
-     * Characterization: ConfigMail\CheckController has no demo check, passes literal '***' if masked,
-     * crashes with HTTP 500 TypeError if mail_user/mail_pass/mail_security are omitted or when sparse recipients
-     * omit index 0, and maps MailService::check() ServiceException to HTTP 500 JSON ERROR.
+     * The test action uses the draft, with the saved password for the same SMTP connection.
      */
     #[Test]
-    public function checkControllerLacksDemoGuardForwardsLiteralMaskAndHandlesErrors(): void
+    public function checkControllerUsesDraftAndReusesMaskedPassword(): void
     {
         $this->configOverrides['isDemoEnabled'] = true;
+        $this->configOverrides['getMailPort'] = 587;
+        $this->configOverrides['getMailUser'] = 'mailer';
+        $this->configOverrides['getMailSecurity'] = 'TLS';
 
-        $capturedPass = null;
         $mailService = $this->createMock(MailService::class);
-        $mailService->expects(self::exactly(2))
+        $mailService->expects(self::once())
             ->method('check')
-            ->willReturnCallback(function (MailParams $params, string $to) use (&$capturedPass): void {
-                $capturedPass = $params->getPass();
-                if ($to === 'fail@example.com') {
-                    throw ServiceException::error('Error while sending the email', 'SMTP failed');
-                }
+            ->willReturnCallback(static function (MailParams $params, string $to): void {
+                self::assertSame('noreply@example.com', $params->getFrom());
+                self::assertSame('real-secret', $params->getPass());
+                self::assertSame('admin@example.com', $to);
             });
 
-        // 1. Runs in demo mode with literal '***' password
         $ok = $this->dispatchWeb('post', 'configMail/check', [
-            'mail_server' => 'smtp.test.local',
+            'mail_server' => 'smtp.saved.local',
             'mail_port' => 587,
             'mail_user' => 'mailer',
             'mail_pass' => '***',
@@ -176,10 +173,66 @@ final class MailOperationsBoundaryTest extends IntegrationTestCase
         ], [
             MailService::class => $mailService,
         ]);
-        self::assertSame('***', $capturedPass);
         self::assertSame('OK', json_decode($ok['body'], true, 512, JSON_THROW_ON_ERROR)['status']);
+        self::assertStringNotContainsString('real-secret', $ok['body']);
+    }
 
-        // 2. ServiceException produces HTTP 500 + JSON ERROR with its message
+    #[Test]
+    public function checkControllerUsesFirstValidRecipientAfterFiltering(): void
+    {
+        $mailService = $this->createMock(MailService::class);
+        $mailService->expects(self::once())->method('check')
+            ->with(self::isInstanceOf(MailParams::class), 'ok@example.com');
+
+        $result = $this->dispatchWeb('post', 'configMail/check', [
+            'mail_server' => 'smtp.test.local',
+            'mail_port' => 25,
+            'mail_user' => '',
+            'mail_pass' => '',
+            'mail_security' => '',
+            'mail_from' => 'noreply@example.com',
+            'mail_recipients' => 'bad,ok@example.com,other@example.com',
+        ], [
+            MailService::class => $mailService,
+        ]);
+        self::assertSame(200, $result['code']);
+        self::assertSame('OK', json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR)['status']);
+    }
+
+    #[Test]
+    public function checkControllerRequiresPasswordReentryForChangedSmtpConnection(): void
+    {
+        $this->configOverrides['getMailPort'] = 587;
+        $this->configOverrides['getMailUser'] = 'mailer';
+        $this->configOverrides['getMailSecurity'] = 'TLS';
+
+        $mailService = $this->createMock(MailService::class);
+        $mailService->expects(self::never())->method('check');
+        $result = $this->dispatchWeb('post', 'configMail/check', [
+            'mail_server' => 'smtp.draft.local',
+            'mail_port' => 587,
+            'mail_user' => 'mailer',
+            'mail_pass' => '***',
+            'mail_security' => 'TLS',
+            'mail_from' => 'noreply@example.com',
+            'mail_auth_enabled' => 1,
+            'mail_recipients' => 'admin@example.com',
+        ], [
+            MailService::class => $mailService,
+        ]);
+
+        $response = json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame('ERROR', $response['status']);
+        self::assertSame('Enter the SMTP password to test these settings', $response['description']);
+        self::assertStringNotContainsString('real-secret', $result['body']);
+    }
+
+    #[Test]
+    public function checkControllerHandlesTransportErrorsAndMissingOptionalFields(): void
+    {
+        $mailService = $this->createMock(MailService::class);
+        $mailService->expects(self::once())->method('check')
+            ->willThrowException(ServiceException::error('Error while sending the email', 'SMTP failed'));
         $failed = $this->dispatchWeb('post', 'configMail/check', [
             'mail_server' => 'smtp.test.local',
             'mail_port' => 25,
@@ -195,20 +248,6 @@ final class MailOperationsBoundaryTest extends IntegrationTestCase
         $failedJson = json_decode($failed['body'], true, 512, JSON_THROW_ON_ERROR);
         self::assertSame('ERROR', $failedJson['status']);
         self::assertSame('Error while sending the email', $failedJson['description']);
-
-        // 3. Invalid first recipient followed by valid second produces sparse key [1 => ...] -> missing key 0 HTTP 500
-        $sparse = $this->dispatchWeb('post', 'configMail/check', [
-            'mail_server' => 'smtp.test.local',
-            'mail_port' => 25,
-            'mail_user' => '',
-            'mail_pass' => '',
-            'mail_security' => '',
-            'mail_from' => 'noreply@example.com',
-            'mail_recipients' => 'bad,ok@example.com',
-        ], [
-            MailService::class => $mailService,
-        ]);
-        self::assertSame(500, $sparse['code']);
 
         // 4. Omitting nullable mail_user/mail_pass/mail_security causes TypeError -> HTTP 500 Internal error
         $omittedOptionals = $this->dispatchWeb('post', 'configMail/check', [

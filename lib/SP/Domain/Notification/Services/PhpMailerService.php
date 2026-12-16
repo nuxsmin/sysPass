@@ -143,11 +143,9 @@ final readonly class PhpMailerService implements MailerInterface
             $mailer->Port = $mailParams->getPort();
             $mailer->SMTPSecure = strtolower($mailParams->getSecurity());
 
-            if ($mailParams->isMailAuthenabled()) {
-                $mailer->SMTPAuth = true;
-                $mailer->Username = $mailParams->getUser();
-                $mailer->Password = $mailParams->getPass();
-            }
+            $mailer->SMTPAuth = $mailParams->isMailAuthenabled();
+            $mailer->Username = $mailer->SMTPAuth ? $mailParams->getUser() : '';
+            $mailer->Password = $mailer->SMTPAuth ? $mailParams->getPass() : '';
 
             if ($this->debug) {
                 $mailer->SMTPDebug = 2;
@@ -155,6 +153,8 @@ final readonly class PhpMailerService implements MailerInterface
             }
 
             $mailer->setFrom($mailParams->getFrom(), $appName);
+            $mailer->Sender = $mailer->From;
+            $mailer->clearReplyTos();
             $mailer->addReplyTo($mailParams->getFrom(), $appName);
             $mailer->WordWrap = 100;
 

@@ -64,19 +64,20 @@ final class CheckController extends SimpleControllerBase
     {
         $mailParams = $this->handleMailConfig();
 
-        $mailRecipients = ConfigInput::mailAddresses($this->request->analyzeString('mail_recipients'));
+        $mailRecipients = ConfigInput::mailAddresses($this->request->analyzeString('mail_recipients', ''));
 
-        if (empty($mailParams->getServer()) || empty($mailParams->getFrom()) || count($mailRecipients) === 0) {
-            throw new ValidationException(SPException::ERROR, __u('Missing Mail parameters'));
+        if ($mailParams->getServer() === '' || $mailParams->getFrom() === '' || $mailRecipients === []) {
+            return ActionResponse::error(__u('Missing Mail parameters'));
         }
 
-        $this->mailService->check($mailParams, $mailRecipients[0]);
+        $recipient = $mailRecipients[array_key_first($mailRecipients)];
+        $this->mailService->check($mailParams, $recipient);
 
         $this->eventDispatcher->notify(
             'send.mail.check',
             new Event(
                 $this,
-                EventMessage::build(__u('Email sent'))->addDetail(__u('Recipient'), $mailRecipients[0])
+                EventMessage::build(__u('Email sent'))->addDetail(__u('Recipient'), $recipient)
             )
         );
 
@@ -84,18 +85,37 @@ final class CheckController extends SimpleControllerBase
     }
 
     /**
-     * @return MailParams
+     * @throws ValidationException
      */
     private function handleMailConfig(): MailParams
     {
+        $server = $this->request->analyzeString('mail_server');
+        $port = $this->request->analyzeInt('mail_port', 25);
+        $user = $this->request->analyzeString('mail_user');
+        $password = $this->request->analyzeEncrypted('mail_pass');
+        $security = $this->request->analyzeString('mail_security');
+        $authEnabled = $this->request->analyzeBool('mail_auth_enabled', false);
+
+        if ($authEnabled && $password === '***') {
+            $password = $this->configData->getMailPass();
+            if ($password === null || $password === ''
+                || $server !== $this->configData->getMailServer()
+                || $port !== $this->configData->getMailPort()
+                || $user !== ($this->configData->getMailUser() ?? '')
+                || strcasecmp($security ?? '', $this->configData->getMailSecurity() ?? '') !== 0
+            ) {
+                throw new ValidationException(__u('Enter the SMTP password to test these settings'));
+            }
+        }
+
         return new MailParams(
-            $this->request->analyzeString('mail_server'),
-            $this->request->analyzeInt('mail_port', 25),
-            $this->request->analyzeString('mail_user'),
-            $this->request->analyzeEncrypted('mail_pass'),
-            $this->request->analyzeString('mail_security'),
+            $server,
+            $port,
+            $user,
+            $password,
+            $security,
             $this->request->analyzeEmail('mail_from'),
-            $this->request->analyzeBool('mail_auth_enabled', false)
+            $authEnabled
         );
     }
 

@@ -39,6 +39,7 @@ $ui = $_getvar('ui') ?? new ConfigKit();
 $backId = 'btnBack-mail';
 $securityValues = $_getvar('mailSecurity') ?? [];
 $securityOptions = $securityValues ? array_combine($securityValues, $securityValues) : [];
+$hasSavedPassword = ($configData->getMailPass() ?? '') !== '';
 
 $ui->rootStart('config-mail');
 ?>
@@ -133,7 +134,7 @@ $ui->rootStart('config-mail');
         'password' => 'full',
         'width' => 'md',
         'label' => __('Password'),
-        'value' => $configData->getMailPass() ? '***' : '',
+        'value' => $hasSavedPassword ? '***' : '',
         'attrs' => [
             'maxlength' => 128,
             'autocomplete' => 'new-password',

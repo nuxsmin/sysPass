@@ -91,13 +91,17 @@ final class Mail extends Service implements MailService
                 )
                 ->setFooter($this->getEmailFooter());
 
-            $this->mailer
+            $sent = $this->mailer
                 ->configure($mailParams)
                 ->isHTML()
                 ->addAddress($to)
                 ->subject($this->getSubjectForAction($mailMessage->getTitle()))
                 ->body($this->mailMessageFormatter->composeHtml($mailMessage))
                 ->send();
+
+            if (!$sent) {
+                throw MailerException::submissionFailed();
+            }
         } catch (Exception $e) {
             $this->eventDispatcher->notify('exception', new Event($e));
 
