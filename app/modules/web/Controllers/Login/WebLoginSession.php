@@ -39,6 +39,7 @@ use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Totp\Ports\TotpPolicyRepository;
 use SP\Domain\Totp\Ports\WebTotpRecoveryRepository;
 use SP\Domain\User\Dtos\UserDto;
+use SP\Domain\User\Ports\UserService;
 use Throwable;
 
 use function SP\__u;
@@ -47,6 +48,7 @@ final class WebLoginSession
 {
     public function __construct(
         private readonly SessionContext $session,
+        private readonly UserService $users,
         private readonly ?PendingLoginPolicy $policy = null,
         private readonly ?CsrfHandler $csrf = null,
         private readonly ?WebTotpRecoveryRepository $totpState = null,
@@ -189,6 +191,15 @@ final class WebLoginSession
             $this->csrf?->initialize();
             if ($persistWrapper !== null) {
                 $persistWrapper();
+            }
+            // Enrollment can persist the wrapper during factor verification.
+            $sessionUser = $this->session->getUserData();
+            if ($sessionUser->isLdap && ($persistWrapper !== null || $pending?->step === PendingLoginStep::Enrollment)) {
+                $lastUpdateMPass = $this->users->getById($userId)->getLastUpdateMPass();
+                if ($lastUpdateMPass === null) {
+                    throw SPException::error(__u('Session cannot be initialized'));
+                }
+                $this->session->setUserData($sessionUser->mutate(['lastUpdateMPass' => $lastUpdateMPass]));
             }
             $this->session->setStartActivity(time());
             $this->session->setLastActivity(time());

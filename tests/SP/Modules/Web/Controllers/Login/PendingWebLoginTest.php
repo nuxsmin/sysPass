@@ -55,6 +55,7 @@ use SP\Domain\Auth\Services\AuthException;
 use SP\Domain\Auth\Services\LoginStatus;
 use SP\Domain\User\Ports\UserMasterPassService;
 use SP\Domain\User\Dtos\UserDto;
+use SP\Domain\Crypt\Ports\MasterPasswordRequestLock;
 use SP\Domain\Crypt\Ports\TemporaryMasterPassService;
 use SP\Modules\Web\Controllers\Login\LocalTotpChallenge;
 use SP\Domain\Config\Ports\ConfigDataInterface;
@@ -104,6 +105,8 @@ final class PendingWebLoginTest extends IntegrationTestCase
 {
     #[TestWith([AuthType::Database])]
     #[TestWith([AuthType::Ldap])]
+    #[TestWith([AuthType::Ldap, false, false, false])]
+    #[TestWith([AuthType::Ldap, false, false, false, false, false, null, true])]
     #[TestWith([AuthType::Browser])]
     #[TestWith([AuthType::Browser, false])]
     #[TestWith([AuthType::Browser, true, true])]
@@ -125,10 +128,14 @@ final class PendingWebLoginTest extends IntegrationTestCase
         bool $identityChanged = false,
         bool $credentialChanged = false,
         ?LoginStatus $unlockPrompt = null,
+        bool $ldapDatabaseFallback = false,
     ): void
     {
+        $firstLdapSignIn = $provider === AuthType::Ldap && !$requiresChallenge && !$existingUser;
+        $persistedMasterPasswordTimestamp = 0;
         $config = self::createConfiguredStub(ConfigDataInterface::class, array_merge($this->getConfigData(), [
             'isLdapEnabled' => $provider === AuthType::Ldap,
+            'isLdapDatabaseEnabled' => $ldapDatabaseFallback,
             'isAuthBasicEnabled' => $provider === AuthType::Browser,
             'isAuthBasicAutoLoginEnabled' => $provider === AuthType::Browser,
         ]));
@@ -138,6 +145,8 @@ final class PendingWebLoginTest extends IntegrationTestCase
             'id' => 7,
             'login' => 'synthetic-user',
             'userProfileId' => 1,
+            'lastUpdateMPass' => 0,
+            'isLdap' => $provider === AuthType::Ldap,
             'pass' => Hash::hashKey('synthetic-password'),
         ]);
         $users = $this->createMock(UserService::class);
@@ -147,7 +156,9 @@ final class PendingWebLoginTest extends IntegrationTestCase
             default => $user,
         };
         $users->method('getByLogin')->with('synthetic-user')->willReturn($user, $resolvedUser);
-        $users->method('getById')->willReturn($user);
+        $users->method('getById')->willReturnCallback(static function () use ($user, &$persistedMasterPasswordTimestamp): UserModel {
+            return $user->mutate(['lastUpdateMPass' => $persistedMasterPasswordTimestamp]);
+        });
         $users->method('checkExistsByLogin')->willReturn($existingUser);
         $users->method('updateOnLogin')->willReturn(1);
         $users->expects($existingUser ? self::never() : self::once())->method('createOnLogin')->willReturn(7);
@@ -155,15 +166,22 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $profiles = self::createStub(UserProfileService::class);
         $profiles->method('getById')->willReturn(new UserProfile(['id' => 1, 'profile' => '{}']));
         $ldap = self::createStub(LdapAuthService::class);
-        $ldap->method('authenticate')->willReturn((new LdapAuthData(true))->success());
+        $ldap->method('authenticate')->willReturn((new LdapAuthData(!$ldapDatabaseFallback))->success());
         $session = new Session();
         $keyLoader = $this->createMock(LoginMasterPassService::class);
         $keyLoader->expects($requiresChallenge && $unlockPrompt === null ? self::never() : self::once())->method('loadMasterPass')
-            ->willReturnCallback(static function () use ($session, $unlockPrompt): void {
+            ->willReturnCallback(static function ($login, $user, ?callable $defer) use (
+                $session, $unlockPrompt, $firstLdapSignIn, &$persistedMasterPasswordTimestamp
+            ): void {
                 if ($unlockPrompt !== null) {
                     throw AuthException::info('Synthetic unlock prompt', null, $unlockPrompt->value);
                 }
                 CryptSession::saveSessionKey('synthetic master key', $session);
+                if ($firstLdapSignIn) {
+                    $defer(static function () use (&$persistedMasterPasswordTimestamp): void {
+                        $persistedMasterPasswordTimestamp = 1_700_000_000;
+                    });
+                }
             });
         $policy = $this->createMock(PendingLoginPolicy::class);
         $denied = $untrustedHeader || $identityChanged || $credentialChanged;
@@ -240,6 +258,10 @@ final class PendingWebLoginTest extends IntegrationTestCase
             self::assertTrue($session->getAuthCompleted());
             self::assertNotEmpty($session->getCSRF());
             self::assertSame('synthetic master key', CryptSession::getSessionKey($session));
+            if ($firstLdapSignIn) {
+                self::assertSame(1_700_000_000, $persistedMasterPasswordTimestamp);
+                self::assertSame($persistedMasterPasswordTimestamp, $session->getUserData()->lastUpdateMPass);
+            }
             Session::close();
             $accounts = $this->createMock(AccountService::class);
             $accounts->expects(self::never())->method('isVisible');
@@ -251,6 +273,120 @@ final class PendingWebLoginTest extends IntegrationTestCase
         self::assertFalse($session->isLoggedIn());
         self::assertNull($session->getVault());
         self::assertStringNotContainsString('synthetic-password', session_encode());
+    }
+
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function testLdapTimestampReadbackFailureAllowsFreshSignIn(bool $lookupThrows): void
+    {
+        $user = new UserModel([
+            'id' => 7,
+            'login' => 'synthetic-user',
+            'userProfileId' => 1,
+            'isLdap' => true,
+            'lastUpdateMPass' => 0,
+            'pass' => Hash::hashKey('synthetic-password'),
+        ]);
+        $configData = self::createConfiguredStub(ConfigDataInterface::class, array_merge($this->getConfigData(), [
+            'isLdapEnabled' => true,
+            'isLdapDatabaseEnabled' => false,
+        ]));
+        $config = self::createStub(ConfigFileService::class);
+        $config->method('getConfigData')->willReturn($configData);
+        $profiles = self::createStub(UserProfileService::class);
+        $profiles->method('getById')->willReturn(new UserProfile(['id' => 1, 'profile' => '{}']));
+        $ldap = self::createStub(LdapAuthService::class);
+        $ldap->method('authenticate')->willReturn((new LdapAuthData(true))->success());
+        $users = $this->createMock(UserService::class);
+        $users->method('getByLogin')->with('synthetic-user')->willReturnCallback(static function () use (&$user): UserModel {
+            return $user;
+        });
+        $users->method('checkExistsByLogin')->willReturnOnConsecutiveCalls(false, true);
+        $users->expects(self::once())->method('createOnLogin')->willReturn(7);
+        $users->method('updateOnLogin')->willReturn(1);
+        $lockHeld = false;
+        $lock = $this->createMock(MasterPasswordRequestLock::class);
+        $lock->expects(self::exactly(2))->method('acquire')->willReturnCallback(static function () use (&$lockHeld): void {
+            self::assertFalse($lockHeld);
+            $lockHeld = true;
+        });
+        $lock->expects(self::exactly(2))->method('release')->willReturnCallback(static function () use (&$lockHeld): void {
+            self::assertTrue($lockHeld);
+            $lockHeld = false;
+        });
+        $readbackLockHeld = null;
+        $timestampAtReadback = null;
+        $users->expects(self::once())->method('getById')->with(7)->willReturnCallback(
+            static function () use (
+                &$user, &$lockHeld, &$readbackLockHeld, &$timestampAtReadback, $lookupThrows
+            ): UserModel {
+                $readbackLockHeld = $lockHeld;
+                $timestampAtReadback = $user->getLastUpdateMPass();
+                if ($lookupThrows) {
+                    throw SPException::error('Synthetic timestamp lookup failure');
+                }
+
+                return $user->mutate(['lastUpdateMPass' => null]);
+            }
+        );
+
+        foreach ([false, true] as $retry) {
+            $session = new Session();
+            $keyLoader = $this->createMock(LoginMasterPassService::class);
+            $keyLoader->expects(self::once())->method('loadMasterPass')->willReturnCallback(
+                static function ($login, UserDto $loginUser, callable $defer) use (
+                    $retry, $session, &$user, &$lockHeld
+                ): void {
+                    self::assertSame($retry ? 1_700_000_000 : 0, $loginUser->lastUpdateMPass);
+                    CryptSession::saveSessionKey('synthetic master key', $session);
+                    if (!$retry) {
+                        $defer(static function () use (&$user, &$lockHeld): void {
+                            self::assertTrue($lockHeld);
+                            $user = $user->mutate(['lastUpdateMPass' => 1_700_000_000]);
+                        });
+                    }
+                }
+            );
+            $container = $this->buildContainer(self::buildRequest(
+                'post', 'index.php', ['r' => 'login/login'],
+                ['user' => 'synthetic-user', 'pass' => 'synthetic-password'], [],
+                ['REMOTE_ADDR' => '127.0.0.1'],
+            ), [
+                Context::class => $session,
+                SessionHandlerInterface::class => null,
+                ConfigFileService::class => $config,
+                LdapAuthService::class => $ldap,
+                UserService::class => $users,
+                UserProfileService::class => $profiles,
+                LoginMasterPassService::class => $keyLoader,
+                MasterPasswordRequestLock::class => $lock,
+            ]);
+
+            ob_start();
+            try {
+                self::runApp($container);
+                $response = $container->get(Response::class);
+                $body = json_decode((string)$response->body(), true, flags: JSON_THROW_ON_ERROR);
+                self::assertSame($retry ? 'OK' : 'ERROR', $body['status'], (string)$response->body());
+                self::assertFalse($lockHeld);
+                self::assertSame($retry, $session->isLoggedIn());
+                self::assertSame($retry, $session->getAuthCompleted());
+                self::assertNull($session->getPendingLogin());
+                if ($retry) {
+                    self::assertSame(1_700_000_000, $session->getUserData()->lastUpdateMPass);
+                    self::assertSame('synthetic master key', CryptSession::getSessionKey($session));
+                } else {
+                    self::assertTrue($readbackLockHeld);
+                    self::assertSame(1_700_000_000, $timestampAtReadback);
+                    self::assertNull($session->getVault());
+                    self::assertSame(PHP_SESSION_NONE, session_status());
+                    self::assertSame(1_700_000_000, $user->getLastUpdateMPass());
+                }
+            } finally {
+                Session::close();
+                ob_end_clean();
+            }
+        }
     }
 
     #[TestWith(['account/requestAccess/1', 403])]
@@ -300,7 +436,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         } else {
             $session = new Session();
             $session->initialize();
-            (new WebLoginSession($session))->afterPrimary(
+            (new WebLoginSession($session, self::createStub(UserService::class)))->afterPrimary(
                 7,
                 AuthType::Database,
                 static fn() => CryptSession::saveSessionKey('synthetic master key', $session),
@@ -764,7 +900,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
                         function () use ($session, &$confirmed, $fileHandler, $throwOnSave): LoginResponseDto {
                             self::assertTrue($confirmed);
                             self::assertFalse($session->getAuthCompleted());
-                            $session->setUserData($this->getUserDataDto()->mutate(['id' => 7]));
+                            $session->setUserData($this->getUserDataDto()->mutate(['id' => 7, 'isLdap' => false]));
                             $fileHandler->throwOnSave = $throwOnSave;
 
                             return new LoginResponseDto(LoginStatus::OK, 'index.php');
@@ -895,7 +1031,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
     {
         $_SERVER['SERVER_SOFTWARE'] ??= 'synthetic';
         $session = $this->beginPending(PendingLoginStep::Challenge);
-        (new WebLoginSession($session, totpRecoveryEnabled: true))->completePending(
+        (new WebLoginSession($session, self::createStub(UserService::class), totpRecoveryEnabled: true))->completePending(
             $session->getPendingLogin(),
             7,
             AuthType::Database,
@@ -1387,9 +1523,21 @@ final class PendingWebLoginTest extends IntegrationTestCase
     public function testLdapEnrollmentHandoffDefersWrapperAndRevalidatesAuthorization(string $failure): void
     {
         $denied = $failure !== 'none';
-        $user = new UserModel(['id' => 7, 'login' => 'synthetic-user', 'isLdap' => true]);
+        $user = new UserModel(['id' => 7, 'login' => 'synthetic-user', 'isLdap' => true, 'lastUpdateMPass' => 0]);
+        $lockHeld = false;
+        $lock = $this->createMock(MasterPasswordRequestLock::class);
+        $lock->expects(self::exactly(3))->method('acquire')->willReturnCallback(static function () use (&$lockHeld): void {
+            self::assertFalse($lockHeld);
+            $lockHeld = true;
+        });
+        $lock->expects(self::exactly(3))->method('release')->willReturnCallback(static function () use (&$lockHeld): void {
+            self::assertTrue($lockHeld);
+            $lockHeld = false;
+        });
         $users = self::createStub(UserService::class);
-        $users->method('getById')->willReturnCallback(static function () use (&$user): UserModel {
+        $users->method('getById')->willReturnCallback(static function () use (&$user, &$lockHeld): UserModel {
+            self::assertTrue($lockHeld);
+
             return $user;
         });
         $configData = self::createConfiguredStub(ConfigDataInterface::class, array_merge($this->getConfigData(), [
@@ -1414,7 +1562,11 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $confirmation->method('matchingStep')->willReturn(intdiv(time(), 30));
         $wrappers = $this->createMock(UserMasterPassService::class);
         $wrappers->expects($denied ? self::never() : self::once())->method('persistPreparedWrapper')
-            ->with(self::isInstanceOf(UserDto::class), 'encrypted-wrapper', 'protected-wrapper-key');
+            ->with(self::isInstanceOf(UserDto::class), 'encrypted-wrapper', 'protected-wrapper-key')
+            ->willReturnCallback(static function () use (&$user, &$lockHeld): void {
+                self::assertTrue($lockHeld);
+                $user = $user->mutate(['lastUpdateMPass' => 1_700_000_000]);
+            });
         $grant = 'synthetic-temporary-grant';
         $temporaryMasterPass = self::createStub(TemporaryMasterPassService::class);
         $temporaryMasterPass->method('activeGrant')->willReturnCallback(static function () use (&$grant): string {
@@ -1470,6 +1622,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 LoginService::class => $login,
                 UserService::class => $users,
                 UserMasterPassService::class => $wrappers,
+                MasterPasswordRequestLock::class => $lock,
                 LdapAuthService::class => $directory,
                 TemporaryMasterPassService::class => $temporaryMasterPass,
                 ConfigFileService::class => $config,
@@ -1499,6 +1652,9 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 self::assertStringNotContainsString('synthetic master key', serialize($_SESSION));
             }
             self::assertSame($action === 'confirm' && !$denied, $session->getAuthCompleted());
+            if ($action === 'confirm' && !$denied) {
+                self::assertSame(1_700_000_000, $session->getUserData()->lastUpdateMPass);
+            }
         }
     }
 
@@ -1761,7 +1917,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
     private function startRecoveryAdministratorSession(bool $administrator = true, AuthType $provider = AuthType::Database): void
     {
         $session = $this->beginPending(PendingLoginStep::Challenge, provider: $provider);
-        (new WebLoginSession($session, totpRecoveryEnabled: true))->completePending(
+        (new WebLoginSession($session, self::createStub(UserService::class), totpRecoveryEnabled: true))->completePending(
             $session->getPendingLogin(),
             7,
             $provider,
@@ -1847,7 +2003,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         if ($administrator === null) {
             $session->clearAuthentication();
         } else {
-            (new WebLoginSession($session, totpRecoveryEnabled: true))->completePending(
+            (new WebLoginSession($session, self::createStub(UserService::class), totpRecoveryEnabled: true))->completePending(
                 $session->getPendingLogin(),
                 7,
                 AuthType::Database,
@@ -1924,7 +2080,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
     {
         $session = $this->beginPending(PendingLoginStep::Challenge);
         if (!$pending) {
-            (new WebLoginSession($session))->completePending(
+            (new WebLoginSession($session, self::createStub(UserService::class)))->completePending(
                 $session->getPendingLogin(),
                 7,
                 AuthType::Database,
@@ -1967,7 +2123,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $pending = $session->getPendingLogin();
         $writes = 0;
         $factorCommitted = false;
-        $result = (new WebLoginSession($session))->completePending(
+        $result = (new WebLoginSession($session, self::createStub(UserService::class)))->completePending(
             $pending,
             7,
             AuthType::Database,
@@ -1983,7 +2139,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
             function () use ($session, &$factorCommitted): LoginResponseDto {
                 self::assertTrue($factorCommitted);
                 self::assertFalse($session->getAuthCompleted());
-                $session->setUserData($this->getUserDataDto());
+                $session->setUserData($this->getUserDataDto()->mutate(['isLdap' => false]));
 
                 return new LoginResponseDto(LoginStatus::OK);
             },
@@ -2032,7 +2188,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $session = $this->beginPending(PendingLoginStep::Challenge);
         $pending = $session->getPendingLogin();
         $oldId = session_id();
-        $webLogin = new WebLoginSession($session);
+        $webLogin = new WebLoginSession($session, self::createStub(UserService::class));
 
         try {
             $webLogin->completePending(
@@ -2068,7 +2224,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
             session_id($oldId);
             $session = new Session();
             $session->initialize();
-            $webLogin = new WebLoginSession($session);
+            $webLogin = new WebLoginSession($session, self::createStub(UserService::class));
             self::assertNull($session->getPendingLogin());
         }
 
@@ -2119,7 +2275,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $handler->failWrite = $failWrite;
 
         try {
-            @(new WebLoginSession($session))->completePending(
+            @(new WebLoginSession($session, self::createStub(UserService::class)))->completePending(
                 $pending,
                 7,
                 AuthType::Database,
@@ -2245,6 +2401,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $loginPolicy = new RecoveryPendingLoginPolicy($recovery, true, $policy);
         $result = (new WebLoginSession(
             $session,
+            self::createStub(UserService::class),
             $loginPolicy,
             totpState: $state,
             totpRecoveryEnabled: true,
@@ -2392,7 +2549,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         }
         $_SERVER['SERVER_SOFTWARE'] ??= 'synthetic';
         $session = $this->beginPending(PendingLoginStep::Challenge);
-        (new WebLoginSession($session, totpRecoveryEnabled: true))->completePending(
+        (new WebLoginSession($session, self::createStub(UserService::class), totpRecoveryEnabled: true))->completePending(
             $session->getPendingLogin(),
             7,
             AuthType::Database,
@@ -2736,7 +2893,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
     {
         $_SERVER['SERVER_SOFTWARE'] ??= 'synthetic';
         $session = $this->beginPending(PendingLoginStep::Challenge);
-        (new WebLoginSession($session, totpRecoveryEnabled: true))->completePending(
+        (new WebLoginSession($session, self::createStub(UserService::class), totpRecoveryEnabled: true))->completePending(
             $session->getPendingLogin(),
             7,
             AuthType::Database,
@@ -2851,7 +3008,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         bool $administrator,
     ): void {
         $session = $this->beginPending(PendingLoginStep::Challenge);
-        (new WebLoginSession($session, totpRecoveryEnabled: true))->completePending(
+        (new WebLoginSession($session, self::createStub(UserService::class), totpRecoveryEnabled: true))->completePending(
             $session->getPendingLogin(),
             7,
             AuthType::Database,
@@ -2921,7 +3078,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
     {
         $_SERVER['SERVER_SOFTWARE'] ??= 'synthetic';
         $session = $this->beginPending(PendingLoginStep::Challenge);
-        (new WebLoginSession($session, totpRecoveryEnabled: true))->completePending(
+        (new WebLoginSession($session, self::createStub(UserService::class), totpRecoveryEnabled: true))->completePending(
             $session->getPendingLogin(),
             7,
             AuthType::Database,
@@ -3166,6 +3323,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $loginPolicy = new RecoveryPendingLoginPolicy($recovery, true, $policy);
         $result = (new WebLoginSession(
             $session,
+            self::createStub(UserService::class),
             $loginPolicy,
             totpRecoveryEnabled: true,
             totpPolicy: $policy,
@@ -3200,7 +3358,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $session->initialize();
         $policy = self::createStub(PendingLoginPolicy::class);
         $policy->method('requiredStep')->willReturn($step);
-        $result = (new WebLoginSession($session, $policy, totpRecoveryEnabled: $recoveryEnabled))->afterPrimary(
+        $result = (new WebLoginSession($session, self::createStub(UserService::class), $policy, totpRecoveryEnabled: $recoveryEnabled))->afterPrimary(
             7,
             $provider,
             static fn() => self::fail('A pending login attempted to load the master key'),
