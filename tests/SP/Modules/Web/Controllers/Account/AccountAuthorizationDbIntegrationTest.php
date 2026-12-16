@@ -153,6 +153,58 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
     }
 
     #[Test]
+    public function globalClientChangesSelectorVisibilityButDoesNotGrantAccountAccess(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $profile = (new ProfileData())->setAccView(true)->setAccAdd(true);
+        $viewer = $this->seedUser($pdo, 'client_global_viewer', 5, $profile);
+        $managerProfile = (new ProfileData())->setMgmCustomers(true);
+        $manager = $this->seedUser($pdo, 'client_global_manager', 6, $managerProfile);
+        $clientName = 'Synthetic Global Choice';
+        $pdo->prepare('INSERT INTO Client (name, hash, isGlobal) VALUES (?, ?, 0)')
+            ->execute([$clientName, 'synthetic-global-choice']);
+        $clientId = (int)$pdo->lastInsertId();
+        $accountName = 'Synthetic Isolated Account';
+        $accountId = $this->seedAccount($pdo, $accountName, $manager->id, 6, 'synthetic-isolated');
+        $pdo->prepare('UPDATE Account SET clientId = ? WHERE id = ?')->execute([$clientId, $accountId]);
+
+        $editRoute = 'client/saveEdit/' . $clientId;
+        $checked = ['name' => $clientName, 'isglobal' => 'on'];
+        $denied = $this->dispatchAsUser('post', $editRoute, $viewer, $profile, [], $checked);
+        $this->assertJsonDenied($denied, "You don't have permission to do this operation");
+        self::assertSame(0, (int)$this->fetchValue('SELECT isGlobal FROM Client WHERE id = ' . $clientId));
+
+        foreach ([false, true] as $isGlobal) {
+            if ($isGlobal) {
+                $this->assertJsonOk(
+                    $this->dispatchAsUser('post', $editRoute, $manager, $managerProfile, [], $checked),
+                    'Client updated'
+                );
+            }
+
+            $choices = $this->dispatchAsUser('get', 'items/clients', $viewer, $profile);
+            self::assertSame(200, $choices['code']);
+            $choiceIds = array_map('intval', array_column($this->decodeJson($choices['body']), 'id'));
+            self::assertSame($isGlobal, in_array($clientId, $choiceIds, true));
+
+            $create = $this->dispatchAsUser('get', 'account/create', $viewer, $profile);
+            $this->assertResponseWasDispatched($create);
+            $select = (new Crawler($create['body']))->filterXPath('//select[@id="client_id"]/option');
+            self::assertGreaterThan(0, $select->count());
+            self::assertSame($isGlobal, in_array((string)$clientId, $select->extract(['value']), true));
+
+            $search = $this->dispatchAsUser('post', 'account/search', $viewer, $profile, [], [
+                'search' => $accountName, 'isAjax' => '1', 'start' => '0', 'skey' => '0', 'sorder' => '0',
+            ]);
+            $html = $this->assertJsonOk($search)['data']['html'];
+            self::assertStringNotContainsString($accountName, $html);
+            $view = $this->dispatchAsUser('get', 'account/view/' . $accountId, $viewer, $profile);
+            self::assertStringContainsString(self::DENIED_PAGE, $view['body']);
+            self::assertStringNotContainsString($accountName, $view['body']);
+        }
+    }
+
+    #[Test]
     public function accountCreationRejectsClientUsedOnlyByInaccessibleAccounts(): void
     {
         $pdo = getDbHandler()->getConnection();

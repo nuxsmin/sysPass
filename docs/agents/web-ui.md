@@ -44,6 +44,11 @@ the password. Keep the token's one-time reveal on a confirmed save response.
 
 ## Reuse existing theme components
 
+In Client Create and Edit, place the visibility guidance next to the Global
+switch and associate it with the checkbox. Global and unassigned clients can
+appear in account selectors for all users. Other clients are visible to users
+who can access one of their accounts. Account permissions still apply.
+
 The generic error page uses a named region with a heading, a short explanation
 and a link to the application entry point. If rendering this route fails, its
 HTTP 500 response discards partial layout output and serves a standalone

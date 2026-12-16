@@ -78,3 +78,16 @@ TESTS_UI_ENABLED=true SP_UI_TIER=B SP_UI_MANUAL_CHECKS=1 \
 
 The check also covers forced colors, reduced motion and native 200% and 400%
 zoom in the French locale.
+
+Run the Client Global guidance check in light and dark at desktop and narrow
+widths.
+
+```sh
+TESTS_UI_ENABLED=true SP_UI_TIER=B SP_UI_MANUAL_CHECKS=1 \
+  SP_UI_SPECS=clientVisibility.manual.spec.ts ./scripts/ui-smoke.sh
+```
+
+The check opens both Client dialogs, verifies the switch name and adjacent
+description, toggles with Space and dismisses with Escape. It also checks
+draft retention and reopens the original client after a real duplicate-name
+rejection.

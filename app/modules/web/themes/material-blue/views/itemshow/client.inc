@@ -87,14 +87,7 @@ $client = $_getvar('client');
             </tr>
 
             <tr>
-                <td class="descField">
-                    <div id="client-visibility-description" class="sp-field-hint">
-                        <p><?= htmlspecialchars(__('Sets whether the client is visible by all users'), ENT_QUOTES) ?></p>
-                        <p><?= htmlspecialchars(__(
-                            'By default, clients assigned to accounts only will be visible by users who are granted to access to the accounts.'
-                        ), ENT_QUOTES) ?></p>
-                    </div>
-                </td>
+                <td class="descField"></td>
                 <td class="valField">
                     <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
                            for="isglobal">
@@ -105,6 +98,9 @@ $client = $_getvar('client');
                         <span class="mdl-switch__label"><?php
                             echo __('Global'); ?></span>
                     </label>
+                    <p id="client-visibility-description" class="sp-field-hint"><?= htmlspecialchars(__(
+                        'Global clients and clients without accounts can appear in account selectors for all users. Other clients are visible to users who can access one of their accounts. Account permissions still apply.'
+                    ), ENT_QUOTES) ?></p>
                 </td>
             </tr>
 

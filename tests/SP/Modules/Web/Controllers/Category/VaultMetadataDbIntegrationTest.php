@@ -30,13 +30,14 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Tests\DatabaseIntegrationTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 
 use function SP\Tests\getDbHandler;
 
 /**
  * DB-backed HTTP characterization tests for Category, Client, Tag, CustomField, and ItemTrait:
  * - Hash=null duplicate-check bypass (`Client` persists normalized duplicate; `Category`/`Tag` hit DB `uk_*_01` -> HTTP 500 JSON; legacy fixture `Category` id=1 has MD5 hash so `'W.e.b'` persists before `'W_e_b'` collides)
- * - `ClientForm` reading `isglobal` instead of `isGlobal` (failing to persist `Client.isGlobal`)
+ * - Client Global checkbox persistence on Create and Edit
  * - Missing try/catch on `Category\DeleteController` & `Client\DeleteController` returning HTTP 500 JSON on FK/not-found
  * - `Category\DeleteController` / `Client\DeleteController` batch delete with missing ID succeeds (`affectedNumRows > 0`)
  * - `Tag\DeleteController` succeeding on in-use tag via `AccountToTag` `ON DELETE CASCADE`
@@ -47,15 +48,66 @@ use function SP\Tests\getDbHandler;
 final class VaultMetadataDbIntegrationTest extends DatabaseIntegrationTestCase
 {
     #[Test]
+    public function clientDialogsRenderGlobalHelpInTheSwitchCell(): void
+    {
+        foreach (['client/create', 'client/edit/1'] as $route) {
+            $result = $this->dispatch('get', $route);
+            $form = new Crawler($this->assertJsonOk($result)['data']['html']);
+            self::assertSame(
+                1,
+                $form->filterXPath(
+                    '//form[@id="frmClients"]//td[.//input[@id="isglobal" and @aria-describedby="client-visibility-description"]'
+                    . ' and .//*[@id="client-visibility-description"]]'
+                )->count(),
+                $route
+            );
+        }
+    }
+
+    #[Test]
+    public function clientSavePersistsAndClearsGlobalCheckbox(): void
+    {
+        $fields = ['name' => 'Synthetic Global Client'];
+        $this->assertJsonOk(
+            $this->dispatch('post', 'client/saveCreate', [], $fields + ['isglobal' => 'on']),
+            'Client added'
+        );
+
+        $id = (int)$this->fetchValue("SELECT id FROM Client WHERE name = 'Synthetic Global Client'");
+        self::assertGreaterThan(0, $id);
+        $readGlobal = fn(): string => (string)$this->fetchValue("SELECT isGlobal FROM Client WHERE id = $id");
+        self::assertSame('1', $readGlobal());
+
+        $route = 'client/saveEdit/' . $id;
+        $rejected = $this->dispatch(
+            'post',
+            $route,
+            [],
+            ['name' => ''],
+            [],
+            ['HTTP_ACCEPT' => 'application/json']
+        );
+        $this->assertJsonDenied($rejected, 'A client name needed');
+        self::assertSame('1', $readGlobal());
+        $this->assertJsonOk($this->dispatch('post', $route, [], $fields), 'Client updated');
+        self::assertSame('0', $readGlobal());
+
+        $this->assertJsonOk(
+            $this->dispatch('post', $route, [], $fields + ['isglobal' => 'on']),
+            'Client updated'
+        );
+        self::assertSame('1', $readGlobal());
+    }
+
+    #[Test]
     public function normalizedDuplicatesBypassFormHashCheckWithClientPersistingAndCategoryTagThrowing500(): void
     {
         $pdo = getDbHandler()->getConnection();
 
-        // 1. Client has non-unique KEY uk_Client_01 (hash) and ClientForm reads 'isglobal' instead of 'isGlobal'
+        // 1. Client has non-unique KEY uk_Client_01 (hash).
         $dupClient = $this->dispatch('post', 'client/saveCreate', [], [
             'name' => 'G.o.o.g.l.e',
             'description' => 'Normalized collision with Google (id=1)',
-            'isGlobal' => 1,
         ]);
 
         $this->assertJsonOk($dupClient, 'Client added');
