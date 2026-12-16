@@ -5,7 +5,7 @@ declare(strict_types=1);
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -120,6 +120,49 @@ class EventDispatcherTest extends UnitaryTestCase
 
         $this->eventDispatcher->attach($this->eventReceiver);
         $this->eventDispatcher->notify('test', new Event($this));
+    }
+
+    #[Test]
+    public function nestedNotificationDoesNotSkipLaterReceivers(): void
+    {
+        $outerEvent = new Event($this);
+        $nestedEvent = new Event($this);
+        $calls = [];
+
+        $this->eventReceiver->method('getEvents')->willReturn('outer');
+        $this->eventReceiver->expects(self::once())
+            ->method('update')
+            ->with('outer', $outerEvent)
+            ->willReturnCallback(function () use (&$calls, $nestedEvent): void {
+                $calls[] = 'outer before nested';
+                $this->eventDispatcher->notify('nested', $nestedEvent);
+                $calls[] = 'outer after nested';
+            });
+
+        $nestedReceiver = $this->createMock(EventReceiver::class);
+        $nestedReceiver->method('getEvents')->willReturn('nested');
+        $nestedReceiver->expects(self::once())
+            ->method('update')
+            ->with('nested', $nestedEvent)
+            ->willReturnCallback(static function () use (&$calls): void {
+                $calls[] = 'nested';
+            });
+
+        $laterReceiver = $this->createMock(EventReceiver::class);
+        $laterReceiver->method('getEvents')->willReturn('outer');
+        $laterReceiver->expects(self::once())
+            ->method('update')
+            ->with('outer', $outerEvent)
+            ->willReturnCallback(static function () use (&$calls): void {
+                $calls[] = 'later outer receiver';
+            });
+
+        $this->eventDispatcher->attach($this->eventReceiver);
+        $this->eventDispatcher->attach($nestedReceiver);
+        $this->eventDispatcher->attach($laterReceiver);
+        $this->eventDispatcher->notify('outer', $outerEvent);
+
+        self::assertSame(['outer before nested', 'nested', 'outer after nested', 'later outer receiver'], $calls);
     }
 
     protected function setUp(): void

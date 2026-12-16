@@ -236,6 +236,28 @@ class MailEventTest extends UnitaryTestCase
     }
 
     #[Test]
+    public function nestedMailEventDoesNotStartAnotherSend(): void
+    {
+        $this->configData->setMailRecipients(['recipient@example.test']);
+        $sendEvent = new Event($this, EventMessage::build('Email sent'));
+        $subjects = [];
+        $this->mailService->method('send')
+            ->willReturnCallback(function (string $subject) use (&$subjects, $sendEvent): void {
+                $subjects[] = $subject;
+
+                if ($subject === 'Request') {
+                    $this->mailEvent->update('send.mail', $sendEvent);
+                    throw new RuntimeException('Synthetic transport failure');
+                }
+            });
+
+        $this->mailEvent->update('request.account', new Event($this, EventMessage::build('Request')));
+        $this->mailEvent->update('test_a.update', new Event($this, EventMessage::build('Later event')));
+
+        self::assertSame(['Request', 'Later event'], $subjects);
+    }
+
+    #[Test]
     public function testGetEventsString()
     {
         $expected = 'test_a\.|test_b\.|clear\.eventlog|refresh\.masterPassword|update\.masterPassword\.start|update\.masterPassword\.end|request\.account|edit\.user\.password|save\.config\.|create\.tempMasterPassword';

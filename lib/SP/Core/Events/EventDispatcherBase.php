@@ -5,7 +5,7 @@ declare(strict_types=1);
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -93,8 +93,11 @@ abstract class EventDispatcherBase implements EventDispatcherInterface
      */
     final public function notify(string $eventName, Event $event): void
     {
+        // Nested events need an independent iterator so the outer delivery can resume.
+        $receivers = clone $this->receivers;
+
         /** @var EventReceiver $receiver */
-        foreach ($this->receivers as $receiver) {
+        foreach ($receivers as $receiver) {
             $events = $receiver->getEvents();
 
             if ($events === '*' || preg_match(sprintf('/%s/i', $events), $eventName)) {

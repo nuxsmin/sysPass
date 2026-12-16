@@ -69,6 +69,8 @@ final class MailEvent extends Service implements EventReceiver
         'run.import.end',
     ];
 
+    private bool $handlingEvent = false;
+
     public function __construct(
         ConfigFileService $config,
         EventDispatcherInterface $eventDispatcher,
@@ -101,7 +103,10 @@ final class MailEvent extends Service implements EventReceiver
      */
     public function update(string $eventType, Event $event): void
     {
-        if (($eventMessage = $event->getEventMessage()) !== null) {
+        if (!$this->handlingEvent && ($eventMessage = $event->getEventMessage()) !== null) {
+            // Sending can emit events that also match a configured Mail subscription.
+            $this->handlingEvent = true;
+
             try {
                 $recipients = $eventMessage->getExtra('email')
                               ?? $this->config->getConfigData()->getMailRecipients()
@@ -147,6 +152,8 @@ final class MailEvent extends Service implements EventReceiver
                 $this->mailService->send($subject, $to, $mailMessage);
             } catch (Exception $e) {
                 $this->logger->error($e->getMessage());
+            } finally {
+                $this->handlingEvent = false;
             }
         }
     }
