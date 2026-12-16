@@ -642,18 +642,29 @@
   .tab-actions { margin-top: var(--sp-space-4); }
 }
 
-#config-ldap {
-  .selectize-input:not(.disabled) input::placeholder {
-    color: var(--sp-muted);
-    opacity: 1;
-  }
+#config-ldap .selectize-input:not(.disabled) input::placeholder,
+#sel-mailsecurity + .selectize-control .selectize-input:not(.disabled) input::placeholder {
+  color: var(--sp-muted);
+  opacity: 1;
+}
 
-  .selectize-control.multi .selectize-input:not(.disabled, .focus) {
-    border-bottom-color: var(--sp-control-border);
-  }
+#config-ldap .selectize-control.multi .selectize-input:not(.disabled, .focus),
+#mail_recipients + .selectize-control .selectize-input:not(.disabled, .focus) {
+  border-bottom-color: var(--sp-control-border);
+}
 
-  .selectize-dropdown.select-box {
-    min-width: 0;
+#config-ldap .selectize-dropdown.select-box {
+  min-width: 0;
+}
+
+@media (max-height: 25rem) {
+  // The Mail panel's own padding clears the focus outline at the scroll limit.
+  #wrap.sp-fixed-header-shell #content:has(.sp-config-tabs .mdl-tabs__panel.is-active #config-mail) {
+    margin-block-end: 0;
+
+    .sp-config-tabs {
+      padding-block-end: 0;
+    }
   }
 }
 

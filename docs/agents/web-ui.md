@@ -393,6 +393,11 @@ In Mail, **Send test email** uses the current form without saving it and sends
 to the first valid recipient in order. With SMTP authentication enabled, a
 masked password reuses the saved password for the same server, port, user and
 security mode. Enter the password to test a different SMTP connection.
+Use the theme's control border for the idle Recipients underline and muted
+text for the enabled Security placeholder. At short viewport heights, the
+active Mail panel keeps its own bottom padding and omits the surrounding
+shell and tab set spacing. Pressing End with Back focused keeps the button
+and its outline inside the scrollport.
 
 Use [Testing](testing.md) for regression coverage and record the actual outcome
 of each applicable check in the handoff.

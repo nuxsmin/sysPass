@@ -66,3 +66,15 @@ group IDs, account metadata, and the absence of rejected or rolled-back rows.
 A readback failure returns a nonzero runner status and retains the browser report.
 Set `SP_UI_IMPORT_SCREENSHOTS` to a local directory to capture the synthetic
 import states.
+
+Run the Mail contrast, keyboard and scroll-end checks in light and dark.
+Set `SP_UI_CHROMIUM_EXECUTABLE` to a full Chromium build if the installed
+Playwright browser cannot open the native zoom settings.
+
+```sh
+TESTS_UI_ENABLED=true SP_UI_TIER=B SP_UI_MANUAL_CHECKS=1 \
+  SP_UI_SPECS=mailAccessibility.manual.spec.ts ./scripts/ui-smoke.sh
+```
+
+The check also covers forced colors, reduced motion and native 200% and 400%
+zoom in the French locale.
