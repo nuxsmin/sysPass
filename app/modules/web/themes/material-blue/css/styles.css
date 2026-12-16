@@ -7160,6 +7160,17 @@ body.upgrade #wrap > footer #project {
   margin-top: var(--sp-space-4);
 }
 
+#config-ldap .selectize-input:not(.disabled) input::placeholder {
+  color: var(--sp-muted);
+  opacity: 1;
+}
+#config-ldap .selectize-control.multi .selectize-input:not(.disabled, .focus) {
+  border-bottom-color: var(--sp-control-border);
+}
+#config-ldap .selectize-dropdown.select-box {
+  min-width: 0;
+}
+
 .sp-cfg-form + .sp-cfg-form {
   margin-top: var(--sp-space-4);
 }

@@ -642,6 +642,21 @@
   .tab-actions { margin-top: var(--sp-space-4); }
 }
 
+#config-ldap {
+  .selectize-input:not(.disabled) input::placeholder {
+    color: var(--sp-muted);
+    opacity: 1;
+  }
+
+  .selectize-control.multi .selectize-input:not(.disabled, .focus) {
+    border-bottom-color: var(--sp-control-border);
+  }
+
+  .selectize-dropdown.select-box {
+    min-width: 0;
+  }
+}
+
 // Tabs that hold several independent forms keep unsaved edits visually separate.
 .sp-cfg-form + .sp-cfg-form { margin-top: var(--sp-space-4); }
 
