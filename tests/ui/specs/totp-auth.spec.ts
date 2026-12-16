@@ -14,6 +14,50 @@ const recoveryCodesScreenshots = process.env.SP_UI_RECOVERY_CODES_SCREENSHOTS;
 const checkRecoveryNoticeZoom = process.env.SP_UI_RECOVERY_NOTICE_ZOOM === '1';
 const shellRecoveryNotice = (page: Page) => page.locator('main > [data-totp-recovery-notice]');
 
+async function expectCodeUnderline(code: Locator): Promise<void> {
+  await expect(code).toHaveCSS('border-top-width', '0px');
+  await expect(code).toHaveCSS('border-left-width', '0px');
+  await expect(code).toHaveCSS('border-right-width', '0px');
+  await expect(code).toHaveCSS('border-bottom-width', '1px');
+  await expect(code).toHaveCSS('border-radius', '0px');
+  await code.focus();
+  await expect(code).toBeFocused();
+  await expect(code).toHaveCSS('outline-style', 'none');
+  const field = code.locator('..');
+  const body = code.page().locator('body');
+  const originalTheme = await body.getAttribute('data-theme');
+  try {
+    await expect.poll(() => field.evaluate(element => getComputedStyle(element, '::after').transform))
+      .toBe('matrix(1, 0, 0, 1, 0, 0)');
+    expect(await field.evaluate(element => getComputedStyle(element, '::after').height)).toBe('2px');
+    for (const [mode, color] of [['light', 'rgb(57, 73, 171)'], ['dark', 'rgb(174, 187, 255)']] as const) {
+      await body.evaluate((element, theme) => element.setAttribute('data-theme', theme), mode);
+      await expect.poll(() => field.evaluate(element => getComputedStyle(element, '::after').backgroundColor))
+        .toBe(color);
+    }
+
+    await code.page().emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+    const indicator = await field.evaluate(element => {
+      const style = getComputedStyle(element, '::after');
+      return {
+        colorAdjustment: style.forcedColorAdjust,
+        transform: style.transform,
+        transitionSeconds: parseFloat(style.transitionDuration),
+      };
+    });
+    expect(indicator.colorAdjustment).toBe('none');
+    expect(indicator.transform).toBe('matrix(1, 0, 0, 1, 0, 0)');
+    expect(indicator.transitionSeconds).toBeLessThan(0.001);
+  } finally {
+    await code.page().emulateMedia({ forcedColors: null, reducedMotion: null });
+    await body.evaluate((element, theme) => {
+      if (theme === null) element.removeAttribute('data-theme');
+      else element.setAttribute('data-theme', theme);
+    }, originalTheme);
+    await code.blur();
+  }
+}
+
 async function captureRecoveryNotice(page: Page, name: string): Promise<void> {
   if (!recoveryNoticeScreenshots) return;
   await mkdir(recoveryNoticeScreenshots, { recursive: true });
@@ -816,6 +860,7 @@ test('trusted HTTP auto-login reaches the challenge and pending logout stays sig
   await page.goto('/index.php?r=login/index');
   await page.waitForURL(/r=login(?:%2F|\/)challenge/);
   await expect(page.locator('input[name="verificationCode"]')).toBeVisible();
+  await expectCodeUnderline(page.locator('input[name="verificationCode"]'));
   let loginRequestsAfterLogout = 0;
   page.on('request', request => {
     if (new URL(request.url()).searchParams.get('r') === 'login/login') loginRequestsAfterLogout++;
@@ -939,6 +984,7 @@ historyTest.describe('trusted HTTP history navigation', () => {
       const secret = recovery.getByRole('img', { name: 'Authenticator setup QR code' });
       await expect(secret).toBeVisible();
       await expect(recovery.locator('script')).toHaveCount(0);
+      await expectCodeUnderline(recovery.locator('input[name="totpCode"]'));
       const recoveryUrl = recovery.url();
       const cdp = await context.newCDPSession(recovery);
       await cdp.send('Page.enable');
@@ -1121,7 +1167,8 @@ test('enables an authenticator inline and refreshes Security after the codes are
     await expect(setupHeading).toBeFocused();
     await expect(setup.locator('label[for="totp-setup-code"]')).toBeVisible();
     await expect(code).toHaveValue('');
-    await expect(code).toHaveCSS('border-top-color', 'rgb(82, 105, 119)');
+    await expectCodeUnderline(code);
+    await expect(code).toHaveCSS('border-bottom-color', 'rgb(82, 105, 119)');
     await expect(code).toHaveAttribute('inputmode', 'numeric');
     await expect(code).toHaveAttribute('autocomplete', 'one-time-code');
     await expect(confirm).toBeEnabled();
@@ -1178,16 +1225,24 @@ test('enables an authenticator inline and refreshes Security after the codes are
             const control = page.locator(selector);
             await page.keyboard.press('Tab');
             await expect(control).toBeFocused();
+            if (selector === '#totp-setup-code') {
+              await expect.poll(() => control.locator('..').evaluate(element => getComputedStyle(element, '::after').transform))
+                .toBe('matrix(1, 0, 0, 1, 0, 0)');
+            }
             const layout = await control.evaluate(element => {
               const rect = element.getBoundingClientRect();
               const header = document.querySelector('.mdl-layout__header')!.getBoundingClientRect();
               const footer = document.querySelector('footer')!.getBoundingClientRect();
               const style = getComputedStyle(element);
-              const outline = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+              const outline = style.outlineStyle === 'none' ? 0 : parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+              const indicator = getComputedStyle(element.parentElement!, '::after');
+              const focus = element.id === 'totp-setup-code'
+                ? indicator.height === '2px' && indicator.transform !== 'matrix(0, 0, 0, 1, 0, 0)'
+                : style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0;
               return {
                 horizontal: rect.left >= 0 && rect.right <= innerWidth && element.scrollWidth <= element.clientWidth,
                 vertical: rect.top - outline >= header.bottom && rect.bottom + outline <= Math.min(innerHeight, footer.top),
-                focus: style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0,
+                focus,
               };
             });
             expect(layout, `Control layout at ${factor * 100}% zoom`).toEqual({ horizontal: true, vertical: true, focus: true });

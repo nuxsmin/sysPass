@@ -4695,6 +4695,26 @@ div.tag-list-box, div.tags-box {
 @import "flow";
 @import "config-kit";
 
+[data-totp-setup] .sp-credential-fields .mdl-textfield {
+  width: 100%;
+  padding: 0;
+  @include textfield-focus-underline;
+
+  > .mdl-textfield__input {
+    border: 0;
+    border-bottom: 1px solid var(--sp-control-border);
+    border-radius: 0;
+
+    &:user-invalid:not(:placeholder-shown) {
+      border-bottom-color: var(--sp-error);
+    }
+  }
+
+  &:has(> input:user-invalid:not(:placeholder-shown)) {
+    --sp-textfield-indicator: var(--sp-error);
+  }
+}
+
 // Management menu alignment and indeterminate checkbox state.
 .sp-management-tabs .tab-actions > ul > .sp-management-menu {
     position: relative;

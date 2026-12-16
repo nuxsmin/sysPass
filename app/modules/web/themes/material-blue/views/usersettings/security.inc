@@ -96,9 +96,9 @@ $renderFeedback = static function (bool $showActions, bool $enrollment = false, 
             <p class="sp-totp-setup-qr" data-sensitive><img width="216" height="216" alt="<?= $escape(__('Authenticator setup QR code')) ?>"></p>
             <input type="hidden" name="<?= $canEnroll ? 'enrollmentCandidate' : 'replacementCandidate' ?>" data-totp-setup-candidate disabled>
             <div class="sp-credential-fields">
-                <div>
+                <div class="mdl-textfield">
                     <label for="totp-setup-code"><?= $escape(__('Authenticator code')) ?></label>
-                    <input id="totp-setup-code" name="totpCode" type="text"
+                    <input id="totp-setup-code" class="mdl-textfield__input" name="totpCode" type="text"
                            inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"
                            placeholder=" " required disabled>
                 </div>

@@ -94,6 +94,11 @@ also retain a visible keyboard focus indicator appropriate to their geometry.
 Verify focus and validation states at narrow widths and zoom, including after
 asynchronous replacement.
 
+Use the MDL underline for the code field in the TOTP sign-in challenge, recovery
+code sign-in, and inline and required enrollment. Keep labels visible and the
+shared sign-in field suitable for authenticator and recovery codes. The
+standalone enrollment form renders and accepts native input without JavaScript.
+
 On Account Details, the Linked Accounts row actions use named buttons for
 **Edit Account** and **Account Details**. In the dedicated account password
 editor, a rejected save restores focus to **Save** when the submit operation

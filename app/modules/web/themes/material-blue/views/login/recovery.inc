@@ -61,9 +61,11 @@ $heading = match (true) {
                     include __DIR__ . '/recovery-credentials.inc';
                 } ?>
                 <?php if ($qr !== null): ?>
-                    <p><label><?= $escape(__('Authenticator code')) ?>
-                        <input name="totpCode" autocomplete="one-time-code" inputmode="numeric" required>
-                    </label></p>
+                    <p class="mdl-textfield">
+                        <label class="mdl-textfield__label" for="totp-enrollment-code"><?= $escape(__('Authenticator code')) ?></label>
+                        <input id="totp-enrollment-code" class="mdl-textfield__input" name="totpCode" type="text"
+                               autocomplete="one-time-code" inputmode="numeric" required>
+                    </p>
                     <p><button type="submit"><?= $escape(__('Confirm authenticator')) ?></button></p>
                 <?php elseif ($route === 'login/challenge'): ?>
                     <p><label><?= $escape(__('Verification method')) ?>
@@ -74,10 +76,11 @@ $heading = match (true) {
                     </label></p>
                     <p id="totp-authenticator-help"><?= $escape(__('Enter the six-digit code from your authenticator app.')) ?></p>
                     <p id="totp-recovery-help"><?= $escape(__('For the recovery method, enter the full recovery code, including hyphens. Each recovery code works once.')) ?></p>
-                    <p><label><?= $escape(__('Verification code')) ?>
-                        <input name="verificationCode" autocomplete="one-time-code"
+                    <p class="mdl-textfield">
+                        <label class="mdl-textfield__label" for="totp-verification-code"><?= $escape(__('Verification code')) ?></label>
+                        <input id="totp-verification-code" class="mdl-textfield__input" name="verificationCode" type="text" autocomplete="one-time-code"
                                aria-describedby="totp-authenticator-help totp-recovery-help" required>
-                    </label></p>
+                    </p>
                     <p><button type="submit"><?= $escape(__('Sign in')) ?></button></p>
                 <?php else: ?>
                     <p><?= $escape(__('Two-factor authentication is required for your account. Set up an authenticator before you can access sysPass.')) ?></p>

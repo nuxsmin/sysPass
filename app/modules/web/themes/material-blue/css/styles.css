@@ -7193,6 +7193,50 @@ body.upgrade #wrap > footer #project {
     border-inline-start-width: 4px;
   }
 }
+[data-totp-setup] .sp-credential-fields .mdl-textfield {
+  width: 100%;
+  padding: 0;
+}
+@supports selector(:has(> input:focus)) {
+  [data-totp-setup] .sp-credential-fields .mdl-textfield::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 2px;
+    background-color: var(--sp-textfield-indicator, var(--sp-accent));
+    pointer-events: none;
+    transform: scaleX(0);
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  @media (forced-colors: active) {
+    [data-totp-setup] .sp-credential-fields .mdl-textfield::after {
+      forced-color-adjust: none;
+      background-color: Highlight;
+    }
+  }
+  [data-totp-setup] .sp-credential-fields .mdl-textfield:has(> .mdl-textfield__input:focus)::after {
+    transform: scaleX(1);
+  }
+  [data-totp-setup] .sp-credential-fields .mdl-textfield:has(> .mdl-textfield__input[aria-invalid=true]) {
+    --sp-textfield-indicator: var(--sp-error);
+  }
+  [data-totp-setup] .sp-credential-fields .mdl-textfield > .mdl-textfield__input:focus {
+    outline: none;
+  }
+}
+[data-totp-setup] .sp-credential-fields .mdl-textfield > .mdl-textfield__input {
+  border: 0;
+  border-bottom: 1px solid var(--sp-control-border);
+  border-radius: 0;
+}
+[data-totp-setup] .sp-credential-fields .mdl-textfield > .mdl-textfield__input:user-invalid:not(:placeholder-shown) {
+  border-bottom-color: var(--sp-error);
+}
+[data-totp-setup] .sp-credential-fields .mdl-textfield:has(> input:user-invalid:not(:placeholder-shown)) {
+  --sp-textfield-indicator: var(--sp-error);
+}
+
 .sp-management-tabs .tab-actions > ul > .sp-management-menu {
   position: relative;
 }
