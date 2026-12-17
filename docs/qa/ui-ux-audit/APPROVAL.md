@@ -19,3 +19,23 @@ On 2026-12-17, the maintainer deferred the remaining checks for
 verification. Keyboard focus and dismissal, accessible action names,
 measured contrast, forced colors, locale comparisons and long member lists
 remain open for a follow-up pass. The slice remains partial.
+
+## Supported XML export versions
+
+On 2026-12-17, the maintainer confirmed support for the current and immediately
+previous sysPass versions. For the 4.0 checkout, the XML compatibility audit
+therefore covers 4.0 and 3.2.11. Observations from earlier 3.2.x releases remain
+historical evidence outside the acceptance scope of `WP-SEC-10-03`.
+
+The maintainer confirmed that the remaining visual and locale checks stay
+deferred. The slice remains partial and can be revisited when that follow-up
+is selected.
+
+## Accessibility and keyboard follow-up
+
+On 2026-12-17, the maintainer deferred accessibility and keyboard work for
+the current pass. Keep the affected criteria open for a follow-up pass,
+including the remaining checks in `WP-A11Y-01-01`. Continue functional,
+recovery and security checks within the approved scope of each slice.
+The next current-pass candidate is `WP-UI-08-01` for account history
+restoration and authorization.
