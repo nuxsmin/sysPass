@@ -669,21 +669,34 @@ sysPass.Actions = function (log) {
         request: function ($obj) {
             log.info("account:request");
 
+            if ($obj.data("submitting")) {
+                return;
+            }
+
             const opts = sysPassApp.requests.getRequestOpts();
             opts.url = sysPassApp.util.getUrl(ajaxUrl.entrypoint, {
                 r: sysPassApp.util.buildRoute([$obj.data("action-route"), $obj.data("item-id")])
             });
             opts.data = $obj.serialize() + "&sk=" + sysPassApp.sk.get();
 
+            const $send = $("button[form='" + $obj.attr("id") + "']");
+            const releaseSubmission = function () {
+                $obj.removeData("submitting");
+                $send.prop("disabled", false);
+            };
+
+            $obj.data("submitting", true);
+            $send.prop("disabled", true);
+
             sysPassApp.requests.getActionCall(opts, function (json) {
                 sysPassApp.msg.out(json);
 
-                if (json.status === 0
-                    && json.data['nextAction'] !== undefined
-                ) {
-                    getContent({r: json.data.nextAction}, "account");
+                if (json.status === 0 && json.data?.nextAction !== undefined) {
+                    getContent({r: json.data.nextAction}, "account").always(releaseSubmission);
+                } else {
+                    releaseSubmission();
                 }
-            });
+            }).fail(releaseSubmission);
         },
         // Mostrar los botones de acción en los resultados de búsqueda
         menu: function ($obj) {

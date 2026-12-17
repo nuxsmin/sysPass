@@ -67,6 +67,7 @@ test('write wiring is its own reporting-only selection', () => {
   assert.deepEqual(specsForTier('write'), [
     'accountCreate.write.spec.ts',
     'accountEdit.write.spec.ts',
+    'accountRequest.write.spec.ts',
     'accountDelete.write.spec.ts',
     'accountListFiles.write.spec.ts',
     'accountManagerDelete.write.spec.ts',
