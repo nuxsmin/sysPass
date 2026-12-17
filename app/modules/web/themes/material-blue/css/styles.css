@@ -4070,6 +4070,47 @@ body.maintenance #wrap > footer {
     outline-color: Highlight;
   }
 }
+#box-popup.sp-profile-dialog > h2 .btn-popup-close {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.sp-new-user-name.is-invalid:not(:has(> input[aria-invalid=true])) .mdl-textfield__input {
+  border-bottom-color: var(--sp-control-border);
+}
+.sp-new-user-name.is-invalid:not(:has(> input[aria-invalid=true])) .mdl-textfield__label {
+  color: var(--sp-muted);
+}
+.sp-new-user-name.is-invalid:not(:has(> input[aria-invalid=true])).is-focused .mdl-textfield__label {
+  color: var(--sp-accent);
+}
+.sp-new-user-name.is-invalid:not(:has(> input[aria-invalid=true])) .mdl-textfield__label::after {
+  background-color: var(--sp-accent);
+}
+@media (forced-colors: active) {
+  .sp-new-user-name.is-invalid:not(:has(> input[aria-invalid=true])) .mdl-textfield__label::after {
+    forced-color-adjust: none;
+    background-color: Highlight;
+  }
+}
+.sp-new-user-name .mdl-textfield__input[aria-invalid=true] {
+  border-bottom-color: var(--sp-error);
+}
+
+.sp-new-user-name-error {
+  color: var(--sp-error);
+  font-size: 0.75rem;
+}
+
+.sp-history-revision {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-space-1) var(--sp-space-2);
+  margin-block: var(--sp-space-2);
+  color: var(--sp-text);
+  overflow-wrap: anywhere;
+}
+
 #box-popup.sp-auth-token-dialog {
   width: min(100%, 38rem);
   margin-inline: auto;

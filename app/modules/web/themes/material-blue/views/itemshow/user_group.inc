@@ -64,7 +64,8 @@ $group = $_getvar('group');
                                class="mdl-textfield__input mdl-color-text--indigo-400"
                                maxlength="50"
                                value="<?php
-                               echo htmlspecialchars($group->getName(), ENT_QUOTES); ?>">
+                                       echo htmlspecialchars($group->getName(), ENT_QUOTES); ?>" <?php
+                                       echo $_getvar('readonly'); ?>>
                         <label class="mdl-textfield__label"
                                for="name"><?php
                             echo __('Group name'); ?></label>
@@ -81,7 +82,8 @@ $group = $_getvar('group');
                                class="mdl-textfield__input mdl-color-text--indigo-400"
                                maxlength="50"
                                value="<?php
-                               echo htmlspecialchars($group->getDescription(), ENT_QUOTES); ?>">
+                                       echo htmlspecialchars($group->getDescription(), ENT_QUOTES); ?>" <?php
+                                       echo $_getvar('readonly'); ?>>
                         <label class="mdl-textfield__label"
                                for="description"><?php
                             echo __('Group description'); ?></label>
@@ -164,6 +166,7 @@ $group = $_getvar('group');
                             <ul class="mdl-list">
                                 <?php
                                 /** @var stdClass $user */
+                                $hasListedUser = false;
                                 foreach ($_getvar('usedBy') as $user): ?>
                                     <li class="mdl-list__item mdl-list__item">
                                         <span class="mdl-list__item-primary-content">
@@ -171,31 +174,23 @@ $group = $_getvar('group');
                                                title="<?php
                                                echo __('User'); ?>">person</i>
                                             <?php
-                                            if ($user->ref === 'UserGroup'): ?>
-                                                <?php
-                                                printf(
-                                                    '%s (%s)*',
-                                                    htmlspecialchars($user->name, ENT_QUOTES),
-                                                    htmlspecialchars($user->login, ENT_QUOTES)
-                                                ); ?>
-                                            <?php
-                                            else: ?>
-                                                <?php
-                                                printf(
-                                                    '%s (%s)',
-                                                    htmlspecialchars($user->name, ENT_QUOTES),
-                                                    htmlspecialchars($user->login, ENT_QUOTES)
-                                                ); ?>
-                                            <?php
-                                            endif; ?>
+                                            $isListedUser = $user->ref === 'UserGroup';
+                                            $hasListedUser = $hasListedUser || $isListedUser;
+                                            printf(
+                                                '%s (%s)%s',
+                                                htmlspecialchars($user->name, ENT_QUOTES),
+                                                htmlspecialchars($user->login, ENT_QUOTES),
+                                                $isListedUser ? '*' : ''
+                                            ); ?>
                                         </span>
                                     </li>
                                 <?php
                                 endforeach; ?>
                             </ul>
                         </div>
-                        <div><?php
-                            echo __('(*) Listed in group'); ?></div>
+                        <?php if ($hasListedUser): ?>
+                            <div><?= __('(*) Listed in group') ?></div>
+                        <?php endif; ?>
                     </td>
                 </tr>
             <?php

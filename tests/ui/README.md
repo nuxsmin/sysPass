@@ -60,6 +60,18 @@ isolated UI smoke runner for application navigation and server-rendered forms.
 TESTS_UI_ENABLED=true SP_UI_TIER=B SP_UI_SPECS=text-field-focus.spec.ts ./scripts/ui-smoke.sh
 ```
 
+## UI audit follow-ups
+
+Run the Profile dismissal, New User Name validation, View Group membership
+and Account History revision checks on the disposable synthetic instance.
+
+```sh
+TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=audit-followups.spec.ts ./scripts/ui-smoke.sh
+```
+
+The selection creates a test-specific group and account history revision.
+It checks dialog focus, native validation, and visible context in the browser.
+
 ## Contextual help regression
 
 Run the reporting selection on the disposable synthetic instance.

@@ -41,6 +41,7 @@ use function SP\__;
 $user = $_getvar('user');
 $isView = (bool)$_getvar('isView');
 $detailsOnly = (bool)$_getvar('detailsOnly');
+$isCreate = (bool)$_getvar('createAction');
 ?>
 
 <div id="box-popup"
@@ -84,9 +85,10 @@ $detailsOnly = (bool)$_getvar('detailsOnly');
                         <td class="descField"><label for="name"><?php
                             echo __('Name'); ?></label></td>
                         <td class="valField">
-                            <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                            <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label<?= $isCreate ? ' sp-new-user-name' : '' ?>">
                                 <input id="name" name="name" type="text"
                                        required
+                                       <?php if ($isCreate): ?>data-name-error="user-name-error"<?php endif; ?>
                                        class="mdl-textfield__input mdl-color-text--indigo-400"
                                        value="<?php
                                        echo htmlspecialchars($user->getName(), ENT_QUOTES); ?>"
@@ -96,6 +98,9 @@ $detailsOnly = (bool)$_getvar('detailsOnly');
                                        for="name"><?php
                                     echo __('Full username'); ?></label>
                             </div>
+                            <?php if ($isCreate): ?>
+                                <span id="user-name-error" class="sp-new-user-name-error" hidden><?= __('Required') ?></span>
+                            <?php endif; ?>
                         </td>
                     </tr>
 
@@ -172,7 +177,7 @@ $detailsOnly = (bool)$_getvar('detailsOnly');
                     </tr>
 
                     <?php
-                    if ($_getvar('createAction')): ?>
+                    if ($isCreate): ?>
                         <tr>
                             <td class="descField"><label for="password"><?php
                                 echo __('Password'); ?></label></td>

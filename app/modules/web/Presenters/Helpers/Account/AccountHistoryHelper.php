@@ -108,12 +108,10 @@ final class AccountHistoryHelper extends AccountHelperBase
         $this->view->assign('actionId', $this->actionId);
         $this->view->assign('accountId', $this->accountId);
 
-        $this->view->assign(
-            'historyData',
-            SelectItemAdapter::factory(
-                self::mapHistoryForDateSelect($this->accountHistoryService->getHistoryForAccount($this->accountId))
-            )->getItemsFromArraySelected([$accountHistoryViewDto->id])
-        );
+        $revisionId = $accountHistoryViewDto->id;
+        $historyLabels = self::mapHistoryForDateSelect($this->accountHistoryService->getHistoryForAccount($this->accountId));
+        $this->view->assign('historyRevisionLabel', $historyLabels[$revisionId] ?? '#' . $revisionId);
+        $this->view->assign('historyData', SelectItemAdapter::factory($historyLabels)->getItemsFromArraySelected([$revisionId]));
 
         $this->view->assign('accountPassDate', date('Y-m-d H:i:s', $accountHistoryViewDto->passDate ?? 0));
         $this->view->assign(

@@ -184,6 +184,7 @@ sysPass.Actions = function (log) {
      * @param {function} callback.open
      * @param {function} callback.close
      * @param {Element} callback.trigger
+     * @param {string} callback.focus
      * @param {boolean} callback.enableEscapeKey
      */
     const showFloatingBox = function (response, callback) {
@@ -203,6 +204,7 @@ sysPass.Actions = function (log) {
                 type: "inline"
             },
             closeOnBgClick: false,
+            focus: callback?.focus ?? "",
             enableEscapeKey: callback?.enableEscapeKey ?? true,
             autoFocusLast: false,
             callbacks: {
@@ -2384,6 +2386,37 @@ sysPass.Actions = function (log) {
         }
     };
 
+    const initNewUserNameValidation = function (popup) {
+        const name = popup.querySelector("[data-name-error]");
+        if (!name) {
+            return;
+        }
+
+        const error = name.form.querySelector("#" + name.dataset.nameError);
+        const userTab = popup.querySelector('a[href="#user-panel"]');
+
+        name.addEventListener("invalid", function () {
+            if (!name.validity.valueMissing) {
+                return;
+            }
+
+            if (!userTab.classList.contains("is-active")) {
+                userTab.click();
+            }
+            error.hidden = false;
+            name.setAttribute("aria-invalid", "true");
+            name.setAttribute("aria-describedby", error.id);
+        });
+
+        name.addEventListener("input", function () {
+            if (!error.hidden && name.validity.valid) {
+                error.hidden = true;
+                name.removeAttribute("aria-invalid");
+                name.removeAttribute("aria-describedby");
+            }
+        });
+    };
+
     /**
      * Objeto con acciones sobre elementos de la aplicación
      */
@@ -2395,6 +2428,11 @@ sysPass.Actions = function (log) {
 
             const opts = sysPassApp.requests.getRequestOpts();
             opts.method = "get";
+            const actionRoute = $obj.data("action-route");
+            const isProfileDialog = actionRoute?.startsWith("userProfile/");
+            if (isProfileDialog) {
+                opts.preserveFocus = true;
+            }
 
             const items = grid.getSelection($obj);
 
@@ -2404,7 +2442,7 @@ sysPass.Actions = function (log) {
 
             opts.url = sysPassApp.util.getUrl(ajaxUrl.entrypoint,
                 {
-                    r: [$obj.data("action-route"), (items.length === 0 ? $obj.data("item-id") : null)],
+                    r: [actionRoute, (items.length === 0 ? $obj.data("item-id") : null)],
                     sk: sysPassApp.sk.get(),
                     isAjax: 1
                 });
@@ -2417,9 +2455,13 @@ sysPass.Actions = function (log) {
                     const $itemDst = $obj.data("item-dst");
 
                     showFloatingBox(json.data.html, {
-                        trigger: $obj.data("action-route")?.startsWith("customField/") ? $obj[0] : undefined,
-                        enableEscapeKey: !$obj.data("action-route")?.startsWith("authToken/"),
+                        trigger: isProfileDialog || actionRoute?.startsWith("customField/") ? $obj[0] : undefined,
+                        focus: isProfileDialog ? ".btn-popup-close" : undefined,
+                        enableEscapeKey: !actionRoute?.startsWith("authToken/"),
                         open: function ($popup) {
+                            if (actionRoute === "user/create") {
+                                initNewUserNameValidation($popup[0]);
+                            }
                             if ($popup.hasClass("sp-item-preset-dialog")) {
                                 if ($popup.hasClass("sp-password-preset")) {
                                     // The dropdown clears and hides on input blur, so its header cannot retain Tab focus.

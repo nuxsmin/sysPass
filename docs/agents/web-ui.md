@@ -42,6 +42,16 @@ encryption and clear the Password field as soon as the request is prepared.
 A rejected save keeps the non-secret draft so the user can correct it and re-enter
 the password. Keep the token's one-time reveal on a confirmed save response.
 
+In **Access Management → Profiles**, use the named header Close button and
+return focus to the launcher on dismissal, including **New Profile**. In
+**New User**, show the required Name message after Save attempts validation.
+If Options is active, reveal User so the browser can focus Name. Preserve the
+rest of the draft, and clear the message when Name becomes valid.
+
+In **View Group**, Name and Description are read-only. **Users** lists explicit
+group members. **Used by** includes both primary-group references and explicit
+members. Show the asterisk legend when the usage list has a marked entry.
+
 ## Reuse existing theme components
 
 In Client Create and Edit, place the visibility guidance next to the Global
@@ -104,6 +114,10 @@ On Account Details, the Linked Accounts row actions use named buttons for
 editor, a rejected save restores focus to **Save** when the submit operation
 left focus on the document body. **Back** restores focus to **Edit Account
 Password** when the returned account view offers that action.
+
+On Account History, show the selected revision above the tabs so **Account**
+and **Details** share the same historical context. Use the date and editor
+already shown by the revision selector when available.
 
 The current and historical password reveal dialogs wrap long credentials and
 provide a keyboard-accessible Close button. Text mode focuses Copy Username

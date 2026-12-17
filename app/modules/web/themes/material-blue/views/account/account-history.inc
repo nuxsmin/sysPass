@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -53,6 +53,10 @@ $accountAcl = $_getvar('accountAcl');
         <?php
         echo $_getvar('title')['name']; ?>
     </div>
+    <p id="history-revision" class="sp-history-revision">
+        <strong><?= __('History') ?></strong>
+        <span class="sp-tabular"><?= htmlspecialchars($_getvar('historyRevisionLabel'), ENT_QUOTES) ?></span>
+    </p>
 
     <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect">
         <div class="mdl-tabs__tab-bar">

@@ -43,10 +43,14 @@ $profile = $_getvar('profile');
 $profileData = $_getvar('profileData');
 ?>
 
-<div id="box-popup">
-    <h2 class="center"><?php
-        echo $_getvar('header'); ?><i
-                class="btn-popup-close material-icons">close</i></h2>
+<div id="box-popup" class="sp-profile-dialog" aria-labelledby="profile-dialog-title">
+    <h2 class="center">
+        <span id="profile-dialog-title"><?php echo $_getvar('header'); ?></span>
+        <button type="button" class="btn-popup-close mdl-button mdl-js-button mdl-button--icon"
+                aria-label="<?php echo htmlspecialchars(__('Close'), ENT_QUOTES); ?>">
+            <i class="material-icons" aria-hidden="true">close</i>
+        </button>
+    </h2>
 
     <form method="post" name="frmProfile" id="frmProfile" class="form-action"
           data-onsubmit="appMgmt/save"
