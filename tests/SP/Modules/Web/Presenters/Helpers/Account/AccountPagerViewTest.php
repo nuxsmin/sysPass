@@ -6,7 +6,10 @@ namespace SP\Tests\Modules\Web\Presenters\Helpers\Account;
 
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
+use SP\Modules\Web\Html\Assets\IconInterface;
+use SP\Modules\Web\Html\DataGrid\Action\DataGridActionSearch;
 use SP\Modules\Web\Html\DataGrid\DataGridDataInterface;
 use SP\Modules\Web\Html\DataGrid\DataGridInterface;
 use SP\Modules\Web\Html\DataGrid\Layout\DataGridPager;
@@ -15,6 +18,21 @@ use Symfony\Component\DomCrawler\Crawler;
 #[Group('unitary')]
 final class AccountPagerViewTest extends TestCase
 {
+    #[Test]
+    #[TestWith(['tblItemPreset', 0])]
+    #[TestWith(['tblItemPreset', 20])]
+    #[TestWith(['tblTracks', 0])]
+    #[TestWith(['tblTracks', 20])]
+    public function emptyAdminGridOmitsPageCountAndNavigation(string $id, int $offset): void
+    {
+        $view = $this->render($id, 0, $offset);
+
+        self::assertStringEndsWith(': 0', $this->text($view, 'sp-pager__summary'));
+        self::assertCount(1, $view->filterXPath('//*[contains(@class, "sp-pager__filter")]'));
+        self::assertCount(0, $view->filterXPath('//*[contains(@class, "sp-pager__pages")]'));
+        self::assertCount(0, $view->filterXPath('//*[contains(@class, "btn-action-pager")]'));
+    }
+
     #[Test]
     public function preservesAdminPagerCopyAndTranslatesAccountPager(): void
     {
@@ -41,7 +59,9 @@ final class AccountPagerViewTest extends TestCase
             self::assertSame('Página 1 de 1', $this->text($account, 'sp-pager__pages'));
             self::assertSame('Ordenadas por visitas', $this->text($account, 'sp-pager__indicator'));
             self::assertSame('Mostrando 1–1 de 1 cuenta', $this->text($this->render('gridSearch', 1), 'sp-pager__summary'));
-            self::assertSame('Mostrando 0 cuentas', $this->text($this->render('gridSearch', 0), 'sp-pager__summary'));
+            $emptyAccount = $this->render('gridSearch', 0);
+            self::assertSame('Mostrando 0 cuentas', $this->text($emptyAccount, 'sp-pager__summary'));
+            self::assertSame('Página 1 de 1', $this->text($emptyAccount, 'sp-pager__pages'));
         } finally {
             setlocale(LC_MESSAGES, $previousLocale);
             putenv($previousLanguage === false ? 'LANGUAGE' : 'LANGUAGE=' . $previousLanguage);
@@ -57,12 +77,15 @@ final class AccountPagerViewTest extends TestCase
         )->text();
     }
 
-    private function render(string $id, int $count): Crawler
+    private function render(string $id, int $count, int $offset = 0): Crawler
     {
         $rows = $this->createStub(DataGridDataInterface::class);
         $rows->method('getDataCount')->willReturn($count);
 
-        $pager = (new DataGridPager())->setLimitCount(10)->setTotalRows($count)->setFilterOn(true);
+        $pager = (new DataGridPager())->setLimitCount(10)->setLimitStart($offset)->setTotalRows($count)->setFilterOn(true);
+        $pager->setSourceAction(new DataGridActionSearch());
+        $icon = $this->createStub(IconInterface::class);
+        $pager->setIconFirst($icon)->setIconPrev($icon);
         $data = $this->createStub(DataGridInterface::class);
         $data->method('getId')->willReturn($id);
         $data->method('getPager')->willReturn($pager);

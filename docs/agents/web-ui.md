@@ -363,6 +363,10 @@ tooltips, status indicators and documentation links serve their own controls.
 
 ## Verify affected interactions
 
+Administrative grids show **Results: 0** without a page number or navigation
+buttons when a search returns no rows. A submitted filter still shows
+**Filter ON**. Populated results retain their range and page navigation.
+
 In the account history management grid, **Restore** opens the shared
 confirmation dialog for the selected revision. **Cancel** closes the dialog
 and leaves the live account unchanged. Confirming restores the selected revision

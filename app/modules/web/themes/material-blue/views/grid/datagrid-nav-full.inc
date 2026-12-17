@@ -18,6 +18,7 @@ if (!isset($data)) {
 $pager = $data->getPager();
 $isAccountSearch = $data->getId() === 'gridSearch';
 $totalRows = (int)$data->getData()->getDataCount();
+$showPagination = $isAccountSearch || $totalRows > 0;
 $limitCount = (int)$pager->getLimitCount();
 $limitStart = (int)$pager->getLimitStart();
 $rangeStart = $totalRows > 0 ? ($limitStart + 1) : 0;
@@ -70,7 +71,7 @@ if ($isAccountSearch) {
         <?php endif; ?>
     </div>
     <div class="pager-right">
-        <?php if ($pager->getLimitStart() > 0): ?>
+        <?php if ($showPagination && $pager->getLimitStart() > 0): ?>
             <button type="button"
                     id="btn-pager-first"
                     class="btn-action-pager sp-pager-btn <?php echo $pager->getIconFirst()->getClass(); ?>"
@@ -97,10 +98,12 @@ if ($isAccountSearch) {
                 <i class="material-icons" aria-hidden="true"><?php echo $pager->getIconPrev()->getIcon(); ?></i>
             </button>
         <?php endif; ?>
-        <span class="sp-pager__pages sp-tabular">
-            <?php echo htmlspecialchars($pageText, ENT_QUOTES); ?>
-        </span>
-        <?php if ($pager->getLimitStart() < $pager->getTotalRows() && $pager->getFirstPage() != $pager->getLastPage()): ?>
+        <?php if ($showPagination): ?>
+            <span class="sp-pager__pages sp-tabular">
+                <?php echo htmlspecialchars($pageText, ENT_QUOTES); ?>
+            </span>
+        <?php endif; ?>
+        <?php if ($showPagination && $pager->getLimitStart() < $pager->getTotalRows() && $pager->getFirstPage() != $pager->getLastPage()): ?>
             <button type="button"
                     id="btn-pager-next"
                     class="btn-action-pager sp-pager-btn <?php echo $pager->getIconNext()->getClass(); ?>"

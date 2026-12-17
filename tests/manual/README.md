@@ -38,6 +38,16 @@ The fixture exercises hidden Priority validation, grant retention, duplicate
 submission, rejection and retry, filtered pagination, focus across delayed
 grid updates, and in-app Back.
 
+Run the Presets and Tracks pager checks against the isolated fixture:
+
+```sh
+TESTS_UI_ENABLED=true SP_UI_TIER=B SP_UI_MANUAL_CHECKS=1 \
+  SP_UI_SPECS=adminGridPagination.manual.spec.ts ./scripts/ui-smoke.sh
+```
+
+The probe checks empty, filtered, populated and rejected grid reads in both
+palettes. It also exercises next and first page navigation in Presets.
+
 Run the Information tab checks on a fresh synthetic instance with the
 following selection.
 

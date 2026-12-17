@@ -161,6 +161,22 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
     }
 
     #[Test]
+    public function unprivilegedUserCannotSearchPresets(): void
+    {
+        $this->sessionUser = $this->makeUserDto(20, false);
+        $this->sessionProfile = new ProfileData();
+        $presets = $this->createMock(ItemPresetService::class);
+        $presets->expects(self::never())->method('search');
+
+        $result = $this->dispatchWeb('get', 'itemPreset/search', [], [ItemPresetService::class => $presets]);
+
+        $response = json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame('ERROR', $response['status']);
+        self::assertSame('You don\'t have permission to do this operation', $response['description']);
+        self::assertArrayNotHasKey('html', $response['data'] ?? []);
+    }
+
+    #[Test]
     public function unprivilegedUserIsDeniedMetadataRoutesUnderRealAclWhileCustomFieldViewPassIgnoresAdminAcc(): void
     {
         $this->sessionUser = $this->makeUserDto(20, false);
