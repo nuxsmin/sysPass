@@ -104,5 +104,7 @@ return [
     77 => __('Close preview'),
     78 => __('Unable to download the file. Check your connection and account access, then try again.'),
     79 => __('Downloading file'),
-    80 => __('Download started')
+    80 => __('Download started'),
+    81 => __('Restore this account from the selected revision?'),
+    82 => __('Restore')
 ];

@@ -15,6 +15,12 @@ TESTS_UI_ENABLED=true SP_UI_TIER=B SP_UI_MANUAL_CHECKS=1 \
 ```
 
 Set `SP_UI_CHROMIUM_EXECUTABLE` when using the documented local Chromium fallback.
+To check account history restore from the management grid, select
+`SP_UI_TIER=WRITE`, `SP_UI_MANUAL_CHECKS=1`, and
+`SP_UI_SPECS=wp-ui-08-manager-restore.manual.spec.ts`. The probe verifies
+that Cancel sends no restore request and that confirming persists the selected
+revision. It independently reads the account after each outcome.
+
 The account Files checks can be selected with `SP_UI_TIER=WRITE`,
 `SP_UI_MANUAL_CHECKS=1`, and `SP_UI_SPECS=accountFilesPanel.manual.spec.ts`.
 Set `SP_UI_STABILIZATION_SCREENSHOTS=1` to capture synthetic views under

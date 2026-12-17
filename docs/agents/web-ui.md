@@ -363,6 +363,11 @@ tooltips, status indicators and documentation links serve their own controls.
 
 ## Verify affected interactions
 
+In the account history management grid, **Restore** opens the shared
+confirmation dialog for the selected revision. **Cancel** closes the dialog
+and leaves the live account unchanged. Confirming restores the selected revision
+and refreshes the History tab on success.
+
 In **Access Management → Public Links**, each row offers **View Link**,
 **Renew Link**, and **Delete Link** according to the user's permissions.
 Renew rotates the URL and resets its current visit count. **New Link** remains

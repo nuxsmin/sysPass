@@ -3307,34 +3307,51 @@ sysPass.Actions = function (log) {
         restore: function ($obj) {
             log.info("accountManager:restore");
 
-            tabs.state.update($obj);
+            const restore = function () {
+                tabs.state.update($obj);
 
-            const itemId = $obj.data("item-id");
-
-            const opts = sysPassApp.requests.getRequestOpts();
-            opts.method = "get";
-            opts.url = sysPassApp.util.getUrl(ajaxUrl.entrypoint,
-                {
-                    r: [$obj.data("action-route"), $obj.data("item-id")],
+                const itemId = $obj.data("item-id");
+                const opts = sysPassApp.requests.getRequestOpts();
+                opts.method = "get";
+                opts.url = sysPassApp.util.getUrl(ajaxUrl.entrypoint, {
+                    r: [$obj.data("action-route"), itemId],
                     sk: sysPassApp.sk.get(),
                     isAjax: 1
                 });
 
-            sysPassApp.requests.getActionCall(opts, function (json) {
-                sysPassApp.msg.out(json);
+                sysPassApp.requests.getActionCall(opts, function (json) {
+                    sysPassApp.msg.out(json);
 
-                if (json.status === 0) {
-                    const actionNext = $obj.data("action-next");
+                    if (json.status === 0) {
+                        const actionNext = $obj.data("action-next");
 
-                    if (actionNext) {
-                        getContent({r: [actionNext, itemId]});
-                    } else {
-                        getContent({
-                            r: tabs.state.tab.route,
-                            tabIndex: tabs.state.tab.index
-                        });
+                        if (actionNext) {
+                            getContent({r: [actionNext, itemId]});
+                        } else {
+                            getContent({
+                                r: tabs.state.tab.route,
+                                tabIndex: tabs.state.tab.index
+                            });
+                        }
                     }
+                });
+            };
+
+            const message = sysPassApp.config.LANG[81];
+            if (typeof HTMLDialogElement === "undefined" || !HTMLDialogElement.prototype.showModal) {
+                if (window.confirm(message)) {
+                    restore();
                 }
+                return;
+            }
+
+            const label = sysPassApp.config.LANG[82];
+            mdlDialog().show({
+                confirmation: true,
+                title: label,
+                text: message,
+                negative: {title: sysPassApp.config.LANG[44]},
+                positive: {title: label, onClick: restore}
             });
         },
     };
