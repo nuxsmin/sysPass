@@ -194,16 +194,18 @@ class AccountTest extends IntegrationTestCase
     public function viewPassHistory()
     {
         $accountGenerator = AccountDataGenerator::factory();
+        $accountId = 1;
+        $revisionId = 2;
         $this->addDatabaseMapperResolver(
             Account::class,
-            new QueryResult([$accountGenerator->buildAccount()->mutate(['id' => 1, 'parentId' => 0])])
+            new QueryResult([$accountGenerator->buildAccount()->mutate(['id' => $accountId, 'parentId' => 0])])
         );
         $this->addDatabaseMapperResolver(
             AccountPassItemWithIdAndName::class,
             new QueryResult([
                                 AccountPassItemWithIdAndName::buildFromSimpleModel(
                                     $accountGenerator->buildAccountDataView()
-                                )->mutate(['accountId' => 1, 'parentId' => 0])
+                                )->mutate(['id' => $revisionId, 'accountId' => $accountId, 'parentId' => 0])
                             ])
         );
 
@@ -212,10 +214,7 @@ class AccountTest extends IntegrationTestCase
                 'get',
                 'index.php',
                 [
-                    'r' => sprintf(
-                        "account/viewPassHistory/id/%d",
-                        self::$faker->randomNumber(3)
-                    )
+                    'r' => sprintf('account/viewPassHistory/id/%d', $revisionId)
                 ]
             )
         );
@@ -2341,16 +2340,21 @@ class AccountTest extends IntegrationTestCase
      */
     private function outputCheckerViewPassHistory(string $output): void
     {
-        $json = json_decode($output);
+        $json = json_decode($output, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('OK', $json->status);
+        self::assertFalse($json->data->useimage);
 
         $crawler = new Crawler($json->data->html);
-        $filter = $crawler->filterXPath(
-            '//div[@id="box-popup" and @class="box-password-view"]//table//td[starts-with(@class,"dialog-text")]|//button'
-        )->extract(['_name']);
+        foreach (['.dialog-user-text', '.dialog-pass-text'] as $target) {
+            $className = substr($target, 1);
+            self::assertCount(1, $crawler->filterXPath(
+                '//div[@id="box-popup"]//div[contains(concat(" ", normalize-space(@class), " "), " ' . $className . ' ")]'
+            ));
+            self::assertCount(1, $crawler->filterXPath(
+                '//div[@id="box-popup"]//button[@data-clipboard-target="' . $target . '"]'
+            ));
+        }
 
-        self::assertCount(4, $filter);
-        self::assertFalse($json->data->useimage);
-        self::assertEquals('OK', $json->status);
         self::assertStringNotContainsString('mdl-color-text--amber-A200', $json->data->html);
         self::assertStringNotContainsString('mdl-color-text--amber-A100', $json->data->html);
         self::assertStringNotContainsString('mdl-color--amber-A200', $json->data->html);
