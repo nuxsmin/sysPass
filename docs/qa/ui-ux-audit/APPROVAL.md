@@ -11,3 +11,11 @@ On 2026-12-17, the maintainer deferred the duplicate submission finding in
 was pressed again while Save was pending. Remediation and regression
 verification belong to a follow-up pass. The finding remains open and the
 slice remains partial.
+
+## Group layout and scrolling
+
+On 2026-12-17, the maintainer deferred the remaining checks for
+`WP-UI-09-01` after the membership, draft recovery, layout and scrolling
+verification. Keyboard focus and dismissal, accessible action names,
+measured contrast, forced colors, locale comparisons and long member lists
+remain open for a follow-up pass. The slice remains partial.
