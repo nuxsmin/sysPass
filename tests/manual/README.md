@@ -16,6 +16,11 @@ TESTS_UI_ENABLED=true SP_UI_TIER=B SP_UI_MANUAL_CHECKS=1 \
 
 Set `SP_UI_CHROMIUM_EXECUTABLE` when using the documented local Chromium fallback.
 
+Use `SP_UI_TIER=WRITE`, `SP_UI_MANUAL_CHECKS=1` and
+`SP_UI_SPECS=toastPlacement.manual.spec.ts` for toast placement and pointer
+dismissal. The probe checks both themes, a persistent warning and a rejected
+Group Edit followed by a successful retry with independent readback.
+
 Run the selector layout check with `SP_UI_TIER=B`, `SP_UI_MANUAL_CHECKS=1`,
 and `SP_UI_SPECS=selectorNarrow.manual.spec.ts`. It checks Create and Edit
 Authorization and New Public Link at 320 and 390 CSS pixels in both themes

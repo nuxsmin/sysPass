@@ -1,7 +1,14 @@
+.sp-fixed-header-shell ~ #toast-container.toast-top-center {
+  top: auto;
+  bottom: 4rem;
+}
+
 #toast-container > .toast {
   --sp-toast-background: var(--sp-surface);
   --sp-toast-text: var(--sp-text);
   opacity: 1;
+  min-height: 42px;
+  padding-inline: 50px;
   box-shadow: none;
   filter: none;
   background-color: var(--sp-toast-background);
@@ -30,6 +37,12 @@
 }
 #toast-container > .toast a {
   text-decoration: underline;
+}
+#toast-container > .toast .toast-close-button {
+  position: absolute;
+  inset: 4px 4px auto auto;
+  width: 32px;
+  height: 32px;
 }
 #toast-container > .toast .toast-close-button:hover {
   background-color: color-mix(in srgb, currentColor 14%, transparent);

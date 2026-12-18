@@ -109,3 +109,12 @@ On 2026-12-18, the maintainer approved the compact authentication layout
 for the valid reset form in `WP-UI-07-01`, the targeted stylesheet rebuild
 and checks in both themes. The isolated browser and MariaDB fixtures were
 also approved for this slice.
+
+## Shared toast placement and dismissal
+
+On 2026-12-18, the maintainer approved moving toasts clear of navigation
+at all fixed-header shell widths and enlarging the pointer target for
+Close in `WP-UI-02-01`. The desktop extension followed reproduction
+at 1025 and 1280 CSS pixels.
+The approval includes the targeted CSS build and disposable browser run.
+Accessibility and keyboard checks remain deferred.
