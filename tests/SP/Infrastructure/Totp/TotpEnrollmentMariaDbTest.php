@@ -97,6 +97,7 @@ use SP\Domain\Totp\UseCases\ResetTotpOfflineUseCase;
 use SP\Domain\Upgrade\Services\Upgrade;
 use SP\Domain\Upgrade\Services\UpgradeDatabase;
 use SP\Domain\User\Dtos\UserDto;
+use SP\Domain\User\Models\User as UserModel;
 use SP\Infrastructure\Common\Repositories\SimpleRepository;
 use SP\Infrastructure\Config\Repositories\Config as ConfigRepository;
 use SP\Infrastructure\Crypt\MasterPasswordRequestLock;
@@ -1771,6 +1772,46 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
         [$signedIn] = $this->restoreWebRequest($dependencies, 'login/login', []);
         self::assertTrue($signedIn->getAuthCompleted());
         self::assertNull($signedIn->getPendingLogin());
+    }
+
+    #[Test]
+    #[RunInSeparateProcess]
+    #[TestWith([false, true])]
+    #[TestWith([true, false])]
+    #[TestWith([true, true])]
+    public function disabledUserCannotResumePendingOrCompletedWebSessions(bool $alreadyDisabled, bool $reenable): void
+    {
+        [$pdo, $dependencies, $seeds] = $this->webTotpFixture();
+        [$pendingId, $authenticatedId] = $this->authenticateBeforeRestore($dependencies, $seeds[1]);
+        self::assertSame(0, (int) $pdo->query('SELECT COUNT(*) FROM TotpWebSessionGeneration WHERE userId = 1')->fetchColumn());
+
+        $users = new UserRepository(
+            $dependencies[DatabaseInterface::class],
+            $this->context,
+            self::createStub(EventDispatcherInterface::class),
+            new QueryFactory('mysql'),
+        );
+        $user = $users->getById(1)->getData(UserModel::class);
+        self::assertInstanceOf(UserModel::class, $user);
+        if ($alreadyDisabled) {
+            // Model a disabled User carried over from before generation rotation was introduced.
+            $pdo->exec('UPDATE User SET isDisabled = 1 WHERE id = 1');
+        } else {
+            $users->update($user->mutate(['isDisabled' => true]), actorId: 2);
+        }
+        if ($reenable) {
+            $users->update($user);
+        }
+
+        foreach ([$pendingId => 'login/challenge', $authenticatedId => 'login/recovery'] as $oldId => $route) {
+            session_id($oldId);
+            [$stale, $response] = $this->restoreWebRequest($dependencies, $route);
+            self::assertSame(403, (int) $response->code());
+            self::assertFalse($stale->getAuthCompleted());
+            self::assertNull($stale->getPendingLogin());
+            self::assertNull($stale->getVault());
+        }
+        self::assertSame(2, (int) $pdo->query('SELECT COUNT(*) FROM TotpEnrollment')->fetchColumn());
     }
 
     #[Test]

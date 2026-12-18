@@ -37,6 +37,7 @@ use SP\Domain\Common\Adapters\Serde;
 use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Core\Exceptions\SPException;
+use SP\Domain\CustomField\Ports\CustomFieldDataService;
 use SP\Domain\Notification\Ports\MailService;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\ProfileData;
@@ -95,6 +96,70 @@ final class UserLifecycleDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertSame('ERROR', $body['status']);
         self::assertSame('Duplicated user login/email', $body['description']);
         self::assertSame($email, $this->fetchValue('SELECT email FROM User WHERE id = 3'));
+    }
+
+    #[Test]
+    public function disablingAUserRevokesOnlyTheirWebSessionGeneration(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $readGeneration = static function (int $id) use ($pdo): string|false {
+            $query = $pdo->prepare('SELECT generation FROM TotpWebSessionGeneration WHERE userId = ?');
+            $query->execute([$id]);
+
+            return $query->fetchColumn();
+        };
+        $otherGeneration = $readGeneration(1);
+        $previousGeneration = $readGeneration(3);
+        $edit = [
+            'name' => 'User A',
+            'login' => 'user_a',
+            'email' => $this->fetchValue('SELECT email FROM User WHERE id = 3'),
+            'userprofile_id' => 1,
+            'usergroup_id' => 2,
+        ];
+
+        $this->assertJsonOk($this->dispatch('post', 'user/saveEdit/3', [], $edit + ['disabled' => '1']));
+        self::assertSame(1, (int) $this->fetchValue('SELECT isDisabled FROM User WHERE id = 3'));
+        $revokedGeneration = $readGeneration(3);
+        self::assertIsString($revokedGeneration);
+        self::assertNotSame($previousGeneration, $revokedGeneration);
+        self::assertSame($otherGeneration, $readGeneration(1));
+
+        $this->assertJsonOk($this->dispatch('post', 'user/saveEdit/3', [], $edit + ['disabled' => '1']));
+        self::assertSame($revokedGeneration, $readGeneration(3));
+        $this->assertJsonOk($this->dispatch('post', 'user/saveEdit/3', [], $edit));
+        self::assertSame(0, (int) $this->fetchValue('SELECT isDisabled FROM User WHERE id = 3'));
+        $reenabledGeneration = $readGeneration(3);
+        self::assertIsString($reenabledGeneration);
+        self::assertNotSame($revokedGeneration, $reenabledGeneration);
+        $this->assertJsonOk($this->dispatch('post', 'user/saveEdit/3', [], $edit));
+        self::assertSame($reenabledGeneration, $readGeneration(3));
+    }
+
+    #[Test]
+    public function failedDisableRollsBackTheWebSessionGeneration(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $generation = str_repeat('a', 32);
+        $pdo->prepare('INSERT INTO TotpWebSessionGeneration (userId, generation) VALUES (3, ?)')->execute([$generation]);
+        $customFields = $this->createMock(CustomFieldDataService::class);
+        $customFields->expects(self::once())->method('saveValuesForItem')
+            ->willThrowException(SPException::error('Synthetic edit failure'));
+
+        $result = $this->dispatch('post', 'user/saveEdit/3', [], [
+            'name' => 'User A',
+            'login' => 'user_a',
+            'email' => $this->fetchValue('SELECT email FROM User WHERE id = 3'),
+            'userprofile_id' => 1,
+            'usergroup_id' => 2,
+            'disabled' => '1',
+        ], [CustomFieldDataService::class => $customFields]);
+
+        $body = json_decode($result['body'], true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('ERROR', $body['status']);
+        self::assertSame('Synthetic edit failure', $body['description']);
+        self::assertSame(0, (int) $this->fetchValue('SELECT isDisabled FROM User WHERE id = 3'));
+        self::assertSame($generation, $this->fetchValue('SELECT generation FROM TotpWebSessionGeneration WHERE userId = 3'));
     }
 
     #[Test]
@@ -177,6 +242,7 @@ final class UserLifecycleDbIntegrationTest extends DatabaseIntegrationTestCase
             ->execute(['profile' => Serde::serialize((new ProfileData())->setMgmUsers(true))]);
         $readUser = static fn(): array => $pdo->query('SELECT * FROM User WHERE id = 3')->fetch(\PDO::FETCH_ASSOC);
         $before = $readUser();
+        $generation = $this->fetchValue('SELECT generation FROM TotpWebSessionGeneration WHERE userId = 3');
 
         $edit = ['name' => 'Updated ordinary name', 'notes' => 'Updated ordinary notes'];
         $denied = $this->dispatch('post', 'user/saveEdit/3', [], $edit + [
@@ -185,11 +251,13 @@ final class UserLifecycleDbIntegrationTest extends DatabaseIntegrationTestCase
             'usergroup_id' => $before['userGroupId'],
             'userprofile_id' => $before['userProfileId'],
             'adminapp_enabled' => '1',
+            'disabled' => '1',
         ]);
         $response = json_decode($denied['body'], true, flags: JSON_THROW_ON_ERROR);
         self::assertSame('ERROR', $response['status']);
         self::assertSame('Only application administrators can change account security fields', $response['description']);
         self::assertTrue($before === $readUser(), 'Rejected edit changed the stored row');
+        self::assertSame($generation, $this->fetchValue('SELECT generation FROM TotpWebSessionGeneration WHERE userId = 3'));
 
         $editView = $this->dispatch('get', 'user/edit/3');
         $view = json_decode($editView['body'], true, flags: JSON_THROW_ON_ERROR);

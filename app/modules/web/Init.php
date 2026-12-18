@@ -276,7 +276,7 @@ final class Init extends HttpModuleBase
             || ($controller === GetEnvironmentController::class
                 && $this->configData->isInstalled() && !$this->checkUpgradeNeeded())
         ) {
-            $this->invalidateResetSession();
+            $this->invalidateRevokedSession();
         }
 
         // Initialize event handlers
@@ -355,17 +355,25 @@ final class Init extends HttpModuleBase
         }
     }
 
-    private function invalidateResetSession(): void
+    private function invalidateRevokedSession(): void
     {
         if (!$this->context instanceof Session) {
             return;
         }
         $userId = $this->context->getPendingLogin()?->userId
             ?? ($this->context->getAuthCompleted() ? $this->context->getUserData()->id : null);
-        if ($userId !== null && (
-            $this->context->getTotpSessionGeneration() !== $this->totpState->sessionGeneration($userId)
-            || $this->context->getTotpPolicySessionGeneration() !== $this->totpPolicy->policySessionGeneration()
-        )) {
+        if ($userId === null) {
+            return;
+        }
+
+        try {
+            $generation = $this->totpState->sessionGeneration($userId, requireEnabledUser: true);
+        } catch (NoSuchItemException) {
+            $this->invalidateOutdatedSession($this->context);
+        }
+
+        if ($this->context->getTotpSessionGeneration() !== $generation
+            || $this->context->getTotpPolicySessionGeneration() !== $this->totpPolicy->policySessionGeneration()) {
             $this->invalidateOutdatedSession($this->context);
         }
     }

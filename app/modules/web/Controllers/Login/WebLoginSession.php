@@ -35,6 +35,7 @@ use SP\Domain\Auth\Dtos\PendingLoginStep;
 use SP\Domain\Auth\Providers\AuthType;
 use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Core\Crypt\CsrfHandler;
+use SP\Domain\Core\Exceptions\NoSuchItemException;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Totp\Ports\TotpPolicyRepository;
 use SP\Domain\Totp\Ports\WebTotpRecoveryRepository;
@@ -74,7 +75,7 @@ final class WebLoginSession
                 throw SPException::error(__u('Login already pending'));
             }
 
-            $generation = $this->totpState?->sessionGeneration($userId);
+            $generation = $this->enabledUserSessionGeneration($userId);
             $policyGeneration = $this->totpPolicy?->policySessionGeneration();
             $step = $this->policy?->requiredStep(
                 $userId, $provider, fn(callable $inspect): bool => $this->inspectWithKey($loadKey, $inspect)
@@ -181,7 +182,7 @@ final class WebLoginSession
                     $verifyFactor();
                 }
             });
-            if (($this->totpState !== null && $generation !== $this->totpState->sessionGeneration($userId))
+            if (($this->totpState !== null && $generation !== $this->enabledUserSessionGeneration($userId))
                 || ($this->totpPolicy !== null && $policyGeneration !== $this->totpPolicy->policySessionGeneration())
             ) {
                 throw SPException::error(__u('Your session has changed. Sign in again.'));
@@ -215,6 +216,15 @@ final class WebLoginSession
         } catch (Throwable $e) {
             $this->session->invalidate();
             throw $e;
+        }
+    }
+
+    private function enabledUserSessionGeneration(int $userId): ?string
+    {
+        try {
+            return $this->totpState?->sessionGeneration($userId, requireEnabledUser: true);
+        } catch (NoSuchItemException) {
+            throw SPException::error(__u('Your session has changed. Sign in again.'));
         }
     }
 

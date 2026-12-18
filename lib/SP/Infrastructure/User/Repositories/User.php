@@ -71,7 +71,7 @@ final class User extends BaseRepository implements UserRepository
      */
     public function update(UserModel $user, bool $detailsOnly = false, ?int $actorId = null): int
     {
-        if ($actorId === null) {
+        if ($actorId === null && $detailsOnly) {
             return $this->writeUser($user, $detailsOnly);
         }
 
@@ -88,23 +88,42 @@ final class User extends BaseRepository implements UserRepository
             $lockedUsers = $this->db->runQuery(QueryData::buildWithMapper($query, UserModel::class))
                 ->getDataAsArray(UserModel::class);
 
-            foreach ($lockedUsers as $actor) {
-                if ($actor->getId() !== $actorId) {
-                    continue;
+            $actor = null;
+            $target = null;
+            foreach ($lockedUsers as $lockedUser) {
+                if ($lockedUser->getId() === $actorId) {
+                    $actor = $lockedUser;
                 }
-
-                $profile = $detailsOnly && !$actor->isDisabled() && $actor->isAdminApp() !== true
-                    ? $this->lockUserEditProfile($actor->getUserProfileId())
-                    : null;
-                if (!$actor->canUpdateUsers($detailsOnly, $profile)) {
-                    break;
+                if ($lockedUser->getId() === $user->getId()) {
+                    $target = $lockedUser;
                 }
-
-                return $this->writeUser($user, $detailsOnly);
             }
 
-            throw $detailsOnly ? UserUpdateException::editDenied() : UserUpdateException::securityFieldsDenied();
+            $profile = $detailsOnly && $actor !== null && !$actor->isDisabled() && $actor->isAdminApp() !== true
+                ? $this->lockUserEditProfile($actor->getUserProfileId())
+                : null;
+            if ($actorId !== null && !$actor?->canUpdateUsers($detailsOnly, $profile)) {
+                throw $detailsOnly ? UserUpdateException::editDenied() : UserUpdateException::securityFieldsDenied();
+            }
+
+            $updated = $this->writeUser($user, $detailsOnly);
+            // Re-enabling a User disabled before generation rotation must revoke old sessions too.
+            if (!$detailsOnly && $target !== null && (bool)$target->isDisabled() !== (bool)$user->isDisabled()) {
+                $this->advanceWebSessionGeneration((int)$target->getId());
+            }
+
+            return $updated;
         }, $this);
+    }
+
+    private function advanceWebSessionGeneration(int $userId): void
+    {
+        $generation = bin2hex(random_bytes(16));
+        /** @var \Aura\SqlQuery\Mysql\Insert $query */
+        $query = $this->queryFactory->newInsert();
+        $query->into('TotpWebSessionGeneration')->cols(['userId' => $userId, 'generation' => $generation]);
+        $query->onDuplicateKeyUpdateCol('generation', $generation);
+        $this->db->runQuery(QueryData::build($query));
     }
 
     private function lockUserEditProfile(?int $profileId): ?ProfileData

@@ -29,6 +29,7 @@ namespace SP\Infrastructure\Totp;
 use PDO;
 use PDOException;
 use PDOStatement;
+use SP\Domain\Core\Exceptions\NoSuchItemException;
 use SP\Domain\Crypt\Ports\HashService;
 use SP\Domain\Crypt\Ports\MasterPasswordRequestLock;
 use SP\Domain\Database\Ports\DbStorageHandler;
@@ -845,14 +846,21 @@ final readonly class TotpRecoveryStorage implements
         });
     }
 
-    public function sessionGeneration(int $userId): ?string
+    public function sessionGeneration(int $userId, bool $requireEnabledUser = false): ?string
     {
         $generation = $this->execute(
             $this->storage->getConnection(),
             'read_session_generation',
-            'SELECT generation FROM TotpWebSessionGeneration WHERE userId = ?',
+            $requireEnabledUser
+                ? 'SELECT g.generation FROM User u LEFT JOIN TotpWebSessionGeneration g ON g.userId = u.id
+                   WHERE u.id = ? AND COALESCE(u.isDisabled, 0) = 0'
+                : 'SELECT generation FROM TotpWebSessionGeneration WHERE userId = ?',
             [$userId]
         )->fetchColumn();
+
+        if ($requireEnabledUser && $generation === false) {
+            throw new NoSuchItemException('Enabled User required for Web session');
+        }
 
         return $generation === false ? null : $generation;
     }

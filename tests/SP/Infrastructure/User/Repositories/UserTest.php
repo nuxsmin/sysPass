@@ -36,6 +36,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Constraint\Callback;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Rule\InvokedCount;
 use SP\Domain\Common\Models\Simple as SimpleModel;
 use SP\Domain\Config\Ports\ConfigFileService;
 use SP\Domain\Core\Dtos\ItemSearchDto;
@@ -444,6 +445,16 @@ class UserTest extends UnitaryTestCase
     public function testUpdate()
     {
         $user = UserDataGenerator::factory()->buildUserData();
+        $begin = self::once();
+        $queries = self::exactly(3);
+        $this->database->expects($begin)->method('beginTransaction')->willReturn(true);
+        $this->database->expects(self::once())->method('endTransaction')
+            ->willReturnCallback(static function () use ($queries): bool {
+                self::assertSame(3, $queries->numberOfInvocations());
+
+                return true;
+            });
+        $this->database->expects(self::never())->method('rollbackTransaction');
 
         $callbackDuplicate = new Callback(
             static function (QueryData $arg) use ($user) {
@@ -479,12 +490,12 @@ class UserTest extends UnitaryTestCase
         );
 
         $this->database
-            ->expects(self::exactly(2))
+            ->expects($queries)
             ->method('runQuery')
-            ->with(...self::withConsecutive([$callbackDuplicate], [$callbackUpdate]))
-            ->willReturn(new QueryResult([]), new QueryResult([1]));
+            ->with(...self::withConsecutive([self::targetLock($user, $begin)], [$callbackDuplicate], [$callbackUpdate]))
+            ->willReturn(new QueryResult([$user]), new QueryResult(), new QueryResult(affectedNumRows: 1));
 
-        $this->user->update($user);
+        self::assertSame(1, $this->user->update($user));
     }
 
     #[Test]
@@ -558,7 +569,18 @@ class UserTest extends UnitaryTestCase
     #[Test]
     public function testUpdateWithDuplicate()
     {
-        $user = UserDataGenerator::factory()->buildUserData();
+        $user = UserDataGenerator::factory()->buildUserData()->mutate(['isDisabled' => true]);
+        $stored = $user->mutate(['isDisabled' => false]);
+        $begin = self::once();
+        $queries = self::exactly(2);
+        $this->database->expects($begin)->method('beginTransaction')->willReturn(true);
+        $this->database->expects(self::never())->method('endTransaction');
+        $this->database->expects(self::once())->method('rollbackTransaction')
+            ->willReturnCallback(static function () use ($queries): bool {
+                self::assertSame(2, $queries->numberOfInvocations());
+
+                return true;
+            });
 
         $callbackDuplicate = new Callback(
             static function (QueryData $arg) use ($user) {
@@ -576,15 +598,30 @@ class UserTest extends UnitaryTestCase
         );
 
         $this->database
-            ->expects(self::once())
+            ->expects($queries)
             ->method('runQuery')
-            ->with($callbackDuplicate)
-            ->willReturn(new QueryResult([1]));
+            ->with(...self::withConsecutive([self::targetLock($user, $begin)], [$callbackDuplicate]))
+            ->willReturn(new QueryResult([$stored]), new QueryResult([1]));
 
         $this->expectException(DuplicatedItemException::class);
         $this->expectExceptionMessage('Duplicated user login/email');
 
         $this->user->update($user);
+    }
+
+    private static function targetLock(UserModel $user, InvokedCount $begin): Callback
+    {
+        return new Callback(static function (QueryData $data) use ($user, $begin): bool {
+            $query = $data->getQuery();
+            $statement = $query->getStatement();
+
+            return $begin->numberOfInvocations() === 1
+                && $query instanceof SelectInterface
+                && $data->getMapClassName() === UserModel::class
+                && $query->getBindValues() === ['actorId' => null, 'targetId' => $user->getId()]
+                && preg_match('/\bFROM\s+`User`\s+WHERE\s+`?id`? IN \(:actorId, :targetId\)/', $statement) === 1
+                && str_contains($statement, 'FOR UPDATE');
+        });
     }
 
     #[Test]

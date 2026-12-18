@@ -3,7 +3,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2020, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -51,6 +51,7 @@ TRUNCATE TABLE Plugin;
 TRUNCATE TABLE PluginData;
 TRUNCATE TABLE PublicLink;
 TRUNCATE TABLE Tag;
+TRUNCATE TABLE TotpWebSessionGeneration;
 TRUNCATE TABLE Track;
 TRUNCATE TABLE User;
 TRUNCATE TABLE UserGroup;

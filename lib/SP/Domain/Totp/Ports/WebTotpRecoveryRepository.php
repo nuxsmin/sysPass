@@ -5,6 +5,7 @@ declare(strict_types=1);
 
 namespace SP\Domain\Totp\Ports;
 
+use SP\Domain\Core\Exceptions\NoSuchItemException;
 use SP\Domain\Totp\Dtos\TotpEnrollment;
 use SP\Domain\Totp\Dtos\TotpMutationProof;
 use SP\Domain\Totp\Dtos\TotpRecoveryVersion;
@@ -13,7 +14,8 @@ interface WebTotpRecoveryRepository
 {
     public function resetMarker(int $userId): ?string;
 
-    public function sessionGeneration(int $userId): ?string;
+    /** @throws NoSuchItemException When an enabled User is required and none exists. */
+    public function sessionGeneration(int $userId, bool $requireEnabledUser = false): ?string;
 
     public function hasEnrollment(int $userId): bool;
 
