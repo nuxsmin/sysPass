@@ -30,9 +30,12 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use SP\Domain\Database\Dtos\QueryResult;
+use SP\Domain\Security\Models\Track;
 use SP\Domain\Security\Ports\TrackService;
 use SP\Tests\BodyChecker;
 use SP\Tests\IntegrationTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 
 /**
  * Integration tests for the track area.
@@ -45,6 +48,26 @@ final class TrackTest extends IntegrationTestCase
     public function search(): void
     {
         $this->runRoute('get', 'track/search');
+    }
+
+    #[Test]
+    public function searchRendersSourceAsLiteralText(): void
+    {
+        $source = 'Audit &amp; Review <em>sample</em>';
+        $trackService = self::createStub(TrackService::class);
+        $trackService->method('search')->willReturn(QueryResult::withTotalNumRows([
+            new Track(['id' => 81, 'source' => $source, 'tracked' => 1]),
+        ], 1));
+
+        ob_start();
+        $this->runRoute('get', 'track/search', [TrackService::class => $trackService]);
+        $response = json_decode(ob_get_clean(), true, flags: JSON_THROW_ON_ERROR);
+
+        self::assertSame('OK', $response['status']);
+        $grid = new Crawler($response['data']['html']);
+        $cell = $grid->filterXPath('//tbody/tr[@data-item-id="81"]/td[3]');
+        self::assertSame($source, $cell->text());
+        self::assertCount(0, $cell->children());
     }
 
     #[Test]
