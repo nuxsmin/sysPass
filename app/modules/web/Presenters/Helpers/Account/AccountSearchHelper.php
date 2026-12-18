@@ -293,10 +293,7 @@ final class AccountSearchHelper extends HelperBase
         $gridPager->setSourceAction(new DataGridActionSearch(AclActionsInterface::ACCOUNT_SEARCH));
 
         $userPreferences = $this->context->getUserData()->preferences ?? new UserPreferences();
-        $showOptionalActions = $userPreferences->isOptionalActions()
-                               || $userPreferences->isResultsAsCards()
-                               || ($userPreferences->getUserId() === 0
-                                   && $this->configData->isResultsAsCards());
+        $showOptionalActions = $userPreferences->isOptionalActions();
 
         $dataGrid = new DataGrid($this->theme);
         $dataGrid->setId('gridSearch');

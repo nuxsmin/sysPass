@@ -89,6 +89,7 @@ class AccountTest extends IntegrationTestCase
     private bool  $filesEnabled         = false;
     private bool  $accountExpireEnabled = false;
     private ?bool $optionalActions      = null;
+    private bool  $resultsAsCards       = false;
     private ?bool $accountLink          = null;
     private ?bool $sortViews            = null;
 
@@ -152,7 +153,7 @@ class AccountTest extends IntegrationTestCase
 
         if ($this->optionalActions !== null) {
             $overrides['optionalActions'] = $this->optionalActions;
-            $overrides['resultsAsCards'] = false;
+            $overrides['resultsAsCards'] = $this->resultsAsCards;
         }
 
         if ($this->accountLink !== null) {
@@ -1322,6 +1323,68 @@ class AccountTest extends IntegrationTestCase
         self::assertCount(1, $chips);
         self::assertSame('11', $chips->attr('data-tag-id'));
         self::assertStringContainsString('prod', $chips->text());
+    }
+
+    public static function searchActionLayouts(): array
+    {
+        return [
+            'grid with overflow' => [false, false],
+            'cards with overflow' => [true, false],
+            'grid with inline actions' => [false, true],
+            'cards with inline actions' => [true, true],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('searchActionLayouts')]
+    public function searchGroupsAuthorizedActionsByPreference(bool $cards, bool $inline): void
+    {
+        $this->resultsAsCards = $cards;
+        $this->optionalActions = $inline;
+        $account = AccountDataGenerator::factory()->buildAccountSearchView();
+        $this->addDatabaseMapperResolver(AccountSearchView::class, QueryResult::withTotalNumRows([$account], 1));
+
+        $permission = new AccountPermission(AclActionsInterface::ACCOUNT_SEARCH);
+        $permission->setResultView(true);
+        $permission->setResultEdit(true);
+        $permission->setShowView(true);
+        $permission->setShowEdit(true);
+        $permission->setShowCopy(true);
+        $permission->setShowDelete(false);
+        $acl = self::createStub(AccountAclService::class);
+        $acl->method('getForSearch')->willReturn([$account->getId() => $permission]);
+
+        $routes = self::createStub(AclInterface::class);
+        $routes->method('checkUserAccess')->willReturn(true);
+        $routes->method('getRouteFor')->willReturnCallback(static fn(int $action): string => match ($action) {
+            AclActionsInterface::ACCOUNT_VIEW => 'account/view',
+            AclActionsInterface::ACCOUNT_EDIT => 'account/edit',
+            AclActionsInterface::ACCOUNT_COPY => 'account/copy',
+            default => '',
+        });
+
+        $container = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'account/search']),
+            [
+                AclInterface::class => $routes,
+                AccountAclService::class => $acl,
+                ThemeIconsInterface::class =>
+                    require REAL_APP_ROOT . '/app/modules/web/themes/material-blue/inc/Icons.php',
+            ]
+        );
+        ob_start();
+        self::runApp($container);
+        $output = json_decode(ob_get_clean(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('OK', $output['status']);
+        $actions = (new Crawler($output['data']['html']))->filterXPath('//div[@class="account-actions"]');
+        self::assertCount(1, $actions->filterXPath('.//button[@data-action-route="account/view"]'));
+        self::assertCount(0, $actions->filterXPath('.//*[@data-action-route="account/saveDelete"]'));
+        self::assertCount($inline ? 0 : 1, $actions->filterXPath('.//button[@aria-label="More Actions"]'));
+        foreach (['account/edit', 'account/copy'] as $route) {
+            $action = $actions->filterXPath(sprintf('.//*[@data-action-route="%s"]', $route));
+            self::assertCount(1, $action, $route);
+            self::assertSame($inline ? 'button' : 'li', $action->nodeName());
+        }
     }
 
     #[Test]
