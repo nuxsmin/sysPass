@@ -7822,20 +7822,25 @@ msgstr "Clear the tracks out"
 #~ msgid "Dysplays a navigation bar on top of the search results."
 #~ msgstr "Pokazuje pasek nawigacji nad wynikami wyszukiwania"
 
-#~ msgid "Color"
-#~ msgstr "Kolor"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Color"
+msgstr "Kolor"
 
-#~ msgid "Number"
-#~ msgstr "Numer"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Number"
+msgstr "Liczba"
 
-#~ msgid "Phone"
-#~ msgstr "Telefon"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Phone"
+msgstr "Telefon"
 
-#~ msgid "Text Area"
-#~ msgstr "Pole tekstowe"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Text Area"
+msgstr "Pole tekstowe"
 
-#~ msgid "Text"
-#~ msgstr "Tekst"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Text"
+msgstr "Tekst"
 
 #, fuzzy
 #~ msgid "There aren't any allowed extensions"

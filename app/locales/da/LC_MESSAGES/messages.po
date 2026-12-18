@@ -7717,20 +7717,25 @@ msgstr "Clear the tracks out"
 #~ msgid "Dysplays a navigation bar on top of the search results."
 #~ msgstr "Viser en navigationsbjælke over søgeresultaterne."
 
-#~ msgid "Color"
-#~ msgstr "Farve"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Color"
+msgstr "Farve"
 
-#~ msgid "Number"
-#~ msgstr "Nummer"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Number"
+msgstr "Nummer"
 
-#~ msgid "Phone"
-#~ msgstr "Telefon"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Phone"
+msgstr "Telefon"
 
-#~ msgid "Text Area"
-#~ msgstr "Tekstfelt"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Text Area"
+msgstr "Tekstfelt"
 
-#~ msgid "Text"
-#~ msgstr "Tekst"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Text"
+msgstr "Tekst"
 
 #~ msgid "There aren't any allowed extensions"
 #~ msgstr "Der findes ingen tilladte filtype-angivelser(endelser)"

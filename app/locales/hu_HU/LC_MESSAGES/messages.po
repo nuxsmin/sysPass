@@ -7911,21 +7911,25 @@ msgstr "Clear the tracks out"
 #~ msgid "Dysplays a navigation bar on top of the search results."
 #~ msgstr "Dysplays a navigation bar on top of the search results."
 
-#~ msgid "Color"
-#~ msgstr "Szín"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Color"
+msgstr "Szín"
 
-#~ msgid "Number"
-#~ msgstr "Szám"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Number"
+msgstr "Szám"
 
-#~ msgid "Phone"
-#~ msgstr "Telefon"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Phone"
+msgstr "Telefon"
 
-#~ msgid "Text Area"
-#~ msgstr "Text Area"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Text Area"
+msgstr "Szövegterület"
 
-#, fuzzy
-#~ msgid "Text"
-#~ msgstr "Keresendõ szöveg"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Text"
+msgstr "Szöveg"
 
 #, fuzzy
 #~ msgid "There aren't any allowed extensions"

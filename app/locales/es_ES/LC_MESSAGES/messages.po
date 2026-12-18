@@ -7983,20 +7983,25 @@ msgstr "Tu sesión ha terminado. Vuelve a iniciar sesión para continuar."
 #~ msgid "Dysplays a navigation bar on top of the search results."
 #~ msgstr "Mostrar una barra de navegación superior en las búsquedas."
 
-#~ msgid "Color"
-#~ msgstr "Color"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Color"
+msgstr "Color"
 
-#~ msgid "Number"
-#~ msgstr "Número"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Number"
+msgstr "Número"
 
-#~ msgid "Phone"
-#~ msgstr "Teléfono"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Phone"
+msgstr "Teléfono"
 
-#~ msgid "Text Area"
-#~ msgstr "Área de Texto"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Text Area"
+msgstr "Área de texto"
 
-#~ msgid "Text"
-#~ msgstr "Texto"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Text"
+msgstr "Texto"
 msgid "No notifications found."
 msgstr "No se encontraron notificaciones."
 

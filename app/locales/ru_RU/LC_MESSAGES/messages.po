@@ -7865,20 +7865,25 @@ msgstr "Clear the tracks out"
 #~ msgid "Dysplays a navigation bar on top of the search results."
 #~ msgstr "Закрепить панель навигации в верху страницы."
 
-#~ msgid "Color"
-#~ msgstr "Цвет"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Color"
+msgstr "Цвет"
 
-#~ msgid "Number"
-#~ msgstr "Цифры"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Number"
+msgstr "Число"
 
-#~ msgid "Phone"
-#~ msgstr "Телефон"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Phone"
+msgstr "Телефон"
 
-#~ msgid "Text Area"
-#~ msgstr "Текстовое поле"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Text Area"
+msgstr "Текстовое поле"
 
-#~ msgid "Text"
-#~ msgstr "Текст"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Text"
+msgstr "Текст"
 
 #~ msgid "There aren't any allowed extensions"
 #~ msgstr "Нет доступных расширений"

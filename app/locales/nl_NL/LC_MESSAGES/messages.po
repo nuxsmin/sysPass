@@ -7646,20 +7646,25 @@ msgstr "Clear tracks out"
 #~ msgid "Dysplays a navigation bar on top of the search results."
 #~ msgstr "Toont een navigatie bar in de top van de zoek resultaten"
 
-#~ msgid "Color"
-#~ msgstr "Kleur"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Color"
+msgstr "Kleur"
 
-#~ msgid "Number"
-#~ msgstr "Nummer"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Number"
+msgstr "Nummer"
 
-#~ msgid "Phone"
-#~ msgstr "Telefoon"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Phone"
+msgstr "Telefoon"
 
-#~ msgid "Text Area"
-#~ msgstr "Tekstinvoer"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Text Area"
+msgstr "Tekstvak"
 
-#~ msgid "Text"
-#~ msgstr "Tekst"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Text"
+msgstr "Tekst"
 
 #~ msgid "There aren't any allowed extensions"
 #~ msgstr "Er zijn geen toegestande extensies"

@@ -142,3 +142,11 @@ On 2026-12-18, the maintainer excluded deployment-specific Tracks
 retention policies and external cleanup schedules from WP-UI-03.
 The application’s tracking windows, visibility of older records and
 manual Clear action remain in scope.
+
+## Custom field type localization
+
+On 2026-12-18, the maintainer approved localizing known custom field types
+in the Item Management grid and the New Field and Edit Field dialogs
+for `WP-UI-11-01`. The approval covers translation catalogs, regression
+tests and isolated browser verification. Preserve stored values and
+numeric identifiers.

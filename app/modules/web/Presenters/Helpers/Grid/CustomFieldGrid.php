@@ -24,6 +24,7 @@
 
 namespace SP\Modules\Web\Presenters\Helpers\Grid;
 
+use SP\Domain\CustomField\Models\CustomFieldDefinitionSearchResult;
 use SP\Modules\Web\Presenters\Helpers\CustomFields;
 use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Modules\Web\Html\DataGrid\Action\DataGridAction;
@@ -133,7 +134,14 @@ final class CustomFieldGrid extends GridBase
             'isEncrypted',
             $this->icons->editPass()->mutate(title: __('Encrypted'))
         );
-        $gridData->setData($this->queryResult);
+        $gridData->setData($this->queryResult->mutateWithCallback(
+            static fn(CustomFieldDefinitionSearchResult $field) => $field->mutate([
+                'typeName' => htmlspecialchars(CustomFields::getTypeLabel(
+                    (string)$field->getTypeKey(),
+                    (string)$field->getTypeName()
+                ), ENT_QUOTES),
+            ])
+        ));
 
         return $gridData;
     }

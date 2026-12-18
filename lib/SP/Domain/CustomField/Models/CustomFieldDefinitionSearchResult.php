@@ -7,7 +7,13 @@ namespace SP\Domain\CustomField\Models;
 /** A custom-field definition enriched with its type label for search results. */
 final class CustomFieldDefinitionSearchResult extends CustomFieldDefinition
 {
+    protected ?string $typeKey = null;
     protected ?string $typeName = null;
+
+    public function getTypeKey(): ?string
+    {
+        return $this->typeKey;
+    }
 
     public function getTypeName(): ?string
     {

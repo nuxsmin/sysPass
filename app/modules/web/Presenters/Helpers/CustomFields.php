@@ -35,6 +35,22 @@ use function SP\__;
  */
 final class CustomFields
 {
+    public static function getTypeLabel(string $key, string $fallback): string
+    {
+        return match ($key) {
+            'text' => __('Text'),
+            'password' => __('Password'),
+            'date' => __('Date'),
+            'number' => __('Number'),
+            'email' => __('Email'),
+            'telephone' => __('Phone'),
+            'url' => __('URL'),
+            'color' => __('Color'),
+            'wiki' => __('Wiki'),
+            'textarea' => __('Text Area'),
+            default => $fallback,
+        };
+    }
 
     /**
      * Devuelve los módulos disponibles para los campos personalizados

@@ -7243,20 +7243,25 @@ msgstr "Pàgina"
 #~ msgid "LDAP synchronization"
 #~ msgstr "Sincronització LDAP"
 
-#~ msgid "Color"
-#~ msgstr "Color"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Color"
+msgstr "Color"
 
-#~ msgid "Number"
-#~ msgstr "Nombre"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Number"
+msgstr "Nombre"
 
-#~ msgid "Phone"
-#~ msgstr "Telèfon"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Phone"
+msgstr "Telèfon"
 
-#~ msgid "Text Area"
-#~ msgstr "Àrea de Text"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Text Area"
+msgstr "Àrea de text"
 
-#~ msgid "Text"
-#~ msgstr "Text"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Text"
+msgstr "Text"
 msgid "No notifications found."
 msgstr "No s'han trobat notificacions."
 

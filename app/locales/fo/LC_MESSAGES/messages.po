@@ -7569,6 +7569,26 @@ msgstr ""
 msgid "Clear the tracks out"
 msgstr ""
 
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Color"
+msgstr "Litur"
+
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Number"
+msgstr "Tal"
+
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Phone"
+msgstr "Telefon"
+
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Text Area"
+msgstr "Tekstøki"
+
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Text"
+msgstr "Tekstur"
+
 #~ msgid "\"/config\" directory does not exist."
 #~ msgstr "\"/config\" mappan er ikki til."
 

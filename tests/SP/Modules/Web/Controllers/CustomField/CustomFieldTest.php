@@ -32,6 +32,8 @@ use PHPUnit\Framework\MockObject\Exception;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use SP\Domain\CustomField\Models\CustomFieldDefinition;
+use SP\Domain\CustomField\Models\CustomFieldDefinitionSearchResult;
+use SP\Domain\CustomField\Models\CustomFieldType;
 use SP\Domain\Database\Dtos\QueryResult;
 use SP\Tests\BodyChecker;
 use SP\Tests\Generators\CustomFieldDefinitionGenerator;
@@ -44,6 +46,8 @@ use Symfony\Component\DomCrawler\Crawler;
 #[Group('integration')]
 class CustomFieldTest extends IntegrationTestCase
 {
+    private Crawler $rendered;
+
     /**
      * @throws ContainerExceptionInterface
      * @throws Exception
@@ -53,11 +57,13 @@ class CustomFieldTest extends IntegrationTestCase
     #[BodyChecker('outputCheckerForm')]
     public function create()
     {
+        $this->provideFieldTypes();
         $container = $this->buildContainer(
             IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'customField/create'])
         );
 
         IntegrationTestCase::runApp($container);
+        $this->assertTypeOptions();
     }
 
     /**
@@ -107,9 +113,10 @@ class CustomFieldTest extends IntegrationTestCase
     #[BodyChecker('outputCheckerForm')]
     public function edit()
     {
+        $this->provideFieldTypes();
         $this->addDatabaseMapperResolver(
             CustomFieldDefinition::class,
-            new QueryResult([CustomFieldDefinitionGenerator::factory()->buildCustomFieldDefinition()])
+            new QueryResult([new CustomFieldDefinition(['id' => 100, 'name' => 'Reference', 'typeId' => 42, 'moduleId' => 1])])
         );
 
         $container = $this->buildContainer(
@@ -117,6 +124,8 @@ class CustomFieldTest extends IntegrationTestCase
         );
 
         IntegrationTestCase::runApp($container);
+        $this->assertTypeOptions();
+        self::assertCount(1, $this->rendered->filterXPath('//select[@name="type"]/option[@value="42" and @selected]'));
     }
 
     /**
@@ -175,14 +184,18 @@ class CustomFieldTest extends IntegrationTestCase
     #[BodyChecker('outputCheckerSearch')]
     public function search()
     {
-        $generator = CustomFieldDefinitionGenerator::factory();
-
         $this->addDatabaseMapperResolver(
-            CustomFieldDefinition::class,
+            CustomFieldDefinitionSearchResult::class,
             QueryResult::withTotalNumRows(
                 [
-                    $generator->buildCustomFieldDefinition(),
-                    $generator->buildCustomFieldDefinition()
+                    new CustomFieldDefinitionSearchResult([
+                        'id' => 100, 'name' => 'Reference', 'moduleId' => 1,
+                        'typeId' => 42, 'typeKey' => 'text', 'typeName' => 'Texto',
+                    ]),
+                    new CustomFieldDefinitionSearchResult([
+                        'id' => 101, 'name' => 'Other', 'moduleId' => 1,
+                        'typeId' => 43, 'typeKey' => 'custom', 'typeName' => '<b>Other</b>',
+                    ]),
                 ],
                 2
             )
@@ -197,6 +210,8 @@ class CustomFieldTest extends IntegrationTestCase
         );
 
         IntegrationTestCase::runApp($container);
+        self::assertSame('Text', $this->rendered->filterXPath('//tr[@data-item-id="100"]/td[@class="cell-data"][3]')->text());
+        self::assertSame('<b>Other</b>', $this->rendered->filterXPath('//tr[@data-item-id="101"]/td[@class="cell-data"][3]')->text());
     }
 
     /**
@@ -232,6 +247,23 @@ class CustomFieldTest extends IntegrationTestCase
         ];
     }
 
+    private function provideFieldTypes(): void
+    {
+        $this->addDatabaseMapperResolver(CustomFieldType::class, new QueryResult([
+            new CustomFieldType(['id' => 42, 'name' => 'text', 'text' => 'Texto']),
+            new CustomFieldType(['id' => 43, 'name' => 'custom', 'text' => '<b>Other</b>']),
+            new CustomFieldType(['id' => 44, 'name' => 'password', 'text' => 'Clave']),
+            new CustomFieldType(['id' => 45, 'name' => 'date', 'text' => 'Fecha']),
+            new CustomFieldType(['id' => 46, 'name' => 'number', 'text' => 'Número']),
+            new CustomFieldType(['id' => 47, 'name' => 'email', 'text' => 'Correo']),
+            new CustomFieldType(['id' => 48, 'name' => 'telephone', 'text' => 'Teléfono']),
+            new CustomFieldType(['id' => 49, 'name' => 'url', 'text' => 'Enlace']),
+            new CustomFieldType(['id' => 50, 'name' => 'color', 'text' => 'Couleur']),
+            new CustomFieldType(['id' => 51, 'name' => 'wiki', 'text' => 'Legacy wiki']),
+            new CustomFieldType(['id' => 52, 'name' => 'textarea', 'text' => 'Área de Texto']),
+        ]));
+    }
+
     private function outputCheckerForm(string $output): void
     {
         $json = $this->decodeSuccessfulResponse($output);
@@ -240,6 +272,17 @@ class CustomFieldTest extends IntegrationTestCase
         $filter = $crawler->filterXPath('//div[@id="box-popup"]//form[@name="frmCustomFields"]//input[@name="name"]');
 
         self::assertCount(1, $filter);
+        $this->rendered = $crawler;
+    }
+
+    private function assertTypeOptions(): void
+    {
+        $options = $this->rendered->filterXPath('//select[@name="type"]/option');
+        self::assertSame([
+            ['42', 'Text'], ['43', '<b>Other</b>'], ['44', 'Password'], ['45', 'Date'],
+            ['46', 'Number'], ['47', 'Email'], ['48', 'Phone'], ['49', 'URL'],
+            ['50', 'Color'], ['51', 'Wiki'], ['52', 'Text Area'],
+        ], $options->extract(['value', '_text']));
     }
 
     private function outputCheckerDeleteMultiple(string $output): void
@@ -267,6 +310,7 @@ class CustomFieldTest extends IntegrationTestCase
         $json = $this->decodeSuccessfulResponse($output);
 
         self::assertStringContainsString('tblCustomFields', $json['data']['html']);
+        $this->rendered = new Crawler($json['data']['html']);
     }
 
     private function assertSuccessDescription(string $output, string $description): void

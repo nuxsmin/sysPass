@@ -7287,20 +7287,25 @@ msgstr "Your session has ended. Sign in again to continue."
 #~ msgid "Clear the tracks out"
 #~ msgstr "Clear the tracks out"
 
-#~ msgid "Color"
-#~ msgstr "Color"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Color"
+msgstr "Color"
 
-#~ msgid "Number"
-#~ msgstr "Number"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Number"
+msgstr "Number"
 
-#~ msgid "Phone"
-#~ msgstr "Phone"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Phone"
+msgstr "Phone"
 
-#~ msgid "Text Area"
-#~ msgstr "Text Area"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Text Area"
+msgstr "Text Area"
 
-#~ msgid "Text"
-#~ msgstr "Text"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Text"
+msgstr "Text"
 msgid "No notifications found."
 msgstr "No notifications found."
 

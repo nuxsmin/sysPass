@@ -7270,20 +7270,25 @@ msgstr "Page"
 #~ msgid "Clear the tracks out"
 #~ msgstr "Clear the tracks out"
 
-#~ msgid "Color"
-#~ msgstr "Color"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Color"
+msgstr "Cor"
 
-#~ msgid "Number"
-#~ msgstr "Number"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Number"
+msgstr "Número"
 
-#~ msgid "Phone"
-#~ msgstr "Phone"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Phone"
+msgstr "Telefone"
 
-#~ msgid "Text Area"
-#~ msgstr "Text Area"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Text Area"
+msgstr "Área de texto"
 
-#~ msgid "Text"
-#~ msgstr "Text"
+#: app/modules/web/Presenters/Helpers/CustomFields.php
+msgid "Text"
+msgstr "Texto"
 
 #~ msgid "There aren't any allowed extensions"
 #~ msgstr "There aren't any allowed extensions"

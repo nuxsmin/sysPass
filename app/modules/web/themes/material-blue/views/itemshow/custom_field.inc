@@ -35,6 +35,7 @@ use SP\Domain\Core\UI\ThemeIconsInterface;
 use SP\Domain\CustomField\Models\CustomFieldDefinition;
 use SP\Modules\Web\Mvc\View\Components\SelectItem;
 use SP\Modules\Web\Mvc\View\TemplateInterface;
+use SP\Modules\Web\Presenters\Helpers\CustomFields;
 
 use function SP\__;
 
@@ -92,7 +93,10 @@ $field = $_getvar('field');
                                     value='<?php
                                     echo $type->getId(); ?>' <?php
                             echo ($type->getId() === $field->getTypeId()) ? 'selected' : ''; ?>><?php
-                                echo __($type->getItemProperty('text')); ?></option>
+                                echo htmlspecialchars(CustomFields::getTypeLabel(
+                                    $type->getName(),
+                                    $type->getItemProperty('text')
+                                ), ENT_QUOTES); ?></option>
                         <?php
                         endforeach; ?>
                     </select>
