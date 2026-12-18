@@ -57,6 +57,10 @@ Accounts Admin and Disabled where those flags are visible. These values
 describe the stored flags. **Edit User** retains the editable switches for
 authorized users.
 
+In **Access Management → Users**, keep the row's **Security actions**
+popover within the viewport. The action buttons fill its content width
+with zero inline margins so the labels fit without horizontal scrolling.
+
 In **View Profile**, show **Yes** or **No** for each stored profile permission
 in its existing category. Effective access also depends on the action, the
 user's administrator flags and any account-level ACL. **Edit Profile**
