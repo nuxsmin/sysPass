@@ -243,7 +243,9 @@ listeners or requests owned by a removed region.
   feedback. Preserve the draft where the current security flow permits it.
   Associate field errors with their inputs and direct focus to the error summary
   or first invalid field. Follow the established session-expiry transition when
-  the shell is no longer authorized.
+  the shell is no longer authorized. The shared AJAX error toast displays the
+  decoded error description as plain text and uses the localized generic error
+  when the server supplies no usable description.
 - **History.** Give destinations users need to bookmark or revisit a supported
   Page URL through the project's route generation. Create a history entry when
   the user moves to a different addressable view and restore its URL-backed state

@@ -36,6 +36,63 @@ test("HTML page denial renders the server denial view without leaking the error 
     assert.deepEqual(ctx.record.errorToasts, []);
 });
 
+test("the default AJAX toast displays only the decoded error description as text", function () {
+    const ctx = setupRequests();
+    const description = "Die maximale Anzahl an Anfragen wurde überschritten";
+    ctx.requests.getActionCall(ctx.requests.getRequestOpts(), () => {});
+
+    ctx.record.ajaxCalls[0].config.error({
+        status: 400,
+        responseJSON: {status: "ERROR", description, data: "Internal detail"},
+        responseText: '{"status":"ERROR","description":"Die maximale Anzahl an Anfragen wurde \\u00fcberschritten","data":"Internal detail"}'
+    }, "error", "Bad Request");
+
+    assert.deepEqual(ctx.record.errorToasts, [description]);
+    assert.deepEqual(ctx.record.errorToastOptions, [{escapeHtml: true}]);
+    assert.deepEqual(ctx.record.contentHtml, []);
+});
+
+test("unexpected responses use the localized fallback without echoing the response body", function () {
+    const ctx = setupRequests();
+    const fallback = "Ein Fehler ist aufgetreten";
+    ctx.sysPassApp.config.LANG[1] = fallback;
+    ctx.requests.getActionCall(ctx.requests.getRequestOpts(), () => {});
+    const error = ctx.record.ajaxCalls[0].config.error;
+    for (const response of [
+        {status: 502, responseText: "<h1>Gateway unavailable</h1>"},
+        {status: 400, responseJSON: {description: " "}, responseText: "{}"},
+        {status: 400, responseJSON: {description: ["Invalid shape"]}, responseText: "{}"}
+    ]) {
+        error(response, "error", "Request failed");
+    }
+
+    assert.deepEqual(ctx.record.errorToasts, Array(3).fill(fallback));
+    assert.deepEqual(ctx.record.errorToastOptions, Array(3).fill({escapeHtml: true}));
+});
+
+test("HTML requests present a declared JSON error as escaped text in both error surfaces", function () {
+    const ctx = setupRequests();
+    const opts = ctx.requests.getRequestOpts();
+    opts.type = "html";
+    ctx.requests.getActionCall(opts, () => {});
+    const description = "Ungültiger Wert: <b>Beispiel</b> & Text";
+    const response = {
+        status: 400,
+        responseText: JSON.stringify({status: "ERROR", description}),
+        getResponseHeader: name => name === "Content-Type" ? "application/json; charset=utf-8" : null
+    };
+    const error = ctx.record.ajaxCalls[0].config.error;
+    error(response, "error", "Bad Request");
+    error({...response, responseText: "{invalid JSON"}, "error", "Bad Request");
+
+    assert.deepEqual(ctx.record.errorToasts, [description, "An error occurred"]);
+    assert.deepEqual(ctx.record.errorToastOptions, [{escapeHtml: true}, {escapeHtml: true}]);
+    assert.deepEqual(ctx.record.contentHtml, [
+        '<p class="error round">Oops...<br>An error occurred<br>Ungültiger Wert: &lt;b&gt;Beispiel&lt;/b&gt; &amp; Text</p>',
+        '<p class="error round">Oops...<br>An error occurred<br></p>'
+    ]);
+});
+
 const require = createRequire(import.meta.url);
 require("../../public/js/app-requests.js");
 
@@ -123,6 +180,7 @@ function setupRequests(options) {
         ajaxCalls: [],
         logoutCalls: 0,
         errorToasts: [],
+        errorToastOptions: [],
         contentHtml: [],
         loadingShow: 0,
         loadingHide: 0,
@@ -140,6 +198,13 @@ function setupRequests(options) {
     const $ = function (selector) {
         if (selector === "#content") {
             return contentEl;
+        }
+        if (selector === "<div>") {
+            return {
+                text: value => ({
+                    html: () => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+                })
+            };
         }
         return {};
     };
@@ -194,12 +259,13 @@ function setupRequests(options) {
             }
         },
         msg: {
-            error: function (message) {
+            error: function (message, options) {
                 record.errorToasts.push(message);
+                record.errorToastOptions.push(options);
             },
             html: {
                 error: function (message) {
-                    return "<div class='err'>" + message + "</div>";
+                    return '<p class="error round">Oops...<br>' + sysPassApp.config.LANG[1] + "<br>" + message + "</p>";
                 }
             }
         },

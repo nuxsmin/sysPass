@@ -717,6 +717,10 @@ msgstr "Konten entfernt"
 msgid "A description is needed"
 msgstr "Eine Beschreibung ist notwendig"
 
+#: app/modules/web/Controllers/Account/SaveRequestController.php:107
+msgid "Maximum number of requests exceeded"
+msgstr "Die maximale Anzahl an Anfragen wurde überschritten"
+
 #: app/modules/web/Controllers/AccountController.php:1068
 #: lib/SP/Providers/Notification/NotificationHandler.php:124
 #: app/modules/web/themes/material-blue/views/account/account-request.inc:46

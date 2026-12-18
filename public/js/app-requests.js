@@ -130,6 +130,20 @@ sysPass.Requests = function (sysPassApp) {
         return (url.indexOf("http") === -1 && url.indexOf("https") === -1) ? sysPassApp.config.APP_ROOT + url : url;
     };
 
+    const getErrorDescription = function (request) {
+        let response = request?.responseJSON;
+        const contentType = request?.getResponseHeader?.("Content-Type")?.split(";", 1)[0].trim().toLowerCase();
+        if (response === undefined && contentType === "application/json") {
+            try {
+                response = JSON.parse(request.responseText);
+            } catch {
+                return "";
+            }
+        }
+
+        return typeof response?.description === "string" ? response.description.trim() : "";
+    };
+
     const isSessionTimeoutStatus = function (value) {
         return value === 10 || value === "10";
     };
@@ -254,7 +268,7 @@ sysPass.Requests = function (sysPassApp) {
 
                 callbackOk(normalizeResponseStatus(response));
             },
-            error: function (jqXHR, textStatus, errorThrown) {
+            error: function (jqXHR, textStatus) {
                 if (jqXHR && (isSessionTimeoutResponse(jqXHR.responseJSON) || isSessionTimeoutResponse(jqXHR.responseText))) {
                     triggerLogout();
                     return;
@@ -275,23 +289,17 @@ sysPass.Requests = function (sysPassApp) {
                 }
 
                 if (typeof callbackError !== "function") {
-                    let txt;
+                    const description = getErrorDescription(jqXHR);
+                    const message = description || sysPassApp.config.LANG?.[1] || "An error occurred";
 
-                    if (sysPassApp.config.LANG[1] !== undefined) {
-                        txt = sysPassApp.config.LANG[1];
-                    } else {
-                        txt = "An error occurred";
-                    }
-
-                    txt += `<p>${errorThrown}</p><p>${jqXHR.responseText}</p>`;
-
-                    log.error(txt);
+                    log.error(`AJAX request failed (HTTP ${jqXHR?.status ?? 0})`);
 
                     if (opts.type === "html") {
-                        $("#content").html(sysPassApp.msg.html.error(txt));
+                        const escapedDescription = $("<div>").text(description).html();
+                        $("#content").html(sysPassApp.msg.html.error(escapedDescription));
                     }
 
-                    sysPassApp.msg.error(txt);
+                    sysPassApp.msg.error(message, {escapeHtml: true});
                 } else if (opts.useStructuredErrors === true) {
                     callbackError(normalizeResponseStatus(jqXHR?.responseJSON));
                 } else {
