@@ -31,6 +31,10 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use SP\Core\Acl\Acl;
+use SP\Domain\Core\Acl\AclInterface;
+use SP\Domain\Core\Context\Context;
+use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Database\Dtos\QueryResult;
 use SP\Domain\User\Models\ProfileData;
 use SP\Domain\User\Models\UserProfile;
@@ -199,15 +203,39 @@ class UserProfileTest extends IntegrationTestCase
     #[Test]
     public function view()
     {
-        $profile = UserProfileDataGenerator::factory()->buildUserProfileData()
+        $this->outputCheckerView($this->requestProfileView(new ProfileData(['mgmProfiles' => true])));
+    }
+
+    #[Test]
+    public function viewDeniesAnAuthenticatedUserWithoutProfileManagement(): void
+    {
+        $body = $this->requestProfileView(new ProfileData(['mgmUsers' => true]));
+        $response = json_decode($body, true, flags: JSON_THROW_ON_ERROR);
+
+        self::assertSame('ERROR', $response['status']);
+        self::assertSame("You don't have permission to do this operation", $response['description']);
+        self::assertStringNotContainsString('Audit profile fixture', $body);
+        self::assertStringNotContainsString('frmProfile', $body);
+    }
+
+    private function requestProfileView(ProfileData $viewerProfile): string
+    {
+        $profile = (new UserProfile(['id' => 100, 'name' => 'Audit profile fixture']))
             ->dehydrate(new ProfileData(['accAdd' => true, 'accEdit' => true, 'mgmProfiles' => true]));
         $this->addDatabaseMapperResolver(
             UserProfile::class,
             new QueryResult([$profile])
         );
 
+        $context = self::createStub(SessionContext::class);
+        $context->method('isLoggedIn')->willReturn(true);
+        $context->method('getAuthCompleted')->willReturn(true);
+        $context->method('getUserData')->willReturn($this->getUserDataDto());
+        $context->method('getUserProfile')->willReturn($viewerProfile);
+
         $container = $this->buildContainer(
-            IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'userProfile/view/100'])
+            self::buildRequest('get', 'index.php', ['r' => 'userProfile/view/100']),
+            [Context::class => $context, AclInterface::class => \DI\autowire(Acl::class)]
         );
 
         ob_start();
@@ -217,7 +245,7 @@ class UserProfileTest extends IntegrationTestCase
             ob_end_clean();
         }
 
-        $this->outputCheckerView((string)$container->get(\Klein\Response::class)->body());
+        return (string)$container->get(\Klein\Response::class)->body();
     }
 
     private function buildFormData(): array
