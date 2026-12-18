@@ -942,6 +942,63 @@ class AccountTest extends IntegrationTestCase
         IntegrationTestCase::runApp($container);
     }
 
+    public static function detailsExpiryCases(): array
+    {
+        return [
+            'current' => [false, 1767225600, '2026-01-01'],
+            'snapshot' => [true, 1767225600, '2026-01-01'],
+            'no expiry' => [true, null, ''],
+            'zero expiry' => [true, 0, ''],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('detailsExpiryCases')]
+    public function detailsIdentifyCountersAndRecord(bool $history, ?int $expiry, string $expectedDate): void
+    {
+        $generator = AccountDataGenerator::factory();
+        $record = $history ? $generator->buildAccountHistoryData() : $generator->buildAccountDataView();
+        $id = $history ? 71 : 42;
+        $data = ['id' => $id, 'parentId' => 0, 'countView' => 13, 'countDecrypt' => 4, 'passDateChange' => $expiry];
+        if ($history) {
+            $data += ['accountId' => 42, 'isDeleted' => 1, 'dateEdit' => null];
+        }
+        $this->addDatabaseMapperResolver($record::class, new QueryResult([$record->mutate($data)]));
+        $this->addDatabaseMapperResolver(Item::class, new QueryResult([new Item(['id' => 1, 'name' => 'Synthetic item'])]));
+        $route = $history ? 'account/viewHistory/' : 'account/view/';
+        $container = $this->buildContainer(IntegrationTestCase::buildRequest('get', 'index.php', ['r' => $route . $id]));
+        $timezone = date_default_timezone_get();
+        date_default_timezone_set('America/Los_Angeles');
+        ob_start();
+        try {
+            IntegrationTestCase::runApp($container);
+        } finally {
+            $output = (string) ob_get_clean();
+            date_default_timezone_set($timezone);
+        }
+        $crawler = new Crawler($output);
+        $rows = $crawler->filterXPath('//div[@id="data-details"]//tr');
+        self::assertGreaterThan(0, $rows->count());
+        $values = [];
+        foreach ($rows as $row) {
+            $cells = $row->getElementsByTagName('td');
+            $label = trim($cells->item(0)->textContent);
+            self::assertSame($label, trim($cells->item(1)->getElementsByTagName('div')->item(0)->textContent));
+            $values[$label] = trim($cells->item(1)->lastChild->textContent);
+        }
+        if ($history) {
+            self::assertSame($expectedDate, $crawler->filterXPath('//input[@id="password_date_expire"]')->attr('value'));
+        }
+        if ($expectedDate === '') {
+            self::assertArrayNotHasKey('Password Expiry Date', $values);
+        } else {
+            self::assertSame($expectedDate, $values['Password Expiry Date']);
+        }
+        self::assertSame('13', $values['Views']);
+        self::assertSame('4', $values['Password decryptions']);
+        self::assertSame((string)$id, $values[$history ? 'Revision ID' : 'Account ID']);
+    }
+
     public static function malformedHistoryEditDates(): array
     {
         return [['not-a-date', false], ["2024-02-10 12:34:56\0", false], ['not-a-date', true]];

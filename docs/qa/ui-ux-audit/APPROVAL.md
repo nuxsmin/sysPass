@@ -164,3 +164,11 @@ On 2026-12-18, the maintainer approved the in-panel recovery action for
 `WP-OPT-05-01` and isolated synthetic browser verification. Preserve the
 warning and the existing Open Security action elsewhere. Leave proof lifetime,
 remediation eligibility and enrollment status policy unchanged.
+
+## Account and revision metadata
+
+On 2026-12-18, the maintainer approved separate Views and Password
+decryptions labels, Account ID and Revision ID labels, and alignment of
+historical password expiry with the current account in `WP-OPT-06-01`.
+The approval includes isolated synthetic browser verification. Preserve
+stored values, counter updates, revision selection and permission checks.

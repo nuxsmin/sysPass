@@ -8038,3 +8038,15 @@ msgstr "A webhely megjelenésének használata"
 
 msgid "Saving settings…"
 msgstr "Beállítások mentése…"
+
+msgid "Views"
+msgstr "Megtekintések"
+
+msgid "Password decryptions"
+msgstr "Jelszóvisszafejtések"
+
+msgid "Account ID"
+msgstr "Fiókazonosító"
+
+msgid "Revision ID"
+msgstr "Verzióazonosító"

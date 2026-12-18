@@ -7736,3 +7736,15 @@ msgstr "Usa l’aspetto del sito"
 
 msgid "Saving settings…"
 msgstr "Salvataggio delle impostazioni…"
+
+msgid "Views"
+msgstr "Visualizzazioni"
+
+msgid "Password decryptions"
+msgstr "Decifrazioni della password"
+
+msgid "Account ID"
+msgstr "ID account"
+
+msgid "Revision ID"
+msgstr "ID revisione"

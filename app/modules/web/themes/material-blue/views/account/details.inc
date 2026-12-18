@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -38,21 +38,24 @@ use function SP\__;
  * @var ConfigDataInterface $configData
  */
 
+$idLabel = $_getvar('accountIsHistory') ? __('Revision ID') : __('Account ID');
+$counters = [
+    [__('Views'), $accountView->countView],
+    [__('Password decryptions'), $accountView->countDecrypt],
+];
 ?>
 
 <div id="data-details">
     <table class="data">
-        <tr>
-            <td class="descField"><?php
-                echo __('Visits'); ?></td>
-            <td class="valField sp-tabular">
-                <div class="lowres-title"><?php
-                    echo __('Visits'); ?></div>
-
-                <?php
-                echo (int)($accountView->countView ?? 0) . '(' . (int)($accountView->countDecrypt ?? 0) . ')'; ?>
-            </td>
-        </tr>
+        <?php foreach ($counters as [$label, $count]): ?>
+            <tr>
+                <td class="descField"><?= htmlspecialchars($label, ENT_QUOTES) ?></td>
+                <td class="valField sp-tabular">
+                    <div class="lowres-title"><?= htmlspecialchars($label, ENT_QUOTES) ?></div>
+                    <?= (int)$count ?>
+                </td>
+            </tr>
+        <?php endforeach; ?>
         <tr>
             <td class="descField"><?php
                 echo __('Date Added'); ?></td>
@@ -154,7 +157,7 @@ use function SP\__;
         </tr>
 
         <?php
-        if ($_getvar('accountPassDateChange', 0) > 0): ?>
+        if ($_getvar('accountPassDateChange')): ?>
             <tr>
                 <td class="descField"><?php
                     echo __('Password Expiry Date'); ?></td>
@@ -169,11 +172,9 @@ use function SP\__;
         <?php
         endif; ?>
         <tr>
-            <td class="descField"><?php
-                echo __('ID'); ?></td>
+            <td class="descField"><?= htmlspecialchars($idLabel, ENT_QUOTES) ?></td>
             <td class="valField sp-tabular">
-                <div class="lowres-title"><?php
-                    echo __('ID'); ?></div>
+                <div class="lowres-title"><?= htmlspecialchars($idLabel, ENT_QUOTES) ?></div>
 
                 <?php
                 echo $accountView->id; ?>

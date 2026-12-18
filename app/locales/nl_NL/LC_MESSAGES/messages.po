@@ -7771,3 +7771,15 @@ msgstr "Weergave van de site gebruiken"
 
 msgid "Saving settings…"
 msgstr "Instellingen opslaan…"
+
+msgid "Views"
+msgstr "Weergaven"
+
+msgid "Password decryptions"
+msgstr "Ontsleutelingen van het wachtwoord"
+
+msgid "Account ID"
+msgstr "Account-ID"
+
+msgid "Revision ID"
+msgstr "Revisie-ID"

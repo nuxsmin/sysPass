@@ -7691,3 +7691,15 @@ msgstr "Nýt útsjóndina á síðuni"
 
 msgid "Saving settings…"
 msgstr "Goymir stillingar…"
+
+msgid "Views"
+msgstr "Vísingar"
+
+msgid "Password decryptions"
+msgstr "Avbronglingar av loyniorðinum"
+
+msgid "Account ID"
+msgstr "Kontu-ID"
+
+msgid "Revision ID"
+msgstr "Útgávu-ID"

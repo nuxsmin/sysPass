@@ -7992,3 +7992,15 @@ msgstr "Использовать оформление сайта"
 
 msgid "Saving settings…"
 msgstr "Сохранение настроек…"
+
+msgid "Views"
+msgstr "Просмотры"
+
+msgid "Password decryptions"
+msgstr "Расшифровки пароля"
+
+msgid "Account ID"
+msgstr "ID учетной записи"
+
+msgid "Revision ID"
+msgstr "ID версии"

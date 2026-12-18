@@ -59,6 +59,14 @@ outside-click dismissal. Scrolling the results table closes its open popover.
 | Recovery notice **Open Security** or **Recovery codes** and one-time page **Back to Security** | When the selected Security tab contains Recovery codes, the banner action focuses the open setup heading or the Recovery codes heading in place. Elsewhere **Open Security** dispatches `user/showSettings` with `tab=security`. The Back link loads the authenticated settings page with the same key. | In-panel navigation preserves the replacement QR and draft. Normal navigation selects Security when available or the first available panel. The warning stays outside the fragment and announces its guidance politely on first render. |
 | Configuration General **Require two-factor authentication for all users** | `#totp_mandatory_enabled` (with hidden `totp_policy_present=1` for HTTPS `isAdminApp` sessions with an active, readable enrollment and no pending reset) submits via `config/save` → `tabs.save` to `configGeneral/save`. | Disabled in the UI and denied server-side for non-`isAdminApp` profiles, HTTP requests, or administrators without an active confirmed enrollment or with a pending reset. An unreadable enrollment also disables the switch. The server rejects enablement while maintenance mode remains active. On enabling, `configGeneral/save` invalidates the acting session and returns `data.url="index.php?r=login/index"`, which `tabs.save` follows immediately via `sysPassApp.util.redirect`. |
 
+## Account and history details
+
+The Details tab shows Views and Password decryptions separately. The current
+account displays its Account ID and the counters read before opening the view
+increments Views. A history entry displays its Revision ID and the counts
+captured with that revision. Password expiry is a UTC calendar date. An unset
+expiry leaves the history date field empty and omits the expiry row in Details.
+
 ## Discovery method
 
 The inventory is the union of four static enumerations, cross-checked against a browser snapshot:

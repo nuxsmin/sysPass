@@ -182,7 +182,10 @@ test('Account History identifies the selected revision across both tabs', async 
     const row = grid.locator('tbody tr').filter({ hasText: formerName });
     const historyId = await row.getAttribute('data-item-id');
     expect(historyId).toMatch(/^\d+$/);
-    await page.goto(`/index.php?r=account/viewHistory/${historyId}`, { waitUntil: 'domcontentloaded' });
+    const snapshot = await page.goto(`/index.php?r=account/viewHistory/${historyId}`, { waitUntil: 'domcontentloaded' });
+    expect(snapshot?.status()).toBe(200);
+    const expiry = await page.locator('#password_date_expire').inputValue();
+    expect(expiry).not.toMatch(/^(1969-12-31|1970-01-01)$/);
     const selector = page.locator('#history_id');
     await expect(selector).toHaveValue(historyId!);
     const selected = await selector.locator('option:checked').innerText();
@@ -193,8 +196,38 @@ test('Account History identifies the selected revision across both tabs', async 
     await expect(page.locator('#detail-panel')).toBeVisible();
     await expect(revision).toBeVisible();
     await expect(revision).toContainText(selected.trim());
+    const details = page.locator('#data-details');
+    const value = (field: string) => details.locator('tr').filter({
+      has: page.locator('td.descField').and(page.getByText(field, { exact: true })),
+    }).locator('td.valField');
+    if (expiry) {
+      await expect(value('Password Expiry Date')).toContainText(expiry);
+    } else {
+      await expect(value('Password Expiry Date')).toHaveCount(0);
+    }
+    const checkDetails = async (label: string, id: string) => {
+      await expect(value(label)).toHaveText(`${label} ${id}`);
+      await expect(value('Views')).toHaveText(/^\s*Views\s+\d+\s*$/);
+      await expect(value('Password decryptions')).toHaveText(/^\s*Password decryptions\s+0\s*$/);
+      for (const theme of ['light', 'dark']) {
+        await page.locator('body').evaluate((body, mode) => body.setAttribute('data-theme', mode), theme);
+        for (const width of [1440, 320]) {
+          await page.setViewportSize({ width, height: width === 320 ? 700 : 900 });
+          for (const field of [label, 'Views', 'Password decryptions']) {
+            await expect(value(field)).toBeVisible();
+            await expect(details.getByText(field, { exact: true }).filter({ visible: true })).toHaveCount(1);
+          }
+          expect(await details.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+        }
+      }
+    };
+    await checkDetails('Revision ID', historyId!);
     await page.locator('a[href="#account-panel"].mdl-tabs__tab').press('Enter');
     await expect(selector).toHaveValue(historyId!);
+    const current = await page.goto(`/index.php?r=account/view/${accountId}`, { waitUntil: 'domcontentloaded' });
+    expect(current?.status()).toBe(200);
+    await page.locator('a[href="#detail-panel"].mdl-tabs__tab').click();
+    await checkDetails('Account ID', String(accountId));
   } finally {
     tracker.dispose();
   }

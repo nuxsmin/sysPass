@@ -7865,3 +7865,15 @@ msgstr "Use site appearance"
 
 msgid "Saving settings…"
 msgstr "Saving settings…"
+
+msgid "Views"
+msgstr "Views"
+
+msgid "Password decryptions"
+msgstr "Password decryptions"
+
+msgid "Account ID"
+msgstr "Account ID"
+
+msgid "Revision ID"
+msgstr "Revision ID"

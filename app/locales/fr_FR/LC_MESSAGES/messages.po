@@ -7885,3 +7885,15 @@ msgstr "L’authentificateur et les codes de récupération de %s cesseront de f
 #, php-format
 msgid "Existing web sessions for %s will end, and they must set up an authenticator at their next sign-in."
 msgstr "Les sessions Web en cours de %s seront fermées. Cette personne devra configurer un authentificateur à sa prochaine connexion."
+
+msgid "Views"
+msgstr "Consultations"
+
+msgid "Password decryptions"
+msgstr "Déchiffrements du mot de passe"
+
+msgid "Account ID"
+msgstr "ID du compte"
+
+msgid "Revision ID"
+msgstr "ID de la révision"

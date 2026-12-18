@@ -7950,3 +7950,15 @@ msgstr "Użyj wyglądu witryny"
 
 msgid "Saving settings…"
 msgstr "Zapisywanie ustawień…"
+
+msgid "Views"
+msgstr "Wyświetlenia"
+
+msgid "Password decryptions"
+msgstr "Odszyfrowania hasła"
+
+msgid "Account ID"
+msgstr "ID konta"
+
+msgid "Revision ID"
+msgstr "ID wersji"

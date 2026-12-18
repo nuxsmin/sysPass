@@ -7337,3 +7337,15 @@ msgstr "Utilitza l’aparença del lloc"
 
 msgid "Saving settings…"
 msgstr "S’està desant la configuració…"
+
+msgid "Views"
+msgstr "Visualitzacions"
+
+msgid "Password decryptions"
+msgstr "Desxifratges de la contrasenya"
+
+msgid "Account ID"
+msgstr "ID del compte"
+
+msgid "Revision ID"
+msgstr "ID de la revisió"

@@ -7842,3 +7842,15 @@ msgstr "Brug webstedets udseende"
 
 msgid "Saving settings…"
 msgstr "Gemmer indstillinger…"
+
+msgid "Views"
+msgstr "Visninger"
+
+msgid "Password decryptions"
+msgstr "Dekrypteringer af adgangskoden"
+
+msgid "Account ID"
+msgstr "Konto-ID"
+
+msgid "Revision ID"
+msgstr "Revisions-ID"

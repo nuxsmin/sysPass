@@ -7817,3 +7817,15 @@ msgstr "Der Authentifikator und die Wiederherstellungscodes für %s werden ungü
 #, php-format
 msgid "Existing web sessions for %s will end, and they must set up an authenticator at their next sign-in."
 msgstr "Die bestehenden Websitzungen für %s werden beendet. Bei der nächsten Anmeldung muss der Benutzer einen Authentifikator einrichten."
+
+msgid "Views"
+msgstr "Aufrufe"
+
+msgid "Password decryptions"
+msgstr "Passwortentschlüsselungen"
+
+msgid "Account ID"
+msgstr "Konto-ID"
+
+msgid "Revision ID"
+msgstr "Revisions-ID"

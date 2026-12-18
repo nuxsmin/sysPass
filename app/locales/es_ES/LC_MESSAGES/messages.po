@@ -8783,3 +8783,15 @@ msgstr "Los controles compatibles requieren un valor al editar un elemento del m
 
 msgid "This setting controls encryption the next time a value is written in the selected module. Changing this switch alone keeps the storage format of existing values."
 msgstr "Este ajuste controla el cifrado la próxima vez que se guarde un valor en el módulo seleccionado. Cambiar solo este interruptor conserva el formato de almacenamiento de los valores existentes."
+
+msgid "Views"
+msgstr "Visualizaciones"
+
+msgid "Password decryptions"
+msgstr "Descifrados de contraseña"
+
+msgid "Account ID"
+msgstr "ID de cuenta"
+
+msgid "Revision ID"
+msgstr "ID de revisión"

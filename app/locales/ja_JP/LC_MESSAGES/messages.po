@@ -7789,3 +7789,15 @@ msgstr "サイトの外観を使用"
 
 msgid "Saving settings…"
 msgstr "設定を保存しています…"
+
+msgid "Views"
+msgstr "閲覧回数"
+
+msgid "Password decryptions"
+msgstr "パスワードの復号回数"
+
+msgid "Account ID"
+msgstr "アカウント ID"
+
+msgid "Revision ID"
+msgstr "リビジョン ID"
