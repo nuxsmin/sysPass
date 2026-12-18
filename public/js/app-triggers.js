@@ -305,6 +305,17 @@ sysPass.Triggers = function (log) {
         });
     };
 
+    const activeRecoveryHeading = () => document.querySelector(
+        "#content [role='tabpanel']:not([hidden]) [data-totp-codes-heading]"
+    );
+
+    const syncRecoveryAction = function () {
+        const action = document.querySelector("[data-totp-recovery-action]");
+        if (action) {
+            action.textContent = activeRecoveryHeading()?.textContent ?? action.dataset.totpRecoveryAction;
+        }
+    };
+
     const selectTab = function (tab) {
         const tabs = Array.from(tab.parentElement.children);
         const panels = tab.closest("[data-tab-set]").querySelectorAll(
@@ -333,6 +344,7 @@ sysPass.Triggers = function (log) {
             panel.hidden = !selected;
             panel.classList.toggle("is-active", selected);
         });
+        syncRecoveryAction();
         tab.focus();
     };
 
@@ -1330,6 +1342,17 @@ sysPass.Triggers = function (log) {
             ",i.btn-action[data-onclick]" +
             ",a.btn-action[data-onclick]" +
             ",.btn-action-pager[data-onclick]", function () {
+            if (this.hasAttribute("data-totp-recovery-action")) {
+                const heading = activeRecoveryHeading();
+                if (heading) {
+                    // Reloading Settings would run the departure guard and clear replacement setup.
+                    const section = heading.closest("[data-totp-recovery-codes]");
+                    const target = section.querySelector("[data-totp-setup]:not([hidden]) h4") ?? heading;
+                    target.focus({preventScroll: true});
+                    target.scrollIntoView({block: "center"});
+                    return;
+                }
+            }
             handleActionButton($(this));
         }).on("click", ".btn-back", function () {
             if (!allowTotpDeparture()) {
@@ -1613,6 +1636,7 @@ sysPass.Triggers = function (log) {
         common: function ($container) {
             log.info("views:common");
 
+            syncRecoveryAction();
             closeHelp();
             selectDetect($container);
             initAccessibleSwitches($container);

@@ -157,3 +157,10 @@ On 2026-12-18, the maintainer approved matching the reversed wordmark
 translation to the primary asset in WP-OPT-01-01, updating cache handling,
 adding regression coverage and running isolated browser verification.
 Preserve the paths, proportions, colors and light variant.
+
+## Recovery notice navigation
+
+On 2026-12-18, the maintainer approved the in-panel recovery action for
+`WP-OPT-05-01` and isolated synthetic browser verification. Preserve the
+warning and the existing Open Security action elsewhere. Leave proof lifetime,
+remediation eligibility and enrollment status policy unchanged.

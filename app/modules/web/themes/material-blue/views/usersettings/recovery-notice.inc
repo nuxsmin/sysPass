@@ -14,6 +14,7 @@ $escape = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTE
                 <p class="sp-alert__text"><?= $escape(__('Replace your authenticator or regenerate your recovery codes in Security.')) ?></p>
             </div>
             <button type="button" class="btn-action mdl-button sp-btn-secondary sp-recovery-notice__action"
+                    data-totp-recovery-action="<?= $escape(__('Open Security')) ?>"
                     data-onclick="user/showSettings" data-action-route="userSettingsManager/index" data-tab="security">
                 <?= $escape(__('Open Security')) ?>
             </button>

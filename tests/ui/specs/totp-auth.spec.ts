@@ -215,6 +215,12 @@ async function verifyRecoveryNotice(page: Page): Promise<void> {
   await expect(notice).toBeVisible();
   await action.click();
   await expect(page.getByRole('tab', { name: 'Security' })).toHaveAttribute('aria-selected', 'true');
+  await notice.getByRole('button', { name: 'Recovery codes', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Recovery codes', exact: true })).toBeFocused();
+  await page.getByRole('tab', { name: 'Preferences' }).click();
+  await expect(action).toBeVisible();
+  await page.getByRole('tab', { name: 'Security' }).click();
+  await expect(notice.getByRole('button', { name: 'Recovery codes', exact: true })).toBeVisible();
 }
 
 if (provider === 'browser') {
@@ -2575,10 +2581,35 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
     await expect(setup.getByRole('heading')).toBeFocused();
     await expect(qr).toBeVisible();
     const viewport = recoveryPage.viewportSize()!;
+    const notice = shellRecoveryNotice(recoveryPage);
+    const body = recoveryPage.locator('body');
+    const originalTheme = await body.getAttribute('data-theme');
+    const originalSetup = await setup.elementHandle();
+    await code.fill('123456');
+    for (const theme of ['light', 'dark']) {
+      await body.evaluate((element, value) => element.setAttribute('data-theme', value), theme);
+      for (const width of [1440, 320]) {
+        await recoveryPage.setViewportSize({ width, height: width === 320 ? 700 : 900 });
+        await notice.getByRole('button').click();
+        expect(await originalSetup.evaluate(element => element.isConnected && !element.hasAttribute('hidden'))).toBe(true);
+        await expect(code).toHaveValue('123456');
+        await expect(qr).toBeVisible();
+        await expect(setup.getByRole('heading')).toBeFocused();
+        await expect(setup.getByRole('heading')).toBeInViewport();
+        await expect(notice.getByRole('button')).toHaveText('Recovery codes');
+        expect(await notice.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+        const confirm = setup.getByRole('button', { name: 'Confirm authenticator' });
+        await confirm.scrollIntoViewIfNeeded();
+        await expect(confirm).toBeInViewport();
+      }
+    }
+    await body.evaluate((element, value) => {
+      if (value === null) element.removeAttribute('data-theme');
+      else element.setAttribute('data-theme', value);
+    }, originalTheme);
     await recoveryPage.setViewportSize({ width: 375, height: viewport.height });
     expect(await setup.evaluate(panel => panel.scrollWidth <= panel.clientWidth)).toBe(true);
     await recoveryPage.setViewportSize(viewport);
-    await code.fill('123456');
     await setup.getByRole('button', { name: 'Cancel' }).click();
     await expect(replace).toBeFocused();
     await expect(security.locator('img[alt="Authenticator setup QR code"]')).not.toHaveAttribute('src', /.+/);

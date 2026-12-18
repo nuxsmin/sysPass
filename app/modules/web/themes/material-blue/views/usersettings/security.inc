@@ -76,7 +76,7 @@ $renderFeedback = static function (bool $showActions, bool $enrollment = false, 
 <?php endif; ?>
 <?php if ($canEnroll || $activeEnrollment || $canRegenerate || $canReplace): ?>
 <section class="sp-totp-recovery-group" aria-labelledby="totp-codes-title" data-totp-recovery-codes<?= $canEnroll ? ' data-totp-enrollment' : '' ?>>
-    <h3 id="totp-codes-title"<?= $canEnroll ? ' data-totp-setup-copy' : '' ?>><?= $escape($canEnroll ? __('Enable authenticator') : __('Recovery codes')) ?></h3>
+    <h3 id="totp-codes-title"<?= $canEnroll ? ' data-totp-setup-copy' : ' tabindex="-1" data-totp-codes-heading' ?>><?= $escape($canEnroll ? __('Enable authenticator') : __('Recovery codes')) ?></h3>
 <?php if (!empty($options['usedRecoveryCode'])): ?>
     <p data-totp-recovery-notice><?= $escape(__('You signed in with a recovery code. Replace your authenticator or regenerate your recovery codes.')) ?></p>
 <?php endif; ?>
