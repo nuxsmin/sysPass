@@ -35,8 +35,10 @@ scanning the QR code. A manual setup option would address that accessibility
 limitation and needs its own review of secret handling.
 
 In **Access Management → API Authorizations**, keep the User and Action selectors
-searchable and labelled. The open list stays in the dialog's layout so subsequent
-controls remain reachable. Escape first closes the open list. Closing the dialog
+searchable and labelled. Fit the editable selectors and the **New Link** Account
+selector within their dialog form at narrow widths. The authorization list
+stays in the dialog's layout so subsequent controls remain reachable.
+Escape first closes the open list. Closing the dialog
 returns focus to its launcher. Submit token passwords using the existing request
 encryption and clear the Password field as soon as the request is prepared.
 A rejected save keeps the non-secret draft so the user can correct it and re-enter

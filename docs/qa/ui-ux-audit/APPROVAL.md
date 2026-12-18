@@ -58,3 +58,11 @@ The maintainer approved isolated verification with synthetic fixtures,
 including View Link checks without public visits. The three slices remain
 partial for their outstanding authorization, accessibility and historical
 evidence checks.
+
+## Narrow Authorization and Public Link selectors
+
+On 2026-12-18, the maintainer approved a scoped correction for the 320 px
+dialog overflow in `WP-A11Y-01-02` and a targeted rebuild of the affected
+stylesheet with the existing local tools. Verify Create and Edit Authorization
+and New Public Link at 320 and 390 CSS pixels in light and dark mode. Keep
+the deferred accessibility checks open.

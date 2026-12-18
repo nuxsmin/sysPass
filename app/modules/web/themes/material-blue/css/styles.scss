@@ -4538,6 +4538,11 @@ div.tag-list-box, div.tags-box {
       display: none;
     }
 
+    :is(#frmTokens, #frmPublickLink) .sp-selectize-accessible:enabled + .selectize-control > :is(.selectize-input, .selectize-dropdown) {
+      min-width: 0;
+      max-width: 100%;
+    }
+
     &.sp-attachment-preview {
       width: fit-content;
       min-width: min(280px, 90vw);
