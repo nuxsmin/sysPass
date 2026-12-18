@@ -48,6 +48,16 @@ return focus to the launcher on dismissal, including **New Profile**. In
 If Options is active, reveal User so the browser can focus Name. Preserve the
 rest of the draft, and clear the message when Name becomes valid.
 
+In **View User → Options**, show **Yes** or **No** beside Application Admin,
+Accounts Admin and Disabled where those flags are visible. These values
+describe the stored flags. **Edit User** retains the editable switches for
+authorized users.
+
+In **View Profile**, show **Yes** or **No** for each stored profile permission
+in its existing category. Effective access also depends on the action, the
+user's administrator flags and any account-level ACL. **Edit Profile**
+retains the permission switches.
+
 In **View Group**, Name and Description are read-only. **Users** lists explicit
 group members. **Used by** includes both primary-group references and explicit
 members. Show the asterisk legend when the usage list has a marked entry.
@@ -377,6 +387,8 @@ In **Access Management → Public Links**, each row offers **View Link**,
 Renew rotates the URL and resets its current visit count. **New Link** remains
 available to users with create permission. Enabling **Notify** asks sysPass to
 send the link creator an in-app notification on a successful visit.
+**View Link** displays the stored **Notify** value as **Yes** or **No**.
+**New Link** provides the editable switch.
 
 Configuration → General, Accounts (including Wiki), LDAP, Mail, Encryption,
 Backup, Import accounts and Information share the configuration tab container,

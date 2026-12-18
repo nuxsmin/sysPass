@@ -46,3 +46,15 @@ On 2026-12-17, the maintainer approved the shared zero-result pager correction
 in `WP-UI-03-01`, isolated browser checks of empty, filtered, populated and
 failed Presets and Tracks reads, and server-side Presets search denial
 verification.
+
+## Read-only flag presentation
+
+On 2026-12-18, the maintainer approved textual stored flag values for View
+User, View Profile and View Link (`WP-UI-04-01` through `WP-UI-04-03`).
+Edit User and Edit Profile retain their switches. New Link retains the
+editable Notify switch. The retired Edit Link route continues to return 404.
+
+The maintainer approved isolated verification with synthetic fixtures,
+including View Link checks without public visits. The three slices remain
+partial for their outstanding authorization, accessibility and historical
+evidence checks.

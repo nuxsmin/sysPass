@@ -41,6 +41,18 @@ use function SP\__;
 
 $profile = $_getvar('profile');
 $profileData = $_getvar('profileData');
+$isView = (bool)$_getvar('isView');
+$renderPermissionState = static function (string $name, bool $enabled) use ($isView): void {
+    if ($isView): ?>
+        <span class="sp-readonly-value"><?php echo $enabled ? __('Yes') : __('No'); ?></span>
+    <?php else:
+        $name = htmlspecialchars($name, ENT_QUOTES); ?>
+        <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect" for="<?php echo $name; ?>">
+            <input type="checkbox" class="mdl-switch__input" id="<?php echo $name; ?>"
+                   name="<?php echo $name; ?>"<?php echo $enabled ? ' checked' : ''; ?>/>
+        </label>
+    <?php endif;
+};
 ?>
 
 <div id="box-popup" class="sp-profile-dialog" aria-labelledby="profile-dialog-title">
@@ -86,14 +98,7 @@ $profileData = $_getvar('profileData');
                         </span>
 
                         <span class="mdl-list__item-secondary-action">
-                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                                   for="profile_accadd">
-                                <input type="checkbox" id="profile_accadd"
-                                       class="mdl-switch__input"
-                                       name="profile_accadd" <?php
-                                echo $profileData->isAccAdd() ? 'CHECKED' : ''; ?> <?php
-                                echo $_getvar('disabled'); ?>/>
-                            </label>
+                            <?php $renderPermissionState('profile_accadd', $profileData->isAccAdd()); ?>
                         </span>
                     </li>
 
@@ -107,14 +112,7 @@ $profileData = $_getvar('profileData');
                         </span>
 
                         <span class="mdl-list__item-secondary-action">
-                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                                   for="profile_accview">
-                                <input type="checkbox" id="profile_accview"
-                                       class="mdl-switch__input"
-                                       name="profile_accview" <?php
-                                echo $profileData->isAccView() ? 'CHECKED' : ''; ?> <?php
-                                echo $_getvar('disabled'); ?>/>
-                            </label>
+                            <?php $renderPermissionState('profile_accview', $profileData->isAccView()); ?>
                         </span>
                     </li>
 
@@ -128,14 +126,7 @@ $profileData = $_getvar('profileData');
                         </span>
 
                         <span class="mdl-list__item-secondary-action">
-                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                                   for="profile_accviewpass">
-                            <input type="checkbox" id="profile_accviewpass"
-                                   class="mdl-switch__input"
-                                   name="profile_accviewpass" <?php
-                            echo $profileData->isAccViewPass() ? 'CHECKED' : ''; ?> <?php
-                            echo $_getvar('disabled'); ?>/>
-                            </label>
+                            <?php $renderPermissionState('profile_accviewpass', $profileData->isAccViewPass()); ?>
                         </span>
                     </li>
 
@@ -149,15 +140,7 @@ $profileData = $_getvar('profileData');
                         </span>
 
                         <span class="mdl-list__item-secondary-action">
-                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                                   for="profile_accviewhistory">
-                                <input type="checkbox"
-                                       id="profile_accviewhistory"
-                                       class="mdl-switch__input"
-                                       name="profile_accviewhistory" <?php
-                                echo $profileData->isAccViewHistory() ? 'CHECKED' : ''; ?> <?php
-                                echo $_getvar('disabled'); ?>/>
-                            </label>
+                            <?php $renderPermissionState('profile_accviewhistory', $profileData->isAccViewHistory()); ?>
                         </span>
                     </li>
 
@@ -171,14 +154,7 @@ $profileData = $_getvar('profileData');
                         </span>
 
                         <span class="mdl-list__item-secondary-action">
-                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                                   for="profile_accedit">
-                                <input type="checkbox" id="profile_accedit"
-                                       class="mdl-switch__input"
-                                       name="profile_accedit" <?php
-                                echo $profileData->isAccEdit() ? 'CHECKED' : ''; ?> <?php
-                                echo $_getvar('disabled'); ?>/>
-                            </label>
+                            <?php $renderPermissionState('profile_accedit', $profileData->isAccEdit()); ?>
                         </span>
                     </li>
 
@@ -192,14 +168,7 @@ $profileData = $_getvar('profileData');
                         </span>
 
                         <span class="mdl-list__item-secondary-action">
-                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                                   for="profile_acceditpass">
-                                <input type="checkbox" id="profile_acceditpass"
-                                       class="mdl-switch__input"
-                                       name="profile_acceditpass" <?php
-                                echo $profileData->isAccEditPass() ? 'CHECKED' : ''; ?> <?php
-                                echo $_getvar('disabled'); ?>/>
-                            </label>
+                            <?php $renderPermissionState('profile_acceditpass', $profileData->isAccEditPass()); ?>
                         </span>
                     </li>
 
@@ -213,14 +182,7 @@ $profileData = $_getvar('profileData');
                         </span>
 
                         <span class="mdl-list__item-secondary-action">
-                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                                   for="profile_accdel">
-                                <input type="checkbox" id="profile_accdel"
-                                       class="mdl-switch__input"
-                                       name="profile_accdel" <?php
-                                echo $profileData->isAccDelete() ? 'CHECKED' : ''; ?> <?php
-                                echo $_getvar('disabled'); ?>/>
-                            </label>
+                            <?php $renderPermissionState('profile_accdel', $profileData->isAccDelete()); ?>
                         </span>
                     </li>
 
@@ -234,14 +196,7 @@ $profileData = $_getvar('profileData');
                         </span>
 
                         <span class="mdl-list__item-secondary-action">
-                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                                   for="profile_accfiles">
-                                <input type="checkbox" id="profile_accfiles"
-                                       class="mdl-switch__input"
-                                       name="profile_accfiles" <?php
-                                echo $profileData->isAccFiles() ? 'CHECKED' : ''; ?> <?php
-                                echo $_getvar('disabled'); ?>/>
-                            </label>
+                            <?php $renderPermissionState('profile_accfiles', $profileData->isAccFiles()); ?>
                         </span>
                     </li>
 
@@ -255,14 +210,7 @@ $profileData = $_getvar('profileData');
                         </span>
 
                         <span class="mdl-list__item-secondary-action">
-                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                                   for="profile_accpublinks">
-                                <input type="checkbox" id="profile_accpublinks"
-                                       class="mdl-switch__input"
-                                       name="profile_accpublinks" <?php
-                                echo $profileData->isAccPublicLinks() ? 'CHECKED' : ''; ?> <?php
-                                echo $_getvar('disabled'); ?>/>
-                            </label>
+                            <?php $renderPermissionState('profile_accpublinks', $profileData->isAccPublicLinks()); ?>
                         </span>
                     </li>
 
@@ -276,14 +224,7 @@ $profileData = $_getvar('profileData');
                         </span>
 
                         <span class="mdl-list__item-secondary-action">
-                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                                   for="profile_accprivate">
-                                <input type="checkbox" id="profile_accprivate"
-                                       class="mdl-switch__input"
-                                       name="profile_accprivate" <?php
-                                echo $profileData->isAccPrivate() ? 'CHECKED' : ''; ?> <?php
-                                echo $_getvar('disabled'); ?>/>
-                            </label>
+                            <?php $renderPermissionState('profile_accprivate', $profileData->isAccPrivate()); ?>
                         </span>
                     </li>
 
@@ -297,15 +238,7 @@ $profileData = $_getvar('profileData');
                         </span>
 
                         <span class="mdl-list__item-secondary-action">
-                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                                   for="profile_accprivategroup">
-                                <input type="checkbox"
-                                       id="profile_accprivategroup"
-                                       class="mdl-switch__input"
-                                       name="profile_accprivategroup" <?php
-                                echo $profileData->isAccPrivateGroup() ? 'CHECKED' : ''; ?> <?php
-                                echo $_getvar('disabled'); ?>/>
-                            </label>
+                            <?php $renderPermissionState('profile_accprivategroup', $profileData->isAccPrivateGroup()); ?>
                         </span>
                     </li>
 
@@ -319,15 +252,7 @@ $profileData = $_getvar('profileData');
                         </span>
 
                         <span class="mdl-list__item-secondary-action">
-                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                                   for="profile_accpermissions">
-                                <input type="checkbox"
-                                       id="profile_accpermissions"
-                                       class="mdl-switch__input"
-                                       name="profile_accpermissions" <?php
-                                echo $profileData->isAccPermission() ? 'CHECKED' : ''; ?> <?php
-                                echo $_getvar('disabled'); ?>/>
-                            </label>
+                            <?php $renderPermissionState('profile_accpermissions', $profileData->isAccPermission()); ?>
                         </span>
                     </li>
 
@@ -341,15 +266,7 @@ $profileData = $_getvar('profileData');
                         </span>
 
                         <span class="mdl-list__item-secondary-action">
-                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                                   for="profile_accglobalsearch">
-                                <input type="checkbox"
-                                       id="profile_accglobalsearch"
-                                       class="mdl-switch__input"
-                                       name="profile_accglobalsearch" <?php
-                                echo $profileData->isAccGlobalSearch() ? 'CHECKED' : ''; ?> <?php
-                                echo $_getvar('disabled'); ?>/>
-                            </label>
+                            <?php $renderPermissionState('profile_accglobalsearch', $profileData->isAccGlobalSearch()); ?>
                         </span>
                     </li>
                 </ul>
@@ -367,14 +284,7 @@ $profileData = $_getvar('profileData');
                         </span>
 
                         <span class="mdl-list__item-secondary-action">
-                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                                   for="profile_users">
-                                <input type="checkbox" id="profile_users"
-                                       class="mdl-switch__input"
-                                       name="profile_users" <?php
-                                echo $profileData->isMgmUsers() ? 'CHECKED' : ''; ?> <?php
-                                echo $_getvar('disabled'); ?>/>
-                            </label>
+                            <?php $renderPermissionState('profile_users', $profileData->isMgmUsers()); ?>
                         </span>
                     </li>
 
@@ -388,14 +298,7 @@ $profileData = $_getvar('profileData');
                         </span>
 
                         <span class="mdl-list__item-secondary-action">
-                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                                   for="profile_groups">
-                                <input type="checkbox" id="profile_groups"
-                                       class="mdl-switch__input"
-                                       name="profile_groups" <?php
-                                echo $profileData->isMgmGroups() ? 'CHECKED' : ''; ?> <?php
-                                echo $_getvar('disabled'); ?>/>
-                            </label>
+                            <?php $renderPermissionState('profile_groups', $profileData->isMgmGroups()); ?>
                         </span>
                     </li>
 
@@ -409,14 +312,7 @@ $profileData = $_getvar('profileData');
                         </span>
 
                         <span class="mdl-list__item-secondary-action">
-                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                                   for="profile_profiles">
-                                <input type="checkbox" id="profile_profiles"
-                                       class="mdl-switch__input"
-                                       name="profile_profiles" <?php
-                                echo $profileData->isMgmProfiles() ? 'CHECKED' : ''; ?> <?php
-                                echo $_getvar('disabled'); ?>/>
-                            </label>
+                            <?php $renderPermissionState('profile_profiles', $profileData->isMgmProfiles()); ?>
                         </span>
                     </li>
 
@@ -430,14 +326,7 @@ $profileData = $_getvar('profileData');
                         </span>
 
                         <span class="mdl-list__item-secondary-action">
-                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                                   for="profile_categories">
-                                <input type="checkbox" id="profile_categories"
-                                       class="mdl-switch__input"
-                                       name="profile_categories" <?php
-                                echo $profileData->isMgmCategories() ? 'CHECKED' : ''; ?> <?php
-                                echo $_getvar('disabled'); ?>/>
-                            </label>
+                            <?php $renderPermissionState('profile_categories', $profileData->isMgmCategories()); ?>
                         </span>
                     </li>
 
@@ -451,14 +340,7 @@ $profileData = $_getvar('profileData');
                         </span>
 
                         <span class="mdl-list__item-secondary-action">
-                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                                   for="profile_tags">
-                                <input type="checkbox" id="profile_tags"
-                                       class="mdl-switch__input"
-                                       name="profile_tags" <?php
-                                echo $profileData->isMgmTags() ? 'CHECKED' : ''; ?> <?php
-                                echo $_getvar('disabled'); ?>/>
-                            </label>
+                            <?php $renderPermissionState('profile_tags', $profileData->isMgmTags()); ?>
                         </span>
                     </li>
 
@@ -472,14 +354,7 @@ $profileData = $_getvar('profileData');
                         </span>
 
                         <span class="mdl-list__item-secondary-action">
-                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                                   for="profile_customers">
-                                <input type="checkbox" id="profile_customers"
-                                       class="mdl-switch__input"
-                                       name="profile_customers" <?php
-                                echo $profileData->isMgmCustomers() ? 'CHECKED' : ''; ?> <?php
-                                echo $_getvar('disabled'); ?>/>
-                            </label>
+                            <?php $renderPermissionState('profile_customers', $profileData->isMgmCustomers()); ?>
                         </span>
                     </li>
 
@@ -493,14 +368,7 @@ $profileData = $_getvar('profileData');
                         </span>
 
                         <span class="mdl-list__item-secondary-action">
-                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                                   for="profile_customfields">
-                                <input type="checkbox" id="profile_customfields"
-                                       class="mdl-switch__input"
-                                       name="profile_customfields" <?php
-                                echo $profileData->isMgmCustomFields() ? 'CHECKED' : ''; ?> <?php
-                                echo $_getvar('disabled'); ?>/>
-                            </label>
+                            <?php $renderPermissionState('profile_customfields', $profileData->isMgmCustomFields()); ?>
                         </span>
                     </li>
 
@@ -514,14 +382,7 @@ $profileData = $_getvar('profileData');
                         </span>
 
                         <span class="mdl-list__item-secondary-action">
-                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                                   for="profile_apitokens">
-                                <input type="checkbox" id="profile_apitokens"
-                                       class="mdl-switch__input"
-                                       name="profile_apitokens" <?php
-                                echo $profileData->isMgmApiTokens() ? 'CHECKED' : ''; ?> <?php
-                                echo $_getvar('disabled'); ?>/>
-                            </label>
+                            <?php $renderPermissionState('profile_apitokens', $profileData->isMgmApiTokens()); ?>
                         </span>
                     </li>
 
@@ -535,14 +396,7 @@ $profileData = $_getvar('profileData');
                         </span>
 
                         <span class="mdl-list__item-secondary-action">
-                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                                   for="profile_publinks">
-                                <input type="checkbox" id="profile_publinks"
-                                       class="mdl-switch__input"
-                                       name="profile_publinks" <?php
-                                echo $profileData->isMgmPublicLinks() ? 'CHECKED' : ''; ?> <?php
-                                echo $_getvar('disabled'); ?>/>
-                            </label>
+                            <?php $renderPermissionState('profile_publinks', $profileData->isMgmPublicLinks()); ?>
                         </span>
                     </li>
 
@@ -556,14 +410,7 @@ $profileData = $_getvar('profileData');
                         </span>
 
                         <span class="mdl-list__item-secondary-action">
-                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                                   for="profile_accounts">
-                                <input type="checkbox" id="profile_accounts"
-                                       class="mdl-switch__input"
-                                       name="profile_accounts" <?php
-                                echo $profileData->isMgmAccounts() ? 'CHECKED' : ''; ?> <?php
-                                echo $_getvar('disabled'); ?>/>
-                            </label>
+                            <?php $renderPermissionState('profile_accounts', $profileData->isMgmAccounts()); ?>
                         </span>
                     </li>
 
@@ -577,14 +424,7 @@ $profileData = $_getvar('profileData');
                         </span>
 
                         <span class="mdl-list__item-secondary-action">
-                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                                   for="profile_files">
-                                <input type="checkbox" id="profile_files"
-                                       class="mdl-switch__input"
-                                       name="profile_files" <?php
-                                echo $profileData->isMgmFiles() ? 'CHECKED' : ''; ?> <?php
-                                echo $_getvar('disabled'); ?>/>
-                            </label>
+                            <?php $renderPermissionState('profile_files', $profileData->isMgmFiles()); ?>
                         </span>
                     </li>
 
@@ -598,14 +438,7 @@ $profileData = $_getvar('profileData');
                         </span>
 
                         <span class="mdl-list__item-secondary-action">
-                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                                   for="profile_items_preset">
-                                <input type="checkbox" id="profile_items_preset"
-                                       class="mdl-switch__input"
-                                       name="profile_items_preset" <?php
-                                echo $profileData->isMgmItemsPreset() ? 'CHECKED' : ''; ?> <?php
-                                echo $_getvar('disabled'); ?>/>
-                            </label>
+                            <?php $renderPermissionState('profile_items_preset', $profileData->isMgmItemsPreset()); ?>
                         </span>
                     </li>
                 </ul>
@@ -623,14 +456,7 @@ $profileData = $_getvar('profileData');
                         </span>
 
                         <span class="mdl-list__item-secondary-action">
-                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                                   for="profile_config">
-                                <input type="checkbox" id="profile_config"
-                                       class="mdl-switch__input"
-                                       name="profile_config" <?php
-                                echo $profileData->isConfigGeneral() ? 'CHECKED' : ''; ?> <?php
-                                echo $_getvar('disabled'); ?>/>
-                            </label>
+                            <?php $renderPermissionState('profile_config', $profileData->isConfigGeneral()); ?>
                         </span>
                     </li>
 
@@ -644,14 +470,7 @@ $profileData = $_getvar('profileData');
                         </span>
 
                         <span class="mdl-list__item-secondary-action">
-                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                                   for="profile_configmpw">
-                                <input type="checkbox" id="profile_configmpw"
-                                       class="mdl-switch__input"
-                                       name="profile_configmpw" <?php
-                                echo $profileData->isConfigEncryption() ? 'CHECKED' : ''; ?> <?php
-                                echo $_getvar('disabled'); ?>/>
-                            </label>
+                            <?php $renderPermissionState('profile_configmpw', $profileData->isConfigEncryption()); ?>
                         </span>
                     </li>
 
@@ -665,14 +484,7 @@ $profileData = $_getvar('profileData');
                         </span>
 
                         <span class="mdl-list__item-secondary-action">
-                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                                   for="profile_configback">
-                                <input type="checkbox" id="profile_configback"
-                                       class="mdl-switch__input"
-                                       name="profile_configback" <?php
-                                echo $profileData->isConfigBackup() ? 'CHECKED' : ''; ?> <?php
-                                echo $_getvar('disabled'); ?>/>
-                            </label>
+                            <?php $renderPermissionState('profile_configback', $profileData->isConfigBackup()); ?>
                         </span>
                     </li>
 
@@ -686,14 +498,7 @@ $profileData = $_getvar('profileData');
                         </span>
 
                         <span class="mdl-list__item-secondary-action">
-                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                                   for="profile_configimport">
-                                <input type="checkbox" id="profile_configimport"
-                                       class="mdl-switch__input"
-                                       name="profile_configimport" <?php
-                                echo $profileData->isConfigImport() ? 'CHECKED' : ''; ?> <?php
-                                echo $_getvar('disabled'); ?>/>
-                            </label>
+                            <?php $renderPermissionState('profile_configimport', $profileData->isConfigImport()); ?>
                         </span>
                     </li>
                 </ul>
@@ -711,14 +516,7 @@ $profileData = $_getvar('profileData');
                         </span>
 
                         <span class="mdl-list__item-secondary-action">
-                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                                   for="profile_eventlog">
-                                <input type="checkbox" id="profile_eventlog"
-                                       class="mdl-switch__input"
-                                       name="profile_eventlog" <?php
-                                echo $profileData->isEvl() ? 'CHECKED' : ''; ?> <?php
-                                echo $_getvar('disabled'); ?>/>
-                            </label>
+                            <?php $renderPermissionState('profile_eventlog', $profileData->isEvl()); ?>
                         </span>
                     </li>
                 </ul>

@@ -32,6 +32,7 @@ use PHPUnit\Framework\MockObject\Exception;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use SP\Domain\Database\Dtos\QueryResult;
+use SP\Domain\User\Models\ProfileData;
 use SP\Domain\User\Models\UserProfile;
 use SP\Tests\BodyChecker;
 use SP\Tests\Generators\UserProfileDataGenerator;
@@ -196,19 +197,27 @@ class UserProfileTest extends IntegrationTestCase
      * @throws NotFoundExceptionInterface
      */
     #[Test]
-    #[BodyChecker('outputCheckerForm')]
     public function view()
     {
+        $profile = UserProfileDataGenerator::factory()->buildUserProfileData()
+            ->dehydrate(new ProfileData(['accAdd' => true, 'accEdit' => true, 'mgmProfiles' => true]));
         $this->addDatabaseMapperResolver(
             UserProfile::class,
-            new QueryResult([UserProfileDataGenerator::factory()->buildUserProfileData()])
+            new QueryResult([$profile])
         );
 
         $container = $this->buildContainer(
             IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'userProfile/view/100'])
         );
 
-        IntegrationTestCase::runApp($container);
+        ob_start();
+        try {
+            IntegrationTestCase::runApp($container);
+        } finally {
+            ob_end_clean();
+        }
+
+        $this->outputCheckerView((string)$container->get(\Klein\Response::class)->body());
     }
 
     private function buildFormData(): array
@@ -237,6 +246,21 @@ class UserProfileTest extends IntegrationTestCase
         );
 
         self::assertCount(1, $filter);
+    }
+
+    private function outputCheckerView(string $output): void
+    {
+        $this->outputCheckerForm($output);
+        $json = $this->decodeSuccessfulResponse($output);
+        $crawler = new Crawler($json['data']['html']);
+        self::assertCount(0, $crawler->filterXPath('//form[@id="frmProfile"]//input[@type="checkbox"]'));
+        $values = '//form[@id="frmProfile"]//span[@class="sp-readonly-value"]';
+        self::assertCount(3, $crawler->filterXPath($values . '[normalize-space(.)="Yes"]'));
+        self::assertCount(27, $crawler->filterXPath($values . '[normalize-space(.)="No"]'));
+        self::assertSame(
+            'No',
+            $crawler->filterXPath('//ul[@class="profile-list-action mdl-list"]/li[.//span[normalize-space(.)="View account details"]]//span[@class="sp-readonly-value"]')->text()
+        );
     }
 
     private function outputCheckerDeleteMultiple(string $output): void

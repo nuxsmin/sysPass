@@ -308,48 +308,64 @@ $isCreate = (bool)$_getvar('createAction');
                                 <?php
                                 if (($_getvar('canEditUserRoles') ?? $_getvar('ctx_userIsAdminApp')) || $_getvar('isDemo')): ?>
                                     <li class="mdl-list__item mdl-list__item--two-line">
-                                        <div class="mdl-switch__box">
-                                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                                                   for="adminapp_enabled">
-                                                <input type="checkbox"
-                                                       id="adminapp_enabled"
-                                                       class="mdl-switch__input"
-                                                       name="adminapp_enabled" <?php
-                                                echo $user->isAdminApp() ? 'checked' : ' '; ?> <?php
-                                                echo $_getvar('disabled'); ?>/>
-                                            </label>
-                                        </div>
+                                        <?php if (!$isView): ?>
+                                            <div class="mdl-switch__box">
+                                                <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
+                                                       for="adminapp_enabled">
+                                                    <input type="checkbox"
+                                                           id="adminapp_enabled"
+                                                           class="mdl-switch__input"
+                                                           name="adminapp_enabled" <?php
+                                                    echo $user->isAdminApp() ? 'checked' : ' '; ?> <?php
+                                                    echo $_getvar('disabled'); ?>/>
+                                                </label>
+                                            </div>
+                                        <?php endif; ?>
 
                                         <span class="mdl-list__item-primary-content">
                                             <span><?php
                                                 echo __('Application Admin'); ?></span>
-                                            <span class="mdl-list__item-sub-title">
-                                                <?php
-                                                echo __('Application administrator'); ?>
-                                            </span>
+                                            <?php if ($isView): ?>
+                                                <span class="sp-readonly-value"><?php
+                                                    echo $user->isAdminApp() ? __('Yes') : __('No'); ?>
+                                                </span>
+                                            <?php else: ?>
+                                                <span class="mdl-list__item-sub-title">
+                                                    <?php
+                                                    echo __('Application administrator'); ?>
+                                                </span>
+                                            <?php endif; ?>
                                         </span>
                                     </li>
 
                                     <li class="mdl-list__item mdl-list__item--two-line">
-                                        <div class="mdl-switch__box">
-                                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                                                   for="adminacc_enabled">
-                                                <input type="checkbox"
-                                                       id="adminacc_enabled"
-                                                       class="mdl-switch__input"
-                                                       name="adminacc_enabled" <?php
-                                                echo $user->isAdminAcc() ? 'checked' : ' '; ?> <?php
-                                                echo $_getvar('disabled'); ?>/>
-                                            </label>
-                                        </div>
+                                        <?php if (!$isView): ?>
+                                            <div class="mdl-switch__box">
+                                                <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
+                                                       for="adminacc_enabled">
+                                                    <input type="checkbox"
+                                                           id="adminacc_enabled"
+                                                           class="mdl-switch__input"
+                                                           name="adminacc_enabled" <?php
+                                                    echo $user->isAdminAcc() ? 'checked' : ' '; ?> <?php
+                                                    echo $_getvar('disabled'); ?>/>
+                                                </label>
+                                            </div>
+                                        <?php endif; ?>
 
                                         <span class="mdl-list__item-primary-content">
                                             <span><?php
                                                 echo __('Accounts Admin'); ?></span>
-                                            <span class="mdl-list__item-sub-title">
-                                                <?php
-                                                echo __('Accounts administrator'); ?>
-                                            </span>
+                                            <?php if ($isView): ?>
+                                                <span class="sp-readonly-value"><?php
+                                                    echo $user->isAdminAcc() ? __('Yes') : __('No'); ?>
+                                                </span>
+                                            <?php else: ?>
+                                                <span class="mdl-list__item-sub-title">
+                                                    <?php
+                                                    echo __('Accounts administrator'); ?>
+                                                </span>
+                                            <?php endif; ?>
                                         </span>
                                     </li>
                                 <?php
@@ -383,21 +399,29 @@ $isCreate = (bool)$_getvar('createAction');
                                 endif; ?>
 
                                 <li class="mdl-list__item mdl-list__item--two-line">
-                                    <div class="mdl-switch__box">
-                                        <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                                               for="disabled">
-                                            <input type="checkbox" id="disabled"
-                                                   class="mdl-switch__input"
-                                                   name="disabled" <?php
-                                            echo $user->isDisabled() ? 'checked' : ' '; ?> <?php
-                                            echo $_getvar('disabled'); ?>/>
-                                        </label>
-                                    </div>
+                                    <?php if (!$isView): ?>
+                                        <div class="mdl-switch__box">
+                                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
+                                                   for="disabled">
+                                                <input type="checkbox" id="disabled"
+                                                       class="mdl-switch__input"
+                                                       name="disabled" <?php
+                                                echo $user->isDisabled() ? 'checked' : ' '; ?> <?php
+                                                echo $_getvar('disabled'); ?>/>
+                                            </label>
+                                        </div>
+                                    <?php endif; ?>
 
                                     <span class="mdl-list__item-primary-content">
                                         <span><?php
                                             echo __('Disabled'); ?></span>
-                                        <span class="mdl-list__item-sub-title"></span>
+                                        <?php if ($isView): ?>
+                                            <span class="sp-readonly-value"><?php
+                                                echo $user->isDisabled() ? __('Yes') : __('No'); ?>
+                                            </span>
+                                        <?php else: ?>
+                                            <span class="mdl-list__item-sub-title"></span>
+                                        <?php endif; ?>
                                     </span>
                                 </li>
                             </ul>

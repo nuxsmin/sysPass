@@ -29,6 +29,7 @@ namespace SP\Modules\Web\Controllers\PublicLink;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use SP\Domain\Account\Ports\PublicLinkAuthorizationService;
@@ -39,6 +40,7 @@ use SP\Domain\User\Dtos\UserDto;
 use SP\Tests\BodyChecker;
 use SP\Tests\Generators\PublicLinkDataGenerator;
 use SP\Tests\IntegrationTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 
 /**
  * Integration tests for the public link area.
@@ -125,10 +127,27 @@ final class PublicLinkTest extends IntegrationTestCase
     }
 
     #[Test]
-    #[BodyChecker('checkView')]
-    public function view(): void
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function view(bool $notify): void
     {
-        $this->runRoute('get', 'publicLink/view/100', $this->serviceStub());
+        $service = $this->createStub(PublicLinkService::class);
+        $service->method('getById')->willReturn(
+            PublicLinkDataGenerator::factory()->buildPublicLinkList()->mutate(['notify' => $notify])
+        );
+        ob_start();
+        try {
+            $this->runRoute('get', 'publicLink/view/100', [PublicLinkService::class => $service]);
+        } finally {
+            $output = (string)ob_get_clean();
+        }
+
+        $response = $this->decode($output);
+        self::assertSame('OK', $response['status']);
+        $crawler = new Crawler($response['data']['html']);
+        self::assertCount(0, $crawler->filterXPath('//input[@name="notify"]'));
+        $state = $crawler->filterXPath('//tr[td[normalize-space(.)="Notify"]]//span[@class="sp-readonly-value"]');
+        self::assertSame($notify ? 'Yes' : 'No', $state->text());
     }
 
     #[Test]

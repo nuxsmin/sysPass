@@ -264,6 +264,44 @@ final class UserTest extends IntegrationTestCase
         $this->runRoute('get', 'user/view/100');
     }
 
+    #[Test]
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function viewShowsStoredFlagsAsText(bool $enabled): void
+    {
+        $this->addDatabaseMapperResolver(User::class, new QueryResult([
+            $this->buildUser()->mutate([
+                'isAdminApp' => $enabled,
+                'isAdminAcc' => $enabled,
+                'isDisabled' => $enabled,
+            ]),
+        ]));
+
+        $session = $this->createStub(Session::class);
+        $session->method('isLoggedIn')->willReturn(true);
+        $session->method('getAuthCompleted')->willReturn(true);
+        $session->method('wasEstablishedWithTotpRecovery')->willReturn(true);
+        $session->method('getUserData')->willReturn($this->getUserDataDto()->mutate(['id' => 100, 'isAdminApp' => true]));
+        $session->method('getUserProfile')->willReturn($this->getUserProfile());
+        $request = self::buildRequest('get', 'index.php', ['r' => 'user/view/100'], server: ['HTTPS' => 'on']);
+        $container = $this->buildContainer($request, [Context::class => $session]);
+        ob_start();
+        try {
+            self::runApp($container);
+        } finally {
+            ob_end_clean();
+        }
+        $output = (string)$container->get(\Klein\Response::class)->body();
+        $crawler = new Crawler($this->decodeSuccessfulResponse($output)['data']['html']);
+
+        foreach (['Application Admin', 'Accounts Admin', 'Disabled'] as $label) {
+            $row = $crawler->filterXPath(sprintf('//div[@id="options-panel"]//li[.//span[normalize-space(.)="%s"]]', $label));
+            self::assertCount(1, $row);
+            self::assertCount(0, $row->filterXPath('.//input'));
+            self::assertSame($enabled ? 'Yes' : 'No', $row->filterXPath('.//span[@class="sp-readonly-value"]')->text());
+        }
+    }
+
     private function runUserEditRoute(string $method, string $route, array $params = []): void
     {
         $administrator = $this->buildUser()->mutate(['id' => 7, 'isAdminApp' => true]);

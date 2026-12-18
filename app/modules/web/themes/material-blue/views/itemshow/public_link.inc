@@ -91,18 +91,23 @@ $publicLink = $_getvar('publicLink');
                 <td class="descField"><?php
                     echo __('Notify'); ?></td>
                 <td class="valField">
-                    <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                           for="notify"
-                           title="<?php
-                           echo __('Notify'); ?>">
-                        <input type="checkbox" id="notify"
-                               class="mdl-switch__input mdl-color-text--indigo-400"
-                               name="notify" <?php
-                        echo $_getvar('isView') && $publicLink->isNotify() ? 'CHECKED' : ''; ?> <?php
-                        echo $_getvar('disabled'); ?>/>
-                        <span class="mdl-switch__label"><?php
-                            echo __('Notify'); ?></span>
-                    </label>
+                    <?php if ($_getvar('isView')): ?>
+                        <div class="lowres-title"><?php
+                            echo __('Notify'); ?></div>
+                        <span class="sp-readonly-value"><?php
+                            echo $publicLink->isNotify() ? __('Yes') : __('No'); ?></span>
+                    <?php else: ?>
+                        <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
+                               for="notify"
+                               title="<?php
+                               echo __('Notify'); ?>">
+                            <input type="checkbox" id="notify"
+                                   class="mdl-switch__input mdl-color-text--indigo-400"
+                                   name="notify"/>
+                            <span class="mdl-switch__label"><?php
+                                echo __('Notify'); ?></span>
+                        </label>
+                    <?php endif; ?>
                 </td>
             </tr>
             <?php

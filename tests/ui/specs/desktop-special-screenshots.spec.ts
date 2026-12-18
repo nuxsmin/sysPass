@@ -175,9 +175,11 @@ test('capture the public link manager and an active public account link', async 
         await expect(dialog).toHaveAttribute('role', 'dialog');
         await expect(dialog).toHaveAccessibleName('View Link');
         await expect(dialog.locator('#accountId')).toBeDisabled();
-        await expect(dialog.getByRole('checkbox', { name: 'Notify', exact: true })).toBeDisabled();
+        await expect(dialog.getByRole('checkbox', { name: 'Notify', exact: true })).toHaveCount(0);
+        const notifyValue = dialog.locator('.sp-readonly-value');
+        await expect(notifyValue).toBeVisible();
+        await expect(notifyValue).toHaveText('No');
         await expect(dialog.getByRole('button', { name: 'Save', exact: true })).toHaveCount(0);
-        await expect(dialog.locator('label[for="notify"]')).toHaveCSS('opacity', '0.72');
         await close.focus();
         await page.keyboard.press('Enter');
         await expect(dialog).toBeHidden();
