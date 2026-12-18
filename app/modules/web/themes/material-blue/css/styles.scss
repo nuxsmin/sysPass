@@ -4543,6 +4543,10 @@ div.tag-list-box, div.tags-box {
       max-width: 100%;
     }
 
+    #frmPublickLink #accountId:enabled + .selectize-control > .selectize-dropdown {
+      position: static;
+    }
+
     &.sp-attachment-preview {
       width: fit-content;
       min-width: min(280px, 90vw);

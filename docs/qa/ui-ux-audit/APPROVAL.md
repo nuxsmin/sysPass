@@ -66,3 +66,10 @@ dialog overflow in `WP-A11Y-01-02` and a targeted rebuild of the affected
 stylesheet with the existing local tools. Verify Create and Edit Authorization
 and New Public Link at 320 and 390 CSS pixels in light and dark mode. Keep
 the deferred accessibility checks open.
+
+## New Public Link Account dropdown
+
+On 2026-12-18, the maintainer approved a scoped fix for the overlap between
+the open Account dropdown and Notify in `WP-A11Y-01-02`. Recheck the long
+French list at 320 and 390 CSS pixels in light and dark mode. Verify the
+Create and Edit Authorization dialogs at the same widths and in both themes.

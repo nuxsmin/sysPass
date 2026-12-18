@@ -36,8 +36,10 @@ limitation and needs its own review of secret handling.
 
 In **Access Management → API Authorizations**, keep the User and Action selectors
 searchable and labelled. Fit the editable selectors and the **New Link** Account
-selector within their dialog form at narrow widths. The authorization list
-stays in the dialog's layout so subsequent controls remain reachable.
+selector within their dialog form at narrow widths. Keep the authorization
+lists in the dialog's layout so subsequent controls remain reachable. At
+600 CSS pixels and below, the open **New Link** Account list stays in the form
+layout and moves Notify down.
 Escape first closes the open list. Closing the dialog
 returns focus to its launcher. Submit token passwords using the existing request
 encryption and clear the Password field as soon as the request is prepared.

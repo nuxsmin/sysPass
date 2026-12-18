@@ -18,7 +18,10 @@ Set `SP_UI_CHROMIUM_EXECUTABLE` when using the documented local Chromium fallbac
 
 Run the selector layout check with `SP_UI_TIER=B`, `SP_UI_MANUAL_CHECKS=1`,
 and `SP_UI_SPECS=selectorNarrow.manual.spec.ts`. It checks Create and Edit
-Authorization and New Public Link at 320 and 390 CSS pixels in both themes.
+Authorization and New Public Link at 320 and 390 CSS pixels in both themes
+in English and French. The French New Public Link check adds synthetic choices
+to the rendered Account widget, selects the last choice and measures the
+open list against Notify. The measured forms remain unsubmitted.
 
 To check account history restore from the management grid, select
 `SP_UI_TIER=WRITE`, `SP_UI_MANUAL_CHECKS=1`, and

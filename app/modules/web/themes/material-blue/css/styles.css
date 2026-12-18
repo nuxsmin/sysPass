@@ -5663,6 +5663,9 @@ body.password-reset-request #box-pub-noheader #box-login .sp-auth-primary[aria-d
     min-width: 0;
     max-width: 100%;
   }
+  #box-popup #frmPublickLink #accountId:enabled + .selectize-control > .selectize-dropdown {
+    position: static;
+  }
   #box-popup.sp-attachment-preview {
     width: fit-content;
     min-width: min(280px, 90vw);
