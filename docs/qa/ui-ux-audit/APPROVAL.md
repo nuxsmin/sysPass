@@ -118,3 +118,27 @@ Close in `WP-UI-02-01`. The desktop extension followed reproduction
 at 1025 and 1280 CSS pixels.
 The approval includes the targeted CSS build and disposable browser run.
 Accessibility and keyboard checks remain deferred.
+
+## Literal zero in account searches
+
+On 2026-12-18, the maintainer approved fixing account searches for the
+literal digit `0` and adding permanent regression tests in `WP-UI-03-01`.
+The optional wording proposal remains separate.
+
+On 2026-12-18, the maintainer approved disposable MariaDB regression
+tests and isolated browser verification for WP-UI-03, including the
+fresh vault and the restricted search comparison.
+
+## Tracks Source and action verification
+
+On 2026-12-18, the maintainer approved escaping the Tracks Source column
+and adding a focused regression test in `WP-UI-03-01`. The approval also
+covers Unlock, cancelling and confirming Clear, and independent readback
+on synthetic rows in the disposable browser runner.
+
+## Tracks retention scope
+
+On 2026-12-18, the maintainer excluded deployment-specific Tracks
+retention policies and external cleanup schedules from WP-UI-03.
+The application’s tracking windows, visibility of older records and
+manual Clear action remain in scope.
