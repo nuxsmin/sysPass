@@ -2366,16 +2366,28 @@ class AccountTest extends IntegrationTestCase
      */
     private function outputCheckerViewPass(string $output): void
     {
-        $json = json_decode($output);
+        $json = json_decode($output, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('OK', $json->status);
+        self::assertFalse($json->data->useimage);
 
         $crawler = new Crawler($json->data->html);
-        $filter = $crawler->filterXPath(
-            '//div[@id="box-popup" and @class="box-password-view"]//table//td[starts-with(@class,"dialog-text")]|//button'
-        )->extract(['_name']);
+        $dialog = '//div[@id="box-popup" and contains(concat(" ", normalize-space(@class), " "), " sp-account-password-reveal ")]';
+        self::assertCount(1, $crawler->filterXPath($dialog));
 
-        self::assertCount(4, $filter);
-        self::assertFalse($json->data->useimage);
-        self::assertEquals('OK', $json->status);
+        foreach (['dialog-user-text', 'dialog-pass-text'] as $className) {
+            self::assertCount(1, $crawler->filterXPath(
+                $dialog . '//div[contains(concat(" ", normalize-space(@class), " "), " ' . $className . ' ")]'
+            ));
+            self::assertCount(1, $crawler->filterXPath(
+                $dialog . '//button[@type="button" and @data-clipboard-target=".' . $className . '"]'
+            ));
+        }
+
+        $close = $crawler->filterXPath(
+            $dialog . '//button[@type="button" and contains(concat(" ", normalize-space(@class), " "), " btn-popup-close ")]'
+        );
+        self::assertCount(1, $close);
+        self::assertSame('Close', $close->text());
         self::assertStringNotContainsString('mdl-color-text--amber-A200', $json->data->html);
         self::assertStringNotContainsString('mdl-color-text--amber-A100', $json->data->html);
         self::assertStringNotContainsString('mdl-color--amber-A200', $json->data->html);

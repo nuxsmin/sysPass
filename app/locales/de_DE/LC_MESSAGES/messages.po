@@ -32,6 +32,15 @@ msgstr "Alle Zeilen auswählen"
 msgid "Select row"
 msgstr "Zeile auswählen"
 
+#: app/modules/web/themes/material-blue/views/account/viewpass.inc
+msgid "Close"
+msgstr "Schließen"
+
+#: app/modules/web/themes/material-blue/views/itemshow/file.inc
+#: app/resources/strings.js.inc
+msgid "Close preview"
+msgstr "Vorschau schließen"
+
 #: app/modules/web/themes/material-blue/views/login/index.inc
 msgid "Previous login password"
 msgstr "Vorheriges Anmeldepasswort"
