@@ -89,7 +89,7 @@ final class AccountSearchTokenizer
             );
         }
 
-        if (empty($searchWithoutFilters) && empty($filtersAndConditions)) {
+        if ($searchWithoutFilters === '' && empty($filtersAndConditions)) {
             return null;
         }
 

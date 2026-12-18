@@ -70,8 +70,9 @@ final class AccountSearch extends Service implements AccountSearchService
      */
     public function getByFilter(AccountSearchFilterDto $accountSearchFilter): QueryResult
     {
-        if (!empty($accountSearchFilter->getTxtSearch())) {
-            $tokens = (new AccountSearchTokenizer())->tokenizeFrom($accountSearchFilter->getTxtSearch());
+        $search = $accountSearchFilter->getTxtSearch();
+        if ($search !== null && $search !== '') {
+            $tokens = (new AccountSearchTokenizer())->tokenizeFrom($search);
 
             if (null !== $tokens) {
                 $accountSearchFilter->setFilterOperator($tokens->getOperator());

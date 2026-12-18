@@ -56,6 +56,19 @@ class AccountSearchTest extends UnitaryTestCase
     private AccountSearchRepository|MockObject $accountSearchRepository;
     private AccountSearch                      $accountSearch;
 
+    #[Test]
+    public function literalZeroReachesTheRepositoryAsSearchText(): void
+    {
+        $this->accountSearchRepository->expects(self::once())
+            ->method('getByFilter')
+            ->with(self::callback(
+                static fn(AccountSearchFilterDto $filter): bool => $filter->getCleanTxtSearch() === '0'
+            ))
+            ->willReturn(new QueryResult());
+
+        $this->accountSearch->getByFilter(AccountSearchFilterDto::build('0'));
+    }
+
     /**
      * @param string $search
      */

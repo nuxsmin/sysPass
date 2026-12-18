@@ -1485,6 +1485,10 @@ class AccountTest extends IntegrationTestCase
         $reset = $filtered->filterXPath('//button[@type="button" and contains(concat(" ", normalize-space(@class), " "), " sp-empty-reset ")]');
         self::assertCount(1, $reset);
         self::assertStringContainsString('Clear filters', $reset->text());
+
+        $zero = $runEmpty(['search' => '0']);
+        self::assertStringContainsString('No matching accounts found', $zero->text());
+        self::assertCount(1, $zero->filterXPath('//button[contains(@class, "sp-empty-reset")]'));
     }
 
     #[Test]

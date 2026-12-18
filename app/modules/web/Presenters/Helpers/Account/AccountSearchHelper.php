@@ -208,7 +208,7 @@ final class AccountSearchHelper extends HelperBase
         $this->filterOn = $this->accountSearchFilter->isSortViews()
                           && $this->accountSearchFilter->getSortKey() === AccountSearchConstants::SORT_DEFAULT;
 
-        $hasActiveFilters = !empty($this->accountSearchFilter->getTxtSearch())
+        $hasActiveFilters = (string)$this->accountSearchFilter->getTxtSearch() !== ''
                             || !empty($this->accountSearchFilter->getClientId())
                             || !empty($this->accountSearchFilter->getCategoryId())
                             || $this->accountSearchFilter->hasTags()

@@ -167,7 +167,7 @@ final class AccountSearch extends BaseRepository implements AccountSearchReposit
         // Sets the search text depending on whether special search filters are being used
         $searchText = $accountSearchFilter->getCleanTxtSearch();
 
-        if (!empty($searchText)) {
+        if ($searchText !== null && $searchText !== '') {
             $searchTextLike = '%' . $searchText . '%';
 
             if ($this->isGlobalDiscovery) {

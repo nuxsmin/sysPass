@@ -70,6 +70,20 @@ final class AccountSearchDbTest extends DatabaseRepositoryTestCase
     }
 
     #[Test]
+    public function literalZeroMatchesOnlyAccountsContainingThatDigit(): void
+    {
+        $this->executeSql(
+            "UPDATE Account SET name = 'Example', login = 'user', url = '', notes = '' WHERE id IN (1, 2, 3, 4)"
+        );
+        $this->executeSql("UPDATE Account SET name = 'Example 0' WHERE id = 1");
+
+        $filter = AccountSearchFilterDto::build('0');
+        $filter->setCleanTxtSearch('0');
+
+        self::assertSame([1], $this->ids($this->search($filter)));
+    }
+
+    #[Test]
     public function getByFilterCombinesCategoryAndClientWithAnd(): void
     {
         $filter = AccountSearchFilterDto::build('');
