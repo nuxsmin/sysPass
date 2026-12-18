@@ -1880,7 +1880,7 @@ msgstr "Modifié"
 
 #: app/modules/web/Controllers/Helpers/Grid/AccountHistoryGrid.php:130
 msgid "Removed"
-msgstr "Supprimer"
+msgstr "Supprimé"
 
 #. (itstool) path: action/text
 #: app/modules/web/Controllers/Helpers/Grid/AccountHistoryGrid.php:160

@@ -73,3 +73,10 @@ On 2026-12-18, the maintainer approved a scoped fix for the overlap between
 the open Account dropdown and Notify in `WP-A11Y-01-02`. Recheck the long
 French list at 320 and 390 CSS pixels in light and dark mode. Verify the
 Create and Edit Authorization dialogs at the same widths and in both themes.
+
+## French Account History status
+
+On 2026-12-18, the maintainer approved changing the French **Removed**
+status title in `WP-UI-08-01` from **Supprimer** to **Supprimé** and
+verifying it in both themes on the disposable fixture. Accessibility
+and keyboard checks remain deferred.
