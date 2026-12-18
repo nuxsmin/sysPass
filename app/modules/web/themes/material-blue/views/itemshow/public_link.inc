@@ -40,7 +40,8 @@ use function SP\__;
 
 $publicLink = $_getvar('publicLink');
 ?>
-<div id="box-popup" aria-labelledby="public-link-dialog-title">
+<div id="box-popup"<?php if ($_getvar('isView')): ?> class="sp-public-link-view"<?php endif; ?>
+     aria-labelledby="public-link-dialog-title">
     <h2 class="center"><span id="public-link-dialog-title"><?php
         echo $_getvar('header'); ?></span><button type="button"
                 class="btn-popup-close mdl-button mdl-js-button mdl-button--icon"
@@ -154,6 +155,17 @@ $publicLink = $_getvar('publicLink');
 
                         <?php
                         printf('%d / %d', $publicLink->getCountViews(), $publicLink->getMaxCountViews()); ?>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="descField"><?php
+                        echo __('Lifetime visits'); ?></td>
+                    <td class="valField">
+                        <div class="lowres-title"><?php
+                            echo __('Lifetime visits'); ?></div>
+
+                        <?php
+                        echo $publicLink->getTotalCountViews() ?? 0; ?>
                     </td>
                 </tr>
                 <tr>

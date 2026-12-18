@@ -4538,6 +4538,18 @@ div.tag-list-box, div.tags-box {
       display: none;
     }
 
+    &.sp-public-link-view {
+      .popup-data td.valField {
+        overflow-wrap: anywhere;
+      }
+
+      #accountId,
+      #accountId + .selectize-control > .selectize-input {
+        min-width: 0;
+        max-width: 100%;
+      }
+    }
+
     :is(#frmTokens, #frmPublickLink) .sp-selectize-accessible:enabled + .selectize-control > :is(.selectize-input, .selectize-dropdown) {
       min-width: 0;
       max-width: 100%;

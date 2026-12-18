@@ -2366,6 +2366,11 @@ msgstr "Bericht"
 msgid "Visits"
 msgstr "Bezoekers"
 
+#: app/modules/web/themes/material-blue/views/itemshow/public_link.inc:160
+#: app/modules/web/themes/material-blue/views/itemshow/public_link.inc:163
+msgid "Lifetime visits"
+msgstr "Totaal aantal bezoeken"
+
 #: app/modules/web/Controllers/Helpers/Grid/PublicLinkGrid.php:151
 msgid "Search for Link"
 msgstr "Zoeken naar Link"

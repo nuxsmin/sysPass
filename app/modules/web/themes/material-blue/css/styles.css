@@ -5659,6 +5659,14 @@ body.password-reset-request #box-pub-noheader #box-login .sp-auth-primary[aria-d
   #box-popup .popup-data td.valField .lowres-title {
     display: none;
   }
+  #box-popup.sp-public-link-view .popup-data td.valField {
+    overflow-wrap: anywhere;
+  }
+  #box-popup.sp-public-link-view #accountId,
+  #box-popup.sp-public-link-view #accountId + .selectize-control > .selectize-input {
+    min-width: 0;
+    max-width: 100%;
+  }
   #box-popup :is(#frmTokens, #frmPublickLink) .sp-selectize-accessible:enabled + .selectize-control > :is(.selectize-input, .selectize-dropdown) {
     min-width: 0;
     max-width: 100%;

@@ -2438,6 +2438,11 @@ msgstr "Notify"
 msgid "Visits"
 msgstr "Látogatók"
 
+#: app/modules/web/themes/material-blue/views/itemshow/public_link.inc:160
+#: app/modules/web/themes/material-blue/views/itemshow/public_link.inc:163
+msgid "Lifetime visits"
+msgstr "Összes látogatás"
+
 #: app/modules/web/Controllers/Helpers/Grid/PublicLinkGrid.php:151
 msgid "Search for Link"
 msgstr "Search for Link"

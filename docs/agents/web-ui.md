@@ -395,6 +395,10 @@ available to users with create permission. Enabling **Notify** asks sysPass to
 send the link creator an in-app notification on a successful visit.
 **View Link** displays the stored **Notify** value as **Yes** or **No**.
 **New Link** provides the editable switch.
+In **View Link**, **Visits** shows the current visit count and its limit.
+**Lifetime visits** shows the total across renewals.
+At narrow widths, wrap the Hash and URL values and fit the read-only
+Account selector within its metadata row.
 
 Configuration → General, Accounts (including Wiki), LDAP, Mail, Encryption,
 Backup, Import accounts and Information share the configuration tab container,

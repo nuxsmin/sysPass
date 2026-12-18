@@ -2330,6 +2330,11 @@ msgstr "通知"
 msgid "Visits"
 msgstr "閲覧回数"
 
+#: app/modules/web/themes/material-blue/views/itemshow/public_link.inc:160
+#: app/modules/web/themes/material-blue/views/itemshow/public_link.inc:163
+msgid "Lifetime visits"
+msgstr "累計閲覧回数"
+
 #: app/modules/web/Controllers/Helpers/Grid/PublicLinkGrid.php:151
 msgid "Search for Link"
 msgstr "共有リンクを検索"

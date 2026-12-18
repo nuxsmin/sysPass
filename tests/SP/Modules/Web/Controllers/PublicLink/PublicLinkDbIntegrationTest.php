@@ -49,6 +49,7 @@ use SP\Domain\User\Models\ProfileData;
 use SP\Tests\DatabaseIntegrationTestCase;
 use SP\Tests\Generators\AccountDataGenerator;
 use SP\Tests\Generators\UserDataGenerator;
+use Symfony\Component\DomCrawler\Crawler;
 
 use function DI\autowire;
 use function DI\get;
@@ -77,6 +78,136 @@ final class PublicLinkDbIntegrationTest extends DatabaseIntegrationTestCase
                 'getApplicationUrl' => 'https://example.test/subpath',
             ]
         );
+    }
+
+    #[Test]
+    public function managedViewEnforcesAuthorizationAndPreservesTheStoredLink(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $pdo->exec('TRUNCATE TABLE PublicLink');
+        [$linkId, $hash] = $this->seedRealPublicLinkRow(1, 3, self::ACCOUNT_SECRET);
+        $pdo->prepare('UPDATE PublicLink SET notify = 1 WHERE id = ?')->execute([$linkId]);
+        $readLink = $pdo->prepare('SELECT * FROM PublicLink WHERE id = ?');
+        $readLink->execute([$linkId]);
+        $original = $readLink->fetch(PDO::FETCH_ASSOC);
+        self::assertIsArray($original);
+        $notificationCount = (int)$this->fetchValue('SELECT COUNT(*) FROM Notification');
+        $route = 'publicLink/view/' . $linkId;
+
+        $deniedActors = [
+            'creator without management permission' => [200, $this->realActorOverrides(
+                3,
+                (new ProfileData())->setAccPublicLinks(true)
+            )],
+            'manager who does not own the link' => [403, $this->realActorOverrides(
+                4,
+                (new ProfileData())->setMgmPublicLinks(true)
+            )],
+        ];
+
+        foreach ($deniedActors as $actor => [$expectedCode, $overrides]) {
+            $result = $this->dispatch('get', $route, [], [], $overrides);
+            self::assertSame($expectedCode, $result['code'], $actor);
+            $response = json_decode($result['body'], true, flags: JSON_THROW_ON_ERROR);
+            self::assertTrue(($response['status'] ?? null) === 'ERROR', $actor);
+            self::assertTrue(($response['description'] ?? null) === self::DENIED_OP, $actor);
+            self::assertFalse(isset($response['data']['html']), $actor);
+            self::assertFalse(str_contains($result['body'], $hash), $actor);
+            self::assertFalse(str_contains($result['body'], self::ACCOUNT_SECRET), $actor);
+            $readLink->execute([$linkId]);
+            self::assertTrue($readLink->fetch(PDO::FETCH_ASSOC) === $original, $actor);
+            self::assertSame($notificationCount, (int)$this->fetchValue('SELECT COUNT(*) FROM Notification'), $actor);
+        }
+
+        $allowedActors = [
+            'creator with management permission' => $this->realActorOverrides(
+                3,
+                (new ProfileData())->setMgmPublicLinks(true)
+            ),
+            'application administrator' => $this->realActorOverrides(1, null),
+        ];
+
+        foreach ($allowedActors as $actor => $overrides) {
+            $result = $this->dispatch('get', $route, [], [], $overrides);
+            self::assertSame(200, $result['code'], $actor);
+            $response = json_decode($result['body'], true, flags: JSON_THROW_ON_ERROR);
+            self::assertTrue(($response['status'] ?? null) === 'OK', $actor);
+            $html = (string)($response['data']['html'] ?? '');
+            self::assertTrue(str_contains($html, $hash), $actor);
+            self::assertFalse(str_contains($html, self::ACCOUNT_SECRET), $actor);
+            $state = (new Crawler($html))
+                ->filterXPath('//tr[td[normalize-space(.)="Notify"]]//span[@class="sp-readonly-value"]');
+            self::assertSame('Yes', $state->text(), $actor);
+            $readLink->execute([$linkId]);
+            self::assertTrue($readLink->fetch(PDO::FETCH_ASSOC) === $original, $actor);
+            self::assertSame($notificationCount, (int)$this->fetchValue('SELECT COUNT(*) FROM Notification'), $actor);
+        }
+    }
+
+    #[Test]
+    public function managedViewRendersStoredMetadataAndBothVisitCounts(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $pdo->exec('TRUNCATE TABLE PublicLink');
+        [$linkId, $hash] = $this->seedRealPublicLinkRow(1, 3, self::ACCOUNT_SECRET);
+        $pdo->exec("UPDATE Account SET name = 'Current synthetic account' WHERE id = 1");
+        $pdo->prepare(
+            'UPDATE PublicLink SET dateAdd = ?, dateExpire = ?, countViews = 2,
+             maxCountViews = 7, totalCountViews = 11, useInfo = ? WHERE id = ?'
+        )->execute([
+            strtotime('2026-01-02 03:04:05'),
+            strtotime('2035-09-10 11:12:13'),
+            Serde::serialize([
+                ['who' => '192.0.2.31', 'time' => strtotime('2026-01-03 07:08:09')],
+                ['who' => '198.51.100.82', 'time' => strtotime('2026-01-04 10:11:12')],
+            ]),
+            $linkId,
+        ]);
+        $readLink = $pdo->prepare('SELECT * FROM PublicLink WHERE id = ?');
+        $readLink->execute([$linkId]);
+        $original = $readLink->fetch(PDO::FETCH_ASSOC);
+        self::assertIsArray($original);
+        $admin = $this->realActorOverrides(1, null);
+
+        $result = $this->dispatch('get', 'publicLink/view/' . $linkId, [], [], $admin);
+        self::assertSame(200, $result['code']);
+        $response = json_decode($result['body'], true, flags: JSON_THROW_ON_ERROR);
+        self::assertTrue(($response['status'] ?? null) === 'OK');
+        $view = new Crawler((string)($response['data']['html'] ?? ''));
+        $valueCell = static fn(string $label): Crawler => $view->filterXPath(
+            '//form[@id="frmPublickLink"]//tr[td[@class="descField" and normalize-space(.)="' . $label . '"]]'
+            . '/td[@class="valField"]'
+        );
+        $account = $view->filterXPath('//select[@id="accountId" and @disabled]/option[@selected]');
+        self::assertSame('1', $account->attr('value'));
+        self::assertStringStartsWith('Current synthetic account (', $account->text());
+        self::assertSame('No', $valueCell('Notify')->filterXPath('.//span[@class="sp-readonly-value"]')->text());
+        self::assertSame(['2026-01-02 03:04:05'], $valueCell('Creation Date')->evaluate('normalize-space(text()[last()])'));
+        self::assertSame(['2035-09-10 11:12:13'], $valueCell('Expiry Date')->evaluate('normalize-space(text()[last()])'));
+        self::assertSame(
+            [(string)$this->fetchValue('SELECT login FROM User WHERE id = 3')],
+            $valueCell('User')->evaluate('normalize-space(text()[last()])')
+        );
+        self::assertSame(['2 / 7'], $valueCell('Visits')->evaluate('normalize-space(text()[last()])'));
+        self::assertSame(['11'], $valueCell('Lifetime visits')->evaluate('normalize-space(text()[last()])'));
+        self::assertTrue($valueCell('Hash')->evaluate('normalize-space(text()[last()])') === [$hash]);
+        $url = $valueCell('URL')->filterXPath('.//a');
+        $expectedUrl = 'https://example.test/subpath/index.php?r=account/viewLink/' . $hash;
+        self::assertTrue($url->attr('href') === $expectedUrl);
+        self::assertTrue($url->text() === $expectedUrl);
+        self::assertSame(
+            ['192.0.2.31 - 2026-01-03 07:08', '198.51.100.82 - 2026-01-04 10:11'],
+            $valueCell('Use')->filterXPath('.//li/span')->evaluate('normalize-space(text()[last()])')
+        );
+
+        $search = $this->assertJsonOk($this->dispatch('get', 'publicLink/search', [], [], $admin));
+        $grid = new Crawler($search['data']['html']);
+        self::assertCount(1, $grid->filterXPath(
+            '//tr[@data-item-id="' . $linkId . '"]/td[normalize-space(.)="2/7/11"]'
+        ));
+
+        $readLink->execute([$linkId]);
+        self::assertTrue($readLink->fetch(PDO::FETCH_ASSOC) === $original);
     }
 
     /**
