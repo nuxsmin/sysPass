@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2024, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -123,7 +123,7 @@ final class LayoutHelperTest extends UnitaryTestCase
             $assigned['logo_stacked_primary'] ?? null
         );
         self::assertSame(
-            'https://vault.example.test/syspass/public/images/brand/syspass-stacked-reversed.svg',
+            'https://vault.example.test/syspass/public/images/brand/syspass-stacked-reversed.svg?_v=2',
             $assigned['logo_stacked_reversed'] ?? null
         );
         self::assertSame('auto', $assigned['themeMode'] ?? null);

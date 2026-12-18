@@ -2685,7 +2685,7 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
     const enrollmentLogo = enrollmentPage.locator('.sp-auth-logo:visible');
     await expect(enrollmentBody).toHaveAttribute('data-theme', 'auto');
     await enrollmentPage.emulateMedia({ colorScheme: 'dark' });
-    await expect(enrollmentLogo).toHaveAttribute('src', /syspass-stacked-reversed\.svg$/);
+    await expect(enrollmentLogo).toHaveAttribute('src', /syspass-stacked-reversed\.svg\?_v=2$/);
     await enrollmentPage.emulateMedia({ colorScheme: null });
     await expect(enrollmentPage.locator('input[name="pass"]')).toHaveCount(0);
     await expect(enrollmentPage.locator('main code')).toHaveCount(0);
@@ -2772,7 +2772,7 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
 
     await expect(enrollmentBody).toHaveAttribute('data-theme', 'light');
     await enrollmentBody.evaluate(body => { body.dataset.theme = 'dark'; });
-    await expect(enrollmentLogo).toHaveAttribute('src', /syspass-stacked-reversed\.svg$/);
+    await expect(enrollmentLogo).toHaveAttribute('src', /syspass-stacked-reversed\.svg\?_v=2$/);
     await enrollmentPage.setViewportSize({ width: 1440, height: 900 });
     await expect(recoveryList).toHaveCSS('background-color', 'rgb(28, 41, 64)');
     await expect(continueLink).toBeFocused();

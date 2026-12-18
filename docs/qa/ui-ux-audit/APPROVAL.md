@@ -150,3 +150,10 @@ in the Item Management grid and the New Field and Edit Field dialogs
 for `WP-UI-11-01`. The approval covers translation catalogs, regression
 tests and isolated browser verification. Preserve stored values and
 numeric identifiers.
+
+## Stacked logo alignment
+
+On 2026-12-18, the maintainer approved matching the reversed wordmark
+translation to the primary asset in WP-OPT-01-01, updating cache handling,
+adding regression coverage and running isolated browser verification.
+Preserve the paths, proportions, colors and light variant.

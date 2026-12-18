@@ -407,7 +407,7 @@ test('anonymous sign-in follows the system appearance without reloading', async 
   await expect(body).toHaveCSS('color-scheme', 'dark');
   await expect(body).toHaveCSS('--sp-background', '#131B2B');
   await expect(body).toHaveCSS('background-color', 'rgb(19, 27, 43)');
-  await expect(logo).toHaveAttribute('src', /syspass-stacked-reversed\.svg$/);
+  await expect(logo).toHaveAttribute('src', /syspass-stacked-reversed\.svg\?_v=2$/);
   await expect(page.locator('meta[data-theme-color="dark"]')).toHaveAttribute('content', '#131B2B');
 
   await page.emulateMedia({ colorScheme: 'light' });

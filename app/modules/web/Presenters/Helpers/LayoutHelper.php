@@ -130,7 +130,7 @@ final class LayoutHelper extends HelperBase
         $this->view->assign('logo_horizontal_primary', $brandUrl . '/syspass-horizontal-primary.svg');
         $this->view->assign('logo_horizontal_reversed', $brandUrl . '/syspass-horizontal-reversed.svg');
         $this->view->assign('logo_stacked_primary', $brandUrl . '/syspass-stacked-primary.svg');
-        $this->view->assign('logo_stacked_reversed', $brandUrl . '/syspass-stacked-reversed.svg');
+        $this->view->assign('logo_stacked_reversed', $brandUrl . '/syspass-stacked-reversed.svg?_v=2');
         $this->view->assign('logo_symbol_primary', $brandUrl . '/syspass-symbol-primary.svg');
         $this->view->assign('logo_symbol_reversed', $brandUrl . '/syspass-symbol-reversed.svg');
         $this->view->assign('favicon_svg', $brandUrl . '/favicon.svg');

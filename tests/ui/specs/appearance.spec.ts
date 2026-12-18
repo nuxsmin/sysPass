@@ -200,7 +200,7 @@ test('site appearance applies globally and User Preferences can override or inhe
   await menuItems.locator('[data-onclick="main/logout"]').click();
   await expect(page.locator('#frmLogin')).toBeVisible();
   await expect(body).toHaveAttribute('data-theme', 'dark');
-  await expect(page.locator('.sp-auth-logo:visible')).toHaveAttribute('src', /syspass-stacked-reversed\.svg$/);
+  await expect(page.locator('.sp-auth-logo:visible')).toHaveAttribute('src', /syspass-stacked-reversed\.svg\?_v=2$/);
   await loginThroughUi(page, ADMIN_CREDENTIALS);
   await expect(body).toHaveAttribute('data-theme', 'auto');
 
