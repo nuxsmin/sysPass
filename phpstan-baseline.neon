@@ -1567,12 +1567,6 @@ parameters:
 			path: lib/SP/Domain/Auth/Ports/LdapActionsService.php
 
 		-
-			message: '#^Method SP\\Domain\\Auth\\Ports\\LdapActionsService\:\:searchGroupsDn\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: lib/SP/Domain/Auth/Ports/LdapActionsService.php
-
-		-
 			message: '#^Method SP\\Domain\\Auth\\Ports\\LdapService\:\:isUserInGroup\(\) has parameter \$groupsDn with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -1646,12 +1640,6 @@ parameters:
 
 		-
 			message: '#^Method SP\\Domain\\Auth\\Providers\\Ldap\\LdapActions\:\:getResults\(\) has parameter \$attributes with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: lib/SP/Domain/Auth/Providers/Ldap/LdapActions.php
-
-		-
-			message: '#^Method SP\\Domain\\Auth\\Providers\\Ldap\\LdapActions\:\:searchGroupsDn\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: lib/SP/Domain/Auth/Providers/Ldap/LdapActions.php

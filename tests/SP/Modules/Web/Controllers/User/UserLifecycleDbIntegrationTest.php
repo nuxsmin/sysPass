@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace SP\Tests\Modules\Web\Controllers\User;
 
+use DOMDocument;
+use DOMXPath;
 use Error;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -48,7 +50,7 @@ use function SP\Tests\getDbHandler;
  * - User profile edits preserving credentials and checking duplicate identities
  * - Demo-mode rejection of edits to the protected demo user
  * - User\DeleteController and UserProfile\DeleteController cascades on UserToUserGroup & ItemPreset
- * - UserGroupViewBase / UserProfileViewBase `$this->view->isView === true` omitting disabled/readonly/usedBy
+ * - Read-only Group and Profile views, including Profile permission values and usage
  * - UserGroup\SaveCreateController failing on duplicate users (`UNIQUE KEY uk_UserToUserGroup_01`) and non-numeric user IDs
  * - UserSettingsGeneral\SaveController persisting arbitrary unvalidated theme, lang, and negative resultsPerPage
  */
@@ -260,30 +262,36 @@ final class UserLifecycleDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertFalse($pdo->query('SELECT id FROM ItemPreset WHERE id = 5')->fetchColumn());
     }
 
-    /**
-     * - UserGroupViewBase omits `disabled`/`readonly` on input elements in `userGroup/view/1`.
-     * - UserProfileViewBase evaluates `$this->view->isView === true` in `setViewData()`,
-     *   rendering bare `disabled`/`readonly` attributes and populating `usedBy` for profile id=1 (4 users).
-     */
     #[Test]
-    public function userGroupViewOmitsDisabledReadonlyWhileProfileViewRendersAttrsAndUsedBy(): void
+    public function groupAndProfileViewsRenderReadOnlyFieldsAndProfileUsage(): void
     {
         $groupView = $this->dispatch('get', 'userGroup/view/1');
         $groupJson = $this->assertJsonOk($groupView);
         $groupHtml = $groupJson['data']['html'] ?? '';
 
-        self::assertStringContainsString('Admins', $groupHtml);
-        self::assertStringNotContainsString('disabled="disabled"', $groupHtml);
-        self::assertStringNotContainsString('readonly="readonly"', $groupHtml);
-        self::assertStringNotContainsString('readonly>', $groupHtml);
+        $document = new DOMDocument();
+        self::assertTrue($document->loadHTML($groupHtml, LIBXML_NOERROR | LIBXML_NOWARNING));
+        $groupFields = new DOMXPath($document);
+        self::assertSame('Admins', $groupFields->evaluate('string(//input[@name="name"][@readonly]/@value)'));
+        self::assertSame(
+            'sysPass Admins',
+            $groupFields->evaluate('string(//input[@name="description"][@readonly]/@value)')
+        );
 
         $profileView = $this->dispatch('get', 'userProfile/view/1');
         $profileJson = $this->assertJsonOk($profileView);
         $profileHtml = $profileJson['data']['html'] ?? '';
 
-        self::assertStringContainsString('Admin', $profileHtml);
-        self::assertStringContainsString('disabled/>', $profileHtml);
-        self::assertStringContainsString('readonly>', $profileHtml);
+        self::assertTrue($document->loadHTML($profileHtml, LIBXML_NOERROR | LIBXML_NOWARNING));
+        $profileFields = new DOMXPath($document);
+        self::assertSame('Admin', $profileFields->evaluate('string(//input[@name="profile_name"][@readonly]/@value)'));
+        self::assertSame(0.0, $profileFields->evaluate('count(//input[@type="checkbox"])'));
+        self::assertGreaterThan(
+            0,
+            $profileFields->evaluate(
+                'count(//span[@class="sp-readonly-value"][normalize-space()="Yes" or normalize-space()="No"])'
+            )
+        );
         self::assertDoesNotMatchRegularExpression('/<ul class="mdl-list">\s*<\/ul>/', $profileHtml);
         self::assertStringContainsString('admin', $profileHtml);
         self::assertStringContainsString('user_a', $profileHtml);
