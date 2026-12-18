@@ -80,3 +80,10 @@ On 2026-12-18, the maintainer approved changing the French **Removed**
 status title in `WP-UI-08-01` from **Supprimer** to **Supprimé** and
 verifying it in both themes on the disposable fixture. Accessibility
 and keyboard checks remain deferred.
+
+## Account History restore refresh
+
+On 2026-12-18, the maintainer approved preserving the submitted History
+filter and page after Restore in `WP-UI-08-01`. The maintainer requested an
+isolated browser rerun and an independent read confirming that the selected
+revision became the live account.

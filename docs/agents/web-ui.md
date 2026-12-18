@@ -385,8 +385,10 @@ buttons when a search returns no rows. A submitted filter still shows
 
 In the account history management grid, **Restore** opens the shared
 confirmation dialog for the selected revision. **Cancel** closes the dialog
-and leaves the live account unchanged. Confirming restores the selected revision
-and refreshes the History tab on success.
+and leaves the live account unchanged. A successful Restore refreshes the
+History and Accounts results in place. Keep the active tab and each grid's
+last submitted filter and page. The refreshed History page shows the current
+ordering, which can move the selected revision when Restore adds a snapshot.
 
 In **Access Management → Public Links**, each row offers **View Link**,
 **Renew Link**, and **Delete Link** according to the user's permissions.

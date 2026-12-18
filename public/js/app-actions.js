@@ -88,13 +88,16 @@ sysPass.Actions = function (log) {
 
     let lastPopupTrigger = null;
 
-    const findItemPresetControl = function (table, control) {
+    const findGridControl = function (table, control) {
         const rowId = control.closest("tr[data-item-id]")?.dataset.itemId;
         const route = control.dataset.actionRoute;
-        const replacement = rowId && route
+        return rowId && route
             ? table?.querySelector(`tr[data-item-id="${CSS.escape(rowId)}"] [data-action-route="${CSS.escape(route)}"]`)
             : control.id && table?.querySelector("#" + CSS.escape(control.id));
-        return replacement || document.getElementById("menu-tblItemPreset-menu-lower-right");
+    };
+
+    const findItemPresetControl = function (table, control) {
+        return findGridControl(table, control) || document.getElementById("menu-tblItemPreset-menu-lower-right");
     };
 
     const getFocusablePopupElements = function ($boxPopup) {
@@ -3055,8 +3058,9 @@ sysPass.Actions = function (log) {
     const userGridReads = new WeakMap();
     const customFieldGridReads = new WeakMap();
     const itemPresetGridReads = new WeakMap();
+    const accountManagementGridReads = new WeakMap();
     const grid = {
-        search: function ($obj, submittedData = $obj.serialize()) {
+        search: function ($obj, submittedData = $obj.serialize(), preserveGridContext = false) {
             log.info("grid:search");
 
             const $target = $($obj.data("target"));
@@ -3184,13 +3188,50 @@ sysPass.Actions = function (log) {
                 return;
             }
 
+            const form = $obj[0];
+            if (form?.id === "frmSearchAccountHistory" || form?.id === "frmSearchAccount") {
+                const criteria = new URLSearchParams(submittedData);
+                criteria.delete("sk");
+                const read = {data: criteria.toString()};
+                accountManagementGridReads.set(form, read);
+                criteria.set("sk", sysPassApp.sk.get());
+                opts.data = criteria.toString();
+                opts.beforeApply = () => form.isConnected && accountManagementGridReads.get(form) === read;
+                opts.preserveFocus = preserveGridContext;
+            }
+
             sysPassApp.requests.getActionCall(opts, function (json) {
                 if (json.status === 0) {
+                    if (preserveGridContext) {
+                        const target = $target[0];
+                        const previousScroll = target.querySelector(".sp-table-scroll");
+                        const scrollLeft = previousScroll?.scrollLeft ?? 0;
+                        const scrollTop = previousScroll?.scrollTop ?? 0;
+                        const focused = document.activeElement;
+                        const restoreFocus = target.contains(focused);
+                        $target.html(json.data.html);
+                        const scroll = target.querySelector(".sp-table-scroll");
+                        scroll?.scrollTo(scrollLeft, scrollTop);
+                        if (restoreFocus) {
+                            (findGridControl(target, focused) || scroll)?.focus({preventScroll: true});
+                        }
+                        return;
+                    }
                     $target.html(json.data.html);
                 } else {
                     $target.html(sysPassApp.msg.html.error(json.description));
                 }
             });
+        },
+        refreshAccountManagement: function (form) {
+            if (form.isConnected) {
+                const submittedData = accountManagementGridReads.get(form)?.data
+                    ?? new URLSearchParams(Array.from(
+                        form.querySelectorAll("input[name]"),
+                        input => [input.name, input.defaultValue]
+                    )).toString();
+                grid.search($(form), submittedData, true);
+            }
         },
         nav: function ($obj, callback) {
             log.info("grid:nav");
@@ -3323,6 +3364,7 @@ sysPass.Actions = function (log) {
             const restore = function () {
                 tabs.state.update($obj);
 
+                const $searchForms = $obj.closest("[data-tab-set]").find("#frmSearchAccountHistory, #frmSearchAccount");
                 const itemId = $obj.data("item-id");
                 const opts = sysPassApp.requests.getRequestOpts();
                 opts.method = "get";
@@ -3340,6 +3382,10 @@ sysPass.Actions = function (log) {
 
                         if (actionNext) {
                             getContent({r: [actionNext, itemId]});
+                        } else if ($searchForms.length > 0) {
+                            $searchForms.each(function () {
+                                grid.refreshAccountManagement(this);
+                            });
                         } else {
                             getContent({
                                 r: tabs.state.tab.route,

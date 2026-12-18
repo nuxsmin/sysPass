@@ -111,10 +111,7 @@ test('Management grid restores a modified revision only after confirmation', asy
     await expect(dialog).toBeVisible();
     expect(requests).toBe(0);
     const restore = page.waitForResponse(response => new URL(response.url()).searchParams.get('r') === restoreRoute);
-    const refresh = page.waitForResponse(response => {
-      const url = new URL(response.url());
-      return parseActionRoute(response.url()) === 'itemManager/index' && url.searchParams.get('tabIndex') === tabIndex;
-    });
+    const refresh = page.waitForResponse(response => parseActionRoute(response.url()) === 'accountHistoryManager/search');
     const started = Date.now();
     await dialog.getByRole('button', { name: 'Restore', exact: true }).click();
     const response = await restore;
@@ -122,7 +119,10 @@ test('Management grid restores a modified revision only after confirmation', asy
     expect(response.request().method()).toBe('GET');
     expect(response.status()).toBe(200);
     expect(await response.json()).toMatchObject({ status: 'OK', description: 'Account restored' });
-    expect((await refresh).status()).toBe(200);
+    const refreshed = await refresh;
+    expect(refreshed.status()).toBe(200);
+    expect((await refreshed.json()).status).toBe('OK');
+    await expect(panel).toBeVisible();
     await expect(grid).toBeVisible();
     await expect(page.locator('.toast-success').filter({ hasText: 'Account restored' })).toBeVisible();
     await expect(dialog).toHaveCount(0);
