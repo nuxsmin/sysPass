@@ -87,3 +87,18 @@ On 2026-12-18, the maintainer approved preserving the submitted History
 filter and page after Restore in `WP-UI-08-01`. The maintainer requested an
 isolated browser rerun and an independent read confirming that the selected
 revision became the live account.
+
+## Account History Delete refresh
+
+On 2026-12-18, the maintainer approved preserving the last submitted History
+filter and page after Delete in `WP-UI-08-01`, with isolated browser
+verification and independent readback. Accessibility and keyboard checks
+remain deferred.
+
+## Account History pager after deleting the last page
+
+On 2026-12-18, the maintainer approved fixing the History pager when bulk
+Delete empties the last page in `WP-UI-08-01`. Keep the submitted filter
+applied and show a valid page and range. Verify the fix in the isolated
+browser fixture with independent readback. Accessibility and keyboard
+checks remain deferred.

@@ -2531,12 +2531,17 @@ sysPass.Actions = function (log) {
 
             tabs.state.update($obj);
 
+            const actionRoute = $obj.data("action-route");
+            const historySearchForm = actionRoute === "accountHistoryManager/delete"
+                ? $obj.closest("[data-tab-set]").find("#frmSearchAccountHistory")[0]
+                : undefined;
+
             grid.delete($obj, function (items) {
                 const opts = sysPassApp.requests.getRequestOpts();
                 opts.method = "get";
                 opts.url = sysPassApp.util.getUrl(ajaxUrl.entrypoint,
                     {
-                        r: [$obj.data("action-route"), (items.length === 0 ? $obj.data("item-id") : null)],
+                        r: [actionRoute, (items.length === 0 ? $obj.data("item-id") : null)],
                         sk: sysPassApp.sk.get(),
                         isAjax: 1
                     });
@@ -2546,6 +2551,11 @@ sysPass.Actions = function (log) {
                     sysPassApp.msg.out(json);
 
                     if (json && Number(json.status) === 10) {
+                        return;
+                    }
+
+                    if (historySearchForm) {
+                        grid.refreshAccountManagement(historySearchForm);
                         return;
                     }
 
@@ -3189,7 +3199,8 @@ sysPass.Actions = function (log) {
             }
 
             const form = $obj[0];
-            if (form?.id === "frmSearchAccountHistory" || form?.id === "frmSearchAccount") {
+            const isHistorySearch = form?.id === "frmSearchAccountHistory";
+            if (isHistorySearch || form?.id === "frmSearchAccount") {
                 const criteria = new URLSearchParams(submittedData);
                 criteria.delete("sk");
                 const read = {data: criteria.toString()};
@@ -3202,22 +3213,31 @@ sysPass.Actions = function (log) {
 
             sysPassApp.requests.getActionCall(opts, function (json) {
                 if (json.status === 0) {
+                    const target = $target[0];
+                    const previousScroll = preserveGridContext ? target.querySelector(".sp-table-scroll") : null;
+                    const scrollLeft = previousScroll?.scrollLeft ?? 0;
+                    const scrollTop = previousScroll?.scrollTop ?? 0;
+                    const focused = preserveGridContext ? document.activeElement : null;
+                    const restoreFocus = preserveGridContext && target.contains(focused);
+
+                    $target.html(json.data.html);
+                    if (isHistorySearch) {
+                        const start = target.querySelector("[data-history-start]")?.dataset.historyStart;
+                        if (start !== undefined) {
+                            form.elements.start.value = start;
+                            const read = accountManagementGridReads.get(form);
+                            const criteria = new URLSearchParams(read.data);
+                            criteria.set("start", start);
+                            read.data = criteria.toString();
+                        }
+                    }
                     if (preserveGridContext) {
-                        const target = $target[0];
-                        const previousScroll = target.querySelector(".sp-table-scroll");
-                        const scrollLeft = previousScroll?.scrollLeft ?? 0;
-                        const scrollTop = previousScroll?.scrollTop ?? 0;
-                        const focused = document.activeElement;
-                        const restoreFocus = target.contains(focused);
-                        $target.html(json.data.html);
                         const scroll = target.querySelector(".sp-table-scroll");
                         scroll?.scrollTo(scrollLeft, scrollTop);
                         if (restoreFocus) {
                             (findGridControl(target, focused) || scroll)?.focus({preventScroll: true});
                         }
-                        return;
                     }
-                    $target.html(json.data.html);
                 } else {
                     $target.html(sysPassApp.msg.html.error(json.description));
                 }

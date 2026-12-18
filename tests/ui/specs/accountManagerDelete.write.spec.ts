@@ -1,3 +1,5 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+
 import type { Page, Request as PlaywrightRequest } from '@playwright/test';
 
 import { FIXTURE } from '../src/fixture';
@@ -502,7 +504,7 @@ for (const outcome of ['OK', 'ERROR', 'WARNING', 'transport'] as const) {
     const message = `Synthetic account history manager delete ${outcome}`;
     const refreshes: PlaywrightRequest[] = [];
     const onRequest = (request: PlaywrightRequest) => {
-      if (request.method() === 'GET' && parseActionRoute(request.url()) === 'itemManager/index') {
+      if (request.method() === 'GET' && parseActionRoute(request.url()) === 'accountHistoryManager/search') {
         refreshes.push(request);
       }
     };
@@ -524,8 +526,6 @@ for (const outcome of ['OK', 'ERROR', 'WARNING', 'transport'] as const) {
       const grid = page.locator('#data-table-tblAccountsHistory');
       const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
       const panelId = await panel.getAttribute('id');
-      const tabIndex = await panel.getAttribute('data-tab-index');
-      expect(tabIndex).toBeTruthy();
       await page.locator(`[data-tab-list] a[href="#${panelId}"]`).click();
 
       const searchForm = panel.locator('#frmSearchAccountHistory');
@@ -580,7 +580,8 @@ for (const outcome of ['OK', 'ERROR', 'WARNING', 'transport'] as const) {
       await page.locator('#toast-container').evaluateAll((nodes) =>
         nodes.forEach((node) => node.remove()),
       );
-      await grid.evaluate((element) => element.setAttribute('data-test-stale-grid', 'true'));
+      const results = grid.locator('.sp-pager');
+      await results.evaluate((element) => element.setAttribute('data-test-stale-grid', 'true'));
       await control.click();
       await expect(page.locator('#orrsDiag #alert-text')).toBeVisible();
 
@@ -603,7 +604,7 @@ for (const outcome of ['OK', 'ERROR', 'WARNING', 'transport'] as const) {
           : page.waitForResponse(
               (response) =>
                 response.request().method() === 'GET' &&
-                parseActionRoute(response.url()) === 'itemManager/index',
+                parseActionRoute(response.url()) === 'accountHistoryManager/search',
             );
 
       await page.locator('#orrsDiag #positive').click();
@@ -633,9 +634,12 @@ for (const outcome of ['OK', 'ERROR', 'WARNING', 'transport'] as const) {
         await expect.poll(() => refreshes.length).toBe(1);
         const [refresh] = refreshes;
         expect(refresh).toBeDefined();
-        expect(new URL(refresh!.url()).searchParams.get('tabIndex')).toBe(tabIndex);
+        expect(new URL(refresh!.url()).searchParams.get('search')).toBe(originalName);
         expect((await refreshPromise!).status()).toBe(200);
-        await expect(grid).not.toHaveAttribute('data-test-stale-grid', 'true');
+        await expect(results).not.toHaveAttribute('data-test-stale-grid', 'true');
+        await expect(grid).toBeVisible();
+        await expect(searchForm.locator('input[name="search"]')).toHaveValue(originalName);
+        await expect(grid.locator('.filter-on')).toBeVisible();
 
         if (outcome === 'OK') {
           await expect(grid.locator(`tr[data-item-id="${historyId}"]`)).toHaveCount(0);
@@ -658,7 +662,7 @@ for (const outcome of ['OK', 'ERROR', 'WARNING', 'transport'] as const) {
         await expect(page.locator('.toast-success')).toHaveCount(0);
         await page.waitForTimeout(1000);
         expect(refreshes).toHaveLength(0);
-        await expect(grid).toHaveAttribute('data-test-stale-grid', 'true');
+        await expect(results).toHaveAttribute('data-test-stale-grid', 'true');
       }
 
       const searchRead = await page.request.get(
@@ -704,7 +708,7 @@ test('bulk AccountHistoryManager delete sends items[] and reconciles a synthetic
   const envelope = { status: 'WARNING', description: message, messages: [], data: null };
   const refreshes: PlaywrightRequest[] = [];
   const onRequest = (request: PlaywrightRequest) => {
-    if (request.method() === 'GET' && parseActionRoute(request.url()) === 'itemManager/index') {
+    if (request.method() === 'GET' && parseActionRoute(request.url()) === 'accountHistoryManager/search') {
       refreshes.push(request);
     }
   };
@@ -727,8 +731,6 @@ test('bulk AccountHistoryManager delete sends items[] and reconciles a synthetic
     const grid = page.locator('#data-table-tblAccountsHistory');
     const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
     const panelId = await panel.getAttribute('id');
-    const tabIndex = await panel.getAttribute('data-tab-index');
-    expect(tabIndex).toBeTruthy();
     await page.locator(`[data-tab-list] a[href="#${panelId}"]`).click();
 
     const searchForm = panel.locator('#frmSearchAccountHistory');
@@ -795,7 +797,7 @@ test('bulk AccountHistoryManager delete sends items[] and reconciles a synthetic
     const refreshPromise = page.waitForResponse(
       (response) =>
         response.request().method() === 'GET' &&
-        parseActionRoute(response.url()) === 'itemManager/index',
+        parseActionRoute(response.url()) === 'accountHistoryManager/search',
     );
 
     await page.locator('#orrsDiag #positive').click();
@@ -811,8 +813,11 @@ test('bulk AccountHistoryManager delete sends items[] and reconciles a synthetic
     await expect.poll(() => refreshes.length).toBe(1);
     const [refresh] = refreshes;
     expect(refresh).toBeDefined();
-    expect(new URL(refresh!.url()).searchParams.get('tabIndex')).toBe(tabIndex);
+    expect(new URL(refresh!.url()).searchParams.get('search')).toBe(sharedToken);
     expect((await refreshPromise).status()).toBe(200);
+    await expect(grid).toBeVisible();
+    await expect(searchForm.locator('input[name="search"]')).toHaveValue(sharedToken);
+    await expect(grid.locator('.filter-on')).toBeVisible();
 
     await expect(page.locator('.toast-warning').filter({ hasText: message })).toBeVisible();
     await expect(page.locator('.toast-success')).toHaveCount(0);

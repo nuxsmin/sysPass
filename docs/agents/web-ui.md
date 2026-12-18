@@ -389,6 +389,11 @@ and leaves the live account unchanged. A successful Restore refreshes the
 History and Accounts results in place. Keep the active tab and each grid's
 last submitted filter and page. The refreshed History page shows the current
 ordering, which can move the selected revision when Restore adds a snapshot.
+History Delete refreshes the History results in place with the last submitted
+filter and page when the server returns a result. If the last page disappears,
+History search returns the last remaining page under the same filter. An
+empty result retains the filter and shows **Results: 0**. The active tab and
+any unsubmitted search text remain in place.
 
 In **Access Management → Public Links**, each row offers **View Link**,
 **Renew Link**, and **Delete Link** according to the user's permissions.

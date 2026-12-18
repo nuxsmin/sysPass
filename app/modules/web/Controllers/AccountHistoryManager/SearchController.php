@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -27,6 +27,7 @@ namespace SP\Modules\Web\Controllers\AccountHistoryManager;
 use SP\Domain\Account\Ports\AccountHistoryService;
 use SP\Domain\Auth\Services\AuthException;
 use SP\Domain\Core\Acl\AclActionsInterface;
+use SP\Domain\Core\Dtos\ItemSearchDto;
 use SP\Domain\Core\Exceptions\ConstraintException;
 use SP\Domain\Core\Exceptions\QueryException;
 use SP\Domain\Core\Exceptions\SessionTimeout;
@@ -68,9 +69,19 @@ final class SearchController extends SearchGridControllerBase
     protected function getSearchGrid(): DataGridInterface
     {
         $itemSearchData = $this->getSearchData($this->configData->getAccountCount(), $this->request);
+        $result = $this->accountHistoryService->search($itemSearchData);
+        $totalRows = $result->getTotalNumRows();
+        $start = $itemSearchData->getLimitStart();
+        $count = $itemSearchData->getLimitCount();
+
+        if ($start > 0 && $start >= $totalRows) {
+            $lastStart = $totalRows > 0 && $count > 0 ? intdiv($totalRows - 1, $count) * $count : 0;
+            $itemSearchData = new ItemSearchDto($itemSearchData->getSeachString(), $lastStart, $count);
+            $result = $this->accountHistoryService->search($itemSearchData);
+        }
 
         return $this->accountHistoryGrid->updatePager(
-            $this->accountHistoryGrid->getGrid($this->accountHistoryService->search($itemSearchData)),
+            $this->accountHistoryGrid->getGrid($result),
             $itemSearchData
         );
     }
