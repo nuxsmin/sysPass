@@ -495,13 +495,24 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
         );
         self::assertSame(2, $count("$f1, $foreign"));
 
-        // 4. Duplicates are authorized, but the affected rows differ from the requested ones (unchanged behavior)
-        $dupJson = $this->decodeJson(
-            $this->dispatchAsUser('post', 'accountFile/delete', $user, $profile, [], ['items' => [$f2, $f2]])['body']
+        // A duplicate in the selection must not override an authorization denial.
+        $this->assertJsonDenied(
+            $this->dispatchAsUser('post', 'accountFile/delete', $user, $profile, [], ['items' => [$f1, $foreign, $foreign]]),
+            $noAccount
         );
-        self::assertSame('ERROR', $dupJson['status'] ?? null);
-        self::assertSame('Error while deleting the files', $dupJson['description'] ?? null);
-        self::assertSame(0, $count((string)$f2));
+        self::assertSame(2, $count("$f1, $foreign"));
+
+        // Reject authorized duplicates before deleting any file in the batch.
+        $duplicateError = 'Error while deleting the files';
+        $duplicatePost = $this->dispatchAsUser('post', 'accountFile/delete', $user, $profile, [], ['items' => [$f2, $f2]]);
+        self::assertSame(1, $count((string)$f2));
+        $this->assertJsonDenied($duplicatePost, $duplicateError);
+
+        $this->assertJsonDenied(
+            $this->dispatchAsUser('get', 'accountFile/delete', $user, $profile, ['items' => [$f1, $f2, '0' . $f2]]),
+            $duplicateError
+        );
+        self::assertSame(3, $count("$f1, $f2, $f3"));
 
         // 5. Every file authorized: all of them are deleted
         $this->assertJsonOk(

@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -67,6 +67,10 @@ final class DeleteController extends AccountFileBase
         }
 
         if ($id === null) {
+            if (count($ids) !== count(array_unique($ids))) {
+                return ActionResponse::error(__u('Error while deleting the files'));
+            }
+
             $this->accountFileService->deleteByIdBatch($ids);
 
             $this->eventDispatcher->notify(
