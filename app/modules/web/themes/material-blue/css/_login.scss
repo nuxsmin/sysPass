@@ -1,6 +1,6 @@
 // @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 
-body:is(.login, .password-reset-request) {
+body:is(.login, .password-reset-request, .password-reset-completion) {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -119,7 +119,7 @@ body:is(.login, .password-reset-request) {
   }
 }
 
-body:is(.login, .password-reset-request) #box-pub-noheader {
+body:is(.login, .password-reset-request, .password-reset-completion) #box-pub-noheader {
   .sp-auth-brand {
     margin-bottom: var(--sp-space-4);
   }
@@ -130,7 +130,7 @@ body:is(.login, .password-reset-request) #box-pub-noheader {
   }
 }
 
-body.password-reset-request #box-pub-noheader #box-login {
+body:is(.password-reset-request, .password-reset-completion) #box-pub-noheader #box-login {
   min-width: 0;
   overflow-wrap: anywhere;
 

@@ -101,8 +101,10 @@ emergency HTML.
 
 ## Input fields and keyboard focus
 
-The sign-in and password-reset request pages share the authentication brand
-partial, compact card styles and footer. The request form shows field errors
+Sign-in, password-reset request and password-reset completion share the
+authentication brand partial, compact card styles and footer. Completion
+keeps both password labels visible above their fields and offers a Back to
+sign in link below Change. The request form shows field errors
 after a submission attempt and displays request progress and feedback inside
 the card. A completed application response shows the same conditional
 confirmation for eligible and ineligible requests. If the currently focused

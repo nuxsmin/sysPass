@@ -621,6 +621,14 @@ final class UserPassResetTest extends IntegrationTestCase
 
     public function checkReset(string $output): void
     {
+        self::assertStringContainsString('<body class="sp-app password-reset-completion"', $output);
+        self::assertStringContainsString('<main id="box-login"', $output);
+        self::assertMatchesRegularExpression('/<h1[^>]*>Reset password<\/h1>/', $output);
+        self::assertStringContainsString('for="password">Password</label>', $output);
+        self::assertStringContainsString('for="password_repeat">Password (repeat)</label>', $output);
+        self::assertStringContainsString('data-action-route="userPassReset/saveReset"', $output);
+        self::assertStringContainsString('sp-auth-primary', $output);
+        self::assertStringContainsString('href="index.php">Back to sign in</a>', $output);
         self::assertStringContainsString('frmUserPassReset', $output);
         self::assertStringContainsString('sp-auth-brand', $output);
         self::assertStringContainsString('syspass-stacked-primary.svg', $output);

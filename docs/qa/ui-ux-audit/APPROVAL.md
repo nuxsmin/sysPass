@@ -102,3 +102,10 @@ Delete empties the last page in `WP-UI-08-01`. Keep the submitted filter
 applied and show a valid page and range. Verify the fix in the isolated
 browser fixture with independent readback. Accessibility and keyboard
 checks remain deferred.
+
+## Password reset completion
+
+On 2026-12-18, the maintainer approved the compact authentication layout
+for the valid reset form in `WP-UI-07-01`, the targeted stylesheet rebuild
+and checks in both themes. The isolated browser and MariaDB fixtures were
+also approved for this slice.

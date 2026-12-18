@@ -38,9 +38,10 @@ final class ResetController extends ControllerBase
     #[Action(ResponseType::PLAIN_TEXT)]
     public function resetAction(?string $hash = null): ActionResponse
     {
-        $this->layoutHelper->getCustomLayout('reset', strtolower($this->routeContextData->actionName));
+        $showForm = $hash !== null && $this->configData->isMailEnabled();
+        $this->layoutHelper->getCustomLayout('reset', $showForm ? 'password-reset-completion' : 'reset');
 
-        if ($hash !== null && $this->configData->isMailEnabled()) {
+        if ($showForm) {
             $this->view->assign('hash', $hash);
         } else {
             ErrorUtil::showErrorInView($this->view, self::ERR_UNAVAILABLE, false, 'reset');

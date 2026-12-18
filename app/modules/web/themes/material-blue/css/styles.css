@@ -1173,21 +1173,25 @@ pre, code, samp, kbd {
 
 body.login,
 body.password-reset-request,
+body.password-reset-completion,
 body.userpassreset {
   color: var(--sp-text);
 }
 body.login #wrap,
 body.password-reset-request #wrap,
+body.password-reset-completion #wrap,
 body.userpassreset #wrap {
   background: transparent;
 }
 body.login #container,
 body.password-reset-request #container,
+body.password-reset-completion #container,
 body.userpassreset #container {
   padding-top: var(--sp-space-8);
 }
 body.login footer,
 body.password-reset-request footer,
+body.password-reset-completion footer,
 body.userpassreset footer {
   background: var(--sp-surface);
   color: var(--sp-muted);
@@ -1197,6 +1201,8 @@ body.login footer a,
 body.login footer a:visited,
 body.password-reset-request footer a,
 body.password-reset-request footer a:visited,
+body.password-reset-completion footer a,
+body.password-reset-completion footer a:visited,
 body.userpassreset footer a,
 body.userpassreset footer a:visited {
   color: var(--sp-accent);
@@ -5183,12 +5189,12 @@ div.tag-list-box span.tag, div.tags-box span.tag {
   -webkit-border-radius: 3px !important;
 }
 
-body:is(.login, .password-reset-request) {
+body:is(.login, .password-reset-request, .password-reset-completion) {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
 }
-body:is(.login, .password-reset-request) #wrap {
+body:is(.login, .password-reset-request, .password-reset-completion) #wrap {
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -5196,29 +5202,29 @@ body:is(.login, .password-reset-request) #wrap {
   min-height: 100vh;
   padding-bottom: 0;
 }
-body:is(.login, .password-reset-request) #container {
+body:is(.login, .password-reset-request, .password-reset-completion) #container {
   display: flex;
   flex: 1;
   align-items: center;
   padding: var(--sp-space-8) var(--sp-space-4);
 }
-body:is(.login, .password-reset-request) #box-pub-noheader {
+body:is(.login, .password-reset-request, .password-reset-completion) #box-pub-noheader {
   width: min(100%, 400px);
   min-height: 0;
 }
-body:is(.login, .password-reset-request) #box-pub-noheader .sp-auth-brand {
+body:is(.login, .password-reset-request, .password-reset-completion) #box-pub-noheader .sp-auth-brand {
   padding: 0;
   margin: 0 auto var(--sp-space-6);
 }
-body:is(.login, .password-reset-request) #box-pub-noheader .sp-auth-logo {
+body:is(.login, .password-reset-request, .password-reset-completion) #box-pub-noheader .sp-auth-logo {
   width: 112px;
 }
-body:is(.login, .password-reset-request) #box-pub-noheader .box-form {
+body:is(.login, .password-reset-request, .password-reset-completion) #box-pub-noheader .box-form {
   padding: var(--sp-space-6);
   border-radius: var(--sp-radius-md) !important;
   box-shadow: none;
 }
-body:is(.login, .password-reset-request) #toast-container.toast-top-center {
+body:is(.login, .password-reset-request, .password-reset-completion) #toast-container.toast-top-center {
   position: fixed;
   top: 0;
   left: 0;
@@ -5226,11 +5232,11 @@ body:is(.login, .password-reset-request) #toast-container.toast-top-center {
   box-sizing: border-box;
   padding: var(--sp-space-4) var(--sp-space-4) 0;
 }
-body:is(.login, .password-reset-request) #toast-container.toast-top-center > div {
+body:is(.login, .password-reset-request, .password-reset-completion) #toast-container.toast-top-center > div {
   width: min(100%, 400px);
   overflow-wrap: anywhere;
 }
-body:is(.login, .password-reset-request) footer {
+body:is(.login, .password-reset-request, .password-reset-completion) footer {
   position: static;
   display: block;
   padding: 0 var(--sp-space-4) var(--sp-space-4);
@@ -5240,10 +5246,10 @@ body:is(.login, .password-reset-request) footer {
   font-size: 12px;
   text-align: center;
 }
-body:is(.login, .password-reset-request) footer #footer-left {
+body:is(.login, .password-reset-request, .password-reset-completion) footer #footer-left {
   display: none;
 }
-body:is(.login, .password-reset-request) footer #footer-right {
+body:is(.login, .password-reset-request, .password-reset-completion) footer #footer-right {
   display: flex;
   flex-direction: column-reverse;
   align-items: center;
@@ -5251,7 +5257,7 @@ body:is(.login, .password-reset-request) footer #footer-right {
   margin: 0;
   text-align: center;
 }
-body:is(.login, .password-reset-request) footer #status {
+body:is(.login, .password-reset-request, .password-reset-completion) footer #status {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -5260,74 +5266,74 @@ body:is(.login, .password-reset-request) footer #status {
   margin: var(--sp-space-2) 0 0;
   padding: 0;
 }
-body:is(.login, .password-reset-request) footer #updates:empty,
-body:is(.login, .password-reset-request) footer #notices:empty {
+body:is(.login, .password-reset-request, .password-reset-completion) footer #updates:empty,
+body:is(.login, .password-reset-request, .password-reset-completion) footer #notices:empty {
   display: none;
 }
-body:is(.login, .password-reset-request) footer #project {
+body:is(.login, .password-reset-request, .password-reset-completion) footer #project {
   width: 100%;
   padding: 0;
   overflow-wrap: anywhere;
 }
-body:is(.login, .password-reset-request) footer #project a,
-body:is(.login, .password-reset-request) footer #project a:visited {
+body:is(.login, .password-reset-request, .password-reset-completion) footer #project a,
+body:is(.login, .password-reset-request, .password-reset-completion) footer #project a:visited {
   color: var(--sp-muted);
 }
-body:is(.login, .password-reset-request) footer #secure-info {
+body:is(.login, .password-reset-request, .password-reset-completion) footer #secure-info {
   max-width: 400px;
   text-align: left;
 }
-body:is(.login, .password-reset-request) footer #secure-info .material-icons {
+body:is(.login, .password-reset-request, .password-reset-completion) footer #secure-info .material-icons {
   display: none;
 }
-body:is(.login, .password-reset-request) footer .sp-auth-connection-warning {
+body:is(.login, .password-reset-request, .password-reset-completion) footer .sp-auth-connection-warning {
   font-weight: 400;
 }
 
-body:is(.login, .password-reset-request) #box-pub-noheader .sp-auth-brand {
+body:is(.login, .password-reset-request, .password-reset-completion) #box-pub-noheader .sp-auth-brand {
   margin-bottom: var(--sp-space-4);
 }
-body:is(.login, .password-reset-request) #box-pub-noheader .sp-auth-logo {
+body:is(.login, .password-reset-request, .password-reset-completion) #box-pub-noheader .sp-auth-logo {
   width: 140px;
   max-width: 100%;
 }
 
-body.password-reset-request #box-pub-noheader #box-login {
+body:is(.password-reset-request, .password-reset-completion) #box-pub-noheader #box-login {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-body.password-reset-request #box-pub-noheader #box-login #reset-intro,
-body.password-reset-request #box-pub-noheader #box-login .sp-reset-feedback {
+body:is(.password-reset-request, .password-reset-completion) #box-pub-noheader #box-login #reset-intro,
+body:is(.password-reset-request, .password-reset-completion) #box-pub-noheader #box-login .sp-reset-feedback {
   margin: 0 0 var(--sp-space-4);
 }
-body.password-reset-request #box-pub-noheader #box-login .sp-reset-feedback:empty {
+body:is(.password-reset-request, .password-reset-completion) #box-pub-noheader #box-login .sp-reset-feedback:empty {
   margin: 0;
 }
-body.password-reset-request #box-pub-noheader #box-login #reset-title[tabindex="-1"]:focus {
+body:is(.password-reset-request, .password-reset-completion) #box-pub-noheader #box-login #reset-title[tabindex="-1"]:focus {
   outline: none;
 }
-body.password-reset-request #box-pub-noheader #box-login .sp-reset-feedback:focus,
-body.password-reset-request #box-pub-noheader #box-login #box-actions a:focus-visible {
+body:is(.password-reset-request, .password-reset-completion) #box-pub-noheader #box-login .sp-reset-feedback:focus,
+body:is(.password-reset-request, .password-reset-completion) #box-pub-noheader #box-login #box-actions a:focus-visible {
   outline: 2px solid var(--sp-focus);
   outline-offset: 3px;
 }
-body.password-reset-request #box-pub-noheader #box-login #box-data {
+body:is(.password-reset-request, .password-reset-completion) #box-pub-noheader #box-login #box-data {
   min-width: 0;
 }
-body.password-reset-request #box-pub-noheader #box-login #box-data .form-control {
+body:is(.password-reset-request, .password-reset-completion) #box-pub-noheader #box-login #box-data .form-control {
   display: block;
 }
-body.password-reset-request #box-pub-noheader #box-login .mdl-textfield__label {
+body:is(.password-reset-request, .password-reset-completion) #box-pub-noheader #box-login .mdl-textfield__label {
   pointer-events: auto;
 }
-body.password-reset-request #box-pub-noheader #box-login .sp-reset-field-error {
+body:is(.password-reset-request, .password-reset-completion) #box-pub-noheader #box-login .sp-reset-field-error {
   margin: var(--sp-space-2) 0 0;
   color: var(--sp-error);
 }
-body.password-reset-request #box-pub-noheader #box-login .mdl-textfield .mdl-textfield__input[aria-invalid=true] {
+body:is(.password-reset-request, .password-reset-completion) #box-pub-noheader #box-login .mdl-textfield .mdl-textfield__input[aria-invalid=true] {
   border-bottom-color: var(--sp-error);
 }
-body.password-reset-request #box-pub-noheader #box-login .sp-auth-primary[aria-disabled=true] {
+body:is(.password-reset-request, .password-reset-completion) #box-pub-noheader #box-login .sp-auth-primary[aria-disabled=true] {
   cursor: wait;
 }
 
