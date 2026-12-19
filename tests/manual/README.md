@@ -28,10 +28,13 @@ managed Public Links grid and View Link. The probe creates a synthetic
 link, switches to German and checks both themes at 1440 and 320 CSS
 pixels. It blocks public visits and fails if any are attempted.
 
-Use `SP_UI_TIER=B`, `SP_UI_MANUAL_CHECKS=1` and
+Use `SP_UI_TIER=B`, `SP_UI_MANUAL_CHECKS=1`, `SP_UI_LOCAL_TRACE=0` and
 `SP_UI_SPECS=userMetadata.manual.spec.ts` to check the restricted fixture's
-read-only Email and Details in View User. The check switches tabs in both
-themes at 1440 and 320 CSS pixels without submitting the form.
+read-only fields and Details in View User. Before and after switching tabs,
+the check copies Name and Login, verifies that empty Email and Notes leave
+the clipboard unchanged, and checks that typing cannot replace the values.
+It uses the disposable Chromium clipboard and clears it afterward. It runs
+in both themes at 1440 and 320 CSS pixels without submitting the form.
 
 Use `SP_UI_TIER=WRITE`, `SP_UI_MANUAL_CHECKS=1` and
 `SP_UI_SPECS=toastPlacement.manual.spec.ts` for toast placement and pointer
