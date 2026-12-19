@@ -7818,11 +7818,17 @@ msgstr "ユーザーのマスターパスワード更新日時 (UTC)"
 msgid "PHP script owner"
 msgstr "PHP スクリプトの所有者"
 
-msgid "Failed attempts / limit"
-msgstr "失敗回数 / 上限"
+msgid "Failed attempts"
+msgstr "失敗回数"
 
-msgid "Incomplete configuration"
-msgstr "設定が不完全です"
+msgid "Attempt limit"
+msgstr "試行回数の上限"
+
+msgid "Cannot verify status without both dates"
+msgstr "両方の日付がないため、状態を確認できません"
+
+msgid "Cannot verify status without the failed attempt count"
+msgstr "失敗回数が不明なため、状態を確認できません"
 
 msgid "Clear event log"
 msgstr "イベントログを消去"

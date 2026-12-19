@@ -8021,11 +8021,17 @@ msgstr "Обновление мастер-пароля пользователя 
 msgid "PHP script owner"
 msgstr "Владелец PHP-скрипта"
 
-msgid "Failed attempts / limit"
-msgstr "Неудачные попытки / лимит"
+msgid "Failed attempts"
+msgstr "Неудачные попытки"
 
-msgid "Incomplete configuration"
-msgstr "Неполная конфигурация"
+msgid "Attempt limit"
+msgstr "Лимит попыток"
+
+msgid "Cannot verify status without both dates"
+msgstr "Невозможно проверить статус без обеих дат"
+
+msgid "Cannot verify status without the failed attempt count"
+msgstr "Невозможно проверить статус без количества неудачных попыток"
 
 msgid "Clear event log"
 msgstr "Очистить журнал событий"

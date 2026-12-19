@@ -52,8 +52,10 @@ if ($tempMasterPassTime <= 0 && $tempMasterMaxTime <= 0) {
     $validUntilStatus = ['text' => __('Expired (maximum attempts reached)'), 'tone' => 'error'];
 } elseif ($tempMasterMaxTime > 0 && time() >= $tempMasterMaxTime) {
     $validUntilStatus = ['text' => __('Expired'), 'tone' => 'error'];
-} elseif ($tempMasterPassTime <= 0 || $tempMasterMaxTime <= 0 || $attemptsCount === null) {
-    $validUntilStatus = ['text' => __('Incomplete configuration'), 'tone' => 'error'];
+} elseif ($tempMasterPassTime <= 0 || $tempMasterMaxTime <= 0) {
+    $validUntilStatus = ['text' => __('Cannot verify status without both dates'), 'tone' => 'error'];
+} elseif ($attemptsCount === null) {
+    $validUntilStatus = ['text' => __('Cannot verify status without the failed attempt count'), 'tone' => 'error'];
 } else {
     $validUntilStatus = ['text' => __('Active'), 'tone' => 'success'];
 }
@@ -106,8 +108,12 @@ $ui->info([
         'status' => $validUntilStatus,
     ],
     [
-        'label' => __('Failed attempts / limit'),
-        'value' => ($attemptsCount ?? __('Unavailable')) . '/' . TemporaryMasterPassService::MAX_ATTEMPTS,
+        'label' => __('Failed attempts'),
+        'value' => $attemptsCount ?? __('Unavailable'),
+    ],
+    [
+        'label' => __('Attempt limit'),
+        'value' => TemporaryMasterPassService::MAX_ATTEMPTS,
     ],
 ]);
 $ui->groupEnd();

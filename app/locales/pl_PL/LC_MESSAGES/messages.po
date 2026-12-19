@@ -7979,11 +7979,17 @@ msgstr "Aktualizacja hasła głównego użytkownika (UTC)"
 msgid "PHP script owner"
 msgstr "Właściciel skryptu PHP"
 
-msgid "Failed attempts / limit"
-msgstr "Nieudane próby / limit"
+msgid "Failed attempts"
+msgstr "Nieudane próby"
 
-msgid "Incomplete configuration"
-msgstr "Niepełna konfiguracja"
+msgid "Attempt limit"
+msgstr "Limit prób"
+
+msgid "Cannot verify status without both dates"
+msgstr "Nie można sprawdzić stanu bez obu dat"
+
+msgid "Cannot verify status without the failed attempt count"
+msgstr "Nie można sprawdzić stanu bez liczby nieudanych prób"
 
 msgid "Clear event log"
 msgstr "Wyczyść dziennik zdarzeń"

@@ -17,18 +17,23 @@ test('configuration metadata remains readable in both themes', async ({ sessionP
     await expect(page.locator('body.sp-app')).toHaveCSS('color-scheme', mode);
     for (const size of [{ width: 1440, height: 900 }, { width: 320, height: 700 }]) {
       await page.setViewportSize(size);
-      for (const [name, label] of [['Information', 'PHP script owner'], ['Encryption', 'Failed attempts / limit']]) {
+      for (const [name, label] of [['Information', 'PHP script owner'], ['Encryption', 'Failed attempts']]) {
         await page.getByRole('tab', { name, exact: true }).click();
         const panel = page.getByRole('tabpanel', { name, exact: true });
         const term = panel.locator('dt').filter({ hasText: label });
         const value = term.locator('xpath=following-sibling::dd[1]');
         await expect(term).toBeVisible();
         expect(await value.evaluate(el => !!el.textContent?.trim())).toBe(true);
+        const cells = [term, value];
         if (name === 'Encryption') {
-          await expect(value).toHaveText('Unavailable/50');
+          await expect(value).toHaveText('Unavailable');
+          const limit = panel.locator('dt').filter({ hasText: /^Attempt limit$/ });
+          const maximum = limit.locator('xpath=following-sibling::dd[1]');
+          await expect(maximum).toHaveText('50');
+          cells.push(limit, maximum);
           await expect(panel.locator('#encryption-temporary')).toContainText('Not generated');
         }
-        for (const cell of [term, value]) {
+        for (const cell of cells) {
           await cell.scrollIntoViewIfNeeded();
           expect(await cell.evaluate(el => {
             const rect = el.getBoundingClientRect();

@@ -7846,11 +7846,17 @@ msgstr "Masterpasswort des Benutzers aktualisiert (UTC)"
 msgid "PHP script owner"
 msgstr "Eigentümer des PHP-Skripts"
 
-msgid "Failed attempts / limit"
-msgstr "Fehlversuche / Limit"
+msgid "Failed attempts"
+msgstr "Fehlversuche"
 
-msgid "Incomplete configuration"
-msgstr "Unvollständige Konfiguration"
+msgid "Attempt limit"
+msgstr "Maximale Anzahl an Versuchen"
+
+msgid "Cannot verify status without both dates"
+msgstr "Ohne beide Datumsangaben lässt sich der Status nicht prüfen"
+
+msgid "Cannot verify status without the failed attempt count"
+msgstr "Ohne die Anzahl der Fehlversuche lässt sich der Status nicht prüfen"
 
 msgid "Clear event log"
 msgstr "Ereignisprotokoll leeren"

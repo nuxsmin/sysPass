@@ -7800,11 +7800,17 @@ msgstr "Hoofdwachtwoord van gebruiker bijgewerkt (UTC)"
 msgid "PHP script owner"
 msgstr "Eigenaar van het PHP-script"
 
-msgid "Failed attempts / limit"
-msgstr "Mislukte pogingen / limiet"
+msgid "Failed attempts"
+msgstr "Mislukte pogingen"
 
-msgid "Incomplete configuration"
-msgstr "Onvolledige configuratie"
+msgid "Attempt limit"
+msgstr "Maximumaantal pogingen"
+
+msgid "Cannot verify status without both dates"
+msgstr "Zonder beide datums kan de status niet worden gecontroleerd"
+
+msgid "Cannot verify status without the failed attempt count"
+msgstr "Zonder het aantal mislukte pogingen kan de status niet worden gecontroleerd"
 
 msgid "Clear event log"
 msgstr "Gebeurtenislogboek wissen"

@@ -8812,11 +8812,17 @@ msgstr "Actualización de la clave maestra del usuario (UTC)"
 msgid "PHP script owner"
 msgstr "Propietario del script PHP"
 
-msgid "Failed attempts / limit"
-msgstr "Intentos fallidos / límite"
+msgid "Failed attempts"
+msgstr "Intentos fallidos"
 
-msgid "Incomplete configuration"
-msgstr "Configuración incompleta"
+msgid "Attempt limit"
+msgstr "Límite de intentos"
+
+msgid "Cannot verify status without both dates"
+msgstr "No se puede verificar el estado sin ambas fechas"
+
+msgid "Cannot verify status without the failed attempt count"
+msgstr "No se puede verificar el estado sin el número de intentos fallidos"
 
 msgid "Clear event log"
 msgstr "Vaciar el registro de eventos"

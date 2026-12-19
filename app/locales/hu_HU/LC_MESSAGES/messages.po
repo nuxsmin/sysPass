@@ -8067,11 +8067,17 @@ msgstr "A felhasználó mesterjelszavának frissítése (UTC)"
 msgid "PHP script owner"
 msgstr "A PHP-szkript tulajdonosa"
 
-msgid "Failed attempts / limit"
-msgstr "Sikertelen próbálkozások / korlát"
+msgid "Failed attempts"
+msgstr "Sikertelen próbálkozások"
 
-msgid "Incomplete configuration"
-msgstr "Hiányos konfiguráció"
+msgid "Attempt limit"
+msgstr "Próbálkozások maximális száma"
+
+msgid "Cannot verify status without both dates"
+msgstr "Mindkét dátum szükséges az állapot ellenőrzéséhez"
+
+msgid "Cannot verify status without the failed attempt count"
+msgstr "Az állapot ellenőrzéséhez szükség van a sikertelen próbálkozások számára"
 
 msgid "Clear event log"
 msgstr "Eseménynapló ürítése"

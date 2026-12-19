@@ -7914,11 +7914,17 @@ msgstr "Mise à jour du mot de passe maître de l’utilisateur (UTC)"
 msgid "PHP script owner"
 msgstr "Propriétaire du script PHP"
 
-msgid "Failed attempts / limit"
-msgstr "Tentatives échouées / limite"
+msgid "Failed attempts"
+msgstr "Tentatives échouées"
 
-msgid "Incomplete configuration"
-msgstr "Configuration incomplète"
+msgid "Attempt limit"
+msgstr "Limite de tentatives"
+
+msgid "Cannot verify status without both dates"
+msgstr "Impossible de vérifier l’état sans les deux dates"
+
+msgid "Cannot verify status without the failed attempt count"
+msgstr "Impossible de vérifier l’état sans le nombre de tentatives échouées"
 
 msgid "Clear event log"
 msgstr "Vider le journal des événements"

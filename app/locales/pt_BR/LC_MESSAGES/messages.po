@@ -7424,11 +7424,17 @@ msgstr "Atualização da senha mestra do usuário (UTC)"
 msgid "PHP script owner"
 msgstr "Proprietário do script PHP"
 
-msgid "Failed attempts / limit"
-msgstr "Tentativas com falha / limite"
+msgid "Failed attempts"
+msgstr "Tentativas com falha"
 
-msgid "Incomplete configuration"
-msgstr "Configuração incompleta"
+msgid "Attempt limit"
+msgstr "Limite de tentativas"
+
+msgid "Cannot verify status without both dates"
+msgstr "Não é possível verificar o status sem as duas datas"
+
+msgid "Cannot verify status without the failed attempt count"
+msgstr "Não é possível verificar o status sem o número de tentativas com falha"
 
 msgid "Clear event log"
 msgstr "Limpar o registro de eventos"

@@ -7366,11 +7366,17 @@ msgstr "Actualització de la clau mestra de l’usuari (UTC)"
 msgid "PHP script owner"
 msgstr "Propietari de l’script PHP"
 
-msgid "Failed attempts / limit"
-msgstr "Intents fallits / límit"
+msgid "Failed attempts"
+msgstr "Intents fallits"
 
-msgid "Incomplete configuration"
-msgstr "Configuració incompleta"
+msgid "Attempt limit"
+msgstr "Límit d’intents"
+
+msgid "Cannot verify status without both dates"
+msgstr "No es pot verificar l’estat sense totes dues dates"
+
+msgid "Cannot verify status without the failed attempt count"
+msgstr "No es pot verificar l’estat sense el nombre d’intents fallits"
 
 msgid "Clear event log"
 msgstr "Buida el registre d’esdeveniments"

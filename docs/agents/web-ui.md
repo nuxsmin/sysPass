@@ -478,9 +478,11 @@ log, application administrator privileges and a non-demo instance.
 
 **PHP script owner** identifies the owner reported by PHP. Show **Unavailable**
 for an empty lookup and keep the demo mask. In Configuration → Encryption,
-**Failed attempts / limit** preserves a stored zero and shows **Unavailable**
-for a missing count. Keep the limit visible. A future expiry alone cannot
-establish **Active** when the creation time or failure count is missing.
+show **Failed attempts** and **Attempt limit** on separate rows. Preserve
+a stored zero and show **Unavailable** for a missing count. Keep the limit
+visible in either case. When the status cannot be verified, identify the
+missing dates or failed attempt count. Known expiry and exhaustion take
+precedence over that warning.
 
 In LDAP, Test Connection uses the saved settings. The Group field accepts a
 full group DN or a short name that identifies one group within the configured

@@ -233,7 +233,8 @@ class IndexControllerTest extends IntegrationTestCase
             $crawler->filterXPath('//*[@id="frmTempMasterPass"]')->attr('data-key-hint')
         );
         self::assertStringContainsString('Generar clave temporal', $crawler->filterXPath('//button[@form="frmTempMasterPass"]')->text());
-        self::assertStringContainsString('Intentos fallidos / límite', $crawler->text());
+        self::assertSame('50', $crawler->filterXPath('//dt[.="Límite de intentos"]/following-sibling::dd[1]')->text());
+        self::assertCount(1, $crawler->filterXPath('//dt[.="Intentos fallidos"]'));
     }
 
     /**
@@ -395,26 +396,28 @@ class IndexControllerTest extends IntegrationTestCase
         self::assertNotNull($uncreated->filterXPath('//select[@id="temporary_masterpass_group"]')->attr('disabled'));
         self::assertNull($uncreated->filterXPath('//button[@form="frmTempMasterPass"]')->attr('disabled'));
 
-        $counter = '//dt[normalize-space(.)="Failed attempts / limit"]/following-sibling::dd[1]';
+        $counter = '//dt[normalize-space(.)="Failed attempts"]/following-sibling::dd[1]';
         $missing = $renderEncryption(time() - 60, time() + 3600, null);
-        self::assertStringContainsString('Incomplete configuration', $missing->text());
+        self::assertStringContainsString('Cannot verify status without the failed attempt count', $missing->text());
         self::assertStringNotContainsString('Active', $missing->text());
-        self::assertSame('Unavailable/50', $missing->filterXPath($counter)->text());
-        self::assertSame('0/50', $uncreated->filterXPath($counter)->text());
+        self::assertSame('Unavailable', $missing->filterXPath($counter)->text());
+        $limit = '//dt[normalize-space(.)="Attempt limit"]/following-sibling::dd[1]';
+        self::assertSame('50', $missing->filterXPath($limit)->text());
+        self::assertSame('0', $uncreated->filterXPath($counter)->text());
         $absent = $renderEncryption(0, 0, null);
         self::assertSame(2, substr_count($absent->text(), 'Not generated'));
-        self::assertSame('Unavailable/50', $absent->filterXPath($counter)->text());
+        self::assertSame('Unavailable', $absent->filterXPath($counter)->text());
         foreach ([$renderEncryption(0, time() + 3600, 0), $renderEncryption(time() - 60, 0, 3)] as $partial) {
-            self::assertStringContainsString('Incomplete configuration', $partial->text());
+            self::assertStringContainsString('Cannot verify status without both dates', $partial->text());
             self::assertStringNotContainsString('Active', $partial->text());
         }
         $unused = $renderEncryption(time() - 60, time() + 3600, 0);
-        self::assertSame('0/50', $unused->filterXPath($counter)->text());
+        self::assertSame('0', $unused->filterXPath($counter)->text());
         self::assertStringContainsString('Active', $unused->text());
         self::assertStringContainsString('Expired', $renderEncryption(time() - 60, time(), null)->text());
 
         $active = $renderEncryption(time() - 60, time() + 3600, 1);
-        self::assertSame('1/50', $active->filterXPath($counter)->text());
+        self::assertSame('1', $active->filterXPath($counter)->text());
         self::assertCount(
             1,
             $active->filterXPath('//span[contains(@class,"sp-cfg-status--success")][contains(.,"Active")]')
@@ -431,7 +434,8 @@ class IndexControllerTest extends IntegrationTestCase
             time() + 3600,
             \SP\Domain\Crypt\Ports\TemporaryMasterPassService::MAX_ATTEMPTS
         );
-        self::assertSame('50/50', $exhausted->filterXPath($counter)->text());
+        self::assertSame('50', $exhausted->filterXPath($counter)->text());
+        self::assertSame('50', $exhausted->filterXPath($limit)->text());
         self::assertCount(
             1,
             $exhausted->filterXPath(

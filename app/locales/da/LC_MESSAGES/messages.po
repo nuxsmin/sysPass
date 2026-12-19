@@ -7871,11 +7871,17 @@ msgstr "Brugerens hovedkodeord opdateret (UTC)"
 msgid "PHP script owner"
 msgstr "PHP-scriptets ejer"
 
-msgid "Failed attempts / limit"
-msgstr "Mislykkede forsøg / grænse"
+msgid "Failed attempts"
+msgstr "Mislykkede forsøg"
 
-msgid "Incomplete configuration"
-msgstr "Ufuldstændig konfiguration"
+msgid "Attempt limit"
+msgstr "Grænse for forsøg"
+
+msgid "Cannot verify status without both dates"
+msgstr "Status kan ikke bekræftes uden begge datoer"
+
+msgid "Cannot verify status without the failed attempt count"
+msgstr "Status kan ikke bekræftes uden antallet af mislykkede forsøg"
 
 msgid "Clear event log"
 msgstr "Ryd hændelseslog"

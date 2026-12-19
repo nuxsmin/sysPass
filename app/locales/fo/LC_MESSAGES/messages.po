@@ -7720,11 +7720,17 @@ msgstr "Yvirloyniorð brúkarans dagført (UTC)"
 msgid "PHP script owner"
 msgstr "Eigari av PHP-skriptinum"
 
-msgid "Failed attempts / limit"
-msgstr "Miseydnaðar royndir / mark"
+msgid "Failed attempts"
+msgstr "Miseydnaðar royndir"
 
-msgid "Incomplete configuration"
-msgstr "Ófullfíggjað uppseting"
+msgid "Attempt limit"
+msgstr "Mark fyri royndir"
+
+msgid "Cannot verify status without both dates"
+msgstr "Støðan kann ikki váttast uttan báðar dagfestingarnar"
+
+msgid "Cannot verify status without the failed attempt count"
+msgstr "Støðan kann ikki váttast uttan talið á miseydnaðum royndum"
 
 msgid "Clear event log"
 msgstr "Rudda hendingarskránna"
