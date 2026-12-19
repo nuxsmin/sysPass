@@ -33,7 +33,6 @@ use Psr\Container\NotFoundExceptionInterface;
 use SP\Domain\Database\Dtos\QueryResult;
 use SP\Domain\Security\Ports\EventlogService;
 use SP\Domain\Security\Ports\TrackService;
-use SP\Tests\BodyChecker;
 use SP\Tests\IntegrationTestCase;
 
 /**
@@ -52,7 +51,6 @@ final class SecurityManagerTest extends IntegrationTestCase
     }
 
     #[Test]
-    #[BodyChecker('outputCheckerIndex')]
     public function index(): void
     {
         $eventlog = $this->createStub(EventlogService::class);
@@ -69,12 +67,18 @@ final class SecurityManagerTest extends IntegrationTestCase
             ]
         );
 
-        IntegrationTestCase::runApp($container);
-    }
+        ob_start();
+        try {
+            IntegrationTestCase::runApp($container);
+            $output = ob_get_contents();
+        } finally {
+            ob_end_clean();
+        }
 
-    private function outputCheckerIndex(string $output): void
-    {
         self::assertStringContainsString('tblEventLog', $output);
         self::assertStringContainsString('tblTracks', $output);
+        self::assertStringNotContainsString('mdl-data-table--selectable', $output);
+        self::assertStringContainsString('aria-label="Clear event log"', $output);
+        self::assertStringContainsString('aria-label="Clear all tracks"', $output);
     }
 }

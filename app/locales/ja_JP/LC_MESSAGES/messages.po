@@ -7823,3 +7823,15 @@ msgstr "失敗回数 / 上限"
 
 msgid "Incomplete configuration"
 msgstr "設定が不完全です"
+
+msgid "Clear event log"
+msgstr "イベントログを消去"
+
+msgid "Clear all tracks"
+msgstr "すべてのトラックを消去"
+
+msgid "Clear the entire event log, including entries hidden by filters? Valid offline TOTP reset receipts are kept."
+msgstr "フィルターで非表示になっている項目を含め、イベントログ全体を消去しますか？ オフラインでの TOTP リセットの有効な証明書は保持されます。"
+
+msgid "Clear all tracks, including those hidden by filters?"
+msgstr "フィルターで非表示になっているトラックを含め、すべてのトラックを消去しますか？"

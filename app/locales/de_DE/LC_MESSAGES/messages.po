@@ -7851,3 +7851,15 @@ msgstr "Fehlversuche / Limit"
 
 msgid "Incomplete configuration"
 msgstr "Unvollständige Konfiguration"
+
+msgid "Clear event log"
+msgstr "Ereignisprotokoll leeren"
+
+msgid "Clear all tracks"
+msgstr "Alle Tracks löschen"
+
+msgid "Clear the entire event log, including entries hidden by filters? Valid offline TOTP reset receipts are kept."
+msgstr "Das gesamte Ereignisprotokoll einschließlich der durch Filter ausgeblendeten Einträge leeren? Gültige Belege für Offline-TOTP-Zurücksetzungen bleiben erhalten."
+
+msgid "Clear all tracks, including those hidden by filters?"
+msgstr "Alle Tracks einschließlich der durch Filter ausgeblendeten löschen?"

@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -214,8 +214,8 @@ final class EventlogGrid extends GridBase
         $gridAction->setId(AclActionsInterface::EVENTLOG_CLEAR);
         $gridAction->setType(DataGridActionType::MENUBAR_ITEM);
         $gridAction->setSkip(true);
-        $gridAction->setName(__('Clear the event log out'));
-        $gridAction->setTitle(__('Clear the event log out'));
+        $gridAction->setName(__('Clear event log'));
+        $gridAction->setTitle(__('Clear event log'));
         $gridAction->setIcon($this->icons->clear());
         $gridAction->setOnClickFunction('eventlog/clear');
         $gridAction->addData(

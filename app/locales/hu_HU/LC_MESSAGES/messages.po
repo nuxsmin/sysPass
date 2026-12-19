@@ -8072,3 +8072,15 @@ msgstr "Sikertelen próbálkozások / korlát"
 
 msgid "Incomplete configuration"
 msgstr "Hiányos konfiguráció"
+
+msgid "Clear event log"
+msgstr "Eseménynapló ürítése"
+
+msgid "Clear all tracks"
+msgstr "Összes nyom törlése"
+
+msgid "Clear the entire event log, including entries hidden by filters? Valid offline TOTP reset receipts are kept."
+msgstr "Kiüríti a teljes eseménynaplót, beleértve a szűrők által elrejtett bejegyzéseket is? Az offline TOTP-visszaállítás érvényes bizonylatai megmaradnak."
+
+msgid "Clear all tracks, including those hidden by filters?"
+msgstr "Törli az összes nyomot, beleértve a szűrők által elrejtetteket is?"

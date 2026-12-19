@@ -278,6 +278,41 @@ function makeForm(dataMap) {
     return element;
 }
 
+for (const [area, key, label] of [["eventlog", 20, "Clear event log"], ["track", 71, "Clear all tracks"]]) {
+    test(area + " Clear cancels silently and only posts after confirmation", function () {
+        const {actions, record} = setup({activeTab: {"tab-route": "securityManager/index", "tab-index": 0}});
+        const button = makeElement({"action-route": area + "/clear"});
+        button.attr("aria-label", label);
+        button[0] = {
+            focus() {
+                globalThis.document.activeElement = this;
+            }
+        };
+        const show = globalThis.mdlDialog().show;
+        globalThis.mdlDialog = () => ({
+            show(options) {
+                assert.equal(globalThis.document.activeElement, button[0]);
+                show(options);
+            }
+        });
+        sysPassApp.config.LANG[key] = "Scope for " + area;
+        actions[area].clear(button);
+        const dialog = record.dialogs[0];
+        dialog.negative.onClick?.({preventDefault() {}});
+        assert.deepEqual(record.errors, []);
+        assert.equal(record.calls.length, 0);
+        assert.equal(dialog.confirmation, true);
+        assert.equal(dialog.title, label);
+        assert.equal(dialog.text, sysPassApp.config.LANG[key]);
+        assert.equal(dialog.positive.title, label);
+        actions[area].clear(button);
+        record.dialogs[1].positive.onClick({preventDefault() {}});
+        assert.equal(record.calls.length, 1);
+        assert.equal(record.calls[0].opts.method, "post");
+        assert.ok(record.calls[0].opts.url.endsWith("?r=" + area + "/clear"));
+    });
+}
+
 test("processed recovery requests replace the form with one accessible confirmation", function () {
     for (const [status, delayedFocus] of [[0, "submit"], [1, "initialReturn"], [2, "footer"]]) {
         const {actions, record} = setup();

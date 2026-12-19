@@ -7984,3 +7984,15 @@ msgstr "Nieudane próby / limit"
 
 msgid "Incomplete configuration"
 msgstr "Niepełna konfiguracja"
+
+msgid "Clear event log"
+msgstr "Wyczyść dziennik zdarzeń"
+
+msgid "Clear all tracks"
+msgstr "Usuń wszystkie ślady"
+
+msgid "Clear the entire event log, including entries hidden by filters? Valid offline TOTP reset receipts are kept."
+msgstr "Wyczyścić cały dziennik zdarzeń, w tym wpisy ukryte przez filtry? Ważne potwierdzenia resetowania TOTP w trybie offline zostaną zachowane."
+
+msgid "Clear all tracks, including those hidden by filters?"
+msgstr "Usunąć wszystkie ślady, w tym te ukryte przez filtry?"

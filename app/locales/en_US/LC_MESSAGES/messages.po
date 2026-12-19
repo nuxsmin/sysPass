@@ -7899,3 +7899,15 @@ msgstr "Failed attempts / limit"
 
 msgid "Incomplete configuration"
 msgstr "Incomplete configuration"
+
+msgid "Clear event log"
+msgstr "Clear event log"
+
+msgid "Clear all tracks"
+msgstr "Clear all tracks"
+
+msgid "Clear the entire event log, including entries hidden by filters? Valid offline TOTP reset receipts are kept."
+msgstr "Clear the entire event log, including entries hidden by filters? Valid offline TOTP reset receipts are kept."
+
+msgid "Clear all tracks, including those hidden by filters?"
+msgstr "Clear all tracks, including those hidden by filters?"

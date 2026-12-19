@@ -8817,3 +8817,15 @@ msgstr "Intentos fallidos / límite"
 
 msgid "Incomplete configuration"
 msgstr "Configuración incompleta"
+
+msgid "Clear event log"
+msgstr "Vaciar el registro de eventos"
+
+msgid "Clear all tracks"
+msgstr "Borrar todos los tracks"
+
+msgid "Clear the entire event log, including entries hidden by filters? Valid offline TOTP reset receipts are kept."
+msgstr "¿Vaciar todo el registro de eventos, incluidas las entradas ocultas por los filtros? Se conservan los comprobantes válidos de restablecimiento de TOTP sin conexión."
+
+msgid "Clear all tracks, including those hidden by filters?"
+msgstr "¿Borrar todos los tracks, incluidos los ocultos por los filtros?"

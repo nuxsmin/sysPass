@@ -7371,3 +7371,15 @@ msgstr "Intents fallits / límit"
 
 msgid "Incomplete configuration"
 msgstr "Configuració incompleta"
+
+msgid "Clear event log"
+msgstr "Buida el registre d’esdeveniments"
+
+msgid "Clear all tracks"
+msgstr "Esborra tots els rastres"
+
+msgid "Clear the entire event log, including entries hidden by filters? Valid offline TOTP reset receipts are kept."
+msgstr "Voleu buidar tot el registre d’esdeveniments, incloses les entrades ocultes pels filtres? Es conserven els comprovants vàlids de restabliment de TOTP fora de línia."
+
+msgid "Clear all tracks, including those hidden by filters?"
+msgstr "Voleu esborrar tots els rastres, inclosos els ocults pels filtres?"

@@ -65,6 +65,7 @@ final class TrackTest extends IntegrationTestCase
 
         self::assertSame('OK', $response['status']);
         $grid = new Crawler($response['data']['html']);
+        self::assertCount(0, $grid->filterXPath('//table[contains(@class, "mdl-data-table--selectable")]'));
         $cell = $grid->filterXPath('//tbody/tr[@data-item-id="81"]/td[3]');
         self::assertSame($source, $cell->text());
         self::assertCount(0, $cell->children());

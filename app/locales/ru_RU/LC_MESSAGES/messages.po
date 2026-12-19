@@ -8026,3 +8026,15 @@ msgstr "Неудачные попытки / лимит"
 
 msgid "Incomplete configuration"
 msgstr "Неполная конфигурация"
+
+msgid "Clear event log"
+msgstr "Очистить журнал событий"
+
+msgid "Clear all tracks"
+msgstr "Удалить все треки"
+
+msgid "Clear the entire event log, including entries hidden by filters? Valid offline TOTP reset receipts are kept."
+msgstr "Очистить весь журнал событий, включая записи, скрытые фильтрами? Действительные подтверждения автономного сброса TOTP сохранятся."
+
+msgid "Clear all tracks, including those hidden by filters?"
+msgstr "Удалить все треки, включая скрытые фильтрами?"

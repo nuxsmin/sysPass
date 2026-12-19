@@ -213,8 +213,8 @@ final class TrackGrid extends GridBase
         $gridAction->setId(AclActionsInterface::TRACK_CLEAR);
         $gridAction->setType(DataGridActionType::MENUBAR_ITEM);
         $gridAction->setSkip(true);
-        $gridAction->setName(__('Clear'));
-        $gridAction->setTitle(__('Clear'));
+        $gridAction->setName(__('Clear all tracks'));
+        $gridAction->setTitle(__('Clear all tracks'));
         $gridAction->setIcon($this->icons->clear());
         $gridAction->setOnClickFunction('track/clear');
         $gridAction->addData(

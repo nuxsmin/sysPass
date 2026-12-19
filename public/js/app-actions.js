@@ -2787,6 +2787,19 @@ sysPass.Actions = function (log) {
         }
     };
 
+    function confirmAuditClear($obj, message) {
+        const label = $obj.attr("aria-label");
+        // MDL blurs on mouseup. Give the native dialog an opener to restore on close.
+        $obj[0].focus({preventScroll: true});
+        mdlDialog().show({
+            confirmation: true,
+            title: label,
+            text: message,
+            negative: {title: sysPassApp.config.LANG[44]},
+            positive: {title: label, onClick: () => tabs.save($obj)}
+        });
+    }
+
     /**
      * Objeto con acciones sobre el registro de eventos
      *
@@ -2794,27 +2807,7 @@ sysPass.Actions = function (log) {
      */
     const eventlog = {
         clear: function ($obj) {
-            const atext = "<div id=\"alert\"><p id=\"alert-text\">" + sysPassApp.config.LANG[20] + "</p></div>";
-
-            mdlDialog().show({
-                text: atext,
-                negative: {
-                    title: sysPassApp.config.LANG[44],
-                    onClick: function (e) {
-                        e.preventDefault();
-
-                        sysPassApp.msg.error(sysPassApp.config.LANG[44]);
-                    }
-                },
-                positive: {
-                    title: sysPassApp.config.LANG[43],
-                    onClick: function (e) {
-                        e.preventDefault();
-
-                        tabs.save($obj);
-                    }
-                }
-            });
+            confirmAuditClear($obj, sysPassApp.config.LANG[20]);
         },
         refresh: function ($obj) {
             $('#' + $obj.data("action-form")).submit();
@@ -3497,29 +3490,7 @@ sysPass.Actions = function (log) {
             });
         },
         clear: function ($obj) {
-            log.info("track:clear");
-
-            const atext = "<div id=\"alert\"><p id=\"alert-text\">" + sysPassApp.config.LANG[71] + "</p></div>";
-
-            mdlDialog().show({
-                text: atext,
-                negative: {
-                    title: sysPassApp.config.LANG[44],
-                    onClick: function (e) {
-                        e.preventDefault();
-
-                        sysPassApp.msg.error(sysPassApp.config.LANG[44]);
-                    }
-                },
-                positive: {
-                    title: sysPassApp.config.LANG[43],
-                    onClick: function (e) {
-                        e.preventDefault();
-
-                        tabs.save($obj);
-                    }
-                }
-            });
+            confirmAuditClear($obj, sysPassApp.config.LANG[71]);
         },
         refresh: function ($obj) {
             $('#' + $obj.data("action-form")).submit();

@@ -400,6 +400,13 @@ Administrative grids show **Results: 0** without a page number or navigation
 buttons when a search returns no rows. A submitted filter still shows
 **Filter ON**. Populated results retain their range and page navigation.
 
+Event Log and Tracks omit row selection on initial load and after grid
+updates. **Clear event log** and **Clear all tracks** open a confirmation
+that includes rows hidden by filters. Event Log keeps valid offline TOTP
+reset receipts. **Cancel** and Escape close the dialog and return focus
+to the Clear button that opened it, without a request or error toast.
+**Unlock** still acts on a single track.
+
 In the account history management grid, **Restore** opens the shared
 confirmation dialog for the selected revision. **Cancel** closes the dialog
 and leaves the live account unchanged. A successful Restore refreshes the

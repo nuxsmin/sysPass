@@ -7429,3 +7429,15 @@ msgstr "Tentativas com falha / limite"
 
 msgid "Incomplete configuration"
 msgstr "Configuração incompleta"
+
+msgid "Clear event log"
+msgstr "Limpar o registro de eventos"
+
+msgid "Clear all tracks"
+msgstr "Apagar todos os rastros"
+
+msgid "Clear the entire event log, including entries hidden by filters? Valid offline TOTP reset receipts are kept."
+msgstr "Limpar todo o registro de eventos, incluindo as entradas ocultas pelos filtros? Os comprovantes válidos de redefinição de TOTP offline serão mantidos."
+
+msgid "Clear all tracks, including those hidden by filters?"
+msgstr "Apagar todos os rastros, incluindo os ocultos pelos filtros?"

@@ -7725,3 +7725,15 @@ msgstr "Miseydnaðar royndir / mark"
 
 msgid "Incomplete configuration"
 msgstr "Ófullfíggjað uppseting"
+
+msgid "Clear event log"
+msgstr "Rudda hendingarskránna"
+
+msgid "Clear all tracks"
+msgstr "Strika øll spor"
+
+msgid "Clear the entire event log, including entries hidden by filters? Valid offline TOTP reset receipts are kept."
+msgstr "Vilt tú rudda alla hendingarskránna, eisini tær skrásetingar, sum síur fjala? Gildar kvittanir fyri endurstilling av TOTP uttan netsamband verða varðveittar."
+
+msgid "Clear all tracks, including those hidden by filters?"
+msgstr "Vilt tú strika øll spor, eisini tey, sum síur fjala?"

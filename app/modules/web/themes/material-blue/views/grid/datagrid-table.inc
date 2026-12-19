@@ -19,9 +19,10 @@ if (!isset($data)) {
     $data = $_getvar('data');
 }
 $hasStatus = isset($data->getRowAdditionTemplates()[DataGridInterface::ROW_SLOT_STATUS]);
+$selectable = !in_array($data->getId(), ['tblEventLog', 'tblTracks'], true);
 ?>
     <div class="sp-table-scroll" role="region" tabindex="0" aria-label="<?php echo __('Results'); ?>">
-        <table class="mdl-data-table mdl-js-data-table mdl-data-table--selectable table-responsive data-table<?= $hasStatus ? ' sp-table-with-status' : '' ?>"
+        <table class="mdl-data-table mdl-js-data-table<?= $selectable ? ' mdl-data-table--selectable' : '' ?> table-responsive data-table<?= $hasStatus ? ' sp-table-with-status' : '' ?>"
                data-select-all-label="<?php echo htmlspecialchars(__('Select all rows'), ENT_QUOTES); ?>"
                data-select-row-label="<?php echo htmlspecialchars(__('Select row'), ENT_QUOTES); ?>">
             <thead>

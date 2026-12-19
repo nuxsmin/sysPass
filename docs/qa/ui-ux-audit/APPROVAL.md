@@ -200,3 +200,14 @@ On 2026-12-19, the maintainer also approved the WP-OPT-06-01 corrections.
 Use **Unavailable** for null or empty owner and group names and for null
 or zero password dates on both routes. Preserve literal zero names,
 positive local timestamps, optional expiry, access checks and stored data.
+
+## Audit toolbar and selection
+
+On 2026-12-19, the maintainer approved WP-OPT-07-01 to remove unused
+selection from Event Log and Tracks, clarify the scope of Clear and
+suppress the error toast on Cancel. Keep authorization separate for
+private review. Preserve event identifiers, descriptions and retention.
+
+On 2026-12-19, the maintainer also approved restoring focus to the
+invoking Clear button after pointer cancellation in both grids and
+verifying the result in both themes. Authorization remains separate.

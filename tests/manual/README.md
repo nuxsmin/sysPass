@@ -16,6 +16,12 @@ TESTS_UI_ENABLED=true SP_UI_TIER=B SP_UI_MANUAL_CHECKS=1 \
 
 Set `SP_UI_CHROMIUM_EXECUTABLE` when using the documented local Chromium fallback.
 
+Use `SP_UI_TIER=B`, `SP_UI_MANUAL_CHECKS=1` and
+`SP_UI_SPECS=auditClearFocus.manual.spec.ts` to check Event Log and Tracks
+in both themes at 1440 and 390 CSS pixels. The check dismisses Clear with
+pointer Cancel and keyboard Escape, verifies focus and filter retention,
+and fails if either Clear request is sent.
+
 Use `SP_UI_TIER=B`, `SP_UI_MANUAL_CHECKS=1`, `SP_UI_LOCAL_TRACE=0` and
 `SP_UI_SPECS=wp-ui-04-view-link-lifetime.manual.spec.ts` to check the
 managed Public Links grid and View Link. The probe creates a synthetic

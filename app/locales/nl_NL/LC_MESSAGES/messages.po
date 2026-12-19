@@ -7805,3 +7805,15 @@ msgstr "Mislukte pogingen / limiet"
 
 msgid "Incomplete configuration"
 msgstr "Onvolledige configuratie"
+
+msgid "Clear event log"
+msgstr "Gebeurtenislogboek wissen"
+
+msgid "Clear all tracks"
+msgstr "Alle tracks wissen"
+
+msgid "Clear the entire event log, including entries hidden by filters? Valid offline TOTP reset receipts are kept."
+msgstr "Het volledige gebeurtenislogboek wissen, inclusief de vermeldingen die door filters zijn verborgen? Geldige bewijzen van offline TOTP-resets blijven bewaard."
+
+msgid "Clear all tracks, including those hidden by filters?"
+msgstr "Alle tracks wissen, inclusief de tracks die door filters zijn verborgen?"

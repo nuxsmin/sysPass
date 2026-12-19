@@ -7876,3 +7876,15 @@ msgstr "Mislykkede forsøg / grænse"
 
 msgid "Incomplete configuration"
 msgstr "Ufuldstændig konfiguration"
+
+msgid "Clear event log"
+msgstr "Ryd hændelseslog"
+
+msgid "Clear all tracks"
+msgstr "Ryd alle spor"
+
+msgid "Clear the entire event log, including entries hidden by filters? Valid offline TOTP reset receipts are kept."
+msgstr "Vil du rydde hele hændelsesloggen, også de poster, som filtre skjuler? Gyldige kvitteringer for offline nulstilling af TOTP bevares."
+
+msgid "Clear all tracks, including those hidden by filters?"
+msgstr "Vil du rydde alle spor, også dem, som filtre skjuler?"
