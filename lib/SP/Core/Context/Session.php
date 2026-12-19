@@ -91,6 +91,7 @@ class Session extends ContextBase implements SessionContext
             $this->setPendingKeyEnvelope(null);
             $this->setPendingUnlockRequired(false);
             $this->setContextKey('totpRecoveryProof', null);
+            $this->setContextKey('totpRecoveryNotice', null);
             $this->setTotpRecoveryCsrf(null);
             $this->setContextKey('totpDisableCsrf', null);
             $this->setContextKey('totpEnrollCsrf', null);
@@ -208,7 +209,20 @@ class Session extends ContextBase implements SessionContext
 
     public function setTotpRecoveryProof(?TotpMutationProof $proof): void
     {
+        // A new sign-in sets the notice. Discarding proof never resolves recovery.
+        $this->setContextKey('totpRecoveryNotice', $proof?->usedRecoveryCode() ?? $this->hasTotpRecoveryNotice());
         $this->setContextKey('totpRecoveryProof', $proof);
+    }
+
+    public function hasTotpRecoveryNotice(): bool
+    {
+        // Sessions opened before the notice had its own flag may still carry proof.
+        return $this->getContextKey('totpRecoveryNotice') ?? $this->getTotpRecoveryProof()?->usedRecoveryCode() ?? false;
+    }
+
+    public function clearTotpRecoveryNotice(): void
+    {
+        $this->setContextKey('totpRecoveryNotice', false);
     }
 
     public function getTotpDisableConfirmation(): ?TotpDisableConfirmation
@@ -304,7 +318,8 @@ class Session extends ContextBase implements SessionContext
     public function rotateTotpRecovery(string $oldBinding, string $newBinding, int $now): void
     {
         $proof = $this->getTotpRecoveryProof()?->afterSessionRotation($oldBinding, $newBinding, $now);
-        $this->setTotpRecoveryProof($proof);
+        $this->setContextKey('totpRecoveryNotice', $this->hasTotpRecoveryNotice());
+        $this->setContextKey('totpRecoveryProof', $proof);
         if ($proof === null) {
             $this->setTotpRecoveryCsrf(null);
         }

@@ -1296,6 +1296,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         self::assertSame('ERROR', $this->requestRecovery('post', ['action' => 'regenerate'], $reset, $dependencies)['status']);
         $prompt = $this->requestRecovery('post', $post, $reset, $dependencies);
         self::assertTrue($prompt['data']['regenerateCredentialsRequired'] ?? false, $prompt['description'] ?? '');
+        self::assertTrue($this->requestRecovery('get', [], $reset, $dependencies)['data']['usedRecoveryCode']);
         self::assertSame(0, $commits);
         self::assertContains('regenerate', $options['data']['actions']);
 
@@ -1335,6 +1336,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $issued = $this->requestRecovery('post', $post + $credentials, $reset, $dependencies);
         self::assertSame(['synthetic-new-code'], $issued['data']['codes']);
         self::assertSame(1, $commits);
+        self::assertFalse($this->requestRecovery('get', [], $reset, $dependencies)['data']['usedRecoveryCode']);
         $session = new Session();
         $session->initialize();
         self::assertTrue($session->isLoggedIn());
@@ -1452,6 +1454,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
             $result = $this->requestRecovery('get', [], $reset, $dependencies);
             self::assertNotSame($oldId, session_id());
             self::assertSame('OK', $result['status']);
+            self::assertTrue($result['data']['usedRecoveryCode']);
             if ($age === 180) {
                 self::assertContains('regenerate', $result['data']['actions']);
                 self::assertContains('confirm', $result['data']['actions']);
@@ -1497,7 +1500,9 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 ], $reset, $dependencies);
                 self::assertSame('OK', $confirmed['status']);
                 self::assertSame(['synthetic-replacement-code'], $confirmed['data']['codes']);
+                self::assertFalse($this->requestRecovery('get', [], $reset, $dependencies)['data']['usedRecoveryCode']);
             } else {
+                self::assertNotContains('start', $result['data']['actions']);
                 self::assertContains('regenerate', $result['data']['actions']);
                 self::assertNotContains('confirm', $result['data']['actions']);
                 self::assertNotSame($token, $result['data']['csrf']);
@@ -1512,6 +1517,19 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 ], $reset, $dependencies);
                 self::assertSame('ERROR', $expiredReplacement['status']);
                 self::assertSame(['retrySecurity' => true], $expiredReplacement['data']);
+            }
+
+            $shell = $this->dispatchResponse('index', $dependencies + ['webTotpRecoveryEnabled' => true]);
+            self::assertSame(200, $shell->code());
+            self::assertSame($age === 301, str_contains((string)$shell->body(), 'data-totp-recovery-notice'));
+            if ($age === 301) {
+                $session = new Session();
+                $session->initialize();
+                self::assertNull($session->getTotpRecoveryProof());
+                self::assertTrue($session->hasTotpRecoveryNotice());
+                $session->clearAuthentication();
+                self::assertFalse($session->hasTotpRecoveryNotice());
+                Session::close();
             }
         }
     }
@@ -3074,7 +3092,11 @@ final class PendingWebLoginTest extends IntegrationTestCase
 
     #[TestWith([true])]
     #[TestWith([false])]
-    public function testPreservedInactiveEnrollmentOffersActivationAndRequiresProofOfPossession(bool $browser): void
+    #[TestWith([false, true])]
+    public function testPreservedInactiveEnrollmentOffersActivationAndRequiresProofOfPossession(
+        bool $browser,
+        bool $recoveryLogin = false,
+    ): void
     {
         $_SERVER['SERVER_SOFTWARE'] ??= 'synthetic';
         $session = $this->beginPending(PendingLoginStep::Challenge);
@@ -3097,12 +3119,12 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $session->setSessionTimeout(600);
         $generation = bin2hex(random_bytes(16));
         $session->setTotpSessionGeneration($generation);
-        if ($browser) {
+        if ($browser || $recoveryLogin) {
             $now = time();
             $session->setTotpRecoveryProof(new TotpMutationProof(
                 TotpRecoveryVersion::initial(7),
                 hash('sha256', session_id()),
-                TotpMutationPurpose::PasswordAndAuthenticator,
+                $recoveryLogin ? TotpMutationPurpose::Recovery : TotpMutationPurpose::PasswordAndAuthenticator,
                 $now,
                 $now,
             ));
@@ -3200,6 +3222,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
             self::assertSame('OK', $discoverJson['status']);
             self::assertFalse($discoverJson['data']['canEnroll']);
             self::assertTrue($discoverJson['data']['canActivate']);
+            self::assertSame($recoveryLogin, $discoverJson['data']['usedRecoveryCode']);
             self::assertContains('activate', $discoverJson['data']['actions']);
             self::assertNotContains('enroll-start', $discoverJson['data']['actions']);
             self::assertNotContains('regenerate', $discoverJson['data']['actions']);
@@ -3296,6 +3319,12 @@ final class PendingWebLoginTest extends IntegrationTestCase
             self::assertArrayNotHasKey('seed', $activateJson['data']);
             self::assertArrayNotHasKey('qr', $activateJson['data']);
         }
+        $session = new Session();
+        $session->initialize();
+        self::assertFalse($session->hasTotpRecoveryNotice());
+        $session->rotateTotpRecovery(hash('sha256', session_id()), 'new-binding', time());
+        self::assertFalse($session->hasTotpRecoveryNotice());
+        Session::close();
     }
 
     #[TestWith([AuthType::Ldap, false, PendingLoginStep::Enrollment, 'index.php?r=login/enrollment'])]

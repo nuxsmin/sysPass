@@ -1590,6 +1590,8 @@ test('self-service disable clears an error, prevents duplicate submission and re
   }), { times: 1 });
   await submitRecoveryForm(page, 'Regenerate recovery codes');
   await expect(recoveryCodes.locator('li code')).toHaveCount(1);
+  await expect(acknowledgement).not.toBeChecked();
+  await acknowledgement.check();
   expect(await page.evaluate(() => window.dispatchEvent(new Event('beforeunload', { cancelable: true })))).toBe(false);
   let unloadPrompts = 0;
   const dismissUnload = async (dialog: Dialog) => {

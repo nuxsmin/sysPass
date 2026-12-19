@@ -52,7 +52,7 @@ final class IndexController extends ControllerBase
 
         $this->layoutHelper->getFullLayout('main', $this->acl);
         $this->view->assign('signedInWithRecoveryCode', $this->session instanceof Session
-            && ($this->session->getTotpRecoveryProof()?->usedRecoveryCode() ?? false));
+            && $this->session->hasTotpRecoveryNotice());
 
         return ActionResponse::ok($this->render());
     }

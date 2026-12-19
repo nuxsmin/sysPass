@@ -208,8 +208,7 @@ final readonly class WebTotpRecovery
             }
 
             $session->setTotpRecoveryProof(null);
-            $session->setTotpCandidate(null);
-            $this->persistSession($session);
+            $this->completeCodeIssuance($session);
 
             return ActionResponse::ok('', ['codes' => $codes]);
         } catch (TotpDisableException) {
@@ -253,8 +252,7 @@ final readonly class WebTotpRecovery
             if ($codes === null) {
                 return $activeEnrollment ? $this->requestRegenerationCredentials($session, $scope) : $this->denied();
             }
-            $session->setTotpCandidate(null);
-            $this->persistSession($session);
+            $this->completeCodeIssuance($session);
 
             return ActionResponse::ok('', ['codes' => $codes]);
         } catch (Throwable) {
@@ -409,8 +407,7 @@ final readonly class WebTotpRecovery
             return $this->denied();
         }
 
-        $session->setTotpCandidate(null);
-        $this->persistSession($session);
+        $this->completeCodeIssuance($session);
 
         return ActionResponse::ok('', ['codes' => $result->codes, 'enrollFlow' => true]);
     }
@@ -461,10 +458,16 @@ final readonly class WebTotpRecovery
             return $this->denied();
         }
 
-        $session->setTotpCandidate(null);
-        $this->persistSession($session);
+        $this->completeCodeIssuance($session);
 
         return ActionResponse::ok('', ['codes' => $result->codes, 'enrollFlow' => true]);
+    }
+
+    private function completeCodeIssuance(Session $session): void
+    {
+        $session->clearTotpRecoveryNotice();
+        $session->setTotpCandidate(null);
+        $this->persistSession($session);
     }
 
     private function requireEnrollmentByAdministrator(int $actorId, ?string $actorSessionGeneration): ActionResponse

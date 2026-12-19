@@ -165,6 +165,16 @@ On 2026-12-18, the maintainer approved the in-panel recovery action for
 warning and the existing Open Security action elsewhere. Leave proof lifetime,
 remediation eligibility and enrollment status policy unchanged.
 
+On 2026-12-19, the maintainer approved keeping the recovery warning in the
+authenticated session until confirmed remediation or session end, including
+after proof expiry and rotation. Approval includes tests and disposable
+browser probes. Keep proof validity and permissions unchanged. Maintainer
+security review is required before merge.
+
+The maintainer also approved correcting the local disable test on
+2026-12-19. Assert that code issuance clears acknowledgement, acknowledge
+again and verify duplicate-submit prevention in the isolated runner.
+
 ## Account and revision metadata
 
 On 2026-12-18, the maintainer approved separate Views and Password

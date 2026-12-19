@@ -9,6 +9,11 @@ for visual design and [ADR-0011](../adr/0011-keep-server-side-rendering-with-an-
 for rendering architecture. Verify the affected route and binder in source
 before applying accepted routing or rendering migration targets.
 
+After recovery-code sign-in, keep the shell warning and Security guidance
+until the session ends or the server confirms issuance of new recovery
+codes. Session rotation and proof expiry can remove actions while the
+warning remains. The warning grants no permission to change an authenticator.
+
 In **Preferences → Security**, recovery-code regeneration uses the
 same credential verification form as **Disable authenticator** when the current
 Web session needs fresh proof. Each verification dialog describes its own

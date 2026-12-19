@@ -83,7 +83,7 @@ final readonly class TotpManagementOptions
                 'canActivate' => $canActivate,
                 'canDisable' => $canDisable,
                 'mandatory' => $mandatory,
-                'usedRecoveryCode' => $proof?->usedRecoveryCode() ?? false,
+                'usedRecoveryCode' => $session->hasTotpRecoveryNotice(),
             ]);
         } catch (Throwable) {
             return $this->denied();
