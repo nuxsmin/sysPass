@@ -2443,6 +2443,10 @@ msgstr "Látogatók"
 msgid "Lifetime visits"
 msgstr "Összes látogatás"
 
+#: app/modules/web/Presenters/Helpers/Grid/PublicLinkGrid.php:115
+msgid "Visits (current / limit / lifetime)"
+msgstr "Látogatások (aktuális / korlát / összesen)"
+
 #: app/modules/web/Controllers/Helpers/Grid/PublicLinkGrid.php:151
 msgid "Search for Link"
 msgstr "Search for Link"
@@ -8050,3 +8054,12 @@ msgstr "Fiókazonosító"
 
 msgid "Revision ID"
 msgstr "Verzióazonosító"
+
+msgid "Logins"
+msgstr "Bejelentkezések"
+
+msgid "Last login"
+msgstr "Utolsó bejelentkezés"
+
+msgid "User master password updated (UTC)"
+msgstr "A felhasználó mesterjelszavának frissítése (UTC)"

@@ -956,10 +956,60 @@ class AccountTest extends IntegrationTestCase
     #[DataProvider('detailsExpiryCases')]
     public function detailsIdentifyCountersAndRecord(bool $history, ?int $expiry, string $expectedDate): void
     {
+        [$crawler, $values] = $this->renderDetails($history, ['passDateChange' => $expiry]);
+        if ($history) {
+            self::assertSame($expectedDate, $crawler->filterXPath('//input[@id="password_date_expire"]')->attr('value'));
+        }
+        if ($expectedDate === '') {
+            self::assertArrayNotHasKey('Password Expiry Date', $values);
+        } else {
+            self::assertSame($expectedDate, $values['Password Expiry Date']);
+        }
+        self::assertSame('13', $values['Views']);
+        self::assertSame('4', $values['Password decryptions']);
+        self::assertSame($history ? '71' : '42', $values[$history ? 'Revision ID' : 'Account ID']);
+    }
+
+    public static function detailsMetadataCases(): iterable
+    {
+        foreach (['current' => false, 'history' => true] as $route => $history) {
+            yield "$route missing date" => [$history, 'Owner A', 'Group B', null, 'Owner A', 'Group B', 'Unavailable'];
+            yield "$route empty names" => [$history, '', '', 0, 'Unavailable', 'Unavailable', 'Unavailable'];
+            yield "$route zero names" => [$history, '0', '0', 1767225600, '0', '0', '2025-12-31 16:00:00'];
+        }
+        yield 'history missing joins' => [true, null, null, null, 'Unavailable', 'Unavailable', 'Unavailable'];
+    }
+
+    #[Test]
+    #[DataProvider('detailsMetadataCases')]
+    public function detailsDistinguishMissingMetadata(
+        bool $history,
+        ?string $owner,
+        ?string $group,
+        ?int $date,
+        string $expectedOwner,
+        string $expectedGroup,
+        string $expectedDate
+    ): void {
+        [, $values] = $this->renderDetails($history, [
+            'login' => 'Synthetic account login',
+            'userName' => $owner,
+            'userGroupName' => $group,
+            'passDate' => $date,
+            'passDateChange' => null,
+        ]);
+        self::assertSame($expectedDate, $values['Password Date']);
+        self::assertSame($expectedOwner, $values['Owner']);
+        self::assertSame($expectedGroup, $values['Main Group']);
+        self::assertArrayNotHasKey('Password Expiry Date', $values);
+    }
+
+    private function renderDetails(bool $history, array $data): array
+    {
         $generator = AccountDataGenerator::factory();
         $record = $history ? $generator->buildAccountHistoryData() : $generator->buildAccountDataView();
         $id = $history ? 71 : 42;
-        $data = ['id' => $id, 'parentId' => 0, 'countView' => 13, 'countDecrypt' => 4, 'passDateChange' => $expiry];
+        $data += ['id' => $id, 'parentId' => 0, 'countView' => 13, 'countDecrypt' => 4];
         if ($history) {
             $data += ['accountId' => 42, 'isDeleted' => 1, 'dateEdit' => null];
         }
@@ -986,17 +1036,7 @@ class AccountTest extends IntegrationTestCase
             self::assertSame($label, trim($cells->item(1)->getElementsByTagName('div')->item(0)->textContent));
             $values[$label] = trim($cells->item(1)->lastChild->textContent);
         }
-        if ($history) {
-            self::assertSame($expectedDate, $crawler->filterXPath('//input[@id="password_date_expire"]')->attr('value'));
-        }
-        if ($expectedDate === '') {
-            self::assertArrayNotHasKey('Password Expiry Date', $values);
-        } else {
-            self::assertSame($expectedDate, $values['Password Expiry Date']);
-        }
-        self::assertSame('13', $values['Views']);
-        self::assertSame('4', $values['Password decryptions']);
-        self::assertSame((string)$id, $values[$history ? 'Revision ID' : 'Account ID']);
+        return [$crawler, $values];
     }
 
     public static function malformedHistoryEditDates(): array
@@ -2214,7 +2254,12 @@ class AccountTest extends IntegrationTestCase
     {
         $this->addDatabaseMapperResolver(
             AccountView::class,
-            new QueryResult([AccountDataGenerator::factory()->buildAccountDataView()->mutate(['parentId' => 0])])
+            new QueryResult([AccountDataGenerator::factory()->buildAccountDataView()->mutate([
+                'parentId' => 0,
+                'userName' => '',
+                'userGroupName' => '',
+                'passDate' => null,
+            ])])
         );
 
         $container = $this->buildContainer(
@@ -2451,6 +2496,7 @@ class AccountTest extends IntegrationTestCase
     private function outputCheckerCopy(string $output): void
     {
         $crawler = new Crawler($output);
+        self::assertCount(0, $crawler->filterXPath('//div[@id="data-details"]'));
         $filter = $crawler->filterXPath(
             '//div[contains(concat(" ", normalize-space(@class), " "), " data-container ")]//form[@name="frmaccount"]|//div[@class="item-actions"]//button'
         )->extract(['id']);
@@ -2690,6 +2736,10 @@ class AccountTest extends IntegrationTestCase
     private function outputCheckerDelete(string $output): void
     {
         $crawler = new Crawler($output);
+        foreach (['Owner', 'Main Group', 'Password Date'] as $label) {
+            $cell = $crawler->filterXPath('//div[@id="data-details"]//tr[td[1][normalize-space(.)="' . $label . '"]]/td[2]');
+            self::assertSame(['Unavailable'], $cell->evaluate('normalize-space(text()[last()])'));
+        }
         $filter = $crawler->filterXPath(
             '//div[contains(concat(" ", normalize-space(@class), " "), " data-container ")]//form[@name="frmaccount" and @data-action-route="account/saveDelete"]|//div[@class="item-actions"]//button'
         )->extract(['id']);

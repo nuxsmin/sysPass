@@ -2335,6 +2335,10 @@ msgstr "閲覧回数"
 msgid "Lifetime visits"
 msgstr "累計閲覧回数"
 
+#: app/modules/web/Presenters/Helpers/Grid/PublicLinkGrid.php:115
+msgid "Visits (current / limit / lifetime)"
+msgstr "閲覧回数（現在 / 上限 / 累計）"
+
 #: app/modules/web/Controllers/Helpers/Grid/PublicLinkGrid.php:151
 msgid "Search for Link"
 msgstr "共有リンクを検索"
@@ -7801,3 +7805,12 @@ msgstr "アカウント ID"
 
 msgid "Revision ID"
 msgstr "リビジョン ID"
+
+msgid "Logins"
+msgstr "ログイン回数"
+
+msgid "Last login"
+msgstr "最終ログイン"
+
+msgid "User master password updated (UTC)"
+msgstr "ユーザーのマスターパスワード更新日時 (UTC)"

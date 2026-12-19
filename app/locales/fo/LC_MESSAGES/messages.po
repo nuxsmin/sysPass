@@ -2359,6 +2359,10 @@ msgstr "Vitjanir"
 msgid "Lifetime visits"
 msgstr "Vitjanir til samans"
 
+#: app/modules/web/Presenters/Helpers/Grid/PublicLinkGrid.php:115
+msgid "Visits (current / limit / lifetime)"
+msgstr "Vitjanir (nú / mark / til samans)"
+
 #: app/modules/web/Controllers/Helpers/Grid/PublicLinkGrid.php:151
 msgid "Search for Link"
 msgstr "Leita eftir leinkju"
@@ -7703,3 +7707,12 @@ msgstr "Kontu-ID"
 
 msgid "Revision ID"
 msgstr "Útgávu-ID"
+
+msgid "Logins"
+msgstr "Innritanir"
+
+msgid "Last login"
+msgstr "Seinasta innritan"
+
+msgid "User master password updated (UTC)"
+msgstr "Yvirloyniorð brúkarans dagført (UTC)"

@@ -42,6 +42,7 @@ $user = $_getvar('user');
 $isView = (bool)$_getvar('isView');
 $detailsOnly = (bool)$_getvar('detailsOnly');
 $isCreate = (bool)$_getvar('createAction');
+$email = (string)$user->getEmail();
 ?>
 
 <div id="box-popup"
@@ -163,9 +164,10 @@ $isCreate = (bool)$_getvar('createAction');
                             <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
                                 <input id="email" name="email" type="email"
                                        required
+                                       <?php if ($isView && $email === ''): ?>placeholder="—"<?php endif; ?>
                                        class="mdl-textfield__input mdl-color-text--indigo-400"
                                        value="<?php
-                                       echo htmlspecialchars((string)$user->getEmail(), ENT_QUOTES); ?>"
+                                       echo htmlspecialchars($email, ENT_QUOTES); ?>"
                                        maxlength="50" <?php
                                 echo $_getvar('readonly'); ?>>
                                 <label class="mdl-textfield__label"
@@ -438,7 +440,7 @@ $isCreate = (bool)$_getvar('createAction');
                         <tbody>
                         <tr>
                             <td class="descField"><?php
-                                echo __('Entries'); ?></td>
+                                echo __('Logins'); ?></td>
                             <td class="valField">
                                 <span class="sp-readonly-value sp-tabular"><?php
                                     echo $user->getLoginCount(); ?></span>
@@ -447,7 +449,7 @@ $isCreate = (bool)$_getvar('createAction');
 
                         <tr>
                             <td class="descField"><?php
-                                echo __('Last Access'); ?></td>
+                                echo __('Last login'); ?></td>
                             <td class="valField">
                                 <span class="sp-readonly-value sp-tabular"><?php
                                     echo $user->getLastLogin() ?: '—'; ?></span>
@@ -465,7 +467,7 @@ $isCreate = (bool)$_getvar('createAction');
 
                         <tr>
                             <td class="descField"><?php
-                                echo __('Master Password Date'); ?></td>
+                                echo __('User master password updated (UTC)'); ?></td>
                             <td class="valField">
                                 <span class="sp-readonly-value sp-tabular"><?php
                                     echo $user->getLastUpdateMPass()
@@ -478,28 +480,33 @@ $isCreate = (bool)$_getvar('createAction');
                             <td class="descField"><?php
                                 echo __('Used in'); ?></td>
                             <td class="valField">
-                                <div class="list-wrap">
-                                    <ul class="mdl-list">
-                                        <?php
-                                        foreach ($_getvar('usage') as $item): ?>
-                                            <li class="mdl-list__item"
-                                                title="<?php
-                                                echo $item->ref; ?>">
-                                                <span class="mdl-list__item-primary-content">
-                                                <i class="material-icons mdl-list__item-icon"><?php
-                                                    echo $item->icon; ?></i>
-                                                    <?php
-                                                    printf(
-                                                        '%s: %s',
-                                                        $item->ref,
-                                                        htmlspecialchars((string)$item->name, ENT_QUOTES) ?: $item->id
-                                                    ); ?>
-                                                </span>
-                                            </li>
-                                        <?php
-                                        endforeach; ?>
-                                    </ul>
-                                </div>
+                                <?php $usage = $_getvar('usage'); ?>
+                                <?php if ($usage === []): ?>
+                                    <span class="sp-readonly-value">—</span>
+                                <?php else: ?>
+                                    <div class="list-wrap">
+                                        <ul class="mdl-list">
+                                            <?php
+                                            foreach ($usage as $item): ?>
+                                                <li class="mdl-list__item"
+                                                    title="<?php
+                                                    echo $item->ref; ?>">
+                                                    <span class="mdl-list__item-primary-content">
+                                                    <i class="material-icons mdl-list__item-icon"><?php
+                                                        echo $item->icon; ?></i>
+                                                        <?php
+                                                        printf(
+                                                            '%s: %s',
+                                                            $item->ref,
+                                                            htmlspecialchars((string)$item->name, ENT_QUOTES) ?: $item->id
+                                                        ); ?>
+                                                    </span>
+                                                </li>
+                                            <?php
+                                            endforeach; ?>
+                                        </ul>
+                                    </div>
+                                <?php endif; ?>
                             </td>
                         </tr>
 

@@ -209,11 +209,16 @@ test('Account History identifies the selected revision across both tabs', async 
       await expect(value(label)).toHaveText(`${label} ${id}`);
       await expect(value('Views')).toHaveText(/^\s*Views\s+\d+\s*$/);
       await expect(value('Password decryptions')).toHaveText(/^\s*Password decryptions\s+0\s*$/);
+      await expect(value('Password Date')).toHaveText(/^\s*Password Date\s+\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\s*$/);
+      for (const field of ['Owner', 'Main Group']) {
+        await expect(value(field)).not.toContainText('Unavailable');
+        await expect(value(field)).not.toHaveText(field);
+      }
       for (const theme of ['light', 'dark']) {
         await page.locator('body').evaluate((body, mode) => body.setAttribute('data-theme', mode), theme);
         for (const width of [1440, 320]) {
           await page.setViewportSize({ width, height: width === 320 ? 700 : 900 });
-          for (const field of [label, 'Views', 'Password decryptions']) {
+          for (const field of [label, 'Views', 'Password decryptions', 'Owner', 'Main Group', 'Password Date']) {
             await expect(value(field)).toBeVisible();
             await expect(details.getByText(field, { exact: true }).filter({ visible: true })).toHaveCount(1);
           }

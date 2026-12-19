@@ -80,7 +80,7 @@ final class UserTest extends IntegrationTestCase
     }
 
     #[Test]
-    #[BodyChecker('outputCheckerForm')]
+    #[BodyChecker('outputCheckerEditForm')]
     public function edit(): void
     {
         $this->runUserEditRoute('get', 'user/edit/100');
@@ -277,6 +277,54 @@ final class UserTest extends IntegrationTestCase
             ]),
         ]));
 
+        $crawler = $this->renderUserView();
+        foreach (['Application Admin', 'Accounts Admin', 'Disabled'] as $label) {
+            $row = $crawler->filterXPath(sprintf('//div[@id="options-panel"]//li[.//span[normalize-space(.)="%s"]]', $label));
+            self::assertCount(1, $row);
+            self::assertCount(0, $row->filterXPath('.//input'));
+            self::assertSame($enabled ? 'Yes' : 'No', $row->filterXPath('.//span[@class="sp-readonly-value"]')->text());
+        }
+    }
+
+    #[Test]
+    #[TestWith([null, false])]
+    #[TestWith(['', false])]
+    #[TestWith(['fixture@example.invalid', true])]
+    public function viewDistinguishesEmptyMetadataFromZeroLogins(?string $email, bool $filled): void
+    {
+        $this->addDatabaseMapperResolver(User::class, new QueryResult([$this->buildUser()->mutate([
+            'id' => 100,
+            'email' => $email,
+            'loginCount' => $filled ? 7 : 0,
+            'lastLogin' => $filled ? '2026-01-03 04:05:06' : null,
+            'lastUpdateMPass' => $filled ? 1767225600 : 0,
+        ])]));
+        $this->databaseQueryResolver = function (QueryData $query) use ($filled): QueryResult {
+            if (isset($query->getQuery()->getBindValues()['userIdAccountEdit'])) {
+                return new QueryResult($filled ? [(object)['ref' => 'UserGroup', 'name' => 'Fixture group', 'id' => 12]] : []);
+            }
+            return $this->resolveDatabaseQuery($query);
+        };
+
+        $crawler = $this->renderUserView();
+        $field = $crawler->filterXPath('//input[@id="email" and @readonly]');
+        self::assertSame($email ?? '', $field->attr('value'));
+        self::assertSame($filled ? null : '—', $field->attr('placeholder'));
+        $value = static fn(string $label): string => $crawler->filterXPath(
+            '//div[@id="details-panel"]//tr[td[1][normalize-space(.)="' . $label . '"]]/td[2]'
+        )->text();
+        self::assertSame($filled ? '7' : '0', $value('Logins'));
+        self::assertSame($filled ? '2026-01-03 04:05:06' : '—', $value('Last login'));
+        self::assertSame($filled ? '2026-01-01 00:00:00' : '—', $value('User master password updated (UTC)'));
+        if ($filled) {
+            self::assertStringContainsString('UserGroup: Fixture group', $value('Used in'));
+        } else {
+            self::assertSame('—', $value('Used in'));
+        }
+    }
+
+    private function renderUserView(): Crawler
+    {
         $session = $this->createStub(Session::class);
         $session->method('isLoggedIn')->willReturn(true);
         $session->method('getAuthCompleted')->willReturn(true);
@@ -292,14 +340,8 @@ final class UserTest extends IntegrationTestCase
             ob_end_clean();
         }
         $output = (string)$container->get(\Klein\Response::class)->body();
-        $crawler = new Crawler($this->decodeSuccessfulResponse($output)['data']['html']);
-
-        foreach (['Application Admin', 'Accounts Admin', 'Disabled'] as $label) {
-            $row = $crawler->filterXPath(sprintf('//div[@id="options-panel"]//li[.//span[normalize-space(.)="%s"]]', $label));
-            self::assertCount(1, $row);
-            self::assertCount(0, $row->filterXPath('.//input'));
-            self::assertSame($enabled ? 'Yes' : 'No', $row->filterXPath('.//span[@class="sp-readonly-value"]')->text());
-        }
+        self::assertSame(200, $container->get(\Klein\Response::class)->code());
+        return new Crawler($this->decodeSuccessfulResponse($output)['data']['html']);
     }
 
     private function runUserEditRoute(string $method, string $route, array $params = []): void
@@ -373,6 +415,14 @@ final class UserTest extends IntegrationTestCase
         $filter = $crawler->filterXPath('//div[@id="box-popup"]//form[@name="frmUsers"]//input[@name="name"]');
 
         self::assertCount(1, $filter);
+    }
+
+    private function outputCheckerEditForm(string $output): void
+    {
+        $this->outputCheckerForm($output);
+        $crawler = new Crawler($this->decodeSuccessfulResponse($output)['data']['html']);
+        self::assertCount(1, $crawler->filterXPath('//input[@id="email" and not(@placeholder) and not(@readonly)]'));
+        self::assertCount(0, $crawler->filterXPath('//*[@id="details-panel"]'));
     }
 
     private function outputCheckerCreateForm(string $output): void

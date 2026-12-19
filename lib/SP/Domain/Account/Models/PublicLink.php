@@ -149,8 +149,13 @@ class PublicLink extends Model implements ItemWithIdAndNameModel
         return $this->clientName;
     }
 
-    public function getCountViewsString(): string
+    /** @return array{current: ?int, limit: ?int, lifetime: ?int} */
+    public function getVisitCounts(): array
     {
-        return sprintf('%d/%d/%d', $this->countViews ?? 0, $this->maxCountViews ?? 0, $this->totalCountViews ?? 0);
+        return [
+            'current' => $this->countViews,
+            'limit' => $this->maxCountViews,
+            'lifetime' => $this->totalCountViews,
+        ];
     }
 }

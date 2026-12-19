@@ -2373,6 +2373,10 @@ msgstr "Besøg"
 msgid "Lifetime visits"
 msgstr "Besøg i alt"
 
+#: app/modules/web/Presenters/Helpers/Grid/PublicLinkGrid.php:115
+msgid "Visits (current / limit / lifetime)"
+msgstr "Besøg (aktuelle / grænse / i alt)"
+
 #: app/modules/web/Controllers/Helpers/Grid/PublicLinkGrid.php:151
 msgid "Search for Link"
 msgstr "Søg efter link"
@@ -7854,3 +7858,12 @@ msgstr "Konto-ID"
 
 msgid "Revision ID"
 msgstr "Revisions-ID"
+
+msgid "Logins"
+msgstr "Logins"
+
+msgid "Last login"
+msgstr "Seneste login"
+
+msgid "User master password updated (UTC)"
+msgstr "Brugerens hovedkodeord opdateret (UTC)"

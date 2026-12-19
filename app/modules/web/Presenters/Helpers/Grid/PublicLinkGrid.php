@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -112,7 +112,7 @@ final class PublicLinkGrid extends GridBase
         $gridHeader->addHeader(__('Expiry Date '));
         $gridHeader->addHeader(__('User'));
         $gridHeader->addHeader(__('Notify'));
-        $gridHeader->addHeader(__('Visits'));
+        $gridHeader->addHeader(__('Visits (current / limit / lifetime)'));
 
         return $gridHeader;
     }
@@ -145,7 +145,16 @@ final class PublicLinkGrid extends GridBase
                 return $value ? __('ON') : __('OFF');
             }
         );
-        $gridData->addDataRowSource('getCountViewsString', true);
+        $gridData->addDataRowSource(
+            'getVisitCounts',
+            true,
+            static fn(array $counts): string => sprintf(
+                '%s/%s/%s',
+                $counts['current'] ?? '—',
+                $counts['limit'] ?? '—',
+                $counts['lifetime'] ?? '—'
+            )
+        );
         $gridData->setData($this->queryResult);
 
         return $gridData;

@@ -113,7 +113,7 @@ final class AccountHistoryHelper extends AccountHelperBase
         $this->view->assign('historyRevisionLabel', $historyLabels[$revisionId] ?? '#' . $revisionId);
         $this->view->assign('historyData', SelectItemAdapter::factory($historyLabels)->getItemsFromArraySelected([$revisionId]));
 
-        $this->view->assign('accountPassDate', date('Y-m-d H:i:s', $accountHistoryViewDto->passDate ?? 0));
+        $this->assignPasswordDate($accountHistoryViewDto->passDate);
         $this->view->assign(
             'accountPassDateChange',
             $accountHistoryViewDto->passDateChange > 0

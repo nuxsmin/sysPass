@@ -234,10 +234,7 @@ final class AccountHelper extends AccountHelperBase
             || $userData->isAdminApp
         );
 
-        $this->view->assign(
-            'accountPassDate',
-            date('Y-m-d H:i:s', $accountData->getPassDate())
-        );
+        $this->assignPasswordDate($accountData->getPassDate());
         $this->view->assign(
             'accountPassDateChange',
             $accountData->getPassDateChange() > 0

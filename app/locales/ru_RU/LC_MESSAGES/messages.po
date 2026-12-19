@@ -2399,6 +2399,10 @@ msgstr "Просмотров"
 msgid "Lifetime visits"
 msgstr "Всего просмотров"
 
+#: app/modules/web/Presenters/Helpers/Grid/PublicLinkGrid.php:115
+msgid "Visits (current / limit / lifetime)"
+msgstr "Просмотры (текущие / лимит / всего)"
+
 #: app/modules/web/Controllers/Helpers/Grid/PublicLinkGrid.php:151
 msgid "Search for Link"
 msgstr "Поиск ссылок"
@@ -8004,3 +8008,12 @@ msgstr "ID учетной записи"
 
 msgid "Revision ID"
 msgstr "ID версии"
+
+msgid "Logins"
+msgstr "Количество входов"
+
+msgid "Last login"
+msgstr "Последний вход"
+
+msgid "User master password updated (UTC)"
+msgstr "Обновление мастер-пароля пользователя (UTC)"

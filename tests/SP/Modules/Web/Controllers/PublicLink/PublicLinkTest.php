@@ -33,9 +33,12 @@ use PHPUnit\Framework\Attributes\TestWith;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use SP\Domain\Account\Ports\PublicLinkAuthorizationService;
+use SP\Domain\Account\Ports\PublicLinkRepository;
 use SP\Domain\Account\Ports\PublicLinkService;
+use SP\Domain\Common\Models\Simple;
 use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Acl\AclInterface;
+use SP\Domain\Database\Dtos\QueryResult;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Tests\BodyChecker;
 use SP\Tests\Generators\PublicLinkDataGenerator;
@@ -77,24 +80,77 @@ final class PublicLinkTest extends IntegrationTestCase
         $this->actorIsAdmin = $isAdmin;
 
         $link = PublicLinkDataGenerator::factory()->buildPublicLinkList()->mutate(['userId' => 10]);
-        $repository = $this->createStub(\SP\Domain\Account\Ports\PublicLinkRepository::class);
+        $repository = $this->createStub(PublicLinkRepository::class);
         $repository->method('getById')->willReturn(
-            new \SP\Domain\Database\Dtos\QueryResult([new \SP\Domain\Common\Models\Simple($link->toArray())])
+            new QueryResult([new Simple($link->toArray())])
         );
 
-        ob_start();
-        try {
-            $this->runRoute('get', 'publicLink/view/100', [\SP\Domain\Account\Ports\PublicLinkRepository::class => $repository]);
-        } finally {
-            $output = (string) ob_get_clean();
-        }
-
+        $output = $this->managedResponse('publicLink/view/100', $repository);
         if ($allowed) {
             $this->checkView($output);
         } else {
             $this->checkViewDenied($output);
         }
     }
+
+    private function managedResponse(string $route, PublicLinkRepository $repository): string
+    {
+        ob_start();
+        try {
+            $this->runRoute('get', $route, [PublicLinkRepository::class => $repository]);
+        } finally {
+            $output = (string) ob_get_clean();
+        }
+        return $output;
+    }
+
+    public static function managedVisitCounts(): array
+    {
+        return [
+            'unused' => [0, 0, '0', '0'],
+            'renewed' => [0, 8, '0', '8'],
+            'missing current' => [null, 8, '—', '8'],
+            'missing lifetime' => [1, null, '1', '—'],
+            'both missing' => [null, null, '—', '—'],
+            'distinct' => [1, 8, '1', '8'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('managedVisitCounts')]
+    public function managedVisitsDistinguishMissingCountsFromZero(
+        ?int $current,
+        ?int $total,
+        string $currentText,
+        string $totalText
+    ): void {
+        $this->actorId = 10;
+        $link = PublicLinkDataGenerator::factory()->buildPublicLinkList()->mutate([
+            'id' => 100,
+            'userId' => 10,
+            'countViews' => $current,
+            'maxCountViews' => 3,
+            'totalCountViews' => $total,
+        ]);
+        $repository = $this->createStub(PublicLinkRepository::class);
+        $repository->method('getById')->willReturn(new QueryResult([new Simple($link->toArray())]));
+        $repository->method('search')->willReturn(QueryResult::withTotalNumRows([$link], 1));
+
+        $view = $this->decode($this->managedResponse('publicLink/view/100', $repository));
+        self::assertSame('OK', $view['status']);
+        $dialog = new Crawler($view['data']['html']);
+        foreach (['Visits' => $currentText . ' / 3', 'Lifetime visits' => $totalText] as $label => $expected) {
+            $cell = $dialog->filterXPath('//tr[td[1][normalize-space(.)="' . $label . '"]]/td[2]');
+            self::assertSame([$expected], $cell->evaluate('normalize-space(text()[last()])'));
+        }
+
+        $search = $this->decode($this->managedResponse('publicLink/search', $repository));
+        self::assertSame('OK', $search['status']);
+        $grid = new Crawler($search['data']['html']);
+        self::assertSame($currentText . '/3/' . $totalText, $grid->filterXPath('//tr[@data-item-id="100"]/td[7]')->text());
+        self::assertSame('Visits (current / limit / lifetime)', $grid->filterXPath('//thead/tr/th[7]')->text());
+    }
+
     #[Test]
     #[BodyChecker('checkSearch')]
     public function search(): void

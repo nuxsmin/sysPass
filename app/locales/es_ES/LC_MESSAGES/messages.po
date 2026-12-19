@@ -2640,6 +2640,10 @@ msgstr "Visitas"
 msgid "Lifetime visits"
 msgstr "Visitas totales"
 
+#: app/modules/web/Presenters/Helpers/Grid/PublicLinkGrid.php:115
+msgid "Visits (current / limit / lifetime)"
+msgstr "Visitas (actuales / límite / totales)"
+
 #: app/modules/web/Controllers/Helpers/Grid/PublicLinkGrid.php:151
 msgid "Search for Link"
 msgstr "Buscar Enlace"
@@ -8795,3 +8799,12 @@ msgstr "ID de cuenta"
 
 msgid "Revision ID"
 msgstr "ID de revisión"
+
+msgid "Logins"
+msgstr "Inicios de sesión"
+
+msgid "Last login"
+msgstr "Último inicio de sesión"
+
+msgid "User master password updated (UTC)"
+msgstr "Actualización de la clave maestra del usuario (UTC)"

@@ -172,3 +172,31 @@ decryptions labels, Account ID and Revision ID labels, and alignment of
 historical password expiry with the current account in `WP-OPT-06-01`.
 The approval includes isolated synthetic browser verification. Preserve
 stored values, counter updates, revision selection and permission checks.
+
+## Metadata follow-up
+
+On 2026-12-19, the maintainer approved the following WP-OPT-06 work.
+
+- **01 · Account and history** — Investigate missing owner, group and password
+  dates before proposing any additional display changes.
+- **02 · View User** — Show an em dash for empty Email and a successfully read
+  empty Used in list. Use **Logins**, **Last login** and **User master password
+  updated (UTC)**. Preserve zero, restricted values, errors and Edit behavior.
+- **03 · Public links** — Use **Visits (current / limit / lifetime)** in the
+  grid. Display an em dash for missing counts and preserve numeric zero in
+  the grid and managed details. Preserve counting, renewal and authorization.
+- **04 · Configuration** — Use **PHP script owner** with **Unavailable** for
+  an empty result and retain demo masking. Use **Failed attempts / limit**,
+  **Unavailable** for a missing counter and **Incomplete configuration**
+  instead of Active when required metadata is missing. Preserve the limit,
+  authentication, expiry and cleanup policies.
+
+Approval includes translations and regression tests for 02–04, the read-only
+Python audit helper and isolated synthetic Docker browser checks in both themes
+at desktop and narrow widths. Keep changes presentation-only. Extensive locale
+and accessibility checks remain deferred.
+
+On 2026-12-19, the maintainer also approved the WP-OPT-06-01 corrections.
+Use **Unavailable** for null or empty owner and group names and for null
+or zero password dates on both routes. Preserve literal zero names,
+positive local timestamps, optional expiry, access checks and stored data.

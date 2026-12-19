@@ -41,6 +41,7 @@ test('managed View Link shows localized lifetime visits in both themes', async (
     expect((await (await configSave).json()).status).toBe('OK');
 
     const panel = await openLinks();
+    await expect(grid.getByRole('columnheader', { name: 'Visits (current / limit / lifetime)' })).toBeVisible();
     await panel.locator('[data-action-route="publicLink/create"]').click();
     await expect(dialog.locator('#accountId + .selectize-control')).toBeVisible();
     await dialog.locator('#accountId').evaluate((element, value) => {
@@ -68,6 +69,26 @@ test('managed View Link shows localized lifetime visits in both themes', async (
     const counters = row.locator('td').filter({ hasText: /^0\/\d+\/0$/ });
     await expect(counters).toHaveCount(1);
     const limit = (await counters.innerText()).split('/')[1];
+    const heading = grid.getByRole('columnheader', { name: 'Besuche (aktuell / Limit / insgesamt)' });
+    const setTheme = async (mode: 'light' | 'dark') => {
+      await page.evaluate(value => (0, eval)('sysPassApp').theme.setAppearanceMode(value), mode);
+      const body = page.locator('body.sp-app');
+      await expect(body).toHaveAttribute('data-theme', mode);
+      await expect(body).toHaveCSS('color-scheme', mode);
+    };
+    const sizes = [{ width: 1440, height: 900 }, { width: 320, height: 700 }];
+    for (const mode of ['light', 'dark'] as const) {
+      await setTheme(mode);
+      for (const size of sizes) {
+        await page.setViewportSize(size);
+        for (const cell of [heading, counters]) {
+          await cell.scrollIntoViewIfNeeded();
+          await expect(cell).toBeInViewport();
+          expect(await cell.evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
+        }
+      }
+    }
+    await page.setViewportSize(sizes[0]);
     await page.addStyleTag({
       content: '#frmPublickLink tr:nth-child(8) .valField, '
         + '#frmPublickLink tr:has(.valField > a[target="_blank"]) .valField { visibility: hidden !important; }',
@@ -79,19 +100,24 @@ test('managed View Link shows localized lifetime visits in both themes', async (
     expect((await response.json()).status).toBe('OK');
 
     for (const mode of ['light', 'dark'] as const) {
-      await page.evaluate(value => (0, eval)('sysPassApp').theme.setAppearanceMode(value), mode);
-      const body = page.locator('body.sp-app');
-      await expect(body).toHaveAttribute('data-theme', mode);
-      await expect(body).toHaveCSS('color-scheme', mode);
+      await setTheme(mode);
       const lifetime = dialog.locator('tr').filter({
         has: page.locator('td.descField').filter({ hasText: /^Besuche insgesamt$/ }),
       });
-      await expect(lifetime.locator('td.descField')).toBeVisible();
-      await expect(lifetime.locator('td.valField')).toHaveText('0', { useInnerText: true });
       const current = dialog.locator('tr').filter({
         has: page.locator('td.descField').filter({ hasText: /^Besuche$/ }),
       });
-      await expect(current.locator('td.valField')).toHaveText(`0 / ${limit}`, { useInnerText: true });
+      for (const size of sizes) {
+        await page.setViewportSize(size);
+        await expect(lifetime.locator('td.descField')).toBeVisible();
+        await expect(lifetime.locator('td.valField')).toHaveText('0', { useInnerText: true });
+        await expect(current.locator('td.descField')).toBeVisible();
+        await expect(current.locator('td.valField')).toHaveText(`0 / ${limit}`, { useInnerText: true });
+        for (const cell of [current, lifetime]) {
+          await cell.scrollIntoViewIfNeeded();
+          await expect(cell).toBeInViewport();
+        }
+      }
       console.log(`German managed View Link in ${mode}: current 0 / ${limit}, lifetime 0`);
     }
   } finally {

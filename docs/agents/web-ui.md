@@ -52,6 +52,12 @@ return focus to the launcher on dismissal, including **New Profile**. In
 If Options is active, reveal User so the browser can focus Name. Preserve the
 rest of the draft, and clear the message when Name becomes valid.
 
+In **View User**, show an em dash as a placeholder for an empty read-only
+Email. Leave its value empty. In **Details**, preserve zero **Logins** and
+show **Last login** as stored. **User master password updated (UTC)** refers
+to the selected user's timestamp. Show an em dash for **Used in** only when
+the usage lookup succeeds with no references.
+
 In **View User → Options**, show **Yes** or **No** beside Application Admin,
 Accounts Admin and Disabled where those flags are visible. These values
 describe the stored flags. **Edit User** retains the editable switches for
@@ -138,6 +144,11 @@ Password** when the returned account view offers that action.
 On Account History, show the selected revision above the tabs so **Account**
 and **Details** share the same historical context. Use the date and editor
 already shown by the revision selector when available.
+
+In current and historical Details, show **Unavailable** for a missing owner
+or main group name and for a missing or zero password date. Preserve names
+such as `0`. The account login cannot identify the owner. Keep positive
+password timestamps in local time and omit an unset password expiry row.
 
 The current and historical password reveal dialogs wrap long credentials and
 provide a keyboard-accessible Close button. Text mode focuses Copy Username
@@ -408,8 +419,10 @@ available to users with create permission. Enabling **Notify** asks sysPass to
 send the link creator an in-app notification on a successful visit.
 **View Link** displays the stored **Notify** value as **Yes** or **No**.
 **New Link** provides the editable switch.
-In **View Link**, **Visits** shows the current visit count and its limit.
-**Lifetime visits** shows the total across renewals.
+The Public Links grid shows **Visits (current / limit / lifetime)** in
+that order. In **View Link**, **Visits** shows the current visit count
+and its limit. **Lifetime visits** shows the total across renewals.
+In both views, use an em dash for each missing count and preserve zero.
 At narrow widths, wrap the Hash and URL values and fit the read-only
 Account selector within its metadata row.
 

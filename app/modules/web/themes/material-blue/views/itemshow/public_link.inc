@@ -154,7 +154,7 @@ $publicLink = $_getvar('publicLink');
                             echo __('Visits'); ?></div>
 
                         <?php
-                        printf('%d / %d', $publicLink->getCountViews(), $publicLink->getMaxCountViews()); ?>
+                        printf('%s / %s', $publicLink->getCountViews() ?? '—', $publicLink->getMaxCountViews() ?? '—'); ?>
                     </td>
                 </tr>
                 <tr>
@@ -165,7 +165,7 @@ $publicLink = $_getvar('publicLink');
                             echo __('Lifetime visits'); ?></div>
 
                         <?php
-                        echo $publicLink->getTotalCountViews() ?? 0; ?>
+                        echo $publicLink->getTotalCountViews() ?? '—'; ?>
                     </td>
                 </tr>
                 <tr>

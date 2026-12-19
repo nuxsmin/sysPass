@@ -39,6 +39,11 @@ use function SP\__;
  */
 
 $idLabel = $_getvar('accountIsHistory') ? __('Revision ID') : __('Account ID');
+$metadataValue = static fn(?string $value): string => htmlspecialchars(
+    $value === null || $value === '' ? __('Unavailable') : $value,
+    ENT_QUOTES | ENT_SUBSTITUTE,
+    'UTF-8'
+);
 $counters = [
     [__('Views'), $accountView->countView],
     [__('Password decryptions'), $accountView->countDecrypt],
@@ -96,10 +101,7 @@ $counters = [
                     echo __('Owner'); ?></div>
 
                 <?php
-                echo htmlspecialchars((string)($accountView->userName ?? ''), ENT_QUOTES) ?: htmlspecialchars(
-                    (string)($accountView->login ?? ''),
-                    ENT_QUOTES
-                ); ?>
+                echo $metadataValue($accountView->userName); ?>
             </td>
         </tr>
         <tr>
@@ -110,7 +112,7 @@ $counters = [
                     echo __('Main Group'); ?></div>
 
                 <?php
-                echo htmlspecialchars((string)($accountView->userGroupName ?? ''), ENT_QUOTES); ?>
+                echo $metadataValue($accountView->userGroupName); ?>
             </td>
         </tr>
 
@@ -152,7 +154,7 @@ $counters = [
                     echo __('Password Date'); ?></div>
 
                 <?php
-                echo $_getvar('accountPassDate'); ?>
+                echo $metadataValue($_getvar('accountPassDate')); ?>
             </td>
         </tr>
 

@@ -68,6 +68,11 @@ abstract class AccountHelperBase extends HelperBase
         $this->isView = $isView;
     }
 
+    protected function assignPasswordDate(?int $timestamp): void
+    {
+        $this->view->assign('accountPassDate', $timestamp > 0 ? date('Y-m-d H:i:s', $timestamp) : '');
+    }
+
     /**
      * @throws UnauthorizedPageException
      * @throws UpdatedMasterPassException
