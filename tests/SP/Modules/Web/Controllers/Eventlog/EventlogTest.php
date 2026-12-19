@@ -26,12 +26,17 @@ declare(strict_types=1);
 
 namespace SP\Modules\Web\Controllers\Eventlog;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use SP\Domain\Database\Dtos\QueryResult;
+use SP\Domain\Security\Models\Eventlog;
+use SP\Domain\Security\Ports\EventlogService;
 use SP\Tests\BodyChecker;
 use SP\Tests\IntegrationTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 
 /**
  * Integration tests for the event log area.
@@ -39,6 +44,60 @@ use SP\Tests\IntegrationTestCase;
 #[Group('integration')]
 final class EventlogTest extends IntegrationTestCase
 {
+    private bool $demo = false;
+
+    protected function getConfigData(): array
+    {
+        return array_merge(parent::getConfigData(), ['isDemoEnabled' => $this->demo]);
+    }
+
+    public static function descriptionCases(): iterable
+    {
+        $literal = 'R&D &amp; <em>sample</em> "quoted"';
+        yield 'initial grid' => ['index', $literal . ";;next\nlast", [$literal, 'next', 'last']];
+        yield 'refreshed grid' => ['search', $literal . ';;next', [$literal, 'next']];
+        yield 'demo masking' => ['search', 'From 192.0.2.7 & Co', ['From *.*.*.* & Co'], true];
+        yield 'SQL layout' => ['index', 'SQL SELECT a,b FROM t', ['SQL ', 'SELECT a,', 'b ', 'FROM t']];
+        yield 'blank' => ['search', null, []];
+        $prefix = str_repeat('a', 99);
+        yield 'Unicode wrap' => ['search', $prefix . 'é&', [$prefix . 'é', '&']];
+    }
+
+    #[Test]
+    #[DataProvider('descriptionCases')]
+    public function rendersDescriptionAsText(string $action, ?string $description, array $lines, bool $demo = false): void
+    {
+        $this->demo = $demo;
+        $service = self::createStub(EventlogService::class);
+        $service->method('search')->willReturn(QueryResult::withTotalNumRows([
+            new Eventlog(['id' => 81, 'date' => 1700000000, 'action' => 'audit.read', 'description' => $description]),
+        ], 1));
+
+        ob_start();
+        $this->runRoute('get', 'eventlog/' . $action, [EventlogService::class => $service]);
+        $html = ob_get_clean();
+        if ($action === 'search') {
+            $response = json_decode($html, true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame('OK', $response['status']);
+            $html = $response['data']['html'];
+        }
+
+        $grid = new Crawler($html);
+        $row = '//tbody/tr[@data-item-id="81"]';
+        self::assertSame('audit.read', $grid->filterXPath($row . '/td[4]')->text());
+        $cell = $grid->filterXPath($row . '/td[7]');
+        if (!$lines) {
+            self::assertSame("\u{00a0}", $cell->getNode(0)->textContent);
+            return;
+        }
+        self::assertSame(implode('', $lines), $cell->getNode(0)->textContent);
+        self::assertCount(count($lines) - 1, $cell->children());
+        self::assertSame($lines, array_map(
+            static fn(string $line): string => html_entity_decode($line, ENT_QUOTES, 'UTF-8'),
+            explode('<br>', $cell->html())
+        ));
+    }
+
     #[Test]
     #[BodyChecker('checkIndex')]
     public function index(): void
@@ -85,10 +144,11 @@ final class EventlogTest extends IntegrationTestCase
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
-    private function runRoute(string $method, string $route): void
+    private function runRoute(string $method, string $route, array $definitions = []): void
     {
         $container = $this->buildContainer(
-            IntegrationTestCase::buildRequest($method, 'index.php', ['r' => $route])
+            IntegrationTestCase::buildRequest($method, 'index.php', ['r' => $route]),
+            $definitions
         );
 
         IntegrationTestCase::runApp($container);

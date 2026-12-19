@@ -407,6 +407,10 @@ reset receipts. **Cancel** and Escape close the dialog and return focus
 to the Clear button that opened it, without a request or error toast.
 **Unlock** still acts on a single track.
 
+Event Log descriptions display stored text literally on initial load and
+after a search. Preserve demo masking and line breaks for separators, SQL
+layout and long lines. Only the presenter supplies line-break markup.
+
 In the account history management grid, **Restore** opens the shared
 confirmation dialog for the selected revision. **Cancel** closes the dialog
 and leaves the live account unchanged. A successful Restore refreshes the

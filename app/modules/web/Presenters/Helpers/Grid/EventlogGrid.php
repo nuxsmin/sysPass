@@ -35,6 +35,7 @@ use SP\Modules\Web\Html\DataGrid\DataGridInterface;
 use SP\Modules\Web\Html\DataGrid\DataGridTab;
 use SP\Modules\Web\Html\DataGrid\Layout\DataGridHeader;
 use SP\Domain\Database\Dtos\QueryResult;
+use Symfony\Component\String\CodePointString;
 
 use function SP\__;
 use function SP\getElapsedTime;
@@ -136,8 +137,8 @@ final class EventlogGrid extends GridBase
         $gridData->addDataRowSource(
             'description',
             false,
-            function ($value) use ($isDemoMode) {
-                $value = (string)($value ?? '');
+            static function (?string $value) use ($isDemoMode): string {
+                $value ??= '';
 
                 if ($isDemoMode) {
                     $value = preg_replace(
@@ -153,17 +154,18 @@ final class EventlogGrid extends GridBase
                             '/([a-zA-Z_]+),/m',
                             '/(UPDATE|DELETE|TRUNCATE|INSERT|SELECT|WHERE|LEFT|ORDER|LIMIT|FROM)/m'
                         ],
-                        ['\\1,<br>', '<br>\\1'],
+                        ["$1,\n", "\n$1"],
                         $value
                     );
                 }
 
-                return wordwrap(
-                    str_replace([';;', PHP_EOL], '<br>', $value),
-                    100,
-                    '<br>',
-                    true
-                );
+                // Wrap plain text before encoding so only layout breaks become markup.
+                $value = str_replace(["\r\n", "\r", ';;'], "\n", $value);
+                if (strlen($value) > 100) {
+                    $value = (string)(new CodePointString($value))->wordwrap(100, "\n", true);
+                }
+
+                return str_replace("\n", '<br>', htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
             },
             false
         );

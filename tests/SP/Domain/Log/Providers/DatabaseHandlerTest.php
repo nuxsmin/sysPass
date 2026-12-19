@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace SP\Tests\Domain\Log\Providers;
 
+use Error;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -145,14 +147,20 @@ class DatabaseHandlerTest extends UnitaryTestCase
         $this->databaseHandler->update('test_a.update', $event);
     }
 
-    /**
-     * @throws InvalidClassException
-     */
-    #[Test]
-    public function testUpdateWithSPExceptionMessage()
+    public static function throwableEvents(): iterable
     {
-        $event = new Event(SPException::error('an_exception', 'a_hint'));
+        yield 'domain exception with hint' => [new Event(SPException::error('sample', 'detail'))];
+        yield 'domain exception without hint' => [new Event(SPException::warning('sample'))];
+        yield 'runtime exception' => [new Event(new RuntimeException('sample'))];
+        yield 'chained exception' => [new Event(new RuntimeException('outer', 42, new RuntimeException('inner')))];
+        yield 'PHP error' => [new Event(new Error('sample'))];
+        yield 'additional event message' => [new Event(new Error('sample'), EventMessage::build('detail'))];
+    }
 
+    #[Test]
+    #[DataProvider('throwableEvents')]
+    public function throwableEventsKeepTheActionAndErrorLevelWithoutADescription(Event $event): void
+    {
         $this->language
             ->expects($this->once())
             ->method('setAppLocales');
@@ -162,10 +170,9 @@ class DatabaseHandlerTest extends UnitaryTestCase
             ->method('create')
             ->with(
                 self::callback(static function (Eventlog $eventlog) {
-                    return $eventlog->getDescription() ===
-                           'SP\Domain\Core\Exceptions\SPException: [0]: an_exception (a_hint)'
+                    return $eventlog->getDescription() === null
                            && $eventlog->getAction() === 'test_a.update'
-                           && $eventlog->getLevel() == 'ERROR';
+                           && $eventlog->getLevel() === 'ERROR';
                 })
             );
 
@@ -203,7 +210,7 @@ class DatabaseHandlerTest extends UnitaryTestCase
         $this->configData = ConfigDataGenerator::factory()->buildConfigData();
         $this->configData->setLogEvents(['test_a.', 'test_b.']);
 
-        $config = $this->createMock(ConfigFileService::class);
+        $config = self::createStub(ConfigFileService::class);
         $config->method('getConfigData')->willReturn($this->configData);
 
         return $config;

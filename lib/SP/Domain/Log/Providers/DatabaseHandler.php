@@ -95,7 +95,8 @@ final class DatabaseHandler extends Provider implements EventReceiver
 
         if ($source instanceof Throwable) {
             $properties['level'] = 'ERROR';
-            $properties['description'] = (string)$source;
+            // Exception messages, hints and traces are private diagnostics.
+            $properties['description'] = null;
         } else {
             $eventMessage = $event->getEventMessage();
 

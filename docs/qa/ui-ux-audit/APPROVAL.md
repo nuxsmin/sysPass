@@ -211,3 +211,17 @@ private review. Preserve event identifiers, descriptions and retention.
 On 2026-12-19, the maintainer also approved restoring focus to the
 invoking Clear button after pointer cancellation in both grids and
 verifying the result in both themes. Authorization remains separate.
+
+## Event Log descriptions
+
+On 2026-12-19, the maintainer approved the WP-OPT-07-01 description
+rendering correction, regression tests and isolated browser verification
+in light and dark themes. Preserve stored values, raw event identifiers,
+demo masking and line layout. Clear authorization remains separate.
+
+## Event Log exception redaction
+
+On 2026-12-19, the maintainer approved storing a NULL description for
+new Event Log entries whose source is a Throwable in WP-OPT-07-01.
+Preserve historical records and metadata. Approval includes regression
+tests and isolated database verification.
