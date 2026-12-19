@@ -2282,7 +2282,7 @@ msgstr "Ískoytisforrit"
 
 #: app/modules/web/Controllers/Helpers/Grid/PluginGrid.php:125
 msgid "Unavailable"
-msgstr "Ikk til taks"
+msgstr "Ikki tøkt"
 
 #. (itstool) path: action/text
 #: app/modules/web/Controllers/Helpers/Grid/PluginGrid.php:141
@@ -7716,3 +7716,12 @@ msgstr "Seinasta innritan"
 
 msgid "User master password updated (UTC)"
 msgstr "Yvirloyniorð brúkarans dagført (UTC)"
+
+msgid "PHP script owner"
+msgstr "Eigari av PHP-skriptinum"
+
+msgid "Failed attempts / limit"
+msgstr "Miseydnaðar royndir / mark"
+
+msgid "Incomplete configuration"
+msgstr "Ófullfíggjað uppseting"

@@ -7796,3 +7796,12 @@ msgstr "Laatste aanmelding"
 
 msgid "User master password updated (UTC)"
 msgstr "Hoofdwachtwoord van gebruiker bijgewerkt (UTC)"
+
+msgid "PHP script owner"
+msgstr "Eigenaar van het PHP-script"
+
+msgid "Failed attempts / limit"
+msgstr "Mislukte pogingen / limiet"
+
+msgid "Incomplete configuration"
+msgstr "Onvolledige configuratie"

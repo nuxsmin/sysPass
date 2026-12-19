@@ -8808,3 +8808,12 @@ msgstr "Último inicio de sesión"
 
 msgid "User master password updated (UTC)"
 msgstr "Actualización de la clave maestra del usuario (UTC)"
+
+msgid "PHP script owner"
+msgstr "Propietario del script PHP"
+
+msgid "Failed attempts / limit"
+msgstr "Intentos fallidos / límite"
+
+msgid "Incomplete configuration"
+msgstr "Configuración incompleta"

@@ -2195,7 +2195,7 @@ msgstr "Plugin"
 
 #: app/modules/web/Controllers/Helpers/Grid/PluginGrid.php:125
 msgid "Unavailable"
-msgstr "Unavailable"
+msgstr "Indisponível"
 
 #: app/modules/web/Controllers/Helpers/Grid/PluginGrid.php:141
 msgid "Search for Plugin"
@@ -7420,3 +7420,12 @@ msgstr "Último login"
 
 msgid "User master password updated (UTC)"
 msgstr "Atualização da senha mestra do usuário (UTC)"
+
+msgid "PHP script owner"
+msgstr "Proprietário do script PHP"
+
+msgid "Failed attempts / limit"
+msgstr "Tentativas com falha / limite"
+
+msgid "Incomplete configuration"
+msgstr "Configuração incompleta"

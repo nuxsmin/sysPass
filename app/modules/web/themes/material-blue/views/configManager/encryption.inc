@@ -42,20 +42,19 @@ $backId = 'btnBack-encryption';
 $lastUpdateMPass = (int)$_getvar('lastUpdateMPass');
 $tempMasterPassTime = (int)$_getvar('tempMasterPassTime');
 $tempMasterMaxTime = (int)$_getvar('tempMasterMaxTime');
-$tempMasterAttempts = (string)$_getvar('tempMasterAttempts');
-$attemptsCount = (int)explode('/', $tempMasterAttempts)[0];
+$attempts = (string)$_getvar('tempMasterAttempts');
+$attemptsCount = ctype_digit($attempts) ? (int)$attempts : null;
+$validUntilValue = $tempMasterMaxTime > 0 ? date('r', $tempMasterMaxTime) : '';
 
-if ($tempMasterPassTime <= 0 || $tempMasterMaxTime <= 0) {
-    $validUntilValue = '';
+if ($tempMasterPassTime <= 0 && $tempMasterMaxTime <= 0) {
     $validUntilStatus = ['text' => __('Not generated'), 'tone' => 'muted'];
-} elseif ($attemptsCount >= TemporaryMasterPassService::MAX_ATTEMPTS) {
-    $validUntilValue = date('r', $tempMasterMaxTime);
+} elseif ($attemptsCount !== null && $attemptsCount >= TemporaryMasterPassService::MAX_ATTEMPTS) {
     $validUntilStatus = ['text' => __('Expired (maximum attempts reached)'), 'tone' => 'error'];
-} elseif (time() >= $tempMasterMaxTime) {
-    $validUntilValue = date('r', $tempMasterMaxTime);
+} elseif ($tempMasterMaxTime > 0 && time() >= $tempMasterMaxTime) {
     $validUntilStatus = ['text' => __('Expired'), 'tone' => 'error'];
+} elseif ($tempMasterPassTime <= 0 || $tempMasterMaxTime <= 0 || $attemptsCount === null) {
+    $validUntilStatus = ['text' => __('Incomplete configuration'), 'tone' => 'error'];
 } else {
-    $validUntilValue = date('r', $tempMasterMaxTime);
     $validUntilStatus = ['text' => __('Active'), 'tone' => 'success'];
 }
 
@@ -107,8 +106,8 @@ $ui->info([
         'status' => $validUntilStatus,
     ],
     [
-        'label' => __('Attempts'),
-        'value' => $tempMasterAttempts,
+        'label' => __('Failed attempts / limit'),
+        'value' => ($attemptsCount ?? __('Unavailable')) . '/' . TemporaryMasterPassService::MAX_ATTEMPTS,
     ],
 ]);
 $ui->groupEnd();

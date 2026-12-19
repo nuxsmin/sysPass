@@ -7890,3 +7890,12 @@ msgstr "Last login"
 
 msgid "User master password updated (UTC)"
 msgstr "User master password updated (UTC)"
+
+msgid "PHP script owner"
+msgstr "PHP script owner"
+
+msgid "Failed attempts / limit"
+msgstr "Failed attempts / limit"
+
+msgid "Incomplete configuration"
+msgstr "Incomplete configuration"

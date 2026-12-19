@@ -7867,3 +7867,12 @@ msgstr "Seneste login"
 
 msgid "User master password updated (UTC)"
 msgstr "Brugerens hovedkodeord opdateret (UTC)"
+
+msgid "PHP script owner"
+msgstr "PHP-scriptets ejer"
+
+msgid "Failed attempts / limit"
+msgstr "Mislykkede forsøg / grænse"
+
+msgid "Incomplete configuration"
+msgstr "Ufuldstændig konfiguration"

@@ -7814,3 +7814,12 @@ msgstr "最終ログイン"
 
 msgid "User master password updated (UTC)"
 msgstr "ユーザーのマスターパスワード更新日時 (UTC)"
+
+msgid "PHP script owner"
+msgstr "PHP スクリプトの所有者"
+
+msgid "Failed attempts / limit"
+msgstr "失敗回数 / 上限"
+
+msgid "Incomplete configuration"
+msgstr "設定が不完全です"

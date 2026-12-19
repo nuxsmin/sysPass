@@ -7910,3 +7910,12 @@ msgstr "Dernière connexion"
 
 msgid "User master password updated (UTC)"
 msgstr "Mise à jour du mot de passe maître de l’utilisateur (UTC)"
+
+msgid "PHP script owner"
+msgstr "Propriétaire du script PHP"
+
+msgid "Failed attempts / limit"
+msgstr "Tentatives échouées / limite"
+
+msgid "Incomplete configuration"
+msgstr "Configuration incomplète"

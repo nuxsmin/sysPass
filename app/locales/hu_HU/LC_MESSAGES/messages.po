@@ -2366,7 +2366,7 @@ msgstr "Plugin"
 
 #: app/modules/web/Controllers/Helpers/Grid/PluginGrid.php:125
 msgid "Unavailable"
-msgstr "Unavailable"
+msgstr "Nem érhető el"
 
 #. (itstool) path: action/text
 #: app/modules/web/Controllers/Helpers/Grid/PluginGrid.php:141
@@ -8063,3 +8063,12 @@ msgstr "Utolsó bejelentkezés"
 
 msgid "User master password updated (UTC)"
 msgstr "A felhasználó mesterjelszavának frissítése (UTC)"
+
+msgid "PHP script owner"
+msgstr "A PHP-szkript tulajdonosa"
+
+msgid "Failed attempts / limit"
+msgstr "Sikertelen próbálkozások / korlát"
+
+msgid "Incomplete configuration"
+msgstr "Hiányos konfiguráció"

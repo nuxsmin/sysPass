@@ -40,6 +40,7 @@ use function SP\__;
 $ui = $_getvar('ui') ?? new ConfigKit();
 $escape = static fn(mixed $value): string => htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $demo = $_getvar('isDemo');
+$scriptOwner = $demo ? '***' : get_current_user();
 $dbInfo = $_getvar('dbInfo');
 $dbLabels = [
     'SERVER_VERSION' => __('Server version'),
@@ -119,8 +120,8 @@ $downloadIcon = $icons->getIconByName('download');
                 <dd class="sp-tabular"><?= sprintf('%d KB', memory_get_usage(true) / 1024) ?></dd>
             </div>
             <div>
-                <dt><?= $escape(__('User')) ?></dt>
-                <dd><code><?= $escape($demo ? '***' : get_current_user()) ?></code></dd>
+                <dt><?= $escape(__('PHP script owner')) ?></dt>
+                <dd><code><?= $escape($scriptOwner === '' ? __('Unavailable') : $scriptOwner) ?></code></dd>
             </div>
             <div>
                 <dt><?= $escape(__('Download rate')) ?></dt>

@@ -2322,7 +2322,7 @@ msgstr "Плагин"
 
 #: app/modules/web/Controllers/Helpers/Grid/PluginGrid.php:125
 msgid "Unavailable"
-msgstr "Unavailable"
+msgstr "Недоступно"
 
 #. (itstool) path: action/text
 #: app/modules/web/Controllers/Helpers/Grid/PluginGrid.php:141
@@ -8017,3 +8017,12 @@ msgstr "Последний вход"
 
 msgid "User master password updated (UTC)"
 msgstr "Обновление мастер-пароля пользователя (UTC)"
+
+msgid "PHP script owner"
+msgstr "Владелец PHP-скрипта"
+
+msgid "Failed attempts / limit"
+msgstr "Неудачные попытки / лимит"
+
+msgid "Incomplete configuration"
+msgstr "Неполная конфигурация"

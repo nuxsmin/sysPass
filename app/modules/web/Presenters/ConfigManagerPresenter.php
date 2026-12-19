@@ -315,13 +315,10 @@ final readonly class ConfigManagerPresenter
             $this->configService->getByParam(TemporaryMasterPassService::PARAM_MAX_TIME, '0')
         );
 
-        $tempMasterAttempts = sprintf(
-            '%d/%d',
-            $this->configService->getByParam(TemporaryMasterPassService::PARAM_ATTEMPTS, '0'),
-            TemporaryMasterPassService::MAX_ATTEMPTS
+        $template->assign(
+            'tempMasterAttempts',
+            $this->configService->getByParam(TemporaryMasterPassService::PARAM_ATTEMPTS, '')
         );
-
-        $template->assign('tempMasterAttempts', $tempMasterAttempts);
 
         $template->assign(
             'userGroups',

@@ -50,6 +50,31 @@ use Symfony\Component\DomCrawler\Crawler;
 #[Group('integration')]
 class IndexControllerTest extends IntegrationTestCase
 {
+    private bool $demo = false;
+
+    protected function getConfigData(): array
+    {
+        return array_merge(parent::getConfigData(), ['isDemoEnabled' => $this->demo]);
+    }
+
+    #[Test]
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function informationIdentifiesAndMasksScriptOwner(bool $demo): void
+    {
+        $this->demo = $demo;
+        ob_start();
+        try {
+            $this->index();
+        } finally {
+            $view = new Crawler((string)ob_get_clean());
+        }
+        $owner = $view->filterXPath('//dt[normalize-space(.)="PHP script owner"]/following-sibling::dd[1]/code');
+        self::assertCount(1, $owner);
+        $expected = get_current_user() === '' ? 'Unavailable' : get_current_user();
+        self::assertTrue($owner->text() === ($demo ? '***' : $expected));
+    }
+
     #[Test]
     public function configurationTabsReceiveTheSameConfigKit(): void
     {
@@ -208,6 +233,7 @@ class IndexControllerTest extends IntegrationTestCase
             $crawler->filterXPath('//*[@id="frmTempMasterPass"]')->attr('data-key-hint')
         );
         self::assertStringContainsString('Generar clave temporal', $crawler->filterXPath('//button[@form="frmTempMasterPass"]')->text());
+        self::assertStringContainsString('Intentos fallidos / límite', $crawler->text());
     }
 
     /**
@@ -320,14 +346,14 @@ class IndexControllerTest extends IntegrationTestCase
     #[Test]
     public function encryptionTabDisplaysExplicitTemporaryPasswordStates(): void
     {
-        $renderEncryption = function (int $createdAt, int $validUntil, int $attempts): Crawler {
+        $renderEncryption = function (int $createdAt, int $validUntil, ?int $attempts): Crawler {
             $configService = self::createStub(\SP\Domain\Config\Ports\ConfigService::class);
             $configService->method('getByParam')->willReturnCallback(
                 static fn (string $param, mixed $default = null): string => match ($param) {
                     'lastupdatempass' => '1700000000',
                     \SP\Domain\Crypt\Ports\TemporaryMasterPassService::PARAM_TIME => (string)$createdAt,
                     \SP\Domain\Crypt\Ports\TemporaryMasterPassService::PARAM_MAX_TIME => (string)$validUntil,
-                    \SP\Domain\Crypt\Ports\TemporaryMasterPassService::PARAM_ATTEMPTS => (string)$attempts,
+                    \SP\Domain\Crypt\Ports\TemporaryMasterPassService::PARAM_ATTEMPTS => (string)($attempts ?? $default),
                     default => (string)$default,
                 }
             );
@@ -369,7 +395,26 @@ class IndexControllerTest extends IntegrationTestCase
         self::assertNotNull($uncreated->filterXPath('//select[@id="temporary_masterpass_group"]')->attr('disabled'));
         self::assertNull($uncreated->filterXPath('//button[@form="frmTempMasterPass"]')->attr('disabled'));
 
+        $counter = '//dt[normalize-space(.)="Failed attempts / limit"]/following-sibling::dd[1]';
+        $missing = $renderEncryption(time() - 60, time() + 3600, null);
+        self::assertStringContainsString('Incomplete configuration', $missing->text());
+        self::assertStringNotContainsString('Active', $missing->text());
+        self::assertSame('Unavailable/50', $missing->filterXPath($counter)->text());
+        self::assertSame('0/50', $uncreated->filterXPath($counter)->text());
+        $absent = $renderEncryption(0, 0, null);
+        self::assertSame(2, substr_count($absent->text(), 'Not generated'));
+        self::assertSame('Unavailable/50', $absent->filterXPath($counter)->text());
+        foreach ([$renderEncryption(0, time() + 3600, 0), $renderEncryption(time() - 60, 0, 3)] as $partial) {
+            self::assertStringContainsString('Incomplete configuration', $partial->text());
+            self::assertStringNotContainsString('Active', $partial->text());
+        }
+        $unused = $renderEncryption(time() - 60, time() + 3600, 0);
+        self::assertSame('0/50', $unused->filterXPath($counter)->text());
+        self::assertStringContainsString('Active', $unused->text());
+        self::assertStringContainsString('Expired', $renderEncryption(time() - 60, time(), null)->text());
+
         $active = $renderEncryption(time() - 60, time() + 3600, 1);
+        self::assertSame('1/50', $active->filterXPath($counter)->text());
         self::assertCount(
             1,
             $active->filterXPath('//span[contains(@class,"sp-cfg-status--success")][contains(.,"Active")]')
@@ -386,6 +431,7 @@ class IndexControllerTest extends IntegrationTestCase
             time() + 3600,
             \SP\Domain\Crypt\Ports\TemporaryMasterPassService::MAX_ATTEMPTS
         );
+        self::assertSame('50/50', $exhausted->filterXPath($counter)->text());
         self::assertCount(
             1,
             $exhausted->filterXPath(
