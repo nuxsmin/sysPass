@@ -27,15 +27,15 @@ declare(strict_types=1);
 namespace SP\Tests\Modules\Web\Controllers\SecurityManager;
 
 use Aura\SqlQuery\QueryFactory;
+use PDO;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
-use SP\Domain\Core\Context\Context;
-use SP\Domain\Core\Context\SessionContext;
+use SP\Domain\Core\Acl\AclActionsInterface;
+use SP\Domain\Core\Acl\AclInterface;
 use SP\Domain\Core\Events\EventDispatcherInterface;
 use SP\Domain\Http\Ports\RequestService;
 use SP\Domain\Security\Dtos\TrackRequest;
 use SP\Domain\Security\Services\Track as TrackService;
-use SP\Domain\User\Models\ProfileData;
 use SP\Infrastructure\Security\Repositories\Track as TrackRepository;
 use SP\Tests\DatabaseIntegrationTestCase;
 
@@ -43,7 +43,7 @@ use function SP\Tests\getDbHandler;
 
 /**
  * DB-backed HTTP & service characterization tests for Eventlog, Track, and Plugin controllers:
- * - Eventlog\ClearController deleting all 14 EventLog rows for a blank-profile user (missing ACL check)
+ * - Event Log Clear authorization and offline reset receipt retention
  * - Track\UnlockController, Plugin\EnableController, Plugin\DisableController, and single Plugin\DeleteController
  *   crashing HTTP 500 JSON via `Common\Update::limit(1)` / `Common\Delete::limit(1)` `Error`
  * - TrackRepository::getTracksForClientFromTime() `->limit(1)` capping attempt count at 1 and disabling lockout delay
@@ -53,31 +53,53 @@ use function SP\Tests\getDbHandler;
 final class SecurityAndPluginDbIntegrationTest extends DatabaseIntegrationTestCase
 {
     #[Test]
-    public function eventlogClearDeletesAllRowsEvenForBlankProfileUser(): void
+    public function deniedEventlogClearPreservesEveryRow(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $this->insertOfflineResetReceipt($pdo);
+        $query = 'SELECT * FROM EventLog ORDER BY id';
+        $before = $pdo->query($query)->fetchAll(PDO::FETCH_ASSOC);
+        self::assertCount(15, $before);
+
+        $acl = $this->createMock(AclInterface::class);
+        $acl->expects(self::once())->method('checkUserAccess')
+            ->with(AclActionsInterface::EVENTLOG_CLEAR)
+            ->willReturn(false);
+
+        $result = $this->dispatch('post', 'eventlog/clear', [], [], [AclInterface::class => $acl]);
+
+        $this->assertJsonDenied($result, 'You don\'t have permission to do this operation');
+        self::assertTrue($before === $pdo->query($query)->fetchAll(PDO::FETCH_ASSOC), 'Event Log changed on denial');
+    }
+
+    #[Test]
+    public function authorizedEventlogClearRetainsOnlyTheValidOfflineResetReceipt(): void
     {
         $pdo = getDbHandler()->getConnection();
         self::assertSame(14, (int)$pdo->query('SELECT COUNT(*) FROM EventLog')->fetchColumn());
+        $this->insertOfflineResetReceipt($pdo);
+        $receipt = $pdo->query('SELECT * FROM EventLog WHERE id = LAST_INSERT_ID()')->fetch(PDO::FETCH_ASSOC);
+        self::assertIsArray($receipt);
 
-        $blankContext = $this->createStub(SessionContext::class);
-        $blankContext->method('isLoggedIn')->willReturn(true);
-        $blankContext->method('getAuthCompleted')->willReturn(true);
-        $blankContext->method('getUserData')->willReturn($this->getUserDataDto());
-        $blankContext->method('getUserProfile')->willReturn(new ProfileData());
-        $blankContext->method('getCSRF')->willReturn(null);
-
-        $result = $this->dispatch(
-            'post',
-            'eventlog/clear',
-            [],
-            [],
-            [
-                Context::class => $blankContext,
-                SessionContext::class => $blankContext,
-            ]
-        );
+        $result = $this->dispatch('post', 'eventlog/clear');
 
         $this->assertJsonOk($result, 'Event log cleared. Valid offline TOTP reset receipts are kept.');
-        self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM EventLog')->fetchColumn());
+        self::assertSame([$receipt], $pdo->query('SELECT * FROM EventLog')->fetchAll(PDO::FETCH_ASSOC));
+    }
+
+    private function insertOfflineResetReceipt(PDO $pdo): void
+    {
+        $insert = $pdo->prepare(
+            "INSERT INTO EventLog (date, ipAddress, action, level, description) VALUES (0, '', 'totp.reset', 'INFO', ?)"
+        );
+        $insert->execute([json_encode([
+            'targetUserId' => 1,
+            'operationId' => str_repeat('a', 32),
+            'caseRevision' => str_repeat('b', 32),
+            'authorization' => 'master_password',
+            'reason' => 'offline_last_administrator_recovery',
+            'result' => 'reset_pending',
+        ], JSON_THROW_ON_ERROR)]);
     }
 
     #[Test]

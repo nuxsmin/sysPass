@@ -28,6 +28,7 @@ use Exception;
 use SP\Domain\Common\Attributes\Action;
 use SP\Domain\Common\Dtos\ActionResponse;
 use SP\Domain\Common\Enums\ResponseType;
+use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Security\UseCases\ClearEventlogUseCase;
 use SP\Domain\Security\UseCases\Dtos\ClearEventlogCommand;
 use SP\Modules\Web\Controllers\ControllerBase;
@@ -52,6 +53,10 @@ final class ClearController extends ControllerBase
     #[Action(ResponseType::JSON)]
     public function clearAction(): ActionResponse
     {
+        if (!$this->acl->checkUserAccess(AclActionsInterface::EVENTLOG_CLEAR)) {
+            return ActionResponse::error(__u('You don\'t have permission to do this operation'));
+        }
+
         try {
             $this->clearEventlogUseCase->execute(new ClearEventlogCommand());
         } catch (Exception $e) {

@@ -52,8 +52,7 @@ use function DI\factory;
 /**
  * Boundary & HTTP dispatch characterization tests for SecurityManager, Eventlog, and Track controllers:
  * - Anonymous & incomplete-session rejection across eventlog/*, track/*, securityManager/index
- * - Real Acl gating on eventlog/{index,search} and track/{search,unlock,clear}
- * - Eventlog\ClearController missing EVENTLOG_CLEAR ACL check (any logged-in user can clear)
+ * - Real Acl gating on eventlog/{index,search,clear} and track/{search,unlock,clear}
  * - ClearEventlogUseCase & ClearTracksUseCase emitting audit events & OK responses even when clear() returns false
  * - SecurityManager\IndexController lacking direct SECURITY_MANAGE check and hiding EventLog tab when isLogEnabled=false
  * - Track\UnlockController catching only Exception so Error (e.g. QueryFactory::COMMON Update::limit()) returns HTTP 500
@@ -121,13 +120,14 @@ final class SecurityOperationsBoundaryTest extends IntegrationTestCase
     }
 
     #[Test]
-    public function unprivilegedUserIsDeniedEventlogIndexSearchAndTrackActionsUnderRealAcl(): void
+    public function unprivilegedUserIsDeniedEventlogAndTrackActionsUnderRealAcl(): void
     {
         $this->sessionUser = $this->makeUserDto(20, false);
         $this->sessionProfile = new ProfileData();
 
         $eventlog = $this->createMock(EventlogService::class);
         $eventlog->expects(self::never())->method('search');
+        $eventlog->expects(self::never())->method('clear');
 
         $track = $this->createMock(TrackService::class);
         $track->expects(self::never())->method('search');
@@ -143,6 +143,7 @@ final class SecurityOperationsBoundaryTest extends IntegrationTestCase
         foreach (
             [
                 ['get', 'eventlog/search'],
+                ['post', 'eventlog/clear'],
                 ['get', 'track/search'],
                 ['post', 'track/unlock/1'],
                 ['post', 'track/clear'],
@@ -160,10 +161,9 @@ final class SecurityOperationsBoundaryTest extends IntegrationTestCase
     }
 
     #[Test]
-    public function eventlogClearLacksAclCheckAndPermitsBlankProfileUserAndEmptyNoOp(): void
+    public function authorizedEventlogClearWithEmptyTableStillEmitsAuditEventAndReturnsOk(): void
     {
-        $this->sessionUser = $this->makeUserDto(20, false);
-        $this->sessionProfile = new ProfileData(); // isEvl=false, isAdminApp=false
+        $this->sessionProfile = (new ProfileData())->setEvl(true);
 
         $eventlog = $this->createMock(EventlogService::class);
         $eventlog->expects(self::once())->method('clear')->willReturn(false);
