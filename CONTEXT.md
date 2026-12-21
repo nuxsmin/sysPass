@@ -101,7 +101,7 @@ One of the driving adapters `Web`, `Api` or `Cli`. A Module maps requests and re
 _Avoid_: context, plugin, component
 
 **Presentation**:
-The rendering concern of the Web module: templates, DataGrid, icons, select items and view helpers. Templates receive a View Model and call no application code; anything they may render is decided by the caller, not fetched by the template.
+The Web module's rendering code, including Latte templates, DataGrid, icons, select items and view helpers. Presenters assign data through `TemplateInterface`, implemented by `LatteView`. `LatteRenderer` prepares the View Model for each sandboxed template.
 _Avoid_: view layer, frontend, theme
 
 **Presentation Global**:
@@ -135,33 +135,37 @@ _Avoid_: coverage report, quality gate
 ### Rendering
 
 **Render Target**:
-The shape of one Web response's content: a Page, a Fragment or Rendered Markup carried inside an Action Response. A Render Target is declared, never inferred from the request.
+The content an Action renders as a Page, a Fragment or In-envelope HTML. The Action declares its response type and determines what to render.
 _Avoid_: view mode, AJAX vs normal, isAjax branch
 
 **Page**:
-A complete Web response carrying the application shell and its content, served when a Route is loaded directly. Not a wiki page or a user-facing document.
+A complete HTML document served by a direct Route such as `r=account/view/42`. The Page Action declares `ResponseType::HTML` and renders the shell with its content.
 _Avoid_: full page, layout, static page
 
 **Fragment**:
-A Web response carrying only the content a View Binder inserts into the shell, served by its own Route rather than by branching inside a Page Action.
+Content rendered for insertion into the existing shell. Account and preferences Fragment Actions have separate Routes such as `r=account/viewFragment/42`. They declare `ResponseType::JSON` and return Rendered Markup in a successful Action Response.
 _Avoid_: partial, AJAX response, snippet
 
+**In-envelope HTML**:
+HTML carried as data in a JSON Action Response. Fragment Actions use `data.renderedMarkup`. Other Actions update smaller regions under their own contracts. For example, `account/search` returns results in `data.html` for `#res-content`.
+_Avoid_: Page, JSON-RPC response
+
 **Rendered Markup**:
-Latte template output carried only as `Latte\Runtime\Html`. Latte skips escaping for this type. Only the renderer and explicitly allowlisted Presentation helpers may construct it. The temporary bridge for legacy templates must join the allowlist when introduced and leave it in #2111. Domain must never reference this type. The two allowlisted email calls to `SP\Domain\Common\Providers\Html::anchorText()` return strings and confer no trust in Web templates.
+The Web-only [`RenderedMarkup`](app/modules/web/Mvc/View/RenderedMarkup.php) payload that serialises Fragment output as `data.renderedMarkup`. Within templates, Latte skips escaping for `Latte\Runtime\Html`. Only `LatteRenderer` may construct that type under the [markup producer rule](tests/SP/Architecture/LayerRules.php). Domain code cannot reference it. The two allowlisted email calls to `SP\Domain\Common\Providers\Html::anchorText()` return strings and confer no trust in Web templates.
 _Avoid_: raw HTML, safe string, HTML string
 
 **View Model**:
-The declared set of values one template is given to render. Web Presentation owns one View Model class per Latte template. Name it after the template in PascalCase with the suffix `ViewModel` (for example, `account-details.latte` uses `AccountDetailsViewModel`). The presenter prepares its values before rendering. The template reads them and calls no application code.
+The declared set of values one template is given to render. Web Presentation owns one View Model class per Latte template. Name it after the template in PascalCase with the suffix `ViewModel`. For example, [`account/details.latte`](app/modules/web/themes/material-blue/views/account/details.latte) receives [`Account\DetailsViewModel`](app/modules/web/Mvc/View/Account/DetailsViewModel.php).
 
 Every object reachable from a View Model, including objects inside collections, must have a side-effect-free, non-sensitive `__toString()` if it supports string conversion. Implicit conversions bypass Latte’s sandbox checks. Pass only the required fields when an object cannot meet this rule.
 _Avoid_: view bag, assigned vars, context array
 
 **View Binder**:
-The client-side behaviour attached to a rendered target. Under ADR-0011 D10, a migrated Page or Fragment declares its View Binder with `data-sp-view` on the content root. The shell's native registry mounts it once and disposes its handlers and widgets before removal.
+The client-side behaviour attached to a content root. Account and preferences Pages and Fragments share a single root under `#content` marked with `data-sp-view`. The [fixed native registry](public/js/views/index.mjs) validates the expected key and form. `sysPass.viewBinders.mount(content, expected)` attaches the binder once per root. `unmount(content)` disposes its handlers and widgets synchronously before removal.
 _Avoid_: trigger, page callback, data-onclick handler
 
 **Theme**:
-The named set of templates and static assets one installation serves, selected by site configuration and overridable per user. Only the built-in Theme is supported. It is a set of files, not a colour scheme, and not the Presentation concern that renders with it.
+The named set of templates and static assets one installation serves, selected by site configuration and overridable per user. Only the built-in `material-blue` Theme is supported.
 _Avoid_: skin, palette, look and feel, view layer (a Theme names the served file set, not the rendering concern)
 
 ### Errors and events
@@ -269,7 +273,7 @@ A browser wiring-contract test of a JavaScript-bound control: it asserts that th
 _Avoid_: UI Smoke Test, Page-load test, layout test, usability test
 
 **Page-load Action**:
-A Web action the browser requests as part of loading a page, returning a Page, a Fragment or an Action Response carrying Rendered Markup. It is not the JSON-RPC API, which the browser never calls.
+A Web Action the browser requests while loading a Page. It returns HTML or a JSON Action Response, which can carry Fragment content, search results or other data required for Page Readiness.
 _Avoid_: API request, API call
 
 **Render Contract**:
@@ -445,7 +449,7 @@ The URL prefix under which the installation is served, empty when installed at a
 _Avoid_: web root, subfolder
 
 **Action Response**:
-The module-neutral outcome returned by a controller: a success or error subject plus optional data and metadata. Each module adapter translates or serialises it. The Web adapter carries Rendered Markup in a typed payload rather than as an untyped data key.
+The module-neutral [`ActionResponse`](lib/SP/Domain/Common/Dtos/ActionResponse.php) returned by a Controller. It carries a status, a subject and optional data and metadata. Each module adapter translates or serialises it. Web Fragment Actions pass Rendered Markup as `extra`, which serialises under `data`.
 _Avoid_: HTTP response, JSON response, view model
 
 **JSON-RPC**:

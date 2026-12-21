@@ -23,9 +23,9 @@ This ADR records the layers, their dependencies and the rules enforced by `Layer
 | **Infrastructure** `SP\Infrastructure\` (`lib/SP/Infrastructure`) | Driven adapters: repositories, database, filesystem, LDAP, SMTP, crypto implementations; implements Domain ports | Domain (ports, models, DTOs, exceptions), vendor libraries | Core, Modules, Util |
 | **Core** `SP\Core\` (`lib/SP/Core`) | Composition root and framework glue: bootstrap, DI definitions, session and context implementations, event dispatcher adapter, logging adapter | Domain, Infrastructure (composition root only), vendor libraries | Modules, except the documented controller-resolution convention |
 | **Modules** `SP\Modules\{Web,Api,Cli}\` (`app/modules`) | Driving adapters: HTTP, JSON-RPC and CLI request mapping, response mapping, view and theme rendering, presentation helpers | Domain ports, models, DTOs, use cases, domain exceptions; Core bootstrap contracts | Infrastructure outside their own bootstrap files, concrete Domain services (including static calls), presentation globals in Domain code |
-| **Presentation** `SP\Modules\Web\{Mvc,Html}\` (`app/modules/web`) | Templates, DataGrid, icons, select items and view helpers | Domain ports and models; module code | Domain concrete services, Infrastructure |
+| **Presentation** `SP\Modules\Web\{Mvc,Html}\` (`app/modules/web`) **(superseded for template files by [ADR-0011](0011-keep-server-side-rendering-with-an-auto-escaping-renderer.md))** | PHP classes for rendering, DataGrid, icons, select items and view helpers | Domain ports and models; module code | Domain concrete services, Infrastructure |
 
-> Superseded for template files by ADR-0011: templates depend on nothing and receive a View Model. The row above still governs the PHP classes of the Presentation layer (helpers, components, DataGrid).
+Latte templates (`.latte`) receive only their View Model. They have no direct dependencies on Domain ports, models or module services. The Latte sandbox restricts which operations templates can use, including calls to translation functions such as `__()`.
 
 ### Hard rules
 

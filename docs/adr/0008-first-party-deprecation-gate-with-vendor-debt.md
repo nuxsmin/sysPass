@@ -1,3 +1,5 @@
+<!-- Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org -->
+
 # 0008 - Fail the PHP 8.5 gate on first-party deprecations only and track vendor debt
 
 Status: Accepted (2026-11-01)
@@ -80,6 +82,7 @@ Adopt option (c): fail on first-party deprecations only, keep vendor libraries, 
 
 ## Consequences
 
+- Under [ADR-0011](0011-keep-server-side-rendering-with-an-auto-escaping-renderer.md), Latte templates (`.latte`) replace the Web module's PHP `.inc` templates. PHP deprecation gates no longer cover template sources. The [PHPUnit source configuration](../../tests/phpunit.xml) and [deprecation gate](../../scripts/deprecation-gate.php) still cover first-party PHP presenters, View Models and renderer code. Latte compilation and HTTP Integration Tests check the templates and their rendered output.
 - Application and test deprecations fail the PHP 8.5 gate at runtime and at lint time, including deprecations currently hidden by lowered `error_reporting`.
 - Vendor deprecations remain visible but do not block the release; the register must be revisited after the 8.5 release.
 - Klein remains a known deprecation source until the router port in ADR 0007 covers the API entry point.
