@@ -1,0 +1,34 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<table class="popup-data">
+    <tbody>
+    <tr>
+        <td class="descField">{=__('IP Address')}</td>
+        <td class="valField">
+            <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                <input id="ip_address" name="ip_address" type="text" required
+                       class="mdl-textfield__input mdl-color-text--indigo-400"
+                       maxlength="33"
+                       value="{$address}"{if $disabled} disabled{/if}>
+                <label class="mdl-textfield__label"
+                       for="ip_address">{=__('IP Address')}</label>
+            </div>
+        </td>
+    </tr>
+    <tr>
+        <td class="descField">{=__('Timeout')} ({=__('Seconds')})</td>
+        <td class="valField">
+            <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                <input id="timeout" name="timeout" type="number" required
+                       class="mdl-textfield__input mdl-color-text--indigo-400"
+                       aria-describedby="timeout-inheritance-help"
+                       min="{$minTimeout}"
+                       max="{$maxTimeout}"
+                       value="{$timeout}"{if $disabled} disabled{/if}>
+                <label class="mdl-textfield__label"
+                       for="timeout">{=__('Timeout')} ({=__('Seconds')})</label>
+            </div>
+            <div class="sp-timeout-help" id="timeout-inheritance-help">{=__('Use 0 to inherit the site session timeout.')}</div>
+        </td>
+    </tr>
+    </tbody>
+</table>

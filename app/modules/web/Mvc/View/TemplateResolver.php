@@ -54,9 +54,7 @@ final readonly class TemplateResolver implements TemplateResolverInterface
                 'error', 'error-full', 'error-list', 'no_records_found',
                 'fixed-header', 'footer', 'totp-disable-dialog',
             ], true) ? '.latte' : '.inc',
-            'itemshow' => in_array($name, [
-                'public_link', 'user', 'user_group', 'user_pass', 'user_profile', 'file', 'results',
-            ], true) ? '.latte' : '.inc',
+            'itemshow' => '.latte',
             'account' => '.latte',
             'wiki' => '.latte',
             default => '.inc',

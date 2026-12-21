@@ -1,0 +1,110 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div id="box-popup" class="sp-custom-field-dialog" aria-labelledby="custom-field-title">
+    <h2 class="center">
+        <span id="custom-field-title">{$header}</span>
+        <button type="button" class="btn-popup-close mdl-button mdl-js-button mdl-button--icon"
+                aria-label="{=__('Close')}">
+            <i class="material-icons" aria-hidden="true">close</i>
+        </button>
+    </h2>
+
+    <form method="post" name="frmCustomFields" id="frmCustomFields"
+          class="form-action"
+          data-onsubmit="appMgmt/save"
+          data-action-route="{$route}"
+          data-unconfirmed-message="{=__('The save could not be confirmed. Reopen the field and check its saved settings before trying again.')}"
+          data-hash="">
+        <table class="popup-data">
+            <tbody>
+            <tr>
+                <td class="descField">{=__('Name')}</td>
+                <td class="valField">
+                    <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                        <input id="name" name="name" type="text" required
+                               class="mdl-textfield__input mdl-color-text--indigo-400"
+                               maxlength="50"
+                               value="{$name}">
+                        <label class="mdl-textfield__label"
+                               for="name">{=__('Field name')}</label>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td class="descField">{=__('Type')}</td>
+                <td class="valField">
+                    <div class="lowres-title">{=__('Type')}</div>
+
+                    <select name="type" id="sel-type" size="1"
+                            class="select-box">
+                        {foreach $types as $type}
+                            <option value="{$type['id']}"{if $type['selected']} selected{/if}>{$type['name']}</option>
+                        {/foreach}
+                    </select>
+                </td>
+            </tr>
+            <tr>
+                <td class="descField">{=__('Module')}</td>
+                <td class="valField">
+                    <div class="lowres-title">{=__('Module')}</div>
+
+                    <select name="module" id="sel-module" size="1"
+                            class="select-box">
+                        {foreach $modules as $module}
+                            <option value="{$module['id']}"{if $module['selected']} selected{/if}>{$module['name']}</option>
+                        {/foreach}
+                    </select>
+                </td>
+            </tr>
+            <tr>
+                <td class="descField">{=__('Help Text')}</td>
+                <td class="valField">
+                    <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                        <input id="help" name="help" type="text"
+                               class="mdl-textfield__input mdl-color-text--indigo-400"
+                               value="{$help}">
+                        <label class="mdl-textfield__label"
+                               for="help">{=__('Field\'s help')}</label>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td class="descField"></td>
+                <td class="valField">
+                    <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
+                           for="required">
+                        <input type="checkbox" id="required"
+                               class="mdl-switch__input mdl-color-text--indigo-400"
+                               name="required"
+                               aria-describedby="custom-field-required-help"{if $required} checked{/if}/>
+                        <span class="mdl-switch__label">{=__('Required')}</span>
+                    </label>
+                    <p class="sp-custom-field-help" id="custom-field-required-help">{=__('Supported inputs require a value when editing an item in the selected module. Changing this switch alone leaves existing values unchanged.')}</p>
+                </td>
+            </tr>
+            <tr>
+                <td class="descField"></td>
+                <td class="valField">
+                    <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
+                           for="encrypted">
+                        <input type="checkbox" id="encrypted"
+                               class="mdl-switch__input mdl-color-text--indigo-400"
+                               aria-describedby="custom-field-encrypted-help"
+                               name="encrypted"{if $isEncrypted} checked{/if}/>
+                        <span class="mdl-switch__label">{=__('Encrypted')}</span>
+                    </label>
+                    <p class="sp-custom-field-help" id="custom-field-encrypted-help">{=__('This setting controls encryption the next time a value is written in the selected module. Changing this switch alone keeps the storage format of existing values.')}</p>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <input type="hidden" name="isAjax" value="1">
+        <div class="action-in-box">
+            <button type="submit"
+                    class="mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored {$save['class']}"
+                    title="{$save['title']}">
+                <i class="material-icons" aria-hidden="true">{$save['icon']}</i>
+            </button>
+        </div>
+    </form>
+</div>

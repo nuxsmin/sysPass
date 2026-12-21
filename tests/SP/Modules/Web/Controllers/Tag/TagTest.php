@@ -44,6 +44,8 @@ use Symfony\Component\DomCrawler\Crawler;
 #[Group('integration')]
 class TagTest extends IntegrationTestCase
 {
+    private ?string $renderedName;
+
     /**
      * @throws ContainerExceptionInterface
      * @throws Exception
@@ -109,7 +111,9 @@ class TagTest extends IntegrationTestCase
     {
         $this->addDatabaseMapperResolver(
             Tag::class,
-            new QueryResult([TagGenerator::factory()->buildTag()])
+            new QueryResult([TagGenerator::factory()->buildTag()->mutate([
+                'name' => 'A & "B" <b>C</b>',
+            ])])
         );
 
         $container = $this->buildContainer(
@@ -117,6 +121,7 @@ class TagTest extends IntegrationTestCase
         );
 
         IntegrationTestCase::runApp($container);
+        self::assertSame('A & "B" <b>C</b>', $this->renderedName);
     }
 
     /**
@@ -216,9 +221,11 @@ class TagTest extends IntegrationTestCase
         $json = $this->decodeSuccessfulResponse($output);
 
         $crawler = new Crawler($json['data']['html']);
-        $filter = $crawler->filterXPath('//div[@id="box-popup"]//form[@name="frmTags"]//input[@name="name"]');
+        $filter = $crawler->filterXPath('//div[@id="box-popup"]//form[@id="frmTags" and @name="frmTags"]'
+            . '[@data-onsubmit="appMgmt/save" and @data-action-route]//input[@name="name"]');
 
         self::assertCount(1, $filter);
+        $this->renderedName = $filter->attr('value');
     }
 
     private function outputCheckerDeleteMultiple(string $output): void

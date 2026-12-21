@@ -55,6 +55,17 @@ final readonly class LatteRenderer
             'grid/table.latte' => $this->table($get('data'), $get('data')->getId() === 'tblEventLog'),
             'grid/pager.latte' => Grid\PagerViewModel::fromGrid($get('data')),
             'grid/search-help.latte' => new Grid\SearchHelpViewModel('account-search-help'),
+            'itemshow/category.latte' => $this->itemDialogs()->category(),
+            'itemshow/client.latte' => $this->itemDialogs()->client(),
+            'itemshow/tag.latte' => $this->itemDialogs()->tag(),
+            'itemshow/custom_field.latte' => $this->itemDialogs()->customField(),
+            'itemshow/account_bulkedit.latte' => $this->itemDialogs()->accountBulkedit(),
+            'itemshow/auth_token.latte' => $this->itemDialogs()->authToken(),
+            'itemshow/item_preset.latte' => $this->itemDialogs()->itemPreset(),
+            'itemshow/item_preset-private.latte' => $this->itemDialogs()->itemPresetPrivate(),
+            'itemshow/item_preset-permission.latte' => $this->itemDialogs()->itemPresetPermission(),
+            'itemshow/item_preset-session_timeout.latte' => $this->itemDialogs()->itemPresetSessionTimeout(),
+            'itemshow/item_preset-password.latte' => $this->itemDialogs()->itemPresetPassword(),
             'itemshow/file.latte' => new Itemshow\FileViewModel(
                 (string)$get('fileData')->name,
                 (string)$get('fileData')->type,
@@ -490,6 +501,11 @@ final readonly class LatteRenderer
             (bool)$this->vars->get('notificationEmpty'),
             (bool)$this->vars->get('notificationFiltered'),
         );
+    }
+
+    private function itemDialogs(): Itemshow\ItemDialogFactory
+    {
+        return new Itemshow\ItemDialogFactory($this->vars, $this->icons, $this);
     }
 
     private function userDialogs(): Itemshow\UserDialogFactory

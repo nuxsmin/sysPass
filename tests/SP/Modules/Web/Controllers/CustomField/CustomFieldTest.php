@@ -116,7 +116,10 @@ class CustomFieldTest extends IntegrationTestCase
         $this->provideFieldTypes();
         $this->addDatabaseMapperResolver(
             CustomFieldDefinition::class,
-            new QueryResult([new CustomFieldDefinition(['id' => 100, 'name' => 'Reference', 'typeId' => 42, 'moduleId' => 1])])
+            new QueryResult([new CustomFieldDefinition([
+                'id' => 100, 'name' => 'Reference', 'typeId' => 42, 'moduleId' => 1,
+                'help' => 'Reference" data-extra="A & <b>B</b>',
+            ])])
         );
 
         $container = $this->buildContainer(
@@ -125,6 +128,9 @@ class CustomFieldTest extends IntegrationTestCase
 
         IntegrationTestCase::runApp($container);
         $this->assertTypeOptions();
+        $help = $this->rendered->filterXPath('//input[@name="help"]');
+        self::assertSame('Reference" data-extra="A & <b>B</b>', $help->attr('value'));
+        self::assertNull($help->attr('data-extra'));
         self::assertCount(1, $this->rendered->filterXPath('//select[@name="type"]/option[@value="42" and @selected]'));
     }
 
@@ -269,7 +275,8 @@ class CustomFieldTest extends IntegrationTestCase
         $json = $this->decodeSuccessfulResponse($output);
 
         $crawler = new Crawler($json['data']['html']);
-        $filter = $crawler->filterXPath('//div[@id="box-popup"]//form[@name="frmCustomFields"]//input[@name="name"]');
+        $filter = $crawler->filterXPath('//div[@id="box-popup"]//form[@id="frmCustomFields" and @name="frmCustomFields"]'
+            . '[@data-onsubmit="appMgmt/save" and @data-action-route]//input[@name="name"]');
 
         self::assertCount(1, $filter);
         $this->rendered = $crawler;
