@@ -34,6 +34,7 @@ use Psr\Container\NotFoundExceptionInterface;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Install\Adapters\InstallData;
 use SP\Domain\Install\Ports\InstallerService;
+use SP\Modules\Web\Mvc\View\Components\SelectItem;
 use SP\Modules\Web\Mvc\View\TemplateInterface;
 use SP\Tests\BodyChecker;
 use SP\Tests\IntegrationTestCase;
@@ -140,6 +141,21 @@ final class InstallTest extends IntegrationTestCase
     }
 
     #[Test]
+    public function installerEscapesLanguageOptions(): void
+    {
+        $container = $this->buildContainer(self::buildRequest('get', 'index.php', ['r' => 'install/index']));
+        $view = $container->get(TemplateInterface::class);
+        $view->addTemplate('index', 'install');
+        $language = new SelectItem('en" data-extra="value', 'A & <em>B</em>');
+        $language->setSelected(true);
+        $view->assign('langs', [$language]);
+
+        $option = (new Crawler($view->render()))->filterXPath('//select[@name="sitelang"]/option[@selected]');
+        self::assertSame($language->getId(), $option->attr('value'));
+        self::assertSame($language->getName(), $option->text());
+    }
+
+    #[Test]
     public function installerTreatsWarningsAsPlainText(): void
     {
         $container = $this->buildContainer(self::buildRequest('get', 'index.php', ['r' => 'install/index']));
@@ -162,7 +178,12 @@ final class InstallTest extends IntegrationTestCase
     {
         $crawler = new Crawler($output);
 
-        self::assertCount(1, $crawler->filterXPath('//form[@id="frmInstall"]'));
+        $form = $crawler->filterXPath('//div[@id="container" and @data-page="install"]//form[@id="frmInstall"]');
+        self::assertCount(1, $form);
+        self::assertSame('main/install', $form->attr('data-onsubmit'));
+        self::assertSame('install/install', $form->attr('data-route'));
+        self::assertCount(4, $form->filterXPath('.//input[@type="password" and @required and @value=""]'));
+        self::assertCount(1, $form->filterXPath('.//select[@name="sitelang"]/option[@selected]'));
 
         // The browser validates these patterns with the `v` flag. The hyphen
         // and dot must stay escaped inside the character classes or the page

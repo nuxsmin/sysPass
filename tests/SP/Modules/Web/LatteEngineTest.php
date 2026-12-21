@@ -167,6 +167,37 @@ final class LatteEngineTest extends IntegrationTestCase
         }
     }
 
+    #[Test]
+    #[TestWith(['install', 'frmInstall'])]
+    #[TestWith(['upgrade', 'frmUpgrade'])]
+    public function setupPagesCompileWithTheShellInTheReleaseCache(string $area, string $form): void
+    {
+        $root = sys_get_temp_dir() . '/latte-' . bin2hex(random_bytes(6));
+        mkdir($root);
+        putenv('CACHE_PATH=' . $root);
+        try {
+            // Give each render a fresh class key even if an earlier test already rendered the shell.
+            $release = Version::getVersionStringNormalized() . '-' . bin2hex(random_bytes(4));
+            $container = $this->buildContainer(
+                self::buildRequest('get', 'index.php', ['r' => $area . '/index']),
+                ['latteRelease' => $release],
+            );
+            $view = $container->get(TemplateInterface::class);
+            $view->setLayout('main');
+            $view->addContentTemplate('index', $area);
+            self::assertStringContainsString('id="' . $form . '"', $view->render());
+
+            $engine = $container->get(Engine::class);
+            foreach ([['_layouts', 'main'], [$area, 'index']] as [$base, $name]) {
+                $file = $engine->getCacheFile($view->includeTemplate($name, $base));
+                self::assertSame($root . '/latte/' . $release, dirname($file));
+                self::assertFileExists($file);
+            }
+        } finally {
+            FileSystem::rmdirRecursive($root);
+        }
+    }
+
     private function engine(?string $release = null): Engine
     {
         return $this->buildContainer(
