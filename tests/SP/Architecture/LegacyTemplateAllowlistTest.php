@@ -31,8 +31,6 @@ final class LegacyTemplateAllowlistTest extends TestCase
         'views/configManager/ldap.inc',
         'views/configManager/mail.inc',
         'views/configManager/wiki.inc',
-        'views/install/index.inc',
-        'views/upgrade/index.inc',
     ];
 
     #[Test]

@@ -53,6 +53,7 @@ final readonly class TemplateResolver implements TemplateResolverInterface
             'itemshow' => '.latte',
             'account' => '.latte',
             'wiki' => '.latte',
+            'install', 'upgrade' => '.latte',
             default => '.inc',
         };
         $template = implode(

@@ -205,6 +205,11 @@ final readonly class LatteRenderer
             'account/account-editpass.latte' => $this->accountViews()->editPass(),
             'account/viewpass.latte' => $this->accountViews()->viewPass(),
             'wiki/wikipage.latte' => $this->wikiPage(),
+            'install/index.latte' => $this->installer(),
+            'upgrade/index.latte' => new Upgrade\IndexViewModel(
+                (string)$this->icons->getIconByName('warning')->getIcon(),
+                (string)$this->icons->getIconByName('play')->getIcon(),
+            ),
             default => throw new \LogicException('Missing view model for ' . basename($file)),
         };
 
@@ -356,6 +361,25 @@ final readonly class LatteRenderer
                 'date' => (string)$info['lastModified'],
                 'author' => (string)$info['author'],
             ] : null,
+        );
+    }
+
+    private function installer(): Install\IndexViewModel
+    {
+        $languages = [];
+        foreach ($this->vars->get('langs', []) as $language) {
+            $languages[] = [
+                'id' => (string)$language->getId(),
+                'name' => $language->getName(),
+                'selected' => $language->isSelected(),
+            ];
+        }
+
+        return new Install\IndexViewModel(
+            (string)$this->vars->get('app_version'),
+            $this->partial('error-list'),
+            $languages,
+            (string)$this->icons->getIconByName('play')->getIcon(),
         );
     }
 
