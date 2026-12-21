@@ -71,6 +71,7 @@ sysPass.Requests = function (sysPassApp) {
         addHistory: false,
         beforeSend: null,
         beforeApply: null,
+        isCurrent: null,
         hash: "",
         useLoading: true,
         useFullLoading: false,
@@ -245,7 +246,7 @@ sysPass.Requests = function (sysPassApp) {
         }
 
         const current = opts.navigation ? ++navigation : navigation;
-        const stale = () => opts.navigation && current !== navigation;
+        const stale = () => (opts.navigation && current !== navigation) || opts.isCurrent?.() === false;
         const url = getUrl(opts.url);
         const fragment = opts.fragment;
         const expected = fragment ? new URL(url, location.href) : null;

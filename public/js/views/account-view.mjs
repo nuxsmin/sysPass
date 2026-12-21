@@ -44,7 +44,7 @@ export function setupAccountView(root) {
     return () => {
         live = false;
         $parent.off("change", syncPasswordFields);
-        if (upload) upload.requestDoneAction = null;
+        upload?.dispose();
         for (const xhr of pending) xhr.abort();
         sysPassApp.actions.account.clearReveal();
         disposeForm(root);
