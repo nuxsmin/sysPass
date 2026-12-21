@@ -1,0 +1,177 @@
+<?php
+/*
+ * sysPass
+ *
+ * @author nuxsmin
+ * @link https://syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+ *
+ * This file is part of sysPass.
+ *
+ * sysPass is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * sysPass is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with sysPass.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+declare(strict_types=1);
+
+namespace SP\Tests\Modules\Web;
+
+use Klein\Response;
+use Latte\Engine;
+use Latte\Loaders\StringLoader;
+use Latte\Sandbox\SecurityPolicy;
+use Latte\SecurityViolationException;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
+use SP\Domain\Common\Providers\Version;
+use SP\Infrastructure\File\FileSystem;
+use SP\Modules\Web\Mvc\View\TemplateInterface;
+use SP\Tests\IntegrationTestCase;
+
+#[Group('integration')]
+final class LatteEngineTest extends IntegrationTestCase
+{
+    private string|false $previousCachePath;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->previousCachePath = getenv('CACHE_PATH');
+        putenv('CACHE_PATH');
+    }
+
+    protected function tearDown(): void
+    {
+        putenv($this->previousCachePath === false ? 'CACHE_PATH' : 'CACHE_PATH=' . $this->previousCachePath);
+        parent::tearDown();
+    }
+
+    #[Test]
+    public function webContainerEnablesSandbox(): void
+    {
+        self::assertInstanceOf(SecurityPolicy::class, $this->engine()->getPolicy(effective: true));
+    }
+
+    #[Test]
+    #[TestWith(['{if true}yes{/if}'])]
+    #[TestWith(['{$text|upper}'])]
+    #[TestWith(['{$text|noescape}'])]
+    #[TestWith(['{=strlen($text)}'])]
+    public function disallowedSyntaxFailsAtCompileTime(string $source): void
+    {
+        $engine = $this->engine()->setLoader(new StringLoader());
+        $this->expectException(SecurityViolationException::class);
+        $engine->compile($source);
+    }
+
+    #[Test]
+    #[TestWith(['{$item->getLabel()}'])]
+    #[TestWith(['{$item->label}'])]
+    public function objectAccessFailsAtRuntime(string $source): void
+    {
+        $item = new class {
+            public string $label = 'example';
+
+            public function getLabel(): string
+            {
+                return $this->label;
+            }
+        };
+        $engine = $this->engine()->setLoader(new StringLoader());
+        $template = $engine->createTemplate($source, ['item' => $item]);
+        $this->expectException(SecurityViolationException::class);
+        $template->render();
+    }
+
+    #[Test]
+    public function webRequestEscapesTemplateValuesInContext(): void
+    {
+        // Substitute only the legacy view for this request, without publishing a proof route.
+        $view = self::createStub(TemplateInterface::class);
+        $container = $this->buildContainer(
+            self::buildRequest('get', '/index.php', ['r' => 'error/index']),
+            [TemplateInterface::class => $view]
+        );
+        $engine = $container->get(Engine::class);
+        $view->method('render')->willReturnCallback(static fn(): string => $engine->renderToString(
+            __DIR__ . '/fixtures/proof.latte',
+            [
+                'label' => '<em>A & B</em>',
+                'title' => '" onfocus="bad',
+                'url' => 'javascript:bad()',
+                'value' => '"</script><script>bad()</script>',
+            ]
+        ));
+        ob_start();
+        try {
+            self::runApp($container);
+            $output = ob_get_contents();
+        } finally {
+            ob_end_clean();
+        }
+
+        self::assertSame(200, $container->get(Response::class)->code());
+        self::assertStringContainsString('>&lt;em&gt;A &amp; B&lt;/em&gt;</a>', $output);
+        self::assertStringContainsString('title="&quot; onfocus=&quot;bad"', $output);
+        self::assertStringContainsString('href=""', $output);
+        self::assertSame(1, substr_count($output, '</script>'));
+        self::assertSame(1, preg_match('~<script>const value = (.*);</script>~', $output, $matches));
+        self::assertSame('"</script><script>bad()</script>', json_decode($matches[1], flags: JSON_THROW_ON_ERROR));
+    }
+
+    #[Test]
+    public function defaultCacheLivesUnderTheApplicationCache(): void
+    {
+        $engine = $this->engine();
+        $template = __DIR__ . '/fixtures/proof.latte';
+        $engine->warmupCache($template);
+        $file = $engine->getCacheFile($template);
+        self::assertSame(APP_ROOT . '/app/cache/latte/' . Version::getVersionStringNormalized(), dirname($file));
+        self::assertFileExists($file);
+    }
+
+    #[Test]
+    public function newReleaseRendersUpdatedTemplateFromAnIsolatedCache(): void
+    {
+        $root = sys_get_temp_dir() . '/latte-' . bin2hex(random_bytes(6));
+        mkdir($root);
+        $template = $root . '/sample.latte';
+        putenv('CACHE_PATH=' . $root . '/cache');
+        try {
+            file_put_contents($template, 'first');
+            $first = $this->engine('1.0');
+            self::assertSame('first', $first->renderToString($template));
+            file_put_contents($template, 'second');
+            $second = $this->engine('1.1');
+            self::assertSame('second', $second->renderToString($template));
+
+            foreach ([[$first, '1.0'], [$second, '1.1']] as [$engine, $release]) {
+                $file = $engine->getCacheFile($template);
+                self::assertSame($root . '/cache/latte/' . $release, dirname($file));
+                self::assertFileExists($file);
+            }
+            self::assertSame([], glob($root . '/*.php'));
+        } finally {
+            FileSystem::rmdirRecursive($root);
+        }
+    }
+
+    private function engine(?string $release = null): Engine
+    {
+        return $this->buildContainer(
+            self::buildRequest('get', 'index.php'),
+            $release === null ? [] : ['latteRelease' => $release]
+        )->get(Engine::class);
+    }
+}
