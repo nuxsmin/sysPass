@@ -1,0 +1,181 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div id="box-popup"
+     class="sp-dialog {$isView ? 'sp-dialog--view' : ''}"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="box-popup-title">
+    <h2 class="center" id="box-popup-title">{$header}</h2>
+
+    <form method="post" name="frmNotices" id="frmNotices" class="form-action"
+          data-onsubmit="notification/save"
+          data-route="{$route}"
+          data-action-next="{$nextAction}"
+          data-hash="">
+        <table class="popup-data">
+            <tbody>
+            <tr>
+                <td class="descField"><label for="notification_type">{=__('Type')}</label></td>
+                <td class="valField">
+                    <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                        <input id="notification_type" name="notification_type"
+                               type="text"
+                               class="mdl-textfield__input mdl-color-text--indigo-400"
+                               value="{$type}"{if $isView} disabled{/if}>
+                        <label class="mdl-textfield__label"
+                               for="notification_type">{=__('Type')}</label>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td class="descField"><label for="notification_component">{=__('Component')}</label></td>
+                <td class="valField">
+                    <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                        <input id="notification_component"
+                               name="notification_component" type="text"
+                               class="mdl-textfield__input mdl-color-text--indigo-400"
+                               value="{$component}"{if $isView} disabled{/if}>
+                        <label class="mdl-textfield__label"
+                               for="notification_component">{=__('Component')}</label>
+                    </div>
+                </td>
+            </tr>
+            {if $isView}
+                <tr>
+                    <td class="descField"><label for="notification_date">{=__('Date')}</label></td>
+                    <td class="valField">
+                        <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                            <input id="notification_date"
+                                   name="notification_date" type="text"
+                                   class="mdl-textfield__input mdl-color-text--indigo-400"
+                                   value="{$date}" disabled>
+                            <label class="mdl-textfield__label"
+                                   for="notification_date">{=__('Date')}</label>
+                        </div>
+                    </td>
+                </tr>
+            {/if}
+            <tr>
+                <td class="descField"><label for="notification_description">{=__('Description')}</label></td>
+                <td class="valField">
+                    {if !$isView}
+                        <div class="mdl-textfield mdl-js-textfield">
+                            <textarea
+                                    class="mdl-textfield__input mdl-color-text--indigo-400"
+                                    type="text" rows="3"
+                                    id="notification_description"
+                                    name="notification_description">{$description}</textarea>
+                            <label class="mdl-textfield__label"
+                                   for="notification_description">{=__('Description')}</label>
+                        </div>
+                    {else}
+                        <div class="notification-description sp-readonly-value">
+                            {$description}
+                        </div>
+                    {/if}
+                </td>
+            </tr>
+
+            {if $showAdmin}
+                <tr>
+                    <td class="descField"><label for="notification_user">{=__('User')}</label></td>
+                    <td class="valField">
+                        <select id="notification_user" name="notification_user"
+                                class="select-box select-box-deselect">
+                            <option value="">{=__('Select User')}</option>
+                            {foreach $users as $user}
+                                <option value="{$user['id']}"
+                                    {if $user['selected']}selected{/if}>
+                                    {$user['name']}
+                                </option>
+                            {/foreach}
+                        </select>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td class="descField">{=__('Options')}</td>
+                    <td class="valField checkbox">
+                        <ul class="user-list-action mdl-list">
+                            <li class="mdl-list__item mdl-list__item--two-line">
+                                <div class="mdl-switch__box">
+                                    <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
+                                           for="notification_sticky"
+                                           title="{=__('Global notification')}">
+                                        <input type="checkbox" id="notification_sticky"
+                                               class="mdl-switch__input mdl-color-text--indigo-400"
+                                               name="notification_sticky"
+                                               aria-label="{=__('Global')}"
+                                               aria-describedby="desc-notification_sticky"
+                                            {if $sticky}checked{/if}>
+                                    </label>
+                                </div>
+                                <span class="mdl-list__item-primary-content">
+                                    <span>{=__('Global')}</span>
+                                    <span id="desc-notification_sticky" class="mdl-list__item-sub-title">{=__('Global notification')}</span>
+                                </span>
+                            </li>
+
+                            <li class="mdl-list__item mdl-list__item--two-line">
+                                <div class="mdl-switch__box">
+                                    <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
+                                           for="notification_onlyadmin"
+                                           title="{=__('Only for application administrators')}">
+                                        <input type="checkbox" id="notification_onlyadmin"
+                                               class="mdl-switch__input mdl-color-text--indigo-400"
+                                               name="notification_onlyadmin"
+                                               aria-label="{=__('Only Admins')}"
+                                               aria-describedby="desc-notification_onlyadmin"
+                                            {if $onlyAdmin}checked{/if}>
+                                    </label>
+                                </div>
+                                <span class="mdl-list__item-primary-content">
+                                    <span>{=__('Only Admins')}</span>
+                                    <span id="desc-notification_onlyadmin" class="mdl-list__item-sub-title">{=__('Only for application administrators')}</span>
+                                </span>
+                            </li>
+
+                            <li class="mdl-list__item mdl-list__item--two-line">
+                                <div class="mdl-switch__box">
+                                    <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
+                                           for="notification_checkout"
+                                           title="{=__('Read')}">
+                                        <input type="checkbox" id="notification_checkout"
+                                               class="mdl-switch__input mdl-color-text--indigo-400"
+                                               name="notification_checkout"
+                                               aria-label="{=__('Read')}"
+                                            {if $checked}checked{/if}>
+                                    </label>
+                                </div>
+                                <span class="mdl-list__item-primary-content">
+                                    <span>{=__('Read')}</span>
+                                </span>
+                            </li>
+                        </ul>
+                    </td>
+                </tr>
+            {/if}
+
+            </tbody>
+        </table>
+    </form>
+
+    <div class="action-in-box sp-dialog-footer">
+        {if $isView}
+            <button type="button"
+                    class="btn-popup-close mdl-button mdl-js-button sp-btn-secondary">
+                {=__('Close')}
+            </button>
+        {else}
+            <button type="button"
+                    class="btn-popup-close mdl-button mdl-js-button sp-btn-secondary">
+                {=__('Cancel')}
+            </button>
+            <button type="submit"
+                    form="frmNotices"
+                    class="mdl-button mdl-js-button sp-btn-primary {$saveClass}"
+                    title="{$saveTitle}">
+                {=__('Save')}
+            </button>
+        {/if}
+    </div>
+</div>

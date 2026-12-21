@@ -1,0 +1,41 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+{if $showActions}
+    <span hidden data-totp-departure
+          data-unsaved="{=__('Leave Security? Any recovery codes you have not saved will be discarded.')}"
+          data-pending="{=__('Wait for the authenticator change to finish before leaving Security.')}"></span>
+    <p role="alert" tabindex="-1" data-totp-recovery-error hidden
+       data-retry="{=__('The recovery change could not be completed. Follow the available steps below.')}"
+       data-discarded="{=__('The authenticator change completed, but the new recovery codes were discarded. Sign in again to generate a new set.')}"
+       data-regeneration-discarded="{=__('The new recovery codes were discarded. Select Regenerate recovery codes to generate a new set.')}"
+       data-unconfirmed="{=__('Regeneration could not be confirmed. Existing codes may no longer work. Select Regenerate recovery codes to try again.')}"
+       data-setup-unconfirmed="{$activation
+           ? __('Activation could not be confirmed. Sign in again to check whether the authenticator was activated.')
+           : ($enrollment
+               ? __('Enrollment could not be confirmed. Sign in again to check whether the authenticator was enabled.')
+               : __('Replacement could not be confirmed. Try signing in with the new authenticator.'))}"></p>
+    <div data-totp-issued-codes data-sensitive hidden>
+        {if $activation || $enrollment}
+        <h3 id="{$activation ? 'totp-activation-result' : 'totp-enrollment-result'}"
+            class="sp-totp-subheading" tabindex="-1" data-totp-issued-heading>{=__('New recovery codes')}</h3>
+        <div role="status" data-totp-confirmation="{$activation ? __('Your authenticator is now active.') : __('Your authenticator is now enabled.')}"></div>
+        {else}
+        <h4 class="sp-totp-subheading" tabindex="-1" data-totp-issued-heading>{=__('New recovery codes')}</h4>
+        {/if}
+        <p>{=__('Save these recovery codes in a secure place. They are shown only once, and each code can be used once.')}</p>
+        {$codes}
+    </div>
+{/if}
+{if $enrollment || $activation}
+    <div data-totp-enrollment-complete hidden>
+        <p role="status" data-totp-enrollment-status
+           data-pending="{=__('Refreshing Security…')}"
+           data-failure="{=__('Security could not be refreshed.')}"></p>
+        <button type="button" class="mdl-button sp-btn-secondary" data-totp-security-refresh>{=__('Refresh Security')}</button>
+    </div>
+{/if}
+    <div data-totp-sign-in{if $showActions} hidden{/if}>
+        {if !$enrollment && !$activation}
+        <p>{=__('Sign in again to continue managing your authenticator.')}</p>
+        {/if}
+        <p><a href="index.php?r=login/logout&amp;forced=1">{=__('Sign in again')}</a></p>
+    </div>

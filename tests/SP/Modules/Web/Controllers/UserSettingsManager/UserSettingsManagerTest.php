@@ -66,7 +66,13 @@ final class UserSettingsManagerTest extends IntegrationTestCase
     {
         $crawler = new Crawler($output);
 
-        self::assertCount(1, $crawler->filterXPath('//form[@id="frmPreferences"]'));
+        self::assertCount(1, $crawler->filterXPath(
+            '//div[@data-tab-set]//div[@role="tabpanel"]//form[@id="frmPreferences"'
+            . ' and @data-onsubmit="user/saveSettings" and @data-action-route="userSettingsGeneral/save"'
+            . ' and @data-appearance-save="themeMode"]'
+        ));
+        self::assertCount(1, $crawler->filterXPath('//button[@form="frmPreferences"]'));
+        self::assertCount(0, $crawler->filterXPath('//form[@data-totp-management]'));
         $themeOption = $crawler->filterXPath('//select[@id="sel-usertheme"]/option[@value="material-blue"]');
         self::assertCount(1, $themeOption);
         self::assertSame('Material Blue', trim($themeOption->text()));

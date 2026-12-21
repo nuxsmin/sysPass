@@ -7,9 +7,11 @@ namespace SP\Modules\Web\Mvc\View;
 
 use Latte\Engine;
 use Latte\Runtime\Html;
+use SP\Domain\Common\Adapters\Date;
 use SP\Domain\Common\Providers\Version;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Core\UI\ThemeIconsInterface;
+use SP\Modules\Web\Html\Assets\FontIcon;
 use SP\Modules\Web\Html\DataGrid\DataGridInterface;
 use SP\Modules\Web\Html\DataGrid\DataGridTab;
 
@@ -55,6 +57,15 @@ final readonly class LatteRenderer
             'grid/table.latte' => $this->table($get('data'), $get('data')->getId() === 'tblEventLog'),
             'grid/pager.latte' => Grid\PagerViewModel::fromGrid($get('data')),
             'grid/search-help.latte' => new Grid\SearchHelpViewModel('account-search-help'),
+            'eventlog/index.latte' => new Eventlog\IndexViewModel($this->render('grid', 'grid')),
+            'notification/index.latte' => new Notification\IndexViewModel($this->render('grid', 'grid')),
+            'notification/notification.latte' => $this->notification(),
+            'plugin/index.latte' => new Plugin\IndexViewModel($this->render('grid', 'grid')),
+            'plugin/plugin.latte' => $this->plugin(),
+            'usersettings/general.latte' => $this->preferences(),
+            '_partials/appearance-options.latte' => new Partials\AppearanceOptionsViewModel($get('themeMode')),
+            'usersettings/security.latte' => $this->security(),
+            'usersettings/recovery-notice.latte' => new UserSettings\RecoveryNoticeViewModel(),
             'itemshow/category.latte' => $this->itemDialogs()->category(),
             'itemshow/client.latte' => $this->itemDialogs()->client(),
             'itemshow/tag.latte' => $this->itemDialogs()->tag(),
@@ -479,9 +490,9 @@ final readonly class LatteRenderer
         );
     }
 
-    private function component(string $name, object $model): Html
+    private function component(string $name, object $model, string $base = 'grid'): Html
     {
-        $file = $this->resolver->getTemplateFor('grid', $name);
+        $file = $this->resolver->getTemplateFor($base, $name);
         return new Html($this->engine->renderToString($file, $model));
     }
 
@@ -515,6 +526,128 @@ final readonly class LatteRenderer
     private function userDialogs(): Itemshow\UserDialogFactory
     {
         return new Itemshow\UserDialogFactory($this->vars, $this->icons, $this);
+    }
+
+    private function plugin(): Plugin\PluginViewModel
+    {
+        $get = $this->vars->get(...);
+        $info = $get('pluginInfo');
+
+        return new Plugin\PluginViewModel(
+            (string)$get('header'),
+            (string)($info ? $info->getName() : $get('plugin')->getName()),
+            (bool)$info,
+            $info ? implode('.', $info->getVersion()) : '',
+            $info ? implode('.', $info->getCompatibleVersion()) : '',
+            $info ? (string)$info->getAuthor() : '',
+            $info ? array_map('strval', array_values($info->getEvents())) : [],
+        );
+    }
+
+    private function notification(): Notification\NotificationViewModel
+    {
+        $get = $this->vars->get(...);
+        $item = $get('notification');
+        $view = (bool)$get('isView');
+        $admin = !$view && $get('ctx_userIsAdminApp');
+        $save = $this->icons->getIconByName('save');
+
+        return new Notification\NotificationViewModel(
+            (string)$get('header'),
+            $view,
+            (string)$get('route'),
+            (string)$get('nextAction'),
+            (string)$item->getType(),
+            (string)$item->getComponent(),
+            $view ? (string)Date::getDateFromUnix($item->getDate()) : '',
+            (string)$item->getDescription(),
+            $admin,
+            $admin ? $this->selectOptions('users') : [],
+            $admin && $item->isSticky(),
+            $admin && $item->isOnlyAdmin(),
+            $admin && $item->isChecked(),
+            $save instanceof FontIcon ? $save->getClassButton() : (string)$save->getClass(),
+            (string)$save->getTitle(),
+        );
+    }
+
+    /** @return list<array{id: int|string, name: string, selected: bool}> */
+    private function selectOptions(string $key): array
+    {
+        $options = [];
+        foreach ($this->vars->get($key, []) as $item) {
+            $options[] = ['id' => $item->getId(), 'name' => $item->getName(), 'selected' => $item->isSelected()];
+        }
+        return $options;
+    }
+
+    private function preferences(): UserSettings\GeneralViewModel
+    {
+        $preferences = $this->vars->get('userPreferences');
+        $back = $this->icons->getIconByName('back');
+        $save = $this->icons->getIconByName('save');
+
+        return new UserSettings\GeneralViewModel(
+            (string)$this->vars->get('route'),
+            $this->selectOptions('langs'),
+            $this->selectOptions('themes'),
+            $this->partial('appearance-options'),
+            $preferences->getResultsPerPage(),
+            $preferences->isAccountLink(),
+            $preferences->isSortViews(),
+            $preferences->isTopNavbar(),
+            $preferences->isOptionalActions(),
+            $preferences->isResultsAsCards(),
+            $preferences->isCheckNotifications(),
+            $preferences->isShowAccountSearchFilters(),
+            $back instanceof FontIcon ? $back->getClassButton() : (string)$back->getClass(),
+            (string)$back->getIcon(),
+            $save instanceof FontIcon ? $save->getClassButton() : (string)$save->getClass(),
+            (string)$save->getTitle(),
+            (string)$save->getIcon(),
+        );
+    }
+
+    private function security(): UserSettings\SecurityViewModel
+    {
+        $options = $this->vars->get('totpOptions');
+        $active = !empty($options['activeEnrollment']);
+        $activate = !empty($options['canActivate']) && !empty($options['enrollCsrf']);
+        $enroll = !empty($options['canEnroll']) && !empty($options['enrollCsrf']);
+        $regenerate = in_array('regenerate', $options['actions'], true) && !empty($options['regenerateCsrf']);
+        $replace = in_array('start', $options['actions'], true);
+        $actions = $enroll || $regenerate || $replace;
+
+        return new UserSettings\SecurityViewModel(
+            totpRetry: (bool)$this->vars->get('totpRetry'),
+            activeEnrollment: $active,
+            mandatory: !empty($options['mandatory']),
+            usedRecoveryCode: !empty($options['usedRecoveryCode']),
+            canEnroll: $enroll,
+            canReplace: $replace,
+            enrollCsrf: $activate ? $options['enrollCsrf'] : null,
+            managementCsrf: $actions ? $options[$enroll ? 'enrollCsrf' : 'csrf'] : null,
+            disableCsrf: !empty($options['canDisable']) && !empty($options['disableCsrf'])
+                ? $options['disableCsrf'] : null,
+            regenerateCsrf: $regenerate ? $options['regenerateCsrf'] : null,
+            activationFeedback: $activate ? $this->recoveryFeedback(true, enrollment: false, activation: true) : null,
+            feedback: $actions || $active ? $this->recoveryFeedback($actions, $enroll) : null,
+        );
+    }
+
+    private function recoveryFeedback(bool $showActions, bool $enrollment, bool $activation = false): Html
+    {
+        // Settings receives an empty list. Only a successful action supplies fresh codes.
+        $codes = $showActions ? $this->component(
+            'recovery-codes',
+            new Partials\RecoveryCodesViewModel([], true),
+            '_partials',
+        ) : null;
+        return $this->component(
+            'recovery-feedback',
+            new UserSettings\RecoveryFeedbackViewModel($showActions, $enrollment, $activation, $codes),
+            'usersettings',
+        );
     }
 
     private function mainViewModel(): MainViewModel

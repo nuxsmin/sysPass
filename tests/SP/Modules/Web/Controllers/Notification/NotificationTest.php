@@ -30,10 +30,12 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Notification\Ports\NotificationService;
 use SP\Tests\BodyChecker;
 use SP\Tests\Generators\NotificationDataGenerator;
 use SP\Tests\IntegrationTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 
 /**
  * Integration tests for the notification area.
@@ -135,7 +137,13 @@ final class NotificationTest extends IntegrationTestCase
 
     public function checkIndex(string $output): void
     {
-        self::assertStringContainsString('Notifications', $output);
+        $page = new Crawler($output);
+        self::assertSame('Notifications', $page->filterXPath('//h5[@class="datagrid-header-title"]')->text());
+        self::assertCount(1, $page->filterXPath('//div[@id="data-table-tblNotifications"]//tbody[@id="data-rows-tblNotifications"]'));
+        self::assertCount(1, $page->filterXPath(
+            '//form[@data-target="#data-table-tblNotifications" and @data-onsubmit="notification/search"'
+            . ' and @data-action-route="' . AclActionsInterface::NOTIFICATION_SEARCH . '"]//input[@name="search"]'
+        ));
     }
 
     public function checkSearch(string $output): void
@@ -148,17 +156,31 @@ final class NotificationTest extends IntegrationTestCase
 
     public function checkCreate(string $output): void
     {
-        self::assertStringContainsString('notification_component', $output);
+        $dialog = new Crawler($this->decode($output)['data']['html']);
+        self::assertCount(1, $dialog->filterXPath(
+            '//form[@id="frmNotices" and @data-onsubmit="notification/save" and @data-route="notification/saveCreate"]'
+            . '//input[@id="notification_component" and not(@disabled)]'
+        ));
     }
 
     public function checkEdit(string $output): void
     {
-        self::assertStringContainsString('notification_component', $output);
+        $dialog = new Crawler($this->decode($output)['data']['html']);
+        $form = $dialog->filterXPath('//form[@id="frmNotices" and @data-onsubmit="notification/save"]');
+        self::assertSame('notification/saveEdit/100', $form->attr('data-route'));
+        $description = $form->filterXPath('//textarea[@name="notification_description"]');
+        self::assertSame('A</textarea><b>notice</b> & B', $description->text());
+        self::assertCount(0, $form->filterXPath('//b'));
     }
 
     public function checkView(string $output): void
     {
-        self::assertStringContainsString('notification_component', $output);
+        $dialog = new Crawler($this->decode($output)['data']['html']);
+        $form = $dialog->filterXPath('//form[@id="frmNotices" and @data-onsubmit="notification/save"]');
+        $description = $form->filterXPath('//div[@class="notification-description sp-readonly-value"]');
+        self::assertSame('A</textarea><b>notice</b> & B', $description->text());
+        self::assertCount(0, $dialog->filterXPath('//button[@form="frmNotices"] | //select[@name="notification_user"]'));
+        self::assertCount(0, $form->filterXPath('//b'));
     }
 
     public function checkCreated(string $output): void
@@ -205,7 +227,9 @@ final class NotificationTest extends IntegrationTestCase
     {
         $service = $this->createStub(NotificationService::class);
         $service->method('getById')->willReturn(
-            NotificationDataGenerator::factory()->buildNotification()
+            NotificationDataGenerator::factory()->buildNotification()->mutate([
+                'description' => 'A</textarea><b>notice</b> & B',
+            ])
         );
 
         return [NotificationService::class => $service];

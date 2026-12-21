@@ -2684,6 +2684,16 @@ final class PendingWebLoginTest extends IntegrationTestCase
         if ($browser) {
             self::assertStringContainsString('name="action" value="enroll-start"', $discoverBody);
             $security = new Crawler($discoverBody);
+            self::assertCount(1, $security->filterXPath(
+                '//form[@data-totp-management and @action="index.php?r=login/recovery" and @method="post"]'
+                . '//input[@data-totp-setup-candidate and @disabled and not(@value)]'
+            ));
+            self::assertCount(1, $security->filterXPath(
+                '//*[@data-totp-issued-codes and @hidden and @data-sensitive]//ul[@data-totp-code-list and not(*)]'
+            ));
+            self::assertCount(0, $security->filterXPath(
+                '//input[@name="enrollPassword" or @name="totpCode"]/@value | //*[@data-totp-setup]//img[@src]'
+            ));
             self::assertSame('Authenticator', $security->filterXPath('//h2[@data-totp-security-heading]')->innerText());
             self::assertSame('Current password', $security->filterXPath('//label[@for="totp-enroll-password"]')->text());
             self::assertCount(1, $security->filterXPath(
