@@ -1,3 +1,4 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
@@ -650,4 +651,38 @@ test('a bare assertNoProblems throw keeps the detector kind and route', () => {
   assert.deepEqual(summary.attempts[0].failureProblems, [
     { route: 'account/index', failureKind: 'http' },
   ]);
+});
+
+test('account Fragment requires success, typed markup and action-produced content', () => {
+  for (const response of [
+    { status: 'OK', data: { html: ACCOUNT_SHELL_MARKUP } },
+    { status: 'WARNING', data: { renderedMarkup: ACCOUNT_SHELL_MARKUP } },
+    { status: 'OK', description: ACCOUNT_SHELL_MARKUP, data: { renderedMarkup: '<main></main>' } },
+    { status: 'OK', data: { renderedMarkup: ACCOUNT_SHELL_MARKUP + '<div class="msg-critical"></div>' } },
+    { status: 'OK', data: { renderedMarkup: ACCOUNT_SHELL_MARKUP + '<form id="frmLogin"></form>' } },
+    { status: 10 },
+  ]) {
+    const detector = makeDetector();
+    detector.setContract({actions: [{route: 'account/viewFragment', format: 'json', renderedMarkup: true, content: ['E2E_Child_Account']}]});
+    complete(detector, '1', 'account/viewFragment', {
+      headers: {'content-type': 'application/json'}, body: JSON.stringify(response),
+    });
+    assert.ok(detector.result().problems.length > 0);
+  }
+});
+
+test('stale markup cannot replace a missing Fragment or eligible account data', async () => {
+  const detector = makeDetector();
+  detector.setContract({
+    actions: [
+      { route: 'account/viewFragment', format: 'json', renderedMarkup: true },
+      { route: 'items/accountsUser', format: 'json', content: ['E2E_Parent_Account'] },
+    ],
+  });
+  complete(detector, '1', 'account/view', { body: ACCOUNT_SHELL_MARKUP });
+  await assert.rejects(() => detector.waitForAction('account/viewFragment', 0, Date.now() + 40), /account\/viewFragment/);
+  complete(detector, '2', 'items/accountsUser', {
+    body: JSON.stringify({ status: 'OK', description: 'E2E_Parent_Account', data: [] }),
+  });
+  assert.ok(detector.problems().some(problem => problem.route === 'items/accountsUser'));
 });

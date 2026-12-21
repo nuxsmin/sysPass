@@ -110,6 +110,10 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
             self::assertFalse(str_contains($body, 'history-pass'), $route);
         }
 
+        $fragment = $this->assertJsonOk($this->dispatchAsUser('get', 'account/viewFragment/' . $id, $owner, $profile));
+        self::assertStringContainsString('id="frmAccount"', $fragment['data']['renderedMarkup']);
+        self::assertFalse(str_contains(json_encode($fragment, JSON_THROW_ON_ERROR), $marker));
+
         $view = $this->assertJsonOk($this->dispatchAsUser('post', 'account/viewPass/' . $id, $owner, $profile));
         $dialog = new Crawler($view['data']['html']);
         self::assertSame($password, $dialog->filterXPath('//div[contains(@class, "dialog-pass-text")]')->text());
@@ -134,6 +138,11 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
         $denied = $this->dispatchAsUser('get', 'account/view/' . $deniedId, $viewer, $profile, [], [], [], $cache);
         self::assertStringContainsString(self::DENIED_PAGE, $denied['body']);
         self::assertStringNotContainsString('Cache Denied Account', $denied['body']);
+
+        $fragment = $this->dispatchAsUser('get', 'account/viewFragment/' . $deniedId, $viewer, $profile, [], [], [], $cache);
+        self::assertStringNotContainsString('Cache Denied Account', $fragment['body']);
+        self::assertStringNotContainsString('renderedMarkup', $fragment['body']);
+        self::assertSame('ERROR', json_decode($fragment['body'], true, flags: JSON_THROW_ON_ERROR)['status']);
     }
 
     #[Test]

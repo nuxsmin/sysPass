@@ -430,7 +430,7 @@ test('account copy displays a synthetic error without navigating or creating a c
     await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
     page.on('request', (request) => {
       if (request.method() === 'POST' && parseActionRoute(request.url()) === 'account/saveCopy') saves++;
-      if (request.method() === 'GET' && parseActionRoute(request.url()) === 'account/view') navigations++;
+      if (request.method() === 'GET' && parseActionRoute(request.url()) === 'account/viewFragment') navigations++;
     });
     await page.route('**/index.php?**', async (route) => {
       if (route.request().method() === 'POST' && parseActionRoute(route.request().url()) === 'account/saveCopy') {
@@ -555,7 +555,7 @@ for (const entry of ['direct', 'in-app'] as const) {
   test(`account copy Back returns to the source and restores Copy focus after ${entry} entry`, async ({ sessionPage: { page, context, session } }) => {
     const tracker = new ActionTracker(page, context, { sessionEstablished: false });
     const sourceId = FIXTURE.ids.accounts.child;
-    const sourceRoute = `account/view/${sourceId}`;
+    const sourceRoute = `account/viewFragment/${sourceId}`;
     const copyRoute = `account/copy/${sourceId}`;
     const copy = page.locator(`.item-actions [data-onclick="account/copy"][data-item-id="${sourceId}"]`);
     const form = page.locator('#frmAccount');
@@ -686,7 +686,7 @@ test('account history restore displays a synthetic error without navigating or c
     await page.locator('.item-actions button[type="submit"][form="frmAccount"]').first().click();
     expect((await (await test.step('save the changed account', () => save, { timeout: 15_000 })).json()).status).toBe('OK');
     await test.step('wait for save navigation', async () => {
-      await tracker.waitForActions(['account/view'], sinceSave, Date.now() + 15_000);
+      await tracker.waitForActions(['account/viewFragment'], sinceSave, Date.now() + 15_000);
       await tracker.waitForQuiet(sinceSave);
     }, { timeout: 20_000 });
     // Find the generated history row via the manager; this bypasses the account-view history selector.
@@ -718,7 +718,7 @@ test('account history restore displays a synthetic error without navigating or c
     await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
     page.on('request', (request) => {
       if (matchesRestore(request.method(), request.postData())) saves++;
-      if (request.method() === 'GET' && new URL(request.url()).searchParams.get('r') === `account/view/${id}`) navigations++;
+      if (request.method() === 'GET' && new URL(request.url()).searchParams.get('r') === `account/viewFragment/${id}`) navigations++;
     });
     await page.route('**/index.php', async (route) => {
       const request = route.request();
@@ -781,7 +781,7 @@ test('account password edit displays a synthetic error without navigating', asyn
     page.on('request', (request) => {
       const route = new URL(request.url()).searchParams.get('r');
       if (request.method() === 'POST' && route === saveRoute) saves++;
-      if (request.method() === 'GET' && route === `account/view/${id}`) navigations++;
+      if (request.method() === 'GET' && route === `account/viewFragment/${id}`) navigations++;
     });
     await page.route('**/index.php?**', async (route) => {
       if (route.request().method() === 'POST' && new URL(route.request().url()).searchParams.get('r') === saveRoute) {
@@ -826,7 +826,7 @@ test('account edit displays a synthetic warning without navigating or persisting
     await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
     page.on('request', (request) => {
       if (request.method() === 'POST' && matchesSave(request.url(), id)) saves++;
-      if (request.method() === 'GET' && new URL(request.url()).searchParams.get('r') === `account/view/${id}`) navigations++;
+      if (request.method() === 'GET' && new URL(request.url()).searchParams.get('r') === `account/viewFragment/${id}`) navigations++;
     });
     await page.route('**/index.php?**', async (route) => {
       if (route.request().method() === 'POST' && matchesSave(route.request().url(), id)) {
@@ -907,7 +907,7 @@ test('account edit dispatches and persists the changed name', async ({ sessionPa
     expect(envelope.status).toBe('OK');
     expect(envelope.data.itemId).toBe(id);
     expect(envelope.data.nextAction).toBe('account/view');
-    await tracker.waitForActions(['account/view'], since, Date.now() + 15_000);
+    await tracker.waitForActions(['account/viewFragment'], since, Date.now() + 15_000);
     const read = await page.request.get(`/index.php?r=account/view/${id}`);
     expect(read.status()).toBe(200);
     expect(await read.text()).toContain(name);
@@ -932,7 +932,7 @@ test('single account history delete displays a synthetic ERROR and reloads the a
     await page.locator('.item-actions button[type="submit"][form="frmAccount"]').first().click();
     expect((await (await savePromise).json()).status).toBe('OK');
     await test.step('wait for save navigation', async () => {
-      await tracker.waitForActions(['account/view'], sinceSave, Date.now() + 15_000);
+      await tracker.waitForActions(['account/viewFragment'], sinceSave, Date.now() + 15_000);
       await tracker.waitForQuiet(sinceSave);
     }, { timeout: 20_000 });
 

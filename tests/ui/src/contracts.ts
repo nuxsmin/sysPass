@@ -5,6 +5,8 @@ export interface ActionSpec {
   route: string;
   format?: ActionFormat;
   content?: string[];
+  renderedMarkup?: boolean;
+  page?: boolean;
   emptyBodyFails?: boolean;
 }
 
@@ -127,16 +129,16 @@ interface AccountPageContractOptions {
   childFile: string;
 }
 
-function contentPageCondition(mode: AccountNavigationMode): Condition[] {
+function contentPageCondition(mode: AccountNavigationMode, page = 'account'): Condition[] {
   return mode === 'direct'
-    ? [{ kind: 'attribute', selector: '#content', name: 'data-page', value: 'account' }]
+    ? [{ kind: 'attribute', selector: '#content', name: 'data-page', value: page }]
     : [];
 }
 
-function accountCommonConditions(mode: AccountNavigationMode): Condition[] {
+function accountCommonConditions(mode: AccountNavigationMode, page = 'account'): Condition[] {
   return [
     { kind: 'visible', selector: '#content' },
-    ...contentPageCondition(mode),
+    ...contentPageCondition(mode, page),
     { kind: 'hidden', selector: '#wrap-loading' },
   ];
 }
@@ -222,12 +224,16 @@ export function accountViewContract({
   return {
     name: `account view (${mode})`,
     actions: [
-      { route: 'account/view', format: 'html', content: [accountName, 'Account Details'] },
+      mode === 'direct'
+        ? { route: 'account/view', format: 'html', page: true, content: [accountName, 'Account Details', 'data-sp-view="account-view"'] }
+        : { route: 'account/viewFragment', format: 'json', renderedMarkup: true, content: [accountName, 'Account Details', 'data-sp-view="account-view"'] },
       { route: 'accountFile/list', format: 'html', content: [childFile] },
       { route: 'items/accountsUser', format: 'json', content: [parentAccount] },
     ],
     conditions: [
-      ...accountCommonConditions(mode),
+      ...accountCommonConditions(mode, 'account-view'),
+      { kind: 'count', selector: '#content > *', min: 1, max: 1 },
+      { kind: 'attribute', selector: '#content > [data-sp-view="account-view"]', name: 'data-sp-mounted', value: 'account-view' },
       { kind: 'text', selector: '#title', contains: 'Account Details' },
       { kind: 'attribute', selector: '#frmAccount', name: 'data-onsubmit', value: 'account/save' },
       { kind: 'attribute', selector: '#frmAccount', name: 'data-action-route', value: '' },

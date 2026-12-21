@@ -1,3 +1,4 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 const FAVICON = /\/favicon\.ico$/;
 const JSON_ROUTES = new Set([
   'bootstrap/getEnvironment',
@@ -118,6 +119,8 @@ export function classifyMarkup(html) {
  * @property {string} route
  * @property {'json' | 'html' | 'none'} [format]
  * @property {string[]} [content]
+ * @property {boolean} [renderedMarkup]
+ * @property {boolean} [page]
  * @property {boolean} [emptyBodyFails]
  */
 
@@ -344,6 +347,12 @@ export class PageDiagnostics {
       return;
     }
 
+    const action = record.route ? this.specFor(record.route) : undefined;
+    if ((action?.page || action?.renderedMarkup)
+        && (status !== 200 || record.method !== 'GET' || record.isNavigationRequest !== Boolean(action.page))) {
+      this.addProblem('invalid-response', 'unexpected account navigation or status', {route: record.route ?? undefined});
+    }
+
     if (status >= 400) {
       if (record.route) {
         this.addProblem(
@@ -451,6 +460,10 @@ export class PageDiagnostics {
     try {
       parsed = JSON.parse(body);
     } catch {
+      if (LOGOUT_SCRIPT.test(body) || /\bid=["']frmLogin["']/.test(body)) {
+        this.recordSessionLoss('session ended during Action', record.route ?? undefined);
+        return;
+      }
       this.addProblem('json-malformed', `action ${record.route} returned malformed JSON`, {
         route: record.route ?? undefined,
         url: record.url,
@@ -478,7 +491,7 @@ export class PageDiagnostics {
 
     const status = parsed.status;
 
-    if (status === 10) {
+    if (status === 10 || status === '10') {
       this.recordSessionLoss(`action ${record.route} returned JSON status 10`, record.route ?? undefined);
       return;
     }
@@ -494,6 +507,32 @@ export class PageDiagnostics {
         { route: record.route ?? undefined, url: record.url },
       );
       return;
+    }
+
+    const spec = record.route ? this.specFor(record.route) : undefined;
+    if (spec?.renderedMarkup) {
+      const markup = parsed.data?.renderedMarkup;
+      if (status !== 'OK' || typeof markup !== 'string' || !record.headers?.['content-type']?.includes('application/json')) {
+        this.addProblem('json-envelope', 'expected successful Fragment with data.renderedMarkup', {route: record.route ?? undefined});
+        return;
+      }
+      this.inspectHtml(record, markup);
+      this.observeMarkup(markup);
+      if (/\bid=["']frmLogin["']/.test(markup)) this.recordSessionLoss('login in Fragment', record.route ?? undefined);
+      return;
+    }
+    if (spec?.format === 'html' && spec.page) {
+      this.addProblem('json-envelope', 'expected an HTML Page', {route: record.route ?? undefined});
+      return;
+    }
+
+    if (spec?.format === 'json' && spec.content?.length) {
+      const data = JSON.stringify(parsed.data ?? null);
+      for (const marker of spec.content) {
+        if (status !== 'OK' || !data.includes(marker)) {
+          this.addProblem('missing-content', `action ${record.route} lacks required JSON data`, {route: record.route ?? undefined});
+        }
+      }
     }
 
     if (status === 'WARNING') {

@@ -1,5 +1,5 @@
 {* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
-<div class="data-container sp-account-page{$isCopy ? ' sp-account-copy-page' : ''}">
+<div {if $isView}data-sp-view="account-view" {/if}class="data-container sp-account-page{$isCopy ? ' sp-account-copy-page' : ''}">
     <div id="title" class="titleNormal">
         <i class="material-icons">{$title['icon']}</i>
         {$title['name']}

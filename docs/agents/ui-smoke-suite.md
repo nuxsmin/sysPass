@@ -777,13 +777,18 @@ Missing or pending actions are reported together with the observed route set.
 | --- | --- |
 | Anonymous login | `login/index` HTML with `#box-login`, `#frmLogin`, login fields and dispatch attributes; `bootstrap/getEnvironment` JSON with `status: OK`, `loggedin: false`, `locale: en_US`, a null CSRF token and a public key. |
 | Authenticated shell | `bootstrap/getEnvironment`, `account/index` and `items/notifications`; shell root, visible content, seeded parent/child/client/category content and a hidden overlay. |
-| Account view, in-shell and direct URL | `account/view` with account details; `accountFile/list` with the seeded file; `items/accountsUser` with the seeded linked-account option; account form bindings. |
+| Account view, in-shell and direct URL | Direct `account/view` Page or in-shell `account/viewFragment` OK JSON with `data.renderedMarkup`, one mounted `account-view` root and account details; `accountFile/list` with the seeded file; `items/accountsUser` with the seeded linked-account option; account form bindings. |
 | Account create, in-shell and direct URL | `account/create` with “New Account”; `items/accountsUser` with the seeded parent option; account form bindings and empty item id. |
 | Account edit, in-shell and direct URL | `account/edit` with account details and “Edit Account”; `accountFile/list`; `items/accountsUser`; account form bindings and item id. |
 
 The login contract is checked in `tests/ui/specs/login.spec.ts`; the
 authenticated contracts are in `tests/ui/src/contracts.ts` and
 `tests/ui/specs/shell.spec.ts`.
+
+Run the focused account lifecycle and fault checks separately with
+`TESTS_UI_ENABLED=true SP_UI_SPECS=accountView.lifecycle.spec.ts ./scripts/ui-smoke.sh`.
+They repeat mounting, exercise reveal dismissal and replacement, and confirm
+that suppressing the marker or file-list dispatch fails readiness.
 
 ### Tier B
 

@@ -120,6 +120,7 @@ function setup(options) {
             const attrs = {};
             return {
                 tagName: tagName,
+                get innerHTML() { return this.textContent.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;"); },
                 attrs: attrs,
                 children: [],
                 setAttribute: function (name, value) {
@@ -525,7 +526,7 @@ test("account.save navigates after a successful save", function () {
 
     assert.equal(context.record.out.length, 1);
     assert.equal(context.record.calls.length, 2);
-    assert.equal(context.record.calls[1].opts.url, "/index.php?r=account/view/5");
+    assert.equal(context.record.calls[1].opts.url, "/index.php?r=account/viewFragment/5");
 });
 
 test("account.saveEditRestore reports an error envelope with null data once", function () {
@@ -560,7 +561,7 @@ test("account.saveEditRestore navigates after a successful restore", function ()
 
     assert.equal(context.record.out.length, 1);
     assert.equal(context.record.calls.length, 2);
-    assert.equal(context.record.calls[1].opts.url, "/index.php?r=account/view/5");
+    assert.equal(context.record.calls[1].opts.url, "/index.php?r=account/viewFragment/5");
 });
 
 test("notification.getActive reports an error envelope with null data once", function () {
@@ -1565,7 +1566,7 @@ test("account.listFiles handles JSON ActionResponse error, warning, and status 1
         assert.equal(context.listAccountFiles.children[0].textContent, item.expectedDescription);
         assert.equal(context.record.out.length, 1);
         assert.equal(context.record.out[0].status, item.expectedStatus);
-        assert.equal(context.record.out[0].description, item.expectedDescription);
+        assert.equal(context.record.out[0].description, item.expectedDescription.replace("<script>", "&lt;script&gt;"));
         assert.equal(context.record.errors.length, 0);
     }
 });
@@ -1591,6 +1592,10 @@ test("account.listFiles rejects OK JSON without HTML, non-object JSON, plain-tex
         {
             payload: "You don't have permission to access this account",
             expectedText: "You don't have permission to access this account"
+        },
+        {
+            payload: "Denied <b>test</b>",
+            expectedText: "Denied <b>test</b>"
         },
         {
             payload: "Files management disabled",

@@ -510,3 +510,52 @@ test("getActionCall preserves status normalization, history, and callback execut
     assert.equal(jsonReceived.status, 0);
     assert.equal(ctx.record.logoutCalls, 0);
 });
+
+test("only the expected successful same-origin Fragment reaches the binder and history", t => {
+    const {requests, record} = setupRequests();
+    const origin = "https://localhost";
+    const route = "/index.php?r=account/viewFragment/42";
+    globalThis.location = new URL(origin);
+    globalThis.XMLHttpRequest = class {};
+    const parsed = [];
+    globalThis.sysPass.viewBinders = {accountFragment(response, id) {
+        parsed.push(id);
+        return response.status === "OK" && response.data.renderedMarkup === "fixture" ? {id} : null;
+    }};
+    t.after(() => {
+        delete globalThis.location;
+        delete globalThis.XMLHttpRequest;
+        delete globalThis.sysPass.viewBinders;
+    });
+
+    const applied = [];
+    function dispatch(url = route) {
+        const opts = Object.assign(requests.getRequestOpts(), {
+            method: "get", url, fragmentAccountId: 42, addHistory: true, navigation: true
+        });
+        requests.getActionCall(opts, root => applied.push(root));
+        return record.ajaxCalls.at(-1)?.config;
+    }
+
+    dispatch("https://other.invalid" + route);
+    dispatch("/index.php?r=account/view/42");
+    assert.equal(record.ajaxCalls.length, 0);
+    function reply(config, responseURL, type = "application/json", status = 200) {
+        Object.assign(config.xhr(), {status, responseURL, getResponseHeader: () => type});
+        config.success({status: "OK", data: {renderedMarkup: "fixture"}});
+    }
+    const stale = dispatch();
+    reply(dispatch(), origin + route + "&r=account/view");
+    reply(dispatch(), origin + route + "1");
+    reply(dispatch(), "https://other.invalid" + route);
+    reply(dispatch(), origin + route, "text/html");
+    reply(dispatch(), origin + route, "application/json", 203);
+    reply(stale, origin + route);
+    assert.deepEqual(parsed, []);
+    assert.deepEqual(applied, []);
+    assert.equal(requests.history.length(), 0);
+    reply(dispatch(), origin + route + "&_=1");
+    assert.deepEqual(parsed, [42]);
+    assert.deepEqual(applied, [{id: 42}]);
+    assert.equal(requests.history.length(), 1);
+});

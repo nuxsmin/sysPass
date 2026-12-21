@@ -1,8 +1,9 @@
 // Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 
 import {setupSearch} from "./account-search.mjs";
+import {setupAccountView} from "./account-view.mjs";
 
-const registry = new Map([["account-search", setupSearch]]);
+const registry = new Map([["account-search", setupSearch], ["account-view", setupAccountView]]);
 const mounted = new WeakMap();
 
 function singleRoot(container) {
@@ -13,7 +14,7 @@ function singleRoot(container) {
     return container.firstElementChild;
 }
 
-// Only the account/index HTML and account/search data.html callbacks call this sink.
+// One detached sink for the two named search responses and validated account Fragment.
 function parse(html) {
     const template = document.createElement("template");
     template.innerHTML = html;
@@ -21,9 +22,13 @@ function parse(html) {
 }
 
 function valid(root, expected) {
-    return registry.has(expected) && root?.dataset.spView === expected
-        && !root.querySelector("[data-sp-view]")
-        && root.querySelector('#frmSearch[data-onsubmit="account/search"][data-action-route="account/search"]')
+    if (!registry.has(expected) || root?.dataset.spView !== expected || root.querySelector("[data-sp-view]")) {
+        return false;
+    }
+    if (expected === "account-view") {
+        return root.querySelector('#frmAccount[data-onsubmit="account/save"][data-action-route=""]');
+    }
+    return root.querySelector('#frmSearch[data-onsubmit="account/search"][data-action-route="account/search"]')
         && root.querySelector("#res-content");
 }
 
@@ -46,8 +51,18 @@ function unmount(content) {
     dispose();
 }
 
-function replace(content, html, expected = "account-search") {
-    const next = parse(html);
+function replace(content, html) {
+    return install(content, parse(html), "account-search");
+}
+
+function accountFragment(response, id) {
+    if (response?.status !== "OK" || typeof response.data?.renderedMarkup !== "string") return null;
+    const root = parse(response.data.renderedMarkup);
+    return valid(root, "account-view") && root.querySelector("#frmAccount").dataset.itemId === String(id)
+        ? root : null;
+}
+
+function install(content, next, expected) {
     if (!valid(next, expected)) {
         sysPassApp.msg.error(sysPassApp.config.LANG[1]);
         return false;
@@ -58,4 +73,4 @@ function replace(content, html, expected = "account-search") {
     return mount(content, expected);
 }
 
-sysPass.viewBinders = Object.freeze({mount, unmount, replace});
+sysPass.viewBinders = Object.freeze({mount, unmount, replace, accountFragment, install});
