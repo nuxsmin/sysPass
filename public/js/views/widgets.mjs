@@ -13,3 +13,16 @@ export function downgrade(container) {
     }
     componentHandler.downgradeElements(widgets);
 }
+
+export function disposeForm(root) {
+    // The theme keeps a draft while toggling input type. Clear both forms of the value.
+    for (const field of root.querySelectorAll('input[type="password"], input[data-pass], input[data-encrypted-pass]')) {
+        field.value = "";
+        delete field.dataset.pass;
+        delete field.dataset.encryptedPass;
+        delete field.dataset.length;
+    }
+    $(root).find(".password-datefield__input").bootstrapMaterialDatePicker("destroy");
+    for (const select of root.querySelectorAll("select")) select.selectize?.destroy();
+    downgrade(root);
+}

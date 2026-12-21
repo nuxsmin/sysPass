@@ -362,7 +362,7 @@ test('account modification request displays a synthetic error without navigation
     await expect(control).toHaveAttribute('data-onclick', 'account/view');
     await expect(control).toHaveAttribute('type', 'button');
     await expect(control).toHaveAttribute('data-item-id', String(accountId));
-    const requestForm = restricted.page.waitForResponse((response) => response.request().method() === 'GET' && new URL(response.url()).searchParams.get('r') === `account/requestAccess/${accountId}`);
+    const requestForm = restricted.page.waitForResponse((response) => response.request().method() === 'GET' && new URL(response.url()).searchParams.get('r') === `account/requestAccessFragment/${accountId}`);
     await control.click();
     expect((await requestForm).status()).toBe(200);
     const form = restricted.page.locator('#frmRequestModify');
@@ -375,7 +375,7 @@ test('account modification request displays a synthetic error without navigation
     restricted.page.on('request', (request) => {
       const route = new URL(request.url()).searchParams.get('r');
       if (request.method() === 'POST' && route === saveRoute) saves++;
-      if (request.method() === 'GET' && route === 'account/index') navigations++;
+      if (request.method() === 'GET' && route === 'account/indexFragment') navigations++;
     });
     await restricted.page.route('**/index.php?**', async (route) => {
       if (route.request().method() === 'POST' && new URL(route.request().url()).searchParams.get('r') === saveRoute) {
@@ -419,7 +419,7 @@ test('account copy displays a synthetic error without navigating or creating a c
     const control = page.locator('.item-actions [data-onclick="account/copy"]');
     await expect(control).toHaveAttribute('data-action-route', 'account/copy');
     await expect(control).toHaveAttribute('data-item-id', String(sourceId));
-    const copyResponse = page.waitForResponse((response) => response.request().method() === 'GET' && new URL(response.url()).searchParams.get('r') === `account/copy/${sourceId}`);
+    const copyResponse = page.waitForResponse((response) => response.request().method() === 'GET' && new URL(response.url()).searchParams.get('r') === `account/copyFragment/${sourceId}`);
     await control.click();
     expect((await copyResponse).status()).toBe(200);
     const form = page.locator('#frmAccount');
@@ -484,7 +484,7 @@ test('linked account copy saves with the prefilled parent and no local password'
     await tracker.waitForReady({
       name: 'linked account copy',
       actions: [
-        { route: 'account/copy', format: 'html' },
+        { route: 'account/copyFragment', format: 'json', renderedMarkup: true, content: ['data-sp-view="account-copy"'] },
         { route: 'items/accountsUser', format: 'json' },
       ],
       conditions: [
@@ -767,7 +767,7 @@ test('account password edit displays a synthetic error without navigating', asyn
     await page.goto(`/index.php?r=account/view/${id}`, { waitUntil: 'domcontentloaded' });
     const control = page.locator('.item-actions [data-onclick="account/editPass"]').first();
     await expect(control).toHaveAttribute('data-action-route', 'account/editPass');
-    const formResponse = page.waitForResponse((response) => response.request().method() === 'GET' && new URL(response.url()).searchParams.get('r') === `account/editPass/${id}`);
+    const formResponse = page.waitForResponse((response) => response.request().method() === 'GET' && new URL(response.url()).searchParams.get('r') === `account/editPassFragment/${id}`);
     await control.click();
     expect((await formResponse).status()).toBe(200);
     const form = page.locator('#frmEditPass');

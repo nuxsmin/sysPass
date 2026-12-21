@@ -694,3 +694,42 @@ test('stale markup cannot replace a missing Fragment or eligible account data', 
   });
   assert.ok(detector.problems().some(problem => problem.route === 'items/accountsUser'));
 });
+
+for (const [page, id] of [
+  ['account/index', ''],
+  ['account/create', ''],
+  ['account/edit', '/42'],
+  ['userSettingsManager/index', ''],
+]) {
+  const route = page + 'Fragment';
+  const exactRoute = route + id;
+  const marker = 'data-sp-view="fixture"';
+  const markup = '<div ' + marker + '>fixture</div>';
+  const headers = {'content-type': 'application/json'};
+  const body = JSON.stringify({status: 'OK', data: {renderedMarkup: markup}});
+  const contract = {actions: [{route, exactRoute, format: 'json', renderedMarkup: true, content: [marker]}]};
+
+  test(route + ' rejects stale Page content, the wrong target and invalid envelopes', async () => {
+    const stale = makeDetector();
+    stale.setContract(contract);
+    complete(stale, '1', page + id, {body: markup});
+    await assert.rejects(() => stale.waitForAction(route, 0, Date.now() + 40), new RegExp(route));
+    for (const [target, response] of [
+      [exactRoute + '/9', body],
+      [exactRoute + '&r=' + page, body],
+      [exactRoute, JSON.stringify({status: 'OK', data: {html: markup}})],
+      [exactRoute, JSON.stringify({status: 'OK', data: {renderedMarkup: markup, binder: 'fixture'}})],
+      [exactRoute, JSON.stringify({status: 'OK', data: {renderedMarkup: '<main></main>'}})],
+      [exactRoute, JSON.stringify({status: 'WARNING', data: {renderedMarkup: markup}})],
+    ]) {
+      const detector = makeDetector();
+      detector.setContract(contract);
+      complete(detector, '1', target, {headers, body: response});
+      assert.ok(detector.problems().some(problem => problem.route === route), target);
+    }
+    const valid = makeDetector();
+    valid.setContract(contract);
+    complete(valid, '1', exactRoute, {headers, body});
+    valid.assertNoProblems();
+  });
+}

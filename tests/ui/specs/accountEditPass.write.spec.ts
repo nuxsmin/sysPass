@@ -93,7 +93,7 @@ async function openEditPassFromAccountView(page: Page, accountId: number): Promi
   const loadPromise = page.waitForResponse(
     (response) =>
       response.request().method() === 'GET' &&
-      new URL(response.url()).searchParams.get('r') === `account/editPass/${accountId}`,
+      new URL(response.url()).searchParams.get('r') === `account/editPassFragment/${accountId}`,
   );
   await editPassButton.click();
   expect((await loadPromise).status()).toBe(200);

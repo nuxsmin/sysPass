@@ -776,10 +776,16 @@ Missing or pending actions are reported together with the observed route set.
 | Page/mode | Required actions and meaningful content |
 | --- | --- |
 | Anonymous login | `login/index` HTML with `#box-login`, `#frmLogin`, login fields and dispatch attributes; embedded JSON with `loggedin: false`, `locale: en_US`, a null CSRF token and a public key. |
-| Authenticated shell | embedded environment, `account/index` and `items/notifications`; shell root, visible content, seeded parent/child/client/category content and a hidden overlay. |
+| Authenticated shell | embedded environment, `account/indexFragment` and `items/notifications`; shell root, visible content, seeded parent/child/client/category content and a hidden overlay. |
 | Account view, in-shell and direct URL | Direct `account/view` Page or in-shell `account/viewFragment` OK JSON with `data.renderedMarkup`, one mounted `account-view` root and account details; `accountFile/list` with the seeded file; `items/accountsUser` with the seeded linked-account option; account form bindings. |
-| Account create, in-shell and direct URL | `account/create` with “New Account”; `items/accountsUser` with the seeded parent option; account form bindings and empty item id. |
-| Account edit, in-shell and direct URL | `account/edit` with account details and “Edit Account”; `accountFile/list`; `items/accountsUser`; account form bindings and item id. |
+| Account create, in-shell and direct URL | Direct `account/create` Page or in-shell `account/createFragment` with a mounted `account-create` root and “New Account”; `items/accountsUser` with the seeded parent option; account form bindings and empty item id. |
+| Account edit, in-shell and direct URL | Direct `account/edit` Page or in-shell `account/editFragment/{id}` with a mounted `account-edit` root, account details and “Edit Account”; `accountFile/list`; `items/accountsUser`; account form bindings and item id. |
+
+Direct search loads `account/index` once and mounts `account-search` without
+a second index request. Navigation contracts check the exact route, item ID
+where applicable, document versus in-shell request, and the mounted root.
+Fragment content must come from the successful JSON envelope’s
+`data.renderedMarkup` field.
 
 The login contract is checked in `tests/ui/specs/login.spec.ts`; the
 authenticated contracts are in `tests/ui/src/contracts.ts` and
@@ -788,7 +794,7 @@ authenticated contracts are in `tests/ui/src/contracts.ts` and
 Run the focused account lifecycle and fault checks separately with
 `TESTS_UI_ENABLED=true SP_UI_SPECS=accountView.lifecycle.spec.ts ./scripts/ui-smoke.sh`.
 They repeat mounting, exercise reveal dismissal and replacement, and confirm
-that suppressing the marker or file-list dispatch fails readiness.
+that removing a binder marker, dispatch attribute or file-list load fails readiness.
 
 ### Tier B
 
@@ -797,6 +803,10 @@ tabbed/grid/panel content and automatic actions:
 
 `accessManager`, `itemManager`, `securityManager`, `configManager`,
 `notification`, `userSettingsManager` and `plugin`.
+
+Preferences keeps `userSettingsManager/index` on the launcher and loads
+`userSettingsManager/indexFragment` in-shell. The direct tab-link case
+checks fallback to Preferences without an extra Fragment load.
 
 Tier B authenticates once for the seeded suite and reuses the live worker cookie
 jar. The seven specs share one login while still carrying legitimate SID
@@ -816,7 +826,7 @@ admin/database credentials and submitting `install/install`.
 
 The installer must answer `status: OK` and redirect to the login page. The spec
 then authenticates as the newly created admin and requires the fresh shell
-contract: completed embedded environment, `account/index` with the
+contract: completed embedded environment, `account/indexFragment` with the
 empty-state content and `items/notifications`, a visible shell/search content
 and no pending or failed routes. It never precreates the database, preloads the
 schema or logs in with the seeded fixture.
@@ -1199,7 +1209,7 @@ environment. The separate TOTP test-server sentinel remains a server check.
   The initialized application must match the document's public key, CSRF,
   locale and login state. The browser checks that the cookie warning is absent
   on a first visit. Never log the payload.
-- The shell automatically loads `account/index` and `items/notifications`.
+- The shell automatically loads `account/indexFragment` and `items/notifications`.
 - Account pages load `accountFile/list` and `items/accountsUser` where applicable.
 - Check sign-out using an isolated login context and installation with
   `SP_UI_TIER=INSTALL`. Keep the seeded authenticated session for reuse and

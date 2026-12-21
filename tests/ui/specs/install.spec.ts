@@ -452,7 +452,7 @@ test('the wizard creates its own database, logs in as the new admin and loads th
       expect(notifications?.status).toBe('OK');
       expect(notifications?.data?.count).toBe(0);
 
-      expect(shellTracker.getAction('account/index', shellSince)?.status).toBe(200);
+      expect(shellTracker.getAction('account/indexFragment', shellSince)?.status).toBe(200);
 
       await expect(page.locator('body')).toHaveClass(/main/);
       await expect(page.locator('#wrap')).toBeVisible();

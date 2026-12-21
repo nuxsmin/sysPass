@@ -545,10 +545,18 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
         self::assertStringNotContainsString('tblUserGroups', $accessRes['body']);
         self::assertStringNotContainsString('tblUserProfiles', $accessRes['body']);
 
-        $settingsRes = $this->dispatchWeb('get', 'userSettingsManager/index', [], [
-            UserService::class => $this->createStub(UserService::class),
-        ]);
+        // The personal Preferences tab is always available, even without saved preferences.
+        $overrides = [UserService::class => $this->createStub(UserService::class)];
+        $settingsRes = $this->dispatchWeb('get', 'userSettingsManager/index', [], $overrides);
         self::assertSame(200, $settingsRes['code']);
+        self::assertStringContainsString('data-page="user-settings"', $settingsRes['body']);
+        self::assertStringContainsString('id="frmPreferences"', $settingsRes['body']);
+
+        $fragment = $this->dispatchWeb('get', 'userSettingsManager/indexFragment', [], $overrides);
+        self::assertSame(200, $fragment['code']);
+        $response = json_decode($fragment['body'], true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('OK', $response['status']);
+        self::assertStringContainsString('id="frmPreferences"', $response['data']['renderedMarkup']);
     }
 
     protected function getConfigData(): array

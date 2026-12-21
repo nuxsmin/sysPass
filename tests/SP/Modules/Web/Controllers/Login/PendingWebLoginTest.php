@@ -1086,7 +1086,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
             $personal = $route === 'userSettingsManager/index';
             $params = ['r' => $route];
             if ($personal) {
-                $params += ['tab' => $firstRequest === 'preferences' ? 'security' : 'unavailable', 'isAjax' => '1'];
+                $params += ['tab' => $firstRequest === 'preferences' ? 'security' : 'unavailable'];
             }
             $isGet = is_string($firstRequest);
             $container = $this->buildContainer(
@@ -2652,7 +2652,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
             self::buildRequest(
                 'get',
                 'index.php',
-                $browser ? ['r' => 'userSettingsManager/index', 'tab' => 'security', 'isAjax' => '1'] : ['r' => 'login/recovery'],
+                $browser ? ['r' => 'userSettingsManager/indexFragment', 'tab' => 'security'] : ['r' => 'login/recovery'],
                 [],
                 [],
                 $headers,
@@ -2667,6 +2667,9 @@ final class PendingWebLoginTest extends IntegrationTestCase
             Session::close();
         }
         $discoverBody = (string)$discoverContainer->get(Response::class)->body();
+        if ($browser) {
+            $discoverBody = $this->settingsMarkup($discoverBody);
+        }
         if (!$selfEnrollmentEnabled) {
             $discovery = json_decode($discoverBody, true, flags: JSON_THROW_ON_ERROR);
             self::assertSame('OK', $discovery['status']);
@@ -2977,7 +2980,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
             self::buildRequest(
                 'get',
                 'index.php',
-                ['r' => 'userSettingsManager/index', 'tab' => 'security', 'isAjax' => '1'],
+                ['r' => 'userSettingsManager/indexFragment', 'tab' => 'security'],
                 [],
                 [],
                 ['HTTP_ACCEPT' => 'text/html', 'HTTP_USER_AGENT' => 'synthetic agent', 'REMOTE_ADDR' => '127.0.0.1', 'HTTPS' => 'on'],
@@ -2991,7 +2994,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
             ob_end_clean();
             Session::close();
         }
-        $secHtml = (string)$secContainer->get(Response::class)->body();
+        $secHtml = $this->settingsMarkup((string)$secContainer->get(Response::class)->body());
         self::assertStringNotContainsString('name="action" value="disable"', $secHtml);
         self::assertStringContainsString('Authenticator required', $secHtml);
 
@@ -3200,7 +3203,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
             self::buildRequest(
                 'get',
                 'index.php',
-                $browser ? ['r' => 'userSettingsManager/index', 'tab' => 'security', 'isAjax' => '1'] : ['r' => 'login/recovery'],
+                $browser ? ['r' => 'userSettingsManager/indexFragment', 'tab' => 'security'] : ['r' => 'login/recovery'],
                 [],
                 [],
                 $headers,
@@ -3216,6 +3219,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         }
         $discoverBody = (string)$discoverContainer->get(Response::class)->body();
         if ($browser) {
+            $discoverBody = $this->settingsMarkup($discoverBody);
             self::assertStringContainsString('name="action" value="activate"', $discoverBody);
             self::assertStringNotContainsString('name="action" value="enroll-start"', $discoverBody);
             $crawler = new Crawler($discoverBody);
@@ -3435,5 +3439,15 @@ final class PendingWebLoginTest extends IntegrationTestCase
         SessionLifecycleHandler::destroyIfActive();
         unset($_COOKIE[SessionLifecycleHandler::completionCookieName()]);
         parent::tearDown();
+    }
+
+    private function settingsMarkup(string $body): string
+    {
+        $response = json_decode($body, true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('OK', $response['status']);
+        $markup = $response['data']['renderedMarkup'];
+        self::assertStringContainsString('data-sp-view="user-settings"', $markup);
+        self::assertStringNotContainsString('id="content"', $markup);
+        return $markup;
     }
 }

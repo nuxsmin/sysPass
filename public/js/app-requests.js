@@ -36,17 +36,17 @@ sysPass.Requests = function (sysPassApp) {
     let loggingOut = false;
     let navigation = 0;
 
-    function readAccountFragment(response, xhr, expectedUrl, id) {
+    function readFragment(response, xhr, expectedUrl, fragment) {
         if (!xhr?.responseURL || xhr.status !== 200 || !/^application\/json(?:;|$)/i.test(xhr.getResponseHeader("Content-Type"))) {
             return null;
         }
         const target = new URL(xhr.responseURL);
         if (target.origin !== location.origin || target.pathname !== expectedUrl.pathname
             || target.searchParams.getAll("r").length !== 1
-            || target.searchParams.get("r") !== "account/viewFragment/" + id) {
+            || target.searchParams.get("r") !== fragment.route) {
             return null;
         }
-        return sysPass.viewBinders.accountFragment(response, id);
+        return sysPass.viewBinders.fragment(response, fragment);
     }
 
     /**
@@ -246,10 +246,11 @@ sysPass.Requests = function (sysPassApp) {
         const current = opts.navigation ? ++navigation : navigation;
         const stale = () => opts.navigation && current !== navigation;
         const url = getUrl(opts.url);
-        const fragment = opts.fragmentAccountId !== undefined;
+        const fragment = opts.fragment;
         const expected = fragment ? new URL(url, location.href) : null;
         if (fragment && (expected.origin !== location.origin
-            || expected.searchParams.get("r") !== "account/viewFragment/" + opts.fragmentAccountId)) {
+            || method !== "GET" || expected.searchParams.getAll("r").length !== 1
+            || expected.searchParams.get("r") !== fragment.route)) {
             sysPassApp.msg.error(sysPassApp.config.LANG[1]);
             return getNoopPromise();
         }
@@ -287,8 +288,12 @@ sysPass.Requests = function (sysPassApp) {
                 }
 
                 if (fragment) {
-                    const root = readAccountFragment(response, transport, expected, opts.fragmentAccountId);
+                    const root = readFragment(response, transport, expected, fragment);
                     if (!root) {
+                        if (callbackError) {
+                            callbackError();
+                            return;
+                        }
                         const message = response?.status === "ERROR" && typeof response.description === "string"
                             ? response.description : sysPassApp.config.LANG[1];
                         sysPassApp.msg.error(message, {escapeHtml: true});
@@ -315,7 +320,7 @@ sysPass.Requests = function (sysPassApp) {
                     return;
                 }
 
-                if (opts.type === "html" && typeof opts.beforeApply === "function" && !opts.beforeApply()) {
+                if ((fragment || opts.type === "html") && typeof opts.beforeApply === "function" && !opts.beforeApply()) {
                     return;
                 }
 

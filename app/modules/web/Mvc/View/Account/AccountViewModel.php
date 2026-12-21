@@ -18,6 +18,7 @@ final readonly class AccountViewModel
      */
     public function __construct(
         public array $title,
+        public string $binder,
         public bool $isCopy,
         public int $copySourceId,
         public int $accountId,

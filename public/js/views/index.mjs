@@ -1,9 +1,32 @@
 // Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 
+import {disposeForm} from "./widgets.mjs";
 import {setupSearch} from "./account-search.mjs";
 import {setupAccountView} from "./account-view.mjs";
 
-const registry = new Map([["account-search", setupSearch], ["account-view", setupAccountView]]);
+const accountForm = action => '#frmAccount[data-onsubmit="account/save"][data-action-route="' + action + '"]';
+const registry = new Map([
+    ["account-search", [setupSearch, '#frmSearch[data-onsubmit="account/search"][data-action-route="account/search"]']],
+    ["account-view", [setupAccountView, accountForm("")]],
+    ["account-create", [setupAccountView, accountForm("account/saveCreate") + '[data-item-id=""]']],
+    ["account-edit", [setupAccountView, accountForm("account/saveEdit")]],
+    ["account-copy", [setupAccountView, accountForm("account/saveCopy")]],
+    ["account-delete", [setupAccountView, accountForm("account/saveDelete")]],
+    ["account-edit-pass", [setupAccountView, '#frmEditPass[data-onsubmit="account/save"][data-action-route="account/saveEditPass"]']],
+    ["account-history", [setupAccountView, accountForm("account/saveRestore")]],
+    ["account-request", [setupAccountView, '#frmRequestModify[data-onsubmit="account/request"][data-action-route="account/saveRequest"]']],
+    ["user-settings", [setupSettings, '#frmPreferences[data-onsubmit="user/saveSettings"][data-action-route="userSettingsGeneral/save"]']]
+]);
+
+function setupSettings(root) {
+    sysPassApp.triggers.views.common($(root));
+    componentHandler.upgradeElements(root);
+    return () => {
+        sysPassApp.triggers.clearTotpOnSessionEnd(root);
+        disposeForm(root);
+    };
+}
+
 const mounted = new WeakMap();
 
 function singleRoot(container) {
@@ -14,7 +37,7 @@ function singleRoot(container) {
     return container.firstElementChild;
 }
 
-// One detached sink for the two named search responses and validated account Fragment.
+// One detached sink for validated Fragments and the named account/search results.
 function parse(html) {
     const template = document.createElement("template");
     template.innerHTML = html;
@@ -25,18 +48,16 @@ function valid(root, expected) {
     if (!registry.has(expected) || root?.dataset.spView !== expected || root.querySelector("[data-sp-view]")) {
         return false;
     }
-    if (expected === "account-view") {
-        return root.querySelector('#frmAccount[data-onsubmit="account/save"][data-action-route=""]');
-    }
-    return root.querySelector('#frmSearch[data-onsubmit="account/search"][data-action-route="account/search"]')
-        && root.querySelector("#res-content");
+    const [, selector] = registry.get(expected);
+    return root.querySelectorAll(selector).length === 1
+        && (expected !== "account-search" || root.querySelector("#res-content"));
 }
 
 function mount(content, expected = "account-search") {
     const root = singleRoot(content);
     if (!valid(root, expected)) return false;
     if (!mounted.has(root)) {
-        mounted.set(root, registry.get(expected)(root, parse));
+        mounted.set(root, registry.get(expected)[0](root, parse));
         root.dataset.spMounted = expected;
     }
     return true;
@@ -51,15 +72,16 @@ function unmount(content) {
     dispose();
 }
 
-function replace(content, html) {
-    return install(content, parse(html), "account-search");
-}
-
-function accountFragment(response, id) {
-    if (response?.status !== "OK" || typeof response.data?.renderedMarkup !== "string") return null;
+function fragment(response, {view, id}) {
+    if (response?.status !== "OK" || typeof response.data?.renderedMarkup !== "string"
+        || Object.keys(response.data).length !== 1) return null;
     const root = parse(response.data.renderedMarkup);
-    return valid(root, "account-view") && root.querySelector("#frmAccount").dataset.itemId === String(id)
-        ? root : null;
+    if (!valid(root, view) || root.hasAttribute("data-sp-mounted")) return null;
+    if (["account-create", "account-search", "user-settings"].includes(view)) return root;
+    const form = root.querySelector(registry.get(view)[1]);
+    const actual = view === "account-copy" ? form.dataset.copySourceId
+        : view === "account-history" ? root.dataset.revisionId : form.dataset.itemId;
+    return /^[1-9]\d*$/.test(actual) && actual === String(id) ? root : null;
 }
 
 function install(content, next, expected) {
@@ -73,4 +95,4 @@ function install(content, next, expected) {
     return mount(content, expected);
 }
 
-sysPass.viewBinders = Object.freeze({mount, unmount, replace, accountFragment, install});
+sysPass.viewBinders = Object.freeze({mount, unmount, fragment, install, has: key => registry.has(key)});

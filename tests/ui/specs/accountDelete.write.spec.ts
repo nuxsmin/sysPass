@@ -1,3 +1,4 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 import type { Page, Request as PlaywrightRequest } from '@playwright/test';
 
 import {
@@ -125,7 +126,7 @@ test('account delete opens the dialog and dispatches the advertised form-body ro
     const bodyRoute = body ? new URLSearchParams(body).get('r') : null;
 
     for (const route of [urlRoute, bodyRoute]) {
-      if (route === DELETE_HANDLER || route?.startsWith(`${DELETE_HANDLER}/`)) {
+      if (route && /^account\/delete(?:Fragment)?(?:\/|$)/.test(route)) {
         legacyRequests.push(request);
         break;
       }
@@ -282,7 +283,10 @@ test('account delete displays an error and reconciles search without reporting s
     const { itemId, name } = await createDisposableAccount(page, tracker);
     await openSeededShell(page, tracker, session);
     await page.locator('#search').fill(name);
+    const since = Date.now();
     await page.locator('#search').press('Enter');
+    await tracker.waitForActions(['account/search'], since, Date.now() + 15_000);
+    await tracker.waitForQuiet(since);
     const row = page.locator('#search-rows .account-label').filter({ hasText: name });
     await expect(row).toHaveCount(1);
     const control = row.locator(`[data-onclick="${DELETE_HANDLER}"]`);

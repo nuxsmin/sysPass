@@ -419,6 +419,31 @@ test("history password copy uses the shared copy action without a recursive hand
     assert.equal(context.record.calls[0].opts.async, false);
 });
 
+test("in-shell navigation dispatches only the corresponding Fragment and keeps the Page route", () => {
+    const {actions, record} = setup();
+    for (const [page, view, id] of [
+        ["account/index", "account-search"],
+        ["account/create", "account-create"],
+        ["account/view", "account-view", 42],
+        ["account/copy", "account-copy", 42],
+        ["account/delete", "account-delete", 42],
+        ["account/edit", "account-edit", 42],
+        ["account/editPass", "account-edit-pass", 42],
+        ["account/viewHistory", "account-history", 81],
+        ["account/requestAccess", "account-request", 42],
+        ["userSettingsManager/index", "user-settings"]
+    ]) {
+        const input = Object.freeze({r: id ? [page, id] : page});
+        actions.getContent(input);
+        const {opts} = record.calls.at(-1);
+        const route = page + "Fragment" + (id ? "/" + id : "");
+        assert.equal(opts.url, "/index.php?r=" + route);
+        assert.equal(opts.type, "json");
+        assert.deepEqual(opts.fragment, {route, view, id});
+        assert.equal(record.getUrlCalls.at(-1).data.isAjax, undefined);
+    }
+});
+
 test("successful modification requests return to the search binder", t => {
     const button = makeElement();
     button.prop = () => {};
@@ -427,10 +452,11 @@ test("successful modification requests return to the search binder", t => {
     form.removeData = () => {};
     const context = setup({elements: {"button[form='frmRequestModify']": button}});
     const mounted = [];
-    globalThis.sysPass.viewBinders = {unmount() {}, replace: (_, html) => mounted.push(html)};
+    globalThis.sysPass.viewBinders = {unmount() {}, install: (_, root) => mounted.push(root)};
     t.after(() => delete globalThis.sysPass.viewBinders);
     context.actions.account.request(form);
     context.record.calls[0].callback({status: 0, data: {nextAction: "account/index"}});
+    assert.equal(context.record.calls[1].opts.url, "/index.php?r=account/indexFragment");
     context.record.calls[1].callback("search fragment");
     assert.deepEqual(mounted, ["search fragment"]);
     assert.equal(context.content.emptied, false);
@@ -3020,7 +3046,9 @@ test("the confirmed mode reconciles an untouched replacement without losing its 
     assert.equal(record.calls[1].opts.data, "resultsperpage=18&sk=sk");
 });
 
-test("a settings fragment arriving after the acknowledgement receives the confirmed mode", function () {
+test("a settings fragment arriving after the acknowledgement receives the confirmed mode", function (t) {
+    globalThis.sysPass.viewBinders = {install() { sysPassApp.triggers.views.common(content); return true; }};
+    t.after(() => delete globalThis.sysPass.viewBinders);
     const mounted = [];
     const forms = makeCollection(mounted);
     const {actions, content, record} = setup({elements: {
@@ -3047,6 +3075,7 @@ test("a settings fragment arriving after the acknowledgement receives the confir
     });
     reopened.attr("data-appearance-save", "themeMode");
     mounted.push(reopened);
+    assert.equal(record.calls[1].opts.url, "/index.php?r=userSettingsManager/indexFragment");
     record.calls[1].callback("settings rendered before the write");
 
     assert.equal(mode.value, "dark");

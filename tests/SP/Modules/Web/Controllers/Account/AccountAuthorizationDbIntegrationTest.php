@@ -97,6 +97,7 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
 
         foreach ([
             'account/create' => 'frmAccount',
+            'account/copy/' . $id => 'frmAccount',
             'account/view/' . $id => 'frmAccount',
             'account/edit/' . $id => 'frmAccount',
             'account/editPass/' . $id => 'frmEditPass',
@@ -108,11 +109,14 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
             self::assertCount(1, (new Crawler($body))->filterXPath('//*[@id="' . $root . '"]'), $route);
             self::assertFalse(str_contains($body, $marker), $route);
             self::assertFalse(str_contains($body, 'history-pass'), $route);
-        }
 
-        $fragment = $this->assertJsonOk($this->dispatchAsUser('get', 'account/viewFragment/' . $id, $owner, $profile));
-        self::assertStringContainsString('id="frmAccount"', $fragment['data']['renderedMarkup']);
-        self::assertFalse(str_contains(json_encode($fragment, JSON_THROW_ON_ERROR), $marker));
+            $fragmentRoute = preg_replace('~^account/\w+~', '$0Fragment', $route);
+            $fragment = $this->assertJsonOk($this->dispatchAsUser('get', $fragmentRoute, $owner, $profile));
+            $markup = $fragment['data']['renderedMarkup'];
+            self::assertCount(1, (new Crawler($markup))->filterXPath('//*[@id="' . $root . '"]'), $fragmentRoute);
+            self::assertFalse(str_contains(json_encode($fragment, JSON_THROW_ON_ERROR), $marker), $fragmentRoute);
+            self::assertFalse(str_contains($markup, 'history-pass'), $fragmentRoute);
+        }
 
         $view = $this->assertJsonOk($this->dispatchAsUser('post', 'account/viewPass/' . $id, $owner, $profile));
         $dialog = new Crawler($view['data']['html']);
@@ -139,10 +143,14 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
         self::assertStringContainsString(self::DENIED_PAGE, $denied['body']);
         self::assertStringNotContainsString('Cache Denied Account', $denied['body']);
 
-        $fragment = $this->dispatchAsUser('get', 'account/viewFragment/' . $deniedId, $viewer, $profile, [], [], [], $cache);
-        self::assertStringNotContainsString('Cache Denied Account', $fragment['body']);
-        self::assertStringNotContainsString('renderedMarkup', $fragment['body']);
-        self::assertSame('ERROR', json_decode($fragment['body'], true, flags: JSON_THROW_ON_ERROR)['status']);
+        foreach (['view', 'edit', 'editPass', 'delete', 'copy', 'requestAccess'] as $action) {
+            $route = 'account/' . $action . 'Fragment/' . $deniedId;
+            $fragment = $this->dispatchAsUser('get', $route, $viewer, $profile, [], [], [], $cache);
+            self::assertSame(403, $fragment['code'], $route);
+            self::assertStringNotContainsString('Cache Denied Account', $fragment['body'], $route);
+            self::assertStringNotContainsString('renderedMarkup', $fragment['body'], $route);
+            self::assertSame('ERROR', json_decode($fragment['body'], true, flags: JSON_THROW_ON_ERROR)['status'], $route);
+        }
     }
 
     #[Test]

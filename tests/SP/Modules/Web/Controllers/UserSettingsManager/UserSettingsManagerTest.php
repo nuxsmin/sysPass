@@ -47,6 +47,18 @@ final class UserSettingsManagerTest extends IntegrationTestCase
     #[BodyChecker('outputCheckerIndex')]
     public function index(): void
     {
+        $this->loadSettings('userSettingsManager/index');
+    }
+
+    #[Test]
+    #[BodyChecker('checkSettingsFragment')]
+    public function indexFragment(): void
+    {
+        $this->loadSettings('userSettingsManager/indexFragment');
+    }
+
+    private function loadSettings(string $route): void
+    {
         $user = $this->getUserDataDto()->mutate(['preferences' => new UserPreferences(['themeMode' => 'auto'])]);
         $context = $this->createConfiguredStub(SessionContext::class, [
             'getUserData' => $user,
@@ -55,7 +67,7 @@ final class UserSettingsManagerTest extends IntegrationTestCase
             'getUserProfile' => $this->getUserProfile(),
         ]);
         $container = $this->buildContainer(
-            IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'userSettingsManager/index']),
+            IntegrationTestCase::buildRequest('get', 'index.php', ['r' => $route, 'tab' => 'preferences']),
             [Context::class => $context]
         );
 
@@ -65,6 +77,24 @@ final class UserSettingsManagerTest extends IntegrationTestCase
     private function outputCheckerIndex(string $output): void
     {
         $crawler = new Crawler($output);
+        self::assertCount(1, $crawler->filterXPath('//*[@id="content" and @data-page="user-settings"]/*[@data-sp-view="user-settings"]'));
+        $this->checkPreferences($crawler);
+    }
+
+    private function checkSettingsFragment(string $output): void
+    {
+        $response = json_decode($output, true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('OK', $response['status']);
+        self::assertSame(['renderedMarkup'], array_keys($response['data']));
+        $markup = $response['data']['renderedMarkup'];
+        self::assertStringNotContainsString('id="content"', $markup);
+        $crawler = new Crawler('<main>' . $markup . '</main>');
+        self::assertCount(1, $crawler->filterXPath('//main/*[@data-sp-view="user-settings" and last()=1]'));
+        $this->checkPreferences($crawler);
+    }
+
+    private function checkPreferences(Crawler $crawler): void
+    {
 
         self::assertCount(1, $crawler->filterXPath(
             '//div[@data-tab-set]//div[@role="tabpanel"]//form[@id="frmPreferences"'

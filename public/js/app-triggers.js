@@ -454,23 +454,24 @@ sysPass.Triggers = function (log) {
         return true;
     };
 
-    const clearTotpOnSessionEnd = function () {
-        document.querySelectorAll("[data-totp-recovery-codes]").forEach(clearTotpRecovery);
+    const clearTotpOnSessionEnd = function (container = document) {
+        container.querySelectorAll("[data-totp-recovery-codes]").forEach(clearTotpRecovery);
         window.removeEventListener("beforeunload", protectTotpUnload);
     };
 
     const readActiveTotpSecurity = function (panel, onActive, onFailure) {
         const opts = sysPassApp.requests.getRequestOpts();
+        opts.fragment = sysPassApp.actions.fragmentFor(panel.dataset.tabRoute);
         opts.url = sysPassApp.util.getUrl(sysPassApp.actions.ajaxUrl.entrypoint, {
-            r: panel.dataset.tabRoute, tab: "security", isAjax: 1, sk: sysPassApp.sk.get()
+            r: opts.fragment.route, tab: "security", sk: sysPassApp.sk.get()
         });
         opts.method = "get";
-        opts.type = "html";
+        opts.type = "json";
         opts.useLoading = false;
         opts.preserveFocus = true;
         opts.timeout = 15000;
-        sysPassApp.requests.getActionCall(opts, function (html) {
-            const response = new DOMParser().parseFromString(html, "text/html");
+        opts.beforeApply = () => panel.isConnected;
+        sysPassApp.requests.getActionCall(opts, function (response) {
             const heading = response.querySelector("[data-totp-security-heading][data-totp-active-enrollment]");
             const updated = heading?.closest("[role='tabpanel']");
             if (updated && !updated.querySelector("[data-totp-enrollment]")) {
@@ -1546,9 +1547,8 @@ sysPass.Triggers = function (log) {
                 const $content = $("#content");
                 const page = $content.data('page');
 
-                if (page === "search" || page === "account-view") {
-                    const expected = page === "search" ? "account-search" : page;
-                    if (!sysPass.viewBinders.mount($content[0], expected)) {
+                if (sysPass.viewBinders.has(page)) {
+                    if (!sysPass.viewBinders.mount($content[0], page)) {
                         sysPassApp.msg.error(sysPassApp.config.LANG[1]);
                     }
                 } else if ($content.find("[data-sp-view]").length) {
@@ -1750,41 +1750,6 @@ sysPass.Triggers = function (log) {
             const $publicLink = $("#actions.public-link");
             if ($publicLink.length > 0) {
                 sysPassApp.theme.passwordDetect($publicLink);
-            }
-
-            const $listFiles = $("#list-account-files");
-
-            if ($listFiles.length > 0) {
-                sysPassApp.actions.account.listFiles($listFiles, true);
-            }
-
-            const $dropFiles = $("#drop-account-files");
-
-            if ($dropFiles.length > 0) {
-                const upload = sysPassApp.util.fileUpload($dropFiles);
-
-                upload.url = sysPassApp.util.getUrl(
-                    sysPassApp.actions.ajaxUrl.entrypoint,
-                    {r: [$dropFiles.data("action-route"), $dropFiles.data("item-id")]}
-                );
-                upload.allowedMime = sysPassApp.config.FILES.ACCOUNT_ALLOWED_MIME;
-                upload.requestDoneAction = function () {
-                    sysPassApp.actions.account.listFiles($listFiles);
-                };
-            }
-
-            const $selParentAccount = $("#parent_account_id");
-
-            if ($selParentAccount.length > 0) {
-                const $passwords = $selParentAccount.closest("#frmAccount")
-                    .find('input[name="password"], input[name="password_repeat"]');
-                const syncPasswordFields = function () {
-                    const hasParent = $selParentAccount.val() > 0;
-                    $passwords.prop({disabled: hasParent, required: !hasParent});
-                };
-
-                $selParentAccount.on("change", syncPasswordFields);
-                sysPassApp.actions.items.get($selParentAccount, syncPasswordFields);
             }
         },
         install: function () {

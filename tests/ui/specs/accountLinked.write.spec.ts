@@ -90,10 +90,13 @@ for (const mode of ['light', 'dark'] as const) {
         await page.keyboard.press('Tab');
         await expect(details).toBeFocused();
         expect(await details.evaluate(node => node.matches(':focus-visible') && getComputedStyle(node).outlineStyle !== 'none')).toBe(true);
+        const childSince = Date.now();
         const navigated = page.waitForResponse(response => exactRoute(response.url()) === `account/viewFragment/${childId}`);
         await page.keyboard.press('Enter');
         expect((await navigated).status()).toBe(200);
         await expect(page.locator('#password-source-account')).toHaveText(FIXTURE.names.parentAccount);
+        await tracker.waitForActions(['accountFile/list', 'items/accountsUser'], childSince, Date.now() + 10_000);
+        await tracker.waitForQuiet(childSince);
       }
 
       await page.setViewportSize({ width: 375, height: 900 });
@@ -110,7 +113,7 @@ for (const mode of ['light', 'dark'] as const) {
       }
       const launcher = page.locator('.item-actions [data-onclick="account/editPass"]').first();
       await launcher.focus();
-      const loaded = page.waitForResponse(response => exactRoute(response.url()) === `account/editPass/${sourceId}`);
+      const loaded = page.waitForResponse(response => exactRoute(response.url()) === `account/editPassFragment/${sourceId}`);
       await launcher.press('Enter');
       expect((await loaded).status()).toBe(200);
       const form = page.locator('#frmEditPass');

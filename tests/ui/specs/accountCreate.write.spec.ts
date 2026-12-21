@@ -174,7 +174,9 @@ test('account create submits through the JS form and persists the account', asyn
     const accountId = envelope.itemId;
     const nextRoute = envelope.nextAction;
 
-    await tracker.waitForActions([nextRoute], submitSince, Date.now() + 15_000);
+    await tracker.waitForActions([nextRoute + 'Fragment'], submitSince, Date.now() + 15_000);
+    await expect(page.locator('#content > [data-sp-mounted="account-edit"] #frmAccount'))
+      .toHaveAttribute('data-item-id', String(accountId));
     await tracker.waitForQuiet(submitSince);
 
     await expect(page.locator('#client_id')).toHaveValue(String(FIXTURE.ids.clients.primary));

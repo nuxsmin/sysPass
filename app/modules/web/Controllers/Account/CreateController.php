@@ -24,60 +24,17 @@
 
 namespace SP\Modules\Web\Controllers\Account;
 
-use SP\Domain\Core\Events\Event;
 use SP\Domain\Common\Attributes\Action;
 use SP\Domain\Common\Dtos\ActionResponse;
 use SP\Domain\Common\Enums\ResponseType;
-use SP\Domain\Common\Services\ServiceException;
-use SP\Domain\Core\Acl\AclActionsInterface;
-use SP\Domain\Core\Acl\UnauthorizedPageException;
-use SP\Domain\Core\Exceptions\ConstraintException;
-use SP\Domain\Core\Exceptions\NoSuchPropertyException;
-use SP\Domain\Core\Exceptions\QueryException;
-use SP\Domain\Core\Exceptions\SPException;
-use SP\Domain\User\Services\UpdatedMasterPassException;
-use SP\Domain\Core\Exceptions\NoSuchItemException;
 
-use function SP\__;
-
-/**
- * Class CreateController
- */
-final class CreateController extends AccountViewBase
+final class CreateController extends AccountCreateBase
 {
-    /**
-     * @return ActionResponse
-     * @throws ServiceException
-     * @throws UnauthorizedPageException
-     * @throws ConstraintException
-     * @throws NoSuchPropertyException
-     * @throws QueryException
-     * @throws SPException
-     * @throws UpdatedMasterPassException
-     * @throws NoSuchItemException
-     */
     #[Action(ResponseType::HTML)]
     public function createAction(): ActionResponse
     {
-        $this->accountHelper->initializeFor(AclActionsInterface::ACCOUNT_CREATE);
-        $this->accountHelper->setViewForBlank();
-
-        $this->view->addTemplate('account');
-        $this->view->assign(
-            'title',
-            [
-                'class' => 'titleGreen',
-                'name' => __('New Account'),
-                'icon' => $this->icons->add()->getIcon(),
-            ]
-        );
-        $this->view->assign('formRoute', 'account/saveCreate');
-
-        $this->eventDispatcher->notify('show.account.create', new Event($this));
-
-        if ($this->isAjax === false) {
-            $this->upgradeView('account');
-        }
+        $this->prepareContent();
+        $this->upgradeView('account-create');
 
         return ActionResponse::ok($this->render());
     }

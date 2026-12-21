@@ -17,6 +17,7 @@ final readonly class HistoryViewModel
      */
     public function __construct(
         public array $title,
+        public int $revisionId,
         public string $historyRevisionLabel,
         public string $formRoute,
         public int $accountId,

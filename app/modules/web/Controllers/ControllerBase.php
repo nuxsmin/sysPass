@@ -72,7 +72,6 @@ abstract class ControllerBase
     protected readonly HashService                 $hashService;
     protected ?UserDto                             $userDto         = null;
     protected ?ProfileData                         $userProfileData = null;
-    protected readonly bool                        $isAjax;
     protected readonly RouteContextData            $routeContextData;
     private readonly BrowserAuthService            $browser;
 
@@ -93,8 +92,6 @@ abstract class ControllerBase
         $this->view = $webControllerHelper->getTemplate();
         $this->uriContext = $webControllerHelper->getUriContext();
         $this->hashService = $webControllerHelper->getHashService();
-
-        $this->isAjax = $this->request->isAjax();
 
         $loggedIn = $this->session->isLoggedIn();
 

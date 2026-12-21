@@ -527,20 +527,45 @@ that the focused control and its focus indicator stay clear of both the header a
   for JavaScript-to-backend wiring, and HTTP integration tests for server-side
   authorization and response contracts.
 
-## Account search attachment
+## Account and preferences attachment
 
-The search binder targets Chrome and Edge 93+, Firefox 92+ and Safari
-15.4+, including iOS Safari. This floor covers the existing optional chaining,
-nullish coalescing and DOM APIs used by the shell. Only Chromium runs in
-the automated browser suite.
+The native binders target Chrome and Edge 93+, Firefox 92+ and Safari
+15.4+, including iOS Safari. Only Chromium runs in the automated browser suite.
 
-Both direct and in-shell `account/index` use the single
-`data-sp-view="account-search"` root. The [registry](../../public/js/views/index.mjs)
-validates this marker before replacement and mounts the binder once.
-Keep `account/search` returning the existing `data.html` results container.
-Use the shell's unmount path before changing `#content`, including on HTML
-errors. Search owns its controls, requests and Selectize instances. The
-shell keeps the existing theme upgrade and row action dispatch.
+Keep canonical Page routes in direct links, button metadata and `nextAction`.
+[Shell navigation](../../public/js/app-actions.js) appends `Fragment` to
+the Action name before the item ID for in-shell GETs. For example,
+`account/edit/42` becomes `account/editFragment/42`. The same mapping
+applies to account index, create, view, copy, delete, editPass, viewHistory,
+requestAccess and `userSettingsManager/index`. Keep the tab query on direct
+links and Fragment calls, including the Security refresh after enrollment.
+Keep both preferences controllers in the session-open list in
+[Web initialization](../../app/modules/web/Init.php) so the Security panel’s
+new CSRF tokens persist for the next request.
+Save routes and the search-row delete confirmation retain their own contracts.
+
+Each pair shares server-side authorization, data preparation and events.
+The Page stamps `#content[data-page]` with the expected binder key. Both
+responses have a single content root with the corresponding `data-sp-view`.
+The [registry](../../public/js/views/index.mjs) validates the root and dispatch
+form before mounting. Unmount synchronously before replacing content, including
+on errors. The shell delegates action clicks. Binders own local handlers,
+widgets and initial requests. Clear pending reveals and password fields on
+departure and retain the Security panel’s recovery-code departure guard.
+
+### HTML producers and insertion points
+
+| Producer | Consumer and constraints |
+| --- | --- |
+| Account and preferences Fragment Actions | [Request handling](../../public/js/app-requests.js) checks the expected same-origin URL, GET, response status and JSON content type. Only `OK` with the Web adapter’s `data.renderedMarkup` reaches the registry’s detached template. The validated root replaces `#content`. An invalid response leaves the prior root in place. |
+| Preferences Security readback | [Security refresh](../../public/js/app-triggers.js) takes the confirmed active panel from the same validated settings root and replaces only the live panel’s children. Status and confirmation messages use `textContent`. |
+| `account/search` | [Search binder](../../public/js/views/account-search.mjs) keeps the existing `data.html` results contract, checks the detached `#res-content` and moves its children into the delegated container. The status summary uses text. |
+| `accountFile/list` and `items/accountsUser` | [Account binder](../../public/js/views/account-view.mjs) delegates to the existing file-list and Selectize adapters. Only named file-list markup belongs in `#list-account-files`. Render denials as text. Parent options remain JSON data. |
+| Current and historical password reveal Actions | The existing authorized dialog template goes to `account.viewPass` in [app-actions.js](../../public/js/app-actions.js). Cancel outstanding reveal requests, close the popup and clear its content on dismissal or replacement. Never include a password in Page or Fragment markup. |
+
+The file-download completion cookie and recovery session-timeout protocol
+still depend on request headers or the legacy request flag in the Web adapter.
+Neither operation selects a render target.
 
 Run `npm ci`, `npm run build` and `npm run test:js` before packaging.
 Ship the tracked `public/js/view-binders.min.js` in the signed application

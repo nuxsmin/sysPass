@@ -54,6 +54,20 @@ final readonly class WebControllerHelper
     ) {
     }
 
+    /** Only the native download client polls for the completion cookie. */
+    public static function signalFileDownload(RequestService $request, \Klein\Response $response): void
+    {
+        if (!$request->isAjax()) {
+            $response->header('Set-Cookie', 'fileDownload=true; path=/');
+        }
+    }
+
+    /** Preserve the session-timeout protocol for recovery requests from the shell. */
+    public function recoverySessionExpired(): bool
+    {
+        return $this->getRequest()->isAjax() && !$this->getContext()->isLoggedIn();
+    }
+
     public function getTheme(): ThemeInterface
     {
         return $this->simpleControllerHelper->getTheme();

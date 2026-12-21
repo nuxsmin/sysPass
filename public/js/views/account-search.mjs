@@ -98,6 +98,7 @@ export function setupSearch(root, parse) {
 
     const actions = searchActions($form, request, render);
     sysPassApp.triggers.views.common($root);
+    componentHandler.upgradeElements(root);
     bindControls($form, $results, actions, on);
     on($form, "submit", event => {
         event.preventDefault();
@@ -124,6 +125,7 @@ export function setupSearch(root, parse) {
 
     return () => {
         live = false;
+        sysPassApp.actions.account.clearReveal();
         for (const off of listeners) off();
         for (const xhr of pending) xhr.abort?.();
         $form.find("select").each(function () {

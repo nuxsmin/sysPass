@@ -24,82 +24,17 @@
 
 namespace SP\Modules\Web\Controllers\Account;
 
-use SP\Domain\Core\Events\Event;
-use SP\Domain\Account\Dtos\AccountHistoryViewDto;
-use SP\Domain\Account\Ports\AccountHistoryService;
 use SP\Domain\Common\Attributes\Action;
 use SP\Domain\Common\Dtos\ActionResponse;
 use SP\Domain\Common\Enums\ResponseType;
-use SP\Domain\Core\Acl\AccountPermissionException;
-use SP\Domain\Core\Acl\AclActionsInterface;
-use SP\Domain\Core\Acl\UnauthorizedActionException;
-use SP\Domain\Core\Acl\UnauthorizedPageException;
-use SP\Domain\Core\Exceptions\ConstraintException;
-use SP\Domain\Core\Exceptions\QueryException;
-use SP\Domain\Core\Exceptions\SPException;
-use SP\Domain\User\Services\UpdatedMasterPassException;
-use SP\Domain\Core\Exceptions\NoSuchItemException;
-use SP\Modules\Web\Presenters\Helpers\Account\AccountHistoryHelper;
-use SP\Modules\Web\Mvc\Controller\WebControllerHelper;
 
-use function SP\__;
-
-/**
- * ViewHistoryController
- */
-final class ViewHistoryController extends AccountControllerBase
+final class ViewHistoryController extends AccountViewHistoryBase
 {
-
-    public function __construct(
-        WebControllerHelper                    $webControllerHelper,
-        private readonly AccountHistoryService $accountHistoryService,
-        private readonly AccountHistoryHelper  $accountHistoryHelper
-    ) {
-        parent::__construct(
-            $webControllerHelper
-        );
-    }
-
-    /**
-     * Obtener los datos para mostrar el interface para ver cuenta en fecha concreta
-     *
-     * @param int $id Account's ID
-     * @throws AccountPermissionException
-     * @throws UnauthorizedActionException
-     * @throws UnauthorizedPageException
-     * @throws ConstraintException
-     * @throws QueryException
-     * @throws SPException
-     * @throws UpdatedMasterPassException
-     * @throws NoSuchItemException
-     */
     #[Action(ResponseType::HTML)]
     public function viewHistoryAction(int $id): ActionResponse
     {
-        $this->accountHistoryHelper->initializeFor(AclActionsInterface::ACCOUNT_HISTORY_VIEW);
-
-        $this->accountHistoryHelper->setViewForAccount(
-            AccountHistoryViewDto::fromArray($this->accountHistoryService->getById($id)->toArray())
-        );
-
-        $this->view->addTemplate('account-history');
-
-        $this->view->assign(
-            'title',
-            [
-                'class' => 'titleNormal',
-                'name' => __('Account Details'),
-                'icon' => 'access_time',
-            ]
-        );
-
-        $this->view->assign('formRoute', 'account/saveRestore');
-
-        $this->eventDispatcher->notify('show.account.history', new Event($this));
-
-        if ($this->isAjax === false) {
-            $this->upgradeView();
-        }
+        $this->prepareContent($id);
+        $this->upgradeView('account-history');
 
         return ActionResponse::ok($this->render());
     }

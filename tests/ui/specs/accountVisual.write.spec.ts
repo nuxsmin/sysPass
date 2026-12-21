@@ -462,7 +462,7 @@ test('populated account listing handles long values, multiple tags, properties, 
       if (i > 0) {
         const createSince = Date.now();
         await page.locator('.btn-menu[data-route="account/create"]').first().click();
-        await tracker.waitForActions(['account/create'], createSince, Date.now() + 15_000);
+        await tracker.waitForActions(['account/createFragment'], createSince, Date.now() + 15_000);
         await expect(page.locator('#frmAccount')).toBeVisible();
         await expect(page.locator('#frmAccount #client_id + .selectize-control')).toHaveCount(1);
         await expect(page.locator('#frmAccount #tags + .selectize-control')).toHaveCount(1);
@@ -499,7 +499,9 @@ test('populated account listing handles long values, multiple tags, properties, 
       const env = validateCreateEnvelope(await (await saveResp).json());
       expect(env.ok, env.ok ? '' : env.message).toBe(true);
       if (env.ok) {
-        await tracker.waitForActions([env.nextAction], submitSince, Date.now() + 15_000);
+        await tracker.waitForActions([env.nextAction + 'Fragment'], submitSince, Date.now() + 15_000);
+        await expect(page.locator('#content > [data-sp-mounted="account-edit"] #frmAccount'))
+          .toHaveAttribute('data-item-id', String(env.itemId));
         await tracker.waitForQuiet(submitSince);
       }
     }

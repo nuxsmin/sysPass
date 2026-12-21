@@ -31,6 +31,27 @@ sysPass.Actions = function (log) {
 
     Object.freeze(ajaxUrl);
 
+    // Links, tab metadata and nextAction retain canonical Page routes.
+    const fragments = new Map([
+        ["account/index", "account-search"],
+        ["account/create", "account-create"],
+        ["account/view", "account-view"],
+        ["account/edit", "account-edit"],
+        ["account/delete", "account-delete"],
+        ["account/copy", "account-copy"],
+        ["account/editPass", "account-edit-pass"],
+        ["account/viewHistory", "account-history"],
+        ["account/requestAccess", "account-request"],
+        ["userSettingsManager/index", "user-settings"]
+    ]);
+
+    function fragmentFor(route) {
+        const [page, id] = Array.isArray(route) ? route : [route];
+        const view = fragments.get(page);
+        if (!view) return null;
+        return {view, id, route: sysPassApp.util.buildRoute([page + "Fragment", id])};
+    }
+
     // Función para cargar el contenido de la acción del menú seleccionada
     const getContent = function (data, view, {canApply, refreshPanel, afterRender} = {}) {
         log.info("getContent");
@@ -39,21 +60,16 @@ sysPass.Actions = function (log) {
             return $.Deferred().promise();
         }
 
-        // Links and nextAction retain the canonical Page route.
-        const accountId = Array.isArray(data.r) && data.r[0] === "account/view" ? data.r[1] : null;
-        if (accountId !== null) {
-            data = {...data, r: ["account/viewFragment", accountId]};
-        } else {
-            data.isAjax = 1;
-        }
+        const fragment = fragmentFor(data.r);
+        data = fragment ? {...data, r: fragment.route} : {...data, isAjax: 1};
         data.sk = sysPassApp.sk.get();
 
         const opts = sysPassApp.requests.getRequestOpts();
         opts.method = "get";
-        opts.type = accountId !== null ? "json" : "html";
+        opts.type = fragment ? "json" : "html";
         opts.navigation = !refreshPanel;
-        if (accountId !== null) {
-            opts.fragmentAccountId = accountId;
+        if (fragment) {
+            opts.fragment = fragment;
             opts.updateTheme = false;
         }
         opts.addHistory = refreshPanel === undefined;
@@ -70,10 +86,11 @@ sysPass.Actions = function (log) {
             }
             const $content = $("#content");
 
-            if (accountId !== null) {
-                if (!sysPass.viewBinders.install($content[0], response, "account-view")) return;
-            } else if (view === "search") {
-                sysPass.viewBinders.replace($content[0], response);
+            if (fragment) {
+                if (!sysPass.viewBinders.install($content[0], response, fragment.view)) return;
+                if (fragment.view === "user-settings") {
+                    reconcileAppearanceForms($content.find(appearanceForms), appearanceVersionAtRequest);
+                }
             } else {
                 sysPass.viewBinders?.unmount($content[0]);
                 $content.empty().html(response);
@@ -3473,6 +3490,7 @@ sysPass.Actions = function (log) {
     };
 
     return {
+        fragmentFor: fragmentFor,
         getContent: getContent,
         initAppearanceSaveForms: initAppearanceSaveForms,
         showFloatingBox: showFloatingBox,

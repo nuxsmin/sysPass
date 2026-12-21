@@ -14,6 +14,7 @@ import {
 import { loginThroughUi } from '../src/login';
 import { readEnvironment, ActionTracker } from '../src/readiness';
 import {
+  DIRECT_SEARCH_CONTRACT,
   SEEDED_SHELL_CONTRACT as SHELL_CONTRACT,
   openSeededShellPage as openSeededShell,
 } from '../src/seeded-shell';
@@ -101,7 +102,7 @@ test('authenticates once and loads the complete seeded shell', async ({ sessionP
     expect(notifications.data?.count).toBe(0);
     expect(typeof notifications.data?.message).toBe('string');
 
-    const accountIndex = tracker.getAction('account/index', since);
+    const accountIndex = tracker.getAction('account/indexFragment', since);
     expect(accountIndex?.status).toBe(200);
 
     await expect(page.locator('body')).toHaveClass(/main/);
@@ -127,13 +128,14 @@ test('direct account search mounts the same toolbar without a second index reque
   sessionPage: { page, context },
 }) => {
   const tracker = new ActionTracker(page, context, { sessionEstablished: true });
-  tracker.setContract(SHELL_CONTRACT);
+  tracker.setContract(DIRECT_SEARCH_CONTRACT);
   const since = Date.now();
   try {
     await page.goto('/index.php?r=account/index', { waitUntil: 'domcontentloaded' });
-    await tracker.waitForReady(SHELL_CONTRACT, since);
-    await expect(page.locator('#content')).toHaveAttribute('data-page', 'search');
+    await tracker.waitForReady(DIRECT_SEARCH_CONTRACT, since);
+    await expect(page.locator('#content')).toHaveAttribute('data-page', 'account-search');
     expect(tracker.actionCount('account/index', since)).toBe(1);
+    expect(tracker.actionCount('account/indexFragment', since)).toBe(0);
   } finally {
     tracker.dispose();
   }
@@ -347,7 +349,7 @@ test('account contracts require file-list and linked-account actions in both nav
       'items/accountsUser',
     ]);
     expect(accountEditContract({ mode, ...ACCOUNT_PAGE_OPTIONS }).actions.map((action) => action.route)).toEqual([
-      'account/edit',
+      mode === 'direct' ? 'account/edit' : 'account/editFragment',
       'accountFile/list',
       'items/accountsUser',
     ]);
@@ -355,6 +357,6 @@ test('account contracts require file-list and linked-account actions in both nav
       accountCreateContract({ mode, parentAccount: FIXTURE.names.parentAccount }).actions.map(
         (action) => action.route,
       ),
-    ).toEqual(['account/create', 'items/accountsUser']);
+    ).toEqual([mode === 'direct' ? 'account/create' : 'account/createFragment', 'items/accountsUser']);
   }
 });

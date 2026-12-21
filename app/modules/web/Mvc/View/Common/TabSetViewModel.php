@@ -19,6 +19,7 @@ final readonly class TabSetViewModel
         public string $route,
         public bool $grid,
         public array $tabs,
+        public bool $settingsView = false,
     ) {
     }
 }

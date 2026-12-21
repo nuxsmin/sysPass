@@ -518,7 +518,7 @@ test("only the expected successful same-origin Fragment reaches the binder and h
     globalThis.location = new URL(origin);
     globalThis.XMLHttpRequest = class {};
     const parsed = [];
-    globalThis.sysPass.viewBinders = {accountFragment(response, id) {
+    globalThis.sysPass.viewBinders = {fragment(response, {id}) {
         parsed.push(id);
         return response.status === "OK" && response.data.renderedMarkup === "fixture" ? {id} : null;
     }};
@@ -531,7 +531,7 @@ test("only the expected successful same-origin Fragment reaches the binder and h
     const applied = [];
     function dispatch(url = route) {
         const opts = Object.assign(requests.getRequestOpts(), {
-            method: "get", url, fragmentAccountId: 42, addHistory: true, navigation: true
+            method: "get", url, fragment: {route: "account/viewFragment/42", view: "account-view", id: 42}, addHistory: true, navigation: true
         });
         requests.getActionCall(opts, root => applied.push(root));
         return record.ajaxCalls.at(-1)?.config;

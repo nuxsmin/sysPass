@@ -24,47 +24,17 @@
 
 namespace SP\Modules\Web\Controllers\Account;
 
-use SP\Domain\Core\Events\Event;
 use SP\Domain\Common\Attributes\Action;
 use SP\Domain\Common\Dtos\ActionResponse;
 use SP\Domain\Common\Enums\ResponseType;
-use SP\Domain\Core\Exceptions\ConstraintException;
-use SP\Domain\Core\Exceptions\QueryException;
-use SP\Domain\Core\Exceptions\SPException;
-use SP\Modules\Web\Presenters\Helpers\Account\AccountSearchHelper;
-use SP\Modules\Web\Mvc\Controller\WebControllerHelper;
 
-/**
- * Class IndexController
- */
-final class IndexController extends AccountControllerBase
+final class IndexController extends AccountIndexBase
 {
-
-    public function __construct(
-        WebControllerHelper                  $webControllerHelper,
-        private readonly AccountSearchHelper $accountSearchHelper
-    ) {
-        parent::__construct($webControllerHelper);
-    }
-
-    /**
-     * @return ActionResponse
-     * @throws ConstraintException
-     * @throws QueryException
-     * @throws SPException
-     */
     #[Action(ResponseType::HTML)]
     public function indexAction(): ActionResponse
     {
-        $this->view->addTemplate('search-page');
-        $this->accountSearchHelper->getSearchBox();
-        $this->accountSearchHelper->getAccountSearch();
-
-        $this->eventDispatcher->notify('show.account.search', new Event($this));
-
-        if (!$this->isAjax) {
-            $this->upgradeView('search');
-        }
+        $this->prepareContent();
+        $this->upgradeView('account-search');
 
         return ActionResponse::ok($this->render());
     }

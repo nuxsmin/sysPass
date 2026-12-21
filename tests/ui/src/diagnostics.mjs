@@ -120,6 +120,7 @@ export function classifyMarkup(html) {
  * @property {string} route
  * @property {'json' | 'html' | 'none'} [format]
  * @property {string[]} [content]
+ * @property {string} [exactRoute]
  * @property {boolean} [renderedMarkup]
  * @property {boolean} [page]
  * @property {boolean} [emptyBodyFails]
@@ -350,6 +351,12 @@ export class PageDiagnostics {
     }
 
     const action = record.route ? this.specFor(record.route) : undefined;
+    if (action?.exactRoute) {
+      const routes = new URL(url, 'http://ui-smoke.invalid').searchParams.getAll('r');
+      if (routes.length !== 1 || routes[0] !== action.exactRoute) {
+        this.addProblem('invalid-response', 'unexpected navigation target', {route: action.route});
+      }
+    }
     if ((action?.page || action?.renderedMarkup)
         && (status !== 200 || record.method !== 'GET' || record.isNavigationRequest !== Boolean(action.page))) {
       this.addProblem('invalid-response', 'unexpected account navigation or status', {route: record.route ?? undefined});
@@ -514,7 +521,8 @@ export class PageDiagnostics {
     const spec = record.route ? this.specFor(record.route) : undefined;
     if (spec?.renderedMarkup) {
       const markup = parsed.data?.renderedMarkup;
-      if (status !== 'OK' || typeof markup !== 'string' || !record.headers?.['content-type']?.includes('application/json')) {
+      if (status !== 'OK' || typeof markup !== 'string' || Object.keys(parsed.data).length !== 1
+          || !/^application\/json(?:;|$)/i.test(record.headers?.['content-type'] ?? '')) {
         this.addProblem('json-envelope', 'expected successful Fragment with data.renderedMarkup', {route: record.route ?? undefined});
         return;
       }

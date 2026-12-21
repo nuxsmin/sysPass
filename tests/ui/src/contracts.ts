@@ -5,6 +5,7 @@ export interface ActionSpec {
   route: string;
   format?: ActionFormat;
   content?: string[];
+  exactRoute?: string;
   renderedMarkup?: boolean;
   page?: boolean;
   emptyBodyFails?: boolean;
@@ -88,7 +89,7 @@ export function installPageContract(): PageContract {
 
 /**
  * Authenticated shell on the freshly installed wizard instance. It has no
- * seeded accounts yet, so the automatic `account/index` action must produce
+ * seeded accounts yet, so the automatic `account/indexFragment` action must produce
  * the empty-state content rather than the seeded fixture rows. The boot,
  * notification action and shell roots are the same positive contract as the
  * seeded suite.
@@ -98,7 +99,7 @@ export function installShellContract(): PageContract {
     name: 'freshly installed shell',
     environment: 'authenticated',
     actions: [
-      { route: 'account/index', format: 'html', content: ['No records found'] },
+      navigationAction('in-shell', 'account/index', ['No records found', 'data-sp-view="account-search"']),
       { route: 'items/notifications', format: 'json' },
     ],
     conditions: [
@@ -106,6 +107,7 @@ export function installShellContract(): PageContract {
       { kind: 'visible', selector: '#wrap' },
       { kind: 'visible', selector: '#content' },
       { kind: 'attribute', selector: '#content', name: 'data-page' },
+      { kind: 'attribute', selector: '#content > [data-sp-view="account-search"]', name: 'data-sp-mounted', value: 'account-search' },
       { kind: 'visible', selector: '#searchbox' },
       { kind: 'visible', selector: '#res-content' },
       { kind: 'text', selector: '#res-content', contains: 'No records found' },
@@ -130,16 +132,26 @@ interface AccountPageContractOptions {
   childFile: string;
 }
 
-function contentPageCondition(mode: AccountNavigationMode, page = 'account'): Condition[] {
+function navigationAction(mode: AccountNavigationMode, page: string, content: string[], id?: number): ActionSpec {
+  const route = mode === 'direct' ? page : page + 'Fragment';
+  const exactRoute = id === undefined ? route : route + '/' + id;
+  return mode === 'direct'
+    ? { route, exactRoute, format: 'html', page: true, content }
+    : { route, exactRoute, format: 'json', renderedMarkup: true, content };
+}
+
+function contentPageCondition(mode: AccountNavigationMode, page: string): Condition[] {
   return mode === 'direct'
     ? [{ kind: 'attribute', selector: '#content', name: 'data-page', value: page }]
     : [];
 }
 
-function accountCommonConditions(mode: AccountNavigationMode, page = 'account'): Condition[] {
+function accountCommonConditions(mode: AccountNavigationMode, page: string): Condition[] {
   return [
     { kind: 'visible', selector: '#content' },
     ...contentPageCondition(mode, page),
+    { kind: 'count', selector: '#content > *', min: 1, max: 1 },
+    { kind: 'attribute', selector: `#content > [data-sp-view="${page}"]`, name: 'data-sp-mounted', value: page },
     { kind: 'hidden', selector: '#wrap-loading' },
   ];
 }
@@ -226,16 +238,12 @@ export function accountViewContract({
     name: `account view (${mode})`,
     environment: 'authenticated',
     actions: [
-      mode === 'direct'
-        ? { route: 'account/view', format: 'html', page: true, content: [accountName, 'Account Details', 'data-sp-view="account-view"'] }
-        : { route: 'account/viewFragment', format: 'json', renderedMarkup: true, content: [accountName, 'Account Details', 'data-sp-view="account-view"'] },
+      navigationAction(mode, 'account/view', [accountName, 'Account Details', 'data-sp-view="account-view"'], accountId),
       { route: 'accountFile/list', format: 'html', content: [childFile] },
       { route: 'items/accountsUser', format: 'json', content: [parentAccount] },
     ],
     conditions: [
       ...accountCommonConditions(mode, 'account-view'),
-      { kind: 'count', selector: '#content > *', min: 1, max: 1 },
-      { kind: 'attribute', selector: '#content > [data-sp-view="account-view"]', name: 'data-sp-mounted', value: 'account-view' },
       { kind: 'text', selector: '#title', contains: 'Account Details' },
       { kind: 'attribute', selector: '#frmAccount', name: 'data-onsubmit', value: 'account/save' },
       { kind: 'attribute', selector: '#frmAccount', name: 'data-action-route', value: '' },
@@ -263,11 +271,11 @@ export function accountCreateContract({
     name: `account create (${mode})`,
     environment: 'authenticated',
     actions: [
-      { route: 'account/create', format: 'html', content: ['New Account'] },
+      navigationAction(mode, 'account/create', ['New Account', 'data-sp-view="account-create"', 'data-action-route="account/saveCreate"']),
       { route: 'items/accountsUser', format: 'json', content: [parentAccount] },
     ],
     conditions: [
-      ...accountCommonConditions(mode),
+      ...accountCommonConditions(mode, 'account-create'),
       { kind: 'text', selector: '#title', contains: 'New Account' },
       { kind: 'attribute', selector: '#frmAccount', name: 'data-onsubmit', value: 'account/save' },
       {
@@ -297,12 +305,12 @@ export function accountEditContract({
     name: `account edit (${mode})`,
     environment: 'authenticated',
     actions: [
-      { route: 'account/edit', format: 'html', content: [accountName, 'Edit Account'] },
+      navigationAction(mode, 'account/edit', [accountName, 'Edit Account', 'data-sp-view="account-edit"', 'data-action-route="account/saveEdit"'], accountId),
       { route: 'accountFile/list', format: 'html', content: [childFile] },
       { route: 'items/accountsUser', format: 'json', content: [parentAccount] },
     ],
     conditions: [
-      ...accountCommonConditions(mode),
+      ...accountCommonConditions(mode, 'account-edit'),
       { kind: 'text', selector: '#title', contains: 'Edit Account' },
       { kind: 'attribute', selector: '#frmAccount', name: 'data-onsubmit', value: 'account/save' },
       {
@@ -334,16 +342,12 @@ export function shellContract({
   childAccount,
   client,
   category,
-}: ShellContractOptions): PageContract {
+}: ShellContractOptions, mode: AccountNavigationMode = 'in-shell'): PageContract {
   return {
     name: 'authenticated shell',
     environment: 'authenticated',
     actions: [
-      {
-        route: 'account/index',
-        format: 'html',
-        content: [parentAccount, childAccount, client, category],
-      },
+      navigationAction(mode, 'account/index', [parentAccount, childAccount, client, category, 'data-sp-view="account-search"', 'data-onsubmit="account/search"']),
       { route: 'items/notifications', format: 'json' },
     ],
     conditions: [
@@ -547,10 +551,11 @@ export function userSettingsManagerContract(): PageContract {
   return {
     name: route,
     actions: [
-      tierBTabAction(route, ['id="frmPreferences"', 'id="sel-userlang"']),
+      navigationAction('in-shell', route, ['id="frmPreferences"', 'id="sel-userlang"', 'data-sp-view="user-settings"']),
     ],
     conditions: [
       ...tierBTabConditions(route, ['#frmPreferences', '#sel-userlang']),
+      { kind: 'attribute', selector: '#content > [data-sp-view="user-settings"]', name: 'data-sp-mounted', value: 'user-settings' },
       { kind: 'text', selector: '#content #title', contains: 'Site' },
       tierBTriggerCondition('#btnPrefs', 'data-action-route', route),
       tierBTriggerCondition('#btnPrefs', 'data-onclick', 'user/showSettings'),

@@ -464,7 +464,9 @@ final readonly class LatteRenderer
                     : $this->legacy->renderTab($tab),
             ];
         }
-        return new Common\TabSetViewModel('tabs-' . bin2hex(random_bytes(8)), $class, $label, $route, $grid, $panels);
+        return new Common\TabSetViewModel(
+            'tabs-' . bin2hex(random_bytes(8)), $class, $label, $route, $grid, $panels, (bool)$get('settingsView')
+        );
     }
 
     private function errorList(): Partials\ErrorListViewModel

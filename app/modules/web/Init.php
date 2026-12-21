@@ -98,6 +98,7 @@ use SP\Modules\Web\Controllers\Upgrade\UpgradeController;
 use SP\Modules\Web\Controllers\User\SearchController as UserSearchController;
 use SP\Modules\Web\Controllers\UserSettingsGeneral\SaveController;
 use SP\Modules\Web\Controllers\UserSettingsManager\IndexController as UserSettingsIndexController;
+use SP\Modules\Web\Controllers\UserSettingsManager\IndexFragmentController as UserSettingsIndexFragmentController;
 use function SP\logger;
 use function SP\processException;
 
@@ -151,6 +152,7 @@ final class Init extends HttpModuleBase
         SaveTempController::class,
         ConfigManagerIndexController::class,
         UserSettingsIndexController::class,
+        UserSettingsIndexFragmentController::class,
         AccessManagerIndexController::class,
         UserSearchController::class,
     ];

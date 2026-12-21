@@ -36,6 +36,7 @@ use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\File\Ports\FileSystemService;
 use SP\Domain\Import\Ports\ImportStrategyService;
 use SP\Domain\Plugin\Ports\PluginManagerService;
+use SP\Domain\User\Models\UserPreferences;
 use SP\Modules\Web\ShellSession;
 
 use function SP\processException;
@@ -70,7 +71,8 @@ readonly class ShellEnvironment
             'max_file_size' => $this->configData->getFilesAllowedSize(),
             'check_updates' => $checkStatus && $this->configData->isCheckUpdates(),
             'check_notices' => $checkStatus && $this->configData->isCheckNotices(),
-            'check_notifications' => $loggedIn && $this->session->getUserData()->preferences->isCheckNotifications(),
+            'check_notifications' => $loggedIn
+                && ($this->session->getUserData()->preferences ?? new UserPreferences())->isCheckNotifications(),
             'timezone' => date_default_timezone_get(),
             'debug' => (defined('DEBUG') && DEBUG) || $this->configData->isDebug(),
             'cookies_enabled' => $this->getCookiesEnabled(),

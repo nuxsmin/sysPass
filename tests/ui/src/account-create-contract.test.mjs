@@ -1,3 +1,4 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
@@ -182,8 +183,8 @@ test('envelope fails when itemId is missing, zero or not an integer', () => {
   }
 });
 
-test('envelope fails when nextAction is empty', () => {
-  for (const nextAction of ['', undefined]) {
+test('envelope requires the canonical edit Page as nextAction', () => {
+  for (const nextAction of ['', undefined, 'account/editFragment', 'account/view']) {
     const result = validateCreateEnvelope({
       status: 'OK',
       data: { itemId: 42, nextAction },

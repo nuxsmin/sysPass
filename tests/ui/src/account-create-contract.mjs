@@ -1,3 +1,4 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 import { parseActionRoute } from './diagnostics.mjs';
 
 export const ACCOUNT_CREATE_ROUTE = 'account/saveCreate';
@@ -123,10 +124,10 @@ export function validateCreateEnvelope(envelope) {
 
   const nextAction = data.nextAction;
 
-  if (typeof nextAction !== 'string' || nextAction.length === 0) {
+  if (nextAction !== 'account/edit') {
     return failure(
       'envelope.nextAction',
-      `${ACCOUNT_CREATE_ROUTE} response nextAction was empty`,
+      `${ACCOUNT_CREATE_ROUTE} response must identify the account/edit Page`,
     );
   }
 

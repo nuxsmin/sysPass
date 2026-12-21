@@ -24,92 +24,17 @@
 
 namespace SP\Modules\Web\Controllers\Account;
 
-use SP\Domain\Core\Events\Event;
-use SP\Modules\Web\UI\ThemeIcons;
-use SP\Domain\Account\Dtos\AccountEnrichedDto;
-use SP\Domain\Account\Ports\AccountService;
 use SP\Domain\Common\Attributes\Action;
 use SP\Domain\Common\Dtos\ActionResponse;
 use SP\Domain\Common\Enums\ResponseType;
-use SP\Domain\Common\Services\ServiceException;
-use SP\Domain\Core\Acl\AccountPermissionException;
-use SP\Domain\Core\Acl\AclActionsInterface;
-use SP\Domain\Core\Acl\UnauthorizedActionException;
-use SP\Domain\Core\Acl\UnauthorizedPageException;
-use SP\Domain\Core\Exceptions\ConstraintException;
-use SP\Domain\Core\Exceptions\QueryException;
-use SP\Domain\Core\Exceptions\SPException;
-use SP\Domain\User\Services\UpdatedMasterPassException;
-use SP\Domain\Core\Exceptions\NoSuchItemException;
-use SP\Modules\Web\Presenters\Helpers\Account\AccountHelper;
-use SP\Modules\Web\Mvc\Controller\WebControllerHelper;
 
-use function SP\__;
-
-/**
- * Class DeleteController
- */
-final class DeleteController extends AccountControllerBase
+final class DeleteController extends AccountDeleteBase
 {
-    private readonly ThemeIcons $icons;
-
-    public function __construct(
-        WebControllerHelper             $webControllerHelper,
-        private readonly AccountHelper  $accountHelper,
-        private readonly AccountService $accountService
-    ) {
-        parent::__construct(
-            $webControllerHelper
-        );
-
-        $this->icons = $this->theme->getIcons();
-    }
-
-    /**
-     * Delete action
-     *
-     * @param int|null $id Account's ID
-     * @throws ServiceException
-     * @throws AccountPermissionException
-     * @throws UnauthorizedActionException
-     * @throws UnauthorizedPageException
-     * @throws ConstraintException
-     * @throws QueryException
-     * @throws SPException
-     * @throws UpdatedMasterPassException
-     * @throws NoSuchItemException
-     */
     #[Action(ResponseType::HTML)]
-    public function deleteAction(?int $id = null): ActionResponse
+    public function deleteAction(int $id): ActionResponse
     {
-        $this->accountHelper->initializeFor(AclActionsInterface::ACCOUNT_DELETE);
-
-        $accountEnrichedDto = $this->accountService->withTags(
-            $this->accountService->withUserGroups(
-                $this->accountService->withUsers(
-                    new AccountEnrichedDto($this->accountService->getByIdEnriched($id))
-                )
-            )
-        );
-
-        $this->accountHelper->setViewForAccount($accountEnrichedDto);
-
-        $this->view->addTemplate('account');
-        $this->view->assign(
-            'title',
-            [
-                'class' => 'titleRed',
-                'name' => __('Remove Account'),
-                'icon' => $this->icons->delete()->getIcon(),
-            ]
-        );
-        $this->view->assign('formRoute', 'account/saveDelete');
-
-        $this->eventDispatcher->notify('show.account.delete', new Event($this));
-
-        if ($this->isAjax === false) {
-            $this->upgradeView();
-        }
+        $this->prepareContent($id);
+        $this->upgradeView('account-delete');
 
         return ActionResponse::ok($this->render());
     }

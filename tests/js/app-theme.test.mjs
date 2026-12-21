@@ -1500,7 +1500,8 @@ test("LDAP results display directory values and icons as text", function () {
 
 test("prebuilt search binder validates roots and disposes before replacement", function () {
     const {dom} = setupThemeEnv();
-    const {mount, unmount, replace} = sysPass.viewBinders;
+    const {mount, unmount, install} = sysPass.viewBinders;
+    let upgraded = 0, cleared = 0;
     let mounts = 0, destroyed = 0, downgraded = 0, aborted = 0, errors = 0;
     const calls = [];
     const removed = [];
@@ -1525,7 +1526,12 @@ test("prebuilt search binder validates roots and disposes before replacement", f
     dom.JQ.prototype.serialize = () => "search=example";
     dom.JQ.prototype.prop = () => {};
     dom.JQ.prototype.first = function () { return new dom.JQ(this[0]); };
+    componentHandler.upgradeElements = element => {
+        assert.equal(element, root);
+        upgraded++;
+    };
     componentHandler.downgradeElements = () => downgraded++;
+    sysPassApp.actions.account.clearReveal = () => cleared++;
     sysPassApp.triggers = {views: {common() {
         mounts++;
         select.selectize = {clear() {}, destroy() { destroyed++; }};
@@ -1560,7 +1566,9 @@ test("prebuilt search binder validates roots and disposes before replacement", f
         assert.equal(mount(content), true);
         assert.equal(mount(content), true);
         assert.equal(mounts, cycle);
-        assert.equal(replace(content, "wrong marker"), false);
+        assert.equal(upgraded, cycle);
+        assert.equal(install(content, next, "account-search"), false);
+        assert.equal(cleared, cycle - 1);
         assert.equal(errors, cycle);
         assert.equal(destroyed, cycle - 1);
         dom.$fn(form).trigger("reset");
@@ -1578,6 +1586,7 @@ test("prebuilt search binder validates roots and disposes before replacement", f
         dom.$fn(form).trigger("submit");
         assert.equal(calls.length, cycle);
         assert.equal(aborted, cycle);
+        assert.equal(cleared, cycle);
         assert.equal(destroyed, cycle);
         assert.equal(downgraded, cycle * 2);
         assert.equal(removed.length, cycle * 2);

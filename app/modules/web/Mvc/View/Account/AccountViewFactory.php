@@ -112,6 +112,7 @@ final readonly class AccountViewFactory
 
         return new AccountViewModel(
             title: $this->title(),
+            binder: (string)($get('accountBinder') ?? 'account-view'),
             isCopy: (bool)$get('copyAction'),
             copySourceId: (int)$get('copySourceId'),
             accountId: (int)$get('accountId'),
@@ -161,6 +162,7 @@ final readonly class AccountViewFactory
 
         return new HistoryViewModel(
             title: $this->title(),
+            revisionId: (int)$account->id,
             historyRevisionLabel: (string)$get('historyRevisionLabel'),
             formRoute: (string)$get('formRoute'),
             accountId: (int)$get('accountId'),

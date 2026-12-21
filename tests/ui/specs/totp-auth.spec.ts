@@ -1327,8 +1327,8 @@ test('enables an authenticator inline and refreshes Security after the codes are
     await capture('04-rejected-code');
     let releaseReadback!: () => void;
     const holdReadback = new Promise<void>(resolve => { releaseReadback = resolve; });
-    await page.route(url => url.searchParams.get('r') === 'userSettingsManager/index'
-      && url.searchParams.get('isAjax') === '1', async route => {
+    await page.route(url => url.searchParams.get('r') === 'userSettingsManager/indexFragment'
+      && url.searchParams.get('tab') === 'security', async route => {
       await holdReadback;
       await route.continue();
     }, { times: 1 });
@@ -1349,8 +1349,8 @@ test('enables an authenticator inline and refreshes Security after the codes are
     await capture('07-recovery-codes');
     await verifyIssuedRecoveryCodes(page);
     await expect(qr).not.toHaveAttribute('src', /.+/);
-    await page.route(url => url.searchParams.get('r') === 'userSettingsManager/index'
-      && url.searchParams.get('isAjax') === '1', route => route.abort('failed'), { times: 1 });
+    await page.route(url => url.searchParams.get('r') === 'userSettingsManager/indexFragment'
+      && url.searchParams.get('tab') === 'security', route => route.abort('failed'), { times: 1 });
     await page.setViewportSize({ width: 320, height: 900 });
     await expect(security.getByRole('button', { name: 'Done' })).toBeFocused();
     await security.getByRole('button', { name: 'Done' }).press('Enter');
