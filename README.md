@@ -41,9 +41,12 @@ Start with [AGENTS.md](AGENTS.md), [domain vocabulary](CONTEXT.md) and the
 and [linting guide](docs/agents/linting.md). Keep guidance current using the
 [documentation maintenance workflow](docs/agents/documentation.md).
 
-Accepted ADRs include migration targets. Verify current code before describing
-them as shipped behavior: `composer.json` still requires Klein and does not yet
-require the Latte renderer selected by ADR-0011.
+Accepted ADRs include migration targets. The Web module still uses Klein and
+legacy views. Its [Latte binding](app/modules/web/module.php) requires PHP's
+tokenizer extension and caches compiled templates under
+`CACHE_PATH/latte/<normalized version>` (default root `app/cache`). The Web
+process needs write access to this directory. Template changes within a release
+refresh automatically only when debug mode is enabled.
 
 ----
 
