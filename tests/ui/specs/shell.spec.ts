@@ -139,6 +139,22 @@ test('authenticates once and loads the complete seeded shell', async ({ sessionP
   }
 });
 
+test('direct account search mounts the same toolbar without a second index request', async ({
+  sessionPage: { page, context },
+}) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: true });
+  tracker.setContract(SHELL_CONTRACT);
+  const since = Date.now();
+  try {
+    await page.goto('/index.php?r=account/index', { waitUntil: 'domcontentloaded' });
+    await tracker.waitForReady(SHELL_CONTRACT, since);
+    await expect(page.locator('#content')).toHaveAttribute('data-page', 'search');
+    expect(tracker.actionCount('account/index', since)).toBe(1);
+  } finally {
+    tracker.dispose();
+  }
+});
+
 test('reuses the authenticated session across 120-second SID regeneration', async ({
   sessionPage: { page, context },
 }) => {

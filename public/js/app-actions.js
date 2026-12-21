@@ -24,11 +24,6 @@
 sysPass.Actions = function (log) {
     "use strict";
 
-    // Variable para almacenar la llamada a setTimeout()
-
-    // Atributos de la ordenación de búsquedas
-    const order = {key: 0, dir: 0};
-
     // Objeto con las URLs de las acciones
     const ajaxUrl = {
         entrypoint: "/index.php"
@@ -64,14 +59,19 @@ sysPass.Actions = function (log) {
             }
             const $content = $("#content");
 
-            $content.empty().html(response);
+            if (view === "search") {
+                sysPass.viewBinders.replace($content[0], response);
+            } else {
+                sysPass.viewBinders?.unmount($content[0]);
+                $content.empty().html(response);
 
-            const views = sysPassApp.triggers.views;
-            views.common($content);
-            reconcileAppearanceForms($content.find(appearanceForms), appearanceVersionAtRequest);
+                const views = sysPassApp.triggers.views;
+                views.common($content);
+                reconcileAppearanceForms($content.find(appearanceForms), appearanceVersionAtRequest);
 
-            if (view !== undefined && typeof views[view] === "function") {
-                views[view]();
+                if (view !== undefined && typeof views[view] === "function") {
+                    views[view]();
+                }
             }
 
             if (afterRender?.()) {
@@ -568,7 +568,7 @@ sysPass.Actions = function (log) {
                                 return;
                             }
 
-                            account.search($obj);
+                            $obj.closest('[data-sp-view="account-search"]').find("#frmSearch").triggerHandler("submit");
                         });
                     }
                 }
@@ -643,32 +643,6 @@ sysPass.Actions = function (log) {
 
             getContent({r: [$obj.data("action-route"), $obj.data("item-id")]}, "account");
         },
-        saveFavorite: function ($obj, callback) {
-            log.info("account:saveFavorite");
-
-            const isOn = $obj.data("status") === "on";
-            const actionRoute = isOn ? $obj.data("action-route-off") : $obj.data("action-route-on");
-
-            const opts = sysPassApp.requests.getRequestOpts();
-            opts.url = ajaxUrl.entrypoint;
-            opts.data = {
-                r: sysPassApp.util.buildRoute([actionRoute, $obj.data("item-id")]),
-                sk: sysPassApp.sk.get(),
-                isAjax: 1
-            };
-
-            sysPassApp.requests.getActionCall(opts, function (json) {
-                sysPassApp.msg.out(json);
-
-                if (json.status === 0) {
-                    $obj.data("status", isOn ? "off" : "on");
-
-                    if (typeof callback === "function") {
-                        callback();
-                    }
-                }
-            });
-        },
         request: function ($obj) {
             log.info("account:request");
 
@@ -695,7 +669,7 @@ sysPass.Actions = function (log) {
                 sysPassApp.msg.out(json);
 
                 if (json.status === 0 && json.data?.nextAction !== undefined) {
-                    getContent({r: json.data.nextAction}, "account").always(releaseSubmission);
+                    getContent({r: json.data.nextAction}, "search").always(releaseSubmission);
                 } else {
                     releaseSubmission();
                 }
@@ -707,21 +681,6 @@ sysPass.Actions = function (log) {
 
             const actions = $obj.parent().children(".actions-optional");
             actions.show(250);
-        },
-        sort: function ($obj) {
-            log.info("account:sort");
-
-            const $frmSearch = $("#frmSearch");
-
-            const sortKey = $obj.data("key");
-            if (sortKey !== undefined) {
-                $frmSearch.find("input[name=\"skey\"]").val(sortKey);
-                $frmSearch.find("input[name=\"sorder\"]").val($obj.data("dir"));
-            }
-
-            $frmSearch.find("input[name=\"start\"]").val($obj.data("start"));
-
-            account.search();
         },
         editPass: function ($obj) {
             log.info("account:editpass");
@@ -874,45 +833,6 @@ sysPass.Actions = function (log) {
             }, function () {
                 sysPassApp.msg.error(fallbackError);
                 renderError(fallbackError);
-            });
-        },
-        search: function ($obj) {
-            log.info("account:search");
-
-            const $frmSearch = $("#frmSearch");
-            $frmSearch.find("input[name='sk']").val(sysPassApp.sk.get());
-
-            order.key = $frmSearch.find("input[name='skey']").val();
-            order.dir = $frmSearch.find("input[name='sorder']").val();
-
-            if ($obj !== undefined) {
-                $frmSearch.find("input[name='start']").val(0);
-            }
-
-            const opts = sysPassApp.requests.getRequestOpts();
-            opts.method = "get";
-            opts.url = sysPassApp.util.getUrl(ajaxUrl.entrypoint, {r: $frmSearch.data("action-route")});
-            opts.data = $frmSearch.serialize();
-
-            sysPassApp.requests.getActionCall(opts, function (json) {
-                if (json.status !== 0 || json.data === null || typeof json.data !== "object") {
-                    sysPassApp.msg.out(json);
-                    return;
-                }
-
-                const $resContent = $("#res-content");
-                $resContent.empty().html(json.data.html);
-
-                const $liveStatus = $("#search-results-status");
-                if ($liveStatus && $liveStatus.length > 0 && typeof $resContent.find === "function") {
-                    const $summary = $resContent.find(".sp-pager__summary, .sp-search-empty__summary");
-                    if ($summary && typeof $summary.first === "function") {
-                        const summaryText = String($summary.first().text() || "").trim();
-                        if (summaryText !== "") {
-                            $liveStatus.text(summaryText);
-                        }
-                    }
-                }
             });
         },
         save: function ($obj) {

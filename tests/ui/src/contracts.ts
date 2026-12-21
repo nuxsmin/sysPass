@@ -1,3 +1,4 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 export type ActionFormat = 'json' | 'html' | 'none';
 
 export interface ActionSpec {
@@ -340,6 +341,7 @@ export function shellContract({
       { kind: 'visible', selector: '#wrap' },
       { kind: 'visible', selector: '#content' },
       { kind: 'attribute', selector: '#content', name: 'data-page' },
+      { kind: 'count', selector: '#content > [data-sp-view="account-search"][data-sp-mounted="account-search"] #frmSearch[data-onsubmit="account/search"]', min: 1, max: 1 },
       { kind: 'count', selector: '#search-rows .account-label', min: 2, label: 'seeded account rows' },
       { kind: 'text', selector: '#content', contains: parentAccount },
       { kind: 'text', selector: '#content', contains: childAccount },

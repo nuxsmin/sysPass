@@ -56,10 +56,15 @@ final class IndexController extends AccountControllerBase
     #[Action(ResponseType::HTML)]
     public function indexAction(): ActionResponse
     {
+        $this->view->addTemplate('search-page');
         $this->accountSearchHelper->getSearchBox();
         $this->accountSearchHelper->getAccountSearch();
 
         $this->eventDispatcher->notify('show.account.search', new Event($this));
+
+        if (!$this->isAjax) {
+            $this->upgradeView('search');
+        }
 
         return ActionResponse::ok($this->render());
     }

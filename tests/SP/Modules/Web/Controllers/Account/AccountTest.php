@@ -1326,6 +1326,9 @@ class AccountTest extends IntegrationTestCase
         $html = ob_get_clean();
         $crawler = new Crawler($html);
 
+        self::assertCount(1, $crawler->filterXPath(
+            '//*[@id="content" and @data-page="search"]/*[@data-sp-view="account-search" and last()=1]'
+        ));
         $searchBox = $crawler->filterXPath('//div[@id="searchbox"]');
         self::assertCount(1, $searchBox);
         self::assertCount(1, $searchBox->filterXPath(
@@ -1375,7 +1378,7 @@ class AccountTest extends IntegrationTestCase
         );
 
         $deniedContainer = $this->buildContainer(self::buildRequest('get', 'index.php', [
-            'r' => 'account/index',
+            'r' => 'account/index', 'isAjax' => 1,
         ]), [
             AclInterface::class => $aclDenyCreate,
             ThemeIconsInterface::class =>
@@ -1385,6 +1388,8 @@ class AccountTest extends IntegrationTestCase
         ob_start();
         self::runApp($deniedContainer);
         $deniedCrawler = new Crawler(ob_get_clean());
+        self::assertCount(0, $deniedCrawler->filterXPath('//*[@id="content"]'));
+        self::assertCount(1, $deniedCrawler->filterXPath('//*[@data-sp-view="account-search"]/div[@id="res-content"]'));
         self::assertCount(0, $deniedCrawler->filterXPath('//button[@id="btn-search-create"]'));
     }
 
@@ -2828,7 +2833,8 @@ class AccountTest extends IntegrationTestCase
     {
         $crawler = new Crawler($output);
         $filter = $crawler->filterXPath(
-            '//div[@id="searchbox"]/form[@name="frmSearch"]|//div[@id="res-content"]'
+            '//*[@data-sp-view="account-search"]/div[@id="searchbox"]/form[@data-onsubmit="account/search"]'
+            . '|//*[@data-sp-view="account-search"]/div[@id="res-content"]'
         )->extract(['id']);
 
         self::assertCount(2, $filter);

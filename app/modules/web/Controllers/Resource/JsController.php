@@ -54,6 +54,7 @@ final class JsController extends ResourceBase
     private const JS_APP_MIN_FILES = [
         'app.min.js',
         'app-config.min.js',
+        'view-binders.min.js',
         'app-triggers.min.js',
         'app-actions.min.js',
         'app-requests.min.js',
