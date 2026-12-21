@@ -1,0 +1,22 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div id="res-content">
+    {if $rows === null}
+        <div class="noRes sp-search-empty">
+            <p class="sp-search-empty__title">{$filtered ? __('No matching accounts found') : __('No records found')}</p>
+            <p class="sp-search-empty__summary">{=__('Showing 0 accounts')}</p>
+            {if $filtered}
+                <button type="button" class="sp-empty-reset sp-btn-secondary">
+                    <i class="material-icons" aria-hidden="true">{$clearIcon}</i>
+                    <span>{=__('Clear filters')}</span>
+                </button>
+            {/if}
+        </div>
+    {else}
+        <div id="search-header">{$header}</div>
+        {if $topNavbar}
+            <div id="search-pager-top">{$pager}</div>
+        {/if}
+        <div id="search-rows">{$rows}</div>
+        <div id="search-pager-bottom">{$pager}</div>
+    {/if}
+</div>

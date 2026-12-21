@@ -269,7 +269,10 @@ class AccountSearchDataTest extends UnitaryTestCase
         self::assertSame('Web', $view->getCategoryName());
         self::assertSame([], $item->getTags());
         self::assertFalse($item->isFavorite());
-        self::assertSame(['(G*) <em></em>', '(U*) <em></em>'], $item->getAccesses());
+        self::assertSame([
+            ['label' => 'G*', 'name' => ''],
+            ['label' => 'U*', 'name' => ''],
+        ], $item->getAccesses());
         self::assertSame('', (string)$view->getLogin());
         self::assertSame('', (string)$view->getUrl());
         self::assertSame('', (string)$view->getNotes());

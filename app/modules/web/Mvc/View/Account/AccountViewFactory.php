@@ -6,6 +6,7 @@ declare(strict_types=1);
 namespace SP\Modules\Web\Mvc\View\Account;
 
 use Latte\Runtime\Html;
+use SP\Domain\Account\Adapters\AccountSearchItem;
 use SP\Domain\Core\UI\IconInterface;
 use SP\Domain\Core\UI\ThemeIconsInterface;
 use SP\Modules\Web\Html\Assets\FontIcon;
@@ -365,6 +366,45 @@ final readonly class AccountViewFactory
             pass: (string)$get('pass'),
             publicLinkIcon: (string)$this->icons->getIconByName('publicLink')->getIcon(),
             clipboardIcon: (string)$this->icons->getIconByName('clipboard')->getIcon(),
+        );
+    }
+
+    public function searchBox(): SearchSearchboxViewModel
+    {
+        $get = $this->vars->get(...);
+        $pager = $get('data')->getPager();
+
+        return new SearchSearchboxViewModel(
+            searchRoute: (string)$get('searchRoute'),
+            searchTxt: (string)$get('searchTxt'),
+            help: $this->renderer->render('grid', 'search-help'),
+            clients: $this->options('clients'),
+            categories: $this->options('categories'),
+            tags: $this->options('tags'),
+            createRoute: $get('canCreateAccount') ? (string)$get('createAccountRoute') : '',
+            showGlobalSearch: $get('showGlobalSearch') && !$get('isAdmin'),
+            searchGlobal: (bool)$get('searchGlobal'),
+            favorites: $get('searchFavorites') === true,
+            hasSelectedTags: (bool)array_filter(array_map('strval', (array)$get('searchTags'))),
+            showTags: AccountSearchItem::$showTags,
+            clearIcon: (string)$this->icons->getIconByName('clear')->getIcon(),
+            count: $pager->getLimitCount(),
+            start: $pager->getLimitStart(),
+            sortKey: $pager->getSortKey(),
+            sortOrder: $pager->getSortOrder(),
+        );
+    }
+
+    public function searchIndex(): SearchIndexViewModel
+    {
+        $empty = $this->vars->get('data')->getData()->getDataCount() === 0;
+        return new SearchIndexViewModel(
+            filtered: (bool)$this->vars->get('hasActiveFilters'),
+            clearIcon: (string)$this->icons->getIconByName('clear')->getIcon(),
+            header: $empty ? null : $this->partial('search-header'),
+            rows: $empty ? null : $this->partial('search-rows'),
+            pager: $empty ? null : $this->renderer->render('grid', 'pager'),
+            topNavbar: AccountSearchItem::$topNavbar,
         );
     }
 }

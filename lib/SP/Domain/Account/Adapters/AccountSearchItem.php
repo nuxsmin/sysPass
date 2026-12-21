@@ -149,30 +149,23 @@ final class AccountSearchItem
         return $this->link;
     }
 
+    /** @return list<array{label: string, name: string}> */
     public function getAccesses(): array
     {
         $accesses = [
-            '(G*) <em>' . $this->accountSearchView->getUserGroupName() . '</em>',
-            '(U*) <em>' . $this->accountSearchView->getUserLogin() . '</em>',
+            ['label' => 'G*', 'name' => (string)$this->accountSearchView->getUserGroupName()],
+            ['label' => 'U*', 'name' => (string)$this->accountSearchView->getUserLogin()],
         ];
 
         $userLabel = $this->accountSearchView->getOtherUserEdit() === 1 ? 'U+' : 'U';
         $userGroupLabel = $this->accountSearchView->getOtherUserGroupEdit() === 1 ? 'G+' : 'G';
 
         foreach ($this->userGroups ?? [] as $group) {
-            $accesses[] = sprintf(
-                '(%s) <em>%s</em>',
-                $userGroupLabel,
-                $group->getName()
-            );
+            $accesses[] = ['label' => $userGroupLabel, 'name' => (string)$group->getName()];
         }
 
         foreach ($this->users ?? [] as $user) {
-            $accesses[] = sprintf(
-                '(%s) <em>%s</em>',
-                $userLabel,
-                $user->login
-            );
+            $accesses[] = ['label' => $userLabel, 'name' => (string)$user->login];
         }
 
         return $accesses;

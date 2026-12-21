@@ -1,0 +1,162 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div id="searchbox" class="sp-searchbox">
+    <form method="post" name="frmSearch" id="frmSearch" class="form-action"
+          data-onsubmit="account/search"
+          data-action-route="{$searchRoute}">
+        <div class="sp-searchbox__primary">
+            <div class="search-text">
+                <i class="material-icons sp-searchbox__icon" aria-hidden="true">search</i>
+                <label class="sp-sr-only" for="search">{=__('Search accounts, users, URLs…')}</label>
+                <input class="sp-searchbox__input"
+                       type="text"
+                       id="search"
+                       name="search"
+                       placeholder="{=__('Search accounts, users, URLs…')}"
+                       value="{$searchTxt}"/>
+
+                {$help}
+            </div>
+
+            <div class="search-filters search-filters--selects">
+                <select id="client" name="client"
+                        aria-label="{=__('Client')}"
+                        class="select-box select-box-deselect">
+                    <option value="">{=__('All clients')}</option>
+                    {foreach $clients as $client}
+                        <option value="{$client['id']}" {if $client['selected']}selected{/if}>{$client['name']}</option>
+                    {/foreach}
+                </select>
+
+                <select id="category" name="category"
+                        aria-label="{=__('Category')}"
+                        class="select-box select-box-deselect">
+                    <option value="">{=__('All categories')}</option>
+                    {foreach $categories as $category}
+                        <option value="{$category['id']}" {if $category['selected']}selected{/if}>{$category['name']}</option>
+                    {/foreach}
+                </select>
+            </div>
+
+            {if $createRoute !== ''}
+                <div class="sp-searchbox__actions">
+                    <button type="button"
+                            id="btn-search-create"
+                            class="sp-search-create sp-btn-primary"
+                            data-route="{$createRoute}"
+                            data-view="account">
+                        <i class="material-icons" aria-hidden="true">add</i>
+                        <span>{=__('New Account')}</span>
+                    </button>
+                </div>
+            {/if}
+        </div>
+
+        <div class="sp-searchbox__secondary">
+            <div class="sp-searchbox__filter-group">
+                {if $showGlobalSearch}
+                    <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect mdl-switch--inline sp-searchbox__switch"
+                           for="globalSearch"
+                           title="{=__('Global search')}">
+                        <input type="checkbox" id="globalSearch"
+                               class="mdl-switch__input"
+                               aria-label="{=__('Global search')}"
+                               name="chkgsearch"
+                            {if $searchGlobal}checked{/if}/>
+                        <span class="mdl-switch__label">{=__('Global')}</span>
+                    </label>
+                    <input type="hidden" name="gsearch"
+                           value="{$searchGlobal ? '1' : ''}">
+                {/if}
+
+                <button type="button" id="btn-favorite"
+                        class="icon-searchfav sp-filter-toggle{$favorites ? ' is-active' : ''}"
+                        aria-pressed="{$favorites ? 'true' : 'false'}">
+                    <i class="material-icons"
+                       aria-hidden="true">{$favorites ? 'star' : 'star_border'}</i>
+                    <span>{=__('Favorites')}</span>
+                </button>
+                <span for="btn-favorite"
+                      class="mdl-tooltip mdl-tooltip--bottom">{$favorites ? __('Display All') : __('Show Favorites')}</span>
+
+                <button type="button" id="btn-filters"
+                        class="show-filter sp-filter-toggle{$hasSelectedTags ? ' is-active' : ''}"
+                        aria-expanded="false"
+                        aria-controls="search-filters-tags"
+                        data-state="0"
+                        data-show="{$showTags ? '1' : ''}"
+                        data-icon-down="expand_more"
+                        data-icon-up="expand_less">
+                    <i class="material-icons" aria-hidden="true">local_offer</i>
+                    <span>{=__('Tags')}</span>
+                    <i class="material-icons sp-filter-toggle__chevron" aria-hidden="true">expand_more</i>
+                </button>
+                <span for="btn-filters"
+                      class="mdl-tooltip mdl-tooltip--bottom">{=__('More Filters')}</span>
+
+                <div id="search-selected-tags"
+                     class="sp-searchbox__selected-tags"
+                     aria-label="{=__('Selected tags')}"
+                     data-remove-label="{=__('Remove tag %s')}">
+                    {foreach $tags as $tag}
+                        {if $tag['selected']}
+                            <button type="button"
+                                    class="sp-selected-tag"
+                                    data-tag-id="{$tag['id']}"
+                                    aria-label="{=__('Remove tag %s', $tag['name'])}">
+                                <span class="sp-selected-tag__label">{$tag['name']}</span>
+                                <i class="material-icons sp-selected-tag__remove" aria-hidden="true">close</i>
+                            </button>
+                        {/if}
+                    {/foreach}
+                </div>
+
+                <button type="reset" id="btn-reset"
+                        class="btn-clear sp-filter-clear"
+                        aria-label="{=__('Clear filters')}">
+                    <i class="material-icons" aria-hidden="true">{$clearIcon}</i>
+                    <span>{=__('Clear filters')}</span>
+                </button>
+                <span for="btn-reset"
+                      class="mdl-tooltip mdl-tooltip--bottom">{=__('Clear filters')}</span>
+            </div>
+
+            <div class="sp-searchbox__display-group">
+                <div class="filter-buttons filter-slider">
+                    <label for="rpp" class="sp-density-label">{=__('Per page')}</label>
+                    <input id="rpp" name="rpp" class="mdl-slider mdl-js-slider"
+                           type="range"
+                           min="3" step="3"
+                           aria-label="{=__('Accounts per page')}"
+                           value="{$count}"/>
+                    <span id="txt-slider" class="sp-tabular sp-density-value">{$count}</span>
+                    <span for="rpp"
+                          class="mdl-tooltip mdl-tooltip--bottom">{=__('Accounts per page')}</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="search-filters-tags" class="search-filters-tags">
+            <select id="tags" name="tags[]"
+                    aria-label="{=__('Tags')}"
+                    class="select-box" multiple>
+                <option value="">{=__('All tags')}</option>
+                {foreach $tags as $tag}
+                    <option value="{$tag['id']}" {if $tag['selected']}selected{/if}>{$tag['name']}</option>
+                {/foreach}
+            </select>
+        </div>
+
+        <input type="submit" style="visibility: hidden" tabindex="-1" aria-hidden="true"/>
+
+        <input type="hidden" name="start"
+               value="{$start}">
+        <input type="hidden" name="skey"
+               value="{$sortKey}"/>
+        <input type="hidden" name="sorder"
+               value="{$sortOrder}"/>
+        <input type="hidden" name="searchfav"
+               value="{$favorites ? 1 : 0}"/>
+        <input type="hidden" name="isAjax" value="1">
+    </form>
+    <p id="search-results-status" class="sp-sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+</div>

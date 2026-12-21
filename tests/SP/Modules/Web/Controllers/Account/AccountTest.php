@@ -1328,6 +1328,12 @@ class AccountTest extends IntegrationTestCase
 
         $searchBox = $crawler->filterXPath('//div[@id="searchbox"]');
         self::assertCount(1, $searchBox);
+        self::assertCount(1, $searchBox->filterXPath(
+            './/form[@data-onsubmit="account/search" and @data-action-route="account/search"]'
+        ));
+        self::assertCount(1, $searchBox->filterXPath(
+            './/button[@data-help-trigger and @aria-controls="account-search-help"]'
+        ));
         self::assertStringNotContainsString('shadow', (string)$searchBox->attr('class'));
         self::assertSame('All clients', trim($crawler->filterXPath('//select[@id="client"]/option[@value=""]')->text()));
         self::assertSame('All categories', trim($crawler->filterXPath('//select[@id="category"]/option[@value=""]')->text()));
@@ -1495,6 +1501,11 @@ class AccountTest extends IntegrationTestCase
         $account = new AccountSearchView(array_merge($generated->toArray(null, null, true), [
             'id' => 77,
             'name' => 'Production Database Primary',
+            'isPrivate' => 0,
+            'isPrivateGroup' => 0,
+            'userGroupName' => 'Admin <b>group</b> & ops',
+            'userLogin' => 'Owner <team>',
+            'publicLinkHash' => 'synthetic-link-must-stay-private',
             'clientName' => 'Acme Corp',
             'categoryName' => 'Database',
             'login' => 'db_admin',
@@ -1507,6 +1518,7 @@ class AccountTest extends IntegrationTestCase
 
         $permission = new AccountPermission(AclActionsInterface::ACCOUNT_SEARCH);
         $permission->setResultView(true);
+        $permission->setResultEdit(true);
         $permission->setShowView(true);
         $permission->setShowViewPass(true);
         $permission->setShowEdit(true);
@@ -1526,9 +1538,19 @@ class AccountTest extends IntegrationTestCase
             (object)['accountId' => 77, 'userId' => $userId],
         ]);
 
+        $routes = self::createStub(AclInterface::class);
+        $routes->method('checkUserAccess')->willReturn(true);
+        $routes->method('getRouteFor')->willReturnCallback(static fn(int $action): string => match ($action) {
+            AclActionsInterface::ACCOUNT_DELETE => 'account/delete',
+            AclActionsInterface::ACCOUNT_COPY_PASS => 'account/copyPass',
+            AclActionsInterface::ACCOUNT_VIEW_PASS => 'account/viewPass',
+            default => '',
+        });
+
         $container = $this->buildContainer(
             self::buildRequest('post', 'index.php', ['r' => 'account/search']),
             [
+                AclInterface::class => $routes,
                 AccountAclService::class => $acl,
                 \SP\Domain\Account\Ports\AccountToTagRepository::class => $tagRepo,
                 \SP\Domain\Account\Ports\AccountToFavoriteService::class => $favService,
@@ -1543,11 +1565,14 @@ class AccountTest extends IntegrationTestCase
         self::assertSame('OK', $output['status']);
 
         $crawler = new Crawler($output['data']['html']);
+        $accesses = $crawler->filterXPath('//div[@for="accesses-77"]//em');
+        self::assertSame('Admin <b>group</b> & ops', $accesses->first()->text());
+        self::assertSame('Owner <team>', $accesses->eq(1)->text());
+        self::assertStringNotContainsString('synthetic-link-must-stay-private', $output['data']['html']);
         $notes = $crawler->filterXPath('//div[@for="notes-77"]//p[2]');
-        self::assertStringContainsString(
-            'Cluster &quot;primary&quot; &amp; &#039;secondary&#039;',
-            $output['data']['html']
-        );
+        self::assertStringContainsString('&amp;', $notes->html());
+        self::assertStringContainsString('&lt;endpoint&gt;', $notes->html());
+        self::assertCount(0, $crawler->filterXPath('//div[@for="notes-77"]//p[2]//*[not(self::br)]'));
         self::assertCount(1, $notes->filterXPath('.//br'));
         self::assertSame("Cluster \"primary\" & 'secondary'\n<endpoint>", trim($notes->text(null, false)));
         self::assertCount(5, $crawler->filterXPath('//div[@id="data-search-header"]//li[@role="columnheader" and @aria-sort]'));
@@ -1556,6 +1581,15 @@ class AccountTest extends IntegrationTestCase
 
         $row = $crawler->filterXPath('//div[@id="search-rows"]//div[contains(concat(" ", normalize-space(@class), " "), " account-label ")]');
         self::assertCount(1, $row);
+        self::assertCount(1, $row->filterXPath(
+            './/button[@data-item-id="77" and @data-action-full="0" and @data-useclipboard="1" and @data-action-route="account/copyPass"]'
+        ));
+        self::assertCount(1, $row->filterXPath(
+            './/button[@data-item-id="77" and @data-action-full="1" and @data-onclick="account/viewPass"]'
+        ));
+        self::assertCount(1, $row->filterXPath(
+            './/li[@data-item-id="77" and @data-action-route="account/saveDelete" and @data-onclick="account/delete"]'
+        ));
         self::assertStringNotContainsString('shadow', (string)$row->attr('class'));
         self::assertCount(0, $row->filterXPath('.//div[contains(concat(" ", normalize-space(@class), " "), " field-customer ")]//*[contains(concat(" ", normalize-space(@class), " "), " mdl-chip ")]'));
         self::assertCount(1, $row->filterXPath('.//div[contains(concat(" ", normalize-space(@class), " "), " field-customer ")]//span[contains(concat(" ", normalize-space(@class), " "), " mdl-chip__contact ")]'));
