@@ -1,0 +1,187 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+{if !$curlAvailable}
+    <div class="sp-cfg-notice sp-cfg-notice--warning" role="alert">
+        <i class="material-icons sp-cfg-icon" aria-hidden="true">warning</i>
+        <div class="sp-cfg-notice__body">
+            <p>{=__("The '%s' extension is unavailable", 'curl')}</p>
+            <p>{=__('This extension is needed to check for sysPass updates and notices')}</p>
+        </div>
+    </div>
+{/if}
+<section class="sp-cfg-section" id="general-site" aria-labelledby="general-site-title">
+    <h3 id="general-site-title" class="sp-cfg-section__title">
+        <i class="material-icons sp-cfg-icon" aria-hidden="true">home</i>
+        {=__('Site')}
+    </h3>
+    <div class="sp-cfg-row sp-cfg-row--select">
+        <div class="sp-cfg-label"><label for="sel-sitelang">{=__('Language')}</label></div>
+        <div class="sp-cfg-control">
+            <div class="sp-cfg-input sp-cfg-w-md">
+                <select id="sel-sitelang" name="site_lang" class="select-box sel-chosen-ns" aria-describedby="sel-sitelang-help">
+                    {foreach $langs as $item}
+                        <option value="{$item['id']}"{if $item['selected']} selected{/if}>{$item['name']}</option>
+                    {/foreach}
+                </select>
+            </div>
+            <div class="sp-help">
+                <button type="button" class="sp-help__trigger" aria-expanded="false" aria-controls="sel-sitelang-help"
+                        aria-label="{=__('Help')} – {=__('Language')}" data-help-trigger>
+                    <i class="material-icons" aria-hidden="true">help_outline</i>
+                </button>
+                <div id="sel-sitelang-help" class="sp-help__popover" popover="manual" data-help-popover hidden>
+                    <p>{=__('Sets the global app language. You can set a per user language on preferences.')}</p>
+                    <p>{=__('To improve/add translations, you can get involved at https://poeditor.com/join/project/fmlsBuugyv')}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="sp-cfg-row sp-cfg-row--select">
+        <div class="sp-cfg-label"><label for="sel-sitetheme">{$themeLabel}</label></div>
+        <div class="sp-cfg-control">
+            <div class="sp-cfg-input sp-cfg-w-md">
+                <select id="sel-sitetheme" name="site_theme" class="select-box sel-chosen-ns" aria-describedby="sel-sitetheme-help">
+                    {foreach $themes as $item}
+                        <option value="{$item['id']}"{if $item['selected']} selected{/if}>{$item['name']}</option>
+                    {/foreach}
+                </select>
+            </div>
+            <div class="sp-help">
+                <button type="button" class="sp-help__trigger" aria-expanded="false" aria-controls="sel-sitetheme-help"
+                        aria-label="{=__('Help')} – {$themeLabel}" data-help-trigger>
+                    <i class="material-icons" aria-hidden="true">help_outline</i>
+                </button>
+                <div id="sel-sitetheme-help" class="sp-help__popover" popover="manual" data-help-popover hidden>
+                    <p>{=__('Sets the global application visual theme. You can set a per user visual theme on preferences.')}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="sp-cfg-row sp-cfg-row--select">
+        <div class="sp-cfg-label"><label for="sel-site-theme-mode">{=__('Appearance')}</label></div>
+        <div class="sp-cfg-control">
+            <div class="sp-cfg-input sp-cfg-w-md">
+                <select id="sel-site-theme-mode" name="site_theme_mode" class="select-box sel-chosen-ns">
+                    <option value="default"{if $themeMode === 'default'} selected{/if}>{=__('Default appearance')}</option>
+                    <option value="light"{if $themeMode === 'light'} selected{/if}>{=__('Light')}</option>
+                    <option value="dark"{if $themeMode === 'dark'} selected{/if}>{=__('Dark')}</option>
+                    <option value="auto"{if $themeMode === 'auto'} selected{/if}>{=__('System')}</option>
+                </select>
+            </div>
+        </div>
+    </div>
+    <div class="sp-cfg-row">
+        <div class="sp-cfg-label"><label for="session_timeout">{=__('Session timeout')}</label></div>
+        <div class="sp-cfg-control">
+            <div class="sp-cfg-input sp-cfg-w-xs">
+                <div class="mdl-textfield mdl-js-textfield sp-cfg-textfield">
+                    <input id="session_timeout" name="session_timeout" type="number" class="mdl-textfield__input"
+                           value="{$timeout}" required min="0" step="300" pattern="[0-9]&#123;2,4}" maxlength="5" aria-describedby="session_timeout-unit">
+                </div>
+            </div>
+            <span class="sp-cfg-unit" id="session_timeout-unit">{=__('seconds')}</span>
+        </div>
+    </div>
+    <div class="sp-cfg-row">
+        <div class="sp-cfg-label"><label for="app_url">{=__('Application URL')}</label></div>
+        <div class="sp-cfg-control">
+            <div class="sp-cfg-input sp-cfg-w-xl">
+                <div class="mdl-textfield mdl-js-textfield sp-cfg-textfield">
+                    <input id="app_url" name="app_url" type="url" class="mdl-textfield__input sp-cfg-mono"
+                           value="{$applicationUrl}" pattern="^https?://.*" aria-describedby="app_url-help" spellcheck="false">
+                </div>
+            </div>
+            <div class="sp-help">
+                <button type="button" class="sp-help__trigger" aria-expanded="false" aria-controls="app_url-help"
+                        aria-label="{=__('Help')} – {=__('Application URL')}" data-help-trigger>
+                    <i class="material-icons" aria-hidden="true">help_outline</i>
+                </button>
+                <div id="app_url-help" class="sp-help__popover" popover="manual" data-help-popover hidden>
+                    <p>{=__('Sets the application URL when accessing through a reverse proxy or load balancer.')}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="sp-cfg-group" role="group" aria-labelledby="general-site-options-title" id="general-site-options">
+        <h4 id="general-site-options-title" class="sp-cfg-group__title">{=__('Site options')}</h4>
+        <div class="sp-cfg-switch">
+            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect sp-cfg-switch__control" for="https_enabled">
+                <input type="checkbox" id="https_enabled" name="https_enabled" class="mdl-switch__input"
+                       aria-labelledby="https_enabled-label" aria-describedby="https_enabled-desc"
+                       {if $https}checked{/if}>
+            </label>
+            <div class="sp-cfg-switch__text">
+                <label class="sp-cfg-switch__label" id="https_enabled-label" for="https_enabled">{=__('Force HTTPS')}</label>
+                <div class="sp-cfg-switch__desc" id="https_enabled-desc">
+                    <p>{=__('It forces the use of HTTPS on all the connections')}</p>
+                </div>
+            </div>
+        </div>
+        <div class="sp-cfg-switch">
+            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect sp-cfg-switch__control" for="debug_enabled">
+                <input type="checkbox" id="debug_enabled" name="debug_enabled" class="mdl-switch__input"
+                       aria-labelledby="debug_enabled-label" aria-describedby="debug_enabled-desc"
+                       {if $debug}checked{/if}>
+            </label>
+            <div class="sp-cfg-switch__text">
+                <label class="sp-cfg-switch__label" id="debug_enabled-label" for="debug_enabled">{=__('Enable debug')}</label>
+                <div class="sp-cfg-switch__desc" id="debug_enabled-desc">
+                    <p>{=__('Displays some information about application configuration and performance.')}</p>
+                </div>
+            </div>
+        </div>
+        <div class="sp-cfg-switch">
+            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect sp-cfg-switch__control" for="maintenance_enabled">
+                <input type="checkbox" id="maintenance_enabled" name="maintenance_enabled" class="mdl-switch__input"
+                       aria-labelledby="maintenance_enabled-label" aria-describedby="maintenance_enabled-desc"
+                       {if $maintenance}checked{/if}>
+            </label>
+            <div class="sp-cfg-switch__text">
+                <label class="sp-cfg-switch__label" id="maintenance_enabled-label" for="maintenance_enabled">{=__('Maintenance mode')}</label>
+                <div class="sp-cfg-switch__desc" id="maintenance_enabled-desc">
+                    <p>{=__('New sign-ins are unavailable during maintenance. If your authorized session still holds the maintenance lock, turn off Maintenance mode under Configuration → General → Site options and save.')}</p>
+                    <p>{=__('If that session is unavailable, a server operator can end maintenance once the work is complete. Set <maintenance>0</maintenance> in app/config/config.xml, then remove app/config/.lock and app/cache/config.cache if present.')}</p>
+                </div>
+            </div>
+        </div>
+        <div class="sp-cfg-switch">
+            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect sp-cfg-switch__control" for="check_updates_enabled">
+                <input type="checkbox" id="check_updates_enabled" name="check_updates_enabled" class="mdl-switch__input"
+                       aria-labelledby="check_updates_enabled-label" aria-describedby="check_updates_enabled-desc"
+                       {if $updates}checked{/if}>
+            </label>
+            <div class="sp-cfg-switch__text">
+                <label class="sp-cfg-switch__label" id="check_updates_enabled-label" for="check_updates_enabled">{=__('Check for updates')}</label>
+                <div class="sp-cfg-switch__desc" id="check_updates_enabled-desc">
+                    <p>{=__('Check for application updates (only for administrators).')}</p>
+                </div>
+            </div>
+        </div>
+        <div class="sp-cfg-switch">
+            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect sp-cfg-switch__control" for="check_notices_enabled">
+                <input type="checkbox" id="check_notices_enabled" name="check_notices_enabled" class="mdl-switch__input"
+                       aria-labelledby="check_notices_enabled-label" aria-describedby="check_notices_enabled-desc"
+                       {if $notices}checked{/if}>
+            </label>
+            <div class="sp-cfg-switch__text">
+                <label class="sp-cfg-switch__label" id="check_notices_enabled-label" for="check_notices_enabled">{=__('Check for notifications')}</label>
+                <div class="sp-cfg-switch__desc" id="check_notices_enabled-desc">
+                    <p>{=__('Check if there are either sysPass security or warning notices (only for administrators).')}</p>
+                </div>
+            </div>
+        </div>
+        <div class="sp-cfg-switch">
+            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect sp-cfg-switch__control" for="encrypt_session_enabled">
+                <input type="checkbox" id="encrypt_session_enabled" name="encrypt_session_enabled" class="mdl-switch__input"
+                       aria-labelledby="encrypt_session_enabled-label" aria-describedby="encrypt_session_enabled-desc"
+                       {if $encryptSession}checked{/if}>
+            </label>
+            <div class="sp-cfg-switch__text">
+                <label class="sp-cfg-switch__label" id="encrypt_session_enabled-label" for="encrypt_session_enabled">{$encryptLabel}</label>
+                <div class="sp-cfg-switch__desc" id="encrypt_session_enabled-desc">
+                    <p>{=__('Encrypt PHP session data')}</p>
+                    <p>{=__('This feature increases the PHP sessions security, because the stored data won\'t be readable.')}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

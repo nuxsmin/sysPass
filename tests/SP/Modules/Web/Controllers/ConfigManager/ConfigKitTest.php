@@ -48,7 +48,7 @@ final class ConfigKitTest extends TestCase
         $legacyClass = 'Sp' . 'ConfigKit';
 
         self::assertFileDoesNotExist($directory . '/' . $legacyFile);
-        $templates = glob($directory . '/*.inc');
+        $templates = array_merge(glob($directory . '/*.inc'), glob($directory . '/*.latte'));
         self::assertNotEmpty($templates);
 
         $references = [];

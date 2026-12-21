@@ -53,6 +53,22 @@ final readonly class LatteRenderer
 
         $get = $this->vars->get(...);
         $model = match (basename(dirname($file)) . '/' . basename($file)) {
+            'configManager/general.latte' => new ConfigManager\GeneralViewModel(
+                $this->render('configManager', 'general-site'),
+                $this->render('configManager', 'general-events'),
+                $this->render('configManager', 'general-proxy'),
+                $this->render('configManager', 'general-auth'),
+            ),
+            'configManager/general-site.latte' => $this->generalViews()->site(),
+            'configManager/general-events.latte' => $this->generalViews()->events(),
+            'configManager/general-proxy.latte' => $this->generalViews()->proxy(),
+            'configManager/general-auth.latte' => $this->generalViews()->auth(),
+            'configManager/mail.latte' => $this->generalViews()->mail(),
+            'configManager/wiki.latte' => $this->generalViews()->wiki(),
+            'configManager/info.latte' => $this->generalViews()->info(
+                $this->backAction(),
+                (string)$this->icons->getIconByName('download')->getIcon(),
+            ),
             'grid/grid.latte' => $this->grid($get('data'), 0),
             'grid/table.latte' => $this->table($get('data'), $get('data')->getId() === 'tblEventLog'),
             'grid/pager.latte' => Grid\PagerViewModel::fromGrid($get('data')),
@@ -671,6 +687,24 @@ final readonly class LatteRenderer
             'recovery-feedback',
             new UserSettings\RecoveryFeedbackViewModel($showActions, $enrollment, $activation, $codes),
             'usersettings',
+        );
+    }
+
+    private function generalViews(): ConfigManager\GeneralViewFactory
+    {
+        return new ConfigManager\GeneralViewFactory(
+            $this->vars,
+            $this->vars->get('configData'),
+            $this->vars->get('ui'),
+        );
+    }
+
+    private function backAction(?string $id = null): Html
+    {
+        return $this->component(
+            'back-action',
+            new ConfigManager\BackActionViewModel((string)$this->icons->getIconByName('back')->getIcon(), $id),
+            'configManager',
         );
     }
 

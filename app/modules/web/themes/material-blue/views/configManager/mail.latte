@@ -1,0 +1,162 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div class="sp-cfg sp-cfg--default" id="config-mail">
+    <form method="post" name="frmMail" id="frmMail" class="form-action sp-cfg-form"
+          data-onsubmit="config/save" data-action-route="configMail/save" data-hash="">
+        <section class="sp-cfg-section" id="mail-config" aria-labelledby="mail-config-title">
+            <h3 id="mail-config-title" class="sp-cfg-section__title">
+                <i class="material-icons sp-cfg-icon" aria-hidden="true">mail</i>
+                {=__('Mail')}
+            </h3>
+            <div class="sp-cfg-switch">
+                <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect sp-cfg-switch__control" for="mail_enabled">
+                    <input type="checkbox" id="mail_enabled" name="mail_enabled" class="mdl-switch__input"
+                           aria-labelledby="mail_enabled-label" aria-describedby="mail_enabled-desc"
+                           {if $enabled}checked{/if}>
+                </label>
+                <div class="sp-cfg-switch__text">
+                    <label class="sp-cfg-switch__label" id="mail_enabled-label" for="mail_enabled">{=__('Enable email notifications')}</label>
+                    <div class="sp-cfg-switch__desc" id="mail_enabled-desc">
+                        <p>{=__('Enables sending application notifications and access requests by email.')}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="sp-cfg-dependents" role="group" aria-label="{=__('Enable email notifications')}" data-depends-on="mail_enabled">
+                <div class="sp-cfg-switch">
+                    <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect sp-cfg-switch__control" for="mail_requests_enabled">
+                        <input type="checkbox" id="mail_requests_enabled" name="mail_requests_enabled" class="mdl-switch__input"
+                               aria-labelledby="mail_requests_enabled-label" aria-describedby="mail_requests_enabled-desc"
+                               {if $requests}checked{/if}>
+                    </label>
+                    <div class="sp-cfg-switch__text">
+                        <label class="sp-cfg-switch__label" id="mail_requests_enabled-label" for="mail_requests_enabled">{=__('Enable requests by email')}</label>
+                        <div class="sp-cfg-switch__desc" id="mail_requests_enabled-desc">
+                            <p>{=__('Allows users to request for either modifications to existing accounts or access to accounts which they have no rights on.')}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="sp-cfg-group" role="group" aria-labelledby="mail-server-group-title" id="mail-server-group">
+                    <h4 id="mail-server-group-title" class="sp-cfg-group__title">{=__('SMTP server')}</h4>
+                    <div class="sp-cfg-row">
+                        <div class="sp-cfg-label"><label for="mail_server">{=__('Server')}</label></div>
+                        <div class="sp-cfg-control">
+                            <div class="sp-cfg-input sp-cfg-w-lg">
+                                <div class="mdl-textfield mdl-js-textfield sp-cfg-textfield">
+                                    <input id="mail_server" name="mail_server" type="text" class="mdl-textfield__input sp-cfg-mono"
+                                           value="{$server}" maxlength="128" spellcheck="false">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="sp-cfg-row">
+                        <div class="sp-cfg-label"><label for="mail_port">{=__('Port')}</label></div>
+                        <div class="sp-cfg-control">
+                            <div class="sp-cfg-input sp-cfg-w-xs">
+                                <div class="mdl-textfield mdl-js-textfield sp-cfg-textfield">
+                                    <input id="mail_port" name="mail_port" type="number" class="mdl-textfield__input"
+                                           value="{$port}" pattern="[0-9]&#123;1,5}" maxlength="5">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="sp-cfg-row sp-cfg-row--select">
+                        <div class="sp-cfg-label"><label for="sel-mailsecurity">{=__('Security')}</label></div>
+                        <div class="sp-cfg-control">
+                            <div class="sp-cfg-input sp-cfg-w-sm">
+                                <select id="sel-mailsecurity" name="mail_security" class="select-box select-box-deselect">
+                                    <option value="">{=__('Disabled')}</option>
+                                    {foreach $securityOptions as $option}
+                                        <option value="{$option}"{if $option === $security} selected{/if}>{$option}</option>
+                                    {/foreach}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="sp-cfg-switch">
+                        <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect sp-cfg-switch__control" for="mail_auth_enabled">
+                            <input type="checkbox" id="mail_auth_enabled" name="mail_auth_enabled" class="mdl-switch__input"
+                                   aria-labelledby="mail_auth_enabled-label"
+                                   {if $auth}checked{/if}>
+                        </label>
+                        <div class="sp-cfg-switch__text">
+                            <label class="sp-cfg-switch__label" id="mail_auth_enabled-label" for="mail_auth_enabled">{$authLabel}</label>
+                        </div>
+                    </div>
+                    <div class="sp-cfg-dependents" role="group" aria-label="{$authLabel}" data-depends-on="mail_auth_enabled">
+                        <div class="sp-cfg-row">
+                            <div class="sp-cfg-label"><label for="mail_user">{=__('User')}</label></div>
+                            <div class="sp-cfg-control">
+                                <div class="sp-cfg-input sp-cfg-w-md">
+                                    <div class="mdl-textfield mdl-js-textfield sp-cfg-textfield">
+                                        <input id="mail_user" name="mail_user" type="text" class="mdl-textfield__input"
+                                               value="{$user}" maxlength="50" spellcheck="false">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="sp-cfg-row">
+                            <div class="sp-cfg-label"><label for="mail_pass">{=__('Password')}</label></div>
+                            <div class="sp-cfg-control">
+                                <div class="sp-cfg-input sp-cfg-password sp-cfg-w-md">
+                                    <div class="mdl-textfield mdl-js-textfield sp-cfg-textfield">
+                                        <input id="mail_pass" name="mail_pass" type="password" class="mdl-textfield__input passwordfield__input"
+                                               value="{$hasPassword ? '***' : ''}" maxlength="128" autocomplete="new-password">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="sp-cfg-group" role="group" aria-labelledby="mail-notifications-group-title" id="mail-notifications-group">
+                    <h4 id="mail-notifications-group-title" class="sp-cfg-group__title">{=__('Notifications')}</h4>
+                    <div class="sp-cfg-row">
+                        <div class="sp-cfg-label"><label for="mail_from">{=__('Sender email address')}</label></div>
+                        <div class="sp-cfg-control">
+                            <div class="sp-cfg-input sp-cfg-w-lg">
+                                <div class="mdl-textfield mdl-js-textfield sp-cfg-textfield">
+                                    <input id="mail_from" name="mail_from" type="email" class="mdl-textfield__input"
+                                           value="{$sender}" maxlength="128" spellcheck="false">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="sp-cfg-row sp-cfg-row--select sp-cfg-row--multi">
+                        <div class="sp-cfg-label"><label for="mail_recipients">{=__('Recipients')}</label></div>
+                        <div class="sp-cfg-control">
+                            <div class="sp-cfg-input sp-cfg-w-lg">
+                                <input id="mail_recipients" name="mail_recipients" type="text" class="select-items-tag"
+                                       value="{$recipients}" aria-describedby="mail_recipients-hint">
+                            </div>
+                            <p class="sp-cfg-hint" id="mail_recipients-hint">{=__('The first recipient address is used when sending a test email.')}</p>
+                        </div>
+                    </div>
+                    <div class="sp-cfg-row sp-cfg-row--select sp-cfg-row--multi">
+                        <div class="sp-cfg-label"><label for="mail_events">{=__('Events')}</label></div>
+                        <div class="sp-cfg-control">
+                            <div class="sp-cfg-input sp-cfg-w-xl">
+                                <select id="mail_events" name="mail_events[]" class="select-box sp-selectize-multi" multiple="multiple" data-create="true">
+                                    {foreach $mailEvents as $item}
+                                        <option value="{$item['name']}"{if $item['selected']} selected{/if}>{$item['name']}</option>
+                                    {/foreach}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <div class="sp-cfg-actions" role="group" aria-label="{=__('Mail configuration actions')}">
+            <button type="submit" form="frmMail" class="mdl-button mdl-js-button sp-cfg-btn sp-btn-primary">
+                <span class="sp-cfg-btn__label">{=__('Save settings')}</span>
+            </button>
+            <button type="button" class="mdl-button mdl-js-button sp-cfg-btn sp-btn-secondary btn-action"
+                    data-onclick="config/mailCheck" data-action-route="configMail/check" data-src="#frmMail">
+                <span class="sp-cfg-btn__label">{=__('Send test email')}</span>
+            </button>
+            <button type="button" id="btnBack-mail" aria-label="{=__('Back')}"
+                    class="mdl-button mdl-js-button sp-cfg-btn sp-btn-secondary btn-back sp-config-secondary-action">
+                <i class="material-icons sp-cfg-icon" aria-hidden="true">arrow_back</i>
+                <span class="sp-cfg-btn__label">{=__('Back')}</span>
+            </button>
+        </div>
+    </form>
+</div>

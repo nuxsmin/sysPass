@@ -1,0 +1,92 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<form method="post" name="frmWiki" id="frmWiki" class="form-action sp-cfg-form"
+      data-onsubmit="config/save" data-action-route="configWiki/save" data-hash="">
+    <section class="sp-cfg-section" id="accounts-wiki" aria-labelledby="accounts-wiki-title">
+        <h3 id="accounts-wiki-title" class="sp-cfg-section__title">
+            <i class="material-icons sp-cfg-icon" aria-hidden="true">folder</i>
+            {=__('Wiki')}
+        </h3>
+        <p class="sp-cfg-section__intro">{=__('Links accounts whose names match a configured prefix to entries in an external Wiki.')}</p>
+        <div class="sp-cfg-switch">
+            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect sp-cfg-switch__control" for="wiki_enabled">
+                <input type="checkbox" id="wiki_enabled" name="wiki_enabled" class="mdl-switch__input"
+                       aria-labelledby="wiki_enabled-label"
+                       {if $enabled}checked{/if}>
+            </label>
+            <div class="sp-cfg-switch__text">
+                <label class="sp-cfg-switch__label" id="wiki_enabled-label" for="wiki_enabled">{=__('Enable Wiki links')}</label>
+            </div>
+        </div>
+        <div class="sp-cfg-dependents" role="group" aria-label="{=__('Wiki')}" data-depends-on="wiki_enabled">
+            <div class="sp-cfg-row">
+                <div class="sp-cfg-label"><label for="wiki_searchurl">{=__('Wiki search URL')}</label></div>
+                <div class="sp-cfg-control">
+                    <div class="sp-cfg-input sp-cfg-w-xl">
+                        <div class="mdl-textfield mdl-js-textfield sp-cfg-textfield">
+                            <input id="wiki_searchurl" name="wiki_searchurl" type="url" class="mdl-textfield__input sp-cfg-mono"
+                                   value="{$searchUrl}" maxlength="255" aria-describedby="wiki_searchurl-help" spellcheck="false">
+                        </div>
+                    </div>
+                    <div class="sp-help">
+                        <button type="button" class="sp-help__trigger" aria-expanded="false" aria-controls="wiki_searchurl-help"
+                                aria-label="{=__('Help')} – {=__('Wiki search URL')}" data-help-trigger>
+                            <i class="material-icons" aria-hidden="true">help_outline</i>
+                        </button>
+                        <div id="wiki_searchurl-help" class="sp-help__popover" popover="manual" data-help-popover hidden>
+                            <p>{=__('URL that Wiki uses for making an entry searching.')}</p>
+                            <p>{=__('The client\'s name is used as parameter.')}</p>
+                            <p>{=__('Example:')} https://wiki.example.org/search.php?phrase=</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="sp-cfg-row">
+                <div class="sp-cfg-label"><label for="wiki_pageurl">{=__('Wiki page URL')}</label></div>
+                <div class="sp-cfg-control">
+                    <div class="sp-cfg-input sp-cfg-w-xl">
+                        <div class="mdl-textfield mdl-js-textfield sp-cfg-textfield">
+                            <input id="wiki_pageurl" name="wiki_pageurl" type="url" class="mdl-textfield__input sp-cfg-mono"
+                                   value="{$pageUrl}" maxlength="255" aria-describedby="wiki_pageurl-help" spellcheck="false">
+                        </div>
+                    </div>
+                    <div class="sp-help">
+                        <button type="button" class="sp-help__trigger" aria-expanded="false" aria-controls="wiki_pageurl-help"
+                                aria-label="{=__('Help')} – {=__('Wiki page URL')}" data-help-trigger>
+                            <i class="material-icons" aria-hidden="true">help_outline</i>
+                        </button>
+                        <div id="wiki_pageurl-help" class="sp-help__popover" popover="manual" data-help-popover hidden>
+                            <p>{=__('URL that Wiki uses for accessing to the entry details.')}</p>
+                            <p>{=__('Account\'s name is used as parameter of Wiki search variable.')}</p>
+                            <p>{=__('Example:')} https://wiki.example.org/show.php?name=</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="sp-cfg-row sp-cfg-row--select sp-cfg-row--multi">
+                <div class="sp-cfg-label"><label for="wikifilter">{=__('Account name prefix')}</label></div>
+                <div class="sp-cfg-control">
+                    <div class="sp-cfg-input sp-cfg-w-lg">
+                        <input id="wikifilter" name="wiki_filter" type="text"
+                               value="{$filter}" aria-describedby="wikifilter-help">
+                    </div>
+                    <div class="sp-help">
+                        <button type="button" class="sp-help__trigger" aria-expanded="false" aria-controls="wikifilter-help"
+                                aria-label="{=__('Help')} – {=__('Account name prefix')}" data-help-trigger>
+                            <i class="material-icons" aria-hidden="true">help_outline</i>
+                        </button>
+                        <div id="wikifilter-help" class="sp-help__popover" popover="manual" data-help-popover hidden>
+                            <p>{=__('Prefix to determine which accounts have a link to the Wiki.')}</p>
+                            <p>{=__('Examples:')} serv- | srv- | vm-</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <div class="sp-cfg-actions">
+        <button type="submit" form="frmWiki" class="mdl-button mdl-js-button sp-cfg-btn sp-btn-primary">
+            <span class="sp-cfg-btn__label">{=__('Save Wiki settings')}</span>
+        </button>
+        <p class="sp-cfg-actions__note">{=__('Wiki URLs and prefixes are saved only while Wiki links are enabled.')}</p>
+    </div>
+</form>

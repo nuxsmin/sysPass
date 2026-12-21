@@ -152,6 +152,7 @@ final class Template implements TemplateInterface
         }
 
         $this->vars->set('configData', $this->configData);
+        $this->vars->set('baseUrl', $this->baseUrl);
         $this->vars->set('upgraded', $this->upgraded);
 
         return $this->outputHandler->bufferedContent($this->includeTemplates(...));

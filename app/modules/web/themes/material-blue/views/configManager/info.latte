@@ -1,0 +1,190 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<section class="sp-config-info" aria-labelledby="config-info-title">
+    <h2 id="config-info-title" class="sp-settings-heading">
+        <i class="material-icons" aria-hidden="true">info</i>
+        {=__('Application Information')}
+    </h2>
+
+    <section class="sp-info-section">
+        <h3>{=__('Application')}</h3>
+        <dl class="sp-info-list">
+            <div>
+                <dt>{=__('sysPass version')}</dt>
+                <dd><code>{$versionText} ({$version})</code></dd>
+            </div>
+            <div>
+                <dt>{=__('Configuration version')}</dt>
+                <dd><code>{$configVersion}</code></dd>
+            </div>
+            <div>
+                <dt>{=__('Application version')}</dt>
+                <dd><code>{$appVersion}</code></dd>
+            </div>
+            <div>
+                <dt>{=__('Database schema version')}</dt>
+                <dd><code>{$databaseVersion}</code></dd>
+            </div>
+        </dl>
+    </section>
+
+    <section class="sp-info-section">
+        <h3>{=__('Database')}</h3>
+        <dl class="sp-info-list">
+            {foreach $dbInfo as $key => $value}
+                <div>
+                    <dt>
+                        {if $key === 'SERVER_VERSION'}
+                            {=__('Server version')}
+                        {elseif $key === 'CLIENT_VERSION'}
+                            {=__('Client version')}
+                        {elseif $key === 'CONNECTION_STATUS'}
+                            {=__('Connection status')}
+                        {else}
+                            {$key}
+                        {/if}
+                    </dt>
+                    <dd><code>{$value}</code></dd>
+                </div>
+            {/foreach}
+            <div>
+                <dt>{=__('Name')}</dt>
+                <dd><code>{$dbName}</code></dd>
+            </div>
+        </dl>
+        {if $statistics !== null}
+            <details id="info-db-statistics" class="sp-info-disclosure">
+                <summary>{=__('Database runtime statistics')}</summary>
+                <pre><code>{$statistics}</code></pre>
+            </details>
+        {/if}
+    </section>
+
+    <section class="sp-info-section">
+        <h3>{=__('PHP and server')}</h3>
+        <dl class="sp-info-list">
+            <div>
+                <dt>{=__('PHP version')}</dt>
+                <dd><code>{$phpVersion}</code></dd>
+            </div>
+            <div>
+                <dt>{=__('Server software')}</dt>
+                <dd><code>{$serverSoftware}</code></dd>
+            </div>
+            <div>
+                <dt>{=__('Used Memory')}</dt>
+                <dd class="sp-tabular">{$memory} KB</dd>
+            </div>
+            <div>
+                <dt>{=__('PHP script owner')}</dt>
+                <dd><code>{$scriptOwner === '' ? __('Unavailable') : $scriptOwner}</code></dd>
+            </div>
+            <div>
+                <dt>{=__('Download rate')}</dt>
+                <dd class="sp-tabular">{$downloadRate} MB/s</dd>
+            </div>
+        </dl>
+        <details id="info-extensions" class="sp-info-disclosure">
+            <summary>{=__('PHP extensions')}</summary>
+            <p><code>{$extensions}</code></p>
+            {if $missingExtensions}
+                <dl class="sp-info-list">
+                    <div>
+                        <dt>{=__('Unavailable extensions')}</dt>
+                        <dd><code>{$missingExtensions}</code></dd>
+                    </div>
+                </dl>
+            {/if}
+        </details>
+
+        {if $opcache !== null}
+            <details id="info-opcache" class="sp-info-disclosure">
+                <summary>{=__('OPcache statistics')}</summary>
+                <dl class="sp-info-list sp-tabular">
+                    {foreach $opcache as $key => $value}
+                        <div>
+                            <dt><code>{$key}</code></dt>
+                            <dd><code>{$value}</code></dd>
+                        </div>
+                    {/foreach}
+                </dl>
+            </details>
+        {/if}
+    </section>
+
+    <section class="sp-info-section">
+        <h3>{=__('Configuration and security')}</h3>
+        <dl class="sp-info-list">
+            <div>
+                <dt>{=__('Language')}</dt>
+                <dd>
+                    <div class="sp-info-value-help">
+                        <code>{$locale}</code>
+                        <div class="sp-help">
+                            <button type="button" class="sp-help__trigger" aria-expanded="false" aria-controls="info-locale-help"
+                                    aria-label="{=__('Help')} – {=__('Language')}" data-help-trigger>
+                                <i class="material-icons" aria-hidden="true">help_outline</i>
+                            </button>
+                            <div id="info-locale-help" class="sp-help__popover" popover="manual" data-help-popover hidden>
+                                <p>{=__('Tells whether the language is available or not.')}</p>
+                                <p>{=__('If it is not installed, you would need install the right operating system locales. More info at Wiki.')}</p>
+                            </div>
+                        </div>
+                    </div>
+                </dd>
+            </div>
+            <div>
+                <dt>{=__('Encrypted Session')}</dt>
+                <dd>
+                    <div class="sp-info-value-help">
+                        <span>{$securedSession
+                            ? __('Encrypted on the server')
+                            : __('Unencrypted on the server')}</span>
+                        <div class="sp-help">
+                            <button type="button" class="sp-help__trigger" aria-expanded="false" aria-controls="info-session-help"
+                                    aria-label="{=__('Help')} – {=__('Encrypted Session')}" data-help-trigger>
+                                <i class="material-icons" aria-hidden="true">help_outline</i>
+                            </button>
+                            <div id="info-session-help" class="sp-help__popover" popover="manual" data-help-popover hidden>
+                                <p>{=__('Tells whether the session data are encrypted in the server side or not')}</p>
+                            </div>
+                        </div>
+                    </div>
+                </dd>
+            </div>
+            <div>
+                <dt>{=__('Configuration Backup')}</dt>
+                <dd class="sp-info-file">
+                    <span class="sp-tabular">{$configBackupDate}</span>
+                    {if $downloadLog}
+                        <a href="{$backupUrl}"
+                           class="download mdl-button sp-btn-secondary sp-info-action" target="_blank" rel="noopener">
+                            <i class="material-icons" aria-hidden="true">{$downloadIcon}</i>
+                            {=__('Download %s', 'JSON')}
+                        </a>
+                    {/if}
+                </dd>
+            </div>
+        </dl>
+    </section>
+
+    {if $downloadLog}
+        <section class="sp-info-section">
+            <h3>{=__('Diagnostics')}</h3>
+            <dl class="sp-info-list">
+                <div>
+                    <dt>{=__('Log file')}</dt>
+                    <dd class="sp-info-file">
+                        <code>{$logName}</code>
+                        <a href="{$logUrl}"
+                           class="download mdl-button sp-btn-secondary sp-info-action" target="_blank" rel="noopener">
+                            <i class="material-icons" aria-hidden="true">{$downloadIcon}</i>
+                            {=__('Download log')}
+                        </a>
+                    </dd>
+                </div>
+            </dl>
+        </section>
+    {/if}
+
+    {$backAction}
+</section>

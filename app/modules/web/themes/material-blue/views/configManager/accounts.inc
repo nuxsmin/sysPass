@@ -24,14 +24,13 @@
 
 use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Modules\Web\Html\ConfigKit;
-use SP\Modules\Web\Mvc\View\TemplateInterface;
 
 use function SP\__;
 
 /**
  * @var ConfigDataInterface $configData
+ * @var callable $_render
  * @var callable $_getvar
- * @var TemplateInterface $this
  */
 
 /** @var ConfigKit $ui */
@@ -253,7 +252,7 @@ if ($showAccounts):
 
 <?php
 if ($showWiki) {
-    include $this->includeTemplate('wiki');
+    echo $_render('configManager', 'wiki');
 }
 
 require __DIR__ . '/back-action.inc';

@@ -34,6 +34,8 @@ use PHPUnit\Framework\MockObject\Exception;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use SP\Domain\Config\Ports\ConfigDataInterface;
+use SP\Domain\Core\Acl\AclActionsInterface;
+use SP\Domain\Core\Acl\AclInterface;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Totp\Ports\TotpRecoveryService;
 use SP\Domain\User\Models\ProfileData;
@@ -235,6 +237,52 @@ class IndexControllerTest extends IntegrationTestCase
         self::assertStringContainsString('Generar clave temporal', $crawler->filterXPath('//button[@form="frmTempMasterPass"]')->text());
         self::assertSame('50', $crawler->filterXPath('//dt[.="Límite de intentos"]/following-sibling::dd[1]')->text());
         self::assertCount(1, $crawler->filterXPath('//dt[.="Intentos fallidos"]'));
+    }
+
+    #[Test]
+    #[BodyChecker('checkMailTabRefresh')]
+    public function refreshAfterSavingMailKeepsTheSelectedPanel(): void
+    {
+        $acl = self::createStub(AclInterface::class);
+        $acl->method('checkUserAccess')->willReturn(true);
+        $acl->method('getRouteFor')->willReturnCallback(
+            static fn(int $id): string => $id === AclActionsInterface::CONFIG ? 'configManager/index' : (string)$id
+        );
+        $config = self::createConfiguredStub(ConfigDataInterface::class, array_merge($this->getConfigData(), [
+            'getMailServer' => 'host" data-injected="1 & <mail>',
+            'getMailPass' => 'synthetic-mail-marker',
+            'getProxyPass' => 'synthetic-proxy-marker',
+            'getWikiFilter' => ['a&b', 'prefix"<wiki>'],
+        ]));
+        self::runApp($this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'configManager/index', 'isAjax' => 1, 'tabIndex' => 3]),
+            [AclInterface::class => $acl, ConfigDataInterface::class => $config]
+        ));
+    }
+
+    private function checkMailTabRefresh(string $output): void
+    {
+        $view = new Crawler($output);
+        self::assertStringNotContainsString('<html', $output);
+        self::assertStringNotContainsString('synthetic-mail-marker', $output);
+        self::assertStringNotContainsString('synthetic-proxy-marker', $output);
+        self::assertCount(0, $view->filterXPath('//*[@data-injected]'));
+        $panel = $view->filterXPath('//div[@data-tab-set]/div[@role="tabpanel"][not(@hidden)]');
+        self::assertCount(1, $panel);
+        self::assertSame('3', $panel->attr('data-tab-index'));
+        self::assertSame('configManager/index', $panel->attr('data-tab-route'));
+        $mail = $panel->filterXPath('.//form[@id="frmMail"][@data-onsubmit="config/save"]');
+        self::assertSame('configMail/save', $mail->attr('data-action-route'));
+        self::assertSame('host" data-injected="1 & <mail>', $mail->filterXPath('.//input[@id="mail_server"]')->attr('value'));
+        self::assertCount(1, $mail->filterXPath('.//button[@data-onclick="config/mailCheck"][@data-action-route="configMail/check"]'));
+        self::assertSame('[0-9]{1,5}', $mail->filterXPath('.//input[@id="mail_port"]')->attr('pattern'));
+        self::assertSame('[0-9]{2,4}', $view->filterXPath('//input[@id="session_timeout"]')->attr('pattern'));
+        foreach (['proxy_pass', 'mail_pass'] as $name) {
+            self::assertSame('***', $view->filterXPath("//input[@id='$name']")->attr('value'));
+        }
+        self::assertSame('a&b,prefix"<wiki>', $view->filterXPath('//form[@data-action-route="configWiki/save"]//input[@id="wikifilter"]')->attr('value'));
+        self::assertCount(1, $view->filterXPath('//form[@data-action-route="configGeneral/save"][@data-appearance-save="site_theme_mode"]'));
+        self::assertCount(1, $view->filterXPath('//section[@aria-labelledby="config-info-title"]//button[@aria-label="Back"]'));
     }
 
     /**
