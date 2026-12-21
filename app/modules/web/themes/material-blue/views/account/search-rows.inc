@@ -314,7 +314,7 @@ $favoriteRouteOff = $_getvar('favoriteRouteOff');
                                         echo __('Notes'); ?></p>
                                     <p>
                                         <?php
-                                        echo $accountSearchItem->getShortNotes(); ?>
+                                        echo nl2br(htmlspecialchars($accountSearchItem->getShortNotes(), ENT_QUOTES)); ?>
                                     </p>
                                 </div>
                             </div>

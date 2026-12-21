@@ -1496,7 +1496,7 @@ class AccountTest extends IntegrationTestCase
             'clientName' => 'Acme Corp',
             'categoryName' => 'Database',
             'login' => 'db_admin',
-            'notes' => 'Cluster endpoint notes',
+            'notes' => "Cluster \"primary\" & 'secondary'\n<endpoint>",
             'num_files' => 2,
             'passDateChange' => time() - 3600,
             'parentId' => null,
@@ -1541,6 +1541,13 @@ class AccountTest extends IntegrationTestCase
         self::assertSame('OK', $output['status']);
 
         $crawler = new Crawler($output['data']['html']);
+        $notes = $crawler->filterXPath('//div[@for="notes-77"]//p[2]');
+        self::assertStringContainsString(
+            'Cluster &quot;primary&quot; &amp; &#039;secondary&#039;',
+            $output['data']['html']
+        );
+        self::assertCount(1, $notes->filterXPath('.//br'));
+        self::assertSame("Cluster \"primary\" & 'secondary'\n<endpoint>", trim($notes->text(null, false)));
         self::assertCount(5, $crawler->filterXPath('//div[@id="data-search-header"]//li[@role="columnheader" and @aria-sort]'));
         self::assertCount(5, $crawler->filterXPath('//div[@id="data-search-header"]//button[starts-with(@id, "btn-order-")]'));
         self::assertCount(0, $crawler->filterXPath('//div[@id="data-search-header"]//*[contains(concat(" ", normalize-space(@class), " "), " sp-sort-arrows ") or contains(concat(" ", normalize-space(@class), " "), " sort-down ") or contains(concat(" ", normalize-space(@class), " "), " sort-up ")]'));

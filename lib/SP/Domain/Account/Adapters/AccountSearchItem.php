@@ -213,7 +213,7 @@ final class AccountSearchItem
     public function getShortNotes(): string
     {
         if ($this->accountSearchView->getNotes()) {
-            return nl2br(htmlspecialchars(Html::truncate($this->accountSearchView->getNotes(), 300), ENT_QUOTES));
+            return Html::truncate($this->accountSearchView->getNotes(), 300);
         }
 
         return '';
