@@ -33,7 +33,6 @@ use SP\Domain\Core\Exceptions\FileNotFoundException;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Core\UI\ThemeIconsInterface;
 use SP\Domain\Http\Providers\Uri;
-use SP\Modules\Web\Html\DataGrid\DataGridTab;
 
 use function SP\__u;
 use function SP\logger;
@@ -266,7 +265,7 @@ final class Template implements TemplateInterface
         );
     }
 
-    private function includeLegacy(string $template, ?DataGridTab $data = null, int $index = 0): void
+    private function includeLegacy(string $template): void
     {
         // Legacy templates share these locals. Migrated children are always rendered by Latte.
         $icons = $this->themeIcons;

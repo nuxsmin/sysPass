@@ -10,6 +10,7 @@ use Latte\Runtime\Html;
 use SP\Domain\Common\Providers\Version;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Core\UI\ThemeIconsInterface;
+use SP\Modules\Web\Html\DataGrid\DataGridInterface;
 use SP\Modules\Web\Html\DataGrid\DataGridTab;
 
 /** Projects transitional presenter assignments onto each template's public contract. */
@@ -50,6 +51,10 @@ final readonly class LatteRenderer
 
         $get = $this->vars->get(...);
         $model = match (basename(dirname($file)) . '/' . basename($file)) {
+            'grid/grid.latte' => $this->grid($get('data'), 0),
+            'grid/table.latte' => $this->table($get('data'), $get('data')->getId() === 'tblEventLog'),
+            'grid/pager.latte' => Grid\PagerViewModel::fromGrid($get('data')),
+            'grid/search-help.latte' => new Grid\SearchHelpViewModel('account-search-help'),
             'login/index.latte' => new Login\IndexViewModel(
                 $this->partial('auth-brand'),
                 $get('sessionEndNotice')?->value,
@@ -316,7 +321,7 @@ final readonly class LatteRenderer
                 'title' => $tab->getTitle(),
                 'active' => $index === $active,
                 'content' => $tab instanceof DataGridTab
-                    ? $this->legacy->render($this->resolver->getTemplateFor('grid', 'datagrid-grid'), $tab, $index)
+                    ? $this->component('grid', $this->grid($tab, $index))
                     : $this->legacy->renderTab($tab),
             ];
         }
@@ -417,6 +422,34 @@ final readonly class LatteRenderer
                 default => null,
             },
             credentials: $csrf !== null && !$recovery ? $this->render('login', 'recovery-credentials') : null,
+        );
+    }
+
+    private function component(string $name, object $model): Html
+    {
+        $file = $this->resolver->getTemplateFor('grid', $name);
+        return new Html($this->engine->renderToString($file, $model));
+    }
+
+    private function grid(DataGridInterface $grid, int $index): Grid\GridViewModel
+    {
+        return Grid\GridViewModel::fromGrid(
+            $grid,
+            $index,
+            $this->icons,
+            $this->component('table', $this->table($grid, false)),
+            fn(): Html => $this->component('search-help', new Grid\SearchHelpViewModel('account-grid-search-help-' . $index)),
+        );
+    }
+
+    private function table(DataGridInterface $grid, bool $simple): Grid\TableViewModel
+    {
+        return Grid\TableViewModel::fromGrid(
+            $grid,
+            $this->component('pager', Grid\PagerViewModel::fromGrid($grid)),
+            $simple,
+            (bool)$this->vars->get('notificationEmpty'),
+            (bool)$this->vars->get('notificationFiltered'),
         );
     }
 

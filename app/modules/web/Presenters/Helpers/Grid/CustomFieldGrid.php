@@ -87,10 +87,8 @@ final class CustomFieldGrid extends GridBase
     protected function getGridLayout(): DataGridInterface
     {
         // Grid
-        $gridTab = new DataGridTab($this->theme);
+        $gridTab = new DataGridTab();
         $gridTab->setId('tblCustomFields');
-        $gridTab->setDataRowTemplate('datagrid-rows', 'grid');
-        $gridTab->setDataPagerTemplate('datagrid-nav-full', 'grid');
         $gridTab->setHeader($this->getHeader());
         $gridTab->setData($this->getData());
         $gridTab->setTitle(__('Custom Fields'));
@@ -136,10 +134,10 @@ final class CustomFieldGrid extends GridBase
         );
         $gridData->setData($this->queryResult->mutateWithCallback(
             static fn(CustomFieldDefinitionSearchResult $field) => $field->mutate([
-                'typeName' => htmlspecialchars(CustomFields::getTypeLabel(
+                'typeName' => CustomFields::getTypeLabel(
                     (string)$field->getTypeKey(),
                     (string)$field->getTypeName()
-                ), ENT_QUOTES),
+                ),
             ])
         ));
 

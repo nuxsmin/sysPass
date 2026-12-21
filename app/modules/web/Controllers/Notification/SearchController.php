@@ -61,7 +61,7 @@ final class SearchController extends ControllerBase
             return ActionResponse::error(__u('You don\'t have permission to do this operation'));
         }
 
-        $this->view->addTemplate('datagrid-table', 'grid');
+        $this->view->addTemplate('table', 'grid');
         $this->view->assign('data', $this->getSearchGrid());
 
         return ActionResponse::ok('', ['html' => $this->render()]);

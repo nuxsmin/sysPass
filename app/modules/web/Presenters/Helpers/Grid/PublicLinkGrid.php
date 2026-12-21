@@ -88,10 +88,8 @@ final class PublicLinkGrid extends GridBase
     protected function getGridLayout(): DataGridInterface
     {
         // Grid
-        $gridTab = new DataGridTab($this->theme);
+        $gridTab = new DataGridTab();
         $gridTab->setId('tblLinks');
-        $gridTab->setDataRowTemplate('datagrid-rows', 'grid');
-        $gridTab->setDataPagerTemplate('datagrid-nav-full', 'grid');
         $gridTab->setHeader($this->getHeader());
         $gridTab->setData($this->getData());
         $gridTab->setTitle(__('Links'));

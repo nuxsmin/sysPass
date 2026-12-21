@@ -87,10 +87,8 @@ final class ItemPresetGrid extends GridBase
     protected function getGridLayout(): DataGridInterface
     {
         // Grid
-        $gridTab = new DataGridTab($this->theme);
+        $gridTab = new DataGridTab();
         $gridTab->setId('tblItemPreset');
-        $gridTab->setDataRowTemplate('datagrid-rows', 'grid');
-        $gridTab->setDataPagerTemplate('datagrid-nav-full', 'grid');
         $gridTab->setHeader($this->getHeader());
         $gridTab->setData($this->getData());
         $gridTab->setTitle(__('Preset Values'));

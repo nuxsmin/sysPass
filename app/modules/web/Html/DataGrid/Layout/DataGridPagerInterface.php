@@ -5,7 +5,7 @@ declare(strict_types=1);
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -219,6 +219,10 @@ interface DataGridPagerInterface
      * @return int
      */
     public function getLast(): int;
+
+    public function getFirstPage(): int;
+
+    public function getLastPage(): int;
 
     /**
      * @return int

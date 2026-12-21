@@ -1165,7 +1165,7 @@ class AccountTest extends IntegrationTestCase
 
         $this->addDatabaseMapperResolver(
             AccountSearchView::class,
-            QueryResult::withTotalNumRows([$accountSearchView], 1)
+            QueryResult::withTotalNumRows([$accountSearchView], 2)
         );
 
         $container = $this->buildContainer(
@@ -1173,7 +1173,7 @@ class AccountTest extends IntegrationTestCase
                 'post',
                 'index.php',
                 ['r' => 'account/search'],
-                ['search' => $accountSearchView->getName()]
+                ['search' => $accountSearchView->getName(), 'rpp' => 1, 'skey' => 1, 'sorder' => 0]
             )
         );
 
@@ -2724,6 +2724,12 @@ class AccountTest extends IntegrationTestCase
         $filter = $crawler->filterXPath('//div[@id="res-content"]/div')->extract(['id']);
 
         self::assertCount(4, $filter);
+        self::assertCount(1, $crawler->filterXPath(
+            '//div[@id="data-search-header"]//li[@aria-sort="ascending"]/button[@id="btn-order-1" and @data-key="1" and @data-start="0" and @data-dir="1"]'
+        ));
+        self::assertCount(1, $crawler->filterXPath(
+            '//div[@id="search-pager-bottom"]//button[@id="btn-pager-next" and @data-onclick="account/sort" and @data-start="1" and @data-count="1"]'
+        ));
         self::assertEquals('OK', $json->status);
         self::assertStringNotContainsString('mdl-color-text--amber-A200', $json->data->html);
         self::assertStringNotContainsString('mdl-color-text--amber-A100', $json->data->html);

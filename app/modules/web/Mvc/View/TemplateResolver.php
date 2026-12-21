@@ -46,6 +46,7 @@ final readonly class TemplateResolver implements TemplateResolverInterface
     public function getTemplateFor(string $base, string $name): string
     {
         $extension = match ($base) {
+            'grid' => '.latte',
             'login', 'userPassReset' => '.latte',
             '_layouts', 'error', 'main', 'common' => '.latte',
             '_partials' => in_array($name, [

@@ -295,17 +295,8 @@ final class AccountSearchHelper extends HelperBase
         $userPreferences = $this->context->getUserData()->preferences ?? new UserPreferences();
         $showOptionalActions = $userPreferences->isOptionalActions();
 
-        $dataGrid = new DataGrid($this->theme);
+        $dataGrid = new DataGrid();
         $dataGrid->setId('gridSearch');
-        $dataGrid->setDataHeaderTemplate('account/search-header');
-        $dataGrid->setDataRowTemplate(
-            'search-rows',
-            $this->view->getBase()
-        );
-        $dataGrid->setDataPagerTemplate(
-            'datagrid-nav-full',
-            'grid'
-        );
         $dataGrid->setHeader($this->getHeaderSort());
         $dataGrid->addDataAction($this->accountActionsHelper->getViewAction());
         $dataGrid->addDataAction($this->accountActionsHelper->getViewPassAction());

@@ -90,7 +90,7 @@ interface DataGridDataInterface
     public function getDataCount(): int;
 
     /**
-     * @return array{properties?: array, actions?: array}
+     * @return array{status?: array, actions?: array}
      */
     public function getRowAdditions(int|string $id): array;
 }

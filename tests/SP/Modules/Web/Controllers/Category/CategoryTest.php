@@ -175,7 +175,7 @@ class CategoryTest extends IntegrationTestCase
             Category::class,
             QueryResult::withTotalNumRows(
                 [
-                    $categoryGenerator->buildCategory(),
+                    $categoryGenerator->buildCategory()->mutate(['name' => '<b>Grid & text</b>']),
                     $categoryGenerator->buildCategory()
                 ],
                 2
@@ -257,6 +257,8 @@ class CategoryTest extends IntegrationTestCase
         )->extract(['data-item-id']);
 
         self::assertCount(2, $filter);
+        self::assertSame('<b>Grid & text</b>', $crawler->filterXPath('//tbody/tr[1]/td[1]')->text());
+        self::assertCount(0, $crawler->filterXPath('//tbody//b'));
         self::assertEquals('OK', $json->status);
     }
 

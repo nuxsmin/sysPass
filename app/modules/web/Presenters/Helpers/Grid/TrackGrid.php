@@ -79,10 +79,8 @@ final class TrackGrid extends GridBase
     protected function getGridLayout(): DataGridInterface
     {
         // Grid
-        $gridTab = new DataGridTab($this->theme);
+        $gridTab = new DataGridTab();
         $gridTab->setId('tblTracks');
-        $gridTab->setDataRowTemplate('datagrid-rows', 'grid');
-        $gridTab->setDataPagerTemplate('datagrid-nav-full', 'grid');
         $gridTab->setHeader($this->getHeader());
         $gridTab->setData($this->getData());
         $gridTab->setTitle(__('Tracks'));
@@ -120,12 +118,7 @@ final class TrackGrid extends GridBase
         $gridData->setDataRowSourceId('id');
         $gridData->addDataRowSource('dateTime');
         $gridData->addDataRowSource('dateTimeUnlock');
-        $gridData->addDataRowSource(
-            'source',
-            null,
-            static fn(?string $value): string => htmlspecialchars($value ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
-            false
-        );
+        $gridData->addDataRowSource('source', false, null, false);
         $gridData->addDataRowSource(
             'ipv4',
             null,
@@ -138,7 +131,7 @@ final class TrackGrid extends GridBase
                     return Address::fromBinary($value);
                 }
 
-                return '&nbsp;';
+                return '';
             }
         );
         $gridData->addDataRowSource(
@@ -153,7 +146,7 @@ final class TrackGrid extends GridBase
                     return Address::fromBinary($value);
                 }
 
-                return '&nbsp;';
+                return '';
             }
         );
         $gridData->addDataRowSource('userId');
