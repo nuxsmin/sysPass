@@ -214,9 +214,15 @@ export function bindControls($frmSearch, $resContent, actions, on) {
     });
     on($resContent, "click", "#search-rows .icon-favorite", function () {
         const $this = $(this);
+        const id = $this.attr("id");
 
         actions.saveFavorite($this, function () {
-            checkFavorite($this);
+            // A search may have replaced the row while the write was pending.
+            const $current = id ? $resContent.find(`#${id}`) : $this;
+            if ($current.length) {
+                $current.data("status", $this.data("status"));
+                checkFavorite($current);
+            }
         });
     });
     on($resContent, "click", "#search-rows .tag", function () {

@@ -223,17 +223,19 @@ function setup(options) {
                 return {};
             },
             getActionCall: function (opts, callback, callbackError) {
-                let resolveFn;
-                const promise = new Promise(function (resolve) {
+                let resolveFn, rejectFn;
+                const promise = new Promise(function (resolve, reject) {
                     resolveFn = resolve;
+                    rejectFn = reject;
                 });
                 promise.fail = (callback) => promise.catch(callback);
-                promise.always = (callback) => promise.then(callback);
+                promise.always = (callback) => promise.then(callback, callback);
                 record.calls.push({
                     opts: opts,
                     callback: callback,
                     callbackError: callbackError,
-                    resolve: resolveFn
+                    resolve: resolveFn,
+                    reject: rejectFn
                 });
                 return promise;
             }
@@ -551,6 +553,52 @@ test("account pager sends the requested offset and preserves the active sort", f
         assert.equal(params.get("skey"), "2");
         assert.equal(params.get("sorder"), "1");
     }
+});
+
+test("only the latest account search or sort can render results or report errors", function () {
+    const {search, record, resContent} = setup();
+    search.search();
+    search.sort(makeElement({key: 1, dir: 1, start: 0}));
+    search.search();
+
+    assert.deepEqual(record.calls.map(call => call.opts.isCurrent()), [false, false, true]);
+    record.calls[0].callback({status: 1, description: "stale error"});
+    record.calls[2].callback({status: 0, data: {html: "filtered"}});
+    record.calls[1].callback({status: 0, data: {html: "stale sort"}});
+
+    assert.deepEqual(resContent.htmlValues, ["filtered"]);
+    assert.deepEqual(record.out, []);
+});
+
+test("pending favorite writes block only the same item until success or failure settles", async function () {
+    const {search, record} = setup();
+    const button = id => makeElement({"item-id": id, "action-route-on": "accountFavorite/mark"});
+    let updated = 0;
+    const mark = id => search.saveFavorite(button(id), () => updated++);
+
+    mark(7);
+    mark(7); // A new button for the same item after a search redraw.
+    mark(8);
+    assert.deepEqual(record.calls.map(call => call.opts.data.r), ["accountFavorite/mark/7", "accountFavorite/mark/8"]);
+
+    record.calls[0].callback({status: 1});
+    mark(7);
+    assert.equal(record.calls.length, 2);
+    await record.calls[0].resolve();
+    mark(7);
+    assert.equal(record.calls.length, 3);
+
+    await record.calls[2].reject(); // Transport failure without an Action response.
+    mark(7);
+    mark(8);
+    assert.equal(record.calls.length, 4);
+    assert.equal(updated, 0);
+
+    record.calls[1].callback({status: 0});
+    await record.calls[1].resolve();
+    mark(8);
+    assert.equal(record.calls.length, 5);
+    assert.equal(updated, 1);
 });
 
 test("account.search reports an error envelope with null data once", function () {

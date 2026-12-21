@@ -1363,6 +1363,32 @@ test("search controls syncs #rpp readout, #btn-favorite state, button.show-filte
     assert.deepEqual(contentCalls, [{opts: {r: "account/create"}, view: "account"}]);
 });
 
+test("favorite confirmation updates the same account after search replaces its button", function () {
+    const {dom} = setupThemeEnv();
+    const form = new dom.FakeElement("form");
+    const rows = new dom.FakeElement("div", {id: "search-rows"});
+    const button = () => rows.appendChild(new dom.FakeElement("button", {
+        id: "btn-favorite-7", class: "icon-favorite", "data-status": "off", "aria-pressed": "false"
+    }));
+    let confirm;
+    bindControls(dom.$fn(form), dom.$fn(rows), {
+        saveFavorite($button, callback) {
+            confirm = () => {
+                $button.data("status", "on");
+                callback();
+            };
+        }
+    }, ($el, ...args) => $el.on(...args));
+
+    const original = button();
+    dom.$fn(rows).triggerDelegated("click", original);
+    rows.removeChild(original);
+    const replacement = button();
+    confirm();
+    assert.equal(replacement.getAttribute("aria-pressed"), "true");
+    assert.equal(dom.$fn(replacement).data("status"), "on");
+});
+
 test("search controls ignores row tag clicks when #tags lacks selectize", function () {
     const {dom, theme} = setupThemeEnv();
 
@@ -1578,10 +1604,12 @@ test("prebuilt search binder validates roots and disposes before replacement", f
         assert.equal(calls.length, cycle);
         const {opts, apply} = calls.at(-1);
         assert.equal(opts.url, "/index.php?r=account/search");
+        assert.equal(opts.isCurrent(), true);
         apply({status: 0, data: {html: "results"}});
         assert.equal(status.textContent, summary.textContent);
         unmount(content);
         unmount(content);
+        assert.equal(opts.isCurrent(), false);
         apply({status: 0, data: {html: "late results"}});
         dom.$fn(form).trigger("submit");
         assert.equal(calls.length, cycle);

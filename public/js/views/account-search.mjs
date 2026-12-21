@@ -4,6 +4,9 @@ import {bindControls} from "./search-controls.mjs";
 import {downgrade} from "./widgets.mjs";
 
 export function searchActions($form, request, render) {
+    let latestSearch = 0;
+    const pendingFavorites = new Set();
+
     function search(resetOffset = true) {
         $form.find("input[name='sk']").val(sysPassApp.sk.get());
         if (resetOffset) {
@@ -14,7 +17,10 @@ export function searchActions($form, request, render) {
         opts.method = "get";
         opts.url = sysPassApp.util.getUrl("/index.php", {r: $form.data("action-route")});
         opts.data = $form.serialize();
+        const current = ++latestSearch;
+        opts.isCurrent = () => current === latestSearch;
         request(opts, json => {
+            if (!opts.isCurrent()) return;
             if (json.status !== 0 || typeof json.data?.html !== "string") {
                 sysPassApp.msg.out(json);
                 return;
@@ -35,17 +41,21 @@ export function searchActions($form, request, render) {
             search(false);
         },
         saveFavorite: function ($obj, callback) {
+            const itemId = $obj.data("item-id");
+            if (pendingFavorites.has(itemId)) return;
+
             const isOn = $obj.data("status") === "on";
             const actionRoute = isOn ? $obj.data("action-route-off") : $obj.data("action-route-on");
 
             const opts = sysPassApp.requests.getRequestOpts();
             opts.url = "/index.php";
             opts.data = {
-                r: sysPassApp.util.buildRoute([actionRoute, $obj.data("item-id")]),
+                r: sysPassApp.util.buildRoute([actionRoute, itemId]),
                 sk: sysPassApp.sk.get(),
                 isAjax: 1
             };
 
+            pendingFavorites.add(itemId);
             request(opts, function (json) {
                 sysPassApp.msg.out(json);
 
@@ -56,7 +66,7 @@ export function searchActions($form, request, render) {
                         callback();
                     }
                 }
-            });
+            }).always(() => pendingFavorites.delete(itemId));
         },
     };
 }
@@ -75,11 +85,14 @@ export function setupSearch(root, parse) {
     }
 
     function request(opts, apply) {
+        const isCurrent = opts.isCurrent;
+        opts.isCurrent = () => live && (!isCurrent || isCurrent());
         const xhr = sysPassApp.requests.getActionCall(opts, response => {
             if (live) apply(response);
         });
         pending.add(xhr);
         xhr.always(() => pending.delete(xhr));
+        return xhr;
     }
 
     function render(html) {
