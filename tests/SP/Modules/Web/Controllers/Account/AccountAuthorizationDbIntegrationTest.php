@@ -84,6 +84,41 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
     }
 
     #[Test]
+    public function onlyExplicitPasswordActionsReturnAccountCredentials(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $profile = (new ProfileData())->setAccAdd(true)->setAccView(true)->setAccViewPass(true)
+            ->setAccViewHistory(true)->setAccEdit(true)->setAccEditPass(true)->setAccDelete(true);
+        $owner = $this->seedUser($pdo, 'account_render_owner', 5, $profile);
+        $marker = 'synthetic-reveal-marker';
+        $password = $marker . '<em>&amp;"';
+        $id = $this->seedAccount($pdo, 'Render account', $owner->id, 5, 'render-user', plainPass: $password);
+        $revision = $this->seedAccountHistory($pdo, $id, 'Render revision', $owner->id, 5);
+
+        foreach ([
+            'account/create' => 'frmAccount',
+            'account/view/' . $id => 'frmAccount',
+            'account/edit/' . $id => 'frmAccount',
+            'account/editPass/' . $id => 'frmEditPass',
+            'account/delete/' . $id => 'frmAccount',
+            'account/viewHistory/' . $revision => 'history-revision',
+            'account/requestAccess/' . $id => 'frmRequestModify',
+        ] as $route => $root) {
+            $body = $this->dispatchAsUser('get', $route, $owner, $profile)['body'];
+            self::assertCount(1, (new Crawler($body))->filterXPath('//*[@id="' . $root . '"]'), $route);
+            self::assertFalse(str_contains($body, $marker), $route);
+            self::assertFalse(str_contains($body, 'history-pass'), $route);
+        }
+
+        $view = $this->assertJsonOk($this->dispatchAsUser('post', 'account/viewPass/' . $id, $owner, $profile));
+        $dialog = new Crawler($view['data']['html']);
+        self::assertSame($password, $dialog->filterXPath('//div[contains(@class, "dialog-pass-text")]')->text());
+        self::assertCount(0, $dialog->filterXPath('//div[contains(@class, "dialog-pass-text")]//em'));
+        $copy = $this->assertJsonOk($this->dispatchAsUser('post', 'account/copyPass/' . $id, $owner, $profile));
+        self::assertSame($password, $copy['data']['accpass']);
+    }
+
+    #[Test]
     public function sharedFileCacheCannotReuseAnotherAccountsPermission(): void
     {
         $pdo = getDbHandler()->getConnection();

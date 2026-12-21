@@ -139,6 +139,17 @@ final readonly class LatteRenderer
             'common/errorfancy.latte' => new Common\ErrorfancyViewModel($this->partial('error-list')),
             'itemshow/public_link.latte' => $this->publicLink(),
             'account/account-link.latte' => $this->accountLink(),
+            'account/account.latte' => $this->accountViews()->account(),
+            'account/account-history.latte' => $this->accountViews()->history(),
+            'account/account-permissions.latte' => $this->accountViews()->permissions(),
+            'account/actions.latte' => $this->accountViews()->actions(),
+            'account/details.latte' => $this->accountViews()->details(),
+            'account/files.latte' => $this->accountViews()->files(),
+            'account/files-list.latte' => $this->accountViews()->filesList(),
+            'account/linkedAccounts.latte' => $this->accountViews()->linkedAccounts(),
+            'account/account-request.latte' => $this->accountViews()->request(),
+            'account/account-editpass.latte' => $this->accountViews()->editPass(),
+            'account/viewpass.latte' => $this->accountViews()->viewPass(),
             'wiki/wikipage.latte' => $this->wikiPage(),
             default => throw new \LogicException('Missing view model for ' . basename($file)),
         };
@@ -237,6 +248,11 @@ final readonly class LatteRenderer
             (string)$save->getTitle(),
             (string)$save->getIcon(),
         );
+    }
+
+    private function accountViews(): Account\AccountViewFactory
+    {
+        return new Account\AccountViewFactory($this->vars, $this->icons, $this);
     }
 
     private function accountLink(): Account\AccountLinkViewModel

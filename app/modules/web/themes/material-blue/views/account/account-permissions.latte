@@ -1,0 +1,123 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div id="data-accesses">
+    <table class="data">
+        {if $showPermission}
+            {foreach [
+                [__('Users'), __('Select Users'), 'other_users', $otherUsersView, $otherUsersEdit],
+                [__('Groups'), __('Select Groups'), 'other_usergroups', $otherUserGroupsView, $otherUserGroupsEdit],
+            ] as [$label, $prompt, $prefix, $read, $edit]}
+                <tr>
+                    <td class="descField">{$label}</td>
+                    <td class="valField">
+                        <div class="account-permissions">
+                            {foreach [
+                                [__('View'), $prefix . '_view', $viewIcon, $read],
+                                [__('Edit'), $prefix . '_edit', $editIcon, $edit],
+                            ] as [$access, $field, $icon, $items]}
+                                <div class="tag-list-box">
+                                    {if !$isView}
+                                        <label for="{$field}">{$label} - {$access}</label>
+                                        <select id="{$field}" aria-label="{$label} - {$access}"
+                                                name="{$field}[]" multiple="multiple" class="select-box-tags">
+                                            <option value="">{$prompt}</option>
+                                            {foreach $items as $item}
+                                                <option value="{$item['id']}" {if $item['selected']}selected{/if}>{$item['name']}</option>
+                                            {/foreach}
+                                        </select>
+                                        <i class="material-icons select-icon" title="{$access}">{$icon}</i>
+                                    {else}
+                                        <span>{$label} - {$access}</span>
+                                        <div class="tag-list-body">
+                                            <i class="material-icons select-icon" title="{$access}">{$icon}</i>
+                                            <div class="tags-list-items">
+                                                {foreach $items as $item}
+                                                    {if $item['selected']}
+                                                        <span class="tag">{$item['name']}</span>
+                                                    {/if}
+                                                {/foreach}
+                                            </div>
+                                        </div>
+                                    {/if}
+                                </div>
+                            {/foreach}
+                        </div>
+                    </td>
+                </tr>
+            {/foreach}
+            {if $isCopy}
+                <input type="hidden" name="other_users_view_update" value="1">
+                <input type="hidden" name="other_users_edit_update" value="1">
+                <input type="hidden" name="other_usergroups_view_update"
+                       value="1">
+                <input type="hidden" name="other_usergroups_edit_update"
+                       value="1">
+            {/if}
+        {/if}
+
+        {if $users !== null}
+            <tr>
+                <td class="descField"><label for="owner_id">{=__('Owner')}</label></td>
+                <td class="valField">
+                    <select id="owner_id" name="owner_id"
+                            class="select-box" {if $isView}disabled{/if}>
+                        <option value="">{=__('Select User')}</option>
+                        {foreach $users as $user}
+                            <option
+                                    value="{$user['id']}"
+                                {if $user['selected']}selected{/if}>{$user['name']}</option>
+                        {/foreach}
+                    </select>
+                </td>
+            </tr>
+        {/if}
+
+        {if $userGroups !== null}
+            <tr>
+                <td class="descField"><label for="main_usergroup_id">{=__('Main Group')}</label></td>
+                <td class="valField">
+                    <select id="main_usergroup_id" name="main_usergroup_id"
+                            class="select-box" {if $isView}disabled{/if}>
+                        <option value="">{=__('Select Group')}</option>
+                        {foreach $userGroups as $userGroup}
+                            <option
+                                    value="{$userGroup['id']}"
+                                {if $userGroup['selected']}selected{/if}>{$userGroup['name']}</option>
+                        {/foreach}
+                    </select>
+                </td>
+            </tr>
+        {/if}
+
+        {if $privateUser !== null}
+            <tr>
+                <td class="descField">{=__('Private Account')}</td>
+                <td class="valField">
+                    <input type="hidden" name="private_enabled" value="0">
+                    <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
+                           for="private_enabled">
+                        <input name="private_enabled" type="checkbox"
+                               id="private_enabled"
+                               class="mdl-switch__input" {if $privateUser}checked{/if} {if $isView}disabled{/if}/>
+                        <span class="mdl-switch__label">{=__('Private')}</span>
+                    </label>
+                </td>
+            </tr>
+        {/if}
+
+        {if $privateGroup !== null}
+            <tr>
+                <td class="descField">{=__('Private Account for Group')}</td>
+                <td class="valField">
+                    <input type="hidden" name="private_group_enabled" value="0">
+                    <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
+                           for="private_group_enabled">
+                        <input name="private_group_enabled" type="checkbox"
+                               id="private_group_enabled"
+                               class="mdl-switch__input" {if $privateGroup}checked{/if} {if $isView}disabled{/if}/>
+                        <span class="mdl-switch__label">{=__('Private for Group')}</span>
+                    </label>
+                </td>
+            </tr>
+        {/if}
+    </table>
+</div>

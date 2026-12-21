@@ -1,0 +1,49 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div class="item-actions">
+    <ul>
+        {foreach $buttons as $action}
+            <li>
+                <button id="{$action['id']}"
+                        class="mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored {$action['classes']} {$action['buttonClass']}"
+                        {if isset($action['data']['action-route'])}data-action-route="{$action['data']['action-route']}"{/if}
+                        {if isset($action['data']['onclick'])}data-onclick="{$action['data']['onclick']}"{/if}
+                        {if isset($action['data']['item-id'])}data-item-id="{$action['data']['item-id']}"{/if}
+                        {if isset($action['data']['history-id'])}data-history-id="{$action['data']['history-id']}"{/if}
+                        type="{$action['type']}"
+                        {if $action['form']}form="{$action['form']}"{/if}
+                        title="{$action['title']}">
+                    <i class="material-icons">{$action['icon']}</i>
+                </button>
+            </li>
+        {/foreach}
+    </ul>
+    {if $menu}
+        <div>
+            <button type="button" id="actions-menu-account"
+                    aria-label="{=__('More Actions')}"
+                    class="mdl-button mdl-js-button mdl-button--icon">
+                <i class="material-icons" aria-hidden="true">more_vert</i>
+            </button>
+            <ul class="mdl-menu mdl-menu--top-right mdl-js-menu mdl-js-ripple-effect"
+                for="actions-menu-account">
+                {foreach $menu as $action}
+                    <li class="mdl-menu__item btn-action {$action['classes']}"
+                        id="{$action['id']}"
+                        {if isset($action['data']['action-route'])}data-action-route="{$action['data']['action-route']}"{/if}
+                        {if isset($action['data']['action-next'])}data-action-next="{$action['data']['action-next']}"{/if}
+                        {if isset($action['data']['action-full'])}data-action-full="{$action['data']['action-full']}"{/if}
+                        {if isset($action['data']['onclick'])}data-onclick="{$action['data']['onclick']}"{/if}
+                        {if isset($action['data']['item-id'])}data-item-id="{$action['data']['item-id']}"{/if}
+                        {if isset($action['data']['account-id'])}data-account-id="{$action['data']['account-id']}"{/if}
+                        {if isset($action['data']['parent-id'])}data-parent-id="{$action['data']['parent-id']}"{/if}
+                        {if isset($action['data']['useclipboard'])}data-useclipboard="{$action['data']['useclipboard']}"{/if}
+                        type="{$action['type']}"
+                        title="{$action['title']}">
+                        <i class="material-icons {$action['iconClass']}">{$action['icon']}</i>
+                        {$action['name']}
+                    </li>
+                {/foreach}
+            </ul>
+        </div>
+    {/if}
+</div>

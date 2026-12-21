@@ -1,0 +1,34 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div id="data-linkedAccounts">
+    <div class="data">
+        <ul class="mdl-list">
+            {foreach $linkedAccounts as $account}
+                <li class="mdl-list__item">
+                    <span class="btn-action mdl-list__item-primary-content">
+                        <i class="material-icons mdl-list__item-icon">layers</i>
+                        {$account['name']} ({$account['clientName']})
+                    </span>
+                    <span class="list-actions">
+                        <button type="button" class="btn-action sp-linked-account-action"
+                                title="{=__('Edit Account')}"
+                                aria-label="{=__('Edit Account')}: {$account['name']}"
+                                data-action-route="account/edit"
+                                data-item-id="{$account['id']}"
+                                data-onclick="account/edit">
+                            <i class="material-icons {$editClass}" aria-hidden="true">{$editIcon}</i>
+                        </button>
+
+                        <button type="button" class="btn-action sp-linked-account-action"
+                                title="{=__('Account Details')}"
+                                aria-label="{=__('Account Details')}: {$account['name']}"
+                                data-action-route="account/view"
+                                data-item-id="{$account['id']}"
+                                data-onclick="account/view">
+                            <i class="material-icons {$viewClass}" aria-hidden="true">{$viewIcon}</i>
+                        </button>
+                    </span>
+                </li>
+            {/foreach}
+        </ul>
+    </div>
+</div>

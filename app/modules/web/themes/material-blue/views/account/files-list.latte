@@ -1,0 +1,72 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div id="files-wrap">
+    <ul id="files-list" class="mdl-list sp-file-list">
+        {foreach $files as $file}
+            <li class="mdl-list__item sp-file-row">
+                {if $file['thumb']}
+                    <button type="button" class="btn-action sp-file-row__media"
+                            title="{=__('View File')}"
+                            aria-label="{=__('View File')}: {$file['name']}"
+                            data-item-id="{$file['id']}"
+                            data-action-route="{$fileViewRoute}"
+                            data-onclick="file/view">
+                        <img class="sp-file-row__thumb"
+                             src="data:image/png;base64,{$file['thumb']}"
+                             alt=""/>
+                    </button>
+                {else}
+                    <span class="sp-file-row__media" aria-hidden="true">
+                        <!-- Bootstrap Icons file-earmark; see docs/licenses/bootstrap-icons-MIT.txt. -->
+                        <svg class="sp-file-row__icon bi bi-file-earmark" width="20" height="20" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                            <path d="M14 4.5V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h5.5zm-3 0A1.5 1.5 0 0 1 9.5 3V1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4.5z"/>
+                        </svg>
+                    </span>
+                {/if}
+
+                <span class="sp-file-row__info">
+                    <span class="sp-file-row__name"
+                          title="{$file['name']}">{$file['name']}</span>
+                    <span class="sp-file-row__size sp-tabular">{$file['size']}</span>
+                </span>
+
+                <span class="list-actions sp-file-row__actions">
+                    {if $file['extension'] !== 'PDF'}
+                        <button type="button"
+                                class="btn-action sp-file-row__action {$viewClass}"
+                                title="{=__('View File')}"
+                                aria-label="{=__('View File')}: {$file['name']}"
+                                data-item-id="{$file['id']}"
+                                data-action-route="{$fileViewRoute}"
+                                data-onclick="file/view">
+                            <i class="material-icons" aria-hidden="true">{$viewIcon}</i>
+                        </button>
+                    {/if}
+
+                    <button type="button"
+                            class="btn-action sp-file-row__action {$downloadClass}"
+                            title="{=__('Download File')}"
+                            aria-label="{=__('Download File')}: {$file['name']}"
+                            data-item-id="{$file['id']}"
+                            data-action-route="{$fileDownloadRoute}"
+                            data-item-type="{$file['extension']}"
+                            data-onclick="file/download">
+                        <i class="material-icons" aria-hidden="true">{$downloadIcon}</i>
+                    </button>
+                    <span class="mdl-typography--caption" role="status" aria-atomic="true" data-file-download-status></span>
+
+                    {if $deleteEnabled}
+                        <button type="button"
+                                class="btn-action sp-file-row__action sp-file-row__action--danger {$deleteClass}"
+                                title="{=__('Delete File')}"
+                                aria-label="{=__('Delete File')}: {$file['name']}"
+                                data-item-id="{$file['id']}"
+                                data-action-route="{$fileDeleteRoute}"
+                                data-onclick="file/delete">
+                            <i class="material-icons" aria-hidden="true">{$deleteIcon}</i>
+                        </button>
+                    {/if}
+                </span>
+            </li>
+        {/foreach}
+    </ul>
+</div>

@@ -1,0 +1,185 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div class="data-container">
+    <div id="title" class="titleNormal">
+        <i class="material-icons"
+           title="{=__('History')}">{$title['icon']}</i>
+        {$title['name']}
+    </div>
+    <p id="history-revision" class="sp-history-revision">
+        <strong>{=__('History')}</strong>
+        <span class="sp-tabular">{$historyRevisionLabel}</span>
+    </p>
+
+    <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect">
+        <div class="mdl-tabs__tab-bar">
+            <a href="#account-panel"
+               class="mdl-tabs__tab is-active">{=__('Account')}</a>
+
+            {if $details}
+                <a href="#detail-panel"
+                   class="mdl-tabs__tab">{=__('Details')}</a>
+            {/if}
+        </div>
+
+        <div class="mdl-tabs__panel is-active" id="account-panel">
+            <form method="post" name="frmaccount" id="frmAccount"
+                  class="form-action"
+                  data-onsubmit="account/save"
+                  data-action-route="{$formRoute}"
+                  data-item-id="{$accountId}"
+                  data-hash="">
+                <input type="hidden" name="isAjax" value="1">
+
+                <table class="data">
+                    <tr>
+                        <td class="descField">{=__('Name')}</td>
+                        <td class="valField">
+                            <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                                <input id="name" name="name" type="text"
+                                       required
+                                       class="mdl-textfield__input mdl-color-text--indigo-400"
+                                       maxlength="50"
+                                       value="{$name}"
+                                       tabindex="1" readonly>
+                                <label class="mdl-textfield__label"
+                                       for="name">{=__('Account name')}</label>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="descField">{=__('Client')}</td>
+                        <td class="valField">
+                            <div class="lowres-title">{=__('Client')}</div>
+
+                            <select id="client_id" name="client_id"
+                                    class="select-box sel-chosen-client"
+                                    tabindex="2" required disabled>
+                                {foreach $clients as $client}
+                                    <option
+                                            value="{$client['id']}"
+                                        {if $client['selected']}selected{/if}>
+                                        {$client['name']}
+                                    </option>
+                                {/foreach}
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="descField">{=__('Category')}</td>
+                        <td class="valField">
+                            <div class="lowres-title">{=__('Category')}</div>
+
+                            <select id="category_id" name="category_id"
+                                    class="select-box"
+                                    tabindex="3" required disabled>
+                                <option value="">{=__('Select Category')}</option>
+                                {foreach $categories as $category}
+                                    <option
+                                            value="{$category['id']}"
+                                        {if $category['selected']}selected{/if}>
+                                        {$category['name']}
+                                    </option>
+                                {/foreach}
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="descField">{=__('URL / IP')}</td>
+                        <td class="valField">
+                            <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                                <input id="url" name="url" type="text"
+                                       class="mdl-textfield__input mdl-color-text--indigo-400"
+                                       maxlength="255" tabindex="4"
+                                       value="{$url}"
+                                       readonly>
+                                <label class="mdl-textfield__label"
+                                       for="name">{=__('Access URL or IP')}</label>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="descField">{=__('User')}</td>
+                        <td class="valField">
+                            <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                                <input id="login" name="login" type="text"
+                                       class="mdl-textfield__input mdl-color-text--indigo-400"
+                                       maxlength="50" tabindex="5"
+                                       value="{$login}"
+                                       readonly>
+                                <label class="mdl-textfield__label"
+                                       for="name">{=__('Access user')}</label>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="descField">{=__('Password Expiry Date')}</td>
+                        <td class="valField">
+                            <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                                <input id="password_date_expire"
+                                       name="password_date_expire" type="date"
+                                       class="mdl-textfield__input mdl-color-text--indigo-400 password-datefield__input"
+                                       tabindex="8"
+                                       value="{$accountPassDateChange}"
+                                       readonly>
+                                <label class="mdl-textfield__label"
+                                       for="password_date_expire">{=__('Date')}</label>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="descField">{=__('Notes')}</td>
+                        <td class="valField">
+                            <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                        <textarea
+                                class="mdl-textfield__input mdl-color-text--indigo-400"
+                                rows="3" id="notes"
+                                name="notes" tabindex="9"
+                                maxlength="5000"
+                                readonly>{$notes}
+                        </textarea>
+                                <label class="mdl-textfield__label"
+                                       for="notes">{=__('Notes about the account')}</label>
+                            </div>
+                    </tr>
+                    {if $historyData}
+                        <tr>
+                            <td class="descField">{=__('History')}</td>
+                            <td class="valField">
+                                <div class="lowres-title">{=__('History')}</div>
+
+                                <select id="history_id" name="history_id"
+                                        class="select-box" tabindex="12"
+                                        data-action-route="account/viewHistory"
+                                        data-onchange="account/viewHistory">
+                                    <option value="">{=__('Select date')}</option>
+                                    {foreach $historyData as $history}
+                                        <option
+                                                value="{$history['id']}"
+                                            {if $history['selected']}selected{/if}>
+                                            {$history['name']}
+                                        </option>
+                                    {/foreach}
+                                </select>
+                            </td>
+                        </tr>
+                    {/if}
+
+                    <tr>
+                        <td class="descField">{=__('Last Modification')}</td>
+                        <td class="valField">
+                            {$dateEdit} ({$editor})
+                        </td>
+                    </tr>
+                </table>
+
+            </form>
+        </div>
+
+        <div class="mdl-tabs__panel" id="detail-panel">
+            {$details}
+        </div>
+
+    </div>
+
+    {$actions}
+</div>

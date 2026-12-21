@@ -54,7 +54,7 @@ final readonly class TemplateResolver implements TemplateResolverInterface
                 'fixed-header', 'footer', 'totp-disable-dialog',
             ], true) ? '.latte' : '.inc',
             'itemshow' => $name === 'public_link' ? '.latte' : '.inc',
-            'account' => $name === 'account-link' ? '.latte' : '.inc',
+            'account' => str_starts_with($name, 'search-') ? '.inc' : '.latte',
             'wiki' => '.latte',
             default => '.inc',
         };

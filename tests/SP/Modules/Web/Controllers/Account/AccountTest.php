@@ -2751,6 +2751,9 @@ class AccountTest extends IntegrationTestCase
     private function outputCheckerDelete(string $output): void
     {
         $crawler = new Crawler($output);
+        self::assertCount(1,
+            $crawler->filterXPath('//form[@id="frmAccount"][@data-onsubmit="account/save"][@data-action-route="account/saveDelete"]')
+        );
         foreach (['Owner', 'Main Group', 'Password Date'] as $label) {
             $cell = $crawler->filterXPath('//div[@id="data-details"]//tr[td[1][normalize-space(.)="' . $label . '"]]/td[2]');
             self::assertSame(['Unavailable'], $cell->evaluate('normalize-space(text()[last()])'));
@@ -2799,6 +2802,10 @@ class AccountTest extends IntegrationTestCase
     private function outputCheckerCreate(string $output): void
     {
         $crawler = new Crawler($output);
+        self::assertCount(1,
+            $crawler->filterXPath('//form[@id="frmAccount"][@data-onsubmit="account/save"][@data-action-route="account/saveCreate"]')
+        );
+        self::assertCount(0, $crawler->filterXPath('//input[@type="password"][@value]'));
         $filter = $crawler->filterXPath(
             '//div[contains(concat(" ", normalize-space(@class), " "), " data-container ")]//form[@name="frmaccount" and @data-action-route="account/saveCreate"]|//div[@class="item-actions"]//button'
         )->extract(['id']);
@@ -2917,7 +2924,45 @@ class AccountTest extends IntegrationTestCase
         self::assertCount(0, $crawler->filterXPath('//*[@id="fileUploadForm"]'));
     }
 
+    #[Test]
+    #[BodyChecker('checkEditDispatch')]
+    public function editExposesPermittedAccountActions(): void
+    {
+        $this->runAccountRouteWithFiles('account/edit/100', true);
+    }
+
+    private function checkEditDispatch(string $output): void
+    {
+        $crawler = new Crawler($output);
+        self::assertCount(1,
+            $crawler->filterXPath('//form[@id="frmAccount"][@data-onsubmit="account/save"][@data-action-route="account/saveEdit"]')
+        );
+        self::assertCount(1,
+            $crawler->filterXPath('//button[@form="frmAccount"][@data-onclick="account/save"][@data-action-route="account/save"]')
+        );
+        self::assertCount(1,
+            $crawler->filterXPath('//li[@data-item-id="100"][@data-onclick="account/delete"][@data-action-route="account/saveDelete"]')
+        );
+        self::assertCount(1,
+            $crawler->filterXPath('//li[@data-item-id="100"][@data-onclick="account/viewPass"][@data-action-route="account/viewPass"][@data-action-full="1"]')
+        );
+        self::assertCount(1,
+            $crawler->filterXPath('//li[@data-item-id="100"][@data-action-route="account/copyPass"][@data-useclipboard="1"][@data-action-full="0"]')
+        );
+    }
+
     private function renderAccountRouteWithFiles(string $route, bool $allowFileUpload): string
+    {
+        ob_start();
+        try {
+            $this->runAccountRouteWithFiles($route, $allowFileUpload);
+            return (string)ob_get_contents();
+        } finally {
+            ob_end_clean();
+        }
+    }
+
+    private function runAccountRouteWithFiles(string $route, bool $allowFileUpload): void
     {
         $this->filesEnabled = true;
 
@@ -2945,6 +2990,9 @@ class AccountTest extends IntegrationTestCase
                 static fn(int $actionId): string => match ($actionId) {
                     AclActionsInterface::ACCOUNT_FILE_LIST => 'accountFile/list',
                     AclActionsInterface::ACCOUNT_FILE_UPLOAD => 'accountFile/upload',
+                    AclActionsInterface::ACCOUNT_DELETE => 'account/delete',
+                    AclActionsInterface::ACCOUNT_VIEW_PASS => 'account/viewPass',
+                    AclActionsInterface::ACCOUNT_COPY_PASS => 'account/copyPass',
                     default => (string)$actionId,
                 }
             );
@@ -2958,6 +3006,7 @@ class AccountTest extends IntegrationTestCase
                     ->setResultView(true)
                     ->setResultEdit(true)
                     ->setShowFiles($acl->checkUserAccess(AclActionsInterface::ACCOUNT_FILE))
+                    ->setShowViewPass($acl->checkUserAccess(AclActionsInterface::ACCOUNT_VIEW_PASS))
                     ->setShowDelete($acl->checkUserAccess(AclActionsInterface::ACCOUNT_DELETE))
             );
 
@@ -2969,14 +3018,7 @@ class AccountTest extends IntegrationTestCase
             ]
         );
 
-        ob_start();
-        try {
-            IntegrationTestCase::runApp($container);
-        } finally {
-            $output = (string)ob_get_clean();
-        }
-
-        return $output;
+        IntegrationTestCase::runApp($container);
     }
 
     #[Test]
@@ -3040,7 +3082,7 @@ class AccountTest extends IntegrationTestCase
         );
         self::assertCount(1, $context);
         self::assertStringContainsString('Production &lt;Gateway&gt; &amp; DB', $output);
-        self::assertStringContainsString('Acme &quot;Core&quot;', $output);
+        self::assertSame('Acme "Core"', $context->filterXPath('.//dd')->eq(1)->text());
         self::assertStringContainsString('svc_admin&amp;ops', $output);
 
         $urlLink = $context->filterXPath(
