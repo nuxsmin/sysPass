@@ -1145,7 +1145,7 @@ class AccountTest extends IntegrationTestCase
             IntegrationTestCase::buildRequest(
                 'get',
                 'index.php',
-                ['r' => 'account/view/id/' . self::$faker->randomNumber(3)]
+                ['r' => 'account/view/id/' . self::$faker->randomNumber(3), 'isAjax' => 1]
             )
         );
 
@@ -2220,7 +2220,7 @@ class AccountTest extends IntegrationTestCase
      * @throws NotFoundExceptionInterface
      */
     #[Test]
-    #[BodyChecker('outputCheckerAccountContentPage')]
+    #[BodyChecker('checkViewPage')]
     public function viewDirectPageUsesAccountContentView(): void
     {
         $this->addDatabaseMapperResolver(
@@ -2742,6 +2742,7 @@ class AccountTest extends IntegrationTestCase
      */
     private function outputCheckerView(string $output): void
     {
+        $this->checkViewPage($output);
         $crawler = new Crawler($output);
         $filter = $crawler->filterXPath(
             '//div[contains(concat(" ", normalize-space(@class), " "), " data-container ")]//form[@name="frmaccount"]|//div[@class="item-actions"]//button'
@@ -2968,6 +2969,41 @@ class AccountTest extends IntegrationTestCase
         self::assertCount(0, $crawler->filterXPath('//*[@id="box-upload-files"]'));
         self::assertCount(0, $crawler->filterXPath('//*[@id="drop-account-files"]'));
         self::assertCount(0, $crawler->filterXPath('//*[@id="fileUploadForm"]'));
+    }
+
+    #[Test]
+    #[BodyChecker('checkViewFragment')]
+    public function viewFragment(): void
+    {
+        $this->runAccountRouteWithFiles('account/viewFragment/100', true);
+    }
+
+    private function checkViewPage(string $output): void
+    {
+        $content = (new Crawler($output))->filterXPath('//*[@id="content" and @data-page="account-view"]');
+        self::assertCount(1, $content);
+        $this->checkViewRoot($content);
+    }
+
+    private function checkViewFragment(string $output): void
+    {
+        $response = json_decode($output, true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('OK', $response['status']);
+        self::assertSame(['renderedMarkup'], array_keys($response['data']));
+        $markup = $response['data']['renderedMarkup'];
+        self::assertStringNotContainsString('id="content"', $markup);
+        $content = (new Crawler('<main>' . $markup . '</main>'))->filterXPath('//main');
+        $this->checkViewRoot($content);
+        self::assertCount(1, $content->filterXPath('.//*[@id="list-account-files" and @data-action-route="accountFile/list" and @data-item-id="100"]'));
+        self::assertCount(1, $content->filterXPath('.//*[@data-onclick="account/viewPass" and @data-action-route="account/viewPass"]'));
+    }
+
+    private function checkViewRoot(Crawler $content): void
+    {
+        self::assertSame(1, $content->getNode(0)->childElementCount);
+        self::assertSame('account-view', $content->getNode(0)->firstElementChild->getAttribute('data-sp-view'));
+        self::assertCount(1, $content->filterXPath('.//form[@id="frmAccount" and @data-onsubmit="account/save" and @data-action-route=""]'));
+        self::assertCount(1, $content->filterXPath('.//*[@data-sp-view]'));
     }
 
     #[Test]

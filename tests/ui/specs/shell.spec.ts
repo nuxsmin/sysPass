@@ -342,7 +342,7 @@ test('account edit loads by direct full-page URL with file and linked-account ac
 test('account contracts require file-list and linked-account actions in both navigation modes', () => {
   for (const mode of ['in-shell', 'direct'] as AccountNavigationMode[]) {
     expect(accountViewContract({ mode, ...ACCOUNT_PAGE_OPTIONS }).actions.map((action) => action.route)).toEqual([
-      'account/view',
+      mode === 'direct' ? 'account/view' : 'account/viewFragment',
       'accountFile/list',
       'items/accountsUser',
     ]);

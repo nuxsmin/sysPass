@@ -57,6 +57,7 @@ final class SessionTimeoutTest extends IntegrationTestCase
         return [
             'index' => ['index/index'],
             'account/index' => ['account/index'],
+            'account/viewFragment' => ['account/viewFragment/1'],
             'account/view' => ['account/view/1'],
             'configManager/index' => ['configManager/index'],
             'items/notifications' => ['items/notifications'],
@@ -71,6 +72,7 @@ final class SessionTimeoutTest extends IntegrationTestCase
         return [
             'index' => ['index/index'],
             'account/index' => ['account/index'],
+            'account/viewFragment' => ['account/viewFragment/1'],
             'configManager/index' => ['configManager/index'],
             'items/notifications' => ['items/notifications'],
         ];

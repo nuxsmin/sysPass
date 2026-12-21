@@ -1546,8 +1546,13 @@ sysPass.Triggers = function (log) {
                 const $content = $("#content");
                 const page = $content.data('page');
 
-                if (page === "search") {
-                    sysPass.viewBinders.mount($content[0]);
+                if (page === "search" || page === "account-view") {
+                    const expected = page === "search" ? "account-search" : page;
+                    if (!sysPass.viewBinders.mount($content[0], expected)) {
+                        sysPassApp.msg.error(sysPassApp.config.LANG[1]);
+                    }
+                } else if ($content.find("[data-sp-view]").length) {
+                    sysPassApp.msg.error(sysPassApp.config.LANG[1]);
                 } else {
                     views.common($content);
                     if (page !== "" && typeof views[page] === "function") {

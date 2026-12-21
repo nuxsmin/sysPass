@@ -34,6 +34,20 @@ sysPass.Requests = function (sysPassApp) {
         return response;
     };
     let loggingOut = false;
+    let navigation = 0;
+
+    function readAccountFragment(response, xhr, expectedUrl, id) {
+        if (!xhr?.responseURL || xhr.status !== 200 || !/^application\/json(?:;|$)/i.test(xhr.getResponseHeader("Content-Type"))) {
+            return null;
+        }
+        const target = new URL(xhr.responseURL);
+        if (target.origin !== location.origin || target.pathname !== expectedUrl.pathname
+            || target.searchParams.getAll("r").length !== 1
+            || target.searchParams.get("r") !== "account/viewFragment/" + id) {
+            return null;
+        }
+        return sysPass.viewBinders.accountFragment(response, id);
+    }
 
     /**
      * Historial de consultas AJAX
@@ -229,9 +243,21 @@ sysPass.Requests = function (sysPassApp) {
             headers = {"X-CSRF": sysPassApp.config.CSRF};
         }
 
+        const current = opts.navigation ? ++navigation : navigation;
+        const stale = () => opts.navigation && current !== navigation;
+        const url = getUrl(opts.url);
+        const fragment = opts.fragmentAccountId !== undefined;
+        const expected = fragment ? new URL(url, location.href) : null;
+        if (fragment && (expected.origin !== location.origin
+            || expected.searchParams.get("r") !== "account/viewFragment/" + opts.fragmentAccountId)) {
+            sysPassApp.msg.error(sysPassApp.config.LANG[1]);
+            return getNoopPromise();
+        }
+        let transport;
         return $.ajax({
+            ...(fragment ? {xhr: () => (transport = new XMLHttpRequest())} : {}),
             dataType: opts.type,
-            url: getUrl(opts.url),
+            url,
             method: opts.method,
             async: opts.async,
             data: opts.data,
@@ -256,8 +282,19 @@ sysPass.Requests = function (sysPassApp) {
                     return true;
                 }
 
-                if (typeof opts.beforeApply === "function" && !opts.beforeApply()) {
+                if (stale() || (typeof opts.beforeApply === "function" && !opts.beforeApply())) {
                     return;
+                }
+
+                if (fragment) {
+                    const root = readAccountFragment(response, transport, expected, opts.fragmentAccountId);
+                    if (!root) {
+                        const message = response?.status === "ERROR" && typeof response.description === "string"
+                            ? response.description : sysPassApp.config.LANG[1];
+                        sysPassApp.msg.error(message, {escapeHtml: true});
+                        return;
+                    }
+                    response = root;
                 }
 
                 // Añadir entrada al historial
@@ -274,7 +311,7 @@ sysPass.Requests = function (sysPassApp) {
                     return;
                 }
 
-                if (loggingOut || textStatus === "abort") {
+                if (loggingOut || stale() || textStatus === "abort") {
                     return;
                 }
 

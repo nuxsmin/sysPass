@@ -90,7 +90,7 @@ for (const mode of ['light', 'dark'] as const) {
         await page.keyboard.press('Tab');
         await expect(details).toBeFocused();
         expect(await details.evaluate(node => node.matches(':focus-visible') && getComputedStyle(node).outlineStyle !== 'none')).toBe(true);
-        const navigated = page.waitForResponse(response => exactRoute(response.url()) === `account/view/${childId}`);
+        const navigated = page.waitForResponse(response => exactRoute(response.url()) === `account/viewFragment/${childId}`);
         await page.keyboard.press('Enter');
         expect((await navigated).status()).toBe(200);
         await expect(page.locator('#password-source-account')).toHaveText(FIXTURE.names.parentAccount);
@@ -104,7 +104,7 @@ for (const mode of ['light', 'dark'] as const) {
         await openSeededShell(page, tracker, session);
         const source = page.locator('#search-rows .account-label', { hasText: FIXTURE.names.parentAccount })
           .locator('[data-onclick="account/view"]').first();
-        const viewed = page.waitForResponse(response => exactRoute(response.url()) === `account/view/${sourceId}`);
+        const viewed = page.waitForResponse(response => exactRoute(response.url()) === `account/viewFragment/${sourceId}`);
         await source.click();
         expect((await viewed).status()).toBe(200);
       }
@@ -138,7 +138,7 @@ for (const mode of ['light', 'dark'] as const) {
       for (const input of [password, repeat]) {
         await expect(input).toHaveAttribute('type', 'password');
       }
-      const back = page.waitForResponse(response => exactRoute(response.url()) === `account/view/${sourceId}`);
+      const back = page.waitForResponse(response => exactRoute(response.url()) === `account/viewFragment/${sourceId}`);
       await form.getByRole('button', { name: 'Back' }).click();
       expect((await back).status()).toBe(200);
       await expect(form).toHaveCount(0);
