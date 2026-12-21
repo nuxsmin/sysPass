@@ -90,6 +90,7 @@ final class UserSettingsManagerTest extends IntegrationTestCase
         self::assertStringNotContainsString('id="content"', $markup);
         $crawler = new Crawler('<main>' . $markup . '</main>');
         self::assertCount(1, $crawler->filterXPath('//main/*[@data-sp-view="user-settings" and last()=1]'));
+        self::assertSame('User preferences', $crawler->filterXPath('//main/*')->attr('data-screen-title'));
         $this->checkPreferences($crawler);
     }
 

@@ -115,6 +115,7 @@ function setup(options) {
     };
 
     globalThis.document = {
+        title: "sysPass :: Password Manager",
         createTextNode: (textContent) => ({textContent}),
         createElement: function (tagName) {
             const attrs = {};
@@ -442,6 +443,35 @@ test("in-shell navigation dispatches only the corresponding Fragment and keeps t
         assert.deepEqual(opts.fragment, {route, view, id});
         assert.equal(record.getUrlCalls.at(-1).data.isAjax, undefined);
     }
+});
+
+test("shell titles use only the installed screen's localized label and original brand", t => {
+    const {actions, record, content} = setup();
+    const brand = document.title;
+    const root = {dataset: {screenTitle: "Detalles de cuenta"}, textContent: "Example record", contains: () => true};
+    globalThis.sysPass.viewBinders = {install: (_, next) => next === root, unmount() {}};
+    t.after(() => delete globalThis.sysPass.viewBinders);
+    content[0] = {firstElementChild: root};
+    actions.getContent({r: ["account/view", 42]});
+    const showAccount = record.calls.at(-1).callback;
+    assert.equal(document.title, brand);
+    showAccount(root);
+    assert.equal(document.title, "Detalles de cuenta – " + brand);
+
+    actions.getContent({r: "userSettingsManager/index"}, null, {refreshPanel() {}});
+    record.calls.at(-1).callback({});
+    assert.equal(document.title, "Detalles de cuenta – " + brand);
+
+    actions.getContent({r: "configManager/index"});
+    content[0].firstElementChild = {dataset: {screenTitle: "Configuración"}};
+    record.calls.at(-1).callback("<div></div>");
+    assert.equal(document.title, "Configuración – " + brand);
+    showAccount(null);
+    assert.equal(document.title, "Configuración – " + brand);
+
+    content[0].firstElementChild = {dataset: {}, textContent: "Example record"};
+    record.calls.at(-1).callback("<div></div>");
+    assert.equal(document.title, brand);
 });
 
 test("Fragment navigation hands off focus only after installation and respects targeted focus", t => {

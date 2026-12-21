@@ -308,6 +308,26 @@ test("a declined view response leaves the current content and history in place",
     assert.deepEqual(ctx.record.contentHtml, []);
 });
 
+test("stale HTML completion hides loading without refocusing the newer screen", () => {
+    const {requests, record} = setupRequests();
+    const navigate = () => {
+        const opts = requests.getRequestOpts();
+        opts.type = "html";
+        opts.navigation = true;
+        opts.useLoading = true;
+        requests.getActionCall(opts, () => {});
+        return record.ajaxCalls.at(-1).config;
+    };
+    const older = navigate();
+    const newer = navigate();
+    newer.success("<section>Current</section>");
+    newer.complete({});
+    older.success("<section>Old</section>");
+    older.complete({});
+    assert.equal(record.loadingHide, 2);
+    assert.equal(record.themeComplete, 1);
+});
+
 test("HTML completion can preserve focus during a panel refresh", function () {
     const {requests, record, sysPassApp} = setupRequests();
     const focusOptions = [];

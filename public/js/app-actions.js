@@ -31,6 +31,8 @@ sysPass.Actions = function (log) {
 
     Object.freeze(ajaxUrl);
 
+    const applicationTitle = document.title;
+
     // Links, tab metadata and nextAction retain canonical Page routes.
     const fragments = new Map([
         ["account/index", "account-search"],
@@ -103,6 +105,10 @@ sysPass.Actions = function (log) {
                     views[view]();
                 }
             }
+
+            // Screen labels come from the template, never from record text or request parameters.
+            const label = $content[0]?.firstElementChild?.dataset.screenTitle;
+            document.title = label ? `${label} – ${applicationTitle}` : applicationTitle;
 
             if (focusAfterRender?.()) {
                 opts.preserveFocus = true;

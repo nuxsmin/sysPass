@@ -3030,6 +3030,7 @@ class AccountTest extends IntegrationTestCase
         }
         self::assertSame(1, $content->getNode(0)->childElementCount);
         self::assertSame($this->expectedView, $content->getNode(0)->firstElementChild->getAttribute('data-sp-view'));
+        self::assertNotSame('', $content->getNode(0)->firstElementChild->getAttribute('data-screen-title'));
         self::assertCount(1, $content->filterXPath('.//form[@data-onsubmit and @data-action-route="' . $this->expectedDispatch . '"]'));
     }
 
@@ -3064,6 +3065,7 @@ class AccountTest extends IntegrationTestCase
     {
         self::assertSame(1, $content->getNode(0)->childElementCount);
         self::assertSame('account-view', $content->getNode(0)->firstElementChild->getAttribute('data-sp-view'));
+        self::assertSame('Account Details', $content->getNode(0)->firstElementChild->getAttribute('data-screen-title'));
         self::assertCount(1, $content->filterXPath('.//form[@id="frmAccount" and @data-onsubmit="account/save" and @data-action-route=""]'));
         self::assertCount(1, $content->filterXPath('.//*[@data-sp-view]'));
     }

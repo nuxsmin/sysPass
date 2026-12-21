@@ -357,7 +357,7 @@ sysPass.Requests = function (sysPassApp) {
                     sysPassApp.theme.loading.hide();
                 }
 
-                if (loggingOut) {
+                if (loggingOut || stale()) {
                     return;
                 }
 

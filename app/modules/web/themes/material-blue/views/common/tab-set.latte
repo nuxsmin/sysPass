@@ -2,7 +2,8 @@
 {if !$tabs}
     <p>{=__('No sections available')}</p>
 {else}
-    <div id="{$id}" class="mdl-tabs is-upgraded{$className}" data-tab-set{if $settingsView} data-sp-view="user-settings"{/if}>
+    <div id="{$id}" class="mdl-tabs is-upgraded{$className}" data-tab-set{if $settingsView} data-sp-view="user-settings"{/if}
+         data-screen-title="{=__($label)}">
         <div class="mdl-tabs__tab-bar" role="tablist" data-tab-list aria-label="{=__($label)}">
             {foreach $tabs as $index => $tab}
                 <a id="{$id}-tab-{$index}" href="#{$id}-panel-{$index}" role="tab"
