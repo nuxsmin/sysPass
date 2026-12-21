@@ -793,7 +793,9 @@ authenticated contracts are in `tests/ui/src/contracts.ts` and
 
 Run the focused account lifecycle and fault checks separately with
 `TESTS_UI_ENABLED=true SP_UI_SPECS=accountView.lifecycle.spec.ts ./scripts/ui-smoke.sh`.
-They repeat mounting, exercise reveal dismissal and replacement, and confirm
+They check keyboard focus from Search to New Account and Account Details,
+including Back from Copy Account and the password editor. They also repeat mounting,
+exercise reveal dismissal and replacement, and confirm
 that removing a binder marker, dispatch attribute or file-list load fails readiness.
 
 ### Tier B

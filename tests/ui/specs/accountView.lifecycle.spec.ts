@@ -14,6 +14,67 @@ const details = {
 };
 const mounted = '#content > [data-sp-view="account-view"][data-sp-mounted="account-view"]';
 
+for (const action of ['create', 'view'] as const) {
+  test(`Enter from Search focuses Name on account ${action} and keeps it through initialization`, async ({
+    sessionPage: {page, context, session},
+  }) => {
+    const tracker = new ActionTracker(page, context);
+    try {
+      await openSeededShell(page, tracker, session);
+      const contract = action === 'create'
+        ? accountCreateContract({mode: 'in-shell', ...details})
+        : accountViewContract({mode: 'in-shell', ...details});
+      tracker.setContract(contract);
+      const trigger = action === 'create'
+        ? page.locator('#btn-search-create')
+        : page.locator(`#search-rows button[data-onclick="account/view"][data-item-id="${accountId}"]:visible`).first();
+      await trigger.focus();
+      await expect(trigger).toBeFocused();
+      const since = Date.now();
+      await page.keyboard.press('Enter');
+      const name = page.locator('#content #frmAccount input#name');
+      await expect(name).toBeVisible();
+      expect(await name.evaluate(node => node === document.activeElement)).toBe(true);
+      await tracker.waitForReady(contract, since);
+      await expect(name).toBeFocused();
+    } finally {
+      tracker.dispose();
+    }
+  });
+}
+
+for (const action of ['copy', 'editPass'] as const) {
+  test(`Back from account ${action} returns directly to its launcher in Account Details`, async ({
+    sessionPage: {page, context, session},
+  }) => {
+    const tracker = new ActionTracker(page, context);
+    try {
+      await openSeededShell(page, tracker, session);
+      // The linked child gets its password from the parent and has no password editor.
+      const sourceId = FIXTURE.ids.accounts.parent;
+      await page.locator(`#search-rows button[data-onclick="account/view"][data-item-id="${sourceId}"]:visible`).first().click();
+      const launcher = page.locator(`.item-actions [data-onclick="account/${action}"][data-item-id="${sourceId}"]`).first();
+      if (action === 'copy') await page.locator('#actions-menu-account').click();
+      await launcher.click();
+      await expect(page.locator(action === 'copy' ? '#frmAccount[data-copy-source-id]' : '#frmEditPass')).toBeVisible();
+      await page.evaluate(() => {
+        document.addEventListener('focusin', event => {
+          const target = event.target as HTMLElement;
+          if (target.matches('#frmAccount #name')) target.dataset.receivedFocus = 'true';
+        });
+      });
+      const back = Date.now();
+      await page.locator('.sp-account-page .btn-back').first().press('Enter');
+      await expect(page.locator(mounted + ' #frmAccount')).toHaveAttribute('data-item-id', String(sourceId));
+      await tracker.waitForQuiet(back);
+      await expect(launcher).toBeFocused();
+      await expect(page.locator('#frmAccount #name')).not.toHaveAttribute('data-received-focus', 'true');
+    } finally {
+      tracker.dispose();
+    }
+  });
+}
+
 test('account view mounts once, rejects invalid roots and clears reveal on dismissal and replacement', async ({
   sessionPage: { page, context, session },
 }) => {
@@ -126,6 +187,8 @@ for (const action of ['create', 'edit'] as const) {
       await openSeededShell(page, tracker, session);
       tracker.setContract(contract);
       const old = await page.locator('#content > [data-sp-mounted="account-search"]').elementHandle();
+      const trigger = page.locator('#btn-search-create');
+      await trigger.focus();
       await page.route(url => parseActionRoute(url.href) === route, async intercepted => {
         const response = await intercepted.fetch();
         const json = await response.json();
@@ -140,6 +203,7 @@ for (const action of ['create', 'edit'] as const) {
       await tracker.waitForActions([route], since, Date.now() + 5000);
       await expect(tracker.waitForReady(contract, since, Date.now() + 750)).rejects.toThrow();
       expect(await old!.evaluate(node => node.isConnected)).toBe(true);
+      await expect(trigger).toBeFocused();
       expect(tracker.actionCount('items/accountsUser', since)).toBe(0);
     } finally {
       tracker.dispose();

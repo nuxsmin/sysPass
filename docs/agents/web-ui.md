@@ -553,6 +553,12 @@ on errors. The shell delegates action clicks. Binders own local handlers,
 widgets and initial requests. Clear pending reveals and password fields on
 departure and retain the Security panel’s recovery-code departure guard.
 
+After a successful full-content Fragment navigation, keep focus assigned by
+the mounted view or by Back. Otherwise use the theme’s first visible input
+inside the new root (Name on New Account and Account Details). If it cannot
+take focus, focus the root without adding a tab stop. Panel refreshes keep
+their own focus handling. Rejected and stale responses leave focus alone.
+
 ### HTML producers and insertion points
 
 | Producer | Consumer and constraints |
