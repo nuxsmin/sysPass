@@ -444,6 +444,38 @@ test("in-shell navigation dispatches only the corresponding Fragment and keeps t
     }
 });
 
+test("Fragment navigation hands off focus only after installation and respects targeted focus", t => {
+    const {actions, record} = setup();
+    const events = [];
+    const root = {contains: element => element === root};
+    globalThis.sysPass.viewBinders = {install(_, next) {
+        events.push("install");
+        return next === root;
+    }};
+    t.after(() => delete globalThis.sysPass.viewBinders);
+    sysPassApp.util.focus = container => {
+        assert.equal(container, root);
+        document.activeElement = root;
+        events.push("focus");
+    };
+    const navigate = (options, response = root) => {
+        document.activeElement = null;
+        actions.getContent({r: ["account/view", 42]}, "account", options);
+        record.calls.at(-1).callback(response);
+        return events.splice(0);
+    };
+    assert.deepEqual(navigate(), ["install", "focus"]);
+    assert.deepEqual(navigate({afterRender: () => true}), ["install"]);
+    assert.deepEqual(navigate({afterRender: () => false}), ["install", "focus"]);
+    assert.deepEqual(navigate({afterRender: () => { document.activeElement = root; }}), ["install"]);
+    assert.deepEqual(navigate({refreshPanel: () => events.push("refresh")}), ["refresh"]);
+    assert.deepEqual(navigate({}, null), ["install"]);
+    sysPassApp.util.focus = () => {};
+    root.focus = () => events.push("root");
+    assert.deepEqual(navigate(), ["install", "root"]);
+    assert.equal(root.tabIndex, -1);
+});
+
 test("successful modification requests return to the search binder", t => {
     const button = makeElement();
     button.prop = () => {};
@@ -457,8 +489,9 @@ test("successful modification requests return to the search binder", t => {
     context.actions.account.request(form);
     context.record.calls[0].callback({status: 0, data: {nextAction: "account/index"}});
     assert.equal(context.record.calls[1].opts.url, "/index.php?r=account/indexFragment");
-    context.record.calls[1].callback("search fragment");
-    assert.deepEqual(mounted, ["search fragment"]);
+    const root = {contains: () => true};
+    context.record.calls[1].callback(root);
+    assert.deepEqual(mounted, [root]);
     assert.equal(context.content.emptied, false);
 });
 
@@ -3076,7 +3109,7 @@ test("a settings fragment arriving after the acknowledgement receives the confir
     reopened.attr("data-appearance-save", "themeMode");
     mounted.push(reopened);
     assert.equal(record.calls[1].opts.url, "/index.php?r=userSettingsManager/indexFragment");
-    record.calls[1].callback("settings rendered before the write");
+    record.calls[1].callback({contains: () => true});
 
     assert.equal(mode.value, "dark");
     assert.equal(reopened.attr("data-hash"), sysPassApp.util.hash.md5("themeMode=dark"));

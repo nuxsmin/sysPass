@@ -1423,6 +1423,11 @@ sysPass.Triggers = function (log) {
                 });
                 requests.getActionCall(opts, function (response) {
                     history.del();
+                    if (opts.fragment) {
+                        // Restore the current launcher before the Fragment chooses default focus.
+                        previous.callback(response, focusCopy || focusEditPass || null);
+                        return;
+                    }
                     previous.callback(response);
                     if (focusCopy?.() || focusEditPass?.()) {
                         opts.preserveFocus = true;

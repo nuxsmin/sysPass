@@ -79,7 +79,7 @@ sysPass.Actions = function (log) {
         opts.beforeApply = () => canApply?.() !== false && sysPassApp.triggers?.allowTotpDeparture?.() !== false;
         opts.url = sysPassApp.util.getUrl(ajaxUrl.entrypoint, data);
 
-        return sysPassApp.requests.getActionCall(opts, function (response) {
+        return sysPassApp.requests.getActionCall(opts, function (response, focusAfterRender = afterRender) {
             if (refreshPanel) {
                 refreshPanel(response);
                 return;
@@ -104,8 +104,15 @@ sysPass.Actions = function (log) {
                 }
             }
 
-            if (afterRender?.()) {
+            if (focusAfterRender?.()) {
                 opts.preserveFocus = true;
+            } else if (fragment && !response.contains(document.activeElement)) {
+                // Native views skip theme:update. Keep the usual first input within the new root.
+                sysPassApp.util.focus($(response));
+                if (!response.contains(document.activeElement)) {
+                    response.tabIndex = -1;
+                    response.focus();
+                }
             }
 
             const $mdlContent = $(".mdl-layout__content");
