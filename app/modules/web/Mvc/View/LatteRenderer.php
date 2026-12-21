@@ -210,6 +210,22 @@ final readonly class LatteRenderer
                 (string)$this->icons->getIconByName('warning')->getIcon(),
                 (string)$this->icons->getIconByName('play')->getIcon(),
             ),
+            'configManager/accounts.latte' => $this->configViews()->accounts(
+                $this->backAction('btnBack-accounts'),
+                $get('showWiki') ? $this->render('configManager', 'wiki') : null,
+            ),
+            'configManager/ldap.latte' => $this->configViews()->ldap(
+                $this->backAction('btnBack-ldap'),
+            ),
+            'configManager/backup.latte' => $this->configViews()->backup(
+                $this->backAction('btnBack-backup'),
+            ),
+            'configManager/encryption.latte' => $this->configViews()->encryption(
+                $this->backAction('btnBack-encryption'),
+            ),
+            'configManager/import.latte' => $this->configViews()->import(
+                $this->backAction('btnBack-import'),
+            ),
             default => throw new \LogicException('Missing view model for ' . basename($file)),
         };
 
@@ -380,6 +396,24 @@ final readonly class LatteRenderer
             $this->partial('error-list'),
             $languages,
             (string)$this->icons->getIconByName('play')->getIcon(),
+        );
+    }
+
+    private function configViews(): ConfigManager\ConfigViewFactory
+    {
+        return new ConfigManager\ConfigViewFactory(
+            $this->vars,
+            $this->vars->get('configData'),
+            $this->vars->get('ui'),
+        );
+    }
+
+    private function backAction(?string $id = null): Html
+    {
+        return $this->component(
+            'back-action',
+            new ConfigManager\BackActionViewModel((string)$this->icons->getIconByName('back')->getIcon(), $id),
+            'configManager',
         );
     }
 

@@ -17,18 +17,13 @@ final class LegacyTemplateAllowlistTest extends TestCase
 {
     // ADR-0011: only remove migrated paths. Delete this test with the last legacy template (#2111).
     private const ALLOWLIST = [
-        'views/configManager/accounts.inc',
         'views/configManager/back-action.inc',
-        'views/configManager/backup.inc',
-        'views/configManager/encryption.inc',
         'views/configManager/general-auth.inc',
         'views/configManager/general-events.inc',
         'views/configManager/general-proxy.inc',
         'views/configManager/general-site.inc',
         'views/configManager/general.inc',
-        'views/configManager/import.inc',
         'views/configManager/info.inc',
-        'views/configManager/ldap.inc',
         'views/configManager/mail.inc',
         'views/configManager/wiki.inc',
     ];

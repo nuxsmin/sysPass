@@ -54,6 +54,9 @@ final readonly class TemplateResolver implements TemplateResolverInterface
             'account' => '.latte',
             'wiki' => '.latte',
             'install', 'upgrade' => '.latte',
+            'configManager' => in_array($name, [
+                'accounts', 'ldap', 'backup', 'encryption', 'import', 'back-action',
+            ], true) ? '.latte' : '.inc',
             default => '.inc',
         };
         $template = implode(

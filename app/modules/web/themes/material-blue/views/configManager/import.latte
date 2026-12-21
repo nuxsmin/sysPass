@@ -1,0 +1,165 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div class="sp-cfg sp-cfg--default" id="config-import">
+
+    <section class="sp-cfg-section sp-config-import" id="config-import-workflow" aria-labelledby="config-import-title">
+        <div class="sp-cfg-section__header">
+            <h2 id="config-import-title" class="sp-cfg-section__title"><i class="material-icons sp-cfg-icon" aria-hidden="true">file_upload</i>{=__('Import accounts')}</h2>
+            <div class="sp-help">
+                <button type="button" class="sp-help__trigger" aria-expanded="false"
+                      aria-controls="config-import-workflow-help-popover"
+                      aria-label="{=__('Help')} – {=__('Import accounts')}"
+                      data-help-trigger>
+                    <i class="material-icons" aria-hidden="true">help_outline</i>
+                </button>
+                <div id="config-import-workflow-help-popover" class="sp-help__popover" popover="manual" data-help-popover hidden>
+                    <p>{=__('Allows to import Accounts, Categories and Clients from XML or CSV files.')}</p>
+                    <p>{=__('Supported XML file formats are: sysPass, KeePass and KeePassX')}</p>
+                    <p>{=__('Configure the options, select your files, then choose Import accounts.')}</p>
+                    <p>{=__('For KeePass or KeePassX files, client name will be KeePass or KeePassX and category name like groups name.')}</p>
+                    <p>{=__('The CSV import file requires the following format:')}</p>
+                    <ul>
+                        <li><code>{=__('"account_name";"client";"category";"url";"user";"password";"notes"')}</code></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <p class="sp-cfg-section__intro">{=__('In all cases, if the client or category do not exist they will be created automatically.')}</p>
+
+        <section class="sp-import-section" aria-labelledby="import-assignment-title">
+            <h3 id="import-assignment-title">{=__('Account assignment')}</h3>
+            <table class="data tblConfig" role="presentation">
+                <tr>
+                    <td class="descField">
+                        <label for="import_defaultuser">{$defaultUserLabel}</label>
+                        <div class="sp-help">
+                            <button type="button" class="sp-help__trigger" aria-expanded="false"
+                                  aria-controls="import_defaultuser-help"
+                                  aria-label="{=__('Help')} – {$defaultUserLabel}"
+                                  data-help-trigger>
+                                <i class="material-icons" aria-hidden="true">help_outline</i>
+                            </button>
+                            <div id="import_defaultuser-help" class="sp-help__popover" popover="manual" data-help-popover hidden>
+                                <p>{=__('Sets the default user for the accounts imported.')}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="valField">
+                        <select id="import_defaultuser" name="import_defaultuser" class="select-box sel-chosen-user" aria-describedby="import_defaultuser-help" required>
+                            <option value="">{=__('Select User')}</option>
+                            {foreach $users as $item}
+                                <option value="{$item['id']}"{if $item['selected']} selected{/if}>{$item['name']}</option>
+                            {/foreach}
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="descField">
+                        <label for="import_defaultgroup">{$defaultGroupLabel}</label>
+                        <div class="sp-help">
+                            <button type="button" class="sp-help__trigger" aria-expanded="false"
+                                  aria-controls="import_defaultgroup-help"
+                                  aria-label="{=__('Help')} – {$defaultGroupLabel}"
+                                  data-help-trigger>
+                                <i class="material-icons" aria-hidden="true">help_outline</i>
+                            </button>
+                            <div id="import_defaultgroup-help" class="sp-help__popover" popover="manual" data-help-popover hidden>
+                                <p>{=__('Sets the default group for the accounts imported.')}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="valField">
+                        <select id="import_defaultgroup" name="import_defaultgroup" class="select-box sel-chosen-usergroup" aria-describedby="import_defaultgroup-help" required>
+                            <option value="">{=__('Select Group')}</option>
+                            {foreach $userGroups as $item}
+                                <option value="{$item['id']}"{if $item['selected']} selected{/if}>{$item['name']}</option>
+                            {/foreach}
+                        </select>
+                    </td>
+                </tr>
+            </table>
+        </section>
+
+        <section class="sp-import-section" aria-labelledby="import-options-title">
+            <h3 id="import-options-title">{=__('Import format and options')}</h3>
+            <p>{=__('The file format is detected during import. Use the options that apply to your files.')}</p>
+            <h4>CSV</h4>
+            <table class="data tblConfig" role="presentation">
+                <tr>
+                    <td class="descField">
+                        <label for="csvDelimiter">{=__('CSV delimiter')}</label>
+                        <div class="sp-help">
+                            <button type="button" class="sp-help__trigger" aria-expanded="false"
+                                  aria-controls="csvDelimiter-help"
+                                  aria-label="{=__('Help')} – {=__('CSV delimiter')}"
+                                  data-help-trigger>
+                                <i class="material-icons" aria-hidden="true">help_outline</i>
+                            </button>
+                            <div id="csvDelimiter-help" class="sp-help__popover" popover="manual" data-help-popover hidden>
+                                <p>{=__('It\'s only needed for CSV files.')}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="valField">
+                        <div class="mdl-textfield mdl-js-textfield sp-import-delimiter">
+                            <input id="csvDelimiter" name="csvDelimiter" type="text" class="mdl-textfield__input" aria-describedby="csvDelimiter-help" maxlength="1" value=";"/>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+            <h4>XML</h4>
+            <table class="data tblConfig" role="presentation">
+                <tr>
+                    <td class="descField">
+                        <label for="importPwd">{$importPasswordLabel}</label>
+                    </td>
+                    <td class="valField">
+                        <div class="sp-import-password">
+                            <div class="mdl-textfield mdl-js-textfield">
+                                <input id="importPwd" name="importPwd" type="password" class="mdl-textfield__input passwordfield__input-show"
+                                aria-describedby="importPwd-hint" maxlength="255"/>
+                            </div>
+                        </div>
+                        <p id="importPwd-hint" class="sp-cfg-hint">{=__('Enter the export password if one was set when the sysPass XML file was exported.')}</p>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="descField">
+                        <label for="importMasterPwd">{$masterPasswordLabel}</label>
+                    </td>
+                    <td class="valField">
+                        <div class="sp-import-password">
+                            <div class="mdl-textfield mdl-js-textfield">
+                                <input id="importMasterPwd" name="importMasterPwd" type="password" class="mdl-textfield__input passwordfield__input-show"
+                                aria-describedby="importMasterPwd-hint" maxlength="255"/>
+                            </div>
+                        </div>
+                        <p id="importMasterPwd-hint" class="sp-cfg-hint">{=__('For sysPass XML, enter the source Master Password to decrypt the account passwords. Enter it even if it matches the destination Master Password.')}</p>
+                    </td>
+                </tr>
+            </table>
+        </section>
+
+        <section class="sp-import-section" aria-labelledby="import-file-title">
+            <h3 id="import-file-title">{=__('Import file')}</h3>
+            <p id="import-file-hint">{=__('Choose or drop up to five CSV or XML files.')}</p>
+            <button id="drop-import-files" type="button" class="sp-import-picker" aria-describedby="import-file-hint" data-action-route="configImport/import">
+                <i class="material-icons" aria-hidden="true">file_upload</i>
+                <span data-import-picker-label data-browse="{=__('Browse files')}" data-replace="{=__('Replace files')}">{=__('Browse files')}</span>
+            </button>
+            <form method="post" enctype="multipart/form-data" name="upload_form" id="fileUploadForm">
+                <input id="inFile" type="file" name="inFile" multiple aria-label="{=__('Import file')}"/>
+            </form>
+            <div role="status">
+                <ul id="import-selection" aria-label="{=__('Selected files')}"></ul>
+                <p id="import-assignment-required" hidden>{=__('Select a default user and group to continue.')}</p>
+            </div>
+            <button id="start-import" type="button" class="mdl-button mdl-js-button sp-btn-primary" disabled>
+                {=__('Import accounts')}
+            </button>
+            <p id="import-progress" role="status" tabindex="-1" data-pending="{=__('Uploading files and importing accounts…')}"></p>
+            <ul id="import-results" role="log" tabindex="-1" aria-label="{=__('Import results')}"
+                  data-unconfirmed="{=__('The import result could not be confirmed. Check the event log before trying again.')}"></ul>
+        </section>
+        {$backAction}
+    </section>
+</div>
