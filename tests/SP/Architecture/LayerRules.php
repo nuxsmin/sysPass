@@ -1,4 +1,5 @@
 <?php
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 
 declare(strict_types=1);
 
@@ -11,6 +12,8 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\GroupUse;
 use PhpParser\Node\Stmt\Use_;
 use PhpParser\NodeFinder;
+use PhpParser\NodeTraverser;
+use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\ParserFactory;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -30,6 +33,7 @@ final class LayerRules
     public const LIB_MODULES = 'lib-modules';
     public const DOMAIN_APPLICATION = 'domain-application';
     public const DOMAIN_PRESENTATION_CALLS = 'domain-presentation-calls';
+    public const DOMAIN_MARKUP_CALLS = 'domain-markup-calls';
     public const CORE_INFRASTRUCTURE = 'core-infrastructure';
 
     public const RULES = [
@@ -40,10 +44,19 @@ final class LayerRules
         self::LIB_MODULES,
         self::DOMAIN_APPLICATION,
         self::DOMAIN_PRESENTATION_CALLS,
+        self::DOMAIN_MARKUP_CALLS,
         self::CORE_INFRASTRUCTURE,
     ];
 
     private const COMPOSITION_ROOT = 'lib/SP/Core/Definitions/';
+
+    private const DOMAIN_FUNCTIONS = [
+        self::DOMAIN_PRESENTATION_CALLS => ['__', 'processException'],
+        self::DOMAIN_MARKUP_CALLS => [
+            'htmlspecialchars', 'htmlentities', 'nl2br', 'strip_tags',
+            'highlight_string', 'highlight_file', 'show_source',
+        ],
+    ];
 
     private const OUTER_LAYER_PREFIXES = [
         'SP\\Core\\',
@@ -103,7 +116,6 @@ final class LayerRules
 
             $imports = self::imports($statements);
             $aliases = self::importAliases($statements);
-            $calls = self::functionCalls($statements);
             $staticCalls = self::staticCalls($statements, $aliases);
 
             foreach ($imports as $import) {
@@ -115,26 +127,14 @@ final class LayerRules
             }
 
             if ($layer === 'domain') {
-                $presentationCalls = [];
-
-                foreach ($calls as $call) {
-                    // __u() is the gettext extraction marker: it returns the untranslated
-                    // key and performs no translation, so it is not a presentation call.
-                    foreach (['__', 'processException'] as $function) {
-                        if (self::isCall($call, $function)) {
-                            $presentationCalls[$function] = ($presentationCalls[$function] ?? 0) + 1;
-                            break;
+                $counts = array_count_values(self::functionCalls($statements));
+                foreach (self::DOMAIN_FUNCTIONS as $rule => $functions) {
+                    foreach ($functions as $function) {
+                        $count = $counts[strtolower($function)] ?? 0;
+                        if ($count > 0) {
+                            $violations[$rule][] = sprintf('%s => %s() x%d', $relativePath, $function, $count);
                         }
                     }
-                }
-
-                foreach ($presentationCalls as $function => $count) {
-                    $violations[self::DOMAIN_PRESENTATION_CALLS][] = sprintf(
-                        '%s => %s() x%d',
-                        $relativePath,
-                        $function,
-                        $count
-                    );
                 }
             }
         }
@@ -283,25 +283,22 @@ final class LayerRules
     }
 
     /**
-     * @param list<Use_|GroupUse> $statements
+     * @param list<\PhpParser\Node\Stmt> $statements
      * @return list<string>
      */
     private static function functionCalls(array $statements): array
     {
         $calls = [];
+        // Resolve function aliases after checking imports and static calls.
+        $statements = (new NodeTraverser(new NameResolver()))->traverse($statements);
 
         foreach ((new NodeFinder())->findInstanceOf($statements, FuncCall::class) as $call) {
             if ($call->name instanceof Name) {
-                $calls[] = $call->name->toString();
+                $calls[] = strtolower($call->name->getLast());
             }
         }
 
         return $calls;
-    }
-
-    private static function isCall(string $call, string $function): bool
-    {
-        return $call === $function || str_ends_with($call, '\\' . $function);
     }
 
     /**

@@ -1,4 +1,5 @@
 <?php
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 
 declare(strict_types=1);
 
@@ -191,6 +192,33 @@ PHP
             'app/modules/web/Foo.php => SP\Domain\Tag\Services\Tag::build()',
             $violations
         );
+    }
+
+    #[Test]
+    public function testDomainMarkupCallsIncludeHelpersAndFunctionAliases(): void
+    {
+        file_put_contents($this->root . '/lib/SP/Domain/Html.php', <<<'PHP'
+<?php
+namespace SP\Domain;
+
+use function htmlspecialchars as escape;
+
+echo \NL2BR(escape(strip_tags($text)));
+echo htmlspecialchars($text);
+echo htmlentities($text);
+Html::anchorText($text);
+$formatter->strip_tags($text);
+PHP
+        );
+        file_put_contents($this->root . '/app/modules/web/View.php', '<?php echo nl2br($text);');
+
+        self::assertContains('domain-markup-calls', LayerRules::RULES);
+        self::assertSame([
+            'lib/SP/Domain/Html.php => htmlentities() x1',
+            'lib/SP/Domain/Html.php => htmlspecialchars() x2',
+            'lib/SP/Domain/Html.php => nl2br() x1',
+            'lib/SP/Domain/Html.php => strip_tags() x1',
+        ], LayerRules::collect($this->root)['domain-markup-calls']);
     }
 
     #[Test]

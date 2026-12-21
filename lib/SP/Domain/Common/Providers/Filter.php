@@ -25,6 +25,8 @@ declare(strict_types=1);
 
 namespace SP\Domain\Common\Providers;
 
+use SP\LegacyTextCodec;
+
 /**
  * Class Filter
  */
@@ -75,7 +77,7 @@ final class Filter
 
     public static function getString(?string $value): string
     {
-        return htmlspecialchars(trim($value), ENT_NOQUOTES | ENT_SUBSTITUTE | ENT_HTML401);
+        return LegacyTextCodec::encodeInput(trim($value));
     }
 
     public static function getRaw(string $value): string

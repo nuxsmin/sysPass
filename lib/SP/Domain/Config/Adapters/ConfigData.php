@@ -34,6 +34,7 @@ use SP\Domain\Common\Adapters\Serde;
 use SP\Domain\Common\Providers\Version;
 use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Core\UI\AppearanceMode;
+use SP\LegacyTextCodec;
 
 /**
  * Class ConfigData
@@ -1247,12 +1248,12 @@ final class ConfigData extends DataCollection implements ConfigDataInterface
     {
         $filter = $this->get(ConfigDataInterface::LDAP_FILTER_USER_OBJECT);
 
-        return $filter === null ? null : htmlspecialchars_decode((string)$filter, ENT_NOQUOTES);
+        return $filter === null ? null : LegacyTextCodec::decodeLdapFilter((string)$filter);
     }
 
     public function setLdapFilterUserObject(?string $filter): ConfigDataInterface
     {
-        $this->set(ConfigDataInterface::LDAP_FILTER_USER_OBJECT, self::encodeLdapFilterForStorage($filter));
+        $this->set(ConfigDataInterface::LDAP_FILTER_USER_OBJECT, LegacyTextCodec::encodeLdapFilter($filter));
 
         return $this;
     }
@@ -1261,20 +1262,14 @@ final class ConfigData extends DataCollection implements ConfigDataInterface
     {
         $filter = $this->get(ConfigDataInterface::LDAP_FILTER_GROUP_OBJECT);
 
-        return $filter === null ? null : htmlspecialchars_decode((string)$filter, ENT_NOQUOTES);
+        return $filter === null ? null : LegacyTextCodec::decodeLdapFilter((string)$filter);
     }
 
     public function setLdapFilterGroupObject(?string $filter): ConfigDataInterface
     {
-        $this->set(ConfigDataInterface::LDAP_FILTER_GROUP_OBJECT, self::encodeLdapFilterForStorage($filter));
+        $this->set(ConfigDataInterface::LDAP_FILTER_GROUP_OBJECT, LegacyTextCodec::encodeLdapFilter($filter));
 
         return $this;
-    }
-
-    private static function encodeLdapFilterForStorage(?string $filter): ?string
-    {
-        // Preserve the encoding used by existing XML files and config caches.
-        return $filter === null ? null : htmlspecialchars($filter, ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8');
     }
 
     public function getLdapFilterUserAttributes(): array
