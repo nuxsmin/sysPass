@@ -1,3 +1,5 @@
+<!-- Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org -->
+
 # sysPass
 
 sysPass is a self-hosted password manager. Web, JSON-RPC and CLI requests are driving adapters over a Domain core, and this glossary fixes the vocabulary of that architecture, the password vault and its tests.
@@ -153,7 +155,7 @@ The declared set of values one template is given to render. A template reads its
 _Avoid_: view bag, assigned vars, context array
 
 **View Binder**:
-The client-side behaviour attached to a rendered target: the handlers, widgets and re-initialisation a Fragment or Page needs after it enters the DOM. A Fragment names its Binder so the mapping exists once.
+The client-side behaviour attached to a rendered target, including handlers, widgets and re-initialisation after DOM insertion. The Fragment attachment mechanism is pending #2116.
 _Avoid_: trigger, page callback, data-onclick handler
 
 **Theme**:
@@ -269,7 +271,7 @@ A Web action the browser requests as part of loading a page, returning a Page, a
 _Avoid_: API request, API call
 
 **Render Contract**:
-The DOM roots, meaningful rendered content, dispatch attributes and required Page-load Actions a page must satisfy for its load to count as successful. Each required action must be issued and completed. It covers presence, not position or styling; a dispatch attribute or View Binder name is contract, so renaming one is a breaking change.
+The DOM roots, meaningful rendered content, dispatch attributes and required Page-load Actions a page must satisfy for its load to count as successful. Each required action must be issued and completed. It covers presence, not position or styling; dispatch attributes and the selected attachment mechanism are contract, so renaming one is a breaking change.
 _Avoid_: snapshot, visual check, layout assertion
 
 **Page Readiness**:
