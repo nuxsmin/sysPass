@@ -62,8 +62,22 @@ final class LayerRules
     private const LATTE_STRINGABLE = \Latte\Runtime\HtmlStringable::class;
     private const EMAIL_HTML = \SP\Domain\Common\Providers\Html::class;
 
-    private const LATTE_PRODUCERS = [
-        'app/modules/web/Mvc/View/LatteRenderer.php',
+    private const MARKUP_CONSTRUCTORS = [
+        self::LATTE_HTML => [
+            'app/modules/web/Mvc/View/LatteRenderer.php',
+        ],
+        \SP\Modules\Web\Mvc\View\RenderedMarkup::class => [
+            'app/modules/web/Controllers/Account/CopyFragmentController.php',
+            'app/modules/web/Controllers/Account/CreateFragmentController.php',
+            'app/modules/web/Controllers/Account/DeleteFragmentController.php',
+            'app/modules/web/Controllers/Account/EditFragmentController.php',
+            'app/modules/web/Controllers/Account/EditPassFragmentController.php',
+            'app/modules/web/Controllers/Account/IndexFragmentController.php',
+            'app/modules/web/Controllers/Account/RequestAccessFragmentController.php',
+            'app/modules/web/Controllers/Account/ViewFragmentController.php',
+            'app/modules/web/Controllers/Account/ViewHistoryFragmentController.php',
+            'app/modules/web/Controllers/UserSettingsManager/IndexFragmentController.php',
+        ],
     ];
     private const EMAIL_ANCHOR_PRODUCERS = [
         'lib/SP/Domain/Notification/Services/Mail.php',
@@ -144,7 +158,7 @@ final class LayerRules
 
             // Resolve aliases after checking imports and static calls.
             $statements = (new NodeTraverser(new NameResolver()))->traverse($statements);
-            self::checkMarkupProducers($relativePath, $statements, self::LATTE_PRODUCERS, $violations);
+            self::checkMarkupProducers($relativePath, $statements, $violations);
             if ($layer === 'domain') {
                 // NameResolver leaves unused imports untouched, including grouped imports.
                 $references = $imports;
@@ -180,13 +194,11 @@ final class LayerRules
 
     /**
      * @param Node[] $statements
-     * @param list<string> $latteProducers
      * @param array<string, list<string>> $violations
      */
     private static function checkMarkupProducers(
         string $path,
         array $statements,
-        array $latteProducers,
         array &$violations
     ): void {
         $nodes = (new NodeFinder())->find(
@@ -196,11 +208,12 @@ final class LayerRules
         );
         foreach ($nodes as $node) {
             $location = "$path:{$node->getStartLine()} => ";
-            if ($node instanceof New_ && $node->class instanceof Name
-                && strcasecmp($node->class->toString(), self::LATTE_HTML) === 0
-                && !in_array($path, $latteProducers, true)
-            ) {
-                $violations[self::MARKUP_PRODUCERS][] = $location . 'new ' . self::LATTE_HTML;
+            if ($node instanceof New_ && $node->class instanceof Name) {
+                foreach (self::MARKUP_CONSTRUCTORS as $type => $producers) {
+                    if (strcasecmp($node->class->toString(), $type) === 0 && !in_array($path, $producers, true)) {
+                        $violations[self::MARKUP_PRODUCERS][] = $location . 'new ' . $type;
+                    }
+                }
             }
             if ($node instanceof StaticCall && $node->class instanceof Name && $node->name instanceof Identifier
                 && strcasecmp($node->class->toString(), self::EMAIL_HTML) === 0

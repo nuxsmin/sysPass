@@ -40,6 +40,36 @@ final class LayerRulesTest extends TestCase
     }
 
     #[Test]
+    public function testOnlyListedFragmentControllersCanProduceRenderedMarkup(): void
+    {
+        $controllers = $this->root . '/app/modules/web/Controllers/Account';
+        mkdir($controllers, 0777, true);
+        $fragment = <<<'PHP'
+<?php
+use SP\Modules\Web\Mvc\View\{RenderedMarkup as Payload};
+new Payload('example');
+PHP;
+        file_put_contents($controllers . '/ViewFragmentController.php', $fragment);
+        file_put_contents($controllers . '/OtherFragmentController.php', $fragment);
+
+        $views = $this->root . '/app/modules/web/Mvc/View';
+        mkdir($views, 0777, true);
+        file_put_contents($views . '/LatteRenderer.php', <<<'PHP'
+<?php
+new \SP\Modules\Web\Mvc\View\RenderedMarkup('example');
+new \Latte\Runtime\Html('example');
+new \Unrelated\RenderedMarkup();
+function consume(\SP\Modules\Web\Mvc\View\RenderedMarkup $value): void {}
+PHP);
+
+        self::assertSame([
+            'app/modules/web/Controllers/Account/OtherFragmentController.php:3'
+                . ' => new SP\Modules\Web\Mvc\View\RenderedMarkup',
+            'app/modules/web/Mvc/View/LatteRenderer.php:2 => new SP\Modules\Web\Mvc\View\RenderedMarkup',
+        ], LayerRules::collect($this->root)[LayerRules::MARKUP_PRODUCERS]);
+    }
+
+    #[Test]
     public function testDomainCannotReferenceLatteMarkupEvenWithoutConstructingIt(): void
     {
         file_put_contents($this->root . '/lib/SP/Domain/Import.php', <<<'PHP'

@@ -151,7 +151,7 @@ HTML carried as data in a JSON Action Response. Fragment Actions use `data.rende
 _Avoid_: Page, JSON-RPC response
 
 **Rendered Markup**:
-The Web-only [`RenderedMarkup`](app/modules/web/Mvc/View/RenderedMarkup.php) payload that serialises Fragment output as `data.renderedMarkup`. Within templates, Latte skips escaping for `Latte\Runtime\Html`. Only `LatteRenderer` may construct that type under the [markup producer rule](tests/SP/Architecture/LayerRules.php). Domain code cannot reference it. The two allowlisted email calls to `SP\Domain\Common\Providers\Html::anchorText()` return strings and confer no trust in Web templates.
+The Web-only [`RenderedMarkup`](app/modules/web/Mvc/View/RenderedMarkup.php) payload that serialises Fragment output as `data.renderedMarkup`. Only Fragment controllers listed in the [markup producer rule](tests/SP/Architecture/LayerRules.php) may construct this payload. Within templates, Latte skips escaping for `Latte\Runtime\Html`. Only `LatteRenderer` may construct that type. Domain code cannot reference it. The two allowlisted email calls to `SP\Domain\Common\Providers\Html::anchorText()` return strings and confer no trust in Web templates.
 _Avoid_: raw HTML, safe string, HTML string
 
 **View Model**:
