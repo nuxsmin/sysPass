@@ -73,7 +73,7 @@ final class ViewHistoryController extends AccountControllerBase
      * @throws UpdatedMasterPassException
      * @throws NoSuchItemException
      */
-    #[Action(ResponseType::PLAIN_TEXT)]
+    #[Action(ResponseType::HTML)]
     public function viewHistoryAction(int $id): ActionResponse
     {
         $this->accountHistoryHelper->initializeFor(AclActionsInterface::ACCOUNT_HISTORY_VIEW);

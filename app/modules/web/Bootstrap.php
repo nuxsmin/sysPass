@@ -188,7 +188,7 @@ final class Bootstrap extends BootstrapBase
                 logger('Session timeout');
             } catch (UnauthorizedPageException|UnauthorizedActionException|AccountPermissionException $e) {
                 $action = $method->getAttributes(Action::class)[0]->newInstance();
-                if (in_array($action->responseType, [ResponseType::PLAIN_TEXT, ResponseType::BINARY], true)) {
+                if (in_array($action->responseType, [ResponseType::HTML, ResponseType::BINARY], true)) {
                     $view = $this->buildInstanceFor(TemplateInterface::class);
                     ErrorUtil::showErrorInView($view, ErrorUtil::ERR_PAGE_NO_PERMISSION, false);
                     if (!$this->buildInstanceFor(RequestService::class)->isAjax()) {
@@ -331,7 +331,7 @@ final class Bootstrap extends BootstrapBase
                 $this->response->header(Header::CONTENT_TYPE->value, Header::CONTENT_TYPE_JSON->value);
                 $response->body(ActionResponse::toJson($this->translateResponse($actionResponse)));
                 break;
-            case ResponseType::PLAIN_TEXT:
+            case ResponseType::HTML:
             case ResponseType::BINARY:
                 $bodyResponse = $responseType === ResponseType::BINARY && $actionResponse->status === ResponseStatus::OK
                     ? $actionResponse

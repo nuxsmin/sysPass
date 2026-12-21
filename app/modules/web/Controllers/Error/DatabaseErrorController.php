@@ -36,7 +36,7 @@ use function SP\__;
  */
 final class DatabaseErrorController extends ErrorBase
 {
-    #[Action(ResponseType::PLAIN_TEXT)]
+    #[Action(ResponseType::HTML)]
     public function databaseErrorAction(): ActionResponse
     {
         $this->layoutHelper->getPublicLayout('error-database');

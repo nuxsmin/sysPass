@@ -35,7 +35,7 @@ use SP\Modules\Web\Util\ErrorUtil;
  */
 final class IndexController extends ControllerBase
 {
-    #[Action(ResponseType::PLAIN_TEXT)]
+    #[Action(ResponseType::HTML)]
     public function indexAction(): ActionResponse
     {
         $this->layoutHelper->getCustomLayout('request', 'password-reset-request');

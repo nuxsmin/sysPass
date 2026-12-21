@@ -62,7 +62,7 @@ final class EditController extends AccountViewBase
      * @throws UpdatedMasterPassException
      * @throws NoSuchItemException
      */
-    #[Action(ResponseType::PLAIN_TEXT)]
+    #[Action(ResponseType::HTML)]
     public function editAction(int $id): ActionResponse
     {
         $this->accountHelper->initializeFor(AclActionsInterface::ACCOUNT_EDIT);

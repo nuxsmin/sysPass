@@ -68,7 +68,7 @@ final class RequestAccessController extends AccountControllerBase
      * @throws QueryException
      * @throws UpdatedMasterPassException
      */
-    #[Action(ResponseType::PLAIN_TEXT)]
+    #[Action(ResponseType::HTML)]
     public function requestAccessAction(int $id): ActionResponse
     {
         $this->accountRequestHelper->initializeFor(AclActionsInterface::ACCOUNT_REQUEST);

@@ -53,7 +53,7 @@ final class IndexController extends AccountControllerBase
      * @throws QueryException
      * @throws SPException
      */
-    #[Action(ResponseType::PLAIN_TEXT)]
+    #[Action(ResponseType::HTML)]
     public function indexAction(): ActionResponse
     {
         $this->accountSearchHelper->getSearchBox();

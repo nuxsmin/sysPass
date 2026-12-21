@@ -45,7 +45,7 @@ final class IndexController extends ControllerBase
      * @throws SessionTimeout
      * @throws SPException
      */
-    #[Action(ResponseType::PLAIN_TEXT)]
+    #[Action(ResponseType::HTML)]
     public function indexAction(): ActionResponse
     {
         $this->checkLoggedIn();

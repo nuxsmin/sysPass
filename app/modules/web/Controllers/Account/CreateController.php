@@ -56,7 +56,7 @@ final class CreateController extends AccountViewBase
      * @throws UpdatedMasterPassException
      * @throws NoSuchItemException
      */
-    #[Action(ResponseType::PLAIN_TEXT)]
+    #[Action(ResponseType::HTML)]
     public function createAction(): ActionResponse
     {
         $this->accountHelper->initializeFor(AclActionsInterface::ACCOUNT_CREATE);

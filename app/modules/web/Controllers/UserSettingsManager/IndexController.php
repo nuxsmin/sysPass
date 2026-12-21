@@ -66,7 +66,7 @@ final class IndexController extends ControllerBase implements ExtensibleTabContr
         $this->tabsHelper = $tabsHelper;
     }
 
-    #[Action(ResponseType::PLAIN_TEXT)]
+    #[Action(ResponseType::HTML)]
     public function indexAction(): ActionResponse
     {
         return ActionResponse::ok($this->getTabs());

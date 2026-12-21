@@ -36,7 +36,7 @@ use function SP\__u;
  */
 final class IndexController extends PluginSearchBase
 {
-    #[Action(ResponseType::PLAIN_TEXT)]
+    #[Action(ResponseType::HTML)]
     public function indexAction(): ActionResponse
     {
         if (!$this->acl->checkUserAccess(AclActionsInterface::PLUGIN)) {

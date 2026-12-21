@@ -49,7 +49,7 @@ final class IndexController extends ControllerBase
         parent::__construct($webControllerHelper);
     }
 
-    #[Action(ResponseType::PLAIN_TEXT)]
+    #[Action(ResponseType::HTML)]
     public function indexAction(): ActionResponse
     {
         if ($this->configData->isInstalled()) {

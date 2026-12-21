@@ -54,7 +54,7 @@ final class LogoutController extends ControllerBase
     /**
      * Logout action
      */
-    #[Action(ResponseType::PLAIN_TEXT)]
+    #[Action(ResponseType::HTML)]
     public function logoutAction(): ActionResponse
     {
         if ($this->session->isLoggedIn() !== true) {

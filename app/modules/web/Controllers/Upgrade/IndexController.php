@@ -47,7 +47,7 @@ final class IndexController extends ControllerBase
     /**
      * @throws FileException
      */
-    #[Action(ResponseType::PLAIN_TEXT)]
+    #[Action(ResponseType::HTML)]
     public function indexAction(): ActionResponse
     {
         $this->layoutHelper->getPublicLayout('index', 'upgrade');

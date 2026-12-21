@@ -79,7 +79,7 @@ final class DeleteController extends AccountControllerBase
      * @throws UpdatedMasterPassException
      * @throws NoSuchItemException
      */
-    #[Action(ResponseType::PLAIN_TEXT)]
+    #[Action(ResponseType::HTML)]
     public function deleteAction(?int $id = null): ActionResponse
     {
         $this->accountHelper->initializeFor(AclActionsInterface::ACCOUNT_DELETE);
