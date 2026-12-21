@@ -242,11 +242,30 @@ test('replacing Edit clears its reveal, password fields, handlers and widgets be
     await page.goto('/index.php?r=account/edit/' + accountId);
     await tracker.waitForReady(edit, start);
     const old = await page.locator('#content > [data-sp-mounted="account-edit"]').elementHandle();
-    await old!.evaluate(node => {
+    const fields = await old!.evaluateHandle(node => {
       for (const field of Array.from(node.querySelectorAll<HTMLInputElement>('input[type=password]'))) {
         field.value = 'synthetic';
         field.dispatchEvent(new Event('input'));
       }
+      // Model prefilled custom fields independently of the seeded account's configuration.
+      const form = node.querySelector('#frmAccount')!;
+      const field = (type: string, className = '') => {
+        const input = document.createElement('input');
+        input.type = type;
+        input.className = className;
+        input.defaultValue = 'synthetic-default';
+        input.value = 'synthetic-edit';
+        form.append(input);
+        return input;
+      };
+      const masked = field('password');
+      const revealed = field('password', 'passwordfield__input');
+      revealed.type = 'text';
+      Object.assign(revealed.dataset, {pass: revealed.value, encryptedPass: 'synthetic-copy', length: '14'});
+      const readonly = field('password', 'passwordfield__input-show');
+      readonly.readOnly = true;
+      readonly.type = 'text';
+      return {sensitive: [masked, revealed, readonly], ordinary: field('text')};
     });
     await page.locator('#content [data-onclick="account/viewPass"]').first().evaluate(node => (node as HTMLElement).click());
     const dialog = page.locator('#box-popup.sp-account-password-reveal');
@@ -260,6 +279,11 @@ test('replacing Edit clears its reveal, password fields, handlers and widgets be
     });
     await tracker.waitForReady(create, since);
     expect(await retained!.evaluate(node => !node.isConnected && !node.childNodes.length)).toBe(true);
+    expect(await fields.evaluate(({sensitive, ordinary}) => ({
+      cleared: sensitive.every(input => !input.value && !input.defaultValue && !input.hasAttribute('value')
+        && !input.matches('[data-pass], [data-encrypted-pass], [data-length]')),
+      preserved: ordinary.value === 'synthetic-edit' && ordinary.defaultValue === 'synthetic-default',
+    }))).toEqual({cleared: true, preserved: true});
     expect(await old!.evaluate(node => !node.isConnected && !node.hasAttribute('data-sp-mounted')
       && !node.querySelector('select.selectized, input[data-pass], input[data-encrypted-pass]')
       && Array.from(node.querySelectorAll<HTMLInputElement>('input[type=password]')).every(field => !field.value))).toBe(true);

@@ -15,9 +15,12 @@ export function downgrade(container) {
 }
 
 export function disposeForm(root) {
-    // The theme keeps a draft while toggling input type. Clear both forms of the value.
-    for (const field of root.querySelectorAll('input[type="password"], input[data-pass], input[data-encrypted-pass]')) {
+    // Revealed passwords can be text inputs. Prefilled custom fields also retain a reset value.
+    const passwords = root.querySelectorAll('input[type="password"], input.passwordfield__input, '
+        + 'input.passwordfield__input-show, input[data-pass], input[data-encrypted-pass]');
+    for (const field of passwords) {
         field.value = "";
+        field.removeAttribute("value");
         delete field.dataset.pass;
         delete field.dataset.encryptedPass;
         delete field.dataset.length;
