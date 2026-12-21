@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "devDependencies": {
+    "@hotwired/stimulus": "3.2.2",
+    "playwright-core": "1.63.0"
+  }
+}
