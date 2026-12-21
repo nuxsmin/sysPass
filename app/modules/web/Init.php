@@ -390,6 +390,7 @@ final class Init extends HttpModuleBase
         $wasLoggedIn = $session->isLoggedIn();
         $session->invalidate();
         if ($wasLoggedIn) {
+            $this->router->response()->header('X-SysPass-Session-Ended', '1');
             SessionEndNotice::Ended->storeAfterInvalidation();
         }
 

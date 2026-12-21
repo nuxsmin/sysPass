@@ -200,11 +200,12 @@ sysPass.Requests = function (sysPassApp) {
         loggingOut = true;
         log.info("Session expired; redirecting to login");
 
-        if (sysPassApp.actions
-            && sysPassApp.actions.main
-            && typeof sysPassApp.actions.main.logout === "function"
-        ) {
-            sysPassApp.actions.main.logout(true);
+        const content = $("#content")[0];
+        try {
+            sysPass.viewBinders?.unmount(content);
+        } finally {
+            content?.replaceChildren();
+            sysPassApp.actions?.main?.logout?.(true);
         }
     };
 
@@ -311,7 +312,8 @@ sysPass.Requests = function (sysPassApp) {
                 callbackOk(normalizeResponseStatus(response));
             },
             error: function (jqXHR, textStatus) {
-                if (jqXHR && (isSessionTimeoutResponse(jqXHR.responseJSON) || isSessionTimeoutResponse(jqXHR.responseText))) {
+                if (jqXHR && ((jqXHR.status === 403 && jqXHR.getResponseHeader?.("X-SysPass-Session-Ended") === "1")
+                    || isSessionTimeoutResponse(jqXHR.responseJSON) || isSessionTimeoutResponse(jqXHR.responseText))) {
                     triggerLogout();
                     return;
                 }

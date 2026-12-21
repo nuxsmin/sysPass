@@ -189,6 +189,7 @@ function setupRequests(options) {
     };
 
     const contentEl = {
+        0: opts.content,
         html: function (value) {
             record.contentHtml.push(value);
             return this;
@@ -300,7 +301,7 @@ test("a declined view response leaves the current content and history in place",
     request.error({
         status: 403,
         responseText: "<section>Access denied</section>",
-        getResponseHeader: () => "1"
+        getResponseHeader: name => name === "X-SysPass-Access-Denied" ? "1" : null
     }, "error", "Forbidden");
     assert.equal(applied, 0);
     assert.equal(ctx.requests.history.length(), 0);
@@ -509,6 +510,41 @@ test("getActionCall preserves status normalization, history, and callback execut
 
     assert.equal(jsonReceived.status, 0);
     assert.equal(ctx.record.logoutCalls, 0);
+});
+
+test("a revoked session clears the mounted view before forced logout even on a stale Fragment", t => {
+    const events = [];
+    const content = {replaceChildren() { events.push("clear"); }};
+    const {requests, record, sysPassApp} = setupRequests({content});
+    globalThis.location = new URL("https://localhost");
+    globalThis.sysPass.viewBinders = {unmount(node) {
+        assert.equal(node, content);
+        events.push("unmount");
+    }};
+    sysPassApp.actions.main.logout = forced => events.push(forced ? "forced" : "logout");
+    t.after(() => {
+        delete globalThis.location;
+        delete globalThis.sysPass.viewBinders;
+    });
+
+    function dispatch() {
+        const route = "account/viewFragment/42";
+        const opts = Object.assign(requests.getRequestOpts(), {
+            method: "get", url: "/index.php?r=" + route, fragment: {route}, navigation: true
+        });
+        requests.getActionCall(opts, () => events.push("apply"), () => events.push("denied"));
+        return record.ajaxCalls.at(-1).config;
+    }
+
+    const denied = {status: 403, responseJSON: {status: "ERROR"}};
+    dispatch().error(denied, "error");
+    assert.deepEqual(events, ["denied"]);
+    const stale = dispatch();
+    const newer = dispatch();
+    stale.error({...denied, getResponseHeader: name => name === "X-SysPass-Session-Ended" ? "1" : null}, "error");
+    newer.success({status: "OK"});
+    assert.deepEqual(events, ["denied", "unmount", "clear", "forced"]);
+    assert.deepEqual(record.errorToasts, []);
 });
 
 test("only the expected successful same-origin Fragment reaches the binder and history", t => {

@@ -2094,6 +2094,8 @@ final class PendingWebLoginTest extends IntegrationTestCase
     #[TestWith([false, 'index/index'])]
     #[TestWith([false, 'status/checkRelease'])]
     #[TestWith([false, 'status/checkNotices'])]
+    #[TestWith([false, 'account/viewFragment/42'])]
+    #[TestWith([false, 'userSettingsManager/indexFragment'])]
     public function testAResetInvalidatesAnExistingSessionEvenAfterEnrollment(bool $pending, string $route): void
     {
         $session = $this->beginPending(PendingLoginStep::Challenge);
@@ -2122,10 +2124,17 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $state->method('resetMarker')->willReturn(null);
         $http = $this->createMock(ClientInterface::class);
         $http->expects(self::never())->method('request');
-        self::assertSame(403, $this->dispatch($route, [
+        $response = $this->dispatchResponse($route, [
             ClientInterface::class => $http,
             WebTotpRecoveryRepository::class => $state,
-        ]));
+        ]);
+        self::assertSame(403, $response->code());
+        if (str_contains($route, 'Fragment')) {
+            self::assertSame('1', $response->headers()->get('X-SysPass-Session-Ended'));
+            $body = json_decode((string)$response->body(), true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame('ERROR', $body['status']);
+            self::assertStringNotContainsString('renderedMarkup', (string)$response->body());
+        }
         session_id($oldId);
         $reopened = new Session();
         $reopened->initialize();

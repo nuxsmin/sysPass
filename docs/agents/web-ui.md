@@ -553,6 +553,11 @@ on errors. The shell delegates action clicks. Binders own local handlers,
 widgets and initial requests. Clear pending reveals and password fields on
 departure and retain the Security panel’s recovery-code departure guard.
 
+An ordinary Fragment permission denial leaves the current view mounted.
+When Web initialization invalidates a signed-in session, the 403 carries
+`X-SysPass-Session-Ended: 1`. Handle this like a timeout, even on a stale
+request. Unmount and clear the protected content before forced sign-in.
+
 After a successful full-content Fragment navigation, keep focus assigned by
 the mounted view or by Back. Otherwise use the theme’s first visible input
 inside the new root (Name on New Account and Account Details). If it cannot
