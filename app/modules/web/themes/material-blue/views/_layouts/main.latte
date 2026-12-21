@@ -49,6 +49,7 @@
 </div>
 {$dialog}
 {if !$suppressScripts}
+    <script type="application/json" id="sp-environment">{$environment}</script>
     {foreach $jsLinks as $jsLink}
         <script type="text/javascript" src="{$jsLink}"></script>
     {/foreach}

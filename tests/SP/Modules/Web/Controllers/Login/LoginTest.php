@@ -633,11 +633,18 @@ final class LoginTest extends IntegrationTestCase
 
         $buildExpectedInvalidatedContext = function () use ($userDto): SessionContext {
             $context = $this->createMock(SessionContext::class);
-            $context->method('isLoggedIn')->willReturn(true);
+            // Initialization can invalidate the session before the controller checks it.
+            $loggedIn = true;
+            $context->method('isLoggedIn')->willReturnCallback(static function () use (&$loggedIn): bool {
+                return $loggedIn;
+            });
             $context->method('getAuthCompleted')->willReturn(true);
             $context->method('getUserData')->willReturn($userDto);
             $context->method('getUserProfile')->willReturn($this->getUserProfile());
-            $context->expects(self::once())->method('setUserData')->with(null);
+            $context->expects(self::once())->method('setUserData')->with(null)
+                ->willReturnCallback(static function () use (&$loggedIn): void {
+                    $loggedIn = false;
+                });
             $context->expects(self::once())->method('setAuthCompleted')->with(false);
             $context->expects(self::once())->method('resetAppStatus');
             $context->expects(self::once())->method('resetAccountAcl');

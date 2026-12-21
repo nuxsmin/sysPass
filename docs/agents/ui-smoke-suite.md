@@ -775,8 +775,8 @@ Missing or pending actions are reported together with the observed route set.
 
 | Page/mode | Required actions and meaningful content |
 | --- | --- |
-| Anonymous login | `login/index` HTML with `#box-login`, `#frmLogin`, login fields and dispatch attributes; `bootstrap/getEnvironment` JSON with `status: OK`, `loggedin: false`, `locale: en_US`, a null CSRF token and a public key. |
-| Authenticated shell | `bootstrap/getEnvironment`, `account/index` and `items/notifications`; shell root, visible content, seeded parent/child/client/category content and a hidden overlay. |
+| Anonymous login | `login/index` HTML with `#box-login`, `#frmLogin`, login fields and dispatch attributes; embedded JSON with `loggedin: false`, `locale: en_US`, a null CSRF token and a public key. |
+| Authenticated shell | embedded environment, `account/index` and `items/notifications`; shell root, visible content, seeded parent/child/client/category content and a hidden overlay. |
 | Account view, in-shell and direct URL | `account/view` with account details; `accountFile/list` with the seeded file; `items/accountsUser` with the seeded linked-account option; account form bindings. |
 | Account create, in-shell and direct URL | `account/create` with “New Account”; `items/accountsUser` with the seeded parent option; account form bindings and empty item id. |
 | Account edit, in-shell and direct URL | `account/edit` with account details and “Edit Account”; `accountFile/list`; `items/accountsUser`; account form bindings and item id. |
@@ -811,7 +811,7 @@ admin/database credentials and submitting `install/install`.
 
 The installer must answer `status: OK` and redirect to the login page. The spec
 then authenticates as the newly created admin and requires the fresh shell
-contract: completed `bootstrap/getEnvironment`, `account/index` with the
+contract: completed embedded environment, `account/index` with the
 empty-state content and `items/notifications`, a visible shell/search content
 and no pending or failed routes. It never precreates the database, preloads the
 schema or logs in with the seeded fixture.
@@ -1185,25 +1185,23 @@ not replace Tier A.
 
 ## Boot and transport contract
 
-The current transport is `index.php?r=<controller>/<action>`. The current boot
-path is the `bootstrap/getEnvironment` JSON request issued before views bind.
-The suite asserts:
+The current transport is `index.php?r=<controller>/<action>`. Scripted Pages
+embed the environment as JSON in `#sp-environment` (#2096).
+The runner checks for the login or install form plus a valid anonymous
+environment. The separate TOTP test-server sentinel remains a server check.
 
-- `bootstrap/getEnvironment` is completed on login, install, shell and Tier B
-  pages;
-- its payload contains `status: OK` and the expected `loggedin`, `locale`,
-  `check_updates`, `check_notices`, `debug`, `csrf`, `session_timeout` and
-  `pki_key` fields;
-- the shell automatically loads `account/index` and `items/notifications`;
-- account pages load `accountFile/list` and `items/accountsUser` where
-  applicable.
+- Browser diagnostics inspect navigation responses for the embedded environment.
+  The initialized application must match the document's public key, CSRF,
+  locale and login state. The browser checks that the cookie warning is absent
+  on a first visit. Never log the payload.
+- The shell automatically loads `account/index` and `items/notifications`.
+- Account pages load `accountFile/list` and `items/accountsUser` where applicable.
+- Check sign-out using an isolated login context and installation with
+  `SP_UI_TIER=INSTALL`. Keep the seeded authenticated session for reuse and
+  SID rotation.
 
 Future transport changes must update the suite in the same change:
 
-- **#2096** removes `bootstrap/getEnvironment` and folds it into the shell
-  render. It must update boot probes, expected actions, payload assertions,
-  login/install contracts and the negative proof that missing initialization
-  fails. It also owns additional logout/install browser compatibility checks.
 - **#2097/#2098** split page and fragment routes. They must update response
   predicates, expected action routes and both in-shell/direct navigation-mode
   contracts.
@@ -1219,7 +1217,7 @@ Disabled update/notice coverage is explicit:
 
 - the fixture disables update and notice checks (`checkUpdates=false`,
   `checkNotices=false`);
-- `bootstrap/getEnvironment` returns those values and the shell/install boot
+- the embedded environment contains those values and the shell/install boot
   probes assert `check_updates: false` and `check_notices: false`;
 - the shell only calls `getUpdates`/`getNotices` when the corresponding flag is
   true, so it does not dispatch `status/checkRelease` or `status/checkNotices`

@@ -1,3 +1,4 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 import fs from 'node:fs';
 import path from 'node:path';
 import { test, expect } from '../src/session';
@@ -7,7 +8,7 @@ import { captureDesktopPair, desktopViewport } from '../src/desktop-screenshot';
 import { ADMIN_CREDENTIALS, FIXTURE } from '../src/fixture';
 import { getInstallEnvironment } from '../src/install-env';
 import { loginThroughUi } from '../src/login';
-import { ActionTracker } from '../src/readiness';
+import { readEnvironment, ActionTracker } from '../src/readiness';
 
 const INSTALL_ROUTE = 'install/index';
 const SUBMIT_ROUTE = 'install/install';
@@ -25,19 +26,6 @@ async function maybeCapture(page: import('@playwright/test').Page, name: string)
 interface InstallResponse {
   status?: string;
   description?: string;
-}
-
-interface BootPayload {
-  status?: string;
-  data?: {
-    loggedin?: boolean;
-    locale?: string;
-    csrf?: unknown;
-    pki_key?: unknown;
-    session_timeout?: number;
-    check_updates?: boolean;
-    check_notices?: boolean;
-  };
 }
 
 interface NotificationsPayload {
@@ -81,14 +69,8 @@ test('the normal browser installer page exposes the current required fields', as
       fs.writeFileSync(path.join(GALLERY_DIR, 'installer.json'), JSON.stringify({ viewport: desktopViewport, images }, null, 2) + '\n');
     }
 
-    const boot = tracker.getJson('bootstrap/getEnvironment') as BootPayload | undefined;
-
-    expect(boot?.status).toBe('OK');
-    expect(boot?.data?.loggedin).toBe(false);
-    expect(typeof boot?.data?.csrf).toBe('object');
-    expect(boot?.data?.csrf).toBeNull();
-    expect(typeof boot?.data?.pki_key).toBe('string');
-    expect((boot?.data?.pki_key as string).length).toBeGreaterThan(0);
+    const boot = await readEnvironment(page);
+    expect(boot.loggedin).toBe(false);
 
     await expect(page.locator('input[name="adminlogin"]')).toHaveAttribute('required', '');
     await expect(page.locator('input[name="adminpass"]')).toHaveAttribute('required', '');
@@ -456,18 +438,12 @@ test('the wizard creates its own database, logs in as the new admin and loads th
     try {
       await shellTracker.waitForReady(shellContract, shellSince);
 
-      const boot = shellTracker.getJson('bootstrap/getEnvironment', shellSince) as
-        | BootPayload
-        | undefined;
-
-      expect(boot?.status).toBe('OK');
-      expect(boot?.data?.loggedin).toBe(true);
-      expect(boot?.data?.locale).toBe('en_US');
-      expect(boot?.data?.check_updates).toBe(false);
-      expect(boot?.data?.check_notices).toBe(false);
-      expect(typeof boot?.data?.csrf).toBe('string');
-      expect((boot?.data?.csrf as string).length).toBeGreaterThan(0);
-      expect(boot?.data?.session_timeout).toBeGreaterThan(0);
+      const boot = await readEnvironment(page);
+      expect(boot.loggedin).toBe(true);
+      expect(boot.locale).toBe('en_US');
+      expect(boot.check_updates).toBe(false);
+      expect(boot.check_notices).toBe(false);
+      expect(boot.session_timeout).toBeGreaterThan(0);
 
       const notifications = shellTracker.getJson('items/notifications', shellSince) as
         | NotificationsPayload

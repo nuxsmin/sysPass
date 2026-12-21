@@ -12,7 +12,7 @@ import {
   type AccountNavigationMode,
 } from '../src/contracts';
 import { loginThroughUi } from '../src/login';
-import { ActionTracker } from '../src/readiness';
+import { readEnvironment, ActionTracker } from '../src/readiness';
 import {
   SEEDED_SHELL_CONTRACT as SHELL_CONTRACT,
   openSeededShellPage as openSeededShell,
@@ -47,19 +47,6 @@ async function checkAccountTabs(page: Page) {
     await expect(page.locator('.sp-account-page .mdl-tabs__tab-bar')).toHaveCSS('border-bottom-style', 'solid');
     await expect(page.locator('.sp-account-page .item-actions')).toBeVisible();
   }
-}
-
-interface BootPayload {
-  status?: string;
-  data?: {
-    loggedin?: boolean;
-    locale?: string;
-    check_updates?: boolean;
-    check_notices?: boolean;
-    debug?: boolean;
-    csrf?: unknown;
-    session_timeout?: number;
-  };
 }
 
 interface NotificationsPayload {
@@ -101,16 +88,13 @@ test('authenticates once and loads the complete seeded shell', async ({ sessionP
     tracker.setSessionEstablished(true);
     await tracker.waitForReady(SHELL_CONTRACT, since);
 
-    const boot = tracker.getJson('bootstrap/getEnvironment', since) as BootPayload;
-    expect(boot.status).toBe('OK');
-    expect(boot.data?.loggedin).toBe(true);
-    expect(boot.data?.locale).toBe('en_US');
-    expect(boot.data?.check_updates).toBe(false);
-    expect(boot.data?.check_notices).toBe(false);
-    expect(boot.data?.debug).toBe(false);
-    expect(typeof boot.data?.csrf).toBe('string');
-    expect((boot.data?.csrf as string).length).toBeGreaterThan(0);
-    expect(boot.data?.session_timeout).toBeGreaterThan(0);
+    const boot = await readEnvironment(page);
+    expect(boot.loggedin).toBe(true);
+    expect(boot.locale).toBe('en_US');
+    expect(boot.check_updates).toBe(false);
+    expect(boot.check_notices).toBe(false);
+    expect(boot.debug).toBe(false);
+    expect(boot.session_timeout).toBeGreaterThan(0);
 
     const notifications = tracker.getJson('items/notifications', since) as NotificationsPayload;
     expect(notifications.status).toBe('OK');

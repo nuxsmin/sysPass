@@ -22,68 +22,48 @@
  * along with sysPass.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-namespace SP\Modules\Web\Controllers\Bootstrap;
+namespace SP\Modules\Web\Presenters;
 
 use Exception;
+use Klein\Request;
 use SP\Core\Bootstrap\Path;
 use SP\Core\Bootstrap\PathsContext;
-use SP\Core\Context\Session;
 use SP\Core\Crypt\CryptPKI;
 use SP\Domain\Auth\Providers\Browser\BrowserAuthService;
-use SP\Domain\Common\Attributes\Action;
-use SP\Domain\Common\Dtos\ActionResponse;
-use SP\Domain\Common\Enums\ResponseType;
-use SP\Domain\Core\Crypt\CryptPKIHandler;
-use SP\Domain\Core\Exceptions\InvalidClassException;
-use SP\Domain\Core\Exceptions\SPException;
+use SP\Domain\Config\Ports\ConfigDataInterface;
+use SP\Domain\Core\Bootstrap\UriContextInterface;
+use SP\Domain\Core\Context\SessionContext;
+use SP\Domain\File\Ports\FileSystemService;
 use SP\Domain\Import\Ports\ImportStrategyService;
 use SP\Domain\Plugin\Ports\PluginManagerService;
-use SP\Domain\Core\Exceptions\FileException;
-use SP\Domain\File\Ports\FileSystemService;
-use SP\Modules\Web\Controllers\SimpleControllerBase;
-use SP\Modules\Web\Mvc\Controller\SimpleControllerHelper;
+use SP\Modules\Web\ShellSession;
 
 use function SP\processException;
 
-/**
- * Class GetEnvironmentController
- */
-final class GetEnvironmentController extends SimpleControllerBase
+readonly class ShellEnvironment
 {
     public function __construct(
-        SimpleControllerHelper                $simpleControllerHelper,
-        private readonly CryptPKIHandler      $cryptPKI,
-        private readonly BrowserAuthService   $browser,
-        private readonly PluginManagerService $pluginManagerService,
-        private readonly PathsContext         $pathsContext,
-        private readonly FileSystemService    $fileSystem
+        private SessionContext $session,
+        private ShellSession $shellSession,
+        private ConfigDataInterface $configData,
+        private UriContextInterface $uriContext,
+        private Request $request,
+        private BrowserAuthService $browser,
+        private PluginManagerService $pluginManagerService,
+        private PathsContext $pathsContext,
+        private FileSystemService $fileSystem
     ) {
-        parent::__construct($simpleControllerHelper);
     }
 
-    /**
-     * Returns environment data
-     *
-     * @throws SPException
-     */
-    #[Action(ResponseType::JSON)]
-    public function getEnvironmentAction(): ActionResponse
+    /** @return array<string, mixed> */
+    public function data(string $publicKey): array
     {
-        $loggedIn = $this->session->isLoggedIn();
-        try {
-            if ($loggedIn && !$this->isBrowserAuthValid($this->browser)) {
-                $this->invalidateSession();
-                $loggedIn = false;
-            }
-        } finally {
-            Session::close();
-        }
-
+        $loggedIn = $this->shellSession->allowed() && $this->session->isLoggedIn();
         $checkStatus = $loggedIn && $this->session->getAuthCompleted()
                        && ($this->session->getUserData()->isAdminApp
                            || $this->configData->isDemoEnabled());
 
-        $data = [
+        return [
             'lang' => $this->getJsLang(),
             'locale' => $this->session->getLocale() ?: $this->configData->getSiteLang() ?: 'en_US',
             'app_root' => $this->uriContext->getWebUri(),
@@ -92,27 +72,21 @@ final class GetEnvironmentController extends SimpleControllerBase
             'check_notices' => $checkStatus && $this->configData->isCheckNotices(),
             'check_notifications' => $loggedIn && $this->session->getUserData()->preferences->isCheckNotifications(),
             'timezone' => date_default_timezone_get(),
-            'debug' => DEBUG || $this->configData->isDebug(),
+            'debug' => (defined('DEBUG') && DEBUG) || $this->configData->isDebug(),
             'cookies_enabled' => $this->getCookiesEnabled(),
             'plugins' => $this->getPlugins(),
             'loggedin' => $loggedIn,
             'authbasic_autologin' => $this->getAuthBasicAutologinEnabled(),
-            'pki_key' => $this->getPublicKey(),
+            'pki_key' => $publicKey,
             'pki_max_size' => CryptPKI::getMaxDataSize(),
             'import_allowed_mime' => ImportStrategyService::ALLOWED_MIME,
             'files_allowed_mime' => $this->configData->getFilesAllowedMime(),
             'session_timeout' => $this->configData->getSessionTimeout(),
             'csrf' => $loggedIn ? $this->session->getCSRF() : null,
         ];
-
-        return ActionResponse::ok('', $data);
     }
 
-    /**
-     * @return array
-     * @throws FileException
-     * @throws InvalidClassException
-     */
+    /** @return array<int, string> */
     private function getJsLang(): array
     {
         return $this->fileSystem->requireFile(
@@ -125,16 +99,17 @@ final class GetEnvironmentController extends SimpleControllerBase
      */
     private function getCookiesEnabled(): bool
     {
-        return $this->router->request()->cookies()->get(session_name()) !== null;
+        return $this->request->cookies()->get(session_name()) !== null;
     }
 
-    /**
-     * @return array
-     */
+    /** @return list<mixed> */
     private function getPlugins(): array
     {
         try {
-            return $this->pluginManagerService->getEnabled();
+            return array_values(array_map(
+                static fn(\JsonSerializable $plugin) => $plugin->jsonSerialize(),
+                $this->pluginManagerService->getEnabled()
+            ));
         } catch (Exception $e) {
             processException($e);
         }
@@ -149,19 +124,4 @@ final class GetEnvironmentController extends SimpleControllerBase
     {
         return $this->browser->getServerAuthUser() !== null && $this->configData->isAuthBasicAutoLoginEnabled();
     }
-
-    /**
-     * @return string
-     */
-    private function getPublicKey(): string
-    {
-        try {
-            return $this->session->getPublicKey() ?: $this->cryptPKI->getPublicKey();
-        } catch (FileException $e) {
-            processException($e);
-
-            return '';
-        }
-    }
-
 }

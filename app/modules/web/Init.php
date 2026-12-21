@@ -66,7 +66,7 @@ use SP\Domain\User\Models\ProfileData;
 use SP\Domain\Totp\Ports\TotpPolicyRepository;
 use SP\Domain\Totp\Ports\WebTotpRecoveryRepository;
 use SP\Domain\User\Ports\UserProfileService;
-use SP\Modules\Web\Controllers\Bootstrap\GetEnvironmentController;
+use SP\Modules\Web\Controllers\ControllerBase;
 use SP\Modules\Web\Controllers\ConfigEncryption\SaveTempController;
 use SP\Modules\Web\Controllers\ConfigGeneral\SaveController as ConfigGeneralSaveController;
 use SP\Modules\Web\Controllers\ConfigManager\IndexController as ConfigManagerIndexController;
@@ -115,7 +115,6 @@ final class Init extends HttpModuleBase
         JsController::class,
         InstallIndexController::class,
         InstallController::class,
-        GetEnvironmentController::class,
         CheckNoticesController::class,
         CheckReleaseController::class,
         UpgradeIndexController::class,
@@ -142,7 +141,6 @@ final class Init extends HttpModuleBase
      * List of controllers that needs to keep the session opened
      */
     private const NO_SESSION_CLOSE = [
-        GetEnvironmentController::class,
         ConfigGeneralSaveController::class,
         LoginController::class,
         LogoutController::class,
@@ -183,6 +181,7 @@ final class Init extends HttpModuleBase
         private readonly MasterPasswordRequestLock $masterPasswordRequestLock,
         private readonly WebTotpRecoveryRepository $totpState,
         private readonly TotpPolicyRepository $totpPolicy,
+        private readonly ShellSession $shellSession,
         private readonly ?SessionHandlerInterface $sessionHandler = null,
         private readonly bool $totpRecoveryEnabled = false,
     ) {
@@ -273,8 +272,6 @@ final class Init extends HttpModuleBase
         }
         if (!$partialInit
             || $controller === CheckReleaseController::class || $controller === CheckNoticesController::class
-            || ($controller === GetEnvironmentController::class
-                && $this->configData->isInstalled() && !$this->checkUpgradeNeeded())
         ) {
             $this->invalidateRevokedSession();
         }
@@ -317,6 +314,14 @@ final class Init extends HttpModuleBase
 
             // Initialize CSRF
             $this->csrf->initialize();
+
+            // Validate page identity while invalidation can still destroy the stored session.
+            if (!in_array($controller, [LoginIndexController::class, LoginController::class, LogoutController::class], true)
+                && is_subclass_of($controller, ControllerBase::class)
+                && $this->context instanceof SessionContext
+            ) {
+                $this->shellSession->authorize($this->context, $this->configData);
+            }
         }
 
         // Do not keep the PHP's session opened

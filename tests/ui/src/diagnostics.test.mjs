@@ -1,3 +1,4 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
@@ -7,7 +8,6 @@ import { summarizeTest } from './summary.mjs';
 const CONTRACT = {
   name: 'test-shell',
   actions: [
-    { route: 'bootstrap/getEnvironment', format: 'json' },
     { route: 'account/index', format: 'html', content: ['Parent Account'] },
     { route: 'items/notifications', format: 'json' },
   ],
@@ -190,7 +190,7 @@ test('malformed JSON and missing envelopes fail', () => {
   detector.setContract(CONTRACT);
 
   complete(detector, '1', 'items/notifications', { body: '{not json' });
-  complete(detector, '2', 'bootstrap/getEnvironment', {
+  complete(detector, '2', 'items/notifications', {
     body: JSON.stringify({ data: { loggedin: true } }),
   });
 
@@ -464,7 +464,7 @@ test('readiness surfaces session loss before blocking on expected actions', asyn
   const detector = makeDetector({ sessionEstablished: true });
   detector.setContract(CONTRACT);
 
-  complete(detector, '1', 'bootstrap/getEnvironment', {
+  complete(detector, '1', 'items/notifications', {
     body: JSON.stringify({ status: 10, description: 'Session not started or timed out' }),
   });
 
@@ -650,4 +650,13 @@ test('a bare assertNoProblems throw keeps the detector kind and route', () => {
   assert.deepEqual(summary.attempts[0].failureProblems, [
     { route: 'account/index', failureKind: 'http' },
   ]);
+});
+
+test('a complete shell without an embedded environment fails document inspection', () => {
+  const detector = makeDetector();
+  detector.setContract({ ...CONTRACT, environment: 'authenticated' });
+  const url = start(detector, '1', 'index', { isNavigationRequest: true, resourceType: 'document' });
+  detector.observeResponse({ id: '1', url, status: 200, headers: { 'content-type': 'text/html' } });
+  detector.observeBody({ id: '1', body: '<div id="content">Parent Account</div>' });
+  assert.ok(detector.problems().some(problem => problem.kind === 'invalid-environment'));
 });

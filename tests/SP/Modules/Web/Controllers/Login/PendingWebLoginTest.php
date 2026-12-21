@@ -390,7 +390,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
     }
 
     #[TestWith(['account/requestAccess/1', 403])]
-    #[TestWith(['bootstrap/getEnvironment', 403])]
+    #[TestWith(['index/index', 403])]
     #[TestWith(['resource/js', 403])]
     #[TestWith(['login/login', 403])]
     #[TestWith(['login/enrollment', 403])]
@@ -422,12 +422,12 @@ final class PendingWebLoginTest extends IntegrationTestCase
         self::assertSame(302, (int)$response->code());
         self::assertSame('index.php?r=' . $route, $response->headers()->get('Location'));
         self::assertSame(200, $this->dispatch($route));
-        self::assertSame(403, $this->dispatch('bootstrap/getEnvironment'));
+        self::assertSame(403, $this->dispatch('index/index'));
         self::assertSame(403, $this->dispatch('login/index', method: 'post'));
     }
 
     #[WithEnvironmentVariable('SYSPASS_TOTP_SELF_ENROLLMENT_ENABLED', '0')]
-    #[TestWith(['bootstrap/getEnvironment'])]
+    #[TestWith(['index/index'])]
     #[TestWith(['login/challenge'])]
     public function testDisablingOptionalEnrollmentStillRejectsPreEnablementSessions(string $route): void
     {
@@ -503,7 +503,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         Session::close();
 
         $disabledNode = new Session();
-        self::assertSame(200, $this->dispatch('bootstrap/getEnvironment', [
+        self::assertSame(200, $this->dispatch('index/index', [
             Context::class => $disabledNode,
             'webTotpRecoveryEnabled' => false,
         ]));
@@ -512,7 +512,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         self::assertSame($sessionId, session_id());
 
         $enabledNode = new Session();
-        self::assertSame(403, $this->dispatch('bootstrap/getEnvironment', [
+        self::assertSame(403, $this->dispatch('index/index', [
             Context::class => $enabledNode,
             'webTotpRecoveryEnabled' => true,
         ]));
@@ -2091,7 +2091,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
 
     #[TestWith([false, 'login/recovery'])]
     #[TestWith([true, 'login/challenge'])]
-    #[TestWith([false, 'bootstrap/getEnvironment'])]
+    #[TestWith([false, 'index/index'])]
     #[TestWith([false, 'status/checkRelease'])]
     #[TestWith([false, 'status/checkNotices'])]
     public function testAResetInvalidatesAnExistingSessionEvenAfterEnrollment(bool $pending, string $route): void
@@ -2386,7 +2386,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $policy->method('current')->willReturn(new TotpPolicyState(true, 'policy-gen-rotated'));
         $policy->method('isMandatory')->willReturn(true);
 
-        $route = $pending ? 'login/challenge' : 'bootstrap/getEnvironment';
+        $route = $pending ? 'login/challenge' : 'index/index';
         $code = $this->dispatch($route, [
             TotpPolicyRepository::class => $policy,
         ]);

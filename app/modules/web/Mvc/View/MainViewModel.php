@@ -13,6 +13,7 @@ final readonly class MainViewModel
      * @param list<array{scheme: string, color: string, media: string}> $themeColors
      * @param list<string> $cssLinks
      * @param list<string> $jsLinks
+     * @param array<string, mixed> $environment
      * @param list<Html> $content
      */
     public function __construct(
@@ -29,6 +30,7 @@ final readonly class MainViewModel
         public array $jsLinks,
         public bool $loggedIn,
         public bool $suppressScripts,
+        public array $environment,
         public bool $fixedMenu,
         public int $upgraded,
         public array $content,

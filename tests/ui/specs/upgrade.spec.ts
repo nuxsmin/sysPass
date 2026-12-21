@@ -1,3 +1,4 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 import fs from 'node:fs';
 import path from 'node:path';
 import type { PageContract } from '../src/contracts';
@@ -16,8 +17,8 @@ interface UpgradeResponse {
 function upgradePageContract(): PageContract {
   return {
     name: 'upgrade page',
+    environment: 'anonymous',
     actions: [
-      { route: 'bootstrap/getEnvironment', format: 'json' },
       {
         route: 'upgrade/index',
         format: 'html',

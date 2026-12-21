@@ -1,6 +1,8 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+import { hasEnvironment } from './environment.mjs';
+
 const FAVICON = /\/favicon\.ico$/;
 const JSON_ROUTES = new Set([
-  'bootstrap/getEnvironment',
   'login/login',
   'items/notifications',
 ]);
@@ -124,6 +126,7 @@ export function classifyMarkup(html) {
 /**
  * @typedef {object} Contract
  * @property {string} [name]
+ * @property {'anonymous' | 'authenticated'} [environment]
  * @property {ActionSpec[]} actions
  */
 
@@ -519,6 +522,16 @@ export class PageDiagnostics {
   inspectHtml(record, body) {
     const spec = record.route ? this.specFor(record.route) : undefined;
     const empty = body.trim() === '';
+
+    if (record.isNavigationRequest && record.status === 200 && this.contract?.environment) {
+      // The shell tracker also observes the initial anonymous login document.
+      const authenticated = !isLoginRoute(record.route) && this.contract.environment === 'authenticated';
+      if (!hasEnvironment(body, authenticated)) {
+        this.addProblem('invalid-environment', 'missing or invalid embedded environment', {
+          route: record.route ?? undefined, url: record.url,
+        });
+      }
+    }
 
     if (empty && spec?.emptyBodyFails !== false) {
       this.addProblem(

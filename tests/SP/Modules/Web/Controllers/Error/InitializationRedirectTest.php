@@ -1,4 +1,5 @@
 <?php
+/* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org */
 
 declare(strict_types=1);
 
@@ -119,18 +120,22 @@ final class InitializationRedirectTest extends IntegrationTestCase
         $this->maintenance = true;
 
         $appLock = $this->createStub(\SP\Domain\Core\Ports\AppLockHandler::class);
-        $appLock->method('getLock')->willReturn($this->getUserDataDto()->id);
+        $context = $this->createStub(\SP\Domain\Core\Context\SessionContext::class);
+        $context->method('isLoggedIn')->willReturn(true);
+        $context->method('getAuthCompleted')->willReturn(true);
+        $context->method('getUserData')->willReturn($this->getUserDataDto()->mutate(['id' => 7]));
+        $appLock->method('getLock')->willReturn(7);
 
         $container = $this->buildContainer(
             self::buildRequest(
                 'get',
                 'index.php',
-                ['r' => 'bootstrap/getEnvironment', 'isAjax' => '1'],
+                ['r' => 'items/notifications', 'isAjax' => '1'],
                 [],
                 [],
                 ['HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']
             ),
-            [\SP\Domain\Core\Ports\AppLockHandler::class => $appLock]
+            [\SP\Domain\Core\Ports\AppLockHandler::class => $appLock, \SP\Domain\Core\Context\Context::class => $context]
         );
 
         ob_start();

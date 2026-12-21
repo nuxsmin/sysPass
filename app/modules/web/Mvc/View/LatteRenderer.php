@@ -758,6 +758,7 @@ final readonly class LatteRenderer
             jsLinks: array_map('strval', array_values($get('jsLinks', []))),
             loggedIn: (bool)$get('loggedIn'),
             suppressScripts: (bool)$get('suppressScripts'),
+            environment: $get('suppressScripts') ? [] : $get('environment', []),
             fixedMenu: $fixed && $get('useMenu') && $get('loggedIn'),
             upgraded: (int)$get('upgraded'),
             content: $fixed ? [$this->partial('fixed-header')] : $this->content(),

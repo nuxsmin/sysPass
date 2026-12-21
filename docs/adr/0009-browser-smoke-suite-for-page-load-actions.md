@@ -1,3 +1,5 @@
+<!-- Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org -->
+
 # 0009 - Browser smoke suite for page-load actions
 
 Status: Accepted (2026-11-01); amended by ADR-0011 (2026-11-02) and the quality-review plan revision (2026-11-04). Implemented by #2076-#2085 and under observation since 2026-11-06; unqualified (no 30-day history).
@@ -9,7 +11,7 @@ Proposed follow-up: ADR-0012 (accepted 2026-11-12, narrowed to JS-to-backend wir
 
 ADR-0004 left browser end-to-end testing out because in-process HTTP Integration Tests cover routing, controller, use case and view. Those tests remain the right safety net for server-rendered content, but do not observe subsequent JavaScript initialization, request dispatch or fragment insertion.
 
-The current browser boot calls `bootstrap/getEnvironment` before binding views. The shell automatically loads `account/index` and `items/notifications`; account pages load files and parent-account items. Missing requests, failed responses or initialization errors can leave an empty area, static panel, stuck overlay or swallowed exception despite a valid initial HTML response.
+The browser reads the JSON environment from the initial Latte document before binding views. The shell automatically loads `account/index` and `items/notifications`; account pages load files and parent-account items. Missing requests, failed responses or initialization errors can leave an empty area, static panel, stuck overlay or swallowed exception despite a valid initial HTML response.
 
 The motivating defect is the shell's `status/checkRelease` request with no matching controller. The status controller serves `status/status`; `status/checkNotices` is a separate controller, and there is no `status/checkRelease` controller. PHP-level response assertions alone do not prove the browser dispatched the right action. This particular request is gated off because the deterministic fixture disables update checks, so the suite does not claim to detect that defect under its configured environment.
 
@@ -93,7 +95,9 @@ Only after real qualification does a maintainer configure/verify branch protecti
 
 ### Boot and transport evolution
 
-The current `bootstrap/getEnvironment` request is the baseline. #2096 removes it; #2097/#2098 split page/fragment routes. Update probes, expected actions, response predicates and both navigation-mode contracts in the same changes, retaining negative proof that missing initialization fails. Do not retain an obsolete matcher or assert both old and future contracts as a compatibility scheme.
+Under #2096, inspect the single inert `script#sp-environment[type="application/json"]` on scripted Pages. The HTTP probe requires the appropriate form and valid anonymous boot data. Browser checks additionally compare the initialized application to the document, including the public key, locale, login state and CSRF value. No second request supplies the environment. Keep keys, tokens and response bodies out of diagnostics. Script-free recovery pages omit the block.
+
+#2097/#2098 split page/fragment routes. Update probes, expected actions, response predicates and both navigation-mode contracts in the same changes, retaining negative proof that missing initialization fails. Do not retain an obsolete matcher or assert both old and future contracts as a compatibility scheme.
 
 #2096 owns additional logout/install browser compatibility checks for its boot change, outside the initial Tier A. Logout uses a disposable session; installation reuses #2083's separate instance when available or an isolated check owned by #2096. These checks do not delay initial Tier A observation.
 
@@ -125,6 +129,6 @@ Clean URLs remain independent future work under ADR-0006 (#2064 / #2073); the fu
 ## References
 
 - ADR-0004 (test strategy), ADR-0002 (error assertions), ADR-0006 (independent clean URLs, #2064 / #2073), ADR-0011 (SSR).
-- `ControllerBase::upgradeView()`, `public/js/app-triggers.js`, `public/js/app-actions.js`, `public/js/app-requests.js`, `ControllerTrait::sessionLogout()`, `GetEnvironmentController`, `Login/IndexController`, `SessionLifecycleHandler`, `lib/SP/Core/Crypt/Session.php`.
+- `ControllerBase::upgradeView()`, `public/js/app-triggers.js`, `public/js/app-actions.js`, `public/js/app-requests.js`, `ControllerTrait::sessionLogout()`, `ShellEnvironment`, `Login/IndexController`, `SessionLifecycleHandler`, `lib/SP/Core/Crypt/Session.php`.
 - `composer.json`, `scripts/build-assets.sh`, `.ai-cli/bin/php`, `lib/Base.php`, `CoreDefinitions`, `InstallCommand`, `MysqlSetup`, `.github/workflows/feature.yaml`, shared fixtures under `tests/res/`.
 - Implementation plan: `.kilo/plans/ui-smoke-suite.md`; authoritative issues: #2075 and its children.

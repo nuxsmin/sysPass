@@ -1,3 +1,4 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -176,7 +177,7 @@ test('the fixed login failure message carries no body content', () => {
 
 test('loginThroughUi never reads the failing response body', async () => {
   const boot = responseWithBody('boot body', {
-    url: 'http://127.0.0.1:1234/index.php?r=bootstrap/getEnvironment',
+    url: 'http://127.0.0.1:1234/index.php?r=login/index',
   });
   const login = responseWithBody(CANARY);
   const page = fakeLoginPage({ boot, login });

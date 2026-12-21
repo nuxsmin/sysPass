@@ -277,7 +277,7 @@ The DOM roots, meaningful rendered content, dispatch attributes and required Pag
 _Avoid_: snapshot, visual check, layout assertion
 
 **Page Readiness**:
-The state in which a page's required actions and body checks have completed, pending diagnostics are resolved, its ready selector is present, the loading overlay is hidden, and the action-scoped quiet window has elapsed. Whole-page network idleness alone does not establish this state.
+The state in which a scripted Page has initialized from the single embedded `#sp-environment` JSON block, the page's required actions and body checks have completed, pending diagnostics are resolved, its ready selector is present, the loading overlay is hidden, and the action-scoped quiet window has elapsed. Whole-page network idleness alone does not establish this state.
 _Avoid_: network idle, load event
 
 **Test Tier**:

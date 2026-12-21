@@ -43,6 +43,7 @@ use SP\Domain\Http\Providers\Uri;
 use SP\Domain\Install\Ports\InstallerService;
 use SP\Modules\Web\Html\DataGrid\Action\DataGridAction;
 use SP\Modules\Web\Mvc\View\TemplateInterface;
+use SP\Modules\Web\Presenters\ShellEnvironment;
 
 use function SP\__;
 use function SP\processException;
@@ -67,7 +68,8 @@ final class LayoutHelper extends HelperBase
         ThemeInterface                       $theme,
         CryptPKIHandler $cryptPKI,
         private readonly UriContextInterface $uriContext,
-        private readonly AclInterface        $acl
+        private readonly AclInterface        $acl,
+        private readonly ShellEnvironment $environment
     ) {
         parent::__construct($config, $context, $eventDispatcher, $template, $request);
 
@@ -159,12 +161,15 @@ final class LayoutHelper extends HelperBase
         $this->view->assign('lang', substr($resolvedLang, 0, 2));
         $this->view->assign('loadApp', $this->context->getAuthCompleted());
 
+        $publicKey = '';
         try {
-            $this->context->setPublicKey($this->cryptPKI->getPublicKey());
+            $publicKey = $this->cryptPKI->getPublicKey();
+            $this->context->setPublicKey($publicKey);
         } catch (SPException $e) {
             processException($e);
         }
 
+        $this->view->assign('environment', $this->environment->data($publicKey));
         $themeInfo = $this->theme->getInfo();
         $this->view->assign('themeColors', $themeInfo['themeColors'] ?? []);
         $this->getResourcesLinks($themeInfo);
@@ -255,8 +260,8 @@ final class LayoutHelper extends HelperBase
         header('Content-Type: text/html; charset=UTF-8');
 
         // Cache Control
-        header('Cache-Control: public, no-cache, max-age=0, must-revalidate');
-        header('Pragma: public; max-age=0');
+        header('Cache-Control: private, no-store');
+        header('Pragma: no-cache');
     }
 
     /**

@@ -1,3 +1,4 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 import type {
   BrowserContext,
   ConsoleMessage,
@@ -11,6 +12,39 @@ import type { PageContract } from './contracts';
 import { PageDiagnostics, parseActionRoute } from './diagnostics.mjs';
 
 export { parseActionRoute };
+
+declare const sysPassApp: {
+  config: {
+    PKI: { AVAILABLE: boolean; KEY: string };
+    CSRF: string | null;
+    BROWSER: { COOKIES_ENABLED: boolean; LOCALE: string };
+    AUTH: { LOGGEDIN: boolean };
+  };
+};
+
+/** Check the consumed values in-page and return only non-sensitive metadata. */
+export async function readEnvironment(page: Page) {
+  return page.evaluate(() => {
+    const element = document.getElementById('sp-environment');
+    let data;
+    try {
+      data = JSON.parse(element?.textContent ?? '');
+    } catch {
+      throw new Error('Missing or invalid embedded environment');
+    }
+    const app = sysPassApp;
+    const config = app.config;
+    if (!Object.isFrozen(app) || !config.PKI.AVAILABLE || !config.BROWSER.COOKIES_ENABLED
+      || config.PKI.KEY !== data.pki_key || config.CSRF !== data.csrf
+      || config.AUTH.LOGGEDIN !== data.loggedin || config.BROWSER.LOCALE !== data.locale) {
+      throw new Error('Application did not initialize from the embedded environment');
+    }
+    return {
+      loggedin: data.loggedin, locale: data.locale, check_updates: data.check_updates,
+      check_notices: data.check_notices, debug: data.debug, session_timeout: data.session_timeout,
+    };
+  });
+}
 
 export interface ActionTrackerOptions {
   readonly quietWindowMs?: number;
@@ -265,6 +299,12 @@ export class ActionTracker {
         this.detector.assertNotOnLoginPage(since, this.page.url());
       }
 
+      if (contract.environment) {
+        const boot = await readEnvironment(this.page);
+        if (boot.loggedin !== (contract.environment === 'authenticated')) {
+          throw new Error('Unexpected shell authentication state');
+        }
+      }
       this.detector.observeMarkup(await this.page.content());
 
       for (const warning of this.detector.warnings() as Array<{ message: string }>) {

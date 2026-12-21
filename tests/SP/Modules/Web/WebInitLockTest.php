@@ -42,7 +42,9 @@ use SP\Domain\Log\Providers\LogHandler;
 use SP\Domain\Totp\Ports\TotpPolicyRepository;
 use SP\Domain\Totp\Ports\WebTotpRecoveryRepository;
 use SP\Domain\User\Ports\UserProfileService;
-use SP\Modules\Web\Controllers\Bootstrap\GetEnvironmentController;
+use SP\Modules\Web\Controllers\Resource\JsController;
+use SP\Modules\Web\ShellSession;
+use SP\Domain\Auth\Providers\Browser\BrowserAuthService;
 use SP\Modules\Web\Init;
 use SP\Tests\UnitaryTestCase;
 
@@ -63,8 +65,9 @@ final class WebInitLockTest extends UnitaryTestCase
             $this->createStub(ItemPresetService::class), $this->createStub(DatabaseUtilInterface::class),
             $this->createStub(UserProfileService::class), $this->createStub(UriContextInterface::class), $lock,
             $this->createStub(WebTotpRecoveryRepository::class),
-            $this->createStub(TotpPolicyRepository::class)
+            $this->createStub(TotpPolicyRepository::class),
+            new ShellSession($this->createStub(BrowserAuthService::class))
         );
-        $init->initialize(GetEnvironmentController::class);
+        $init->initialize(JsController::class);
     }
 }

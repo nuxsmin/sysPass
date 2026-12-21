@@ -16,6 +16,7 @@ export type Condition =
   | { kind: 'attribute'; selector: string; name: string; value?: string; label?: string };
 
 export interface PageContract {
+  environment?: 'anonymous' | 'authenticated';
   name: string;
   actions: ActionSpec[];
   conditions: Condition[];
@@ -28,8 +29,8 @@ export interface PageContract {
 export function loginContract(): PageContract {
   return {
     name: 'anonymous login',
+    environment: 'anonymous',
     actions: [
-      { route: 'bootstrap/getEnvironment', format: 'json' },
       { route: 'login/index', format: 'html' },
     ],
     conditions: [
@@ -54,8 +55,8 @@ export function loginContract(): PageContract {
 export function installPageContract(): PageContract {
   return {
     name: 'installer page',
+    environment: 'anonymous',
     actions: [
-      { route: 'bootstrap/getEnvironment', format: 'json' },
       {
         route: 'install/index',
         format: 'html',
@@ -93,8 +94,8 @@ export function installPageContract(): PageContract {
 export function installShellContract(): PageContract {
   return {
     name: 'freshly installed shell',
+    environment: 'authenticated',
     actions: [
-      { route: 'bootstrap/getEnvironment', format: 'json' },
       { route: 'account/index', format: 'html', content: ['No records found'] },
       { route: 'items/notifications', format: 'json' },
     ],
@@ -221,6 +222,7 @@ export function accountViewContract({
 }: AccountPageContractOptions): PageContract {
   return {
     name: `account view (${mode})`,
+    environment: 'authenticated',
     actions: [
       { route: 'account/view', format: 'html', content: [accountName, 'Account Details'] },
       { route: 'accountFile/list', format: 'html', content: [childFile] },
@@ -253,6 +255,7 @@ export function accountCreateContract({
 }: Pick<AccountPageContractOptions, 'mode' | 'parentAccount'>): PageContract {
   return {
     name: `account create (${mode})`,
+    environment: 'authenticated',
     actions: [
       { route: 'account/create', format: 'html', content: ['New Account'] },
       { route: 'items/accountsUser', format: 'json', content: [parentAccount] },
@@ -286,6 +289,7 @@ export function accountEditContract({
 }: AccountPageContractOptions): PageContract {
   return {
     name: `account edit (${mode})`,
+    environment: 'authenticated',
     actions: [
       { route: 'account/edit', format: 'html', content: [accountName, 'Edit Account'] },
       { route: 'accountFile/list', format: 'html', content: [childFile] },
@@ -327,8 +331,8 @@ export function shellContract({
 }: ShellContractOptions): PageContract {
   return {
     name: 'authenticated shell',
+    environment: 'authenticated',
     actions: [
-      { route: 'bootstrap/getEnvironment', format: 'json' },
       {
         route: 'account/index',
         format: 'html',

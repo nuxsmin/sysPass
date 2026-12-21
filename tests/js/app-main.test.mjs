@@ -74,7 +74,9 @@ async function initializePasswordHandlers({copyFails = false} = {}) {
     const config = {DEBUG: false, LANG: {45: 'Password Copied into Clipboard', 46: 'Unable to copy to clipboard'}, PKI: {AVAILABLE: true, MAX_SIZE: 100, CRYPTO: {encrypt: value => { encrypted.push(value); return `encrypted:${value}`; }}}, BROWSER: {COOKIES_ENABLED: true}, PLUGINS: [], AUTH: {LOGGEDIN: false}, STATUS: {}};
     const configHandler = new Proxy({getConfig: () => config}, {get: (target, name) => target[name] ?? (() => {})});
     globalThis.window = {location: {pathname: '/index.php', protocol: 'http:', host: 'localhost', href: 'http://localhost/index.php'}};
-    globalThis.document = {getElementById: () => ({dataset: {pass: 'literal&amp;value'}})};
+    globalThis.document = {getElementById: id => id === 'sp-environment'
+        ? {textContent: JSON.stringify({lang: config.LANG, locale: 'en_US', loggedin: false, csrf: null, cookies_enabled: true, pki_key: 'test', plugins: []})}
+        : {dataset: {pass: 'literal&amp;value'}}};
     globalThis.toastr = {
         success: message => successMessages.push(message),
         error: message => errorMessages.push(message),
@@ -102,13 +104,7 @@ async function initializePasswordHandlers({copyFails = false} = {}) {
         Actions: () => ({}),
         Triggers: () => ({views: {}, bodyHooks() {}}),
         Util: () => ({decodeEntities: value => value.replace('&amp;', '&'), redirect: url => redirects.push(url)}),
-        Requests: () => ({getRequestOpts: () => ({}), getActionCall: (_opts, callback) => {
-            const data = {status: 0, data: {}};
-            callback(data);
-            const promise = Promise.resolve(data);
-            promise.fail = () => promise;
-            return promise;
-        }}),
+        Requests: () => ({}), // Boot must not dispatch any request.
     });
     globalThis.sysPass.Main();
     await new Promise(resolve => setImmediate(resolve));

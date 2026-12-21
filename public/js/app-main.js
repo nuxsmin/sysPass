@@ -434,81 +434,50 @@ sysPass.Main = function () {
         };
     }
 
-    /**
-     * Obtener las variables de entorno de sysPass
-     */
-    const getEnvironment = function () {
-        log.info("getEnvironment");
+    const configure = function () {
+        let data;
+        try {
+            data = JSON.parse(document.getElementById("sp-environment").textContent);
+        } catch {
+            // JSON parser diagnostics may include session data.
+            throw new Error("Missing or unreadable sysPass environment");
+        }
 
-        const path = window.location.pathname.split("/");
-        const rootPath = function () {
-            let fullPath = "";
-
-            for (let i = 1; i <= path.length - 2; i++) {
-                fullPath += "/" + path[i];
-            }
-
-            return fullPath;
-        };
+        if (!data || typeof data.loggedin !== "boolean" || typeof data.pki_key !== "string"
+            || !data.lang || !data.locale || !Array.isArray(data.plugins)
+            || (data.loggedin ? typeof data.csrf !== "string" || !data.csrf : data.csrf !== null)
+        ) {
+            throw new Error("Invalid sysPass environment");
+        }
 
         const configHandler = sysPass.Config();
-        const root = window.location.protocol + "//" + window.location.host + rootPath();
-        configHandler.setAppRoot(root);
+        // Keep requests on this origin, including deployments in a subdirectory.
+        const location = window.location;
+        configHandler.setAppRoot(location.protocol + "//" + location.host
+            + location.pathname.slice(0, location.pathname.lastIndexOf("/")));
+        configHandler.setLang(data.lang);
+        configHandler.setSessionTimeout(data.session_timeout);
+        configHandler.setPkiKey(data.pki_key);
+        configHandler.setPkiSize(data.pki_max_size);
+        configHandler.setCheckUpdates(data.check_updates);
+        configHandler.setCheckNotices(data.check_notices);
+        configHandler.setCheckNotifications(data.check_notifications);
+        configHandler.setTimezone(data.timezone);
+        configHandler.setLocale(data.locale);
+        configHandler.setDebugEnabled(data.debug);
+        configHandler.setFileMaxSize(data.max_file_size);
+        configHandler.setFileAccountAllowedMime(data.files_allowed_mime);
+        configHandler.setFileImportAllowedMime(data.import_allowed_mime);
+        // A first navigation cannot echo the session cookie set by its response.
+        configHandler.setCookiesEnabled(data.cookies_enabled || navigator.cookieEnabled);
+        configHandler.setPlugins(data.plugins);
+        configHandler.setLoggedIn(data.loggedin);
+        configHandler.setAuthBasicAutologinEnabled(data.authbasic_autologin);
+        configHandler.setCSRF(data.csrf);
 
-        const opts = oPublic.requests.getRequestOpts();
-        opts.url = root + "/index.php?r=bootstrap/getEnvironment";
-        opts.method = "get";
-        // opts.async = false;
-        opts.useLoading = false;
-        opts.data = {isAjax: 1};
+        configHandler.initialize();
 
-        return oPublic.requests.getActionCall(opts, function (json) {
-            const data = getActionResponseData(json);
-
-            if (data === undefined) {
-                if (typeof json === "object"
-                    && json !== null
-                    && !Array.isArray(json)
-                    && json.status !== 0
-                    && json.status !== "OK"
-                ) {
-                    msg.out(json);
-                } else {
-                    msg.error("Error while getting sysPass config<br/>Please try again or check web server logs");
-                }
-
-                return;
-            }
-
-            configHandler.setLang(data.lang);
-            configHandler.setSessionTimeout(data.session_timeout);
-            configHandler.setPkiKey(data.pki_key);
-            configHandler.setPkiSize(data.pki_max_size);
-            configHandler.setCheckUpdates(data.check_updates);
-            configHandler.setCheckNotices(data.check_notices);
-            configHandler.setCheckNotifications(data.check_notifications);
-            configHandler.setTimezone(data.timezone);
-            configHandler.setLocale(data.locale);
-            configHandler.setDebugEnabled(data.debug);
-            configHandler.setFileMaxSize(data.max_file_size);
-            configHandler.setFileAccountAllowedMime(data.files_allowed_mime);
-            configHandler.setFileImportAllowedMime(data.import_allowed_mime);
-            configHandler.setCookiesEnabled(data.cookies_enabled);
-            configHandler.setPlugins(data.plugins);
-            configHandler.setLoggedIn(data.loggedin);
-            configHandler.setAuthBasicAutologinEnabled(data.authbasic_autologin);
-            configHandler.setCSRF(data.csrf);
-
-            configHandler.initialize();
-
-            oPublic.config = configHandler.getConfig();
-        }).fail(function (_jqXHR, textStatus) {
-            if (textStatus === "abort") {
-                return;
-            }
-
-            msg.error("Error while getting sysPass config<br/>Please try again or check web server logs");
-        });
+        oPublic.config = configHandler.getConfig();
     };
 
     // Objeto con métodos y propiedades públicas
@@ -538,11 +507,10 @@ sysPass.Main = function () {
         // Late init
         oPublic.requests = sysPass.Requests(oPublic);
 
-        getEnvironment().then(function (json) {
-            if (getActionResponseData(json) === undefined) {
-                return;
-            }
+        configure();
 
+        // View binders use the global sysPassApp assigned by the caller of Main().
+        queueMicrotask(function () {
             if (oPublic.config.PKI.AVAILABLE) {
                 bindPassEncrypt();
             }

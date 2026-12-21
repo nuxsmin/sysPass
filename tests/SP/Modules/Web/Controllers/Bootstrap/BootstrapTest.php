@@ -55,7 +55,7 @@ class BootstrapTest extends IntegrationTestCase
             $lock->acquire();
         });
         $container = $this->buildContainer(
-            self::buildRequest('get', 'index.php', ['r' => 'bootstrap/getEnvironment']),
+            self::buildRequest('get', 'index.php', ['r' => 'userPassReset/index']),
             [\SP\Domain\Crypt\Ports\MasterPasswordRequestLock::class => $lock,
                 \SP\Domain\Core\Bootstrap\ModuleInterface::class => $module]
         );
@@ -79,7 +79,7 @@ class BootstrapTest extends IntegrationTestCase
             throw new \RuntimeException('synthetic initialization failure');
         });
         $container = $this->buildContainer(
-            self::buildRequest('get', 'index.php', ['r' => 'bootstrap/getEnvironment']),
+            self::buildRequest('get', 'index.php', ['r' => 'userPassReset/index']),
             [\SP\Domain\Crypt\Ports\MasterPasswordRequestLock::class => $lock,
                 \SP\Domain\Core\Bootstrap\ModuleInterface::class => $module]
         );
@@ -96,7 +96,7 @@ class BootstrapTest extends IntegrationTestCase
         $lock = $this->createMock(\SP\Domain\Crypt\Ports\MasterPasswordRequestLock::class);
         $lock->expects(self::once())->method('release');
         $container = $this->buildContainer(
-            self::buildRequest('get', 'index.php', ['r' => 'bootstrap/getEnvironment']),
+            self::buildRequest('get', 'index.php', ['r' => 'userPassReset/index']),
             [\SP\Domain\Crypt\Ports\MasterPasswordRequestLock::class => $lock]
         );
         ob_start();
@@ -113,19 +113,24 @@ class BootstrapTest extends IntegrationTestCase
      * @throws NotFoundExceptionInterface
      */
     #[Test]
-    #[BodyChecker('getEnvironmentOutputChecker')]
-    public function getEnvironment()
+    #[BodyChecker('embeddedEnvironmentOutputChecker')]
+    public function embeddedEnvironment(): void
     {
         $container = $this->buildContainer(
-            IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'bootstrap/getEnvironment'])
+            IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'userPassReset/index'])
         );
 
-        IntegrationTestCase::runApp($container);
+        ob_start();
+        try {
+            IntegrationTestCase::runApp($container);
+        } finally {
+            ob_end_clean();
+        }
     }
 
-    public function getEnvironmentOutputChecker(string $output): void
+    public function embeddedEnvironmentOutputChecker(string $output): void
     {
-        $json = json_decode($output);
+        $data = $this->environmentFromPage($output);
 
         $properties = [
             'lang',
@@ -149,15 +154,15 @@ class BootstrapTest extends IntegrationTestCase
             'csrf',
         ];
 
-        self::assertCount(count($properties), (array)$json->data);
+        self::assertCount(count($properties), $data);
 
         foreach ($properties as $property) {
-            self::assertObjectHasProperty($property, $json->data);
+            self::assertArrayHasKey($property, $data);
         }
     }
 
     #[Test]
-    public function getEnvironmentAnonymousVsIncompleteVsAdminVsDemoAndFallbacks(): void
+    public function embeddedEnvironmentAnonymousVsIncompleteVsAdminVsDemoAndFallbacks(): void
     {
         // 1. Anonymous visitor with PKI failure + PluginManager exception
         $anonCtx = $this->createStub(\SP\Domain\Core\Context\SessionContext::class);
@@ -260,19 +265,19 @@ class BootstrapTest extends IntegrationTestCase
      */
     private function dispatchEnvironment(array $overrides, array $configOverrides = [], array $server = []): array
     {
-        if ($configOverrides !== []) {
-            $configData = self::createConfiguredStub(
-                \SP\Domain\Config\Ports\ConfigDataInterface::class,
-                array_merge($this->getConfigData(), $configOverrides)
-            );
-            $configService = $this->createStub(\SP\Domain\Config\Ports\ConfigFileService::class);
-            $configService->method('getConfigData')->willReturn($configData);
-            $overrides[\SP\Domain\Config\Ports\ConfigFileService::class] = $configService;
-            $overrides[\SP\Domain\Config\Ports\ConfigDataInterface::class] = $configData;
-        }
+        // This full page supports both anonymous and signed-in users without clearing login state.
+        $configOverrides['isMailEnabled'] = true;
+        $configData = self::createConfiguredStub(
+            \SP\Domain\Config\Ports\ConfigDataInterface::class,
+            array_merge($this->getConfigData(), $configOverrides)
+        );
+        $configService = $this->createStub(\SP\Domain\Config\Ports\ConfigFileService::class);
+        $configService->method('getConfigData')->willReturn($configData);
+        $overrides[\SP\Domain\Config\Ports\ConfigFileService::class] = $configService;
+        $overrides[\SP\Domain\Config\Ports\ConfigDataInterface::class] = $configData;
 
         $container = $this->buildContainer(
-            IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'bootstrap/getEnvironment'], [], [], $server),
+            IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'userPassReset/index'], [], [], $server),
             $overrides
         );
 
@@ -280,13 +285,54 @@ class BootstrapTest extends IntegrationTestCase
         try {
             IntegrationTestCase::runApp($container);
         } finally {
-            $output = (string) ob_get_clean();
+            ob_end_clean();
         }
 
-        $decoded = json_decode($output, true, 512, JSON_THROW_ON_ERROR);
-        self::assertSame('OK', $decoded['status'], $decoded['description'] ?? '');
+        $response = $container->get(\Klein\Response::class);
+        self::assertSame(200, (int)$response->code());
 
-        return $decoded['data'];
+        return $this->environmentFromPage((string)$response->body());
+    }
+
+    private function environmentFromPage(string $output): array
+    {
+        self::assertSame(1, preg_match_all('~<script type="application/json" id="sp-environment">(.*?)</script>~s', $output, $matches));
+
+        return json_decode($matches[1][0], true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    #[Test]
+    public function fullPageHasAuthenticatedEnvironmentEvenWithAjaxFlag(): void
+    {
+        $context = $this->getContext();
+        $context->method('getCSRF')->willReturn('synthetic-page-token');
+        $container = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'index/index', 'isAjax' => '1']),
+            [\SP\Domain\Core\Context\Context::class => $context]
+        );
+
+        ob_start();
+        try {
+            self::runApp($container);
+        } finally {
+            ob_end_clean();
+        }
+
+        $data = $this->environmentFromPage((string)$container->get(\Klein\Response::class)->body());
+        self::assertTrue($data['loggedin']);
+        self::assertSame('synthetic-page-token', $data['csrf']);
+    }
+
+    #[Test]
+    public function environmentEscapesHostilePluginDataInScriptContext(): void
+    {
+        $hostile = '</script><img src=x onerror=alert(1)><!-- & "';
+        $plugins = $this->createStub(\SP\Domain\Plugin\Ports\PluginManagerService::class);
+        $plugin = new \SP\Domain\Plugin\Models\Plugin(['name' => $hostile]);
+        $plugins->method('getEnabled')->willReturn([$plugin]);
+
+        $data = $this->dispatchEnvironment([\SP\Domain\Plugin\Ports\PluginManagerService::class => $plugins]);
+        self::assertSame([$plugin->jsonSerialize()], $data['plugins']);
     }
 
     #[Test]
@@ -303,7 +349,8 @@ class BootstrapTest extends IntegrationTestCase
         $context->method('getAuthCompleted')->willReturn(true);
         $context->method('getUserData')->willReturn($user);
         $context->method('getUserProfile')->willReturn($this->getUserProfile());
-        $context->expects($allowed ? self::once() : self::never())->method('getCSRF')->willReturn('synthetic-csrf');
+        // Full page initialization also reads CSRF for the request checks.
+        $context->method('getCSRF')->willReturn('synthetic-csrf');
         $context->expects($allowed ? self::never() : self::once())->method('setAuthCompleted')->with(false);
 
         $data = $this->dispatchEnvironment(

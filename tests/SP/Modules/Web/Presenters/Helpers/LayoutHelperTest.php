@@ -106,7 +106,8 @@ final class LayoutHelperTest extends UnitaryTestCase
             $theme,
             $cryptPKI,
             $uriContext,
-            $acl
+            $acl,
+            $this->createStub(\SP\Modules\Web\Presenters\ShellEnvironment::class)
         );
 
         $helper->initBody();
@@ -225,7 +226,8 @@ final class LayoutHelperTest extends UnitaryTestCase
             $theme,
             $cryptPKI,
             $uriContext,
-            $acl
+            $acl,
+            $this->createStub(\SP\Modules\Web\Presenters\ShellEnvironment::class)
         );
 
         $helper->initBody();
