@@ -50,6 +50,35 @@ final readonly class LatteRenderer
 
         $get = $this->vars->get(...);
         $model = match (basename(dirname($file)) . '/' . basename($file)) {
+            'login/index.latte' => new Login\IndexViewModel(
+                $this->partial('auth-brand'),
+                $get('sessionEndNotice')?->value,
+                (bool)$get('loggedOut'),
+                htmlspecialchars_decode((string)$get('from'), ENT_NOQUOTES),
+                (string)$get('from_hash'),
+                (bool)$get('mailEnabled'),
+                (bool)$get('updated'),
+                (bool)$get('isDemo'),
+            ),
+            'login/recovery.latte' => $this->recovery(),
+            'login/recovery-credentials.latte' => new Login\RecoveryCredentialsViewModel(
+                !empty($get('totpData')['primaryRequired']),
+                !empty($get('totpData')['unlockRequired']),
+            ),
+            'userPassReset/request.latte' => new UserPassReset\RequestViewModel($this->partial('auth-brand')),
+            'userPassReset/reset.latte' => new UserPassReset\ResetViewModel(
+                $this->partial('auth-brand'),
+                (string)$get('hash'),
+            ),
+            '_partials/auth-brand.latte' => new Partials\AuthBrandViewModel(
+                (string)$get('logo_stacked_primary'),
+                (string)$get('logo_stacked_reversed'),
+                (string)$get('app_name'),
+            ),
+            '_partials/recovery-codes.latte' => new Partials\RecoveryCodesViewModel(
+                array_map('strval', array_values($get('totpData')['codes'] ?? [])),
+                !isset($get('totpData')['codes']),
+            ),
             '_layouts/main.latte' => $this->mainViewModel(),
             '_partials/fixed-header.latte' => $this->header(),
             '_partials/footer.latte' => new Partials\FooterViewModel(
@@ -253,6 +282,38 @@ final readonly class LatteRenderer
             recoveryNotice: $get('signedInWithRecoveryCode') ? $this->render('usersettings', 'recovery-notice') : null,
             contentPage: (string)$get('contentPage'),
             content: $this->content(),
+        );
+    }
+
+    private function recovery(): Login\RecoveryViewModel
+    {
+        $get = $this->vars->get(...);
+        $route = (string)$get('totpRoute');
+        $data = $get('totpData', []);
+        $error = $get('totpError');
+        $qr = $get('totpQr');
+        $recovery = $route === 'login/recovery';
+        $enrollFlow = !empty($data['enrollFlow']);
+        $hasActions = isset($data['actions']);
+        $csrf = $qr !== null || ($error === null && !$recovery && $hasActions) ? $get('totpCsrf') : null;
+
+        return new Login\RecoveryViewModel(
+            brand: $this->partial('auth-brand'),
+            route: $route,
+            challenge: $route === 'login/challenge',
+            recovery: $recovery,
+            enrollment: $route === 'login/enrollment' || $enrollFlow,
+            hasActions: $hasActions,
+            error: $error,
+            codes: $error === null && isset($data['codes']) ? $this->partial('recovery-codes') : null,
+            qr: $qr,
+            csrf: $csrf,
+            action: match (true) {
+                $qr !== null => $enrollFlow ? 'enroll-confirm' : 'confirm',
+                $route === 'login/enrollment' => 'start',
+                default => null,
+            },
+            credentials: $csrf !== null && !$recovery ? $this->render('login', 'recovery-credentials') : null,
         );
     }
 

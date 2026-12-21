@@ -25,14 +25,7 @@ if ($showActions): ?>
         <div role="status" data-totp-confirmation="<?= $escape($activation ? __('Your authenticator is now active.') : __('Your authenticator is now enabled.')) ?>"></div>
         <?php endif; ?>
         <p><?= $escape(__('Save these recovery codes in a secure place. They are shown only once, and each code can be used once.')) ?></p>
-        <?php
-        $issuedRecoveryCodes = [];
-        $showRecoveryCodeCopy = true;
-        $renderRecoveryCodeActions = static function () use ($escape): void { ?>
-            <button type="button" class="mdl-button sp-btn-primary" data-totp-codes-done><?= $escape(__('Done')) ?></button>
-        <?php };
-        include __DIR__ . '/../_partials/recovery-codes.inc';
-        ?>
+        <?= $_render('_partials', 'recovery-codes') ?>
     </div>
 <?php endif; ?>
 <?php if ($enrollment || $activation): ?>

@@ -1,0 +1,37 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div id="box-pub-noheader">
+    {$brand}
+    <main id="box-login" class="box-form sp-panel round" aria-labelledby="reset-title">
+        <h1 id="reset-title" class="sp-auth-title">{=__('Reset password')}</h1>
+        <form id="frmUserPassReset" action="" method="post" class="form-action"
+              data-onsubmit="user/passreset" data-action-route="userPassReset/saveReset">
+            <fieldset id="box-data">
+                <div class="form-control">
+                    <div class="mdl-textfield mdl-js-textfield">
+                        <label class="mdl-textfield__label" for="password">{=__('Password')}</label>
+                        <input id="password" name="password" type="password" required
+                               class="mdl-textfield__input passwordfield__input" maxlength="255" autocomplete="off">
+                    </div>
+                </div>
+                <div class="form-control">
+                    <div class="mdl-textfield mdl-js-textfield">
+                        <label class="mdl-textfield__label" for="password_repeat">{=__('Password (repeat)')}</label>
+                        <input id="password_repeat" name="password_repeat" type="password" required
+                               class="mdl-textfield__input" maxlength="255" autocomplete="off">
+                    </div>
+                </div>
+                <input type="hidden" name="hash" value="{$hash}">
+                <input type="hidden" name="isAjax" value="1">
+            </fieldset>
+            <div class="sp-auth-actions">
+                <button id="btnChange" type="submit"
+                        class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--colored sp-btn-primary sp-auth-primary">
+                    {=__('Change')}
+                </button>
+            </div>
+        </form>
+        <div id="box-actions">
+            <a href="index.php">{=__('Back to sign in')}</a>
+        </div>
+    </main>
+</div>

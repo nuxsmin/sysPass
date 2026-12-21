@@ -1,0 +1,15 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<ul class="sp-totp-code-list" role="list" data-totp-code-list data-sensitive>
+    {foreach $codes as $code}
+        <li><code>{$code}</code></li>
+    {/foreach}
+</ul>
+{if $showCopy}
+    <div class="sp-totp-code-actions">
+        <button type="button" class="mdl-button sp-btn-secondary" data-totp-copy-codes
+                data-copied="{=__('Recovery codes copied.')}"
+                data-copy-failed="{=__('Could not copy recovery codes. Select and copy them manually.')}">{=__('Copy codes')}</button>
+        <button type="button" class="mdl-button sp-btn-primary" data-totp-codes-done>{=__('Done')}</button>
+    </div>
+    <div role="status" data-totp-copy-status></div>
+{/if}

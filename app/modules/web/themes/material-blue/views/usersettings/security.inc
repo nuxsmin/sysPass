@@ -3,6 +3,7 @@
 
 use function SP\__;
 
+/** @var callable $_render */
 $options = $_getvar('totpOptions');
 $escape = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $canRegenerate = in_array('regenerate', $options['actions'], true) && !empty($options['regenerateCsrf']);
@@ -12,7 +13,7 @@ $canActivate = !empty($options['canActivate']) && !empty($options['enrollCsrf'])
 $activeEnrollment = !empty($options['activeEnrollment']);
 $mandatory = !empty($options['mandatory']);
 $canDisable = !empty($options['canDisable']);
-$renderFeedback = static function (bool $showActions, bool $enrollment = false, bool $activation = false) use ($escape): void {
+$renderFeedback = static function (bool $showActions, bool $enrollment = false, bool $activation = false) use ($escape, $_render): void {
     include __DIR__ . '/recovery-feedback.inc';
 };
 ?>
