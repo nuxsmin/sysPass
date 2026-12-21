@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2021, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -50,7 +50,7 @@ final class TabsGridHelper extends HelperBase
      */
     public function renderTabs(string $route, int $activeTab = 0): void
     {
-        $this->view->addTemplate('datatabs-grid', 'grid');
+        $this->view->addTemplate('tab-set', 'common');
 
         $this->view->assign('tabs', $this->tabs);
         $this->view->assign('activeTab', $activeTab);

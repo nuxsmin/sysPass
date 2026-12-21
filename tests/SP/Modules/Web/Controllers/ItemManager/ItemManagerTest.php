@@ -30,8 +30,10 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Tests\BodyChecker;
 use SP\Tests\IntegrationTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 
 /**
  * Characterisation tests for the ItemManager web area.
@@ -65,5 +67,15 @@ final class ItemManagerTest extends IntegrationTestCase
         self::assertStringContainsString('tblTags', $output);
         self::assertStringContainsString('tblClients', $output);
         self::assertStringContainsString('tblAccounts', $output);
+
+        $view = new Crawler($output);
+        $form = $view->filterXPath('//form[@id="frmSearchCategory" and @data-onsubmit="appMgmt/search"]');
+        self::assertSame('#data-table-tblCategories', $form->attr('data-target'));
+        self::assertSame((string)AclActionsInterface::CATEGORY_SEARCH, $form->attr('data-action-route'));
+        $delete = $view->filterXPath('//li[@data-selection="#data-table-tblCategories" and @data-onclick="appMgmt/delete"]');
+        self::assertSame((string)AclActionsInterface::CATEGORY_DELETE, $delete->attr('data-action-route'));
+        $help = $view->filterXPath('//button[@data-help-trigger and starts-with(@aria-controls, "account-grid-search-help-")]');
+        self::assertCount(1, $help);
+        self::assertCount(1, $view->filterXPath(sprintf('//*[@data-help-popover and @id="%s"]', $help->attr('aria-controls'))));
     }
 }

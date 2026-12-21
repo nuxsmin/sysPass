@@ -480,6 +480,8 @@ final class UserTest extends IntegrationTestCase
 
         self::assertStringContainsString('tblUsers', $json['data']['html']);
         self::assertStringNotContainsString('data-totp-status', $json['data']['html']);
+        self::assertStringNotContainsString('data-totp-controls', $json['data']['html']);
+        self::assertStringNotContainsString('data-disable-csrf', $json['data']['html']);
         self::assertStringNotContainsString('>2FA</th>', $json['data']['html']);
     }
 
@@ -496,6 +498,7 @@ final class UserTest extends IntegrationTestCase
                   ->each(static fn(Crawler $status): string => $status->text())
         );
         self::assertCount(0, $table->filterXPath('.//td[contains(@class, "cell-nodata")]//*[@data-totp-status]'));
+        self::assertCount(3, $table->filterXPath('.//*[@data-totp-controls and @data-csrf and @data-disable-csrf]'));
         self::assertCount(3, $table->filterXPath('.//td[@class="cell-actions"]//*[@data-totp-trigger]'));
         self::assertCount(1, $table->filterXPath('.//td[@class="cell-actions"]//*[@data-totp-action="require-user"]'));
     }

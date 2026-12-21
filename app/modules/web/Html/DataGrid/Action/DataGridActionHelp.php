@@ -6,7 +6,7 @@ declare(strict_types=1);
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -31,31 +31,11 @@ namespace SP\Modules\Web\Html\DataGrid\Action;
  */
 final class DataGridActionHelp extends DataGridActionBase
 {
-    /**
-     * @var string
-     */
-    private string $template;
-
-    /**
-     * DataGridActionHelp constructor.
-     *
-     * @param string $template
-     */
-    public function __construct(string $template)
+    public function __construct()
     {
         parent::__construct();
 
         $this->type = DataGridActionType::HELP_ITEM;
-        $this->template = $template;
-
         $this->setSkip(true);
-    }
-
-    /**
-     * @return string
-     */
-    public function getTemplate(): string
-    {
-        return $this->template;
     }
 }

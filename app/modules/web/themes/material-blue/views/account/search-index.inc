@@ -67,7 +67,7 @@ $hasActiveFilters = (bool)$_getvar('hasActiveFilters');
         <!-- Data Header-->
         <div id="search-header">
             <?php
-            include $data->getDataHeaderTemplate(); ?>
+            include $this->includeTemplate('search-header', 'account'); ?>
         </div>
 
         <?php
@@ -75,7 +75,7 @@ $hasActiveFilters = (bool)$_getvar('hasActiveFilters');
             <!-- Data Pager -->
             <div id="search-pager-top">
                 <?php
-                include $data->getDataPagerTemplate(); ?>
+                echo $_render('grid', 'pager'); ?>
             </div>
         <?php
         endif; ?>
@@ -83,13 +83,13 @@ $hasActiveFilters = (bool)$_getvar('hasActiveFilters');
         <!-- Data Rows-->
         <div id="search-rows">
             <?php
-            include $data->getDataRowTemplate(); ?>
+            include $this->includeTemplate('search-rows', 'account'); ?>
         </div>
 
         <!-- Data Pager -->
         <div id="search-pager-bottom">
             <?php
-            include $data->getDataPagerTemplate(); ?>
+            echo $_render('grid', 'pager'); ?>
         </div>
     <?php
     endif; ?>

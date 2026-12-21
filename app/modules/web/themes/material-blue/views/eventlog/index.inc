@@ -1,8 +1,9 @@
-<h5 class="datagrid-header-title"><?php
-use SP\Modules\Web\Mvc\View\Template;
+<?php
+/* @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org */
+
 use function SP\__;
 
-    echo __('Event Log'); ?></h5>
-<?php
-/** @var \SP\Modules\Web\Mvc\View\TemplateInterface $this */
-include $this->includeTemplate('datagrid-grid', 'grid');
+/** @var callable $_render */
+?>
+<h5 class="datagrid-header-title"><?= htmlspecialchars(__('Event Log'), ENT_QUOTES) ?></h5>
+<?= $_render('grid', 'grid') ?>

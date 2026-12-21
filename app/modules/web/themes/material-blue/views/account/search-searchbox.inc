@@ -69,8 +69,7 @@ $createAccountRoute = (string)$_getvar('createAccountRoute');
                        echo htmlspecialchars((string)$_getvar('searchTxt'), ENT_QUOTES); ?>"/>
 
                 <?php
-                $searchHelpId = 'account-search-help';
-                include $this->includePartial('help_account_search'); ?>
+                echo $_render('grid', 'search-help'); ?>
             </div>
 
             <div class="search-filters search-filters--selects">

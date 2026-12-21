@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace SP\Tests\Modules\Web\Presenters\Helpers\Account;
 
+use Latte\Engine;
+use SP\Modules\Web\Mvc\View\Grid\PagerViewModel;
+use SP\Modules\Web\Mvc\View\LatteExtension;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -91,13 +94,10 @@ final class AccountPagerViewTest extends TestCase
         $data->method('getPager')->willReturn($pager);
         $data->method('getData')->willReturn($rows);
 
-        ob_start();
-        try {
-            include dirname(__DIR__, 7) . '/app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc';
-
-            return new Crawler(ob_get_contents());
-        } finally {
-            ob_end_clean();
-        }
+        $engine = (new Engine())->addExtension(new LatteExtension('pager-test'));
+        return new Crawler($engine->renderToString(
+            dirname(__DIR__, 7) . '/app/modules/web/themes/material-blue/views/grid/pager.latte',
+            PagerViewModel::fromGrid($data)
+        ));
     }
 }

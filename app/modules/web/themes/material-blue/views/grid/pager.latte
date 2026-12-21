@@ -1,0 +1,29 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div class="pager sp-pager"{if $historyStart !== null} data-history-start="{$historyStart}"{/if}>
+    <div class="pager-left">
+        <span class="sp-pager__summary sp-tabular">{$summary}</span>
+        {if $time !== null}<span class="sp-pager__timing sp-tabular">{$time}s</span>{/if}
+        {if $filter}
+            {if $account}
+                <span class="sp-pager__indicator">{=__('Sorted by views')}</span>
+            {else}
+                <span class="filter-on sp-pager__filter">{=__('Filter ON')}</span>
+            {/if}
+        {/if}
+    </div>
+    <div class="pager-right">
+        {foreach $controls as $button}
+            {if $button === null}
+                <span class="sp-pager__pages sp-tabular">{$pages}</span>
+            {else}
+                <button type="button" id="btn-pager-{$button['key']}"
+                        class="btn-action-pager sp-pager-btn {$button['class']}"
+                        aria-label="{$button['title']}" title="{$button['title']}"
+                        data-action-id="{$actionId}" data-action-form="{$form}"
+                        data-start="{$button['start']}" data-count="{$count}" data-onclick="{$click}">
+                    <i class="material-icons" aria-hidden="true">{$button['icon']}</i>
+                </button>
+            {/if}
+        {/foreach}
+    </div>
+</div>

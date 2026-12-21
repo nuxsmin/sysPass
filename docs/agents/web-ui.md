@@ -340,7 +340,7 @@ through fresh sign-in and policy readback.
    Use ordinary navigation links for separate destinations. Give tabs short,
    localized labels and use the shared tab rendering and binding path for the
    view. The current starting points are [common tabs](../../app/modules/web/themes/material-blue/views/common/tab-set.latte)
-   and [grid tabs](../../app/modules/web/themes/material-blue/views/grid/datatabs-grid.inc).
+   and [grid panels](../../app/modules/web/themes/material-blue/views/grid/grid.latte).
 2. Select exactly one available tab on entry. Use a stable tab key when selection
    must survive reordering, permissions or a supported direct URL. If the
    selection is missing or unavailable, use the first available tab. If none are
@@ -414,7 +414,7 @@ to the Clear button that opened it, without a request or error toast.
 
 Event Log descriptions display stored text literally on initial load and
 after a search. Preserve demo masking and line breaks for separators, SQL
-layout and long lines. Only the presenter supplies line-break markup.
+layout and long lines. The presenter formats plain text. The [table template](../../app/modules/web/themes/material-blue/views/grid/table.latte) inserts line breaks between escaped lines.
 
 In the account history management grid, **Restore** opens the shared
 confirmation dialog for the selected revision. **Cancel** closes the dialog

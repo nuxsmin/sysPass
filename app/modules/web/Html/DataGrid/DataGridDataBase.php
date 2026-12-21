@@ -64,7 +64,7 @@ abstract class DataGridDataBase implements DataGridDataInterface
     }
 
     /**
-     * @return array{properties?: array, actions?: array}
+     * @return array{status?: array, actions?: array}
      */
     public function getRowAdditions(int|string $id): array
     {

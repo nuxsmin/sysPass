@@ -115,18 +115,14 @@ final class UserGrid extends GridBase
     protected function getGridLayout(): DataGridInterface
     {
         // Grid
-        $gridTab = new DataGridTab($this->theme);
+        $gridTab = new DataGridTab();
         $gridTab->setId('tblUsers');
-        $gridTab->setDataRowTemplate('datagrid-rows', 'grid');
-        $gridTab->setDataPagerTemplate('datagrid-nav-full', 'grid');
         $header = $this->getHeader();
         $session = $this->context;
         $csrf = $session instanceof Session ? $this->management->administratorCsrf($session) : null;
         if ($csrf !== null) {
-            $gridTab->setBeforeTableTemplate('user-totp-progress', 'grid');
+            $gridTab->enableTotpControls();
             $header->addHeader(__('2FA'));
-            $gridTab->setRowAdditionTemplate(DataGridInterface::ROW_SLOT_STATUS, 'user-totp-status', 'grid');
-            $gridTab->setRowAdditionTemplate(DataGridInterface::ROW_SLOT_ACTIONS, 'user-totp-actions', 'grid');
         }
         $gridTab->setHeader($header);
         $gridTab->setData($this->getData($csrf));
