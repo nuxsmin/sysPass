@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace SP\Modules\Web\Mvc\View\Components;
 
+use Latte\Runtime\Html;
 use SP\Domain\Core\Exceptions\FileNotFoundException;
 use SP\Modules\Web\Mvc\View\TemplateInterface;
 
@@ -46,12 +47,12 @@ final readonly class DataTab
         return $this->title;
     }
 
-    public function render(): string
+    public function render(): Html|string
     {
         try {
-            return $this->template->render();
+            return $this->template->renderMarkup();
         } catch (FileNotFoundException $e) {
-            return htmlspecialchars($e->getMessage(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            return $e->getMessage();
         }
     }
 }

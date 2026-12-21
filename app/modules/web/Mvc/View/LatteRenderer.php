@@ -9,29 +9,43 @@ use Latte\Engine;
 use Latte\Runtime\Html;
 use SP\Domain\Common\Adapters\Date;
 use SP\Domain\Common\Providers\Version;
+use SP\Domain\Core\Exceptions\FileNotFoundException;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Core\UI\ThemeIconsInterface;
+use SP\Domain\Core\UI\ThemeInterface;
 use SP\Modules\Web\Html\Assets\FontIcon;
 use SP\Modules\Web\Html\DataGrid\DataGridInterface;
 use SP\Modules\Web\Html\DataGrid\DataGridTab;
 
-/** Projects transitional presenter assignments onto each template's public contract. */
+use function SP\__;
+
+/** Projects presenter inputs onto each Latte template's public contract. */
 final readonly class LatteRenderer
 {
-    /** @param array<string, string> $contentTemplates */
+    /**
+     * @param array<string, mixed> $values
+     * @param array<string, string> $contentTemplates
+     */
     public function __construct(
         private Engine $engine,
-        private TemplateResolverInterface $resolver,
+        private ThemeInterface $theme,
         private ThemeIconsInterface $icons,
-        private TemplateCollection $vars,
+        private array $values,
         private array $contentTemplates,
-        private LegacyMarkupBridge $legacy,
     ) {
     }
 
-    public function render(string $base, string $name): Html
+    public function get(string $name, mixed $default = null): mixed
     {
-        return $this->renderFile($this->resolver->getTemplateFor($base, $name));
+        return array_key_exists($name, $this->values) ? $this->values[$name] : $default;
+    }
+
+    /** @param array<string, string> $templates */
+    public function renderSelection(array $templates): Html
+    {
+        $parts = $this->parts($templates);
+
+        return count($parts) === 1 ? $parts[0] : new Html(implode('', $parts));
     }
 
     private function partial(string $name): Html
@@ -39,20 +53,24 @@ final readonly class LatteRenderer
         return $this->render('_partials', $name);
     }
 
-    /** @return list<Html> */
-    private function content(): array
+    /**
+     * @param array<string, string> $templates
+     * @return list<Html>
+     */
+    private function parts(array $templates): array
     {
-        return array_map($this->renderFile(...), array_values($this->contentTemplates));
-    }
-
-    public function renderFile(string $file): Html
-    {
-        if (str_ends_with($file, '.inc')) {
-            return $this->legacy->render($file);
+        $parts = [];
+        foreach ($templates as $name => $base) {
+            $parts[] = $this->render($base, $name);
         }
 
-        $get = $this->vars->get(...);
-        $model = match (basename(dirname($file)) . '/' . basename($file)) {
+        return $parts;
+    }
+
+    public function render(string $base, string $name): Html
+    {
+        $get = $this->get(...);
+        $model = match ($base . '/' . $name . '.latte') {
             'configManager/general.latte' => new ConfigManager\GeneralViewModel(
                 $this->render('configManager', 'general-site'),
                 $this->render('configManager', 'general-events'),
@@ -242,15 +260,17 @@ final readonly class LatteRenderer
             'configManager/import.latte' => $this->configViews()->import(
                 $this->backAction('btnBack-import'),
             ),
-            default => throw new \LogicException('Missing view model for ' . basename($file)),
+            default => throw FileNotFoundException::warning(
+                sprintf(__('Unable to retrieve "%s" template: %s'), $base, $name)
+            ),
         };
 
-        return new Html($this->engine->renderToString($file, $model));
+        return $this->component($name, $model, $base);
     }
 
     private function upgrade(): Main\UpgradeViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->get(...);
         $version = (string)$get('version');
         $constraints = Version::checkVersion($version, '130.16011001') ? $get('constraints', []) : [];
         $fields = [];
@@ -293,7 +313,7 @@ final readonly class LatteRenderer
 
     private function publicLink(): Itemshow\PublicLinkViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->get(...);
         $view = (bool)$get('isView');
         $accounts = [];
         foreach ($get('accounts') as $account) {
@@ -343,14 +363,14 @@ final readonly class LatteRenderer
 
     private function accountViews(): Account\AccountViewFactory
     {
-        return new Account\AccountViewFactory($this->vars, $this->icons, $this);
+        return new Account\AccountViewFactory($this->icons, $this);
     }
 
     private function accountLink(): Account\AccountLinkViewModel
     {
-        $account = $this->vars->get('accountData');
-        $title = $this->vars->get('title');
-        $useImage = $this->vars->get('useImage');
+        $account = $this->get('accountData');
+        $title = $this->get('title');
+        $useImage = $this->get('useImage');
 
         return new Account\AccountLinkViewModel(
             (string)$title['icon'],
@@ -365,13 +385,13 @@ final readonly class LatteRenderer
             ],
             $account->getNotes(),
             $useImage ? null : $account->getPass(),
-            $useImage ? (string)$this->vars->get('accountPassImage') : null,
+            $useImage ? (string)$this->get('accountPassImage') : null,
         );
     }
 
     private function wikiPage(): Wiki\WikipageViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->get(...);
         $header = $get('header');
         $data = $get('pageData');
         $info = $get('pageInfo');
@@ -399,7 +419,7 @@ final readonly class LatteRenderer
     private function installer(): Install\IndexViewModel
     {
         $languages = [];
-        foreach ($this->vars->get('langs', []) as $language) {
+        foreach ($this->get('langs', []) as $language) {
             $languages[] = [
                 'id' => (string)$language->getId(),
                 'name' => $language->getName(),
@@ -408,7 +428,7 @@ final readonly class LatteRenderer
         }
 
         return new Install\IndexViewModel(
-            (string)$this->vars->get('app_version'),
+            (string)$this->get('app_version'),
             $this->partial('error-list'),
             $languages,
             (string)$this->icons->getIconByName('play')->getIcon(),
@@ -418,9 +438,9 @@ final readonly class LatteRenderer
     private function configViews(): ConfigManager\ConfigViewFactory
     {
         return new ConfigManager\ConfigViewFactory(
-            $this->vars,
-            $this->vars->get('configData'),
-            $this->vars->get('ui'),
+            $this,
+            $this->get('configData'),
+            $this->get('ui'),
         );
     }
 
@@ -435,10 +455,10 @@ final readonly class LatteRenderer
 
     private function tabSet(): Common\TabSetViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->get(...);
         $tabs = $get('tabs', []);
         $active = $get('activeTab');
-        $active = isset($tabs[$active]) ? $active : array_key_first($tabs);
+        $active = $active !== null && isset($tabs[$active]) ? $active : array_key_first($tabs);
         $route = (string)$get('tabsRoute');
         $grid = reset($tabs) instanceof DataGridTab;
         $class = match (true) {
@@ -461,7 +481,7 @@ final readonly class LatteRenderer
                 'active' => $index === $active,
                 'content' => $tab instanceof DataGridTab
                     ? $this->component('grid', $this->grid($tab, $index))
-                    : $this->legacy->renderTab($tab),
+                    : $tab->render(),
             ];
         }
         return new Common\TabSetViewModel(
@@ -472,7 +492,7 @@ final readonly class LatteRenderer
     private function errorList(): Partials\ErrorListViewModel
     {
         $errors = [];
-        foreach ($this->vars->get('errors', []) as $error) {
+        foreach ($this->get('errors', []) as $error) {
             if (!is_array($error)) {
                 continue;
             }
@@ -495,7 +515,7 @@ final readonly class LatteRenderer
 
     private function header(): Partials\FixedHeaderViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->get(...);
         $menu = $get('useMenu') && $get('loggedIn');
         $actions = [];
         if ($menu) {
@@ -530,13 +550,13 @@ final readonly class LatteRenderer
             isDemo: (bool)$get('isDemo'),
             recoveryNotice: $get('signedInWithRecoveryCode') ? $this->render('usersettings', 'recovery-notice') : null,
             contentPage: (string)$get('contentPage'),
-            content: $this->content(),
+            content: $this->parts($this->contentTemplates),
         );
     }
 
     private function recovery(): Login\RecoveryViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->get(...);
         $route = (string)$get('totpRoute');
         $data = $get('totpData', []);
         $error = $get('totpError');
@@ -568,7 +588,11 @@ final readonly class LatteRenderer
 
     private function component(string $name, object $model, string $base = 'grid'): Html
     {
-        $file = $this->resolver->getTemplateFor($base, $name);
+        $file = $this->theme->getViewsPath() . '/' . $base . '/' . $name . '.latte';
+        if (!is_readable($file)) {
+            throw FileNotFoundException::warning(sprintf(__('Unable to retrieve "%s" template: %s'), $file, $name));
+        }
+
         return new Html($this->engine->renderToString($file, $model));
     }
 
@@ -589,24 +613,24 @@ final readonly class LatteRenderer
             $grid,
             $this->component('pager', Grid\PagerViewModel::fromGrid($grid)),
             $simple,
-            (bool)$this->vars->get('notificationEmpty'),
-            (bool)$this->vars->get('notificationFiltered'),
+            (bool)$this->get('notificationEmpty'),
+            (bool)$this->get('notificationFiltered'),
         );
     }
 
     private function itemDialogs(): Itemshow\ItemDialogFactory
     {
-        return new Itemshow\ItemDialogFactory($this->vars, $this->icons, $this);
+        return new Itemshow\ItemDialogFactory($this->icons, $this);
     }
 
     private function userDialogs(): Itemshow\UserDialogFactory
     {
-        return new Itemshow\UserDialogFactory($this->vars, $this->icons, $this);
+        return new Itemshow\UserDialogFactory($this->icons, $this);
     }
 
     private function plugin(): Plugin\PluginViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->get(...);
         $info = $get('pluginInfo');
 
         return new Plugin\PluginViewModel(
@@ -622,7 +646,7 @@ final readonly class LatteRenderer
 
     private function notification(): Notification\NotificationViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->get(...);
         $item = $get('notification');
         $view = (bool)$get('isView');
         $admin = !$view && $get('ctx_userIsAdminApp');
@@ -651,7 +675,7 @@ final readonly class LatteRenderer
     private function selectOptions(string $key): array
     {
         $options = [];
-        foreach ($this->vars->get($key, []) as $item) {
+        foreach ($this->get($key, []) as $item) {
             $options[] = ['id' => $item->getId(), 'name' => $item->getName(), 'selected' => $item->isSelected()];
         }
         return $options;
@@ -659,12 +683,12 @@ final readonly class LatteRenderer
 
     private function preferences(): UserSettings\GeneralViewModel
     {
-        $preferences = $this->vars->get('userPreferences');
+        $preferences = $this->get('userPreferences');
         $back = $this->icons->getIconByName('back');
         $save = $this->icons->getIconByName('save');
 
         return new UserSettings\GeneralViewModel(
-            (string)$this->vars->get('route'),
+            (string)$this->get('route'),
             $this->selectOptions('langs'),
             $this->selectOptions('themes'),
             $this->partial('appearance-options'),
@@ -686,7 +710,7 @@ final readonly class LatteRenderer
 
     private function security(): UserSettings\SecurityViewModel
     {
-        $options = $this->vars->get('totpOptions');
+        $options = $this->get('totpOptions');
         $active = !empty($options['activeEnrollment']);
         $activate = !empty($options['canActivate']) && !empty($options['enrollCsrf']);
         $enroll = !empty($options['canEnroll']) && !empty($options['enrollCsrf']);
@@ -695,7 +719,7 @@ final readonly class LatteRenderer
         $actions = $enroll || $regenerate || $replace;
 
         return new UserSettings\SecurityViewModel(
-            totpRetry: (bool)$this->vars->get('totpRetry'),
+            totpRetry: (bool)$this->get('totpRetry'),
             activeEnrollment: $active,
             mandatory: !empty($options['mandatory']),
             usedRecoveryCode: !empty($options['usedRecoveryCode']),
@@ -729,15 +753,15 @@ final readonly class LatteRenderer
     private function generalViews(): ConfigManager\GeneralViewFactory
     {
         return new ConfigManager\GeneralViewFactory(
-            $this->vars,
-            $this->vars->get('configData'),
-            $this->vars->get('ui'),
+            $this,
+            $this->get('configData'),
+            $this->get('ui'),
         );
     }
 
     private function mainViewModel(): MainViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->get(...);
         $fixed = (bool)$get('useFixedHeader');
         $mode = (string)$get('themeMode');
         $colors = [];
@@ -763,7 +787,7 @@ final readonly class LatteRenderer
             environment: $get('suppressScripts') ? [] : $get('environment', []),
             fixedMenu: $fixed && $get('useMenu') && $get('loggedIn'),
             upgraded: (int)$get('upgraded'),
-            content: $fixed ? [$this->partial('fixed-header')] : $this->content(),
+            content: $fixed ? [$this->partial('fixed-header')] : $this->parts($this->contentTemplates),
             footer: $this->partial('footer'),
             dialog: $fixed ? $this->partial('totp-disable-dialog') : null,
         );

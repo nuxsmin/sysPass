@@ -120,10 +120,10 @@ abstract class ControllerBase
         $this->view->assign('action', $this->routeContextData->actionName);
 
         if ($loggedIn) {
-            $this->view->assignWithScope('userId', $this->userDto->id, 'ctx');
-            $this->view->assignWithScope('userGroupId', $this->userDto->userGroupId, 'ctx');
-            $this->view->assignWithScope('userIsAdminApp', $this->userDto->isAdminApp, 'ctx');
-            $this->view->assignWithScope('userIsAdminAcc', $this->userDto->isAdminAcc, 'ctx');
+            $this->view->assign('ctx_userId', $this->userDto->id);
+            $this->view->assign('ctx_userGroupId', $this->userDto->userGroupId);
+            $this->view->assign('ctx_userIsAdminApp', $this->userDto->isAdminApp);
+            $this->view->assign('ctx_userIsAdminAcc', $this->userDto->isAdminAcc);
         }
     }
 

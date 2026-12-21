@@ -35,6 +35,8 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
 use SP\Domain\Common\Providers\Version;
+use SP\Domain\Core\Exceptions\FileNotFoundException;
+use SP\Domain\Core\UI\ThemeInterface;
 use SP\Infrastructure\File\FileSystem;
 use SP\Modules\Web\Mvc\View\TemplateInterface;
 use SP\Tests\IntegrationTestCase;
@@ -55,6 +57,27 @@ final class LatteEngineTest extends IntegrationTestCase
     {
         putenv($this->previousCachePath === false ? 'CACHE_PATH' : 'CACHE_PATH=' . $this->previousCachePath);
         parent::tearDown();
+    }
+
+    #[Test]
+    public function unknownAreaNeverFallsBackToPhpIncludes(): void
+    {
+        $root = sys_get_temp_dir() . '/theme-' . bin2hex(random_bytes(6));
+        mkdir($root . '/obsolete', recursive: true);
+        try {
+            file_put_contents($root . '/obsolete/demo.inc', 'stale');
+            $theme = self::createConfiguredStub(ThemeInterface::class, ['getViewsPath' => $root]);
+            $container = $this->buildContainer(
+                self::buildRequest('get', 'index.php'),
+                [ThemeInterface::class => $theme],
+            );
+            $view = $container->get(TemplateInterface::class);
+            $this->expectException(FileNotFoundException::class);
+            $view->addTemplate('demo', 'obsolete');
+            $view->render();
+        } finally {
+            FileSystem::rmdirRecursive($root);
+        }
     }
 
     #[Test]
@@ -97,7 +120,7 @@ final class LatteEngineTest extends IntegrationTestCase
     #[Test]
     public function webRequestEscapesTemplateValuesInContext(): void
     {
-        // Substitute only the legacy view for this request, without publishing a proof route.
+        // Substitute only the view for this request, without publishing a proof route.
         $view = self::createStub(TemplateInterface::class);
         $container = $this->buildContainer(
             self::buildRequest('get', '/index.php', ['r' => 'error/index']),
@@ -189,7 +212,7 @@ final class LatteEngineTest extends IntegrationTestCase
 
             $engine = $container->get(Engine::class);
             foreach ([['_layouts', 'main'], [$area, 'index']] as [$base, $name]) {
-                $file = $engine->getCacheFile($view->includeTemplate($name, $base));
+                $file = $engine->getCacheFile($container->get(ThemeInterface::class)->getViewsPath() . "/$base/$name.latte");
                 self::assertSame($root . '/latte/' . $release, dirname($file));
                 self::assertFileExists($file);
             }

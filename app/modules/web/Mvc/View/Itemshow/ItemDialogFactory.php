@@ -11,7 +11,6 @@ use SP\Domain\ItemPreset\Models\SessionTimeout;
 use SP\Domain\ItemPreset\Ports\ItemPresetInterface;
 use SP\Modules\Web\Html\Assets\FontIcon;
 use SP\Modules\Web\Mvc\View\LatteRenderer;
-use SP\Modules\Web\Mvc\View\TemplateCollection;
 use SP\Modules\Web\Presenters\Helpers\CustomFields;
 
 use function SP\__;
@@ -19,7 +18,6 @@ use function SP\__;
 final readonly class ItemDialogFactory
 {
     public function __construct(
-        private TemplateCollection $vars,
         private ThemeIconsInterface $icons,
         private LatteRenderer $renderer,
     ) {
@@ -27,7 +25,7 @@ final readonly class ItemDialogFactory
 
     public function category(): CategoryViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->renderer->get(...);
         $item = $get('category');
 
         return new CategoryViewModel(
@@ -42,7 +40,7 @@ final readonly class ItemDialogFactory
 
     public function client(): ClientViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->renderer->get(...);
         $item = $get('client');
 
         return new ClientViewModel(
@@ -58,7 +56,7 @@ final readonly class ItemDialogFactory
 
     public function tag(): TagViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->renderer->get(...);
         $item = $get('tag');
 
         return new TagViewModel(
@@ -71,7 +69,7 @@ final readonly class ItemDialogFactory
 
     public function customField(): CustomFieldViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->renderer->get(...);
         $field = $get('field');
         $types = [];
         foreach ($get('types') as $type) {
@@ -97,7 +95,7 @@ final readonly class ItemDialogFactory
 
     public function accountBulkedit(): AccountBulkeditViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->renderer->get(...);
 
         return new AccountBulkeditViewModel(
             header: (string)$get('header'),
@@ -116,7 +114,7 @@ final readonly class ItemDialogFactory
 
     public function authToken(): AuthTokenViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->renderer->get(...);
 
         return new AuthTokenViewModel(
             header: (string)$get('header'),
@@ -138,7 +136,7 @@ final readonly class ItemDialogFactory
 
     public function itemPreset(): ItemPresetViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->renderer->get(...);
         $preset = $get('preset');
         $type = $preset->getType();
         $password = $type === ItemPresetInterface::ITEM_TYPE_ACCOUNT_PASSWORD;
@@ -191,7 +189,7 @@ final readonly class ItemDialogFactory
 
     public function itemPresetPrivate(): ItemPresetPrivateViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->renderer->get(...);
         $private = $get('private');
 
         return new ItemPresetPrivateViewModel(
@@ -215,7 +213,7 @@ final readonly class ItemDialogFactory
 
     public function itemPresetSessionTimeout(): ItemPresetSessionTimeoutViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->renderer->get(...);
         $session = $get('sessionTimeout');
         $timeout = $session->getTimeout();
 
@@ -230,7 +228,7 @@ final readonly class ItemDialogFactory
 
     public function itemPresetPassword(): ItemPresetPasswordViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->renderer->get(...);
         $password = $get('password');
 
         return new ItemPresetPasswordViewModel(
@@ -251,7 +249,7 @@ final readonly class ItemDialogFactory
     private function options(string $key, bool $omitSkipped = false, bool $showLogin = false): array
     {
         $options = [];
-        foreach ($this->vars->get($key, []) as $item) {
+        foreach ($this->renderer->get($key, []) as $item) {
             if ($omitSkipped && $item->isSkip()) {
                 continue;
             }

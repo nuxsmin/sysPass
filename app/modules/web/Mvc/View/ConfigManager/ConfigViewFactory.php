@@ -10,14 +10,14 @@ use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Crypt\Ports\TemporaryMasterPassService;
 use SP\Domain\Http\Providers\Uri;
 use SP\Modules\Web\Html\ConfigKit;
-use SP\Modules\Web\Mvc\View\TemplateCollection;
+use SP\Modules\Web\Mvc\View\LatteRenderer;
 
 use function SP\__;
 
 final readonly class ConfigViewFactory
 {
     public function __construct(
-        private TemplateCollection $vars,
+        private LatteRenderer $renderer,
         private ConfigDataInterface $config,
         private ConfigKit $labels,
     ) {
@@ -25,7 +25,7 @@ final readonly class ConfigViewFactory
 
     public function accounts(Html $backAction, ?Html $wiki): AccountsViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->renderer->get(...);
         $ui = $this->labels;
         $config = $this->config;
 
@@ -58,7 +58,7 @@ final readonly class ConfigViewFactory
 
     public function ldap(Html $backAction): LdapViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->renderer->get(...);
         $ui = $this->labels;
         $config = $this->config;
 
@@ -98,7 +98,7 @@ final readonly class ConfigViewFactory
 
     public function backup(Html $backAction): BackupViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->renderer->get(...);
         $ui = $this->labels;
         $admin = (bool)$get('ctx_userIsAdminApp');
         $route = static fn(string $name): string => (new Uri((string)$get('baseUrl')))
@@ -123,7 +123,7 @@ final readonly class ConfigViewFactory
 
     public function encryption(Html $backAction): EncryptionViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->renderer->get(...);
         $ui = $this->labels;
         $config = $this->config;
         $lastUpdate = (int)$get('lastUpdateMPass');
@@ -164,7 +164,7 @@ final readonly class ConfigViewFactory
 
     public function import(Html $backAction): ImportViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->renderer->get(...);
         $ui = $this->labels;
 
         return new ImportViewModel(

@@ -185,12 +185,8 @@ use SP\Infrastructure\File\PhpFileLoader;
 use SP\Infrastructure\File\XmlFileStorage;
 use SP\Infrastructure\File\YamlFileStorage;
 use SP\Modules\Web\Mvc\Controller\Validators\PasswordValidator as PasswordValidatorImplementation;
-use SP\Modules\Web\Mvc\View\OutputHandler;
-use SP\Modules\Web\Mvc\View\OutputHandlerInterface;
-use SP\Modules\Web\Mvc\View\Template;
+use SP\Modules\Web\Mvc\View\LatteView;
 use SP\Modules\Web\Mvc\View\TemplateInterface;
-use SP\Modules\Web\Mvc\View\TemplateResolver;
-use SP\Modules\Web\Mvc\View\TemplateResolverInterface;
 use SP\Modules\Web\UI\ThemeIcons;
 use function DI\autowire;
 use function DI\create;
@@ -318,7 +314,7 @@ final class CoreDefinitions
                         )
                 ),
             ThemeInterface::class => autowire(Theme::class),
-            TemplateInterface::class => autowire(Template::class)
+            TemplateInterface::class => autowire(LatteView::class)
                 ->constructorParameter('base', factory(static fn(RouteContextData $r) => $r->controller)),
             DatabaseAuthService::class => autowire(DatabaseAuth::class),
             BrowserAuthService::class => autowire(BrowserAuth::class),
@@ -481,8 +477,6 @@ final class CoreDefinitions
                     return null;
                 }
             ),
-            OutputHandlerInterface::class => create(OutputHandler::class),
-            TemplateResolverInterface::class => autowire(TemplateResolver::class),
             UpgradeDatabase::class => autowire(UpgradeDatabase::class)
                 ->constructorParameter(
                     'sqlPath',

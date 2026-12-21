@@ -133,7 +133,7 @@ class IndexControllerTest extends IntegrationTestCase
             self::buildRequest('get', 'index.php', ['r' => 'configManager/index']),
             [ConfigDataInterface::class => $configData]
         );
-        $crawler = new Crawler($container->get(ConfigManagerPresenter::class)->getLdap()->render());
+        $crawler = new Crawler((string)$container->get(ConfigManagerPresenter::class)->getLdap()->render());
 
         self::assertEqualsCanonicalizing(
             $userAttributes,
@@ -175,7 +175,7 @@ class IndexControllerTest extends IntegrationTestCase
             self::buildRequest('get', 'index.php', ['r' => 'configManager/index']),
             [ConfigDataInterface::class => $configData]
         );
-        $crawler = new Crawler($container->get(ConfigManagerPresenter::class)->getLdap()->render());
+        $crawler = new Crawler((string)$container->get(ConfigManagerPresenter::class)->getLdap()->render());
 
         foreach (['user' => $userAttributes, 'group' => $groupAttributes] as $kind => $attributes) {
             $options = "//select[@id='ldap_filter_{$kind}_attributes']/option";
@@ -203,7 +203,7 @@ class IndexControllerTest extends IntegrationTestCase
             self::buildRequest('get', 'index.php', ['r' => 'configManager/index']),
             [ConfigDataInterface::class => $configData]
         );
-        $crawler = new Crawler($container->get(ConfigManagerPresenter::class)->getLdap()->render());
+        $crawler = new Crawler((string)$container->get(ConfigManagerPresenter::class)->getLdap()->render());
 
         self::assertCount(0, $crawler->filterXPath('//input[@name="ldap_enabled"][@checked]'));
         foreach (['ldap_server_type', 'ldap_defaultgroup', 'ldap_defaultprofile'] as $name) {
@@ -228,7 +228,7 @@ class IndexControllerTest extends IntegrationTestCase
         bind_textdomain_codeset('messages', 'UTF-8');
         textdomain('messages');
         $container = $this->buildContainer(self::buildRequest('get', 'index.php', ['r' => 'configManager/index']));
-        $html = $container->get(ConfigManagerPresenter::class)->getEncryption()->render();
+        $html = (string)$container->get(ConfigManagerPresenter::class)->getEncryption()->render();
         $crawler = new Crawler($html);
         self::assertSame(
             'Copie ahora esta contraseña temporal. No se mostrará de nuevo.',
@@ -309,7 +309,7 @@ class IndexControllerTest extends IntegrationTestCase
         $nonAdminContainer = $this->buildContainer(
             self::buildRequest('get', 'index.php', ['r' => 'configManager/index'], [], [], ['HTTPS' => 'on'])
         );
-        $nonAdminHtml = $nonAdminContainer->get(ConfigManagerPresenter::class)->getGeneral()->render();
+        $nonAdminHtml = (string)$nonAdminContainer->get(ConfigManagerPresenter::class)->getGeneral()->render();
         $nonAdminCrawler = new Crawler($nonAdminHtml);
         $nonAdminSwitch = $nonAdminCrawler->filterXPath('//input[@id="totp_mandatory_enabled"]');
         self::assertCount(1, $nonAdminSwitch);
@@ -327,7 +327,7 @@ class IndexControllerTest extends IntegrationTestCase
             self::buildRequest('get', 'index.php', ['r' => 'configManager/index']),
             [\SP\Domain\Core\Context\Context::class => $adminContext]
         );
-        $httpAdminHtml = $httpAdminContainer->get(ConfigManagerPresenter::class)->getGeneral()->render();
+        $httpAdminHtml = (string)$httpAdminContainer->get(ConfigManagerPresenter::class)->getGeneral()->render();
         $httpAdminCrawler = new Crawler($httpAdminHtml);
         $httpAdminSwitch = $httpAdminCrawler->filterXPath('//input[@id="totp_mandatory_enabled"]');
         self::assertCount(1, $httpAdminSwitch);
@@ -339,7 +339,7 @@ class IndexControllerTest extends IntegrationTestCase
             self::buildRequest('get', 'index.php', ['r' => 'configManager/index'], [], [], ['HTTPS' => 'on']),
             [\SP\Domain\Core\Context\Context::class => $adminContext]
         );
-        $httpsAdminHtml = $httpsAdminContainer->get(ConfigManagerPresenter::class)->getGeneral()->render();
+        $httpsAdminHtml = (string)$httpsAdminContainer->get(ConfigManagerPresenter::class)->getGeneral()->render();
         $httpsAdminCrawler = new Crawler($httpsAdminHtml);
         $httpsAdminSwitch = $httpsAdminCrawler->filterXPath('//input[@id="totp_mandatory_enabled"]');
         self::assertCount(1, $httpsAdminSwitch);
@@ -356,17 +356,17 @@ class IndexControllerTest extends IntegrationTestCase
         );
         $presenter = $container->get(ConfigManagerPresenter::class);
 
-        $both = new Crawler($presenter->getAccounts(true, true)->render());
+        $both = new Crawler((string)$presenter->getAccounts(true, true)->render());
         self::assertCount(1, $both->filterXPath('//form[@id="frmAccounts"]'));
         self::assertCount(1, $both->filterXPath('//form[@id="frmWiki"]'));
         self::assertCount(1, $both->filterXPath('//button[@type="submit"][@form="frmAccounts"]'));
         self::assertCount(1, $both->filterXPath('//button[@type="submit"][@form="frmWiki"]'));
 
-        $accountsOnly = new Crawler($presenter->getAccounts(true, false)->render());
+        $accountsOnly = new Crawler((string)$presenter->getAccounts(true, false)->render());
         self::assertCount(1, $accountsOnly->filterXPath('//form[@id="frmAccounts"]'));
         self::assertCount(0, $accountsOnly->filterXPath('//form[@id="frmWiki"]'));
 
-        $wikiOnly = new Crawler($presenter->getAccounts(false, true)->render());
+        $wikiOnly = new Crawler((string)$presenter->getAccounts(false, true)->render());
         self::assertCount(0, $wikiOnly->filterXPath('//form[@id="frmAccounts"]'));
         self::assertCount(1, $wikiOnly->filterXPath('//form[@id="frmWiki"]'));
 
@@ -412,7 +412,7 @@ class IndexControllerTest extends IntegrationTestCase
                 [\SP\Domain\Config\Ports\ConfigService::class => $configService]
             );
 
-            return new Crawler($container->get(ConfigManagerPresenter::class)->getEncryption()->render());
+            return new Crawler((string)$container->get(ConfigManagerPresenter::class)->getEncryption()->render());
         };
 
         $uncreated = $renderEncryption(0, 0, 0);
@@ -504,7 +504,7 @@ class IndexControllerTest extends IntegrationTestCase
             self::buildRequest('get', 'index.php', ['r' => 'configManager/index']),
             [\SP\Domain\File\Ports\FileHandlerFactoryInterface::class => $missingFactory]
         );
-        $emptyCrawler = new Crawler($emptyContainer->get(ConfigManagerPresenter::class)->getBackup()->render());
+        $emptyCrawler = new Crawler((string)$emptyContainer->get(ConfigManagerPresenter::class)->getBackup()->render());
         self::assertCount(0, $emptyCrawler->filterXPath('//*[contains(@class,"sp-status-badge")]'));
         self::assertStringContainsString("There aren't any backups available", $emptyCrawler->text());
         self::assertStringContainsString('No export file found', $emptyCrawler->text());
@@ -577,7 +577,7 @@ class IndexControllerTest extends IntegrationTestCase
         );
         $presenter = $container->get(ConfigManagerPresenter::class);
 
-        $general = new Crawler($presenter->getGeneral()->render());
+        $general = new Crawler((string)$presenter->getGeneral()->render());
         self::assertCount(
             1,
             $general->filterXPath('//div[contains(@class,"sp-cfg-actions")][.//button[@form="frmConfig"] and .//button[contains(@class,"btn-back")]]')
@@ -585,7 +585,7 @@ class IndexControllerTest extends IntegrationTestCase
         self::assertCount(0, $general->filterXPath('//button[@form="frmConfig"]/i[contains(@class,"material-icons")]'));
         self::assertCount(0, $general->filterXPath('//select[contains(@class,"sp-selectize-bordered")]'));
 
-        $mail = new Crawler($presenter->getMail()->render());
+        $mail = new Crawler((string)$presenter->getMail()->render());
         self::assertCount(
             1,
             $mail->filterXPath('//div[contains(@class,"sp-cfg-actions")][.//button[@form="frmMail"] and .//button[@data-onclick="config/mailCheck"] and .//button[contains(@class,"btn-back")]]')
@@ -593,7 +593,7 @@ class IndexControllerTest extends IntegrationTestCase
         self::assertCount(0, $mail->filterXPath('//button[@form="frmMail"]/i[contains(@class,"material-icons")]'));
         self::assertCount(0, $mail->filterXPath('//button[@data-onclick="config/mailCheck"]/i[contains(@class,"material-icons")]'));
 
-        $import = new Crawler($presenter->getImport()->render());
+        $import = new Crawler((string)$presenter->getImport()->render());
         self::assertCount(0, $import->filterXPath('//select[contains(@class,"sp-selectize-bordered")]'));
         self::assertCount(1, $import->filterXPath('//div[@id="config-import"][contains(@class,"sp-cfg")]'));
         self::assertCount(
@@ -702,7 +702,7 @@ class IndexControllerTest extends IntegrationTestCase
                 TotpRecoveryService::class => $recovery,
             ],
         );
-        $crawler = new Crawler($container->get(ConfigManagerPresenter::class)->getGeneral()->render());
+        $crawler = new Crawler((string)$container->get(ConfigManagerPresenter::class)->getGeneral()->render());
 
         $switch = $crawler->filterXPath('//input[@id="totp_mandatory_enabled"]');
         self::assertSame($enabled, $switch->attr('disabled') === null);

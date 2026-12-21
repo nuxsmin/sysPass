@@ -205,7 +205,7 @@ PHP
 <?php
 namespace SP\Core;
 
-use SP\Modules\Web\Mvc\View\Template;
+use SP\Modules\Web\Mvc\View\LatteRenderer;
 
 final class Foo
 {
@@ -227,7 +227,7 @@ PHP
 <?php
 namespace SP\Core\Definitions;
 
-use SP\Modules\Web\Mvc\View\Template;
+use SP\Modules\Web\Mvc\View\LatteRenderer;
 
 final class Foo
 {

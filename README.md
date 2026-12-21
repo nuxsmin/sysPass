@@ -42,10 +42,11 @@ and [linting guide](docs/agents/linting.md). Keep guidance current using the
 [documentation maintenance workflow](docs/agents/documentation.md).
 
 Accepted ADRs include migration targets. The Web module uses Klein and renders
-the shell, shared views and error pages with Latte. [LatteRenderer](app/modules/web/Mvc/View/LatteRenderer.php)
-prepares a typed View Model per template. The temporary legacy bridge embeds
-the remaining PHP views in the shell and tab panels. The
-[Latte binding](app/modules/web/module.php) requires PHP's
+all theme templates with Latte. [LatteView](app/modules/web/Mvc/View/LatteView.php)
+collects presenter inputs and selects the content and layout.
+[LatteRenderer](app/modules/web/Mvc/View/LatteRenderer.php) prepares a typed
+View Model per template and keeps nested output typed as `Latte\Runtime\Html`.
+The [Latte binding](app/modules/web/module.php) requires PHP's
 tokenizer extension and caches compiled templates under
 `CACHE_PATH/latte/<normalized version>` (default root `app/cache`). The Web
 process needs write access to this directory. Template changes within a release

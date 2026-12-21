@@ -62,10 +62,8 @@ final class LayerRules
     private const LATTE_STRINGABLE = \Latte\Runtime\HtmlStringable::class;
     private const EMAIL_HTML = \SP\Domain\Common\Providers\Html::class;
 
-    // Latte itself lives in vendor. Remove the temporary D20 bridge in #2111.
     private const LATTE_PRODUCERS = [
         'app/modules/web/Mvc/View/LatteRenderer.php',
-        'app/modules/web/Mvc/View/LegacyMarkupBridge.php',
     ];
     private const EMAIL_ANCHOR_PRODUCERS = [
         'lib/SP/Domain/Notification/Services/Mail.php',
@@ -439,8 +437,7 @@ final class LayerRules
     private static function layerFor(string $relativePath): ?string
     {
         if (str_starts_with($relativePath, 'app/modules/')) {
-            // Legacy templates participate in the producer check, not PHP module import rules.
-            return str_ends_with($relativePath, '.inc') ? null : 'module';
+            return 'module';
         }
 
         if (!str_starts_with($relativePath, 'lib/')) {

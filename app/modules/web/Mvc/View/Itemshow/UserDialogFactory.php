@@ -9,12 +9,10 @@ use Latte\Runtime\Html;
 use SP\Domain\Core\UI\ThemeIconsInterface;
 use SP\Modules\Web\Html\Assets\FontIcon;
 use SP\Modules\Web\Mvc\View\LatteRenderer;
-use SP\Modules\Web\Mvc\View\TemplateCollection;
 
 final readonly class UserDialogFactory
 {
     public function __construct(
-        private TemplateCollection $vars,
         private ThemeIconsInterface $icons,
         private LatteRenderer $renderer,
     ) {
@@ -22,7 +20,7 @@ final readonly class UserDialogFactory
 
     public function user(): UserViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->renderer->get(...);
         $user = $get('user');
         $view = (bool)$get('isView');
         $detailsOnly = (bool)$get('detailsOnly');
@@ -82,7 +80,7 @@ final readonly class UserDialogFactory
 
     public function password(): UserPassViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->renderer->get(...);
         $user = $get('user');
         return new UserPassViewModel(
             (string)$get('header'),
@@ -95,7 +93,7 @@ final readonly class UserDialogFactory
 
     public function group(): UserGroupViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->renderer->get(...);
         $group = $get('group');
         $listed = false;
         $usedBy = [];
@@ -121,7 +119,7 @@ final readonly class UserDialogFactory
 
     public function profile(): UserProfileViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->renderer->get(...);
         $profile = $get('profileData');
         $usedBy = [];
         if ($get('isView')) {
@@ -176,8 +174,8 @@ final readonly class UserDialogFactory
     private function options(string $key, ?int $selected): array
     {
         $options = [];
-        $membersOnly = $key === 'users' && $this->vars->get('isView');
-        foreach ($this->vars->get($key, []) as $item) {
+        $membersOnly = $key === 'users' && $this->renderer->get('isView');
+        foreach ($this->renderer->get($key, []) as $item) {
             if ($membersOnly && !$item->isSelected()) {
                 continue;
             }
@@ -193,7 +191,7 @@ final readonly class UserDialogFactory
 
     private function customFields(): ?Html
     {
-        return $this->vars->get('customFields') ? $this->renderer->render('common', 'aux-customfields') : null;
+        return $this->renderer->get('customFields') ? $this->renderer->render('common', 'aux-customfields') : null;
     }
 
     /** @return array{class: string, title: string, icon: string} */

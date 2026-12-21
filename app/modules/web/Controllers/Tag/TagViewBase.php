@@ -63,7 +63,7 @@ abstract class TagViewBase extends ControllerBase
 
         $this->view->assign('nextAction', $this->acl->getRouteFor(AclActionsInterface::ITEMS_MANAGE));
 
-        if ($this->view->isView === true) {
+        if ($this->view->isView()) {
             $this->view->assign('disabled', 'disabled');
             $this->view->assign('readonly', 'readonly');
         } else {

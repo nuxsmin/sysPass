@@ -37,9 +37,7 @@ use SP\Domain\Core\UI\ThemeInterface;
 use SP\Modules\Web\Html\Assets\FontIcon;
 use SP\Modules\Web\Html\ConfigKit;
 use SP\Modules\Web\Mvc\View\LatteExtension;
-use SP\Modules\Web\Mvc\View\OutputHandler;
-use SP\Modules\Web\Mvc\View\Template;
-use SP\Modules\Web\Mvc\View\TemplateResolver;
+use SP\Modules\Web\Mvc\View\LatteView;
 use SP\Modules\Web\UI\ThemeIcons;
 
 #[Group('unitary')]
@@ -54,7 +52,7 @@ final class ConfigKitTest extends TestCase
         $legacyClass = 'Sp' . 'ConfigKit';
 
         self::assertFileDoesNotExist($directory . '/' . $legacyFile);
-        $templates = array_merge(glob($directory . '/*.inc'), glob($directory . '/*.latte'));
+        $templates = glob($directory . '/*.latte');
         self::assertNotEmpty($templates);
 
         $references = [];
@@ -126,9 +124,8 @@ final class ConfigKitTest extends TestCase
         $icons->addIcon('back', new FontIcon('arrow_back', 'icon'));
         $theme = $this->createStub(ThemeInterface::class);
         $theme->method('getViewsPath')->willReturn(dirname(__DIR__, 6) . '/app/modules/web/themes/material-blue/views');
-        $view = new Template(
-            new OutputHandler(),
-            new TemplateResolver($theme),
+        $view = new LatteView(
+            $theme,
             $icons,
             $this->createStub(UriContextInterface::class),
             $configData,

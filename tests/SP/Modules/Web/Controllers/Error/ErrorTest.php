@@ -27,6 +27,8 @@ declare(strict_types=1);
 namespace SP\Modules\Web\Controllers\Error;
 
 use Klein\Response;
+use Latte\Engine;
+use Latte\Loaders\FileLoader;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
@@ -36,7 +38,6 @@ use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use SP\Domain\Common\Enums\ResponseStatus;
 use SP\Domain\Core\Context\SessionContext;
-use SP\Modules\Web\Mvc\View\TemplateResolverInterface;
 use SP\Tests\IntegrationTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 
@@ -96,17 +97,25 @@ final class ErrorTest extends IntegrationTestCase
 
     private function renderFailure(): string
     {
-        $resolver = $this->createStub(TemplateResolverInterface::class);
-        $resolver->method('getTemplateFor')->willReturnCallback(
-            static fn(string $base, string $name): string => $base === 'error' && $name === 'error'
-                ? __DIR__ . '/fixtures/error/error.latte'
-                : REAL_APP_ROOT . "/app/modules/web/themes/material-blue/views/$base/$name"
-                    . (in_array($base, ['_layouts', '_partials'], true) ? '.latte' : '.inc')
-        );
         $container = $this->buildContainer(
             self::buildRequest('get', '/index.php', ['r' => 'error/index']),
-            [TemplateResolverInterface::class => $resolver]
         );
+        $container->get(Engine::class)->setLoader(new class extends FileLoader {
+            private function fixture(string $file): string
+            {
+                return str_ends_with($file, '/error/error.latte') ? __DIR__ . '/fixtures/error/error.latte' : $file;
+            }
+
+            public function getContent(string $fileName): string
+            {
+                return parent::getContent($this->fixture($fileName));
+            }
+
+            public function getUniqueId(string $file): string
+            {
+                return parent::getUniqueId($this->fixture($file));
+            }
+        });
         $output = $this->dispatch($container);
 
         $response = $container->get(Response::class);

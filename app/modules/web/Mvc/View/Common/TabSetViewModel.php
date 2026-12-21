@@ -10,7 +10,7 @@ use Latte\Runtime\Html;
 final readonly class TabSetViewModel
 {
     /**
-     * @param array<int, array{title: string, active: bool, content: Html}> $tabs
+     * @param array<int, array{title: string, active: bool, content: Html|string}> $tabs
      */
     public function __construct(
         public string $id,

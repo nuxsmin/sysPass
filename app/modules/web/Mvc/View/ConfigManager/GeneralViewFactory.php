@@ -10,14 +10,14 @@ use SP\Domain\Common\Providers\Version;
 use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Http\Providers\Uri;
 use SP\Modules\Web\Html\ConfigKit;
-use SP\Modules\Web\Mvc\View\TemplateCollection;
+use SP\Modules\Web\Mvc\View\LatteRenderer;
 
 use function SP\__;
 
 final readonly class GeneralViewFactory
 {
     public function __construct(
-        private TemplateCollection $vars,
+        private LatteRenderer $renderer,
         private ConfigDataInterface $config,
         private ConfigKit $labels,
     ) {
@@ -27,9 +27,9 @@ final readonly class GeneralViewFactory
     {
         $config = $this->config;
         return new GeneralSiteViewModel(
-            curlAvailable: (bool)$this->vars->get('curlIsAvailable'),
-            langs: ConfigOptions::from($this->vars->get('langs')),
-            themes: ConfigOptions::from($this->vars->get('themes')),
+            curlAvailable: (bool)$this->renderer->get('curlIsAvailable'),
+            langs: ConfigOptions::from($this->renderer->get('langs')),
+            themes: ConfigOptions::from($this->renderer->get('themes')),
             themeLabel: $this->labels->label(__('Visual theme'), 'Visual Theme'),
             themeMode: $config->getSiteThemeMode() ?? 'default',
             timeout: $config->getSessionTimeout(),
@@ -47,22 +47,22 @@ final readonly class GeneralViewFactory
     public function auth(): GeneralAuthViewModel
     {
         $config = $this->config;
-        $admin = (bool)$this->vars->get('isAdminApp');
-        $https = (bool)$this->vars->get('totpPolicyHttps');
-        $enrolled = (bool)$this->vars->get('totpActorHasActiveEnrollment');
+        $admin = (bool)$this->renderer->get('isAdminApp');
+        $https = (bool)$this->renderer->get('totpPolicyHttps');
+        $enrolled = (bool)$this->renderer->get('totpActorHasActiveEnrollment');
         return new GeneralAuthViewModel(
             admin: $admin,
             https: $https,
             enrolled: $enrolled,
-            mandatory: (bool)$this->vars->get('totpMandatory'),
+            mandatory: (bool)$this->renderer->get('totpMandatory'),
             canManagePolicy: $admin && $https && $enrolled,
             basic: $config->isAuthBasicEnabled(),
             sso: $config->isAuthBasicAutoLoginEnabled(),
             domain: (string)$config->getAuthBasicDomain(),
             groupLabel: $this->labels->label(__('Default group'), 'Default Group'),
             profileLabel: $this->labels->label(__('Default profile'), 'Default Profile'),
-            groups: ConfigOptions::from($this->vars->get('userGroups'), $config->getSsoDefaultGroup()),
-            profiles: ConfigOptions::from($this->vars->get('userProfiles'), $config->getSsoDefaultProfile()),
+            groups: ConfigOptions::from($this->renderer->get('userGroups'), $config->getSsoDefaultGroup()),
+            profiles: ConfigOptions::from($this->renderer->get('userProfiles'), $config->getSsoDefaultProfile()),
             defaultDays: (int)ceil($config->getAuthTokenDefaultTime() / 86400),
             maxDays: (int)ceil($config->getAuthTokenMaxTime() / 86400),
         );
@@ -73,7 +73,7 @@ final readonly class GeneralViewFactory
         $config = $this->config;
         return new GeneralEventsViewModel(
             log: $config->isLogEnabled(),
-            logEvents: ConfigOptions::from($this->vars->get('logEvents')),
+            logEvents: ConfigOptions::from($this->renderer->get('logEvents')),
             syslog: $config->isSyslogEnabled(),
             remote: $config->isSyslogRemoteEnabled(),
             syslogLabel: $this->labels->label(__('Enable syslog'), 'Enable Syslog'),
@@ -104,7 +104,7 @@ final readonly class GeneralViewFactory
             requests: $config->isMailRequestsEnabled(),
             server: (string)$config->getMailServer(),
             port: $config->getMailPort(),
-            securityOptions: $this->vars->get('mailSecurity', []),
+            securityOptions: $this->renderer->get('mailSecurity', []),
             security: (string)$config->getMailSecurity(),
             authLabel: $this->labels->label(__('Enable authentication'), 'Enable Authentication'),
             auth: $config->isMailAuthenabled(),
@@ -112,7 +112,7 @@ final readonly class GeneralViewFactory
             hasPassword: ($config->getMailPass() ?? '') !== '',
             sender: (string)$config->getMailFrom(),
             recipients: implode(',', $config->getMailRecipients() ?? []),
-            mailEvents: ConfigOptions::from($this->vars->get('mailEvents')),
+            mailEvents: ConfigOptions::from($this->renderer->get('mailEvents')),
         );
     }
 
@@ -128,7 +128,7 @@ final readonly class GeneralViewFactory
 
     public function info(Html $backAction, string $downloadIcon): InfoViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->renderer->get(...);
         $demo = (bool)$get('isDemo');
         $db = array_map('strval', $get('dbInfo'));
         $statistics = $db['SERVER_INFO'] ?? null;

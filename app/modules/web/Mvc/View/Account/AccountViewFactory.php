@@ -11,7 +11,6 @@ use SP\Domain\Core\UI\IconInterface;
 use SP\Domain\Core\UI\ThemeIconsInterface;
 use SP\Modules\Web\Html\Assets\FontIcon;
 use SP\Modules\Web\Mvc\View\LatteRenderer;
-use SP\Modules\Web\Mvc\View\TemplateCollection;
 
 use function SP\__;
 
@@ -19,7 +18,6 @@ use function SP\__;
 final readonly class AccountViewFactory
 {
     public function __construct(
-        private TemplateCollection $vars,
         private ThemeIconsInterface $icons,
         private LatteRenderer $renderer,
     ) {
@@ -33,7 +31,7 @@ final readonly class AccountViewFactory
     /** @return array{name: string, icon: string, class: string} */
     private function title(): array
     {
-        $title = $this->vars->get('title');
+        $title = $this->renderer->get('title');
         return [
             'name' => (string)($title['name'] ?? ''),
             'icon' => (string)($title['icon'] ?? ''),
@@ -45,7 +43,7 @@ final readonly class AccountViewFactory
     private function options(string $key, bool $omitSkipped = false): array
     {
         $options = [];
-        foreach ($this->vars->get($key, []) as $item) {
+        foreach ($this->renderer->get($key, []) as $item) {
             if ($omitSkipped && $item->isSkip()) {
                 continue;
             }
@@ -70,7 +68,7 @@ final readonly class AccountViewFactory
     private function actionItems(string $key): array
     {
         $items = [];
-        foreach ($this->vars->get($key, []) as $action) {
+        foreach ($this->renderer->get($key, []) as $action) {
             $icon = $action->getIcon();
             $attributes = $action->getAttributes();
             $items[] = [
@@ -100,7 +98,7 @@ final readonly class AccountViewFactory
 
     public function account(): AccountViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->renderer->get(...);
         $account = $get('gotData') ? $get('accountData') : null;
         $acl = $get('accountAcl');
         $linked = $account && $get('linkedAccounts');
@@ -156,7 +154,7 @@ final readonly class AccountViewFactory
 
     public function history(): HistoryViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->renderer->get(...);
         $account = $get('accountData');
         $acl = $get('accountAcl');
 
@@ -183,7 +181,7 @@ final readonly class AccountViewFactory
 
     public function permissions(): PermissionsViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->renderer->get(...);
         $account = $get('gotData') ? $get('accountData') : null;
         $view = (bool)$get('isView');
         $copy = (bool)$get('copyAction');
@@ -221,7 +219,7 @@ final readonly class AccountViewFactory
 
     public function details(): DetailsViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->renderer->get(...);
         $account = $get('accountData');
         $lastModification = $get('isModified') && $account->userEditName
             ? sprintf('%s (%s)', $account->dateEdit, $account->userEditName)
@@ -246,7 +244,7 @@ final readonly class AccountViewFactory
 
     public function files(): FilesViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->renderer->get(...);
         $acl = $get('accountAcl');
 
         return new FilesViewModel(
@@ -263,7 +261,7 @@ final readonly class AccountViewFactory
 
     public function filesList(): FilesListViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->renderer->get(...);
         $files = [];
         foreach ($get('files') as $file) {
             $thumb = $file->getThumb();
@@ -293,7 +291,7 @@ final readonly class AccountViewFactory
 
     public function linkedAccounts(): LinkedAccountsViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->renderer->get(...);
         $linked = [];
         foreach ($get('linkedAccounts') as $item) {
             $linked[] = [
@@ -314,7 +312,7 @@ final readonly class AccountViewFactory
 
     public function request(): RequestViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->renderer->get(...);
         $account = $get('accountData');
 
         return new RequestViewModel(
@@ -331,7 +329,7 @@ final readonly class AccountViewFactory
 
     public function editPass(): EditPassViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->renderer->get(...);
         $account = $get('accountData');
         // The read-only context accepts legacy entity-encoded values.
         $normalize = static fn(?string $value): string => html_entity_decode(trim((string)$value), ENT_QUOTES);
@@ -359,7 +357,7 @@ final readonly class AccountViewFactory
 
     public function viewPass(): ViewPassViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->renderer->get(...);
         return new ViewPassViewModel(
             isImage: (bool)$get('isImage'),
             isLinked: (bool)$get('isLinked'),
@@ -373,7 +371,7 @@ final readonly class AccountViewFactory
 
     public function searchBox(): SearchSearchboxViewModel
     {
-        $get = $this->vars->get(...);
+        $get = $this->renderer->get(...);
         $pager = $get('data')->getPager();
 
         return new SearchSearchboxViewModel(
@@ -399,9 +397,9 @@ final readonly class AccountViewFactory
 
     public function searchIndex(): SearchIndexViewModel
     {
-        $empty = $this->vars->get('data')->getData()->getDataCount() === 0;
+        $empty = $this->renderer->get('data')->getData()->getDataCount() === 0;
         return new SearchIndexViewModel(
-            filtered: (bool)$this->vars->get('hasActiveFilters'),
+            filtered: (bool)$this->renderer->get('hasActiveFilters'),
             clearIcon: (string)$this->icons->getIconByName('clear')->getIcon(),
             header: $empty ? null : $this->partial('search-header'),
             rows: $empty ? null : $this->partial('search-rows'),

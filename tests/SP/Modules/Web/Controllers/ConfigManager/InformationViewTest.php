@@ -16,9 +16,7 @@ use SP\Domain\Core\UI\ThemeInterface;
 use SP\Modules\Web\Html\Assets\FontIcon;
 use SP\Modules\Web\Html\ConfigKit;
 use SP\Modules\Web\Mvc\View\LatteExtension;
-use SP\Modules\Web\Mvc\View\OutputHandler;
-use SP\Modules\Web\Mvc\View\Template;
-use SP\Modules\Web\Mvc\View\TemplateResolver;
+use SP\Modules\Web\Mvc\View\LatteView;
 use SP\Modules\Web\UI\ThemeIcons;
 
 #[Group('unitary')]
@@ -124,9 +122,8 @@ final class InformationViewTest extends TestCase
         $context->method('getSubUri')->willReturn('index.php');
         $theme = $this->createStub(ThemeInterface::class);
         $theme->method('getViewsPath')->willReturn(dirname(__DIR__, 6) . '/app/modules/web/themes/material-blue/views');
-        $template = new Template(
-            new OutputHandler(),
-            new TemplateResolver($theme),
+        $template = new LatteView(
+            $theme,
             $icons,
             $context,
             $configData,
