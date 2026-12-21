@@ -3,7 +3,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2019, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -22,7 +22,11 @@
  */
 
 Requirements: PHP 8.3, 8.4 or 8.5 (`>=8.3 <8.6`), with the mbstring, intl, gd, ldap,
-gettext and pdo_mysql extensions, and MySQL or MariaDB.
+gettext, tokenizer and pdo_mysql extensions, and MySQL or MariaDB.
+
+Before serving each release, run `php scripts/warmup-latte.php` as the Web
+process user from the deployed release root. See "Warm the Web template cache"
+in README.md for cache paths, permissions and same-version updates.
 
 Instalación y preguntas frecuentes en https://doc.syspass.org
 

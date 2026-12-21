@@ -582,7 +582,7 @@ already installed instance.
 | Chromium | `tests/ui/.browsers` | Installed once |
 | Run root | `/tmp/sp-ui-smoke.XXXXXX` (or `$TMPDIR`) | Per run, removed afterwards |
 | Configuration | `<run root>/config` via `CONFIG_PATH` / `CONFIG_FILE`, also bind-mounted over `<repo>/app/config` | Per run, removed afterwards |
-| DI cache | `<run root>/cache` via `CACHE_PATH` | Per run, removed afterwards |
+| DI and Latte caches | `<run root>/cache` via `CACHE_PATH` | Per run, removed afterwards |
 | Application cache | `<run root>/app-cache` bind-mounted over `<repo>/app/cache` (`Path::CACHE/config.cache`) | Per run, removed afterwards |
 | Application temp | `<run root>/app-temp` bind-mounted over `<repo>/app/temp` | Per run, removed afterwards |
 | Upload temp | `<run root>/temp` via `upload_tmp_dir` | Per run, removed afterwards |
@@ -632,7 +632,7 @@ that:
 - `Path::CONFIG`, `Path::CONFIG_FILE` and `Path::LOG_FILE` match the
   environment values.
 
-`CACHE_PATH` only relocates DI compilation. It does **not** override the
+`CACHE_PATH` relocates DI compilation and the Latte cache. It does **not** override the
 application cache binding: the fixed `app/cache/config.cache` path is isolated
 by binding `<run root>/app-cache` over `<repo>/app/cache`. The same applies to
 `app/temp` through `<run root>/app-temp`.

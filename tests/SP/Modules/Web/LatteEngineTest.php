@@ -1,4 +1,5 @@
 <?php
+
 /*
  * sysPass
  *
@@ -219,6 +220,111 @@ final class LatteEngineTest extends IntegrationTestCase
         } finally {
             FileSystem::rmdirRecursive($root);
         }
+    }
+
+    #[Test]
+    public function deploymentWarmsEveryWebTemplateWithoutTouchingPreviousReleases(): void
+    {
+        $root = sys_get_temp_dir() . '/latte-' . bin2hex(random_bytes(6));
+        mkdir($root . '/latte/previous', recursive: true);
+        file_put_contents($root . '/latte/previous/sample.php', 'previous');
+        putenv('CACHE_PATH=' . $root);
+        try {
+            [$status, $output] = $this->warmup(APP_ROOT, $root);
+            self::assertSame(0, $status, $output);
+            $container = $this->buildContainer(self::buildRequest('get', 'index.php'));
+            $engine = $container->get(Engine::class);
+            $views = $container->get(ThemeInterface::class)->getViewsPath();
+            $expected = [];
+            foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($views)) as $file) {
+                if ($file->getExtension() === 'latte') {
+                    $expected[] = $engine->getCacheFile($file->getPathname());
+                }
+            }
+            self::assertNotEmpty($expected);
+            $release = $root . '/latte/' . Version::getVersionStringNormalized();
+            self::assertEqualsCanonicalizing($expected, glob($release . '/*.php'));
+            self::assertSame('previous', file_get_contents($root . '/latte/previous/sample.php'));
+        } finally {
+            FileSystem::rmdirRecursive($root);
+        }
+    }
+
+    #[Test]
+    public function deploymentFailsIfTheCacheCannotBeCreated(): void
+    {
+        $blocked = tempnam(sys_get_temp_dir(), 'latte-');
+        try {
+            [$status, $output] = $this->warmup(APP_ROOT, $blocked);
+            self::assertSame(1, $status, $output);
+            self::assertStringContainsString('Unable to create the Latte cache directory', $output);
+        } finally {
+            unlink($blocked);
+        }
+    }
+
+    #[Test]
+    public function deploymentReportsDiscoveryCompilationAndWriteFailures(): void
+    {
+        $root = sys_get_temp_dir() . '/latte-' . bin2hex(random_bytes(6));
+        $web = $root . '/app/modules/web';
+        $views = $web . '/themes/material-blue/views';
+        mkdir($views, recursive: true);
+        try {
+            // Stage a minimal release without changing the shipped template tree.
+            mkdir($root . '/scripts');
+            mkdir($root . '/lib');
+            copy(APP_ROOT . '/scripts/warmup-latte.php', $root . '/scripts/warmup-latte.php');
+            copy(APP_ROOT . '/app/modules/web/module.php', $web . '/module.php');
+            copy(APP_ROOT . '/lib/BaseFunctions.php', $root . '/lib/BaseFunctions.php');
+            file_put_contents(
+                $root . '/lib/bootstrap.php',
+                '<?php require ' . var_export(APP_ROOT . '/lib/bootstrap.php', true) . ';'
+            );
+            [$status, $output] = $this->warmup($root, '');
+            self::assertSame(1, $status, $output);
+            self::assertStringContainsString('No Latte templates', $output);
+
+            file_put_contents($views . '/unsafe.latte', '{$text|noescape}');
+            [$status, $output] = $this->warmup($root, '');
+            self::assertSame(1, $status, $output);
+            self::assertStringContainsString('unsafe.latte', $output);
+            $release = $root . '/app/cache/latte/' . Version::getVersionStringNormalized();
+            self::assertSame([], glob($release . '/*.php'));
+
+            file_put_contents($views . '/unsafe.latte', 'safe');
+            [$status, $output] = $this->warmup($root, '');
+            self::assertSame(0, $status, $output);
+            $files = glob($release . '/*.php');
+            self::assertCount(1, $files);
+            self::assertSame([], glob($views . '/*.php'));
+
+            // Block Latte's lock even for a privileged test runner.
+            unlink($files[0]);
+            unlink($files[0] . '.lock');
+            mkdir($files[0] . '.lock');
+            [$status, $output] = $this->warmup($root, '');
+            self::assertSame(1, $status, $output);
+            self::assertStringContainsString('Latte warmup failed', $output);
+        } finally {
+            FileSystem::rmdirRecursive($root);
+        }
+    }
+
+    /** @return array{int, string} */
+    private function warmup(string $root, string $cache): array
+    {
+        $process = proc_open(
+            [PHP_BINARY, $root . '/scripts/warmup-latte.php'],
+            [1 => ['pipe', 'w'], 2 => ['redirect', 1]],
+            $pipes,
+            $root,
+            ['CACHE_PATH' => $cache]
+        );
+        self::assertIsResource($process);
+        $output = stream_get_contents($pipes[1]);
+        fclose($pipes[1]);
+        return [proc_close($process), $output];
     }
 
     private function engine(?string $release = null): Engine

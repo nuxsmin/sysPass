@@ -30,6 +30,31 @@ PHP web based Password Manager for business and personal use.
 
 Installation instructions and documentation at Doc https://doc.syspass.org
 
+## Warm the Web template cache
+
+After installing Composer dependencies and placing the release at its final
+path, run [the warmup command](scripts/warmup-latte.php) from the release root
+before routing traffic to it. Run it as the Web process user with the same PHP
+version and process environment, including the same absolute `CACHE_PATH` if
+overridden. Repeat for each independent cache.
+
+```sh
+php scripts/warmup-latte.php
+```
+
+The command uses the [Web sandbox](app/modules/web/module.php) to compile all
+shipped `material-blue` templates without rendering them. It requires PHP's
+tokenizer extension and write access to `CACHE_PATH/latte/<normalized version>`
+(default root `app/cache`). Keep this cache outside the template tree and
+writable only by trusted users. Stop deployment on a nonzero exit, correct the
+reported error and retry before serving requests.
+
+Template paths affect cache keys. Production reuses existing files without
+checking for source changes. If replacing templates under the same release
+version, use a fresh cache root for the new deployment or clear only that
+version's Latte directory while it is offline, then warm it again. Earlier
+release directories remain available for rollback.
+
 ## Contributor documentation
 
 Use the [documentation index](docs/README.md) to find operational, contributor
@@ -46,11 +71,8 @@ all theme templates with Latte. [LatteView](app/modules/web/Mvc/View/LatteView.p
 collects presenter inputs and selects the content and layout.
 [LatteRenderer](app/modules/web/Mvc/View/LatteRenderer.php) prepares a typed
 View Model per template and keeps nested output typed as `Latte\Runtime\Html`.
-The [Latte binding](app/modules/web/module.php) requires PHP's
-tokenizer extension and caches compiled templates under
-`CACHE_PATH/latte/<normalized version>` (default root `app/cache`). The Web
-process needs write access to this directory. Template changes within a release
-refresh automatically only when debug mode is enabled.
+The Web process needs write access to the [template cache](#warm-the-web-template-cache).
+Template changes within a release refresh automatically only in debug mode.
 
 The repository tracks minified JavaScript bundles. After editing their sources,
 run `npm run build` using [the asset build script](scripts/build-assets.sh) and
