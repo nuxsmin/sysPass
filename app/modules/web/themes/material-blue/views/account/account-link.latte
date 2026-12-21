@@ -1,0 +1,75 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div id="actions" class="public-link" align="center">
+    <div class="public-link sp-account-page">
+        <div id="title" class="titleNormal">
+            <i class="material-icons">{$icon}</i>
+            {$title}
+        </div>
+        <div id="account-panel">
+            <table class="data" style="box-shadow: none">
+                {foreach [
+                    'name' => __('Name'),
+                    'client' => __('Client'),
+                    'category' => __('Category'),
+                    'url' => __('URL / IP'),
+                    'login' => __('User'),
+                ] as $key => $label}
+                    <tr>
+                        <td class="descField">{$label}</td>
+                        <td class="valField">
+                            <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                                <input id="{$key}" name="{$key}" type="text"
+                                       class="mdl-textfield__input mdl-color-text--indigo-400"
+                                       {if $key === 'name'}maxlength="100"{/if}
+                                       value="{$fields[$key]}" readonly>
+                                <label class="mdl-textfield__label" for="{$key}">{=$key === 'name' ? __('Account name') : $label}</label>
+                            </div>
+                        </td>
+                    </tr>
+                {/foreach}
+                <tr class="sp-account-field--wide">
+                    <td class="descField">{=__('Notes')}</td>
+                    <td class="valField">
+                        <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                            <textarea class="mdl-textfield__input mdl-color-text--indigo-400"
+                                      rows="3" id="notes" name="notes" maxlength="1000" readonly>{$notes}</textarea>
+                            <label class="mdl-textfield__label" for="notes">{=__('Notes about the account')}</label>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="descField">{=__('Password')}</td>
+                    <td class="valField sp-public-password">
+                        {if $image !== null}
+                            <div class="lowres-title">{=__('Password')}</div>
+                            <img class="account-pass-image" src="data:image/png;base64,{$image}">
+                        {else}
+                            <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                                <input id="password" name="password" type="password"
+                                       class="mdl-textfield__input mdl-color-text--indigo-400 passwordfield__no-pki passwordfield__input-show"
+                                       value="{$password}" readonly>
+                                <label class="mdl-textfield__label" for="password">{=__('Password')}</label>
+                            </div>
+                        {/if}
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <div class="item-actions">
+            <ul>
+                {if $image === null}
+                    <li>
+                        <button id="btnClipPass"
+                                class="clip-pass-icon mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored sp-btn-primary"
+                                aria-label="{=__('Copy Password')}" title="{=__('Copy Password')}"
+                                data-clipboard-target="#password"
+                                data-clipboard-history-note="{=__('Your device may retain the password in clipboard history.')}"
+                                data-item-id="{$id}" data-history="0" data-onclick="account/copypass">
+                            <i class="material-icons">content_paste</i>
+                        </button>
+                    </li>
+                {/if}
+            </ul>
+        </div>
+    </div>
+</div>

@@ -23,7 +23,6 @@ final class LegacyTemplateAllowlistTest extends TestCase
         'views/_partials/recovery-codes.inc',
         'views/account/account-editpass.inc',
         'views/account/account-history.inc',
-        'views/account/account-link.inc',
         'views/account/account-permissions.inc',
         'views/account/account-request.inc',
         'views/account/account.inc',
@@ -74,7 +73,6 @@ final class LegacyTemplateAllowlistTest extends TestCase
         'views/itemshow/item_preset-private.inc',
         'views/itemshow/item_preset-session_timeout.inc',
         'views/itemshow/item_preset.inc',
-        'views/itemshow/public_link.inc',
         'views/itemshow/results.inc',
         'views/itemshow/tag.inc',
         'views/itemshow/user.inc',
@@ -95,7 +93,6 @@ final class LegacyTemplateAllowlistTest extends TestCase
         'views/usersettings/recovery-feedback.inc',
         'views/usersettings/recovery-notice.inc',
         'views/usersettings/security.inc',
-        'views/wiki/wikipage.inc',
     ];
 
     #[Test]

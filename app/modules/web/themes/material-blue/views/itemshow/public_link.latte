@@ -1,0 +1,96 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div id="box-popup"{if $isView} class="sp-public-link-view"{/if} aria-labelledby="public-link-dialog-title">
+    <h2 class="center"><span id="public-link-dialog-title">{$header}</span><button type="button"
+            class="btn-popup-close mdl-button mdl-js-button mdl-button--icon" aria-label="{=__('Close')}">
+        <i class="material-icons" aria-hidden="true">close</i>
+    </button></h2>
+    <form method="post" name="frmPublickLink" id="frmPublickLink" class="form-action"
+          data-onsubmit="appMgmt/save" data-action-route="{$route}" data-hash="">
+        <table class="popup-data">
+            <tbody>
+            <tr>
+                <td class="descField"><label for="accountId">{=__('Account')}</label></td>
+                <td class="valField">
+                    <div class="lowres-title" aria-hidden="true">{=__('Account')}</div>
+                    <select id="accountId" name="accountId"
+                            class="select-box{if !$isView} sp-selectize-accessible{/if}"{if $isView} disabled{/if}>
+                        <option value="">{=__('Select Account')}</option>
+                        {foreach $accounts as $account}
+                            <option value="{$account['id']}"{if $account['selected']} selected{/if}>{$account['label']}</option>
+                        {/foreach}
+                    </select>
+                </td>
+            </tr>
+            <tr>
+                <td class="descField">{=__('Notify')}</td>
+                <td class="valField">
+                    {if $isView}
+                        <div class="lowres-title">{=__('Notify')}</div>
+                        <span class="sp-readonly-value">{=$notify ? __('Yes') : __('No')}</span>
+                    {else}
+                        <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect" for="notify" title="{=__('Notify')}">
+                            <input type="checkbox" id="notify" class="mdl-switch__input mdl-color-text--indigo-400" name="notify">
+                            <span class="mdl-switch__label">{=__('Notify')}</span>
+                        </label>
+                    {/if}
+                </td>
+            </tr>
+            {if $isView}
+                {foreach [
+                    'created' => __('Creation Date'),
+                    'expires' => __('Expiry Date '),
+                    'user' => __('User'),
+                    'visits' => __('Visits'),
+                    'total' => __('Lifetime visits'),
+                    'hash' => __('Hash'),
+                ] as $key => $label}
+                    <tr>
+                        <td class="descField">{$label}</td>
+                        <td class="valField">
+                            <div class="lowres-title">{$label}</div>
+                            {$details[$key]}
+                        </td>
+                    </tr>
+                {/foreach}
+                <tr>
+                    <td class="descField">{=__('URL')}</td>
+                    <td class="valField">
+                        <div class="lowres-title">{=__('URL')}</div>
+                        <a href="{$url}" target="_blank">{$url}</a>
+                    </td>
+                </tr>
+                {if $usage !== null}
+                    <tr>
+                        <td class="descField">{=__('Use')}</td>
+                        <td class="valField">
+                            <div class="lowres-title">{=__('Use')}</div>
+                            <div class="list-wrap">
+                                <ul class="mdl-list">
+                                    {foreach $usage as $entry}
+                                        <li class="mdl-list__item">
+                                            <span class="mdl-list__item-primary-content">
+                                                <i class="material-icons mdl-list__item-icon">access_time</i>
+                                                {$entry}
+                                            </span>
+                                        </li>
+                                    {/foreach}
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                {/if}
+            {/if}
+            </tbody>
+        </table>
+        <input type="hidden" name="isAjax" value="1">
+    </form>
+    {if !$isView}
+        <div class="action-in-box">
+            <button type="submit" form="frmPublickLink"
+                    class="mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored {$saveClass}"
+                    title="{$saveTitle}" aria-label="{$saveTitle}">
+                <i class="material-icons" aria-hidden="true">{$saveIcon}</i>
+            </button>
+        </div>
+    {/if}
+</div>

@@ -108,6 +108,9 @@ final readonly class LatteRenderer
             'common/datatabs.latte' => new Common\DatatabsViewModel($this->render('common', 'tab-set')),
             'common/tab-set.latte' => $this->tabSet(),
             'common/errorfancy.latte' => new Common\ErrorfancyViewModel($this->partial('error-list')),
+            'itemshow/public_link.latte' => $this->publicLink(),
+            'account/account-link.latte' => $this->accountLink(),
+            'wiki/wikipage.latte' => $this->wikiPage(),
             default => throw new \LogicException('Missing view model for ' . basename($file)),
         };
 
@@ -154,6 +157,106 @@ final readonly class LatteRenderer
             (string)$this->icons->getIconByName('warning')->getClass(),
             (string)$this->icons->getIconByName('warning')->getIcon(),
             (string)$this->icons->getIconByName('play')->getIcon(),
+        );
+    }
+
+    private function publicLink(): Itemshow\PublicLinkViewModel
+    {
+        $get = $this->vars->get(...);
+        $view = (bool)$get('isView');
+        $accounts = [];
+        foreach ($get('accounts') as $account) {
+            $accounts[] = [
+                'id' => $account->getId(),
+                'selected' => $account->isSelected(),
+                'label' => sprintf('%s (%s)', $account->getName(), $account->getItemProperty('clientName')),
+            ];
+        }
+
+        $link = $get('publicLink');
+        $details = [];
+        $usage = null;
+        if ($view) {
+            $details = [
+                'created' => $link->getDateAdd() ? date('Y-m-d H:i:s', $link->getDateAdd()) : '-',
+                'expires' => $link->getDateExpire() ? date('Y-m-d H:i:s', $link->getDateExpire()) : '-',
+                'user' => (string)$link->getUserLogin(),
+                'visits' => ($link->getCountViews() ?? '—') . ' / ' . ($link->getMaxCountViews() ?? '—'),
+                'total' => (string)($link->getTotalCountViews() ?? '—'),
+                'hash' => (string)$link->getHash(),
+            ];
+            if (is_array($get('usageInfo'))) {
+                $usage = [];
+                foreach ($get('usageInfo') as $entry) {
+                    $who = $get('isDemo') ? '*.*.*.*' : $entry['who'];
+                    $usage[] = $who . ' - ' . date('Y-m-d H:i', (int)$entry['time']);
+                }
+            }
+        }
+        $save = $this->icons->getIconByName('save');
+
+        return new Itemshow\PublicLinkViewModel(
+            (string)$get('header'),
+            $view,
+            (string)$get('route'),
+            $accounts,
+            $view && $link->isNotify(),
+            $details,
+            $view ? (string)$get('publicLinkURL') : '',
+            $usage,
+            (string)$save->getClassButton(),
+            (string)$save->getTitle(),
+            (string)$save->getIcon(),
+        );
+    }
+
+    private function accountLink(): Account\AccountLinkViewModel
+    {
+        $account = $this->vars->get('accountData');
+        $title = $this->vars->get('title');
+        $useImage = $this->vars->get('useImage');
+
+        return new Account\AccountLinkViewModel(
+            (string)$title['icon'],
+            (string)$title['name'],
+            $account->getId(),
+            [
+                'name' => $account->getName(),
+                'client' => (string)$account->getClientName(),
+                'category' => (string)$account->getCategoryName(),
+                'url' => $account->getUrl(),
+                'login' => $account->getLogin(),
+            ],
+            $account->getNotes(),
+            $useImage ? null : $account->getPass(),
+            $useImage ? (string)$this->vars->get('accountPassImage') : null,
+        );
+    }
+
+    private function wikiPage(): Wiki\WikipageViewModel
+    {
+        $get = $this->vars->get(...);
+        $header = $get('header');
+        $data = $get('pageData');
+        $info = $get('pageInfo');
+        $base = (string)$get('wikiUrlBase');
+        $results = [];
+        foreach ($get('pageSearch', []) as $result) {
+            $id = (string)$result['id'];
+            $results[] = ['id' => $id, 'url' => $base . '/' . $id];
+        }
+
+        return new Wiki\WikipageViewModel(
+            is_array($header) ? (string)($header[0] ?? '') : '',
+            is_array($data) ? (string)($data[0] ?? '') : '',
+            (string)$get('pageName'),
+            $results,
+            $info ? [
+                'name' => (string)$info['name'],
+                'url' => $base . $info['name'],
+                'date' => (string)$info['lastModified'],
+                'author' => (string)$info['author'],
+            ] : null,
         );
     }
 
