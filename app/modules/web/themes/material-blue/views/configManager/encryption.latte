@@ -1,0 +1,100 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div class="sp-cfg sp-cfg--default" id="config-encryption">
+
+    <section class="sp-cfg-section" id="encryption-master" aria-labelledby="encryption-master-title">
+        <h3 id="encryption-master-title" class="sp-cfg-section__title"><i class="material-icons sp-cfg-icon" aria-hidden="true">enhanced_encryption</i>{$masterPasswordLabel}</h3>
+        {if $lastUpdate !== null}
+            <dl class="sp-cfg-info">
+                <div class="sp-cfg-info__row"><dt>{=__('Last change')}</dt><dd><span class="sp-tabular">{$lastUpdate}</span></dd></div>
+            </dl>
+        {/if}
+        <p class="sp-cfg-section__intro">{=__('To change the master password, enable maintenance mode and run this CLI command:')}</p>
+        <pre class="sp-cfg-code" id="crypt-update-command" tabindex="0"><code>sp:crypt:update-master-password</code></pre>
+    </section>
+
+    <section class="sp-cfg-section" id="encryption-temporary" aria-labelledby="encryption-temporary-title">
+        <h3 id="encryption-temporary-title" class="sp-cfg-section__title"><i class="material-icons sp-cfg-icon" aria-hidden="true">vpn_key</i>{$temporaryPasswordLabel}</h3>
+        <p class="sp-cfg-section__intro">{=__('The temporary password is used as a Master Password for the users that need to enter it during login. By this way there is no need to tell them the real Master Password.')}</p>
+        <div class="sp-cfg-group" role="group" aria-labelledby="encryption-temporary-status-title" id="encryption-temporary-status">
+            <h4 id="encryption-temporary-status-title" class="sp-cfg-group__title">{=__('Current status')}</h4>
+            <dl class="sp-cfg-info">
+                <div class="sp-cfg-info__row"><dt>{=__('Last change')}</dt><dd><span class="sp-tabular">{$created ?? __('Not generated')}</span></dd></div>
+                <div class="sp-cfg-info__row">
+                    <dt>{=__('Valid until')}</dt>
+                    <dd>
+                        {if $expires !== null}<span class="sp-tabular">{$expires}</span> {/if}
+                        <span class="sp-cfg-status sp-cfg-status--{$tone}">
+                            <i class="material-icons sp-cfg-icon" aria-hidden="true">{$statusIcon}</i>
+                            <span>{$status}</span>
+                        </span>
+                    </dd>
+                </div>
+                <div class="sp-cfg-info__row"><dt>{=__('Failed attempts')}</dt><dd><span class="sp-tabular">{$attempts ?? __('Unavailable')}</span></dd></div>
+                <div class="sp-cfg-info__row"><dt>{=__('Attempt limit')}</dt><dd><span class="sp-tabular">{$limit}</span></dd></div>
+            </dl>
+        </div>
+        <div class="sp-cfg-group" role="group" aria-labelledby="encryption-temporary-generate-title" id="encryption-temporary-generate">
+            <h4 id="encryption-temporary-generate-title" class="sp-cfg-group__title">{=__('Generation settings')}</h4>
+            <form method="post" name="frmTempMasterPass" id="frmTempMasterPass"
+                class="form-action sp-cfg-form"
+                data-onsubmit="config/save"
+                data-action-route="configEncryption/saveTemp"
+                data-key-title="{=__('Temporary Password')}"
+                data-key-hint="{=__('Copy this temporary password now. It will not be shown again.')}">
+                <div class="sp-cfg-row">
+                    <div class="sp-cfg-label"><label for="temporary_masterpass_maxtime">{=__('Lifetime')}</label></div>
+                    <div class="sp-cfg-control">
+                        <div class="sp-cfg-input sp-cfg-w-sm">
+                            <div class="mdl-textfield mdl-js-textfield sp-cfg-textfield">
+                                <input type="number" class="mdl-textfield__input" id="temporary_masterpass_maxtime"
+                                      name="temporary_masterpass_maxtime" required
+                                      aria-describedby="temporary_masterpass_maxtime-unit" step="600" pattern="{='[0-9]{2,6}'}"
+                                      value="3600">
+                            </div>
+                        </div>
+                        <span class="sp-cfg-unit" id="temporary_masterpass_maxtime-unit">{=__('seconds')}</span>
+                    </div>
+                </div>
+                <div class="sp-cfg-switch">
+                    <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect sp-cfg-switch__control" for="temporary_masterpass_email">
+                        <input type="checkbox" id="temporary_masterpass_email" name="temporary_masterpass_email"
+                              class="mdl-switch__input"
+                              aria-labelledby="temporary_masterpass_email-label"
+                              aria-describedby="temporary_masterpass_email-desc{if !$mailEnabled} temporary_masterpass_email-note{/if}"{if !$mailEnabled} disabled{/if}>
+                    </label>
+                    <div class="sp-cfg-switch__text">
+                        <label class="sp-cfg-switch__label" id="temporary_masterpass_email-label" for="temporary_masterpass_email">{=__('Send email')}</label>
+                        <div class="sp-cfg-switch__desc" id="temporary_masterpass_email-desc">
+                            <p>{=__('Sends an email to all active users with an email address, or only to those in the selected group.')}</p>
+                        </div>
+                        {if !$mailEnabled}
+                            <div class="sp-cfg-switch__note" id="temporary_masterpass_email-note">{=__('Email delivery is unavailable while email notifications are disabled in Mail settings.')}</div>
+                        {/if}
+                    </div>
+                </div>
+                <div class="sp-cfg-dependents" role="group" aria-label="{=__('Send email')}" data-depends-on="temporary_masterpass_email">
+                    <div class="sp-cfg-row sp-cfg-row--select">
+                        <div class="sp-cfg-label"><label for="temporary_masterpass_group">{=__('Group')}</label></div>
+                        <div class="sp-cfg-control">
+                            <div class="sp-cfg-input sp-cfg-w-md">
+                                <select id="temporary_masterpass_group" name="temporary_masterpass_group"{if !$mailEnabled} disabled{/if} class="select-box select-box-deselect">
+                                    <option value="">{=__('All active users with email')}</option>
+                                    {foreach $userGroups as $item}
+                                        <option value="{$item['id']}"{if $item['selected']} selected{/if}>{$item['name']}</option>
+                                    {/foreach}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sp-cfg-actions">
+                    <button type="submit" class="mdl-button mdl-js-button sp-cfg-btn sp-btn-primary" form="frmTempMasterPass">
+                        <span class="sp-cfg-btn__label">{=__('Generate temporary password')}</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+    {$backAction}
+</div>

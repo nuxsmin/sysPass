@@ -459,7 +459,7 @@ account passwords requires the source Master Password even when it matches the
 destination Master Password. A sysPass XML import reuses matching tags and
 creates missing tags before linking them to the imported accounts.
 
-Configuration forms built with [the shared configuration kit](../../app/modules/web/Html/ConfigKit.php)
+The [configuration templates](../../app/modules/web/themes/material-blue/views/configManager/)
 use CSS Grid label/control rows (`.sp-cfg-row`, stacking automatically on narrow
 viewports), switch rows (`.sp-cfg-switch` with proximity/indentation `.sp-cfg-dependents`
 grouping without decorative vertical borders or per-row separators), underlined
@@ -467,8 +467,9 @@ text/select controls aligned with Account details (`selectize-custom.scss` +
 inline `.password-actions`), and content-appropriate width variants (`xs`..`xl`,
 `full`). Keep essential switch and security descriptions visible inline
 (`.sp-cfg-switch__desc`, `.sp-cfg-notice`). Single-workflow tabs (**General**, **Mail**) place the Back button inside
-their primary `.sp-cfg-actions` bar; multi-workflow tabs retain separate operation
-groups with one page-level `back-action.inc` row. Accounts and Wiki share the
+their primary `.sp-cfg-actions` bar. Multi-workflow tabs retain separate operation
+groups with one page-level [Back row](../../app/modules/web/themes/material-blue/views/configManager/back-action.latte).
+Accounts and Wiki share the
 **Accounts** tab as two sibling forms (`#frmAccounts` and `#frmWiki`) with
 independent save boundaries and ACL gates.
 
