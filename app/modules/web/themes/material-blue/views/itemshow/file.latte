@@ -1,0 +1,29 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div id="box-popup"
+     class="{=$isImage ? 'image sp-dialog sp-attachment-preview sp-attachment-preview--image' : 'sp-dialog sp-attachment-preview sp-attachment-preview--text'}"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="box-popup-title">
+    <div class="sp-attachment-preview__header">
+        <div class="title"
+             id="box-popup-title"
+             role="heading"
+             aria-level="2">{$name}</div>
+        <button type="button"
+                class="btn-popup-close sp-attachment-preview__close"
+                title="{=__('Close preview')}"
+                aria-label="{=__('Close preview')}">
+            <i class="material-icons" aria-hidden="true">close</i>
+        </button>
+    </div>
+
+    <div class="sp-attachment-preview__body">
+        {if $isImage}
+            <img class="sp-attachment-preview__img"
+                 alt="{$name}"
+                 src="data:{$type};base64,{$data}"/>
+        {else}
+            <pre class="sp-attachment-preview__pre">{$data}</pre>
+        {/if}
+    </div>
+</div>

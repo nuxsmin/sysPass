@@ -1,0 +1,115 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div id="box-popup">
+    <h2 class="center">{$header}<i
+                class="btn-popup-close material-icons">close</i></h2>
+
+    <form method="post" name="frmGroups" id="frmGroups" class="form-action"
+          data-onsubmit="appMgmt/save"
+          data-action-route="{$route}"
+          data-hash="">
+        <table class="popup-data">
+            <tbody>
+            <tr>
+                <td class="descField">{=__('Name')}</td>
+                <td class="valField">
+                    <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                        <input id="name" name="name" type="text" required
+                               class="mdl-textfield__input mdl-color-text--indigo-400"
+                               maxlength="50"
+                               value="{$name}"{if $isView} readonly{/if}>
+                        <label class="mdl-textfield__label"
+                               for="name">{=__('Group name')}</label>
+                    </div>
+                </td>
+            </tr>
+
+            <tr>
+                <td class="descField">{=__('Description')}</td>
+                <td class="valField">
+                    <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                        <input id="description" name="description" type="text"
+                               class="mdl-textfield__input mdl-color-text--indigo-400"
+                               maxlength="50"
+                               value="{$description}"{if $isView} readonly{/if}>
+                        <label class="mdl-textfield__label"
+                               for="description">{=__('Group description')}</label>
+                    </div>
+                </td>
+            </tr>
+
+            <tr>
+                <td class="descField">{=__('Users')}</td>
+                <td class="valField">
+                    <div class="lowres-title">{=__('Users')}</div>
+
+                    {if !$isView}
+                        <select id="selUsers" name="users[]" multiple="multiple"
+                                class="select-box"
+                                title="{=__('Users')}">
+                            <option value="">{=__('Select Users')}</option>
+                            {foreach $users as $user}
+                                <option
+                                        value="{$user['id']}"{if $user['selected']} selected{/if}>
+                                    {$user['name']}
+                                </option>
+                            {/foreach}
+                        </select>
+                    {else}
+                        <div class="tag-list-box">
+                            <div class="tag-list-body">
+                                <div class="tags-list-items">
+                                    {foreach $users as $user}
+                                        <span class="tag">{$user['name']}</span>
+                                    {/foreach}
+                                </div>
+                            </div>
+                        </div>
+                    {/if}
+                </td>
+            </tr>
+
+            {if $customFields}
+                {$customFields}
+            {/if}
+
+            {if $usedBy}
+                <tr>
+                    <td class="descField">{=__('Used by')}</td>
+                    <td class="valField">
+                        <div class="lowres-title">{=__('Used by')}</div>
+                        <div class="list-wrap">
+                            <ul class="mdl-list">
+                                {foreach $usedBy as $user}
+                                    <li class="mdl-list__item mdl-list__item">
+                                        <span class="mdl-list__item-primary-content">
+                                            <i class="material-icons mdl-list__item-icon"
+                                               title="{=__('User')}">person</i>
+                                            {$user}
+                                        </span>
+                                    </li>
+                                {/foreach}
+                            </ul>
+                        </div>
+                        {if $hasListedUser}
+                            <div>{=__('(*) Listed in group')}</div>
+                        {/if}
+                    </td>
+                </tr>
+            {/if}
+
+            </tbody>
+        </table>
+
+        <input type="hidden" name="isAjax" value="1">
+    </form>
+    {if !$isView}
+        <div class="action-in-box">
+            <button
+                    class="mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored {$save['class']}"
+                    form="frmGroups"
+                    title="{$save['title']}">
+                <i class="material-icons">{$save['icon']}</i>
+            </button>
+        </div>
+    {/if}
+</div>

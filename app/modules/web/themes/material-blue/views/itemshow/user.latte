@@ -1,0 +1,393 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div id="box-popup"
+     class="sp-dialog sp-dialog--user {=$isView ? 'sp-dialog--view' : ''}"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="box-popup-title">
+    <h2 class="center" id="box-popup-title">{$header}</h2>
+
+    <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect">
+        <div class="mdl-tabs__tab-bar">
+            <a href="#user-panel"
+               class="mdl-tabs__tab is-active">{=__('User')}</a>
+            {if !$detailsOnly}
+            <a href="#options-panel"
+               class="mdl-tabs__tab">{=__('Options')}</a>
+            {/if}
+
+            {if $isView}
+                <a href="#details-panel"
+                   class="mdl-tabs__tab">{=__('Details')}</a>
+            {/if}
+        </div>
+
+        <form method="post" name="frmUsers" id="frmUsers" class="form-action"
+              data-onsubmit="appMgmt/save"
+              data-action-route="{$route}"
+              data-hash="">
+
+            <div class="mdl-tabs__panel is-active" id="user-panel">
+                <table class="popup-data">
+                    <tbody>
+                    <tr>
+                        <td class="descField"><label for="name">{=__('Name')}</label></td>
+                        <td class="valField">
+                            <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label{=$isCreate ? ' sp-new-user-name' : ''}">
+                                <input id="name" name="name" type="text"
+                                       required
+                                       {if $isCreate}data-name-error="user-name-error"{/if}
+                                       class="mdl-textfield__input mdl-color-text--indigo-400"
+                                       value="{$name}"
+                                       maxlength="80"{if $readOnly} readonly{/if}>
+                                <label class="mdl-textfield__label"
+                                       for="name">{=__('Full username')}</label>
+                            </div>
+                            {if $isCreate}
+                                <span id="user-name-error" class="sp-new-user-name-error" hidden>{=__('Required')}</span>
+                            {/if}
+                        </td>
+                    </tr>
+
+                    {if !$detailsOnly}
+                    <tr>
+                        <td class="descField"><label for="login">{=__('Login')}</label></td>
+                        <td class="valField">
+                            <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                                <input id="login" name="login" type="text"
+                                       required
+                                       class="mdl-textfield__input mdl-color-text--indigo-400"
+                                       value="{$login}"
+                                       maxlength="80"{if $ldap || $readOnly} readonly{/if}>
+                                <label class="mdl-textfield__label"
+                                       for="login">{=__('Session login')}</label>
+                            </div>
+                            {if $ldap}
+                                <i class="material-icons {$ldapIcon['class']}"
+                                   title="{$ldapIcon['title']}">{$ldapIcon['icon']}</i>
+                            {/if}
+                        </td>
+                    </tr>
+
+                    {if $useSso}
+                        <tr>
+                            <td class="descField"><label for="login_sso">{=__('SSO Login')}</label></td>
+                            <td class="valField">
+                                <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                                    <input id="login_sso" name="login_sso"
+                                           type="text"
+                                           class="mdl-textfield__input mdl-color-text--indigo-400"
+                                           value="{$ssoLogin}"
+                                           maxlength="100"{if $readOnly} readonly{/if}>
+                                    <label class="mdl-textfield__label"
+                                           for="login_sso">{=__('Session login with SSO')}</label>
+                                </div>
+                            </td>
+                        </tr>
+                    {/if}
+
+                    <tr>
+                        <td class="descField"><label for="email">{=__('Email')}</label></td>
+                        <td class="valField">
+                            <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                                <input id="email" name="email" type="email"
+                                       required
+                                       {if $isView && $email === ''}placeholder="—"{/if}
+                                       class="mdl-textfield__input mdl-color-text--indigo-400"
+                                       value="{$email}"
+                                       maxlength="50"{if $readOnly} readonly{/if}>
+                                <label class="mdl-textfield__label"
+                                       for="email">{=__('Email address')}</label>
+                            </div>
+                        </td>
+
+                    </tr>
+
+                    {if $isCreate}
+                        <tr>
+                            <td class="descField"><label for="password">{=__('Password')}</label></td>
+                            <td class="valField">
+                                <div class="form-control">
+                                    <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                                        <input id="password" name="password"
+                                               type="password" required
+                                               autocomplete="new-password"
+                                               class="mdl-textfield__input passwordfield__input mdl-color-text--indigo-400">
+                                        <label class="mdl-textfield__label"
+                                               for="password">{=__('Password')}</label>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td class="descField"><label for="password_repeat">{=__('Password (repeat)')}</label></td>
+                            <td class="valField">
+                                <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                                    <input id="password_repeat"
+                                           name="password_repeat"
+                                           type="password" required
+                                           autocomplete="new-password"
+                                           data-mismatch-msg="{=__('Passwords do not match')}"
+                                           class="mdl-textfield__input mdl-color-text--indigo-400">
+                                    <label class="mdl-textfield__label"
+                                           for="password_repeat">{=__('Password (repeat)')}</label>
+                                </div>
+                                <div class="sp-field-error sp-password-match-error"
+                                     role="alert"
+                                     aria-live="polite"
+                                     hidden></div>
+                            </td>
+                        </tr>
+                    {/if}
+
+                    <tr>
+                        <td class="descField"><label for="userprofile_id">{=__('Profile')}</label></td>
+                        <td class="valField">
+                            <select id="userprofile_id" name="userprofile_id"
+                                    class="select-box"
+                                    required{if $readOnly} disabled{/if}>
+                                <option value="">{=__('Select Profile')}</option>
+                                {foreach $profiles as $profile}
+                                    <option value="{$profile['id']}"{if $profile['selected']} selected{/if}>{$profile['name']}</option>
+                                {/foreach}
+                            </select>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="descField"><label for="usergroup_id">{=__('Group')}</label></td>
+                        <td class="valField">
+                            <select id="usergroup_id" name="usergroup_id"
+                                    class="select-box"
+                                    required{if $readOnly} disabled{/if}>
+                                <option value="">{=__('Select Group')}</option>
+                                {foreach $groups as $group}
+                                    <option value="{$group['id']}"{if $group['selected']} selected{/if}>{$group['name']}</option>
+                                {/foreach}
+                            </select>
+                        </td>
+                    </tr>
+
+                    {/if}
+                    <tr>
+                        <td class="descField"><label for="notes">{=__('Notes')}</label></td>
+                        <td class="valField">
+                            <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                                <textarea class="mdl-textfield__input" rows="3"
+                                          id="notes" name="notes"
+                                          placeholder="{=$isView && !$notes ? '—' : ''}"
+                                          maxlength="1000"{if $readOnly} readonly{/if}>{$notes}</textarea>
+                                <label class="mdl-textfield__label"
+                                       for="notes">{=__('Notes')}</label>
+                            </div>
+                        </td>
+                    </tr>
+
+                    {if $customFields}
+                        {$customFields}
+                    {/if}
+
+                    </tbody>
+                </table>
+            </div>
+
+            {if !$detailsOnly}
+            <div class="mdl-tabs__panel" id="options-panel">
+                <table class="popup-data">
+                    <tbody>
+                    <tr>
+                        <td>
+                            <ul class="user-list-action mdl-list">
+                                {if $showRoles}
+                                    <li class="mdl-list__item mdl-list__item--two-line">
+                                        {if !$isView}
+                                            <div class="mdl-switch__box">
+                                                <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
+                                                       for="adminapp_enabled">
+                                                    <input type="checkbox"
+                                                           id="adminapp_enabled"
+                                                           class="mdl-switch__input"
+                                                           name="adminapp_enabled"{if $adminApp} checked{/if}{if $readOnly} disabled{/if}/>
+                                                </label>
+                                            </div>
+                                        {/if}
+
+                                        <span class="mdl-list__item-primary-content">
+                                            <span>{=__('Application Admin')}</span>
+                                            {if $isView}
+                                                <span class="sp-readonly-value">{=$adminApp ? __('Yes') : __('No')}
+                                                </span>
+                                            {else}
+                                                <span class="mdl-list__item-sub-title">
+                                                    {=__('Application administrator')}
+                                                </span>
+                                            {/if}
+                                        </span>
+                                    </li>
+
+                                    <li class="mdl-list__item mdl-list__item--two-line">
+                                        {if !$isView}
+                                            <div class="mdl-switch__box">
+                                                <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
+                                                       for="adminacc_enabled">
+                                                    <input type="checkbox"
+                                                           id="adminacc_enabled"
+                                                           class="mdl-switch__input"
+                                                           name="adminacc_enabled"{if $adminAcc} checked{/if}{if $readOnly} disabled{/if}/>
+                                                </label>
+                                            </div>
+                                        {/if}
+
+                                        <span class="mdl-list__item-primary-content">
+                                            <span>{=__('Accounts Admin')}</span>
+                                            {if $isView}
+                                                <span class="sp-readonly-value">{=$adminAcc ? __('Yes') : __('No')}
+                                                </span>
+                                            {else}
+                                                <span class="mdl-list__item-sub-title">
+                                                    {=__('Accounts administrator')}
+                                                </span>
+                                            {/if}
+                                        </span>
+                                    </li>
+                                {/if}
+
+                                {if $mailEnabled}
+                                    <li class="mdl-list__item mdl-list__item--two-line">
+                                        <div class="mdl-switch__box">
+                                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
+                                                   for="changepass_enabled">
+                                                <input type="checkbox"
+                                                       id="changepass_enabled"
+                                                       class="mdl-switch__input"
+                                                       name="changepass_enabled"{if $changePass} checked{/if}{if $readOnly} disabled{/if}/>
+                                            </label>
+                                        </div>
+
+                                        <span class="mdl-list__item-primary-content">
+                                            <span>{=__('Password Change')}</span>
+                                            <span class="mdl-list__item-sub-title">
+                                                {=__('Force password change')}
+                                            </span>
+                                        </span>
+                                    </li>
+                                {/if}
+
+                                <li class="mdl-list__item mdl-list__item--two-line">
+                                    {if !$isView}
+                                        <div class="mdl-switch__box">
+                                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
+                                                   for="disabled">
+                                                <input type="checkbox" id="disabled"
+                                                       class="mdl-switch__input"
+                                                       name="disabled"{if $disabled} checked{/if}{if $readOnly} disabled{/if}/>
+                                            </label>
+                                        </div>
+                                    {/if}
+
+                                    <span class="mdl-list__item-primary-content">
+                                        <span>{=__('Disabled')}</span>
+                                        {if $isView}
+                                            <span class="sp-readonly-value">{=$disabled ? __('Yes') : __('No')}
+                                            </span>
+                                        {else}
+                                            <span class="mdl-list__item-sub-title"></span>
+                                        {/if}
+                                    </span>
+                                </li>
+                            </ul>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            {/if}
+            {if $isView}
+                <div class="mdl-tabs__panel" id="details-panel">
+                    <table class="popup-data">
+                        <tbody>
+                        <tr>
+                            <td class="descField">{=__('Logins')}</td>
+                            <td class="valField">
+                                <span class="sp-readonly-value sp-tabular">{$loginCount}</span>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td class="descField">{=__('Last login')}</td>
+                            <td class="valField">
+                                <span class="sp-readonly-value sp-tabular">{$lastLogin}</span>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td class="descField">{=__('Last Modification')}</td>
+                            <td class="valField">
+                                <span class="sp-readonly-value sp-tabular">{$lastUpdate}</span>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td class="descField">{=__('User master password updated (UTC)')}</td>
+                            <td class="valField">
+                                <span class="sp-readonly-value sp-tabular">{$lastUpdateMPass}</span>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td class="descField">{=__('Used in')}</td>
+                            <td class="valField">
+
+                                {if $usage === []}
+                                    <span class="sp-readonly-value">—</span>
+                                {else}
+                                    <div class="list-wrap">
+                                        <ul class="mdl-list">
+                                            {foreach $usage ?? [] as $item}
+                                                <li class="mdl-list__item"
+                                                    title="{$item['ref']}">
+                                                    <span class="mdl-list__item-primary-content">
+                                                    <i class="material-icons mdl-list__item-icon">{$item['icon']}</i>
+                                                        {$item['ref']}: {$item['name']}
+                                                    </span>
+                                                </li>
+                                            {/foreach}
+                                        </ul>
+                                    </div>
+                                {/if}
+                            </td>
+                        </tr>
+
+                        </tbody>
+                    </table>
+                </div>
+            {/if}
+
+            {if !$detailsOnly}
+            <input type="hidden" name="isLdap"
+                   value="{=$ldap ? '1' : '0'}"/>
+            {/if}
+            <input type="hidden" name="isAjax" value="1">
+        </form>
+    </div>
+
+    <div class="action-in-box sp-dialog-footer">
+        {if $isView}
+            <button type="button"
+                    class="btn-popup-close mdl-button mdl-js-button sp-btn-secondary">
+                {=__('Close')}
+            </button>
+        {else}
+            <button type="button"
+                    class="btn-popup-close mdl-button mdl-js-button sp-btn-secondary">
+                {=__('Cancel')}
+            </button>
+            <button type="submit"
+                    form="frmUsers"
+                    class="mdl-button mdl-js-button sp-btn-primary {$save['class']}"
+                    title="{$save['title']}">
+                {=__('Save')}
+            </button>
+        {/if}
+    </div>
+</div>

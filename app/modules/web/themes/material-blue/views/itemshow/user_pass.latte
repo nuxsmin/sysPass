@@ -1,0 +1,76 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div id="box-popup"
+     class="sp-dialog sp-dialog--compact sp-dialog--password"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="box-popup-title">
+    <h2 class="center" id="box-popup-title">{$header}</h2>
+
+    <form method="post" name="updUsrPass" id="frmUpdUsrPass" class="form-action"
+          data-onsubmit="user/savePassword"
+          data-action-route="{$route}"
+          data-hash="">
+        <div class="sp-dialog-context" aria-label="{=__('User')}">
+            <div class="sp-dialog-context__item">
+                <span class="sp-dialog-context__label">{=__('Name')}</span>
+                <span class="sp-dialog-context__value">{$name}</span>
+            </div>
+            <div class="sp-dialog-context__item">
+                <span class="sp-dialog-context__label">{=__('Login')}</span>
+                <span class="sp-dialog-context__value">{$login}</span>
+            </div>
+        </div>
+
+        <table class="popup-data">
+            <tbody>
+            <tr>
+                <td class="descField"><label for="password">{=__('Password')}</label></td>
+                <td class="valField">
+                    <div class="form-control">
+                        <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                            <input id="password" name="password" type="password"
+                                   required
+                                   autocomplete="new-password"
+                                   class="mdl-textfield__input mdl-color-text--indigo-400 passwordfield__input">
+                            <label class="mdl-textfield__label"
+                                   for="password">{=__('Password')}</label>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+
+            <tr>
+                <td class="descField"><label for="password_repeat">{=__('Password (repeat)')}</label></td>
+                <td class="valField">
+                    <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                        <input id="password_repeat" name="password_repeat"
+                               type="password" required
+                               autocomplete="new-password"
+                               data-mismatch-msg="{=__('Passwords do not match')}"
+                               class="mdl-textfield__input mdl-color-text--indigo-400">
+                        <label class="mdl-textfield__label"
+                               for="password_repeat">{=__('Password (repeat)')}</label>
+                    </div>
+                    <div class="sp-field-error sp-password-match-error"
+                         role="alert"
+                         aria-live="polite"
+                         hidden></div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </form>
+
+    <div class="action-in-box sp-dialog-footer">
+        <button type="button"
+                class="btn-popup-close mdl-button mdl-js-button sp-btn-secondary">
+            {=__('Cancel')}
+        </button>
+        <button type="submit"
+                form="frmUpdUsrPass"
+                class="mdl-button mdl-js-button sp-btn-primary {$save['class']}"
+                title="{$save['title']}">
+            {=__('Save')}
+        </button>
+    </div>
+</div>

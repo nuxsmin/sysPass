@@ -50,7 +50,7 @@ class UserGroupTest extends IntegrationTestCase
      * @throws NotFoundExceptionInterface
      */
     #[Test]
-    #[BodyChecker('outputCheckerForm')]
+    #[BodyChecker('outputCheckerCreateForm')]
     public function create()
     {
         $container = $this->buildContainer(
@@ -104,7 +104,7 @@ class UserGroupTest extends IntegrationTestCase
      * @throws NotFoundExceptionInterface
      */
     #[Test]
-    #[BodyChecker('outputCheckerForm')]
+    #[BodyChecker('outputCheckerEditForm')]
     public function edit()
     {
         $this->addDatabaseMapperResolver(
@@ -196,7 +196,7 @@ class UserGroupTest extends IntegrationTestCase
      * @throws NotFoundExceptionInterface
      */
     #[Test]
-    #[BodyChecker('outputCheckerForm')]
+    #[BodyChecker('outputCheckerViewForm')]
     public function view()
     {
         $this->addDatabaseMapperResolver(
@@ -220,14 +220,34 @@ class UserGroupTest extends IntegrationTestCase
         ];
     }
 
-    private function outputCheckerForm(string $output): void
+    private function outputCheckerCreateForm(string $output): void
+    {
+        $this->outputCheckerForm($output, 'userGroup/saveCreate');
+    }
+
+    private function outputCheckerEditForm(string $output): void
+    {
+        $this->outputCheckerForm($output, 'userGroup/saveEdit/100');
+    }
+
+    private function outputCheckerViewForm(string $output): void
+    {
+        $this->outputCheckerForm($output, '');
+    }
+
+    private function outputCheckerForm(string $output, string $route): void
     {
         $json = $this->decodeSuccessfulResponse($output);
 
         $crawler = new Crawler($json['data']['html']);
-        $filter = $crawler->filterXPath('//div[@id="box-popup"]//form[@name="frmGroups"]//input[@name="name"]');
-
-        self::assertCount(1, $filter);
+        $root = $crawler->filterXPath('//div[@id="box-popup"]');
+        self::assertCount(1, $root);
+        $form = $root->filterXPath('.//form[@id="frmGroups" and @name="frmGroups"]');
+        self::assertCount(1, $form);
+        self::assertSame('appMgmt/save', $form->attr('data-onsubmit'));
+        self::assertSame($route, $form->attr('data-action-route'));
+        self::assertCount(1, $form->filterXPath('.//input[@name="name"]'));
+        self::assertCount($route === '' ? 0 : 1, $root->filterXPath('.//button[@form="frmGroups"]'));
     }
 
     private function outputCheckerDeleteMultiple(string $output): void

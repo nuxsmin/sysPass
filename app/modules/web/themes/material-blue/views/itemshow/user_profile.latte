@@ -1,0 +1,148 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div id="box-popup" class="sp-profile-dialog" aria-labelledby="profile-dialog-title">
+    <h2 class="center">
+        <span id="profile-dialog-title">{$header}</span>
+        <button type="button" class="btn-popup-close mdl-button mdl-js-button mdl-button--icon"
+                aria-label="{=__('Close')}">
+            <i class="material-icons" aria-hidden="true">close</i>
+        </button>
+    </h2>
+
+    <form method="post" name="frmProfile" id="frmProfile" class="form-action"
+          data-onsubmit="appMgmt/save"
+          data-action-route="{$route}"
+          data-hash="">
+
+        <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect">
+            <div class="mdl-tabs__tab-bar">
+                <a href="#account-panel"
+                   class="mdl-tabs__tab is-active">{=__('Accounts')}</a>
+                <a href="#management-panel"
+                   class="mdl-tabs__tab">{=__('Management')}</a>
+                <a href="#config-panel"
+                   class="mdl-tabs__tab">{=__('Configuration')}</a>
+                <a href="#other-panel"
+                   class="mdl-tabs__tab">{=__('Others')}</a>
+            </div>
+
+            {foreach [
+                'account-panel' => [
+                    'profile_accadd' => [__('Add'), __('Create new account')],
+                    'profile_accview' => [__('View'), __('View account details')],
+                    'profile_accviewpass' => [__('View password'), __('View account password')],
+                    'profile_accviewhistory' => [__('View History'), __('View account history')],
+                    'profile_accedit' => [__('Edit'), __('Edit account')],
+                    'profile_acceditpass' => [__('Edit Password'), __('Edit account password')],
+                    'profile_accdel' => [__('Delete'), __('Remove account')],
+                    'profile_accfiles' => [__('Files'), __('View account files')],
+                    'profile_accpublinks' => [__('Share Link'), __('Share link to account')],
+                    'profile_accprivate' => [__('Private'), __('Create private account')],
+                    'profile_accprivategroup' => [__('Private for Group'), __('Create private account for group')],
+                    'profile_accpermissions' => [__('Permissions'), __('Assign permissions')],
+                    'profile_accglobalsearch' => [__('Global search'), __('Global search')],
+                ],
+                'management-panel' => [
+                    'profile_users' => [__('Users'), __('Users management')],
+                    'profile_groups' => [__('Groups'), __('Groups management')],
+                    'profile_profiles' => [__('Profiles'), __('Profiles management')],
+                    'profile_categories' => [__('Categories'), __('Categories management')],
+                    'profile_tags' => [__('Tags'), __('Tags management')],
+                    'profile_customers' => [__('Clients'), __('Customers management')],
+                    'profile_customfields' => [__('Custom Fields'), __('Custom fields management')],
+                    'profile_apitokens' => [__('API Authorizations'), __('API authorizations management')],
+                    'profile_publinks' => [__('Public Links'), __('Links management')],
+                    'profile_accounts' => [__('Accounts'), __('Accounts management')],
+                    'profile_files' => [__('Files'), __('Files management')],
+                    'profile_items_preset' => [__('Default Values'), __('Default Values Management')],
+                ],
+                'config-panel' => [
+                    'profile_config' => [__('General'), __('General Configuration')],
+                    'profile_configmpw' => [__('Encryption'), __('Encryption options')],
+                    'profile_configback' => [__('Backup'), __('Make a backup and export')],
+                    'profile_configimport' => [__('Import'), __('Make accounts import')],
+                ],
+                'other-panel' => [
+                    'profile_eventlog' => [__('Event Log'), __('View event log')],
+                ],
+            ] as $panel => $entries}
+                <div class="mdl-tabs__panel{if $panel === 'account-panel'} is-active{/if}" id="{$panel}">
+                    <ul class="profile-list-action mdl-list">
+                        {foreach $entries as $key => $labels}
+                            <li class="mdl-list__item mdl-list__item--two-line">
+                                <span class="mdl-list__item-primary-content">
+                                    <i class="material-icons mdl-list__item-icon">vpn_key</i>
+                                    <span>{$labels[0]}</span>
+                                    <span class="mdl-list__item-sub-title">{$labels[1]}</span>
+                                </span>
+                                <span class="mdl-list__item-secondary-action">
+                                    {if $isView}
+                                        <span class="sp-readonly-value">{=$permissions[$key] ? __('Yes') : __('No')}</span>
+                                    {else}
+                                        <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect" for="{$key}">
+                                            <input type="checkbox" class="mdl-switch__input" id="{$key}"
+                                                   name="{$key}"{if $permissions[$key]} checked{/if}>
+                                        </label>
+                                    {/if}
+                                </span>
+                            </li>
+                        {/foreach}
+                    </ul>
+                </div>
+            {/foreach}
+        </div>
+
+        <table class="popup-data">
+            <tbody>
+            <tr>
+                <td class="descField">{=__('Name')}</td>
+                <td class="valField">
+                    <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                        <input id="profile_name" name="profile_name" type="text"
+                               required
+                               class="mdl-textfield__input"
+                               value="{$name}"
+                               maxlength="50"{if $isView} readonly{/if}>
+                        <label class="mdl-textfield__label"
+                               for="profile_name">{=__('Profile name')}</label>
+                    </div>
+                </td>
+            </tr>
+
+            {if $isView}
+                <tr>
+                    <td class="descField">{=__('Used by')}</td>
+                    <td class="valField">
+                        <div class="lowres-title">{=__('Used by')}</div>
+                        <div class="list-wrap">
+                            <ul class="mdl-list">
+                                {foreach $usedBy as $user}
+                                    <li class="mdl-list__item mdl-list__item">
+                                        <span class="mdl-list__item-primary-content">
+                                        <i class="material-icons mdl-list__item-icon">person</i>
+                                            {$user}
+                                        </span>
+                                    </li>
+                                {/foreach}
+                            </ul>
+                        </div>
+                    </td>
+                </tr>
+
+            {/if}
+
+            </tbody>
+        </table>
+
+        <input type="hidden" name="isAjax" value="1">
+    </form>
+
+    {if !$isView}
+        <div class="action-in-box">
+            <button form="frmProfile"
+                    class="mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored {$save['class']}"
+                    title="{$save['title']}">
+                <i class="material-icons">{$save['icon']}</i>
+            </button>
+        </div>
+    {/if}
+</div>

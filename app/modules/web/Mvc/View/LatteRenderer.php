@@ -55,6 +55,17 @@ final readonly class LatteRenderer
             'grid/table.latte' => $this->table($get('data'), $get('data')->getId() === 'tblEventLog'),
             'grid/pager.latte' => Grid\PagerViewModel::fromGrid($get('data')),
             'grid/search-help.latte' => new Grid\SearchHelpViewModel('account-search-help'),
+            'itemshow/file.latte' => new Itemshow\FileViewModel(
+                (string)$get('fileData')->name,
+                (string)$get('fileData')->type,
+                (bool)$get('isImage'),
+                $get('isImage') ? trim((string)$get('data')) : (string)$get('data'),
+            ),
+            'itemshow/results.latte' => new Itemshow\ResultsViewModel((string)$get('header')),
+            'itemshow/user.latte' => $this->userDialogs()->user(),
+            'itemshow/user_pass.latte' => $this->userDialogs()->password(),
+            'itemshow/user_group.latte' => $this->userDialogs()->group(),
+            'itemshow/user_profile.latte' => $this->userDialogs()->profile(),
             'login/index.latte' => new Login\IndexViewModel(
                 $this->partial('auth-brand'),
                 $get('sessionEndNotice')?->value,
@@ -467,6 +478,11 @@ final readonly class LatteRenderer
             (bool)$this->vars->get('notificationEmpty'),
             (bool)$this->vars->get('notificationFiltered'),
         );
+    }
+
+    private function userDialogs(): Itemshow\UserDialogFactory
+    {
+        return new Itemshow\UserDialogFactory($this->vars, $this->icons, $this);
     }
 
     private function mainViewModel(): MainViewModel
