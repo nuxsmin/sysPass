@@ -284,6 +284,7 @@ sysPass.Requests = function (sysPassApp) {
 
                 if (typeof callbackError !== "function" && opts.type === "html" && jqXHR.status === 403 &&
                     jqXHR.getResponseHeader("X-SysPass-Access-Denied") === "1") {
+                    sysPass.viewBinders?.unmount($("#content")[0]);
                     $("#content").html(jqXHR.responseText);
                     return;
                 }
@@ -296,6 +297,7 @@ sysPass.Requests = function (sysPassApp) {
 
                     if (opts.type === "html") {
                         const escapedDescription = $("<div>").text(description).html();
+                        sysPass.viewBinders?.unmount($("#content")[0]);
                         $("#content").html(sysPassApp.msg.html.error(escapedDescription));
                     }
 

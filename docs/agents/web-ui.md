@@ -525,3 +525,25 @@ that the focused control and its focus indicator stay clear of both the header a
   for required Page-load Actions and Render Contracts, [UI Workflow Tests](ui-workflow-tests.md)
   for JavaScript-to-backend wiring, and HTTP integration tests for server-side
   authorization and response contracts.
+
+## Account search attachment
+
+The search binder targets Chrome and Edge 93+, Firefox 92+ and Safari
+15.4+, including iOS Safari. This floor covers the existing optional chaining,
+nullish coalescing and DOM APIs used by the shell. Only Chromium runs in
+the automated browser suite.
+
+Both direct and in-shell `account/index` use the single
+`data-sp-view="account-search"` root. The [registry](../../public/js/views/index.mjs)
+validates this marker before replacement and mounts the binder once.
+Keep `account/search` returning the existing `data.html` results container.
+Use the shell's unmount path before changing `#content`, including on HTML
+errors. Search owns its controls, requests and Selectize instances. The
+shell keeps the existing theme upgrade and row action dispatch.
+
+Run `npm ci`, `npm run build` and `npm run test:js` before packaging.
+Ship the tracked `public/js/view-binders.min.js` in the signed application
+script group with the matching theme and templates. Bump the theme version
+when changing these assets. Production does not need Node. To roll back,
+restore the preceding application, theme, templates and built scripts
+together, and clear the release's compiled templates and asset cache.

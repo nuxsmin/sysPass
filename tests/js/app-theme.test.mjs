@@ -2,12 +2,14 @@
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
 import test from "node:test";
+import {bindControls} from "../../public/js/views/search-controls.mjs";
 
 globalThis.sysPass = {};
 globalThis.jQuery = undefined;
 
 const require = createRequire(import.meta.url);
 require("../../app/modules/web/themes/material-blue/js/app-theme.js");
+require("../../public/js/view-binders.min.js");
 
 function createFakeDom() {
     class FakeElement {
@@ -480,6 +482,14 @@ function createFakeDom() {
             return this;
         }
 
+        off(events, selectorOrFn, maybeFn) {
+            for (const name of events.split(" ")) {
+                for (const el of this.elements) {
+                    el.listeners[name] = el.listeners[name].filter(({handler}) => handler !== (maybeFn || selectorOrFn));
+                }
+            }
+        }
+
         click(cb) {
             return cb ? this.on("click", cb) : this.trigger("click");
         }
@@ -765,7 +775,7 @@ test("public-link password reveal toggles without encrypting or changing its val
     assert.deepEqual(encrypted, []);
 });
 
-test("viewsTriggers.search uses sp-color-text--warning on row favorite indicators and indigo active state on toolbar filter", function () {
+test("search controls uses sp-color-text--warning on row favorite indicators and indigo active state on toolbar filter", function () {
     const {dom, theme} = setupThemeEnv();
     const frmSearch = new dom.FakeElement("form", {id: "frmSearch"});
     const searchFavBtn = new dom.FakeElement("button", {class: "icon-searchfav"});
@@ -791,14 +801,14 @@ test("viewsTriggers.search uses sp-color-text--warning on row favorite indicator
     dom.root.appendChild(frmSearch);
     dom.root.appendChild(resContent);
 
-    theme.viewsTriggers.search();
+    bindControls(dom.$fn(frmSearch), dom.$fn(resContent), sysPassApp.actions.account, ($el, ...args) => $el.on(...args));
 
     dom.$fn(searchFavBtn).trigger("click");
     assert.equal(searchFavBtn.classes.has("is-active"), true);
     assert.equal(searchFavIcon.classes.has("sp-color-text--warning"), false);
     assert.equal(searchFavIcon.classes.has("mdl-color-text--amber-A200"), false);
 
-    dom.$fn(clearBtn).trigger("click");
+    dom.$fn(frmSearch).trigger("reset");
     assert.equal(searchFavBtn.classes.has("is-active"), false);
     assert.equal(searchFavIcon.classes.has("sp-color-text--warning"), false);
 
@@ -1166,7 +1176,7 @@ test("passwordDetect resolves required error element when aria-describedby lists
     assert.equal(passError.getAttribute("hidden"), undefined);
 });
 
-test("viewsTriggers.search syncs #rpp readout, #btn-favorite state, button.show-filter aria-expanded, and button.icon-favorite", function () {
+test("search controls syncs #rpp readout, #btn-favorite state, button.show-filter aria-expanded, and button.icon-favorite", function () {
     const contentCalls = [];
     const sortCalls = [];
     const {dom, theme} = setupThemeEnv({
@@ -1289,7 +1299,7 @@ test("viewsTriggers.search syncs #rpp readout, #btn-favorite state, button.show-
     dom.root.appendChild(frmSearch);
     dom.root.appendChild(resContent);
 
-    theme.viewsTriggers.search();
+    bindControls(dom.$fn(frmSearch), dom.$fn(resContent), sysPassApp.actions.account, ($el, ...args) => $el.on(...args));
 
     rppInput.value = "24";
     dom.$fn(rppInput).trigger("input");
@@ -1301,7 +1311,7 @@ test("viewsTriggers.search syncs #rpp readout, #btn-favorite state, button.show-
     assert.equal(searchFavIcon.classes.has("sp-color-text--warning"), false);
     assert.equal(searchFavIcon.textContent, "star");
 
-    dom.$fn(clearBtn).trigger("click");
+    dom.$fn(frmSearch).trigger("reset");
     assert.equal(searchFavBtn.classes.has("is-active"), false);
     assert.equal(searchFavBtn.getAttribute("aria-pressed"), "false");
 
@@ -1353,7 +1363,7 @@ test("viewsTriggers.search syncs #rpp readout, #btn-favorite state, button.show-
     assert.deepEqual(contentCalls, [{opts: {r: "account/create"}, view: "account"}]);
 });
 
-test("viewsTriggers.search ignores row tag clicks when #tags lacks selectize", function () {
+test("search controls ignores row tag clicks when #tags lacks selectize", function () {
     const {dom, theme} = setupThemeEnv();
 
     const frmSearch = new dom.FakeElement("form", {id: "frmSearch"});
@@ -1375,14 +1385,14 @@ test("viewsTriggers.search ignores row tag clicks when #tags lacks selectize", f
     dom.root.appendChild(frmSearch);
     dom.root.appendChild(resContent);
 
-    theme.viewsTriggers.search();
+    bindControls(dom.$fn(frmSearch), dom.$fn(resContent), sysPassApp.actions.account, ($el, ...args) => $el.on(...args));
 
     assert.doesNotThrow(() => {
         dom.$fn(resContent).triggerDelegated("click", tagBtn);
     });
 });
 
-test("viewsTriggers.search avoids duplicate title attributes on tooltipped favorite controls and syncs MaterialSlider on clear", function () {
+test("search controls avoids duplicate title attributes on tooltipped favorite controls and syncs MaterialSlider on clear", function () {
     const {dom, theme} = setupThemeEnv({
         actions: {
             account: {
@@ -1432,7 +1442,7 @@ test("viewsTriggers.search avoids duplicate title attributes on tooltipped favor
     dom.root.appendChild(frmSearch);
     dom.root.appendChild(resContent);
 
-    theme.viewsTriggers.search();
+    bindControls(dom.$fn(frmSearch), dom.$fn(resContent), sysPassApp.actions.account, ($el, ...args) => $el.on(...args));
 
     dom.$fn(searchFavBtn).trigger("click");
     assert.equal(searchFavBtn.getAttribute("title"), undefined);
@@ -1440,7 +1450,7 @@ test("viewsTriggers.search avoids duplicate title attributes on tooltipped favor
     assert.equal(searchFavTooltip.textContent, "Display All");
 
     rppInput.value = "12";
-    dom.$fn(clearBtn).trigger("click");
+    dom.$fn(frmSearch).trigger("reset");
     assert.equal(searchFavBtn.getAttribute("title"), undefined);
     assert.equal(searchFavTooltip.textContent, "Show Favorites");
     assert.deepEqual(sliderChanges, ["12"]);
@@ -1486,4 +1496,92 @@ test("LDAP results display directory values and icons as text", function () {
     assert.equal(label.children.length, 2);
     assert.equal(label.children[0].textContent, icon);
     assert.equal(label.children[1].textContent, value);
+});
+
+test("prebuilt search binder validates roots and disposes before replacement", function () {
+    const {dom} = setupThemeEnv();
+    const {mount, unmount, replace} = sysPass.viewBinders;
+    let mounts = 0, destroyed = 0, downgraded = 0, aborted = 0, errors = 0;
+    const calls = [];
+    const removed = [];
+    window.removeEventListener = (name, callback, capture) => removed.push([name, callback, capture]);
+    const hide = () => {};
+    const root = new dom.FakeElement("div");
+    const tooltip = root.appendChild(new dom.FakeElement("span", {"data-upgraded": ",MaterialTooltip"}));
+    tooltip.MaterialTooltip = {boundMouseLeaveAndScrollHandler: hide};
+    const form = root.appendChild(new dom.FakeElement("form", {
+        id: "frmSearch", "data-onsubmit": "account/search", "data-action-route": "account/search"
+    }));
+    const select = form.appendChild(new dom.FakeElement("select"));
+    const global = form.appendChild(new dom.FakeElement("input", {name: "gsearch", value: "1"}));
+    const label = form.appendChild(new dom.FakeElement("label", {class: "mdl-switch is-checked"}));
+    label.MaterialSwitch = {off() { this.disabledByReset = true; }};
+    const results = root.appendChild(new dom.FakeElement("div", {id: "res-content"}));
+    const status = root.appendChild(new dom.FakeElement("p", {id: "search-results-status"}));
+    root.querySelector = selector => root.queryAll(selector)[0];
+    root.querySelectorAll = selector => root.queryAll(selector);
+    results.querySelectorAll = () => [];
+    const content = {children: [root], firstElementChild: root, childNodes: [root]};
+    dom.JQ.prototype.serialize = () => "search=example";
+    dom.JQ.prototype.prop = () => {};
+    dom.JQ.prototype.first = function () { return new dom.JQ(this[0]); };
+    componentHandler.downgradeElements = () => downgraded++;
+    sysPassApp.triggers = {views: {common() {
+        mounts++;
+        select.selectize = {clear() {}, destroy() { destroyed++; }};
+    }}};
+    sysPassApp.requests = {
+        getRequestOpts: () => ({}),
+        getActionCall(opts, apply) {
+            calls.push({opts, apply});
+            return {always() {}, abort() { aborted++; }};
+        }
+    };
+    sysPassApp.util.getUrl = (base, {r}) => base + "?r=" + r;
+    sysPassApp.sk = {get: () => ""};
+    sysPassApp.msg = {error() { errors++; }};
+    const summary = new dom.FakeElement("span", {class: "sp-pager__summary"});
+    summary.textContent = "Showing 1–2 of 2 accounts";
+    const next = new dom.FakeElement("div", {id: "res-content"});
+    next.childNodes = [summary];
+    results.append = node => results.appendChild(node);
+    globalThis.document = {createElement: () => ({content: {
+        children: [next], childNodes: [next], firstElementChild: next
+    }})};
+
+    assert.equal(mount(content), false);
+    root.dataset.spView = "toString";
+    assert.equal(mount(content), false);
+    root.dataset.spView = "account-search";
+    assert.equal(mount(content, "account-view"), false);
+    assert.equal(mount({...content, children: [root, root]}), false);
+    assert.equal(mounts, 0);
+    for (let cycle = 1; cycle <= 2; cycle++) {
+        assert.equal(mount(content), true);
+        assert.equal(mount(content), true);
+        assert.equal(mounts, cycle);
+        assert.equal(replace(content, "wrong marker"), false);
+        assert.equal(errors, cycle);
+        assert.equal(destroyed, cycle - 1);
+        dom.$fn(form).trigger("reset");
+        assert.equal(global.value, "0");
+        assert.equal(label.MaterialSwitch.disabledByReset, true);
+        assert.equal(label.classes.has("is-checked"), false);
+        assert.equal(calls.length, cycle);
+        const {opts, apply} = calls.at(-1);
+        assert.equal(opts.url, "/index.php?r=account/search");
+        apply({status: 0, data: {html: "results"}});
+        assert.equal(status.textContent, summary.textContent);
+        unmount(content);
+        unmount(content);
+        apply({status: 0, data: {html: "late results"}});
+        dom.$fn(form).trigger("submit");
+        assert.equal(calls.length, cycle);
+        assert.equal(aborted, cycle);
+        assert.equal(destroyed, cycle);
+        assert.equal(downgraded, cycle * 2);
+        assert.equal(removed.length, cycle * 2);
+        assert.deepEqual(removed.at(-2), ["scroll", hide, true]);
+        assert.deepEqual(removed.at(-1), ["touchstart", hide, undefined]);
+    }
 });

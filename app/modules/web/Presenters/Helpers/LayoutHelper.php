@@ -178,8 +178,8 @@ final class LayoutHelper extends HelperBase
     {
         $version = Version::getVersionStringNormalized();
         $themeVersion = sha1($version . ':' . ($themeInfo['version'] ?? ''));
-        $baseUrl = ($this->configData->getApplicationUrl() ?? $this->uriContext->getWebUri()) .
-                   $this->uriContext->getSubUri();
+        $baseUrl = rtrim($this->configData->getApplicationUrl() ?? $this->uriContext->getWebUri(), '/')
+                   . $this->uriContext->getSubUri();
 
         $jsUriApp = new Uri($baseUrl);
         $jsUriApp->addParams(['_r' => 'resource/js', '_v' => $themeVersion]);
@@ -187,7 +187,7 @@ final class LayoutHelper extends HelperBase
         $this->view->append('jsLinks', $jsUriApp->getUriSigned($this->configData->getPasswordSalt()));
 
         $jsUriVendor = new Uri($baseUrl);
-        $jsUriVendor->addParams(['_r' => 'resource/js', 'g' => 1, '_v' => sha1($version)]);
+        $jsUriVendor->addParams(['_r' => 'resource/js', 'g' => 1, '_v' => $themeVersion]);
 
         $this->view->append('jsLinks', $jsUriVendor->getUriSigned($this->configData->getPasswordSalt()));
 

@@ -1342,6 +1342,9 @@ sysPass.Triggers = function (log) {
             ",i.btn-action[data-onclick]" +
             ",a.btn-action[data-onclick]" +
             ",.btn-action-pager[data-onclick]", function () {
+            if (this.dataset?.onclick === "account/sort") {
+                return;
+            }
             if (this.hasAttribute("data-totp-recovery-action")) {
                 const heading = activeRecoveryHeading();
                 if (heading) {
@@ -1444,10 +1447,16 @@ sysPass.Triggers = function (log) {
             }
         }).on("submit", ".form-action", function (e) {
             e.preventDefault();
+            if (this.id === "frmSearch") {
+                return;
+            }
 
             handleFormAction($(this));
         }).on("reset", ".form-action", function (e) {
             e.preventDefault();
+            if (this.id === "frmSearch") {
+                return;
+            }
 
             log.info("reset");
 
@@ -1537,10 +1546,13 @@ sysPass.Triggers = function (log) {
                 const $content = $("#content");
                 const page = $content.data('page');
 
-                views.common($content);
-
-                if (page !== "" && typeof views[page] === "function") {
-                    views[page]();
+                if (page === "search") {
+                    sysPass.viewBinders.mount($content[0]);
+                } else {
+                    views.common($content);
+                    if (page !== "" && typeof views[page] === "function") {
+                        views[page]();
+                    }
                 }
             }
 
@@ -1554,53 +1566,6 @@ sysPass.Triggers = function (log) {
 
             if (typeof sysPassApp.theme.viewsTriggers.main === "function") {
                 sysPassApp.theme.viewsTriggers.main();
-            }
-        },
-        search: function () {
-            log.info("views:search");
-
-            const $frmSearch = $("#frmSearch");
-
-            if ($frmSearch.length === 0) {
-                return;
-            }
-
-            // $frmSearch.find("input[name='search']")
-            //     .on("keyup", function (e) {
-            //         e.preventDefault();
-            //
-            //         if (e.key === "Enter"
-            //             || e.which === 13
-            //         ) {
-            //             $frmSearch.submit();
-            //         }
-            //     });
-
-            $frmSearch.find("select, #rpp")
-                .on("change", function () {
-                    $frmSearch.submit();
-                });
-
-            $frmSearch.find("button.btn-clear")
-                .on("click", function (e) {
-                    e.preventDefault();
-
-                    $frmSearch.find("input[name=\"searchfav\"]").val(0);
-                    $frmSearch.find("input[name=\"gsearch\"]").val(0);
-
-                    $frmSearch[0].reset();
-                });
-
-            $("#globalSearch").click(function () {
-                    const val = $(this).prop("checked") == true ? 1 : 0;
-
-                    $frmSearch.find("input[name='gsearch']").val(val);
-                    $frmSearch.submit();
-                }
-            );
-
-            if (typeof sysPassApp.theme.viewsTriggers.search === "function") {
-                sysPassApp.theme.viewsTriggers.search();
             }
         },
         login: function () {

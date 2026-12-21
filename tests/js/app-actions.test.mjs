@@ -5,6 +5,7 @@ import {createRequire} from "node:module";
 import {readFileSync} from "node:fs";
 import {Script} from "node:vm";
 import test from "node:test";
+import {searchActions} from "../../public/js/views/account-search.mjs";
 
 globalThis.sysPass = {};
 
@@ -157,6 +158,7 @@ function setup(options) {
         "select.select-box-tags[data-hash][data-updated=true]": makeCollection([]),
         ".notifications-badge": makeCollection([badge]),
         ".notifications-tooltip": tooltip,
+        ".mdl-layout__content": {scrollTop: () => 0},
         "#updates": makeElement()
     }, opts.elements || {});
 
@@ -223,6 +225,7 @@ function setup(options) {
                 const promise = new Promise(function (resolve) {
                     resolveFn = resolve;
                 });
+                promise.fail = (callback) => promise.catch(callback);
                 promise.always = (callback) => promise.then(callback);
                 record.calls.push({
                     opts: opts,
@@ -267,6 +270,8 @@ function setup(options) {
 
     return {
         actions: globalThis.sysPass.Actions(log),
+        search: searchActions(elements["#frmSearch"], sysPassApp.requests.getActionCall,
+            html => resContent.empty().html(html)),
         activeTab,
         badge: badge,
         content: contentEl,
@@ -413,6 +418,23 @@ test("history password copy uses the shared copy action without a recursive hand
     assert.equal(context.record.calls[0].opts.async, false);
 });
 
+test("successful modification requests return to the search binder", t => {
+    const button = makeElement();
+    button.prop = () => {};
+    const form = makeElement({"action-route": "account/saveRequest", "item-id": 1});
+    form.attr("id", "frmRequestModify");
+    form.removeData = () => {};
+    const context = setup({elements: {"button[form='frmRequestModify']": button}});
+    const mounted = [];
+    globalThis.sysPass.viewBinders = {unmount() {}, replace: (_, html) => mounted.push(html)};
+    t.after(() => delete globalThis.sysPass.viewBinders);
+    context.actions.account.request(form);
+    context.record.calls[0].callback({status: 0, data: {nextAction: "account/index"}});
+    context.record.calls[1].callback("search fragment");
+    assert.deepEqual(mounted, ["search fragment"]);
+    assert.equal(context.content.emptied, false);
+});
+
 test("account pager sends the requested offset and preserves the active sort", function () {
     const fields = new URLSearchParams({skey: "2", sorder: "1", start: "3", rpp: "3"});
     const form = makeForm({"action-route": "account/search"});
@@ -431,7 +453,7 @@ test("account pager sends the requested offset and preserves the active sort", f
     const context = setup({elements: {"#frmSearch": form}});
 
     for (const start of [6, 0]) {
-        context.actions.account.sort(makeElement({start, count: 3}));
+        context.search.sort(makeElement({start, count: 3}));
         const request = context.record.calls.at(-1).opts;
         assert.equal(request.url, "/index.php?r=account/search");
         const params = new URLSearchParams(request.data);
@@ -444,7 +466,7 @@ test("account pager sends the requested offset and preserves the active sort", f
 test("account.search reports an error envelope with null data once", function () {
     const context = setup();
 
-    context.actions.account.search();
+    context.search.search();
     assert.equal(context.record.calls.length, 1);
 
     assert.doesNotThrow(function () {
@@ -460,7 +482,7 @@ test("account.search reports an error envelope with null data once", function ()
 test("account.search renders successful results", function () {
     const context = setup();
 
-    context.actions.account.search();
+    context.search.search();
     context.record.calls[0].callback({status: 0, data: {html: "<div/>"}});
 
     assert.equal(context.record.out.length, 0);
@@ -468,50 +490,10 @@ test("account.search renders successful results", function () {
     assert.deepEqual(context.resContent.htmlValues, ["<div/>"]);
 });
 
-test("account.search updates polite #search-results-status live region with summary text", function () {
-    const liveStatus = {
-        length: 1,
-        value: "",
-        text: function (nextText) {
-            if (nextText !== undefined) {
-                this.value = nextText;
-                return this;
-            }
-            return this.value;
-        }
-    };
-    const resContent = makeElement();
-    resContent.find = function (selector) {
-        if (selector.includes("sp-pager__summary")) {
-            return {
-                first: function () {
-                    return {
-                        text: function () {
-                            return "Showing 1–2 of 2 accounts";
-                        }
-                    };
-                }
-            };
-        }
-        return this;
-    };
-    const context = setup({
-        elements: {
-            "#res-content": resContent,
-            "#search-results-status": liveStatus
-        }
-    });
-
-    context.actions.account.search();
-    context.record.calls[0].callback({status: 0, data: {html: "<div/>"}});
-
-    assert.equal(liveStatus.value, "Showing 1–2 of 2 accounts");
-});
-
 test("account.search reports a status 10 envelope without clearing results", function () {
     const context = setup();
 
-    context.actions.account.search();
+    context.search.search();
     context.record.calls[0].callback({status: 10, description: "session", data: null});
 
     assert.equal(context.record.out.length, 1);

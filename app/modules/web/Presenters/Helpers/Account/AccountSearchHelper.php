@@ -169,8 +169,6 @@ final class AccountSearchHelper extends HelperBase
      */
     public function getSearchBox(): void
     {
-        $this->view->addTemplate('search-searchbox');
-
         $this->view->assign(
             'clients',
             SelectItemAdapter::factory($this->clientService->getAllForUser())
@@ -201,8 +199,6 @@ final class AccountSearchHelper extends HelperBase
      */
     public function getAccountSearch(): void
     {
-        $this->view->addTemplate('search-index');
-
         $this->view->assign('isAjax', $this->isAjax);
 
         $this->filterOn = $this->accountSearchFilter->isSortViews()

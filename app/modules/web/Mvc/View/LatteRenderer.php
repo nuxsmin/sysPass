@@ -166,6 +166,10 @@ final readonly class LatteRenderer
             'common/errorfancy.latte' => new Common\ErrorfancyViewModel($this->partial('error-list')),
             'itemshow/public_link.latte' => $this->publicLink(),
             'account/account-link.latte' => $this->accountLink(),
+            'account/search-page.latte' => new Account\SearchPageViewModel(
+                $this->render('account', 'search-searchbox'),
+                $this->render('account', 'search-index'),
+            ),
             'account/search-searchbox.latte' => $this->accountViews()->searchBox(),
             'account/search-index.latte' => $this->accountViews()->searchIndex(),
             'account/search-header.latte' => Account\SearchHeaderViewModel::fromGrid($get('data')),
