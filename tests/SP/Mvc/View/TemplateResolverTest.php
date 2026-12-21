@@ -28,6 +28,7 @@ namespace SP\Tests\Mvc\View;
 
 use org\bovigo\vfs\vfsStream;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -40,10 +41,24 @@ use SP\Modules\Web\Mvc\View\TemplateResolver;
  * Class TemplateResolverTest
  */
 #[Group('unitary')]
+// Each vfsStream::setup() replaces the integration fixtures' filesystem root.
+#[RunTestsInSeparateProcesses]
 class TemplateResolverTest extends TestCase
 {
     private ThemeInterface|MockObject $theme;
     private TemplateResolver          $templateResolver;
+
+    #[Test]
+    public function mainLayoutResolvesToLatteUnderTheSelectedTheme(): void
+    {
+        $theme = vfsStream::setup('theme', null, [
+            '_layouts' => ['main.latte' => 'shell', 'main.inc' => 'stale'],
+            'main' => ['update.latte' => 'content'],
+        ]);
+        $this->theme->expects(self::exactly(2))->method('getViewsPath')->willReturn($theme->url());
+        self::assertSame($theme->url() . '/_layouts/main.latte', $this->templateResolver->getTemplateFor('_layouts', 'main'));
+        self::assertSame($theme->url() . '/main/update.latte', $this->templateResolver->getTemplateFor('main', 'update'));
+    }
 
     /**
      * @throws FileNotFoundException

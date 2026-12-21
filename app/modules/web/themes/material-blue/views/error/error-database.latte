@@ -1,0 +1,21 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div id="actions" align="center">
+    {$errorList}
+
+    <div class="buttons">
+        <button id="btnBack"
+                type="button"
+                class="btn-back mdl-button mdl-js-button sp-btn-secondary">
+            <i class="material-icons"
+               aria-hidden="true">{$backIcon}</i>
+            {=__('Back')}
+        </button>
+        {if $showInstall}
+            <a class="mdl-button mdl-js-button sp-btn-primary"
+               href="index.php?r=install">
+                {=__('Install')}
+                <i class="material-icons" aria-hidden="true">{$playIcon}</i>
+            </a>
+        {/if}
+    </div>
+</div>

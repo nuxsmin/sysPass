@@ -80,7 +80,7 @@ return [
         }
 
         $policy = (new SecurityPolicy())
-            ->allowTags(['='])
+            ->allowTags(['=', 'if', 'foreach'])
             ->allowFunctions(['__']);
 
         return (new Engine())

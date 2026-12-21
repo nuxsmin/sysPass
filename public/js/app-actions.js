@@ -1947,17 +1947,34 @@ sysPass.Actions = function (log) {
             const $notices = $("#notices");
 
             sysPassApp.requests.getActionCall(opts, function (json) {
-                if (json.status === 0) {
+                if (json.status === 0 && Array.isArray(json.data)) {
+                    $notices.empty();
                     if (json.data.length > 0) {
-                        $notices.html(
-                            `<a href="https://github.com/nuxsmin/sysPass/labels/Notices" target="_blank">
-                            <div id="notices-info" 
-                            class="material-icons mdl-badge mdl-badge--overlap sp-color-text--warning" 
-                            data-badge="${json.data.length}">feedback</div>
-                            </a>
-                            <span for="notices-info" class="mdl-tooltip mdl-tooltip--top mdl-tooltip--large">
-                            <div class="notices-title">${sysPassApp.config.LANG[70]}</div>${json.data.map(x => x.title).join('<br>')}
-                            </span>`);
+                        const link = document.createElement("a");
+                        link.href = "https://github.com/nuxsmin/sysPass/labels/Notices";
+                        link.target = "_blank";
+                        link.rel = "noopener noreferrer";
+                        const badge = document.createElement("div");
+                        badge.id = "notices-info";
+                        badge.className = "material-icons mdl-badge mdl-badge--overlap sp-color-text--warning";
+                        badge.setAttribute("data-badge", String(json.data.length));
+                        badge.textContent = "feedback";
+                        link.appendChild(badge);
+
+                        const tooltip = document.createElement("span");
+                        tooltip.setAttribute("for", "notices-info");
+                        tooltip.className = "mdl-tooltip mdl-tooltip--top mdl-tooltip--large";
+                        const heading = document.createElement("div");
+                        heading.className = "notices-title";
+                        heading.textContent = sysPassApp.config.LANG[70];
+                        tooltip.appendChild(heading);
+                        json.data.forEach(function (notice, index) {
+                            if (index > 0) {
+                                tooltip.appendChild(document.createElement("br"));
+                            }
+                            tooltip.appendChild(document.createTextNode(notice.title));
+                        });
+                        $notices.append(link, tooltip);
                     }
                 }
 
@@ -3022,7 +3039,7 @@ sysPass.Actions = function (log) {
                 }
 
                 const $badge = $(".notifications-badge");
-                const $tooltip = $(".notifications-tooltip");
+                $(".notifications-tooltip").text(json.data.count === 0 ? json.data.message : json.data.message_has);
 
                 $badge.each(function () {
                     const $this = $(this);
@@ -3030,10 +3047,8 @@ sysPass.Actions = function (log) {
 
                     if (json.data.count === 0) {
                         $this.removeClass($this.data("color-class"));
-                        $tooltip.empty().html(json.data.message);
                     } else {
                         $this.addClass($this.data("color-class"));
-                        $tooltip.empty().html(json.data.message_has);
                     }
                 });
 

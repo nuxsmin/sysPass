@@ -1,0 +1,186 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-header mdl-layout--no-desktop-drawer-button">
+    <header class="mdl-layout__header sp-header-primary">
+        <div class="mdl-layout__header-row">
+            <!-- Title -->
+            <span class="mdl-layout-icon sp-header-brand">
+                <button type="button"
+                        class="sp-brand-home btn-menu"
+                        aria-label="{=__('sysPass home')}"
+                        data-route="{$homeRoute}"
+                        data-view="search"
+                        data-historyReset="1">
+                    <img class="logo sp-brand-logo--wide"
+                         src="{$wideLogo}"
+                         alt=""
+                         aria-hidden="true"/>
+                    <img class="logo sp-brand-logo--compact"
+                         src="{$compactLogo}"
+                         alt=""
+                         aria-hidden="true"/>
+                </button>
+            </span>
+
+            {if $showMenu}
+                <!-- Add spacer, to align navigation to the right -->
+                <div class="mdl-layout-spacer"></div>
+                <!-- Navigation -->
+                <nav class="mdl-navigation mdl-layout--large-screen-only">
+                    {foreach $actions as $action}
+                        <button type="button" id="btn-{$action['id']}"
+                           class="btn-menu mdl-navigation__link"
+                           aria-label="{$action['title']}"
+                            data-historyReset="{$action['reset']}" data-view="{$action['view']}" data-route="{$action['route']}">
+                            <i class="material-icons">{$action['icon']}</i>
+                        </button>
+                        <span for="btn-{$action['id']}"
+                              class="mdl-tooltip mdl-tooltip--bottom">{$action['title']}</span>
+                    {/foreach}
+
+                    <button type="button" id="notifications" class="btn-menu mdl-navigation__link"
+                       aria-label="{=__('Notifications')}"
+                       data-route="notification/index"
+                       data-historyreset="1"
+                       data-view="notifications">
+                        <i class="material-icons mdl-badge mdl-badge--overlap notifications-badge"
+                           data-badge="0"
+                           data-color-class="sp-color-text--warning">notifications</i>
+                    </button>
+
+                    <span for="notifications"
+                          class="mdl-tooltip mdl-tooltip--bottom notifications-tooltip">
+                    </span>
+
+                    <!-- User's menu -->
+                    <!-- Right aligned menu below button -->
+                    <button id="users-menu-lower-right"
+                            aria-label="{=__('User menu')}"
+                            class="mdl-button mdl-js-button mdl-button--icon">
+                        <i class="material-icons">more_vert</i>
+                    </button>
+
+                    <ul class="mdl-menu mdl-menu--bottom-right mdl-js-menu mdl-js-ripple-effect"
+                        for="users-menu-lower-right">
+                        {if $showPassIcon}
+                            <li id="btnUserPass"
+                                class="btn-action mdl-menu__item"
+                                data-onclick="appMgmt/show"
+                                data-action-route="user/editPass"
+                                data-item-id="{$userId}">
+                                <i class="material-icons">lock</i>
+                                {=__('Change User\'s Password')}
+                            </li>
+                        {/if}
+                        <li id="btnPrefs" class="btn-action mdl-menu__item"
+                            data-onclick="user/showSettings"
+                            data-action-route="userSettingsManager/index">
+                            <i class="material-icons">account_circle</i>
+                            {=__('User preferences')}
+                        </li>
+                        <li class="mdl-menu__item--full-bleed-divider"></li>
+                        <li class="btn-action mdl-menu__item"
+                            title="{=__('Sign Out')}"
+                            data-onclick="main/logout">
+                            <i class="material-icons" aria-hidden="true">exit_to_app</i>
+                            {=__('Sign Out')}
+                        </li>
+                    </ul>
+                </nav>
+            {/if}
+        </div>
+    </header>
+
+    {if $showMenu}
+        <div class="mdl-layout__drawer">
+            <span class="mdl-layout-title">{$appName}</span>
+            <nav class="mdl-navigation">
+                {foreach $actions as $action}
+                    <a id="btn-drawer-{$action['id']}"
+                       class="btn-menu mdl-navigation__link"
+                        data-historyReset="{$action['reset']}" data-view="{$action['view']}" data-route="{$action['route']}">
+                        <i class="material-icons">{$action['icon']}</i>
+                        {$action['title']}
+                    </a>
+                {/foreach}
+
+                <a id="notifications-drawer"
+                   class="btn-menu mdl-navigation__link"
+                   data-route="notification/index"
+                   data-historyreset="1"
+                   data-view="notifications">
+                    <i class="material-icons mdl-badge mdl-badge--overlap notifications-badge"
+                       data-badge="0"
+                       data-color-class="sp-color-text--warning">notifications</i>
+                    {=__('Notifications')}
+                </a>
+
+                <span for="notifications-drawer"
+                      class="mdl-tooltip mdl-tooltip--bottom notifications-tooltip">
+                </span>
+
+                <span class="mdl-menu__item--full-bleed-divider"></span>
+
+                {if $showPassIcon}
+                    <a class="btn-action mdl-navigation__link"
+                       title="{=__('Change User\'s Password')}"
+                       data-onclick="appMgmt/show"
+                       data-action-route="user/editPass"
+                       data-item-id="{$userId}">
+                        <i class="btn-action material-icons">security</i>
+                        {=__('Change User\'s Password')}
+                    </a>
+                {/if}
+
+                <a class="btn-action mdl-navigation__link"
+                   title="{=__('User preferences')}"
+                   data-onclick="user/showSettings"
+                   data-action-route="userSettingsManager/index">
+                    <i class="btn-action material-icons">account_circle</i>
+                    <span id="user-name">{$userName}</span>
+                    <span for="user-name"
+                          class="mdl-tooltip mdl-tooltip--top">{=__('Group')} : {$userGroup}</span>
+                    {if $userIcon}
+                        <i id="user-type"
+                           class="material-icons">{$userIcon}</i>
+                        <span for="user-type"
+                              class="mdl-tooltip mdl-tooltip--top">{$userTitle}</span>
+                    {/if}
+                </a>
+
+                <span class="mdl-menu__item--full-bleed-divider"></span>
+
+                <button type="button"
+                        class="btn-action mdl-navigation__link"
+                        title="{=__('Sign Out')}"
+                        data-onclick="main/logout">
+                    <i class="material-icons" aria-hidden="true">exit_to_app</i>
+                    {=__('Sign Out')}
+                </button>
+
+                <span class="mdl-menu__item--full-bleed-divider"></span>
+
+                <a class="mdl-navigation__link" href="#">
+                    {if $httpsEnabled}
+                        <i class="material-icons sp-color-text--success" aria-hidden="true">lock</i><span>HTTPS</span>
+                    {else}
+                        <i class="material-icons sp-color-text--error" aria-hidden="true">lock_open</i><span>HTTP</span>
+                    {/if}
+
+                    {if $isDemo}
+                        <span class="status-info">{=__('Demo')}</span>
+                    {/if}
+
+                    {$appName} {$appVersion}
+                </a>
+            </nav>
+        </div>
+    {/if}
+
+    <main class="mdl-layout__content">
+        {$recoveryNotice}
+        <div id="content"
+             data-page="{$contentPage}">
+            {foreach $content as $part}{$part}{/foreach}
+        </div>
+    </main>
+</div> <!-- Close mdl-layout -->

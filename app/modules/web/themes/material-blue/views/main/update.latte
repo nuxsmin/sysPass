@@ -1,0 +1,23 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+{if $numNotices > 0}
+    <a href="https://github.com/nuxsmin/sysPass/labels/Notices" target="_blank" rel="noopener noreferrer">
+        <div id="notices-info" class="material-icons mdl-badge mdl-badge--overlap sp-color-text--warning"
+             data-badge="{$numNotices}">feedback</div>
+    </a>
+    <span for="notices-info" class="mdl-tooltip mdl-tooltip--top">{$noticesTitle}</span>
+{/if}
+
+{if $hasUpdates}
+    <a id="link-updates" href="{$url}" target="_blank" rel="noopener noreferrer">
+        {$title}
+        &nbsp;&nbsp;
+        <div id="help-hasupdates" class="icon material-icons sp-color-text--accent">cloud_download</div>
+    </a>
+    <span for="link-updates" class="mdl-tooltip mdl-tooltip--top">{$description}</span>
+{elseif $updateStatus === true}
+    <div id="updates-info" class="icon material-icons sp-color-text--success">check_circle</div>
+    <span for="updates-info" class="mdl-tooltip mdl-tooltip--top">{=__('Updated')}</span>
+{elseif $updateStatus === false}
+    <div id="updates-info" class="icon material-icons sp-color-text--warning">warning</div>
+    <span for="updates-info" class="mdl-tooltip mdl-tooltip--top">{=__('Error while checking for updates')}</span>
+{/if}

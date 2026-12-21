@@ -22,17 +22,5 @@
  * along with sysPass.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-/**
- * @var SP\Modules\Web\Html\DataGrid\DataGridTab $data
- * @var ThemeIconsInterface $icons
- * @var ConfigDataInterface $configData
- * @var callable $_getvar
- * @var TemplateInterface $this
- */
-
-use SP\Domain\Config\Ports\ConfigDataInterface;
-use SP\Domain\Core\UI\ThemeIconsInterface;
-use SP\Modules\Web\Mvc\View\TemplateInterface;
-
-$gridTabs = true;
-include __DIR__ . '/../common/tab-set.inc';
+/** @var callable $_render */
+echo $_render('common', 'tab-set');

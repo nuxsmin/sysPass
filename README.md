@@ -41,12 +41,20 @@ Start with [AGENTS.md](AGENTS.md), [domain vocabulary](CONTEXT.md) and the
 and [linting guide](docs/agents/linting.md). Keep guidance current using the
 [documentation maintenance workflow](docs/agents/documentation.md).
 
-Accepted ADRs include migration targets. The Web module still uses Klein and
-legacy views. Its [Latte binding](app/modules/web/module.php) requires PHP's
+Accepted ADRs include migration targets. The Web module uses Klein and renders
+the shell, shared views and error pages with Latte. [LatteRenderer](app/modules/web/Mvc/View/LatteRenderer.php)
+prepares a typed View Model per template. The temporary legacy bridge embeds
+the remaining PHP views in the shell and tab panels. The
+[Latte binding](app/modules/web/module.php) requires PHP's
 tokenizer extension and caches compiled templates under
 `CACHE_PATH/latte/<normalized version>` (default root `app/cache`). The Web
 process needs write access to this directory. Template changes within a release
 refresh automatically only when debug mode is enabled.
+
+The repository tracks minified JavaScript bundles. After editing their sources,
+run `npm run build` using [the asset build script](scripts/build-assets.sh) and
+include the corresponding bundle changes. Generated source maps are ignored.
+The Web runtime does not need Node.js.
 
 ----
 
@@ -93,4 +101,4 @@ Support this project by becoming a sponsor. Your logo will show up here with a l
 
 ---
 
-Though it would be preferable to ask or report issues through GitHub's website, you can reach me out by email (eg. CVEs, contribution, etc.): nuxsmin[a_t]syspass[d_o_t]org  
+Though it would be preferable to ask or report issues through GitHub's website, you can reach me out by email (eg. CVEs, contribution, etc.): nuxsmin[a_t]syspass[d_o_t]org

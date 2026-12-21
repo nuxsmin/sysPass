@@ -40,7 +40,12 @@ final class LatteExtension extends Extension
     public function getFunctions(): array
     {
         // Engine::addFunction() only accepts names beginning with a letter.
-        return ['__' => __(...)];
+        return [
+            '__' => static function (string $message, string|int|null $value = null): string {
+                $text = __($message);
+                return $value === null ? $text : strtr($text, ['%s' => (string)$value, '%1$s' => (string)$value]);
+            },
+        ];
     }
 
     public function getCacheKey(Engine $engine): string

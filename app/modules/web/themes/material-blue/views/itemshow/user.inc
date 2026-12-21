@@ -26,6 +26,7 @@
  * @var User $user
  * @var ThemeIconsInterface $icons
  * @var ConfigDataInterface $configData
+ * @var callable $_render
  * @var callable $_getvar
  * @var TemplateInterface $this
  */
@@ -292,7 +293,7 @@ $email = (string)$user->getEmail();
                     <?php
                     if (!$detailsOnly && $_getvar('customFields')): ?>
                         <?php
-                        include $this->includeTemplate('aux-customfields', 'common'); ?>
+                        echo $_render('common', 'aux-customfields'); ?>
                     <?php
                     endif; ?>
 

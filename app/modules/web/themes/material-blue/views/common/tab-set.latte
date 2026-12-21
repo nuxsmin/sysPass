@@ -1,0 +1,26 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+{if !$tabs}
+    <p>{=__('No sections available')}</p>
+{else}
+    <div id="{$id}" class="mdl-tabs is-upgraded{$className}" data-tab-set>
+        <div class="mdl-tabs__tab-bar" role="tablist" data-tab-list aria-label="{=__($label)}">
+            {foreach $tabs as $index => $tab}
+                <a id="{$id}-tab-{$index}" href="#{$id}-panel-{$index}" role="tab"
+                   class="mdl-tabs__tab{if $tab['active']} is-active{/if}"
+                   aria-controls="{$id}-panel-{$index}" aria-selected="{$tab['active'] ? 'true' : 'false'}"
+                   tabindex="{$tab['active'] ? '0' : '-1'}">{$tab['title']}</a>
+            {/foreach}
+        </div>
+        {foreach $tabs as $index => $tab}
+            <div id="{$id}-panel-{$index}" class="mdl-tabs__panel{if $tab['active']} is-active{/if}"
+                 role="tabpanel" aria-labelledby="{$id}-tab-{$index}" tabindex="0"
+                 data-tab-route="{$route}" data-tab-index="{$index}"{if !$tab['active']} hidden{/if}>
+                {if $grid}
+                    {$tab['content']}
+                {else}
+                    <div class="tab-data">{$tab['content']}</div>
+                {/if}
+            </div>
+        {/foreach}
+    </div>
+{/if}

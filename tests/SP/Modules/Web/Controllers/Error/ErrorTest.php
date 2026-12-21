@@ -99,8 +99,9 @@ final class ErrorTest extends IntegrationTestCase
         $resolver = $this->createStub(TemplateResolverInterface::class);
         $resolver->method('getTemplateFor')->willReturnCallback(
             static fn(string $base, string $name): string => $base === 'error' && $name === 'error'
-                ? __DIR__ . '/fixtures/partial-render.inc'
-                : REAL_APP_ROOT . "/app/modules/web/themes/material-blue/views/$base/$name.inc"
+                ? __DIR__ . '/fixtures/error/error.latte'
+                : REAL_APP_ROOT . "/app/modules/web/themes/material-blue/views/$base/$name"
+                    . (in_array($base, ['_layouts', '_partials'], true) ? '.latte' : '.inc')
         );
         $container = $this->buildContainer(
             self::buildRequest('get', '/index.php', ['r' => 'error/index']),

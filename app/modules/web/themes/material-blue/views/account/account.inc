@@ -32,6 +32,7 @@ use SP\Modules\Web\Mvc\View\Components\SelectItem;
 use function SP\__;
 
 /**
+ * @var callable $_render
  * @var callable $_getvar
  * @var ThemeIconsInterface $icons
  * @var AccountView $accountView
@@ -562,7 +563,7 @@ $tabs = [
                     <div id="data-customfields">
                         <table class="data">
                             <?php
-                            include $this->includeTemplate('aux-customfields', 'common'); ?>
+                            echo $_render('common', 'aux-customfields'); ?>
                         </table>
                     </div>
                 <?php

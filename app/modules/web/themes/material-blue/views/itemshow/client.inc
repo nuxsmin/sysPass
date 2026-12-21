@@ -26,6 +26,7 @@
  * @var Client $client
  * @var ThemeIconsInterface $icons
  * @var ConfigDataInterface $configData
+ * @var callable $_render
  * @var callable $_getvar
  * @var TemplateInterface $this
  */
@@ -107,7 +108,7 @@ $client = $_getvar('client');
             <?php
             if ($_getvar('customFields')): ?>
                 <?php
-                include $this->includeTemplate('aux-customfields', 'common'); ?>
+                echo $_render('common', 'aux-customfields'); ?>
             <?php
             endif; ?>
             </tbody>

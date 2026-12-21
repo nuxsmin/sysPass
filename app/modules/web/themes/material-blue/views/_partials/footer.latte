@@ -1,0 +1,75 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<footer>
+    <div id="footer-left" class="footer-parts">
+        {if $showSession}
+            <div id="session">
+                <span id="user-info">
+                    {if $userIcon}
+                        <i id="user-type-footer"
+                           class="material-icons" aria-hidden="true">{$userIcon}</i>
+                        <span for="user-type-footer"
+                              class="mdl-tooltip mdl-tooltip--top">{$userTitle}</span>
+                    {else}
+                        <i class="material-icons" aria-hidden="true">face</i>
+                    {/if}
+                    <span id="user-name-footer">{$userName}</span>
+                    <span for="user-name-footer"
+                          class="mdl-tooltip mdl-tooltip--top">{=__('Group')} : {$userGroup}</span>
+                </span>
+            </div>
+        {/if}
+    </div>
+
+    <div id="footer-right" class="footer-parts">
+        <div id="status">
+            {if $httpsEnabled}
+                <span id="secure-info" class="status-info sp-status-inline">
+                    <i class="material-icons sp-color-text--success" aria-hidden="true">https</i>
+                    <span>HTTPS</span>
+                </span>
+                <span for="secure-info"
+                      class="mdl-tooltip mdl-tooltip--top">HTTPS</span>
+            {else}
+                <span id="secure-info" class="status-info sp-status-badge sp-status-badge--error">
+                    <i class="material-icons sp-color-text--error" aria-hidden="true">http</i>
+                    <span>HTTP</span>
+                    {if $warnOnHttp}
+                        <span class="sp-auth-connection-warning">{=__('Use HTTPS for a secure connection.')}</span>
+                    {/if}
+                </span>
+                <span for="secure-info"
+                      class="mdl-tooltip mdl-tooltip--top mdl-tooltip--large">{=__('Use HTTPS for a secure connection.')}</span>
+            {/if}
+
+            {if $debug}
+                <span class="status-info sp-status-badge sp-status-badge--error">
+                    <i class="material-icons sp-color-text--error" aria-hidden="true"
+                       title="Debug ON">bug_report</i>
+                    <span>Debug</span>
+                </span>
+            {/if}
+
+            {if $isDemo}
+                <span class="status-info sp-status-inline">
+                    <i class="material-icons sp-color-text--info" aria-hidden="true"
+                       title="{=__('Demo')}">play_circle_outline</i>
+                    <span>{=__('Demo')}</span>
+                </span>
+            {/if}
+
+            <div id="updates"></div>
+            <div id="notices"></div>
+        </div>
+
+        <div id="project">
+            <a id="app-info" href="{$website}"
+               target="_blank"
+               rel="noopener noreferrer">
+                {$appName} {$appVersion}
+            </a>
+            <span for="app-info"
+                  class="mdl-tooltip mdl-tooltip--top mdl-tooltip--large">{=__('Help :: FAQ :: Changelog')}</span>
+        </div>
+        <!-- Close Project -->
+    </div>
+</footer> <!-- Close footer -->

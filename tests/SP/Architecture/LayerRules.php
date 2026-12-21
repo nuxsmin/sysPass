@@ -62,9 +62,11 @@ final class LayerRules
     private const LATTE_STRINGABLE = \Latte\Runtime\HtmlStringable::class;
     private const EMAIL_HTML = \SP\Domain\Common\Providers\Html::class;
 
-    // Latte itself lives in vendor. Name the first-party renderer and the temporary
-    // D20 bridge here only when introduced. Remove the bridge entry in #2111.
-    private const LATTE_PRODUCERS = [];
+    // Latte itself lives in vendor. Remove the temporary D20 bridge in #2111.
+    private const LATTE_PRODUCERS = [
+        'app/modules/web/Mvc/View/LatteRenderer.php',
+        'app/modules/web/Mvc/View/LegacyMarkupBridge.php',
+    ];
     private const EMAIL_ANCHOR_PRODUCERS = [
         'lib/SP/Domain/Notification/Services/Mail.php',
         'lib/SP/Domain/User/Services/UserPassRecover.php',

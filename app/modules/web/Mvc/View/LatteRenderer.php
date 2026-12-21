@@ -1,0 +1,291 @@
+<?php
+/* @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org */
+
+declare(strict_types=1);
+
+namespace SP\Modules\Web\Mvc\View;
+
+use Latte\Engine;
+use Latte\Runtime\Html;
+use SP\Domain\Common\Providers\Version;
+use SP\Domain\Core\Exceptions\SPException;
+use SP\Domain\Core\UI\ThemeIconsInterface;
+use SP\Modules\Web\Html\DataGrid\DataGridTab;
+
+/** Projects transitional presenter assignments onto each template's public contract. */
+final readonly class LatteRenderer
+{
+    /** @param array<string, string> $contentTemplates */
+    public function __construct(
+        private Engine $engine,
+        private TemplateResolverInterface $resolver,
+        private ThemeIconsInterface $icons,
+        private TemplateCollection $vars,
+        private array $contentTemplates,
+        private LegacyMarkupBridge $legacy,
+    ) {
+    }
+
+    public function render(string $base, string $name): Html
+    {
+        return $this->renderFile($this->resolver->getTemplateFor($base, $name));
+    }
+
+    private function partial(string $name): Html
+    {
+        return $this->render('_partials', $name);
+    }
+
+    /** @return list<Html> */
+    private function content(): array
+    {
+        return array_map($this->renderFile(...), array_values($this->contentTemplates));
+    }
+
+    public function renderFile(string $file): Html
+    {
+        if (str_ends_with($file, '.inc')) {
+            return $this->legacy->render($file);
+        }
+
+        $get = $this->vars->get(...);
+        $model = match (basename(dirname($file)) . '/' . basename($file)) {
+            '_layouts/main.latte' => $this->mainViewModel(),
+            '_partials/fixed-header.latte' => $this->header(),
+            '_partials/footer.latte' => new Partials\FooterViewModel(
+                $get('loadApp') === true && $get('ctx_userName'),
+                htmlspecialchars_decode((string)$get('ctx_userName'), ENT_NOQUOTES),
+                htmlspecialchars_decode((string)$get('ctx_userGroup'), ENT_NOQUOTES),
+                $get('ctx_userType')?->getIcon(),
+                $get('ctx_userType')?->getTitle(),
+                (bool)$get('httpsEnabled'),
+                in_array($get('page'), ['login', 'logout'], true),
+                defined('DEBUG') && DEBUG,
+                (bool)$get('isDemo'),
+                (string)$get('app_website_url'),
+                (string)$get('app_name'),
+                (string)$get('app_version'),
+            ),
+            '_partials/totp-disable-dialog.latte' => new Partials\TotpDisableDialogViewModel(),
+            '_partials/error-list.latte' => $this->errorList(),
+            '_partials/error.latte' => new Partials\ErrorViewModel(
+                (bool)$get('accessDeniedPage'),
+                (bool)$get('skipBackButton'),
+                (string)$this->icons->getIconByName('back')->getIcon(),
+                $get('accessDeniedPage') ? null : $this->partial('error-list'),
+            ),
+            '_partials/error-full.latte' => new Partials\ErrorFullViewModel($this->partial('error')),
+            '_partials/no_records_found.latte' => new Partials\NoRecordsFoundViewModel((string)$get('message')),
+            'error/error.latte' => new Error\ErrorViewModel(),
+            'error/error-maintenance.latte' => new Error\ErrorMaintenanceViewModel(),
+            'error/error-database.latte' => new Error\ErrorDatabaseViewModel(
+                $this->partial('error-list'),
+                (string)$this->icons->getIconByName('back')->getIcon(),
+                (string)$this->icons->getIconByName('play')->getIcon(),
+                $get('isInstalled') === false,
+            ),
+            'common/aux-customfields.latte' => Common\AuxCustomfieldsViewModel::fromItems(
+                $get('customFields', []),
+                (bool)$get('isView'),
+                (bool)$get('readonly'),
+                (bool)$get('showViewCustomPass'),
+            ),
+            'main/update.latte' => new Main\UpdateViewModel(
+                (int)$get('numNotices'),
+                (string)$get('noticesTitle'),
+                (bool)$get('hasUpdates'),
+                (string)$get('url'),
+                (string)$get('title'),
+                (string)$get('description'),
+                $get('updateStatus'),
+            ),
+            'main/upgrade.latte' => $this->upgrade(),
+            'common/debug.latte' => new Common\DebugViewModel(
+                (string)$get('time'),
+                (int)$get('memInit'),
+                (int)$get('memEnd'),
+            ),
+            'common/datatabs.latte' => new Common\DatatabsViewModel($this->render('common', 'tab-set')),
+            'common/tab-set.latte' => $this->tabSet(),
+            'common/errorfancy.latte' => new Common\ErrorfancyViewModel($this->partial('error-list')),
+            default => throw new \LogicException('Missing view model for ' . basename($file)),
+        };
+
+        return new Html($this->engine->renderToString($file, $model));
+    }
+
+    private function upgrade(): Main\UpgradeViewModel
+    {
+        $get = $this->vars->get(...);
+        $version = (string)$get('version');
+        $constraints = Version::checkVersion($version, '130.16011001') ? $get('constraints', []) : [];
+        $fields = [];
+        if ($constraints) {
+            $check = $get('checkConstraints');
+            if ($check->accounts_user > 0 || $check->accounts_useredit > 0
+                || $check->accountshistory_user > 0 || $check->accountshistory_useredit > 0
+            ) {
+                $fields['userid'] = 'Enter a valid user ID for the accounts';
+            }
+            if ($check->accounts_category > 0 || $check->accountshistory_category > 0) {
+                $fields['categoryid'] = 'Enter a valid category ID for the accounts';
+            }
+            if ($check->accounts_customer > 0 || $check->accountshistory_customer > 0) {
+                $fields['customerid'] = 'Enter a valid client ID for the accounts';
+            }
+            if ($check->users_group > 0 || $check->accounts_group > 0 || $check->accountshistory_group > 0) {
+                $fields['groupid'] = 'Enter a valid group ID for the users';
+            }
+            if ($check->users_profile > 0) {
+                $fields['profileid'] = 'Enter a valid profile ID for the users';
+            }
+        }
+
+        return new Main\UpgradeViewModel(
+            (string)$get('upgradeVersion'),
+            (string)$get('type'),
+            $version,
+            (string)$get('action'),
+            array_map('strval', array_values($constraints)),
+            $fields,
+            Version::checkVersion($version, '210.17022601'),
+            (int)$get('numAccounts'),
+            (string)$get('taskId'),
+            (string)$this->icons->getIconByName('warning')->getClass(),
+            (string)$this->icons->getIconByName('warning')->getIcon(),
+            (string)$this->icons->getIconByName('play')->getIcon(),
+        );
+    }
+
+    private function tabSet(): Common\TabSetViewModel
+    {
+        $get = $this->vars->get(...);
+        $tabs = $get('tabs', []);
+        $active = $get('activeTab');
+        $active = isset($tabs[$active]) ? $active : array_key_first($tabs);
+        $route = (string)$get('tabsRoute');
+        $grid = reset($tabs) instanceof DataGridTab;
+        $class = match (true) {
+            $grid => ' sp-management-tabs',
+            in_array($route, ['configManager/index', 'userSettingsManager/index'], true) => ' sp-config-tabs',
+            default => '',
+        };
+        $label = $get('tabsLabel') ?? match ($route) {
+            'accessManager/index' => 'Access Management',
+            'itemManager/index' => 'Item Management',
+            'securityManager/index' => 'Security',
+            'configManager/index' => 'Configuration',
+            default => 'Settings',
+        };
+
+        $panels = [];
+        foreach ($tabs as $index => $tab) {
+            $panels[$index] = [
+                'title' => $tab->getTitle(),
+                'active' => $index === $active,
+                'content' => $tab instanceof DataGridTab
+                    ? $this->legacy->render($this->resolver->getTemplateFor('grid', 'datagrid-grid'), $tab, $index)
+                    : $this->legacy->renderTab($tab),
+            ];
+        }
+        return new Common\TabSetViewModel('tabs-' . bin2hex(random_bytes(8)), $class, $label, $route, $grid, $panels);
+    }
+
+    private function errorList(): Partials\ErrorListViewModel
+    {
+        $errors = [];
+        foreach ($this->vars->get('errors', []) as $error) {
+            if (!is_array($error)) {
+                continue;
+            }
+
+            [$kind, $icon] = match ($error['type']) {
+                SPException::CRITICAL => ['critical', $this->icons->getIconByName('critical')],
+                SPException::WARNING => ['warning', $this->icons->getIconByName('warning')],
+                default => ['ok', $this->icons->getIconByName('info')],
+            };
+            $errors[] = [
+                'kind' => $kind,
+                'icon' => (string)$icon->getIcon(),
+                'class' => (string)$icon->getClass(),
+                'description' => (string)$error['description'],
+                'hint' => (string)($error['hint'] ?? ''),
+            ];
+        }
+        return new Partials\ErrorListViewModel($errors);
+    }
+
+    private function header(): Partials\FixedHeaderViewModel
+    {
+        $get = $this->vars->get(...);
+        $menu = $get('useMenu') && $get('loggedIn');
+        $actions = [];
+        if ($menu) {
+            foreach ($get('actions', []) as $action) {
+                $data = $action->getData();
+                $actions[] = [
+                    'id' => (string)$action->getId(),
+                    'title' => (string)$action->getTitle(),
+                    'icon' => (string)$action->getIcon()->getIcon(),
+                    'route' => (string)$data['route'],
+                    'view' => (string)$data['view'],
+                    'reset' => (int)$data['historyReset'],
+                ];
+            }
+        }
+
+        return new Partials\FixedHeaderViewModel(
+            homeRoute: (string)$get('homeRoute'),
+            wideLogo: (string)$get('logo_horizontal_reversed'),
+            compactLogo: (string)$get('logo_symbol_reversed'),
+            showMenu: $menu,
+            actions: $actions,
+            showPassIcon: (bool)$get('showPassIcon'),
+            userId: (int)$get('ctx_userId'),
+            userName: htmlspecialchars_decode((string)$get('ctx_userName'), ENT_NOQUOTES),
+            userGroup: htmlspecialchars_decode((string)$get('ctx_userGroup'), ENT_NOQUOTES),
+            userIcon: $get('ctx_userType')?->getIcon(),
+            userTitle: $get('ctx_userType')?->getTitle(),
+            appName: (string)$get('app_name'),
+            appVersion: (string)$get('app_version'),
+            httpsEnabled: (bool)$get('httpsEnabled'),
+            isDemo: (bool)$get('isDemo'),
+            recoveryNotice: $get('signedInWithRecoveryCode') ? $this->render('usersettings', 'recovery-notice') : null,
+            contentPage: (string)$get('contentPage'),
+            content: $this->content(),
+        );
+    }
+
+    private function mainViewModel(): MainViewModel
+    {
+        $get = $this->vars->get(...);
+        $fixed = (bool)$get('useFixedHeader');
+        $mode = (string)$get('themeMode');
+        $colors = [];
+        foreach ($get('themeColors', []) as $scheme => $color) {
+            $media = $mode === 'auto' ? "(prefers-color-scheme: $scheme)" : ($mode === $scheme ? 'all' : 'not all');
+            $colors[] = ['scheme' => (string)$scheme, 'color' => (string)$color, 'media' => $media];
+        }
+
+        return new MainViewModel(
+            lang: (string)$get('lang'),
+            title: $get('app_name') . ' :: ' . $get('app_desc'),
+            page: (string)$get('page'),
+            themeMode: $mode,
+            themeColors: $colors,
+            favicon: (string)$get('favicon_ico'),
+            faviconSvg: (string)$get('favicon_svg'),
+            touchIcon: (string)$get('apple_touch_icon'),
+            manifest: (string)$get('manifest_url'),
+            cssLinks: array_map('strval', array_values($get('cssLinks', []))),
+            jsLinks: array_map('strval', array_values($get('jsLinks', []))),
+            loggedIn: (bool)$get('loggedIn'),
+            suppressScripts: (bool)$get('suppressScripts'),
+            fixedMenu: $fixed && $get('useMenu') && $get('loggedIn'),
+            upgraded: (int)$get('upgraded'),
+            content: $fixed ? [$this->partial('fixed-header')] : $this->content(),
+            footer: $this->partial('footer'),
+            dialog: $fixed ? $this->partial('totp-disable-dialog') : null,
+        );
+    }
+}

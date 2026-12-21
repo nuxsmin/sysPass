@@ -25,6 +25,10 @@ function makeElement(dataMap) {
         classesRemoved: [],
         emptied: false,
         htmlValues: [],
+        text: function (value) {
+            this.textContent = value;
+            return this;
+        },
         children: [],
         dataMap: dataMap || {},
         eachCb: null,
@@ -110,6 +114,7 @@ function setup(options) {
     };
 
     globalThis.document = {
+        createTextNode: (textContent) => ({textContent}),
         createElement: function (tagName) {
             const attrs = {};
             return {
@@ -600,7 +605,8 @@ test("notification.getActive updates the badge without notifying for zero notifi
     assert.equal(context.record.out.length, 0);
     assert.equal(context.badge.attrs["data-badge"], 0);
     assert.deepEqual(context.badge.classesRemoved, ["danger"]);
-    assert.deepEqual(context.tooltip.htmlValues, ["empty"]);
+    assert.deepEqual(context.tooltip.htmlValues, []);
+    assert.equal(context.tooltip.textContent, "empty");
     assert.equal(context.record.notifications.length, 0);
 });
 
@@ -622,7 +628,25 @@ test("notification.getActive notifies for active notifications", function () {
     assert.equal(context.record.out.length, 0);
     assert.equal(context.badge.attrs["data-badge"], 2);
     assert.deepEqual(context.badge.classesAdded, ["danger"]);
+    assert.equal(context.tooltip.textContent, "active");
+    assert.deepEqual(context.tooltip.htmlValues, []);
     assert.deepEqual(context.record.notifications, [["active", "one\ntwo", "abc"]]);
+});
+
+test("main.getNotices renders titles as text, separating notices with line breaks", function () {
+    const notices = makeElement();
+    const context = setup({elements: {"#notices": notices}});
+    sysPassApp.config.LANG[70] = "<em>Notices</em>";
+    context.actions.main.getNotices();
+    context.record.calls[0].callback({status: 0, data: [{title: "<em>one</em>"}, {title: "two"}]});
+    assert.deepEqual(notices.htmlValues, []);
+    const [link, tooltip] = notices.children;
+    assert.equal(link.children[0].attrs["data-badge"], "2");
+    assert.equal(tooltip.attrs.for, "notices-info");
+    assert.equal(tooltip.children[0].textContent, "<em>Notices</em>");
+    assert.equal(tooltip.children[1].textContent, "<em>one</em>");
+    assert.equal(tooltip.children[2].tagName, "br");
+    assert.equal(tooltip.children[3].textContent, "two");
 });
 
 test("main.getUpdates renders remote release values as text and attributes", function () {
@@ -1205,9 +1229,9 @@ test("main.getNotices renders notice badge with semantic warning class", functio
         data: [{title: "Notice 1"}]
     });
 
-    assert.equal(notices.htmlValues.length, 1);
-    assert.match(notices.htmlValues[0], /sp-color-text--warning/);
-    assert.doesNotMatch(notices.htmlValues[0], /mdl-color-text--amber-200/);
+    const badge = notices.children[0].children[0];
+    assert.match(badge.className, /sp-color-text--warning/);
+    assert.doesNotMatch(badge.className, /mdl-color-text--amber-200/);
 });
 
 test("notification.save closes popup, refreshes list, and reloads badge after list resolves on status 0", async function () {

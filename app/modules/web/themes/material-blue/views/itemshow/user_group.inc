@@ -27,6 +27,7 @@
  * @var UserGroup $group
  * @var ThemeIconsInterface $icons
  * @var ConfigDataInterface $configData
+ * @var callable $_render
  * @var callable $_getvar
  * @var TemplateInterface $this
  */
@@ -150,7 +151,7 @@ $group = $_getvar('group');
             <?php
             if ($_getvar('customFields')): ?>
                 <?php
-                include $this->includeTemplate('aux-customfields', 'common'); ?>
+                echo $_render('common', 'aux-customfields'); ?>
             <?php
             endif; ?>
 

@@ -31,8 +31,10 @@ use PHPUnit\Framework\Attributes\Test;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Install\Adapters\InstallData;
 use SP\Domain\Install\Ports\InstallerService;
+use SP\Modules\Web\Mvc\View\TemplateInterface;
 use SP\Tests\BodyChecker;
 use SP\Tests\IntegrationTestCase;
 use Symfony\Component\DomCrawler\Crawler;
@@ -135,6 +137,25 @@ final class InstallTest extends IntegrationTestCase
         self::assertSame('install-db-host', $captured->getDbHost());
         self::assertSame('es_ES', $captured->getSiteLang());
         self::assertTrue($captured->isHostingMode());
+    }
+
+    #[Test]
+    public function installerTreatsWarningsAsPlainText(): void
+    {
+        $container = $this->buildContainer(self::buildRequest('get', 'index.php', ['r' => 'install/index']));
+        $view = $container->get(TemplateInterface::class);
+        $view->addTemplate('index', 'install');
+        $view->assign('langs', []);
+        $view->append('errors', [
+            'type' => SPException::WARNING,
+            'description' => '<em>missing & unsafe</em>',
+            'hint' => '<em>hint</em>',
+        ]);
+        $output = $view->render();
+        $warning = (new Crawler($output))->filterXPath('//li[@class="msg-warning"]');
+        self::assertCount(0, $warning->filterXPath('.//em'));
+        self::assertStringContainsString('<em>missing & unsafe</em>', $warning->filterXPath('.//strong')->text());
+        self::assertCount(1, $warning->filterXPath('.//p[@class="hint"]'));
     }
 
     private function outputCheckerIndex(string $output): void

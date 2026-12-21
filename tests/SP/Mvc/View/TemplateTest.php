@@ -274,7 +274,8 @@ class TemplateTest extends UnitaryTestCase
             $icons,
             $uriContext,
             $this->config->getConfigData(),
-            'test'
+            'test',
+            new \Latte\Engine()
         );
     }
 }

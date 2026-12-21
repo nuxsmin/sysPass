@@ -51,7 +51,7 @@ final readonly class DataTab
         try {
             return $this->template->render();
         } catch (FileNotFoundException $e) {
-            return $e->getMessage();
+            return htmlspecialchars($e->getMessage(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         }
     }
 }

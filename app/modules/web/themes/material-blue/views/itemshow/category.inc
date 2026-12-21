@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -26,6 +26,7 @@
  * @var  Category $category
  * @var ThemeIconsInterface $icons
  * @var ConfigDataInterface $configData
+ * @var callable $_render
  * @var callable $_getvar
  * @var TemplateInterface $this
  */
@@ -87,7 +88,7 @@ $category = $_getvar('category');
             <?php
             if ($_getvar('customFields')): ?>
                 <?php
-                include $this->includeTemplate('aux-customfields', 'common'); ?>
+                echo $_render('common', 'aux-customfields'); ?>
             <?php
             endif; ?>
             </tbody>

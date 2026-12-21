@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -25,6 +25,7 @@
 /**
  * @var ThemeIconsInterface $icons
  * @var ConfigDataInterface $configData
+ * @var callable $_render
  * @var callable $_getvar
  * @var TemplateInterface $this
  */
@@ -44,7 +45,7 @@ use function SP\__;
     </div>
 
     <?php
-    include $this->includePartial('error-list'); ?>
+    echo $_render('_partials', 'error-list'); ?>
 
     <form id="frmInstall" class="form-action" data-onsubmit="main/install"
           data-route="install/install">

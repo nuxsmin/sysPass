@@ -33,6 +33,8 @@ use Psr\Container\NotFoundExceptionInterface;
 use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\User\Models\UserPreferences;
+use SP\Modules\Web\Mvc\View\TemplateInterface;
+use SP\Modules\Web\Presenters\Helpers\LayoutHelper;
 use SP\Tests\BodyChecker;
 use SP\Tests\IntegrationTestCase;
 use Symfony\Component\DomCrawler\Crawler;
@@ -59,6 +61,47 @@ final class IndexTest extends IntegrationTestCase
         );
 
         IntegrationTestCase::runApp($container);
+    }
+
+    #[Test]
+    public function shellEscapesTitleAndPageWithoutEscapingNestedContent(): void
+    {
+        $container = $this->buildContainer(self::buildRequest('get', 'index.php', ['r' => 'index/index']));
+        $container->get(LayoutHelper::class)->getFullLayout('main" data-extra="bad');
+        $view = $container->get(TemplateInterface::class);
+        $view->assign('useMenu', true);
+        $view->assign('loggedIn', true);
+        $view->assign('loadApp', true);
+        $view->assign('ctx_userName', 'Lee &amp; &lt;em&gt;A&lt;/em&gt;');
+        $view->assign('signedInWithRecoveryCode', true);
+        $view->assign('app_desc', '</title><script>bad()</script>');
+        $view->assign('cssLinks', ['/asset?type=css&h=abc%2Fdef']);
+        $view->assign('jsLinks', ['/asset?type=js&h=abc%2Fdef']);
+        $view->addContentTemplate('error', 'error');
+        $output = $view->render();
+        self::assertStringNotContainsString('<script>bad()</script>', $output);
+        $crawler = new Crawler($output);
+        self::assertStringContainsString('</title><script>bad()</script>', $crawler->filterXPath('//title')->text());
+        self::assertCount(0, $crawler->filterXPath('//*[@data-extra] | //em'));
+        self::assertSame('Lee & <em>A</em>', $crawler->filterXPath('//*[@id="user-name"]')->text());
+        self::assertSame('Lee & <em>A</em>', $crawler->filterXPath('//*[@id="user-name-footer"]')->text());
+        self::assertCount(1, $crawler->filterXPath('//*[@data-totp-recovery-notice]//*[@data-tab="security"]'));
+        self::assertSame('/asset?type=css&h=abc%2Fdef', $crawler->filterXPath('//link[@rel="stylesheet"]')->attr('href'));
+        self::assertSame('/asset?type=js&h=abc%2Fdef', $crawler->filterXPath('//script[@src]')->attr('src'));
+        self::assertCount(1, $crawler->filterXPath('//*[@id="content"]//h1[@id="generic-error-title"]'));
+    }
+
+    #[Test]
+    public function shellHonoursScriptSuppressionForSensitivePages(): void
+    {
+        $container = $this->buildContainer(self::buildRequest('get', 'index.php', ['r' => 'index/index']));
+        $container->get(LayoutHelper::class)->getFullLayout('main');
+        $view = $container->get(TemplateInterface::class);
+        $view->assign('loggedIn', true);
+        $view->assign('suppressScripts', true);
+        $crawler = new Crawler($view->render());
+        self::assertCount(1, $crawler->filterXPath('//*[@id="container"]'));
+        self::assertCount(0, $crawler->filterXPath('//script'));
     }
 
     #[Test]
@@ -112,6 +155,13 @@ final class IndexTest extends IntegrationTestCase
         self::assertStringContainsString('icon-180.png', $output);
         self::assertStringContainsString('manifest.webmanifest', $output);
         $crawler = new Crawler($output);
+        self::assertCount(1, $crawler->filterXPath('//*[@id="wrap-loading"]//*[@id="loading"]'));
+        self::assertCount(1, $crawler->filterXPath('//*[@id="container" and @data-page="main"]//*[@id="content"]'));
+        self::assertCount(1, $crawler->filterXPath('//template[@id="totp-disable-dialog"]'));
+        self::assertCount(1, $crawler->filterXPath('//button[@id="notifications" and @data-route="notification/index"]'));
+        self::assertCount(1, $crawler->filterXPath('//*[@id="btnPrefs" and @data-onclick="user/showSettings"]'));
+        self::assertCount(1, $crawler->filterXPath('//footer//*[@id="updates"]'));
+        self::assertCount(1, $crawler->filterXPath('//input[@data-totp-code and @pattern="[0-9]{6}"]'));
         self::assertCount(1, $crawler->filterXPath(
             '//meta[@name="theme-color" and @content="#FFFFFF" and @media="all"]'
         ));

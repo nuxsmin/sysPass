@@ -1,0 +1,135 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<main class="mdl-layout__content">
+    <div id="actions" class="upgrade">
+        <div id="page-title">
+            <h1>{=__('Update %s', $upgradeVersion)}</h1>
+        </div>
+
+        <form id="frmUpgrade" method="get" class="form-action"
+              data-onsubmit="main/upgrade">
+            <fieldset>
+                {if $type === 'db'}
+                    <legend>{=__('DB Update')}</legend>
+                {elseif $type === 'app'}
+                    <legend>{=__('Application Update')}</legend>
+                {/if}
+
+                <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                    <input id="h" name="h" type="text" required aria-describedby="upgrade-code-hint"
+                           class="mdl-textfield__input mdl-color-text--indigo-400"
+                           autocomplete="off" autofocus>
+                    <label class="mdl-textfield__label"
+                           for="h">{=__('Security Code')}</label>
+                </div>
+
+                <p id="upgrade-code-hint" class="sp-field-hint">
+                    {=__('This code is set in sysPass config file within the tag name "upgradekey"')}
+                </p>
+
+                {if $constraints}
+                    <div>
+                        <ul class="errors">
+                            <li class="msg-warning">
+                                <i class="icon material-icons {$warningClass}">{$warningIcon}</i>
+                                {=__('Some orphaned items have been found. Please, modify those items or enter the default IDs for them.')}
+                                <br>
+                                {=__('If items IDs are not set, they will be created.')}
+                            </li>
+                        </ul>
+                    </div>
+                    <div>
+                        <ul class="errors">
+                            {foreach $constraints as $msg}
+                                <li class="msg-warning">{$msg}</li>
+                            {/foreach}
+                        </ul>
+                    </div>
+
+                    {foreach $fields as $id => $label}
+                        <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                            <input id="{$id}" name="{$id}" type="number"
+                                   class="mdl-textfield__input mdl-color-text--indigo-400"
+                                   autocomplete="off" min="0" max="1000" value="0">
+                            <label class="mdl-textfield__label" for="{$id}">{=__($label)}</label>
+                        </div>
+                    {/foreach}
+                {/if}
+
+                {if $reencrypt}
+                    <div>
+                        <ul class="errors">
+                            <li class="msg-warning">
+                                <i class="icon material-icons {$warningClass}">{$warningIcon}</i>
+                                {=__('This update uses a new encryption schema, so it will be needed to reencrypt the whole encrypted data.')}
+                                <br>
+                                <strong>{=__('It will be updated %s accounts. This process could take some time long.', $numAccounts)}</strong>
+                                <br>
+                                {=__('You could get more info on: %s', '')}
+                                <a target="_blank" rel="noopener noreferrer" href="https://doc.syspass.org">https://doc.syspass.org</a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                        <input id="masterkey" name="masterkey" type="password"
+                               class="mdl-textfield__input mdl-color-text--indigo-400 passwordfield__input-show"
+                               maxlength="255" required/>
+                        <label class="mdl-textfield__label"
+                               for="masterkey">{=__('Current Master Password')}</label>
+                    </div>
+
+                    <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                        <input id="userlogin" name="userlogin" type="text"
+                               required
+                               class="mdl-textfield__input mdl-color-text--indigo-400"
+                               autocomplete="off">
+                        <label class="mdl-textfield__label"
+                               for="userlogin">{=__('Enter a valid user login')}</label>
+                    </div>
+
+                    {if $numAccounts >= 500}
+                        <input type="hidden" name="useTask" value="1">
+                        <input type="hidden" name="taskId"
+                               value="{$taskId}">
+                        <input type="hidden" name="lock" value="upgrade">
+                    {/if}
+                {/if}
+
+                <label class="mdl-checkbox mdl-js-checkbox mdl-js-ripple-effect"
+                       for="chkConfirm">
+                    <input type="checkbox" id="chkConfirm"
+                           class="mdl-checkbox__input" name="chkConfirm">
+                    <span class="mdl-checkbox__label">{=__('I\'ve done a full sysPass backup')}</span>
+                </label>
+
+                <input type="hidden" name="a"
+                       value="{$action}">
+                <input type="hidden" name="type"
+                       value="{$type}">
+                <input type="hidden" name="version"
+                       value="{$version}">
+                <input type="hidden" name="upgrade" value="1">
+                <input type="hidden" name="isAjax" value="1">
+            </fieldset>
+
+            <div>
+                <ul class="errors">
+                    <li class="msg-warning">
+                        <i class="icon material-icons {$warningClass}">{$warningIcon}</i>
+                        {=__('Please, wait while the process is running')}
+                    </li>
+                </ul>
+            </div>
+
+            <div class="buttons">
+                <button id="btnChange"
+                        class="mdl-button mdl-js-button mdl-button--raised mdl-button--accent"
+                        type="submit">
+                    {=__('Update')}
+                    <i class="material-icons"
+                       title="{=__('Start Update')}">{$playIcon}</i>
+                </button>
+            </div>
+        </form>
+    </div>
+</main>

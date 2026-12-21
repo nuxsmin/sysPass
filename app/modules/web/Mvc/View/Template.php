@@ -26,12 +26,14 @@ declare(strict_types=1);
 
 namespace SP\Modules\Web\Mvc\View;
 
+use Latte\Engine;
 use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Core\Bootstrap\UriContextInterface;
 use SP\Domain\Core\Exceptions\FileNotFoundException;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Core\UI\ThemeIconsInterface;
 use SP\Domain\Http\Providers\Uri;
+use SP\Modules\Web\Html\DataGrid\DataGridTab;
 
 use function SP\__u;
 use function SP\logger;
@@ -62,7 +64,8 @@ final class Template implements TemplateInterface
         protected readonly ThemeIconsInterface     $themeIcons,
         private readonly UriContextInterface       $uriContext,
         private readonly ConfigDataInterface       $configData,
-        private readonly string                    $base
+        private readonly string                    $base,
+        private readonly Engine                    $latte
     ) {
         $this->vars = new TemplateCollection();
         $this->templates = new TemplateCollection();
@@ -184,6 +187,7 @@ final class Template implements TemplateInterface
         return $this->base;
     }
 
+    /** @return array<string, string> */
     public function getContentTemplates(): array
     {
         return $this->contentTemplates->getArrayCopy();
@@ -240,18 +244,39 @@ final class Template implements TemplateInterface
      */
     protected function includeTemplates(): void
     {
-        // These variables will be included in the same scope as included files
+        $renderer = $this->renderer();
+        foreach ($this->templates as $template) {
+            if (str_ends_with($template, '.latte')) {
+                echo $renderer->renderFile($template);
+            } else {
+                $this->includeLegacy($template);
+            }
+        }
+    }
+
+    private function renderer(): LatteRenderer
+    {
+        return new LatteRenderer(
+            $this->latte,
+            $this->templateResolver,
+            $this->themeIcons,
+            $this->vars,
+            $this->getContentTemplates(),
+            new LegacyMarkupBridge($this->outputHandler, $this->includeLegacy(...)),
+        );
+    }
+
+    private function includeLegacy(string $template, ?DataGridTab $data = null, int $index = 0): void
+    {
+        // Legacy templates share these locals. Migrated children are always rendered by Latte.
         $icons = $this->themeIcons;
         $_getvar = $this->vars->get(...);
         $_getRoute = $this->getRoute(...);
+        $_render = $this->renderer()->render(...);
         $configData = clone $this->configData;
 
-        foreach ($this->templates as $template) {
-            $result = (include $template);
-
-            if ($result === false) {
-                throw SPException::error('Cannot render template file: ' . $template);
-            }
+        if ((include $template) === false) {
+            throw SPException::error('Cannot render template file: ' . $template);
         }
     }
 

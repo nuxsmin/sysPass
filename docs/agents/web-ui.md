@@ -339,7 +339,7 @@ through fresh sign-in and policy readback.
 1. Use tabs for related, peer panels where the user needs one panel at a time.
    Use ordinary navigation links for separate destinations. Give tabs short,
    localized labels and use the shared tab rendering and binding path for the
-   view. The current starting points are [common tabs](../../app/modules/web/themes/material-blue/views/common/datatabs.inc)
+   view. The current starting points are [common tabs](../../app/modules/web/themes/material-blue/views/common/tab-set.latte)
    and [grid tabs](../../app/modules/web/themes/material-blue/views/grid/datatabs-grid.inc).
 2. Select exactly one available tab on entry. Use a stable tab key when selection
    must survive reordering, permissions or a supported direct URL. If the

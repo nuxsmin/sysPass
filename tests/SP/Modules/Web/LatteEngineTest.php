@@ -64,7 +64,7 @@ final class LatteEngineTest extends IntegrationTestCase
     }
 
     #[Test]
-    #[TestWith(['{if true}yes{/if}'])]
+    #[TestWith(['{include "other.latte"}'])]
     #[TestWith(['{$text|upper}'])]
     #[TestWith(['{$text|noescape}'])]
     #[TestWith(['{=strlen($text)}'])]

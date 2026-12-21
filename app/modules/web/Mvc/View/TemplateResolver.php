@@ -36,8 +36,6 @@ use function SP\__;
  */
 final readonly class TemplateResolver implements TemplateResolverInterface
 {
-    private const  TEMPLATE_EXTENSION = '.inc';
-
     public function __construct(private ThemeInterface $theme)
     {
     }
@@ -47,9 +45,17 @@ final readonly class TemplateResolver implements TemplateResolverInterface
      */
     public function getTemplateFor(string $base, string $name): string
     {
+        $extension = match ($base) {
+            '_layouts', 'error', 'main', 'common' => '.latte',
+            '_partials' => in_array($name, [
+                'error', 'error-full', 'error-list', 'no_records_found',
+                'fixed-header', 'footer', 'totp-disable-dialog',
+            ], true) ? '.latte' : '.inc',
+            default => '.inc',
+        };
         $template = implode(
             DIRECTORY_SEPARATOR,
-            [$this->theme->getViewsPath(), $base, $name . self::TEMPLATE_EXTENSION]
+            [$this->theme->getViewsPath(), $base, $name . $extension]
         );
 
         if (!is_readable($template)) {
