@@ -157,7 +157,7 @@ Every object reachable from a View Model, including objects inside collections, 
 _Avoid_: view bag, assigned vars, context array
 
 **View Binder**:
-The client-side behaviour attached to a rendered target, including handlers, widgets and re-initialisation after DOM insertion. The Fragment attachment mechanism is pending #2116.
+The client-side behaviour attached to a rendered target. Under ADR-0011 D10, a migrated Page or Fragment declares its View Binder with `data-sp-view` on the content root. The shell's native registry mounts it once and disposes its handlers and widgets before removal.
 _Avoid_: trigger, page callback, data-onclick handler
 
 **Theme**:
