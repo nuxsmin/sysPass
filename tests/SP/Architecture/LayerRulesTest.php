@@ -40,6 +40,81 @@ final class LayerRulesTest extends TestCase
     }
 
     #[Test]
+    public function testDomainCannotReferenceLatteMarkupEvenWithoutConstructingIt(): void
+    {
+        file_put_contents($this->root . '/lib/SP/Domain/Import.php', <<<'PHP'
+<?php
+use Latte\Runtime\{Html as Trusted};
+PHP);
+        file_put_contents($this->root . '/lib/SP/Domain/Type.php', <<<'PHP'
+<?php
+use Latte\Runtime as Renderer;
+function format(Renderer\Html $value): \Latte\Runtime\Html { return $value; }
+PHP);
+
+        self::assertSame([
+            'lib/SP/Domain/Import.php => Latte\Runtime\Html',
+            'lib/SP/Domain/Type.php => Latte\Runtime\Html',
+        ], LayerRules::collect($this->root)[LayerRules::DOMAIN_RENDERED_MARKUP]);
+    }
+
+    #[Test]
+    public function testOnlyNamedProducersCanBypassEscaping(): void
+    {
+        file_put_contents($this->root . '/app/modules/web/View.php', <<<'PHP'
+<?php
+use Latte\Runtime\{Html as Trusted, HtmlStringable};
+use SP\Domain\Common\Providers\Html as Email;
+new Trusted('example');
+new \Latte\Runtime\Html('example');
+Email::anchorText('example');
+\SP\Domain\Common\Providers\Html::anchorText('example');
+class Other extends Trusted {}
+class Custom implements HtmlStringable {}
+PHP);
+        file_put_contents($this->root . '/app/modules/web/View.inc', '<?php new \Latte\Runtime\Html("example");');
+
+        self::assertSame([
+            'app/modules/web/View.inc:1 => new Latte\Runtime\Html',
+            'app/modules/web/View.php:4 => new Latte\Runtime\Html',
+            'app/modules/web/View.php:5 => new Latte\Runtime\Html',
+            'app/modules/web/View.php:6 => SP\Domain\Common\Providers\Html::anchorText()',
+            'app/modules/web/View.php:7 => SP\Domain\Common\Providers\Html::anchorText()',
+            'app/modules/web/View.php:8 => extends Latte\Runtime\Html',
+            'app/modules/web/View.php:9 => implements Latte\Runtime\HtmlStringable',
+        ], LayerRules::collect($this->root)[LayerRules::MARKUP_PRODUCERS]);
+    }
+
+    #[Test]
+    public function testEmailExceptionAllowsOnlyTheDomainAnchorHelper(): void
+    {
+        $directory = '/lib/SP/Domain/Notification/Services';
+        mkdir($this->root . $directory, 0777, true);
+        file_put_contents($this->root . $directory . '/Mail.php', <<<'PHP'
+<?php
+use SP\Domain\Common\Providers\Html;
+Html::anchorText('example');
+new \Latte\Runtime\Html('example');
+PHP);
+        file_put_contents($this->root . '/index.php', <<<'PHP'
+<?php
+use Unrelated\Html;
+new Html();
+Html::anchorText('example');
+// new \Latte\Runtime\Html('example');
+function consume(\Latte\Runtime\Html $value): void {}
+PHP);
+
+        $violations = LayerRules::collect($this->root);
+        self::assertSame([
+            'lib/SP/Domain/Notification/Services/Mail.php:4 => new Latte\Runtime\Html',
+        ], $violations[LayerRules::MARKUP_PRODUCERS]);
+        self::assertSame([
+            'lib/SP/Domain/Notification/Services/Mail.php => Latte\Runtime\Html',
+        ], $violations[LayerRules::DOMAIN_RENDERED_MARKUP]);
+    }
+
+    #[Test]
     public function testStaticCallOnDomainServiceIsAViolation(): void
     {
         file_put_contents(

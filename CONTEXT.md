@@ -147,11 +147,13 @@ A Web response carrying only the content a View Binder inserts into the shell, s
 _Avoid_: partial, AJAX response, snippet
 
 **Rendered Markup**:
-Template output carried as an opaque value, produced only by the renderer or an allowlisted Presentation helper. Escaping it again corrupts it; producing it outside that allowlist is the only way to send unescaped output.
+Latte template output carried only as `Latte\Runtime\Html`. Latte skips escaping for this type. Only the renderer and explicitly allowlisted Presentation helpers may construct it. The temporary bridge for legacy templates must join the allowlist when introduced and leave it in #2111. Domain must never reference this type. The two allowlisted email calls to `SP\Domain\Common\Providers\Html::anchorText()` return strings and confer no trust in Web templates.
 _Avoid_: raw HTML, safe string, HTML string
 
 **View Model**:
-The declared set of values one template is given to render. A template reads its View Model and calls no application code.
+The declared set of values one template is given to render. Web Presentation owns one View Model class per Latte template. Name it after the template in PascalCase with the suffix `ViewModel` (for example, `account-details.latte` uses `AccountDetailsViewModel`). The presenter prepares its values before rendering. The template reads them and calls no application code.
+
+Every object reachable from a View Model, including objects inside collections, must have a side-effect-free, non-sensitive `__toString()` if it supports string conversion. Implicit conversions bypass Latte’s sandbox checks. Pass only the required fields when an object cannot meet this rule.
 _Avoid_: view bag, assigned vars, context array
 
 **View Binder**:

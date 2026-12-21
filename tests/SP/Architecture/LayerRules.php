@@ -5,10 +5,14 @@ declare(strict_types=1);
 
 namespace SP\Tests\Architecture;
 
+use PhpParser\Node;
 use PhpParser\Node\Expr\FuncCall;
+use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
+use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\GroupUse;
 use PhpParser\Node\Stmt\Use_;
 use PhpParser\NodeFinder;
@@ -34,6 +38,8 @@ final class LayerRules
     public const DOMAIN_APPLICATION = 'domain-application';
     public const DOMAIN_PRESENTATION_CALLS = 'domain-presentation-calls';
     public const DOMAIN_MARKUP_CALLS = 'domain-markup-calls';
+    public const DOMAIN_RENDERED_MARKUP = 'domain-rendered-markup';
+    public const MARKUP_PRODUCERS = 'markup-producers';
     public const CORE_INFRASTRUCTURE = 'core-infrastructure';
 
     public const RULES = [
@@ -45,10 +51,24 @@ final class LayerRules
         self::DOMAIN_APPLICATION,
         self::DOMAIN_PRESENTATION_CALLS,
         self::DOMAIN_MARKUP_CALLS,
+        self::DOMAIN_RENDERED_MARKUP,
+        self::MARKUP_PRODUCERS,
         self::CORE_INFRASTRUCTURE,
     ];
 
     private const COMPOSITION_ROOT = 'lib/SP/Core/Definitions/';
+
+    private const LATTE_HTML = \Latte\Runtime\Html::class;
+    private const LATTE_STRINGABLE = \Latte\Runtime\HtmlStringable::class;
+    private const EMAIL_HTML = \SP\Domain\Common\Providers\Html::class;
+
+    // Latte itself lives in vendor. Name the first-party renderer and the temporary
+    // D20 bridge here only when introduced. Remove the bridge entry in #2111.
+    private const LATTE_PRODUCERS = [];
+    private const EMAIL_ANCHOR_PRODUCERS = [
+        'lib/SP/Domain/Notification/Services/Mail.php',
+        'lib/SP/Domain/User/Services/UserPassRecover.php',
+    ];
 
     private const DOMAIN_FUNCTIONS = [
         self::DOMAIN_PRESENTATION_CALLS => ['__', 'processException'],
@@ -91,10 +111,6 @@ final class LayerRules
         foreach (self::phpFiles($root) as $relativePath => $absolutePath) {
             $layer = self::layerFor($relativePath);
 
-            if ($layer === null) {
-                continue;
-            }
-
             $code = file_get_contents($absolutePath);
 
             if ($code === false) {
@@ -115,18 +131,33 @@ final class LayerRules
             }
 
             $imports = self::imports($statements);
-            $aliases = self::importAliases($statements);
-            $staticCalls = self::staticCalls($statements, $aliases);
-
-            foreach ($imports as $import) {
-                self::checkImport($layer, $relativePath, $import, $violations);
+            if ($layer !== null) {
+                foreach ($imports as $import) {
+                    self::checkImport($layer, $relativePath, $import, $violations);
+                }
             }
 
             if ($layer === 'module') {
+                $staticCalls = self::staticCalls($statements, self::importAliases($statements));
                 self::checkStaticCalls($relativePath, $staticCalls, $violations);
             }
 
+            // Resolve aliases after checking imports and static calls.
+            $statements = (new NodeTraverser(new NameResolver()))->traverse($statements);
+            self::checkMarkupProducers($relativePath, $statements, self::LATTE_PRODUCERS, $violations);
             if ($layer === 'domain') {
+                // NameResolver leaves unused imports untouched, including grouped imports.
+                $references = $imports;
+                foreach ((new NodeFinder())->findInstanceOf($statements, Name\FullyQualified::class) as $name) {
+                    $references[] = $name->toString();
+                }
+                $references = array_map('strtolower', $references);
+                foreach ([self::LATTE_HTML, self::LATTE_STRINGABLE] as $type) {
+                    if (in_array(strtolower($type), $references, true)) {
+                        $violations[self::DOMAIN_RENDERED_MARKUP][] = "$relativePath => $type";
+                    }
+                }
+
                 $counts = array_count_values(self::functionCalls($statements));
                 foreach (self::DOMAIN_FUNCTIONS as $rule => $functions) {
                     foreach ($functions as $function) {
@@ -148,7 +179,54 @@ final class LayerRules
     }
 
     /**
-     * @param list<Use_|GroupUse> $statements
+     * @param Node[] $statements
+     * @param list<string> $latteProducers
+     * @param array<string, list<string>> $violations
+     */
+    private static function checkMarkupProducers(
+        string $path,
+        array $statements,
+        array $latteProducers,
+        array &$violations
+    ): void {
+        $nodes = (new NodeFinder())->find(
+            $statements,
+            static fn(Node $node): bool => $node instanceof New_
+                || $node instanceof StaticCall || $node instanceof ClassLike
+        );
+        foreach ($nodes as $node) {
+            $location = "$path:{$node->getStartLine()} => ";
+            if ($node instanceof New_ && $node->class instanceof Name
+                && strcasecmp($node->class->toString(), self::LATTE_HTML) === 0
+                && !in_array($path, $latteProducers, true)
+            ) {
+                $violations[self::MARKUP_PRODUCERS][] = $location . 'new ' . self::LATTE_HTML;
+            }
+            if ($node instanceof StaticCall && $node->class instanceof Name && $node->name instanceof Identifier
+                && strcasecmp($node->class->toString(), self::EMAIL_HTML) === 0
+                && strcasecmp($node->name->toString(), 'anchorText') === 0
+                && !in_array($path, self::EMAIL_ANCHOR_PRODUCERS, true)
+            ) {
+                $violations[self::MARKUP_PRODUCERS][] = $location . self::EMAIL_HTML . '::anchorText()';
+            }
+            // A subclass or a second marker implementation would bypass the constructor check.
+            if ($node instanceof Class_ && $node->extends !== null
+                && strcasecmp($node->extends->toString(), self::LATTE_HTML) === 0
+            ) {
+                $violations[self::MARKUP_PRODUCERS][] = $location . 'extends ' . self::LATTE_HTML;
+            }
+            if ($node instanceof ClassLike) {
+                foreach ($node->implements ?? $node->extends ?? [] as $interface) {
+                    if (strcasecmp($interface->toString(), self::LATTE_STRINGABLE) === 0) {
+                        $violations[self::MARKUP_PRODUCERS][] = $location . 'implements ' . self::LATTE_STRINGABLE;
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * @param Node\Stmt[] $statements
      * @return list<string>
      */
     private static function imports(array $statements): array
@@ -172,7 +250,7 @@ final class LayerRules
     }
 
     /**
-     * @param list<Use_|GroupUse> $statements
+     * @param Node\Stmt[] $statements
      * @return array<string, string> Lowercase alias => fully qualified name
      */
     private static function importAliases(array $statements): array
@@ -209,7 +287,7 @@ final class LayerRules
     /**
      * Resolve static calls to a class name.
      *
-     * @param list<Use_|GroupUse> $statements
+     * @param Node\Stmt[] $statements
      * @param array<string, string> $aliases
      * @return list<string>
      */
@@ -283,14 +361,12 @@ final class LayerRules
     }
 
     /**
-     * @param list<\PhpParser\Node\Stmt> $statements
+     * @param Node[] $statements
      * @return list<string>
      */
     private static function functionCalls(array $statements): array
     {
         $calls = [];
-        // Resolve function aliases after checking imports and static calls.
-        $statements = (new NodeTraverser(new NameResolver()))->traverse($statements);
 
         foreach ((new NodeFinder())->findInstanceOf($statements, FuncCall::class) as $call) {
             if ($call->name instanceof Name) {
@@ -361,7 +437,8 @@ final class LayerRules
     private static function layerFor(string $relativePath): ?string
     {
         if (str_starts_with($relativePath, 'app/modules/')) {
-            return 'module';
+            // Legacy templates participate in the producer check, not PHP module import rules.
+            return str_ends_with($relativePath, '.inc') ? null : 'module';
         }
 
         if (!str_starts_with($relativePath, 'lib/')) {
@@ -386,6 +463,12 @@ final class LayerRules
     {
         $files = [];
 
+        foreach (['index.php', 'api.php', 'cli.php'] as $entry) {
+            if (is_file("$root/$entry")) {
+                $files[$entry] = "$root/$entry";
+            }
+        }
+
         foreach (['lib', 'app/modules'] as $directory) {
             $path = $root . '/' . $directory;
 
@@ -399,7 +482,7 @@ final class LayerRules
 
             /** @var SplFileInfo $file */
             foreach ($iterator as $file) {
-                if ($file->getExtension() !== 'php') {
+                if (!in_array($file->getExtension(), ['php', 'inc'], true)) {
                     continue;
                 }
 
