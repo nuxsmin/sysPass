@@ -368,6 +368,10 @@ function createFakeDom() {
             return this;
         }
 
+        clone() {
+            return new JQ(this.elements.map(el => new FakeElement(el.tagName, el.attrs)));
+        }
+
         append(content) {
             const nodes = typeof content === "string"
                 ? parseHtml(content)
@@ -1471,4 +1475,15 @@ test("appearance updates the selected mode and restores system media queries", f
     } finally {
         globalThis.document = previousDocument;
     }
+});
+
+test("LDAP results display directory values and icons as text", function () {
+    const {theme} = setupThemeEnv();
+    const value = "cn=<b>Operator</b> & A";
+    const icon = "<em>icon</em>";
+    const list = theme.html.getList([value], icon);
+    const label = list.elements[0].children[0].children[0];
+    assert.equal(label.children.length, 2);
+    assert.equal(label.children[0].textContent, icon);
+    assert.equal(label.children[1].textContent, value);
 });

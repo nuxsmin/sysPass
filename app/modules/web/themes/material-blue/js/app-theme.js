@@ -961,12 +961,10 @@ sysPass.Theme = function (log) {
             const $li = $("<li class=\"mdl-list__item\"></li>");
             const $span = $("<span class=\"mdl-list__item-primary-content\"></span>");
 
-            const i = "<i class=\"material-icons mdl-list__item-icon\">" + (icon === undefined || icon === "" ? "description" : icon) + "</i>";
-
             items.forEach(function (value) {
                 const $spanClone = $span.clone();
-                $spanClone.append(i);
-                $spanClone.append(value);
+                $spanClone.append($('<i class="material-icons mdl-list__item-icon"></i>').text(icon || "description"));
+                $spanClone.append($("<span></span>").text(String(value)));
 
                 const $item = $li.clone().append($spanClone);
                 $ul.append($item);
