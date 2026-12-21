@@ -189,7 +189,10 @@ final class PublicLinkTest extends IntegrationTestCase
     {
         $service = $this->createStub(PublicLinkService::class);
         $service->method('getById')->willReturn(
-            PublicLinkDataGenerator::factory()->buildPublicLinkList()->mutate(['notify' => $notify])
+            PublicLinkDataGenerator::factory()->buildPublicLinkList()->mutate([
+                'notify' => $notify,
+                'userLogin' => '<em>owner & guest</em>',
+            ])
         );
         ob_start();
         try {
@@ -202,6 +205,8 @@ final class PublicLinkTest extends IntegrationTestCase
         self::assertSame('OK', $response['status']);
         $crawler = new Crawler($response['data']['html']);
         self::assertCount(0, $crawler->filterXPath('//input[@name="notify"]'));
+        self::assertCount(1, $crawler->filterXPath('//form[@id="frmPublickLink"]//select[@id="accountId" and @disabled]'));
+        self::assertStringContainsString('&lt;em&gt;owner &amp; guest&lt;/em&gt;', $response['data']['html']);
         $state = $crawler->filterXPath('//tr[td[normalize-space(.)="Notify"]]//span[@class="sp-readonly-value"]');
         self::assertSame($notify ? 'Yes' : 'No', $state->text());
     }
@@ -282,7 +287,12 @@ final class PublicLinkTest extends IntegrationTestCase
         $response = $this->decode($output);
 
         self::assertSame('OK', $response['status']);
-        self::assertStringContainsString('saveCreate', $response['data']['html']);
+        $crawler = new Crawler($response['data']['html']);
+        self::assertCount(1, $crawler->filterXPath(
+            '//div[@id="box-popup"]//form[@id="frmPublickLink" and @data-onsubmit="appMgmt/save"'
+            . ' and @data-action-route="publicLink/saveCreate"]//select[@id="accountId" and not(@disabled)]'
+        ));
+        self::assertCount(1, $crawler->filterXPath('//button[@form="frmPublickLink" and @type="submit"]'));
     }
 
     public function checkView(string $output): void

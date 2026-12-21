@@ -1,0 +1,29 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div id="box-popup">
+    <h2 class="center">{=$heading ?: __('View Wiki')}</h2>
+    <div id="wikiPage">
+        {if $content}
+            {$content}
+        {else}
+            <h1>{=__('Page not found')}</h1>
+            {if $results}
+                <hr>
+                {=__("Search results of '%s'", $query)}
+                <ul>
+                    {foreach $results as $result}
+                        <li>{=__('Page')}: <a href="{$result['url']}" target="_blank">{$result['id']}</a></li>
+                    {/foreach}
+                </ul>
+            {/if}
+        {/if}
+    </div>
+    <div id="wikiPageInfo">
+        {if $info}
+            <ul>
+                <li>{=__('Page')}: <a href="{$info['url']}" target="_blank">{$info['name']}</a></li>
+                <li>{=__('Date')}: {$info['date']}</li>
+                <li>{=__('Author')}: {$info['author']}</li>
+            </ul>
+        {/if}
+    </div>
+</div>

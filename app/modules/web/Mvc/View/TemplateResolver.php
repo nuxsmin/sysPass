@@ -53,6 +53,9 @@ final readonly class TemplateResolver implements TemplateResolverInterface
                 'error', 'error-full', 'error-list', 'no_records_found',
                 'fixed-header', 'footer', 'totp-disable-dialog',
             ], true) ? '.latte' : '.inc',
+            'itemshow' => $name === 'public_link' ? '.latte' : '.inc',
+            'account' => $name === 'account-link' ? '.latte' : '.inc',
+            'wiki' => '.latte',
             default => '.inc',
         };
         $template = implode(

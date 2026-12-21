@@ -310,6 +310,7 @@ class AccountTest extends IntegrationTestCase
                                           ->buildAccount()
                                           ->toArray(includeOuter: true);
         $properties['pass'] = $payload;
+        $properties['name'] = '"><em>Account & client</em>';
 
         $account = serialize(new Simple($properties));
         $publicLinkKey = new PublicLinkKey($this->passwordSalt);
@@ -330,7 +331,8 @@ class AccountTest extends IntegrationTestCase
         $this->addDatabaseMapperResolver(PublicLink::class, new QueryResult([$publicLink]));
 
         $container = $this->buildContainer(
-            IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'account/viewLink/' . self::$faker->sha1()])
+            IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'account/viewLink/' . $publicLinkKey->getHash()]),
+            [Context::class => $this->getUnauthenticatedContext()]
         );
 
         IntegrationTestCase::runApp($container);
@@ -2583,6 +2585,9 @@ class AccountTest extends IntegrationTestCase
 
         self::assertCount(2, $filter);
         self::assertCount(1, $crawler->filterXPath('//button[@id="btnClipPass" and contains(@class, "sp-btn-primary") and @aria-label]'));
+        self::assertCount(1, $crawler->filterXPath(
+            '//button[@id="btnClipPass" and @data-clipboard-target="#password" and @data-onclick="account/copypass"]'
+        ));
         self::assertSame(
             'Your device may retain the password in clipboard history.',
             $crawler->filterXPath('//div[@id="actions" and @class="public-link"]//button[@id="btnClipPass"]')
@@ -2607,6 +2612,9 @@ class AccountTest extends IntegrationTestCase
 
         $crawler = new Crawler($output);
         $password = $crawler->filterXPath('//input[@id="password"]');
+
+        self::assertSame('"><em>Account & client</em>', $crawler->filterXPath('//input[@id="name"]')->attr('value'));
+        self::assertCount(0, $crawler->filterXPath('//div[@id="account-panel"]//em'));
 
         self::assertCount(1, $password);
         self::assertSame('"><script>alert(1)</script>', $password->attr('value'));
