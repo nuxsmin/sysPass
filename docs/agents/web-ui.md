@@ -144,6 +144,13 @@ the pending sign-in challenge script-free, including any additional unlock
 fields. Pending sessions can load stylesheets but cannot load application
 scripts. The standalone enrollment form renders and accepts native input without JavaScript.
 
+On account forms, Tab and Shift+Tab move between **Linked Account** and
+the adjacent controls. Skip the dropdown's clear link because the list
+closes as focus leaves the input. Escape closes the list, Enter selects
+the highlighted account and Backspace clears a selection from the focused
+input when its search text is empty. The dropdown header also clears it
+by pointer.
+
 In Account permissions, group explicit User and Group assignments by View
 and Edit. Explain that ownership, group membership, profile permissions and
 privacy also affect access. Show **None assigned** only for confirmed empty

@@ -164,6 +164,10 @@ sysPass.Triggers = function (log) {
             }
 
             $this.selectize($.extend(self_options, options));
+            if ($this.attr("id") === "parent_account_id") {
+                // Selectize adds the header after onInitialize and hides it on blur, before Tab can focus it.
+                $this[0].selectize.$dropdown_header?.find(".selectize-dropdown-header-close").attr("tabindex", "-1");
+            }
         });
 
         $container.find("#allowed_exts").selectize({

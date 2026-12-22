@@ -241,6 +241,29 @@ test("views.upgrade syncs #btnChange aria-disabled and toggles invalid styling o
     assert.equal(btnChange.attr("aria-disabled"), "true");
 });
 
+test("selectDetect skips only the Linked Account dropdown close link during Tab traversal", t => {
+    const {$, sysPassApp} = globalThis;
+    t.after(() => Object.assign(globalThis, {$, sysPassApp}));
+    globalThis.$ = Object.assign(node => node, {extend: Object.assign});
+    globalThis.sysPassApp = {config: {LANG: {51: "Clear"}}};
+    const triggers = globalThis.sysPass.Triggers({info() {}});
+    const empty = {each: () => empty, selectize: () => empty};
+
+    for (const id of ["parent_account_id", "other_selector"]) {
+        const select = makeNode("select", {id}).addClass("select-box-deselect");
+        const close = makeNode("a", {href: "#"});
+        select[0] = {};
+        select.selectize = options => {
+            assert.equal(options.plugins.clear_selection.title, "Clear");
+            select[0].selectize = {
+                $dropdown_header: {find: selector => selector === ".selectize-dropdown-header-close" ? close : empty}
+            };
+        };
+        triggers.selectDetect({find: selector => selector === ".select-box" ? select : empty});
+        assert.equal(close.attr("tabindex"), id === "parent_account_id" ? "-1" : undefined);
+    }
+});
+
 test("selectDetect forwards aria-describedby from original select to selectize control input", function () {
     const select = makeNode("select", {id: "sel-sitelang", "aria-describedby": "sitelang-hint"});
     const emptySet = {each: () => emptySet, selectize: () => emptySet};

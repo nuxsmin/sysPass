@@ -38,7 +38,7 @@ final class RepositoryDbTestCoverageTest extends TestCase
     /**
      * Monotonic limit for the method allowlist. It may only be lowered.
      */
-    private const UNCOVERED_METHOD_ALLOWLIST_LIMIT = 89;
+    private const UNCOVERED_METHOD_ALLOWLIST_LIMIT = 86;
 
     /**
      * Public methods of repositories that already have a *DbTest class but are not
@@ -115,9 +115,7 @@ final class RepositoryDbTestCoverageTest extends TestCase
             'update',
         ],
         'CustomFieldDefinition' => [
-            'create',
             'delete',
-            'deleteByIdBatch',
             'getAll',
             'update',
         ],
