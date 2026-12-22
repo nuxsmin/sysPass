@@ -3005,8 +3005,14 @@ body.maintenance #wrap > footer {
     outline: none;
   }
 }
-#content #searchbox .search-text .sp-searchbox__icon {
+#content #searchbox .search-text button[type=submit] {
   flex: 0 0 auto;
+}
+#content #searchbox .search-text button[type=submit]:focus-visible {
+  outline: 2px solid var(--sp-focus);
+  outline-offset: 2px;
+}
+#content #searchbox .search-text .sp-searchbox__icon {
   font-size: 20px;
   color: var(--sp-muted);
 }
@@ -3044,7 +3050,6 @@ body.maintenance #wrap > footer {
 }
 #content #searchbox .search-filters--selects .selectize-input {
   width: 100%;
-  height: 38px;
   min-height: 38px;
   padding: 8px 28px 6px 2px;
   border: 0;
@@ -3320,12 +3325,13 @@ body.maintenance #wrap > footer {
   border-bottom-color: var(--sp-accent);
   box-shadow: inset 0 -1px 0 var(--sp-accent);
 }
-#content #searchbox input[type=submit] {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
+#content #searchbox #search-results-status {
+  overflow-wrap: anywhere;
+}
+#content #searchbox .selectize-input .item,
+#content #searchbox .selectize-dropdown .option {
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 #content .sp-search-empty {
   display: flex;

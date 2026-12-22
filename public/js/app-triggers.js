@@ -108,7 +108,7 @@ sysPass.Triggers = function (log) {
 
     // Detectar los campos select y añadir funciones
     const selectDetect = function ($container) {
-        const options = {
+        const defaults = {
             valueField: "id",
             labelField: "name",
             searchField: ["name"],
@@ -137,14 +137,14 @@ sysPass.Triggers = function (log) {
 
         $container.find(".select-box").each(function (e) {
             const $this = $(this);
-            const self_options = {};
+            const options = {...defaults};
 
             if ($this.data("allow-empty-option") === true) {
-                self_options.allowEmptyOption = true;
+                options.allowEmptyOption = true;
             }
 
             if ($this.data("create") === true) {
-                self_options.create = true;
+                options.create = true;
             }
 
             options.plugins = $this.hasClass("select-box-deselect") ? {"clear_selection": {title: sysPassApp.config.LANG[51]}} : {};
@@ -163,7 +163,7 @@ sysPass.Triggers = function (log) {
                 };
             }
 
-            $this.selectize($.extend(self_options, options));
+            $this.selectize(options);
         });
 
         $container.find("#allowed_exts").selectize({
@@ -1194,6 +1194,8 @@ sysPass.Triggers = function (log) {
         const $body = $("body");
         if (typeof window !== "undefined") {
             $(window).on("pagehide", function () {
+                sysPassApp.cancelPasswordCopies?.();
+                sysPassApp.actions.account.clearReveal();
                 document.querySelectorAll("[data-totp-recovery-codes]").forEach(clearTotpRecovery);
                 closeHelp();
             });
@@ -1436,12 +1438,12 @@ sysPass.Triggers = function (log) {
             } else {
                 if (copySourceId) {
                     sysPassApp.actions.getContent(
-                        {r: ["account/view", copySourceId]}, "account", {afterRender: focusCopy}
+                        {r: ["account/view", copySourceId]}, undefined, {afterRender: focusCopy}
                     );
                 } else if (editPassAccountId) {
                     if (sysPassApp.actions && typeof sysPassApp.actions.getContent === 'function') {
                         sysPassApp.actions.getContent(
-                            {r: ["account/view", editPassAccountId]}, "account", {afterRender: focusEditPass}
+                            {r: ["account/view", editPassAccountId]}, undefined, {afterRender: focusEditPass}
                         );
                     } else {
                         window.location.assign(window.location.pathname + "?r=account/view/" + encodeURIComponent(editPassAccountId));
@@ -1547,7 +1549,7 @@ sysPass.Triggers = function (log) {
             }
 
             if ($obj.data("upgraded") === 0) {
-                sysPassApp.actions.getContent({r: "account/index"}, "search");
+                sysPassApp.actions.getContent({r: "account/index"});
             } else {
                 const $content = $("#content");
                 const page = $content.data('page');

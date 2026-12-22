@@ -43,7 +43,6 @@ use SP\Domain\Http\Ports\RequestService;
 use SP\Domain\Tag\Ports\TagService;
 use SP\Domain\User\Models\ProfileData;
 use SP\Domain\User\Models\UserPreferences;
-use SP\Modules\Web\Html\DataGrid\Action\DataGridAction;
 use SP\Modules\Web\Html\DataGrid\Action\DataGridActionSearch;
 use SP\Modules\Web\Html\DataGrid\DataGrid;
 use SP\Modules\Web\Html\DataGrid\DataGridData;
@@ -263,17 +262,6 @@ final class AccountSearchHelper extends HelperBase
     private function getGrid(): DataGrid
     {
         $icons = $this->theme->getIcons();
-
-        $gridActionOptional = new DataGridAction();
-        $gridActionOptional->setId(0);
-        $gridActionOptional->setName(__('More Actions'));
-        $gridActionOptional->setTitle(__('More Actions'));
-        $gridActionOptional->setIcon($icons->optional());
-        $gridActionOptional->setRuntimeFilter(
-            AccountSearchItem::class,
-            'isShowOptional'
-        );
-        $gridActionOptional->addData('onclick', 'account/menu');
 
         $gridPager = new DataGridPager();
         $gridPager->setIconPrev($icons->navPrev());

@@ -297,6 +297,64 @@ restores it. With no Application URL, the redirect uses the validated request
 authority. A public-link visit is recorded only when the HTTPS request reaches
 the public-link handler.
 
+## Account search
+
+Enter in the search field and the named Search button submit the same form.
+Client and Category use labelled comboboxes. Select **All clients** or
+**All categories** to clear one filter. Close a list with Escape or choose
+an option with Enter. Focus stays on that filter.
+
+On a results update, keep focus where the user moved it. For a control
+inside replaced results, focus its replacement, preferring the same pager.
+If the page boundary removes the button, use the first remaining control
+in that pager. Fall back to the search field when the control disappears.
+When failure removes the focused control, focus **Try again**. Activating
+that button returns focus to the search field.
+
+Account search announces **Searching** in `#search-results-status` and marks
+`#res-content` busy. Each new search, sort or page request supersedes the
+previous read. Only the current response may replace rows and announce the
+server's result summary. On HTTP or Action failure, clear the old rows and
+show a plain-text error with **Try again**. Retry uses the current form
+including filters, sort and offset. Cancellation clears progress silently.
+Session expiry still follows the shell's sign-in transition.
+
+## Signed-in account password copy
+
+The [Copy Password handler](../../public/js/app-main.js) uses the same
+[asynchronous request](../../public/js/app-actions.js) for current, linked
+and historical accounts. Only the activated control is busy through the
+request and clipboard write. Ignore a late response after that control
+leaves the document. Require a successful Action Response with a string in
+`data.accpass` before calling `navigator.clipboard.writeText`.
+
+On the supported Chrome, Edge, Firefox and Safari versions, direct copy
+requires a secure context and browser permission at write time. Chromium
+may permit a write after the request returns. Firefox and Safari can require
+transient user activation that the request outlives. Report success only
+after the write completes. If blocked, prompt the user to check permissions
+and retry with the tab active. Each retry makes a fresh authorized request.
+Never cache a password for the next click or fall back to a hidden field.
+
+For manual checks, use an isolated synthetic account and an isolated
+clipboard. Try repeated activation during a delayed response, a denied
+request and a blocked write. Check that the control recovers, unrelated
+controls remain usable and feedback contains no credentials.
+
+On Account Details, activating **Copy Password** or **View Password**
+returns focus to **More Actions** as the menu closes. Only an authorized
+reveal response opens the dialog. Dismissal, Escape and the 30-second
+timeout clear the dialog and restore focus to the launcher. Leaving the
+view cancels that focus change, outstanding credential reads and pending
+copy feedback. A clipboard write already handed to the browser cannot be
+recalled.
+
+If the account file list fails, **Try again** repeats only that read. A
+successful retry moves focus from the button to the list if the button
+still has focus. On Edit, an upload refresh supersedes a pending file list.
+A failed upload permits a fresh selection without retrying the write
+automatically.
+
 ## Public link credential copy
 
 On the public Account Details page, **Copy Password** writes the password only
@@ -586,6 +644,13 @@ form before mounting. Unmount synchronously before replacing content, including
 on errors. The shell delegates action clicks. Binders own local handlers,
 widgets and initial requests. Clear pending reveals and password fields on
 departure and retain the Security panel’s recovery-code departure guard.
+
+On New Account and Edit Account, the [form binder](../../public/js/views/account-form.mjs)
+handles submission after the theme hides revealed fields. Keep Save locked until
+the write and follow-up navigation settle. Show errors as text and retain the
+draft on rejection. If the result is uncertain, ask the user to check the
+account before trying again. After confirmation, clear password fields. If the
+destination fails to load, **Open saved account** retries only the GET.
 
 An ordinary Fragment permission denial leaves the current view mounted.
 When Web initialization invalidates a signed-in session, the 403 carries

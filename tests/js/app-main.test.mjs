@@ -64,7 +64,7 @@ test("rejects missing, null and non-string required values", function () {
     assert.equal(getActionResponseData({status: 0, data: {accpass: []}}, "accpass"), undefined);
 });
 
-async function initializePasswordHandlers({copyFails = false} = {}) {
+async function initializePasswordHandlers({copyFails = false, copyPass, supported = true} = {}) {
     const handlers = {};
     const copied = [];
     const successMessages = [];
@@ -72,6 +72,7 @@ async function initializePasswordHandlers({copyFails = false} = {}) {
     const encrypted = [];
     const redirects = [];
     const config = {DEBUG: false, LANG: {45: 'Password Copied into Clipboard', 46: 'Unable to copy to clipboard'}, PKI: {AVAILABLE: true, MAX_SIZE: 100, CRYPTO: {encrypt: value => { encrypted.push(value); return `encrypted:${value}`; }}}, BROWSER: {COOKIES_ENABLED: true}, PLUGINS: [], AUTH: {LOGGEDIN: false}, STATUS: {}};
+    Object.assign(config.LANG, {65: 'Unsupported', 83: 'Request failed', 84: 'Check clipboard permissions'});
     const configHandler = new Proxy({getConfig: () => config}, {get: (target, name) => target[name] ?? (() => {})});
     globalThis.window = {location: {pathname: '/index.php', protocol: 'http:', host: 'localhost', href: 'http://localhost/index.php'}};
     globalThis.document = {getElementById: id => id === 'sp-environment'
@@ -83,7 +84,7 @@ async function initializePasswordHandlers({copyFails = false} = {}) {
         warning() {},
     };
     globalThis.clipboard = {
-        isSupported: () => true,
+        isSupported: () => supported,
         copy: value => {
             copied.push(value);
             return copyFails ? Promise.reject(new Error('Clipboard write rejected')) : Promise.resolve();
@@ -101,15 +102,160 @@ async function initializePasswordHandlers({copyFails = false} = {}) {
     };
     Object.assign(globalThis.sysPass, {
         Config: () => configHandler,
-        Actions: () => ({}),
+        Actions: () => ({account: {copyPass}}),
         Triggers: () => ({views: {}, bodyHooks() {}}),
         Util: () => ({decodeEntities: value => value.replace('&amp;', '&'), redirect: url => redirects.push(url)}),
         Requests: () => ({}), // Boot must not dispatch any request.
     });
-    globalThis.sysPass.Main();
+    const app = globalThis.sysPass.Main();
     await new Promise(resolve => setImmediate(resolve));
-    return {handlers, copied, encrypted, redirects, successMessages, errorMessages};
+    return {app, handlers, copied, encrypted, redirects, successMessages, errorMessages};
 }
+
+function copyControl() {
+    const attributes = new Map();
+    return {
+        isConnected: true,
+        icon: {textContent: 'content_paste'},
+        querySelector() { return this.icon; },
+        setAttribute: (name, value) => attributes.set(name, value),
+        getAttribute: name => attributes.get(name),
+        removeAttribute: name => attributes.delete(name),
+    };
+}
+
+test('account password copy stays pending through the request and browser write', async () => {
+    let respond, finish;
+    let requests = 0;
+    const {handlers, copied, successMessages, errorMessages} = await initializePasswordHandlers({
+        copyPass: () => {
+            ++requests;
+            return new Promise(resolve => { respond = resolve; });
+        },
+    });
+    window.navigator = {clipboard: {writeText(value) {
+        copied.push(value);
+        return new Promise(resolve => { finish = resolve; });
+    }}};
+    const control = copyControl();
+    const click = handlers['click:.clip-pass-button'].bind(control);
+    assert.equal(requests, 0);
+    const pending = click();
+    await click();
+    assert.equal(requests, 1);
+    assert.equal(control.getAttribute('aria-busy'), 'true');
+    assert.equal(control.icon.textContent, 'hourglass_empty');
+    assert.deepEqual(copied, []);
+    respond({status: 'OK', data: {accpass: 'synthetic&amp;\nvalue'}});
+    await new Promise(resolve => setImmediate(resolve));
+    await click();
+    assert.equal(requests, 1);
+    assert.deepEqual(copied, ['synthetic&amp;\nvalue']);
+    assert.deepEqual(successMessages, []);
+    finish();
+    await pending;
+    assert.equal(control.getAttribute('aria-busy'), undefined);
+    assert.equal(control.icon.textContent, 'content_paste');
+    assert.deepEqual(successMessages, ['Password Copied into Clipboard']);
+    assert.deepEqual(errorMessages, []);
+});
+
+test('account password copy rejects failures before any clipboard access and permits retry', async () => {
+    const data = {accpass: 'synthetic'};
+    for (const response of [
+        {status: 'ERROR', data, description: 'untrusted'},
+        {status: 2, data}, {status: 10, data}, null, {status: 'OK', data: {accpass: 123}},
+        {status: 0, data: {}}, undefined,
+    ]) {
+        let requests = 0;
+        const {handlers, successMessages, errorMessages} = await initializePasswordHandlers({
+            copyPass: async () => {
+                if (++requests > 1) return {status: 0, data};
+                if (response === undefined) throw new Error('network');
+                return response;
+            },
+        });
+        let accesses = 0;
+        window.navigator = {get clipboard() { ++accesses; return {writeText: async () => {}}; }};
+        const control = copyControl();
+        const click = handlers['click:.clip-pass-button'].bind(control);
+        await click();
+        assert.equal(accesses, 0);
+        assert.deepEqual(successMessages, []);
+        assert.deepEqual(errorMessages, ['Request failed']);
+        assert.equal(control.getAttribute('aria-busy'), undefined);
+        await click();
+        assert.equal(requests, 2);
+        assert.equal(successMessages.length, 1);
+    }
+});
+
+test('account password copy handles unavailable clipboard and lost activation after a delayed response', async () => {
+    for (const api of [undefined, {}, {writeText() { throw new Error('blocked'); }},
+        {writeText: async () => { throw new DOMException('activation expired', 'NotAllowedError'); }}]) {
+        const {handlers, successMessages, errorMessages} = await initializePasswordHandlers({
+            supported: api !== undefined,
+            copyPass: async () => {
+                await new Promise(resolve => setImmediate(resolve));
+                return {status: 'OK', data: {accpass: 'synthetic'}};
+            },
+        });
+        window.navigator = {clipboard: api};
+        const control = copyControl();
+        await handlers['click:.clip-pass-button'].call(control);
+        assert.equal(control.getAttribute('aria-busy'), undefined);
+        assert.deepEqual(successMessages, []);
+        assert.deepEqual(errorMessages, [api?.writeText ? 'Check clipboard permissions' : 'Unsupported']);
+    }
+});
+
+test('account password copy discards a late success after the control leaves the page', async () => {
+    const {handlers, successMessages, errorMessages} = await initializePasswordHandlers({
+        copyPass: async () => ({status: 'OK', data: {accpass: 'synthetic'}}),
+    });
+    let writes = 0;
+    window.navigator = {clipboard: {writeText: async () => ++writes}};
+    const control = copyControl();
+    const pending = handlers['click:.clip-pass-button'].call(control);
+    control.isConnected = false;
+    await pending;
+    assert.equal(writes, 0);
+    assert.deepEqual(successMessages, []);
+    assert.deepEqual(errorMessages, []);
+    assert.equal(control.getAttribute('aria-busy'), undefined);
+});
+
+test('late clipboard completion cannot report success on a different screen', async () => {
+    let finish;
+    const {app, handlers, successMessages, errorMessages} = await initializePasswordHandlers({
+        copyPass: async () => ({status: 'OK', data: {accpass: 'synthetic'}}),
+    });
+    window.navigator = {clipboard: {writeText: () => new Promise(resolve => { finish = resolve; })}};
+    const control = copyControl();
+    const pending = handlers['click:.clip-pass-button'].call(control);
+    await new Promise(resolve => setImmediate(resolve));
+    app.cancelPasswordCopies();
+    finish();
+    await pending;
+    assert.deepEqual(successMessages, []);
+    assert.deepEqual(errorMessages, []);
+    assert.equal(control.getAttribute('aria-busy'), undefined);
+});
+
+test('late clipboard response is ignored even on remount of the same control', async () => {
+    let respond, aborts = 0;
+    const request = new Promise(resolve => { respond = resolve; });
+    request.abort = () => ++aborts;
+    const {app, handlers, errorMessages} = await initializePasswordHandlers({copyPass: () => request});
+    const control = copyControl();
+    const pending = handlers['click:.clip-pass-button'].call(control);
+    app.cancelPasswordCopies();
+    assert.equal(aborts, 1);
+    assert.equal(control.getAttribute('aria-busy'), undefined);
+    respond({status: 'OK', data: {accpass: 'synthetic'}});
+    await pending;
+    assert.deepEqual(errorMessages, []);
+});
 
 test('Enter submits a no-PKI password field without encrypting its value', async function () {
     const {handlers, encrypted} = await initializePasswordHandlers();

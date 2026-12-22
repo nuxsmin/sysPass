@@ -35,6 +35,16 @@
               data-hash="">
 
             <input type="hidden" name="isAjax" value="1">
+            {if $binder === 'account-create' || $binder === 'account-edit'}
+                <div data-account-feedback role="status" tabindex="-1"
+                     data-parent-unavailable="{=__('Wait for the linked account to load. If it does not appear, reopen the form.')}"
+                     data-saving="{=__('Saving…')}"
+                     data-unconfirmed="{=__('Save could not be confirmed. Check the account before trying again.')}"
+                     data-saved="{=__('Account saved. Open the saved account to continue.')}"></div>
+                <button type="button" class="mdl-button mdl-js-button" data-open-saved hidden>
+                    {=__('Open saved account')}
+                </button>
+            {/if}
 
             <div class="mdl-tabs__panel is-active" id="account-panel"
                  {if $isCopy}role="tabpanel" aria-labelledby="copy-account-tab" tabindex="0"{/if}>

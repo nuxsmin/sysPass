@@ -1,12 +1,14 @@
 {* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
 <div id="data-files">
     <div class="data">
-        <div id="list-account-files"
+        <div id="list-account-files" tabindex="-1"
              data-action-route="{$fileListRoute}"
              data-item-id="{$accountId}"
              data-history="{$accountIsHistory}"
              data-delete="{$showDelete}">
         </div>
+
+        <button id="retry-account-files" type="button" class="sp-btn-secondary" hidden>{=__('Try again')}</button>
 
         {if $upload}
             <div id="box-upload-files">

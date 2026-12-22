@@ -150,45 +150,79 @@ sysPass.Main = function () {
     /**
      * Inicializar portapapeles
      */
+    const pendingCopies = new Map();
+    function cancelPasswordCopies() {
+        for (const [control, operation] of pendingCopies) {
+            pendingCopies.delete(control);
+            operation.request?.abort?.();
+            operation.reset();
+        }
+    }
+
     const initializeClipboard = function () {
         log.info("initializeClipboard");
+
+        $("body").on("click", ".clip-pass-button", async function () {
+            if (!this.isConnected || this.getAttribute("aria-busy") === "true") {
+                return;
+            }
+
+            const icon = this.querySelector(".material-icons");
+            const original = icon?.textContent;
+            let failure = oPublic.config.LANG[83];
+            this.setAttribute("aria-busy", "true");
+            this.setAttribute("aria-disabled", "true");
+            if (icon) {
+                icon.textContent = "hourglass_empty";
+            }
+            const operation = {
+                reset: () => {
+                    if (icon) icon.textContent = original;
+                    this.removeAttribute("aria-disabled");
+                    this.removeAttribute("aria-busy");
+                }
+            };
+            pendingCopies.set(this, operation);
+            const current = () => this.isConnected && pendingCopies.get(this) === operation;
+            try {
+                operation.request = oPublic.actions.account.copyPass($(this));
+                const json = await operation.request;
+                operation.request = null;
+                if (!current()) {
+                    return;
+                }
+                const data = getActionResponseData(json, "accpass");
+
+                if (data === undefined) {
+                    msg.error(failure);
+                    return;
+                }
+
+                // The browser may require transient activation even after a successful GET.
+                failure = oPublic.config.LANG[84];
+                const api = window.navigator.clipboard;
+                if (typeof api?.writeText !== "function") {
+                    msg.error(oPublic.config.LANG[65]);
+                    return;
+                }
+                await api.writeText(data.accpass);
+                if (current()) msg.ok(oPublic.config.LANG[45]);
+            } catch {
+                if (current()) msg.error(failure);
+            } finally {
+                if (pendingCopies.get(this) === operation) {
+                    pendingCopies.delete(this);
+                    operation.reset();
+                }
+            }
+        });
 
         if (!clipboard.isSupported()) {
             log.warn(oPublic.config.LANG[65]);
             return;
         }
 
-        $("body").on("click", ".clip-pass-button", function () {
-            oPublic.actions.account.copyPass($(this)).done(function (json) {
-                const data = getActionResponseData(json, "accpass");
-
-                if (data === undefined) {
-                    if (typeof json === "object"
-                        && json !== null
-                        && !Array.isArray(json)
-                        && json.status !== 0
-                        && json.status !== "OK"
-                    ) {
-                        msg.out(json);
-                    } else {
-                        msg.error(oPublic.config.LANG[46]);
-                    }
-
-                    return;
-                }
-
-                clipboard
-                    .copy(data.accpass)
-                    .then(
-                        function () {
-                            msg.ok(oPublic.config.LANG[45]);
-                        },
-                        function (err) {
-                            msg.error(oPublic.config.LANG[46]);
-                        }
-                    );
-            });
-        }).on("click", ".dialog-clip-button", function () {
+        $("body").on("click", ".dialog-clip-button", function () {
             const $target = $(this.dataset.clipboardTarget);
             const text = $target.text();
 
@@ -196,11 +230,12 @@ sysPass.Main = function () {
                 .copy(this.closest(".sp-account-password-reveal") ? text : text.replace(/[\r\n]+/g, ""))
                 .then(
                     function () {
+                        if (!$target[0]?.isConnected) return;
                         $(".dialog-text").removeClass("dialog-clip-copy");
                         $target.addClass("dialog-clip-copy");
                     },
                     function (err) {
-                        msg.error(oPublic.config.LANG[46]);
+                        if ($target[0]?.isConnected) msg.error(oPublic.config.LANG[46]);
                     }
                 );
         }).on("click", ".clip-pass-icon", function () {
@@ -491,6 +526,7 @@ sysPass.Main = function () {
         sk: sk,
         msg: msg,
         log: log,
+        cancelPasswordCopies,
         encryptFormValue: encryptFormValue,
     };
 

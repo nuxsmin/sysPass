@@ -106,5 +106,7 @@ return [
     79 => __('Downloading file'),
     80 => __('Download started'),
     81 => __('Restore this account from the selected revision?'),
-    82 => __('Restore')
+    82 => __('Restore'),
+    83 => __('Unable to retrieve the password. Check your connection and account access, then try again.'),
+    84 => __('Password not copied. Check clipboard permissions and try again with this tab active.')
 ];

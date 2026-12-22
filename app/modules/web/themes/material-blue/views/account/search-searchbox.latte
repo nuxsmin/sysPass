@@ -5,7 +5,6 @@
           data-action-route="{$searchRoute}">
         <div class="sp-searchbox__primary">
             <div class="search-text">
-                <i class="material-icons sp-searchbox__icon" aria-hidden="true">search</i>
                 <label class="sp-sr-only" for="search">{=__('Search accounts, users, URLs…')}</label>
                 <input class="sp-searchbox__input"
                        type="text"
@@ -13,23 +12,30 @@
                        name="search"
                        placeholder="{=__('Search accounts, users, URLs…')}"
                        value="{$searchTxt}"/>
+                <button type="submit" class="mdl-button mdl-js-button mdl-button--icon" aria-label="{=__('Search')}">
+                    <i class="material-icons sp-searchbox__icon" aria-hidden="true">search</i>
+                </button>
 
                 {$help}
             </div>
 
             <div class="search-filters search-filters--selects">
+                <label class="sp-sr-only" for="client">{=__('Client')}</label>
                 <select id="client" name="client"
                         aria-label="{=__('Client')}"
-                        class="select-box select-box-deselect">
+                        data-placeholder="{=__('All clients')}" data-allow-empty-option="true"
+                        class="select-box sp-selectize-accessible">
                     <option value="">{=__('All clients')}</option>
                     {foreach $clients as $client}
                         <option value="{$client['id']}" {if $client['selected']}selected{/if}>{$client['name']}</option>
                     {/foreach}
                 </select>
 
+                <label class="sp-sr-only" for="category">{=__('Category')}</label>
                 <select id="category" name="category"
                         aria-label="{=__('Category')}"
-                        class="select-box select-box-deselect">
+                        data-placeholder="{=__('All categories')}" data-allow-empty-option="true"
+                        class="select-box sp-selectize-accessible">
                     <option value="">{=__('All categories')}</option>
                     {foreach $categories as $category}
                         <option value="{$category['id']}" {if $category['selected']}selected{/if}>{$category['name']}</option>
@@ -136,17 +142,16 @@
         </div>
 
         <div id="search-filters-tags" class="search-filters-tags">
+            <label class="sp-sr-only" for="tags">{=__('Tags')}</label>
             <select id="tags" name="tags[]"
                     aria-label="{=__('Tags')}"
-                    class="select-box" multiple>
+                    class="select-box sp-selectize-accessible" multiple>
                 <option value="">{=__('All tags')}</option>
                 {foreach $tags as $tag}
                     <option value="{$tag['id']}" {if $tag['selected']}selected{/if}>{$tag['name']}</option>
                 {/foreach}
             </select>
         </div>
-
-        <input type="submit" style="visibility: hidden" tabindex="-1" aria-hidden="true"/>
 
         <input type="hidden" name="start"
                value="{$start}">
@@ -158,5 +163,7 @@
                value="{$favorites ? 1 : 0}"/>
         <input type="hidden" name="isAjax" value="1">
     </form>
-    <p id="search-results-status" class="sp-sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+    <p id="search-results-status" class="sp-sr-only" role="status" aria-live="polite" aria-atomic="true"
+       data-loading="{=__('Searching')}"></p>
+    <button id="search-retry" type="button" class="sp-btn-secondary" hidden>{=__('Try again')}</button>
 </div>

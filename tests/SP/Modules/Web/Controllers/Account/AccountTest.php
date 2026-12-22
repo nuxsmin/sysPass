@@ -1339,6 +1339,20 @@ class AccountTest extends IntegrationTestCase
             './/form[@data-onsubmit="account/search" and @data-action-route="account/search"]'
         ));
         self::assertCount(1, $searchBox->filterXPath(
+            './/input[@id="search"]/following-sibling::button[@type="submit" and @aria-label="Search"]'
+        ));
+        self::assertCount(0, $searchBox->filterXPath('.//*[@tabindex > 0]'));
+        self::assertCount(2, $searchBox->filterXPath(
+            './/select[(@id="client" or @id="category") and @data-allow-empty-option="true" and not(contains(@class, "select-box-deselect"))]'
+        ));
+        foreach (['client', 'category', 'tags'] as $filter) {
+            self::assertCount(1, $searchBox->filterXPath(sprintf(
+                './/label[@for="%1$s" and normalize-space()]/following-sibling::select[@id="%1$s" and contains(@class, "sp-selectize-accessible")]',
+                $filter
+            )));
+        }
+        self::assertCount(0, $crawler->filterXPath('//*[@id="res-content" and (@aria-live or @role="status")]'));
+        self::assertCount(1, $searchBox->filterXPath(
             './/button[@data-help-trigger and @aria-controls="account-search-help"]'
         ));
         self::assertStringNotContainsString('shadow', (string)$searchBox->attr('class'));
@@ -1349,6 +1363,8 @@ class AccountTest extends IntegrationTestCase
         $filtersBtn = $crawler->filterXPath('//button[@id="btn-filters" and @type="button" and @aria-expanded]');
         self::assertCount(1, $filtersBtn);
         self::assertSame('false', $filtersBtn->attr('aria-expanded'));
+        self::assertSame('search-filters-tags', $filtersBtn->attr('aria-controls'));
+        self::assertCount(1, $searchBox->filterXPath('.//*[@id="search-filters-tags"]//select[@id="tags" and @aria-label]'));
         self::assertStringNotContainsString('is-active', (string)$filtersBtn->attr('class'));
         self::assertSame('expand_more', trim($filtersBtn->filterXPath('.//i[contains(concat(" ", normalize-space(@class), " "), " sp-filter-toggle__chevron ")]')->text()));
 
@@ -1359,11 +1375,13 @@ class AccountTest extends IntegrationTestCase
         self::assertCount(0, $favBtn->filterXPath('.//*[contains(concat(" ", normalize-space(@class), " "), " sp-color-text--warning ")]'));
         self::assertSame('0', $crawler->filterXPath('//input[@name="searchfav"]')->attr('value'));
 
-        $resetBtn = $crawler->filterXPath('//button[@id="btn-reset"]');
+        $resetBtn = $crawler->filterXPath('//button[@id="btn-reset" and @type="reset"]');
         self::assertCount(1, $resetBtn);
         self::assertNull($resetBtn->attr('title'));
         self::assertStringContainsString('Clear filters', $resetBtn->text());
         self::assertCount(1, $searchBox->filterXPath('.//p[@id="search-results-status" and @role="status" and @aria-live="polite" and @aria-atomic="true"]'));
+        self::assertNotEmpty($searchBox->filterXPath('.//p[@id="search-results-status"]')->attr('data-loading'));
+        self::assertCount(1, $searchBox->filterXPath('.//button[@id="search-retry" and @type="button" and @hidden]'));
         self::assertCount(1, $crawler->filterXPath('//button[@id="btn-search-create" and @data-route="account/create"]'));
 
         $aclDenyCreate = self::createStub(AclInterface::class);
@@ -2967,7 +2985,8 @@ class AccountTest extends IntegrationTestCase
         $crawler = new Crawler($output);
 
         if ($expectsFileList) {
-            self::assertCount(1, $crawler->filterXPath('//div[@id="file-panel"]//div[@id="list-account-files"]'));
+            $this->checkViewPage($output);
+            $this->checkDetailActions($crawler->filterXPath('//*[@id="content"]'));
         }
 
         self::assertCount(0, $crawler->filterXPath('//*[@id="box-upload-files"]'));
@@ -3032,6 +3051,48 @@ class AccountTest extends IntegrationTestCase
         self::assertSame($this->expectedView, $content->getNode(0)->firstElementChild->getAttribute('data-sp-view'));
         self::assertNotSame('', $content->getNode(0)->firstElementChild->getAttribute('data-screen-title'));
         self::assertCount(1, $content->filterXPath('.//form[@data-onsubmit and @data-action-route="' . $this->expectedDispatch . '"]'));
+        if (in_array($this->expectedView, ['account-create', 'account-edit'], true)) {
+            $form = $content->filterXPath('.//form[@id="frmAccount" and @data-onsubmit="account/save"]');
+            self::assertCount(1, $form);
+            self::assertSame($this->expectedView === 'account-create' ? '' : '100', $form->attr('data-item-id'));
+            self::assertCount(1, $content->filterXPath('.//button[@form="frmAccount" and @type="submit"]'));
+            self::assertCount(1, $form->filterXPath('.//button[@data-open-saved and @type="button" and @hidden]'));
+            self::assertCount(1, $form->filterXPath(
+                './/*[@data-account-feedback and @data-unconfirmed and @role="status" and @tabindex="-1"]'
+            ));
+        }
+    }
+
+    public static function detailRoutes(): array
+    {
+        return [
+            ['account/view/100'], ['account/viewFragment/100'],
+            ['account/create'], ['account/createFragment'],
+            ['account/edit/100'], ['account/editFragment/100'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('detailRoutes')]
+    public function deniedDetailOmitsProtectedMarkup(string $route): void
+    {
+        $acl = $this->createStub(AclInterface::class);
+        $acl->method('checkUserAccess')->willReturn(false);
+        $container = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => $route]),
+            [AclInterface::class => $acl]
+        );
+        ob_start();
+        try {
+            self::runApp($container);
+        } finally {
+            $output = (string) ob_get_clean();
+        }
+        self::assertSame(403, $container->get(\Klein\Response::class)->code());
+        self::assertNotSame('', $output);
+        foreach (['frmAccount', 'renderedMarkup', 'list-account-files', 'account/viewPass', 'account/copyPass'] as $hook) {
+            self::assertStringNotContainsString($hook, $output);
+        }
     }
 
     #[Test]
@@ -3057,7 +3118,15 @@ class AccountTest extends IntegrationTestCase
         self::assertStringNotContainsString('id="content"', $markup);
         $content = (new Crawler('<main>' . $markup . '</main>'))->filterXPath('//main');
         $this->checkViewRoot($content);
-        self::assertCount(1, $content->filterXPath('.//*[@id="list-account-files" and @data-action-route="accountFile/list" and @data-item-id="100"]'));
+        $this->checkDetailActions($content);
+    }
+
+    private function checkDetailActions(Crawler $content): void
+    {
+        self::assertCount(0, $content->filterXPath('.//*[@id="box-popup" or @data-pass or @name="password"]'));
+        self::assertCount(1, $content->filterXPath('.//*[@data-action-route="account/copyPass" and @data-useclipboard="1" and @data-item-id="100"]'));
+        self::assertCount(1, $content->filterXPath('.//button[@id="retry-account-files" and @type="button" and @hidden]'));
+        self::assertCount(1, $content->filterXPath('.//*[@id="file-panel"]//*[@id="list-account-files" and @data-action-route="accountFile/list" and @data-item-id="100"]'));
         self::assertCount(1, $content->filterXPath('.//*[@data-onclick="account/viewPass" and @data-action-route="account/viewPass"]'));
     }
 

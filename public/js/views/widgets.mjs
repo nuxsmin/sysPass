@@ -14,7 +14,7 @@ export function downgrade(container) {
     componentHandler.downgradeElements(widgets);
 }
 
-export function disposeForm(root) {
+export function clearPasswords(root) {
     // Revealed passwords can be text inputs. Prefilled custom fields also retain a reset value.
     const passwords = root.querySelectorAll('input[type="password"], input.passwordfield__input, '
         + 'input.passwordfield__input-show, input[data-pass], input[data-encrypted-pass]');
@@ -25,6 +25,10 @@ export function disposeForm(root) {
         delete field.dataset.encryptedPass;
         delete field.dataset.length;
     }
+}
+
+export function disposeForm(root) {
+    clearPasswords(root);
     $(root).find(".password-datefield__input").bootstrapMaterialDatePicker("destroy");
     for (const select of root.querySelectorAll("select")) select.selectize?.destroy();
     downgrade(root);

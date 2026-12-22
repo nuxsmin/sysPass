@@ -1947,8 +1947,15 @@ body.maintenance {
       border-bottom: 1px solid var(--sp-border);
       @include textfield-focus-underline(".sp-searchbox__input", -1px);
 
-      .sp-searchbox__icon {
+      button[type="submit"] {
         flex: 0 0 auto;
+        &:focus-visible {
+          outline: 2px solid var(--sp-focus);
+          outline-offset: 2px;
+        }
+      }
+
+      .sp-searchbox__icon {
         font-size: 20px;
         color: var(--sp-muted);
       }
@@ -1991,7 +1998,6 @@ body.maintenance {
 
       .selectize-input {
         width: 100%;
-        height: 38px;
         min-height: 38px;
         padding: 8px 28px 6px 2px;
         border: 0;
@@ -2315,12 +2321,14 @@ body.maintenance {
       }
     }
 
-    input[type="submit"] {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      opacity: 0;
-      pointer-events: none;
+    #search-results-status {
+      overflow-wrap: anywhere;
+    }
+
+    .selectize-input .item,
+    .selectize-dropdown .option {
+      max-width: 100%;
+      overflow-wrap: anywhere;
     }
   }
 

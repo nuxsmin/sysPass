@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {createRequire} from "node:module";
 import test from "node:test";
 import {bindControls} from "../../public/js/views/search-controls.mjs";
+import {setupSearch} from "../../public/js/views/account-search.mjs";
 
 globalThis.sysPass = {};
 globalThis.jQuery = undefined;
@@ -502,12 +503,12 @@ function createFakeDom() {
             return this.trigger("submit");
         }
 
-        trigger(evName) {
+        trigger(evName, event = {}) {
             this.elements.forEach((el) => {
                 const list = el.listeners[evName] || [];
                 list.forEach(({handler, delegateSelector}) => {
                     if (!delegateSelector) {
-                        handler.call(el, {preventDefault: () => {}});
+                        handler.call(el, {preventDefault: () => {}, ...event});
                     }
                 });
             });
@@ -1360,7 +1361,7 @@ test("search controls syncs #rpp readout, #btn-favorite state, button.show-filte
     assert.equal(sortCalls.length, 1);
 
     dom.$fn(createBtn).trigger("click");
-    assert.deepEqual(contentCalls, [{opts: {r: "account/create"}, view: "account"}]);
+    assert.deepEqual(contentCalls, [{opts: {r: "account/create"}, view: undefined}]);
 });
 
 test("favorite confirmation updates the same account after search replaces its button", function () {
@@ -1524,6 +1525,195 @@ test("LDAP results display directory values and icons as text", function () {
     assert.equal(label.children[1].textContent, value);
 });
 
+function searchFixture() {
+    const {dom} = setupThemeEnv();
+    const root = new dom.FakeElement("div");
+    const add = (tag, id, attrs = {}) => root.appendChild(new dom.FakeElement(tag, {id, ...attrs}));
+    const form = add("form", "frmSearch", {"data-action-route": "account/search"});
+    const search = form.appendChild(new dom.FakeElement("input", {id: "search"}));
+    const doc = root.ownerDocument = {activeElement: search, body: dom.root};
+    const focusable = node => {
+        node.focus = () => { doc.activeElement = node; };
+        return node;
+    };
+    focusable(search);
+    const start = form.appendChild(new dom.FakeElement("input", {name: "start", value: "9"}));
+    const status = add("p", "search-results-status", {"data-loading": "Searching"});
+    const retry = add("button", "search-retry", {hidden: ""});
+    focusable(retry);
+    Object.defineProperty(retry, "hidden", {get: () => retry.getAttribute("hidden") !== undefined});
+    const results = add("div", "res-content");
+    results.contains = node => results.queryAll("*").includes(node);
+    results.querySelector = selector => results.queryAll(selector)[0];
+    const control = (id, section = "search-header") => {
+        const group = new dom.FakeElement("div", {id: section});
+        group.querySelector = selector => group.queryAll(selector)[0];
+        focusable(group.appendChild(new dom.FakeElement("button", {id})));
+        return group;
+    };
+    results.appendChild(new dom.FakeElement("span"));
+    results.append = (...nodes) => nodes.forEach(node => results.appendChild(node));
+    root.querySelectorAll = results.querySelectorAll = () => [];
+    dom.JQ.prototype.serialize = () => "search=example&tags[]=3&start=" + start.value;
+    dom.JQ.prototype.first = function () { return new dom.JQ(this[0]); };
+    componentHandler.upgradeElements = componentHandler.downgradeElements = () => {};
+    sysPassApp.actions.account.clearReveal = () => {};
+    sysPassApp.triggers = {views: {common() {}}};
+    sysPassApp.util.getUrl = (base, {r}) => base + "?r=" + r;
+    sysPassApp.sk = {get: () => ""};
+    sysPassApp.config.LANG[1] = "Request failed";
+    sysPassApp.msg = {out() { assert.fail("Unexpected toast"); }};
+    const calls = [];
+    sysPassApp.requests = {
+        getRequestOpts: () => ({useLoading: true}),
+        getActionCall(opts, apply, fail) {
+            const callbacks = [];
+            const call = {opts, apply, fail, settle: () => callbacks.forEach(fn => fn())};
+            calls.push(call);
+            return {always(fn) { callbacks.push(fn); }};
+        }
+    };
+    const mount = (replacement = []) => setupSearch(root, html => {
+        const summary = new dom.FakeElement("p", {class: "sp-search-empty__summary"});
+        summary.textContent = html;
+        return {id: "res-content", childNodes: [...replacement, summary]};
+    });
+    const submit = () => {
+        dom.$fn(form).trigger("submit");
+        return calls.at(-1);
+    };
+    return {mount, submit, results, status, retry, calls, start, doc, search, control, dom, form};
+}
+
+test("closing a single filter recovers Selectize blur without reopening its list", () => {
+    const {mount, dom, form, doc, search} = searchFixture();
+    const client = form.appendChild(new dom.FakeElement("select", {id: "client"}));
+    const input = new dom.FakeElement("input");
+    const settings = {openOnFocus: true};
+    input.focus = () => {
+        assert.equal(settings.openOnFocus, false);
+        doc.activeElement = input;
+    };
+    client.selectize = {$control_input: $(input), settings};
+    mount();
+    for (const key of ["Enter", "Escape"]) {
+        doc.activeElement = doc.body;
+        $(input).trigger("keydown", {key});
+        assert.ok(doc.activeElement === input);
+        assert.equal(settings.openOnFocus, true);
+    }
+    search.focus();
+    $(input).trigger("keydown", {key: "Enter"});
+    assert.ok(doc.activeElement === search);
+});
+
+test("search retains the focused sort or pager in its own region unless focus has moved", t => {
+    globalThis.CSS = {escape: id => id};
+    t.after(() => delete globalThis.CSS);
+    const {mount, submit, results, doc, search, control} = searchFixture();
+    const sort = control("btn-order-1");
+    const top = control("btn-pager-next", "search-pager-top");
+    const bottom = control("btn-pager-next", "search-pager-bottom");
+    const next = [sort, top, bottom];
+    mount(next);
+    const update = () => submit().apply({status: 0, data: {html: "Showing 2 accounts"}});
+    results.appendChild(control("btn-order-1")).children[0].focus();
+    update();
+    assert.ok(doc.activeElement === sort.children[0]);
+    bottom.children[0].focus();
+    const newBottom = control("btn-pager-next", "search-pager-bottom");
+    next[2] = newBottom;
+    update();
+    assert.ok(doc.activeElement === newBottom.children[0]);
+    const last = control("btn-pager-prev", "search-pager-bottom");
+    next[2] = last;
+    update();
+    assert.ok(doc.activeElement === last.children[0]);
+    const pending = submit();
+    assert.equal(pending.opts.preserveFocus, true);
+    search.focus();
+    pending.apply({status: 0, data: {html: "Showing 2 accounts"}});
+    assert.ok(doc.activeElement === search);
+});
+
+test("failure replaces a focused result with retry and retry returns focus to search", () => {
+    const {mount, submit, results, doc, search, control, retry} = searchFixture();
+    mount();
+    results.appendChild(control("btn-order-1")).children[0].focus();
+    submit().fail();
+    assert.ok(doc.activeElement === retry);
+    $(retry).trigger("click");
+    assert.ok(doc.activeElement === search);
+    submit().fail();
+    assert.ok(doc.activeElement === search);
+});
+
+test("search feedback stays local through supersession, cancellation and remount", () => {
+    const {mount, submit, results, status, retry} = searchFixture();
+    const dispose = mount();
+    const old = submit();
+    assert.equal(old.opts.useLoading, false);
+    assert.equal(results.getAttribute("aria-busy"), "true");
+    assert.equal(status.textContent, "Searching");
+    const cancelled = submit();
+    old.fail();
+    old.settle();
+    assert.equal(status.textContent, "Searching");
+    cancelled.settle(); // Aborted by the transport, with neither application callback.
+    cancelled.apply({status: 0, data: {html: "late cancellation"}});
+    cancelled.fail();
+    assert.equal(results.getAttribute("aria-busy"), undefined);
+    assert.equal(status.textContent, "");
+    assert.equal(retry.hidden, true);
+    const pending = submit();
+    dispose();
+    assert.equal(results.getAttribute("aria-busy"), undefined);
+    assert.equal(status.textContent, "");
+    mount();
+    const current = submit();
+    pending.apply({status: 0, data: {html: "late"}});
+    pending.fail();
+    pending.settle();
+    assert.equal(status.textContent, "Searching");
+    assert.equal(results.getAttribute("aria-busy"), "true");
+    current.apply({status: 0, data: {html: "Showing 0 accounts"}});
+    current.settle();
+    assert.equal(results.getAttribute("aria-busy"), undefined);
+    assert.equal(results.children[0].textContent, "Showing 0 accounts");
+    assert.equal(status.textContent, "Showing 0 accounts");
+    assert.equal(retry.hidden, true);
+});
+
+test("search feedback replaces previous rows with an inline failure and retries the same page", () => {
+    const {mount, submit, results, status, retry, calls, start} = searchFixture();
+    mount();
+    const http = submit();
+    http.fail();
+    http.settle();
+    assert.equal(results.children.length, 0);
+    assert.equal(results.getAttribute("aria-busy"), undefined);
+    assert.equal(status.textContent, "Request failed");
+    assert.equal(status.classes.has("sp-sr-only"), false);
+    assert.equal(retry.hidden, false);
+    start.value = "6";
+    $(retry).trigger("click");
+    assert.equal(retry.hidden, true);
+    assert.equal(calls[1].opts.data, "search=example&tags[]=3&start=6");
+    calls[1].apply({status: 1, description: "<b>Denied</b>", data: {html: "ignored"}});
+    calls[1].settle();
+    assert.equal(status.textContent, "<b>Denied</b>");
+    assert.equal(results.getAttribute("aria-busy"), undefined);
+    assert.equal(results.children.length, 0);
+    assert.equal(retry.hidden, false);
+    $(retry).trigger("click");
+    assert.equal(calls[2].opts.data, calls[1].opts.data);
+    calls[2].apply({status: 0, data: {html: "Showing 0 accounts"}});
+    calls[2].settle();
+    assert.equal(status.textContent, "Showing 0 accounts");
+    assert.equal(status.classes.has("sp-sr-only"), true);
+    assert.equal(retry.hidden, true);
+});
+
 test("prebuilt search binder validates roots and disposes before replacement", function () {
     const {dom} = setupThemeEnv();
     const {mount, unmount, install} = sysPass.viewBinders;
@@ -1544,6 +1734,8 @@ test("prebuilt search binder validates roots and disposes before replacement", f
     const label = form.appendChild(new dom.FakeElement("label", {class: "mdl-switch is-checked"}));
     label.MaterialSwitch = {off() { this.disabledByReset = true; }};
     const results = root.appendChild(new dom.FakeElement("div", {id: "res-content"}));
+    root.ownerDocument = {activeElement: form};
+    results.contains = () => false;
     const status = root.appendChild(new dom.FakeElement("p", {id: "search-results-status"}));
     root.querySelector = selector => root.queryAll(selector)[0];
     root.querySelectorAll = selector => root.queryAll(selector);

@@ -3,13 +3,14 @@
 import {disposeForm} from "./widgets.mjs";
 import {setupSearch} from "./account-search.mjs";
 import {setupAccountView} from "./account-view.mjs";
+import {setupAccountForm} from "./account-form.mjs";
 
 const accountForm = action => '#frmAccount[data-onsubmit="account/save"][data-action-route="' + action + '"]';
 const registry = new Map([
     ["account-search", [setupSearch, '#frmSearch[data-onsubmit="account/search"][data-action-route="account/search"]']],
     ["account-view", [setupAccountView, accountForm("")]],
-    ["account-create", [setupAccountView, accountForm("account/saveCreate") + '[data-item-id=""]']],
-    ["account-edit", [setupAccountView, accountForm("account/saveEdit")]],
+    ["account-create", [setupAccountForm, accountForm("account/saveCreate") + '[data-item-id=""]']],
+    ["account-edit", [setupAccountForm, accountForm("account/saveEdit")]],
     ["account-copy", [setupAccountView, accountForm("account/saveCopy")]],
     ["account-delete", [setupAccountView, accountForm("account/saveDelete")]],
     ["account-edit-pass", [setupAccountView, '#frmEditPass[data-onsubmit="account/save"][data-action-route="account/saveEditPass"]']],
@@ -48,6 +49,10 @@ function valid(root, expected) {
     if (!registry.has(expected) || root?.dataset.spView !== expected || root.querySelector("[data-sp-view]")) {
         return false;
     }
+    if (expected === "account-create" || expected === "account-edit") {
+        if (!root.querySelector("[data-account-feedback]") || !root.querySelector("[data-open-saved]")
+            || !root.querySelector('button[type="submit"][form="frmAccount"]')) return false;
+    }
     const [, selector] = registry.get(expected);
     return root.querySelectorAll(selector).length === 1
         && (expected !== "account-search" || root.querySelector("#res-content"));
@@ -69,6 +74,7 @@ function unmount(content) {
     if (!dispose) return;
     mounted.delete(root);
     delete root.dataset.spMounted;
+    sysPassApp.cancelPasswordCopies?.();
     dispose();
 }
 

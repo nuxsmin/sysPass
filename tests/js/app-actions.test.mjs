@@ -6,6 +6,7 @@ import {readFileSync} from "node:fs";
 import {Script} from "node:vm";
 import test from "node:test";
 import {searchActions} from "../../public/js/views/account-search.mjs";
+import {setupAccountView} from "../../public/js/views/account-view.mjs";
 
 globalThis.sysPass = {};
 
@@ -150,6 +151,7 @@ function setup(options) {
         };
     }
     const listAccountFiles = makeElement({"action-route": "accountFile/list", "item-id": 10, "delete": 1});
+    listAccountFiles[0] = Object.assign(new EventTarget(), {isConnected: true, querySelectorAll: () => []});
     const badge = makeElement({"color-class": "danger"});
     const tooltip = makeElement();
     const elements = Object.assign({
@@ -236,6 +238,7 @@ function setup(options) {
                     opts: opts,
                     callback: callback,
                     callbackError: callbackError,
+                    xhr: promise,
                     resolve: resolveFn,
                     reject: rejectFn
                 });
@@ -276,8 +279,10 @@ function setup(options) {
 
     return {
         actions: globalThis.sysPass.Actions(log),
-        search: searchActions(elements["#frmSearch"], sysPassApp.requests.getActionCall,
-            html => resContent.empty().html(html)),
+        search: searchActions(elements["#frmSearch"], sysPassApp.requests.getActionCall, {
+            loading() {}, cancel() {}, fail: sysPassApp.msg.out,
+            render: html => resContent.empty().html(html)
+        }),
         activeTab,
         badge: badge,
         content: contentEl,
@@ -328,6 +333,215 @@ for (const [area, key, label] of [["eventlog", 20, "Clear event log"], ["track",
         assert.ok(record.calls[0].opts.url.endsWith("?r=" + area + "/clear"));
     });
 }
+
+for (const [destination, route, selected] of [
+    ["tags", "items/tags", ["2", "1"]],
+    ["client_id", "items/clients", "2"],
+    ["category_id", "items/categories", "1"]
+]) {
+    test(`inline ${route} refresh loads options and silently restores the selection`, () => {
+        const options = [{id: 1, name: "One"}, {id: 2, name: "Two"}, {id: 3, name: "New"}];
+        for (const response of [options, {status: 0, data: options}]) {
+            const events = [];
+            const selectize = {
+                getValue: () => selected,
+                clearOptions() { events.push("clear"); },
+                load(loadOptions) { loadOptions(items => events.push(items)); },
+                setValue(value, silent) { events.push([value, silent]); }
+            };
+            const {actions, record} = setup({elements: {["#" + destination]: [{selectize}]}});
+            actions.items.update(makeElement({"item-dst": destination, "item-route": route}));
+            const [call] = record.calls;
+            assert.equal(call.opts.method, "get");
+            assert.equal(record.getUrlCalls[0].data.r, route);
+            call.callback(response);
+            assert.deepEqual(events, ["clear", options, [selected, true]]);
+        }
+    });
+}
+
+test("inline tag refresh leaves the selection intact when no options are returned", () => {
+    const events = [];
+    const selectize = {
+        clearOptions() { events.push("clear"); },
+        load(loadOptions) { loadOptions(items => events.push(items)); }
+    };
+    const {actions, record} = setup({elements: {"#tags": [{selectize}]}});
+    actions.items.update(makeElement({"item-dst": "tags", "item-route": "items/tags"}));
+    record.calls[0].callback({status: 1, description: "Unavailable"});
+    assert.deepEqual(events, [undefined]);
+});
+
+test("account reveal rejects obsolete replies, clears the dialog and restores keyboard focus", t => {
+    const {actions, record} = setup();
+    let focused = 0, aborted = 0, closed = 0;
+    const trigger = {isConnected: true, focus() { ++focused; }};
+    const control = makeElement({"action-route": "account/viewPass", "item-id": 42});
+    control[0] = trigger;
+    control.closest = () => makeElement();
+    const timers = new Map();
+    t.mock.method(globalThis, "setTimeout", (fn, delay) => { timers.set(delay, fn); return delay; });
+    t.mock.method(globalThis, "clearTimeout", key => timers.delete(key));
+    actions.account.viewPass(control);
+    const first = record.calls[0];
+    first.xhr.abort = () => ++aborted;
+    actions.account.viewPass(control);
+    assert.equal(aborted, 1);
+    assert.equal(first.opts.isCurrent(), false);
+    const second = record.calls[1];
+    second.xhr.abort = () => {};
+    second.callback({status: 0, data: {}});
+    assert.equal(record.errors.length, 1);
+    let dialog;
+    const box = makeElement();
+    box[0] = {querySelectorAll: () => [], matches: selector => selector.includes(".sp-account-password-reveal")};
+    globalThis.componentHandler = {downgradeElements() {}, upgradeElements() {}};
+    $.parseHTML = () => [box[0]];
+    const jquery = globalThis.$;
+    globalThis.$ = Object.assign(value => value === box[0] ? box : jquery(value), jquery);
+    $.magnificPopup.open = options => { dialog = options; };
+    $.magnificPopup.close = () => { ++closed; dialog.callbacks.close(); };
+    actions.account.viewPass(control);
+    const last = record.calls.at(-1);
+    last.xhr.abort = () => {};
+    last.callback({status: 0, data: {html: '<div id="box-popup" class="sp-account-password-reveal"></div>'}});
+    assert.equal(timers.has(30000), true);
+    $.magnificPopup.close();
+    assert.equal(box.emptied, true);
+    assert.equal(timers.has(30000), false);
+    timers.get(0)();
+    assert.equal(focused, 1);
+    actions.account.clearReveal();
+    assert.equal(closed, 1);
+
+    // Departure closes an open reveal without restoring focus on the old screen.
+    box.emptied = false;
+    actions.account.viewPass(control);
+    record.calls.at(-1).callback({status: 0, data: {html: '<div id="box-popup" class="sp-account-password-reveal"></div>'}});
+    actions.account.clearReveal();
+    assert.equal(closed, 2);
+    assert.equal(box.emptied, true);
+    assert.equal(timers.size, 0);
+});
+
+test("account detail mounts once, retries a failed list and cancels work on replacement", async () => {
+    const {actions, record, listAccountFiles: files} = setup();
+    sysPassApp.actions = actions;
+    await import("../../public/js/views/index.mjs");
+    const {mount, install, unmount} = sysPass.viewBinders;
+    let upgrades = 0, destroyed = 0;
+    globalThis.componentHandler = {upgradeElements() { ++upgrades; }, downgradeElements() {}};
+    files.length = 1;
+    files[0].focus = () => { document.activeElement = files[0]; };
+    const retry = new EventTarget();
+    retry.hidden = true;
+    let menuFocus = 0;
+    const menu = new EventTarget();
+    menu.focus = () => ++menuFocus;
+    menu.closest = selector => selector.includes(".clip-pass-button") ? menu : null;
+    const detail = () => ({
+        isConnected: true,
+        dataset: {spView: "account-view"},
+        querySelector: () => null,
+        querySelectorAll(selector) {
+            if (selector.startsWith("#frmAccount")) return [{}];
+            if (selector === "select") return [{selectize: {destroy() { ++destroyed; }}}];
+            return [];
+        },
+        find: selector => selector === "#actions-menu-account" ? [menu]
+            : selector === ".item-actions .mdl-menu" ? [menu]
+            : selector === "#list-account-files" ? files
+            : selector === "#retry-account-files" ? [retry] : {off() {}, bootstrapMaterialDatePicker() {}}
+    });
+    const root = detail();
+    const content = {
+        children: [root], childNodes: [root], firstElementChild: root,
+        empty() {}, appendChild(next) { this.firstElementChild = next; }
+    };
+    assert.ok(mount(content, "account-view"));
+    assert.ok(mount(content, "account-view"));
+    assert.equal(record.calls.length, 1);
+    menu.dispatchEvent(new Event("click"));
+    assert.equal(menuFocus, 1);
+    const first = record.calls[0];
+    first.callbackError();
+    first.resolve();
+    await first.xhr;
+    assert.equal(retry.hidden, false);
+    document.activeElement = retry;
+    retry.dispatchEvent(new Event("click"));
+    retry.dispatchEvent(new Event("click"));
+    assert.equal(record.calls.length, 2);
+    const second = record.calls[1];
+    second.callback('<div id="files-wrap"></div>');
+    second.resolve();
+    await second.xhr;
+    assert.equal(retry.hidden, true);
+    assert.equal(document.activeElement, files[0]);
+    assert.ok(install(content, detail(), "account-view"));
+    assert.equal(upgrades, 2);
+    assert.equal(record.calls.length, 3);
+    const last = record.calls[2];
+    let aborts = 0;
+    last.xhr.abort = () => ++aborts;
+    unmount(content);
+    unmount(content);
+    assert.equal(last.opts.isCurrent(), false);
+    retry.dispatchEvent(new Event("click"));
+    assert.equal(record.calls.length, 3);
+    assert.equal(aborts, 1);
+    assert.equal(destroyed, 2);
+    menu.dispatchEvent(new Event("click"));
+    assert.equal(menuFocus, 1);
+});
+
+test("parent selection synchronizes both password fields after loading, unlinking and relinking", async t => {
+    const {actions, record} = setup();
+    const {componentHandler} = globalThis;
+    t.after(() => { globalThis.componentHandler = componentHandler; });
+    globalThis.componentHandler = {upgradeElements() {}, downgradeElements() {}};
+    sysPassApp.actions = actions;
+    let resets = 0;
+    sysPassApp.triggers.updateFormHash = () => ++resets;
+    const parent = makeElement({"action-route": "items/accountsUser", "selected-id": 42});
+    parent.length = 1;
+    parent.on = (event, handler) => { parent[event] = handler; };
+    parent.off = event => { delete parent[event]; };
+    parent[0] = {form: {dataset: {hash: "initial"}, serialize: () => "name=edited"}, selectize: {
+        clearOptions() {},
+        load(loadOptions) { loadOptions(items => { this.options = items; }); },
+        setValue(id) { parent.val(String(this.options.find(item => item.id === id).id)); }
+    }};
+    const passwords = [{}, {}];
+    const root = {
+        isConnected: true,
+        querySelectorAll: () => [],
+        find(selector) {
+            if (selector === "#parent_account_id") return parent;
+            if (selector === 'input[name="password"], input[name="password_repeat"]') {
+                return {prop: props => passwords.forEach(field => Object.assign(field, props))};
+            }
+            return {bootstrapMaterialDatePicker() {}};
+        }
+    };
+    const unmount = setupAccountView(root);
+    const [call] = record.calls;
+    call.callback({status: 0, data: [{id: 42, name: "Parent"}]});
+    await call.resolve();
+    assert.equal(resets, 0, "loading parent options cannot mark an intervening edit as saved");
+    const linked = {disabled: true, required: false};
+    const standalone = {disabled: false, required: true};
+    // Disabled controls are excluded from native validation, so check both properties directly.
+    assert.deepEqual(passwords, [linked, linked]);
+    parent.val("");
+    parent.change();
+    assert.deepEqual(passwords, [standalone, standalone]);
+    parent.val("42");
+    parent.change();
+    assert.deepEqual(passwords, [linked, linked]);
+    unmount();
+    assert.equal(parent.change, undefined);
+});
 
 test("processed recovery requests replace the form with one accessible confirmation", function () {
     for (const [status, delayedFocus] of [[0, "submit"], [1, "initialReturn"], [2, "footer"]]) {
@@ -409,6 +623,7 @@ test("Details password copy uses the selected account or its linked parent", fun
         const control = makeElement({"action-route": "account/copyPass", "parent-id": parentId, "item-id": 5});
         context.actions.account.copyPass(control);
         assert.equal(context.record.calls.at(-1).opts.url, "/index.php?r=account/copyPass/" + expectedId);
+        assert.notEqual(context.record.calls.at(-1).opts.async, false);
     }
 });
 
@@ -421,7 +636,7 @@ test("history password copy uses the shared copy action without a recursive hand
     assert.equal(context.record.calls.length, 1);
     assert.equal(context.record.calls[0].opts.url, "/index.php?r=account/copyPassHistory/5");
     assert.equal(context.record.calls[0].opts.method, "get");
-    assert.equal(context.record.calls[0].opts.async, false);
+    assert.notEqual(context.record.calls[0].opts.async, false);
 });
 
 test("in-shell navigation dispatches only the corresponding Fragment and keeps the Page route", () => {
@@ -570,6 +785,19 @@ test("only the latest account search or sort can render results or report errors
 
     assert.deepEqual(resContent.htmlValues, ["filtered"]);
     assert.deepEqual(record.out, []);
+});
+
+test("a superseding search invalidates the previous read before abort and ignores its late success", () => {
+    const {search, record, resContent} = setup();
+    const aborted = [];
+    search.search();
+    const first = record.calls[0];
+    first.xhr.abort = () => aborted.push(first.opts.isCurrent());
+    search.search();
+    record.calls[1].callback({status: 0, data: {html: "latest"}});
+    first.callback({status: 0, data: {html: "old"}});
+    assert.deepEqual(aborted, [false]);
+    assert.deepEqual(resContent.htmlValues, ["latest"]);
 });
 
 test("pending favorite writes block only the same item until success or failure settles", async function () {
@@ -1362,7 +1590,7 @@ test("file.download updates the adjacent status and clears the busy control on c
     let finish;
     globalThis.sysPassApp.config.LANG[79] = "Downloading file";
     globalThis.sysPassApp.config.LANG[80] = "Download started";
-    const status = {0: {}, text: (message) => events.push(message)};
+    const status = {0: {isConnected: true}, text: (message) => events.push(message)};
     control.next = (selector) => {
         assert.equal(selector, "[data-file-download-status]");
         return status;
@@ -1400,11 +1628,72 @@ test("file.download updates the adjacent status and clears the busy control on c
     await pending;
     timeouts.mock.calls[2].result.callback();
     assert.deepEqual(events.slice(-2), ["Download started", ""]);
+
+    const active = actions.file.download(control);
+    finish(true);
+    await active;
+    actions.file.clearDownloadTimers({querySelectorAll: () => [status[0]]});
+    assert.equal(cancelled.mock.calls.at(-1).arguments[0], timeouts.mock.calls[3].result);
+
+    const late = actions.file.download(control);
+    status[0].isConnected = false;
+    finish(true);
+    await late;
+    assert.equal(timeouts.mock.callCount(), 4);
 });
 
-test("file.delete dispatches delete on confirm and reloads #list-account-files only on status 0", function () {
-    const context = setup();
+function deleteControl(list) {
     const control = makeElement({"action-route": "accountFile/delete", "item-id": 77});
+    control.closest = selector => {
+        assert.equal(selector, "#list-account-files");
+        return list;
+    };
+    return control;
+}
+
+test("file.delete refreshes only the originating mounted list and supersedes its pending read", async t => {
+    const {setupAccountView} = await import("../../public/js/views/account-view.mjs");
+    const {actions, record, listAccountFiles: files} = setup();
+    sysPassApp.actions = actions;
+    const {componentHandler} = globalThis;
+    t.after(() => { globalThis.componentHandler = componentHandler; });
+    globalThis.componentHandler = {upgradeElements() {}, downgradeElements() {}};
+    files.length = 1;
+    const root = {
+        isConnected: true,
+        querySelectorAll: () => [],
+        find: selector => selector === "#list-account-files" ? files : {off() {}, bootstrapMaterialDatePicker() {}}
+    };
+    const dispose = setupAccountView(root);
+    const aborted = [];
+    record.calls[0].xhr.abort = () => { aborted.push(0); record.calls[0].resolve(); };
+    actions.file.delete(deleteControl(files));
+    record.dialogs[0].positive.onClick();
+    record.calls[1].callback({status: 0});
+    assert.equal(record.calls.length, 3);
+    assert.deepEqual(aborted, [0]);
+    await record.calls[0].xhr;
+    assert.equal(record.calls[0].opts.isCurrent(), false);
+    const refresh = record.calls[2];
+    assert.equal(refresh.opts.url, "/index.php?r=accountFile/list/10");
+    assert.equal(refresh.opts.method, "get");
+    assert.equal(refresh.opts.type, "html");
+    refresh.xhr.abort = () => aborted.push(2);
+    actions.file.delete(deleteControl(files));
+    record.dialogs[1].positive.onClick();
+    dispose();
+    assert.equal(refresh.opts.isCurrent(), false);
+    assert.deepEqual(aborted, [0, 2]);
+    files[0].isConnected = false;
+    assert.equal(record.calls[3].opts.isCurrent(), false);
+    files.dataMap["item-id"] = 11;
+    record.calls[3].callback({status: 0});
+    assert.equal(record.calls.length, 4);
+});
+
+test("file.delete waits for confirmation and reports success", function () {
+    const context = setup();
+    const control = deleteControl(context.listAccountFiles);
 
     context.actions.file.delete(control);
     assert.equal(context.record.dialogs.length, 1);
@@ -1418,16 +1707,13 @@ test("file.delete dispatches delete on confirm and reloads #list-account-files o
     context.record.calls[0].callback({status: 0, description: "File deleted", data: null});
     assert.equal(context.record.out.length, 1);
     assert.equal(context.record.out[0].description, "File deleted");
-    assert.equal(context.record.calls.length, 2);
-    assert.equal(context.record.calls[1].opts.method, "get");
-    assert.equal(context.record.calls[1].opts.type, "html");
-    assert.equal(context.record.calls[1].opts.url, "/index.php?r=accountFile/list/10");
+    assert.equal(context.record.calls.length, 1);
 });
 
 test("file.delete passes ERROR and WARNING to msg.out without reloading #list-account-files", function () {
     for (const status of [1, 2]) {
         const context = setup();
-        const control = makeElement({"action-route": "accountFile/delete", "item-id": 77});
+        const control = deleteControl(context.listAccountFiles);
 
         context.actions.file.delete(control);
         context.record.dialogs[0].positive.onClick();
@@ -1442,7 +1728,7 @@ test("file.delete passes ERROR and WARNING to msg.out without reloading #list-ac
 
 test("file.delete cancel reports cancellation without dispatching a request", function () {
     const context = setup();
-    const control = makeElement({"action-route": "accountFile/delete", "item-id": 77});
+    const control = deleteControl(context.listAccountFiles);
 
     context.actions.file.delete(control);
     context.record.dialogs[0].negative.onClick({preventDefault: function () {}});
@@ -3500,4 +3786,17 @@ test("the scheduled Preferences reload leaves a newer edit in place", async func
     reloads[0]();
 
     assert.deepEqual(redirects, []);
+});
+
+test("late inline selector refresh belongs only to its original form", () => {
+    const trigger = makeElement({"item-dst": "tags", "item-route": "items/tags"});
+    trigger[0] = {isConnected: true};
+    const select = {isConnected: true, selectize: {load(request) { request(() => {}); }}};
+    const {actions, record} = setup({elements: {"#tags": [select]}});
+    actions.items.update(trigger);
+    const [call] = record.calls;
+    select.isConnected = trigger[0].isConnected = false;
+    assert.equal(call.opts.isCurrent?.(), false);
+    actions.items.update(trigger);
+    assert.equal(record.calls.length, 1);
 });
