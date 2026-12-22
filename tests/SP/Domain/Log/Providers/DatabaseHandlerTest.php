@@ -149,6 +149,12 @@ class DatabaseHandlerTest extends UnitaryTestCase
         yield 'Web account create or copy client' => [true, 'create.account', 'Client', true];
         yield 'Web account edit' => [true, 'edit.account', 'Account', true];
         yield 'Web account edit client' => [true, 'edit.account', 'Client', true];
+        yield 'Web account delete' => [true, 'delete.account', 'Account', true];
+        yield 'Web account delete client' => [true, 'delete.account', 'Client', true];
+        yield 'Web account delete other detail' => [true, 'delete.account', 'Name', false];
+        yield 'Web account delete selection' => [true, 'delete.account.selection', 'Account', false];
+        yield 'API account delete name' => [false, 'delete.account', 'Name', false];
+        yield 'API account delete client' => [false, 'delete.account', 'Client', false];
         yield 'Web account other detail' => [true, 'create.account', 'Name', false];
         yield 'Web account restore' => [true, 'edit.account.restore', 'Account', false];
         yield 'Web account bulk edit' => [true, 'edit.account.bulk', 'Client', false];
@@ -216,32 +222,55 @@ class DatabaseHandlerTest extends UnitaryTestCase
         self::assertSame($original, $formatter->composeText($message));
     }
 
-    #[Test]
-    public function accountAuditChecksEachStoredNameIndependently(): void
+    public static function mixedAccountNames(): iterable
     {
+        yield 'edit with legacy client' => [
+            'edit.account',
+            'Account updated',
+            'Resaved &amp;amp; &amp;lt;',
+            'Legacy & Co &lt; &#65;',
+            "Account updated\nAccount: Resaved &amp; &lt;\nClient: Legacy & Co &lt; &#65;",
+        ];
+        yield 'create with legacy account' => [
+            'create.account',
+            'Account created',
+            'Legacy & Co &amp;',
+            'Client &amp; Co',
+            "Account created\nAccount: Legacy & Co &amp;\nClient: Client & Co",
+        ];
+        yield 'delete with legacy account' => [
+            'delete.account',
+            'Account removed',
+            'Legacy & Co &lt;',
+            'Client &amp; Co &amp;amp;',
+            "Account removed\nAccount: Legacy & Co &lt;\nClient: Client & Co &amp;",
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('mixedAccountNames')]
+    public function accountAuditChecksEachStoredNameIndependently(
+        string $action,
+        string $title,
+        string $account,
+        string $client,
+        string $expected
+    ): void {
         $handler = $this->createHandler(new EventMessageFormatter(true));
-        $this->language->expects(self::exactly(2))->method('unsetAppLocales');
-        $this->eventLogService->expects(self::exactly(2))->method('create')
-            ->willReturnCallback(static function (Eventlog $row): int {
-                self::assertSame(match ($row->getAction()) {
-                    'edit.account' => "Account updated\nAccount: Resaved &amp; &lt;\nClient: Legacy & Co &lt; &#65;",
-                    'create.account' => "Account created\nAccount: Legacy & Co &amp;\nClient: Client & Co",
-                }, $row->getDescription());
+        $this->language->expects(self::once())->method('unsetAppLocales');
+        $this->eventLogService->expects(self::once())->method('create')
+            ->willReturnCallback(static function (Eventlog $row) use ($action, $expected): int {
+                self::assertSame($action, $row->getAction());
+                self::assertSame($expected, $row->getDescription());
 
                 return 1;
             });
 
-        $message = EventMessage::build('Account updated')
-            ->addDetail('Account', 'Resaved &amp;amp; &amp;lt;')
-            ->addDetail('Client', 'Legacy & Co &lt; &#65;');
+        $message = EventMessage::build($title)
+            ->addDetail('Account', $account)
+            ->addDetail('Client', $client);
 
-        $handler->update('edit.account', new Event($this, $message));
-
-        $message = EventMessage::build('Account created')
-            ->addDetail('Account', 'Legacy & Co &amp;')
-            ->addDetail('Client', 'Client &amp; Co');
-
-        $handler->update('create.account', new Event($this, $message));
+        $handler->update($action, new Event($this, $message));
     }
 
     public static function throwableEvents(): iterable

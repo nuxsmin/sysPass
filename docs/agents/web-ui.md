@@ -464,8 +464,11 @@ For example, entering `A & B` records `A & B`, while entering `A &amp; B`
 records `A &amp; B`. Keep this conversion out of the grid. Existing rows,
 API events and messages sent through other channels retain their spelling.
 
-Web account creation, Copy (both `create.account`) and `edit.account` read
-the Account and Client names back from storage. For each detail separately,
+Web account creation and Copy (both `create.account`), editing (`edit.account`)
+and single deletion (`delete.account`) read the Account and Client names
+from storage. Both Account and Account Manager read these names before
+deletion. Bulk deletion (`delete.account.selection`) records no names.
+For each detail separately,
 the database formatter reverses one layer only if applying
 `Filter::getString()` again reproduces the entire detail. This preserves
 mixed text such as `A & B &lt;`. The check runs after `EventMessage` strips
