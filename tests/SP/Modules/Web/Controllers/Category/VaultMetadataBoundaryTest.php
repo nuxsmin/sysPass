@@ -61,13 +61,13 @@ use function DI\factory;
 
 /**
  * Boundary & HTTP dispatch characterization tests for Vault Metadata & ItemManager controllers
- * (Category, Client, Tag, CustomField, ItemPreset, ItemManager) plus Notification\DeleteController ACL gap:
+ * (Category, Client, Tag, CustomField, ItemPreset, ItemManager) plus Notification\DeleteController:
  * - Anonymous & incomplete-session rejection across all routes
  * - Real Acl gating (including CUSTOMFIELD_VIEW_PASS checking isAccViewPass without isAdminApp)
  * - Category\DeleteController & Client\DeleteController lacking try/catch -> SPException returns HTTP 500
  * - ClientForm maps the submitted Global checkbox to the Client model
  * - UpdateCustomFieldUseCase calling changeModule() (delete + create) on moduleId change
- * - Notification\DeleteController missing NOTIFICATION_DELETE ACL check (blank ProfileData succeeds)
+ * - Global notification removal is denied to a non-admin with a blank profile
  */
 #[Group('integration')]
 final class VaultMetadataBoundaryTest extends IntegrationTestCase
@@ -367,22 +367,22 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
     }
 
     #[Test]
-    public function notificationDeleteControllerLacksAclCheckAndAllowsBlankProfileUser(): void
+    public function notificationDeleteDeniesGlobalRemovalToNonAdminWithBlankProfile(): void
     {
         $this->sessionUser = $this->makeUserDto(90, false);
         $this->sessionProfile = new ProfileData();
 
         $notificationService = $this->createMock(NotificationService::class);
-        $notificationService->expects(self::once())->method('delete')->with(5);
-        $notificationService->expects(self::never())->method('deleteAdmin');
+        $notificationService->expects(self::never())->method('remove');
+        $notificationService->expects(self::never())->method('dismiss');
 
         $res = $this->dispatchWeb('post', 'notification/delete/5', [], [
             NotificationService::class => $notificationService,
         ]);
 
         $json = json_decode($res['body'], true, 512, JSON_THROW_ON_ERROR);
-        self::assertSame('OK', $json['status'] ?? null);
-        self::assertSame('Notification deleted', $json['description'] ?? null);
+        self::assertSame('ERROR', $json['status'] ?? null);
+        self::assertSame('You don\'t have permission to do this operation', $json['description'] ?? null);
     }
 
     #[Test]
