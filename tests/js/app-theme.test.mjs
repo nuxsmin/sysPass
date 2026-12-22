@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {createRequire} from "node:module";
 import test from "node:test";
 import {bindControls} from "../../public/js/views/search-controls.mjs";
+import {setupSearch} from "../../public/js/views/account-search.mjs";
 
 globalThis.sysPass = {};
 globalThis.jQuery = undefined;
@@ -1522,6 +1523,116 @@ test("LDAP results display directory values and icons as text", function () {
     assert.equal(label.children.length, 2);
     assert.equal(label.children[0].textContent, icon);
     assert.equal(label.children[1].textContent, value);
+});
+
+function searchFixture() {
+    const {dom} = setupThemeEnv();
+    const root = new dom.FakeElement("div");
+    const add = (tag, id, attrs = {}) => root.appendChild(new dom.FakeElement(tag, {id, ...attrs}));
+    const form = add("form", "frmSearch", {"data-action-route": "account/search"});
+    const start = form.appendChild(new dom.FakeElement("input", {name: "start", value: "9"}));
+    const status = add("p", "search-results-status", {"data-loading": "Searching"});
+    const retry = add("button", "search-retry", {hidden: ""});
+    Object.defineProperty(retry, "hidden", {get: () => retry.getAttribute("hidden") !== undefined});
+    const results = add("div", "res-content");
+    results.appendChild(new dom.FakeElement("span"));
+    results.append = node => results.appendChild(node);
+    root.querySelectorAll = results.querySelectorAll = () => [];
+    dom.JQ.prototype.serialize = () => "search=example&tags[]=3&start=" + start.value;
+    dom.JQ.prototype.first = function () { return new dom.JQ(this[0]); };
+    componentHandler.upgradeElements = componentHandler.downgradeElements = () => {};
+    sysPassApp.actions.account.clearReveal = () => {};
+    sysPassApp.triggers = {views: {common() {}}};
+    sysPassApp.util.getUrl = (base, {r}) => base + "?r=" + r;
+    sysPassApp.sk = {get: () => ""};
+    sysPassApp.config.LANG[1] = "Request failed";
+    sysPassApp.msg = {out() { assert.fail("Unexpected toast"); }};
+    const calls = [];
+    sysPassApp.requests = {
+        getRequestOpts: () => ({useLoading: true}),
+        getActionCall(opts, apply, fail) {
+            const callbacks = [];
+            const call = {opts, apply, fail, settle: () => callbacks.forEach(fn => fn())};
+            calls.push(call);
+            return {always(fn) { callbacks.push(fn); }};
+        }
+    };
+    const mount = () => setupSearch(root, html => {
+        const summary = new dom.FakeElement("p", {class: "sp-search-empty__summary"});
+        summary.textContent = html;
+        return {id: "res-content", childNodes: [summary]};
+    });
+    const submit = () => {
+        dom.$fn(form).trigger("submit");
+        return calls.at(-1);
+    };
+    return {mount, submit, results, status, retry, calls, start};
+}
+
+test("search feedback stays local through supersession, cancellation and remount", () => {
+    const {mount, submit, results, status, retry} = searchFixture();
+    const dispose = mount();
+    const old = submit();
+    assert.equal(old.opts.useLoading, false);
+    assert.equal(results.getAttribute("aria-busy"), "true");
+    assert.equal(status.textContent, "Searching");
+    const cancelled = submit();
+    old.fail();
+    old.settle();
+    assert.equal(status.textContent, "Searching");
+    cancelled.settle(); // Aborted by the transport, with neither application callback.
+    cancelled.apply({status: 0, data: {html: "late cancellation"}});
+    cancelled.fail();
+    assert.equal(results.getAttribute("aria-busy"), undefined);
+    assert.equal(status.textContent, "");
+    assert.equal(retry.hidden, true);
+    const pending = submit();
+    dispose();
+    assert.equal(results.getAttribute("aria-busy"), undefined);
+    assert.equal(status.textContent, "");
+    mount();
+    const current = submit();
+    pending.apply({status: 0, data: {html: "late"}});
+    pending.fail();
+    pending.settle();
+    assert.equal(status.textContent, "Searching");
+    assert.equal(results.getAttribute("aria-busy"), "true");
+    current.apply({status: 0, data: {html: "Showing 0 accounts"}});
+    current.settle();
+    assert.equal(results.getAttribute("aria-busy"), undefined);
+    assert.equal(results.children[0].textContent, "Showing 0 accounts");
+    assert.equal(status.textContent, "Showing 0 accounts");
+    assert.equal(retry.hidden, true);
+});
+
+test("search feedback replaces previous rows with an inline failure and retries the same page", () => {
+    const {mount, submit, results, status, retry, calls, start} = searchFixture();
+    mount();
+    const http = submit();
+    http.fail();
+    http.settle();
+    assert.equal(results.children.length, 0);
+    assert.equal(results.getAttribute("aria-busy"), undefined);
+    assert.equal(status.textContent, "Request failed");
+    assert.equal(status.classes.has("sp-sr-only"), false);
+    assert.equal(retry.hidden, false);
+    start.value = "6";
+    $(retry).trigger("click");
+    assert.equal(retry.hidden, true);
+    assert.equal(calls[1].opts.data, "search=example&tags[]=3&start=6");
+    calls[1].apply({status: 1, description: "<b>Denied</b>", data: {html: "ignored"}});
+    calls[1].settle();
+    assert.equal(status.textContent, "<b>Denied</b>");
+    assert.equal(results.getAttribute("aria-busy"), undefined);
+    assert.equal(results.children.length, 0);
+    assert.equal(retry.hidden, false);
+    $(retry).trigger("click");
+    assert.equal(calls[2].opts.data, calls[1].opts.data);
+    calls[2].apply({status: 0, data: {html: "Showing 0 accounts"}});
+    calls[2].settle();
+    assert.equal(status.textContent, "Showing 0 accounts");
+    assert.equal(status.classes.has("sp-sr-only"), true);
+    assert.equal(retry.hidden, true);
 });
 
 test("prebuilt search binder validates roots and disposes before replacement", function () {

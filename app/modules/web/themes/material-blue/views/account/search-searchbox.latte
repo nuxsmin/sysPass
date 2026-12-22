@@ -158,5 +158,7 @@
                value="{$favorites ? 1 : 0}"/>
         <input type="hidden" name="isAjax" value="1">
     </form>
-    <p id="search-results-status" class="sp-sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+    <p id="search-results-status" class="sp-sr-only" role="status" aria-live="polite" aria-atomic="true"
+       data-loading="{=__('Searching')}"></p>
+    <button id="search-retry" type="button" class="sp-btn-secondary" hidden>{=__('Try again')}</button>
 </div>

@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
 import test from "node:test";
+import {searchActions} from "../../public/js/views/account-search.mjs";
 
 globalThis.sysPass = {};
 
@@ -213,6 +214,7 @@ function setupRequests(options) {
         const entry = {config: ajaxConfig};
         record.ajaxCalls.push(entry);
         return {
+            always: function () { return this; },
             done: function () { return this; },
             fail: function () { return this; },
             then: function () { return this; }
@@ -530,6 +532,31 @@ test("getActionCall preserves status normalization, history, and callback execut
 
     assert.equal(jsonReceived.status, 0);
     assert.equal(ctx.record.logoutCalls, 0);
+});
+
+test("search session expiry clears protected content without rendering login markup or retry", t => {
+    const previous = globalThis.sysPassApp;
+    t.after(() => { globalThis.sysPassApp = previous; });
+    for (const expire of [
+        ajax => ajax.success({status: 10}),
+        ajax => ajax.error({status: 200, responseText: '<form id="frmLogin"></form>'}, "parsererror")
+    ]) {
+        const events = [];
+        const content = {replaceChildren() { events.push("clear"); }};
+        const {requests, record, sysPassApp} = setupRequests({content});
+        globalThis.sysPassApp = sysPassApp;
+        sysPassApp.requests = requests;
+        sysPassApp.sk = {get: () => ""};
+        sysPassApp.util.getUrl = () => "/index.php?r=account/search";
+        const form = {find: () => ({val() {}}), data: () => "account/search", serialize: () => ""};
+        searchActions(form, requests.getActionCall, {
+            loading() {}, cancel() {},
+            render: () => events.push("render"), fail: () => events.push("retry")
+        }).search();
+        expire(record.ajaxCalls[0].config);
+        assert.deepEqual(events, ["clear"]);
+        assert.equal(record.logoutCalls, 1);
+    }
 });
 
 test("a revoked session clears the mounted view before forced logout even on a stale Fragment", t => {

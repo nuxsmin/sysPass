@@ -27,7 +27,7 @@ $tokens = json_decode((string)file_get_contents(__DIR__ . '/tokens/tokens.json')
 return [
     'name' => 'Material Blue',
     'creator' => 'nuxsmin',
-    'version' => '3.0.24',
+    'version' => '3.0.25',
     'targetversion' => '3.0.0',
     'themeColors' => [
         'light' => $tokens['themes']['light']['background'],

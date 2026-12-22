@@ -235,6 +235,7 @@ function setup(options) {
                     opts: opts,
                     callback: callback,
                     callbackError: callbackError,
+                    xhr: promise,
                     resolve: resolveFn,
                     reject: rejectFn
                 });
@@ -275,8 +276,10 @@ function setup(options) {
 
     return {
         actions: globalThis.sysPass.Actions(log),
-        search: searchActions(elements["#frmSearch"], sysPassApp.requests.getActionCall,
-            html => resContent.empty().html(html)),
+        search: searchActions(elements["#frmSearch"], sysPassApp.requests.getActionCall, {
+            loading() {}, cancel() {}, fail: sysPassApp.msg.out,
+            render: html => resContent.empty().html(html)
+        }),
         activeTab,
         badge: badge,
         content: contentEl,
@@ -654,6 +657,19 @@ test("only the latest account search or sort can render results or report errors
 
     assert.deepEqual(resContent.htmlValues, ["filtered"]);
     assert.deepEqual(record.out, []);
+});
+
+test("a superseding search invalidates the previous read before abort and ignores its late success", () => {
+    const {search, record, resContent} = setup();
+    const aborted = [];
+    search.search();
+    const first = record.calls[0];
+    first.xhr.abort = () => aborted.push(first.opts.isCurrent());
+    search.search();
+    record.calls[1].callback({status: 0, data: {html: "latest"}});
+    first.callback({status: 0, data: {html: "old"}});
+    assert.deepEqual(aborted, [false]);
+    assert.deepEqual(resContent.htmlValues, ["latest"]);
 });
 
 test("pending favorite writes block only the same item until success or failure settles", async function () {

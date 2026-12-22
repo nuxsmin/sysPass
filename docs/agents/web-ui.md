@@ -295,6 +295,16 @@ restores it. With no Application URL, the redirect uses the validated request
 authority. A public-link visit is recorded only when the HTTPS request reaches
 the public-link handler.
 
+## Account search
+
+Account search announces **Searching** in `#search-results-status` and marks
+`#res-content` busy. Each new search, sort or page request supersedes the
+previous read. Only the current response may replace rows and announce the
+server's result summary. On HTTP or Action failure, clear the old rows and
+show a plain-text error with **Try again**. Retry uses the current form
+including filters, sort and offset. Cancellation clears progress silently.
+Session expiry still follows the shell's sign-in transition.
+
 ## Signed-in account password copy
 
 The [Copy Password handler](../../public/js/app-main.js) uses the same

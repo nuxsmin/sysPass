@@ -1364,6 +1364,8 @@ class AccountTest extends IntegrationTestCase
         self::assertNull($resetBtn->attr('title'));
         self::assertStringContainsString('Clear filters', $resetBtn->text());
         self::assertCount(1, $searchBox->filterXPath('.//p[@id="search-results-status" and @role="status" and @aria-live="polite" and @aria-atomic="true"]'));
+        self::assertNotEmpty($searchBox->filterXPath('.//p[@id="search-results-status"]')->attr('data-loading'));
+        self::assertCount(1, $searchBox->filterXPath('.//button[@id="search-retry" and @type="button" and @hidden]'));
         self::assertCount(1, $crawler->filterXPath('//button[@id="btn-search-create" and @data-route="account/create"]'));
 
         $aclDenyCreate = self::createStub(AclInterface::class);

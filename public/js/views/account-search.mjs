@@ -3,8 +3,9 @@
 import {bindControls} from "./search-controls.mjs";
 import {downgrade} from "./widgets.mjs";
 
-export function searchActions($form, request, render) {
+export function searchActions($form, request, {loading, render, fail, cancel}) {
     let latestSearch = 0;
+    let activeRead;
     const pendingFavorites = new Set();
 
     function search(resetOffset = true) {
@@ -15,17 +16,36 @@ export function searchActions($form, request, render) {
 
         const opts = sysPassApp.requests.getRequestOpts();
         opts.method = "get";
+        opts.useLoading = false;
+        opts.useStructuredErrors = true;
         opts.url = sysPassApp.util.getUrl("/index.php", {r: $form.data("action-route")});
         opts.data = $form.serialize();
         const current = ++latestSearch;
         opts.isCurrent = () => current === latestSearch;
-        request(opts, json => {
+        activeRead?.abort?.();
+        loading();
+        let answered = false;
+        activeRead = request(opts, json => {
             if (!opts.isCurrent()) return;
-            if (json.status !== 0 || typeof json.data?.html !== "string") {
-                sysPassApp.msg.out(json);
+            answered = true;
+            if (json?.status !== 0 || typeof json.data?.html !== "string") {
+                fail(json);
                 return;
             }
             render(json.data.html);
+        }, response => {
+            if (!opts.isCurrent()) return;
+            answered = true;
+            fail(response);
+        });
+        activeRead.always(() => {
+            if (!opts.isCurrent()) return;
+            activeRead = undefined;
+            // The shared request layer skips both callbacks on cancellation.
+            if (!answered) {
+                ++latestSearch;
+                cancel();
+            }
         });
     }
 
@@ -75,6 +95,8 @@ export function setupSearch(root, parse) {
     const $root = $(root);
     const $form = $root.find("#frmSearch");
     const $results = $root.find("#res-content");
+    const $status = $root.find("#search-results-status");
+    const $retry = $root.find("#search-retry");
     const listeners = [];
     const pending = new Set();
     let live = true;
@@ -84,35 +106,58 @@ export function setupSearch(root, parse) {
         listeners.push(() => $target.off(...args));
     }
 
-    function request(opts, apply) {
+    function request(opts, apply, fail) {
         const isCurrent = opts.isCurrent;
         opts.isCurrent = () => live && (!isCurrent || isCurrent());
         const xhr = sysPassApp.requests.getActionCall(opts, response => {
             if (live) apply(response);
-        });
+        }, fail);
         pending.add(xhr);
         xhr.always(() => pending.delete(xhr));
         return xhr;
     }
 
-    function render(html) {
-        const next = parse(html);
-        if (next?.id !== "res-content") {
-            sysPassApp.msg.error(sysPassApp.config.LANG[1]);
-            return;
-        }
+    function loading() {
+        $retry.attr("hidden", "");
+        $results.attr("aria-busy", "true");
+        $status.removeClass("sp-sr-only").text($status.data("loading"));
+    }
+
+    function clearStatus() {
+        $retry.attr("hidden", "");
+        $results.removeAttr("aria-busy");
+        $status.addClass("sp-sr-only").text("");
+    }
+
+    function clearResults() {
         // Keep the delegated container. The existing response already wraps the rows.
         downgrade($results[0]);
         $results.empty();
-        $results[0].append(...next.childNodes);
-        const summary = $results.find(".sp-pager__summary, .sp-search-empty__summary").first().text().trim();
-        if (summary) $root.find("#search-results-status").text(summary);
     }
 
-    const actions = searchActions($form, request, render);
+    function fail(response) {
+        clearResults();
+        $results.removeAttr("aria-busy");
+        const description = response?.description;
+        $status.text(typeof description === "string" && description.trim() ? description : sysPassApp.config.LANG[1]);
+        $retry.removeAttr("hidden");
+    }
+
+    function render(html) {
+        const next = parse(html);
+        if (next?.id !== "res-content") return fail();
+        clearStatus();
+        clearResults();
+        $results[0].append(...next.childNodes);
+        const summary = $results.find(".sp-pager__summary, .sp-search-empty__summary").first().text().trim();
+        $status.text(summary);
+    }
+
+    const actions = searchActions($form, request, {loading, render, fail, cancel: clearStatus});
     sysPassApp.triggers.views.common($root);
     componentHandler.upgradeElements(root);
     bindControls($form, $results, actions, on);
+    on($retry, "click", () => actions.search(false));
     on($form, "submit", event => {
         event.preventDefault();
         actions.search();
@@ -138,6 +183,7 @@ export function setupSearch(root, parse) {
 
     return () => {
         live = false;
+        clearStatus();
         sysPassApp.actions.account.clearReveal();
         for (const off of listeners) off();
         for (const xhr of pending) xhr.abort?.();
