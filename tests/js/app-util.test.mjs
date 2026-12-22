@@ -401,6 +401,20 @@ test("staged fileUpload forwards a structured rejection and keeps a missing resp
     assert.deepEqual(results, [["note.txt", rejection], ["note.txt", undefined]]);
 });
 
+test("fileUpload reports an unreadable reply and permits a fresh selection", () => {
+    const ctx = setupFileUploadTest();
+    ctx.triggerUpload();
+    ctx.calls[0].callback(null);
+    ctx.calls[0].always();
+    assert.deepEqual(ctx.errorMessages, ["There was an error"]);
+    assert.equal(ctx.getDoneCalls(), 0);
+    assert.equal(ctx.dropClasses.has("is-uploading"), false);
+    ctx.triggerUpload();
+    ctx.calls[1].callback({status: 0, description: "File saved"});
+    ctx.calls[1].always();
+    assert.equal(ctx.getDoneCalls(), 1);
+});
+
 test("fileUpload sendFile handles ERROR without running requestDoneAction", function () {
     const ctx = setupFileUploadTest();
     ctx.triggerUpload();

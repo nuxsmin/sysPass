@@ -150,6 +150,15 @@ sysPass.Main = function () {
     /**
      * Inicializar portapapeles
      */
+    const pendingCopies = new Map();
+    function cancelPasswordCopies() {
+        for (const [control, operation] of pendingCopies) {
+            pendingCopies.delete(control);
+            operation.request?.abort?.();
+            operation.reset();
+        }
+    }
+
     const initializeClipboard = function () {
         log.info("initializeClipboard");
 
@@ -166,9 +175,20 @@ sysPass.Main = function () {
             if (icon) {
                 icon.textContent = "hourglass_empty";
             }
+            const operation = {
+                reset: () => {
+                    if (icon) icon.textContent = original;
+                    this.removeAttribute("aria-disabled");
+                    this.removeAttribute("aria-busy");
+                }
+            };
+            pendingCopies.set(this, operation);
+            const current = () => this.isConnected && pendingCopies.get(this) === operation;
             try {
-                const json = await oPublic.actions.account.copyPass($(this));
-                if (!this.isConnected) {
+                operation.request = oPublic.actions.account.copyPass($(this));
+                const json = await operation.request;
+                operation.request = null;
+                if (!current()) {
                     return;
                 }
                 const data = getActionResponseData(json, "accpass");
@@ -186,17 +206,14 @@ sysPass.Main = function () {
                     return;
                 }
                 await api.writeText(data.accpass);
-                msg.ok(oPublic.config.LANG[45]);
+                if (current()) msg.ok(oPublic.config.LANG[45]);
             } catch {
-                if (this.isConnected) {
-                    msg.error(failure);
-                }
+                if (current()) msg.error(failure);
             } finally {
-                if (icon) {
-                    icon.textContent = original;
+                if (pendingCopies.get(this) === operation) {
+                    pendingCopies.delete(this);
+                    operation.reset();
                 }
-                this.removeAttribute("aria-disabled");
-                this.removeAttribute("aria-busy");
             }
         });
 
@@ -213,11 +230,12 @@ sysPass.Main = function () {
                 .copy(this.closest(".sp-account-password-reveal") ? text : text.replace(/[\r\n]+/g, ""))
                 .then(
                     function () {
+                        if (!$target[0]?.isConnected) return;
                         $(".dialog-text").removeClass("dialog-clip-copy");
                         $target.addClass("dialog-clip-copy");
                     },
                     function (err) {
-                        msg.error(oPublic.config.LANG[46]);
+                        if ($target[0]?.isConnected) msg.error(oPublic.config.LANG[46]);
                     }
                 );
         }).on("click", ".clip-pass-icon", function () {
@@ -508,6 +526,7 @@ sysPass.Main = function () {
         sk: sk,
         msg: msg,
         log: log,
+        cancelPasswordCopies,
         encryptFormValue: encryptFormValue,
     };
 

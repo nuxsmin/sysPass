@@ -369,6 +369,129 @@ test("inline tag refresh leaves the selection intact when no options are returne
     assert.deepEqual(events, [undefined]);
 });
 
+test("account reveal rejects obsolete replies, clears the dialog and restores keyboard focus", t => {
+    const {actions, record} = setup();
+    let focused = 0, aborted = 0, closed = 0;
+    const trigger = {isConnected: true, focus() { ++focused; }};
+    const control = makeElement({"action-route": "account/viewPass", "item-id": 42});
+    control[0] = trigger;
+    control.closest = () => makeElement();
+    const timers = new Map();
+    t.mock.method(globalThis, "setTimeout", (fn, delay) => { timers.set(delay, fn); return delay; });
+    t.mock.method(globalThis, "clearTimeout", key => timers.delete(key));
+    actions.account.viewPass(control);
+    const first = record.calls[0];
+    first.xhr.abort = () => ++aborted;
+    actions.account.viewPass(control);
+    assert.equal(aborted, 1);
+    assert.equal(first.opts.isCurrent(), false);
+    const second = record.calls[1];
+    second.xhr.abort = () => {};
+    second.callback({status: 0, data: {}});
+    assert.equal(record.errors.length, 1);
+    let dialog;
+    const box = makeElement();
+    box[0] = {querySelectorAll: () => [], matches: selector => selector.includes(".sp-account-password-reveal")};
+    globalThis.componentHandler = {downgradeElements() {}, upgradeElements() {}};
+    $.parseHTML = () => [box[0]];
+    const jquery = globalThis.$;
+    globalThis.$ = Object.assign(value => value === box[0] ? box : jquery(value), jquery);
+    $.magnificPopup.open = options => { dialog = options; };
+    $.magnificPopup.close = () => { ++closed; dialog.callbacks.close(); };
+    actions.account.viewPass(control);
+    const last = record.calls.at(-1);
+    last.xhr.abort = () => {};
+    last.callback({status: 0, data: {html: '<div id="box-popup" class="sp-account-password-reveal"></div>'}});
+    assert.equal(timers.has(30000), true);
+    $.magnificPopup.close();
+    assert.equal(box.emptied, true);
+    assert.equal(timers.has(30000), false);
+    timers.get(0)();
+    assert.equal(focused, 1);
+    actions.account.clearReveal();
+    assert.equal(closed, 1);
+
+    // Departure closes an open reveal without restoring focus on the old screen.
+    box.emptied = false;
+    actions.account.viewPass(control);
+    record.calls.at(-1).callback({status: 0, data: {html: '<div id="box-popup" class="sp-account-password-reveal"></div>'}});
+    actions.account.clearReveal();
+    assert.equal(closed, 2);
+    assert.equal(box.emptied, true);
+    assert.equal(timers.size, 0);
+});
+
+test("account detail mounts once, retries a failed list and cancels work on replacement", async () => {
+    const {actions, record, listAccountFiles: files} = setup();
+    sysPassApp.actions = actions;
+    await import("../../public/js/views/index.mjs");
+    const {mount, install, unmount} = sysPass.viewBinders;
+    let upgrades = 0, destroyed = 0;
+    globalThis.componentHandler = {upgradeElements() { ++upgrades; }, downgradeElements() {}};
+    files.length = 1;
+    files[0] = {focus() { document.activeElement = this; }};
+    const retry = new EventTarget();
+    retry.hidden = true;
+    let menuFocus = 0;
+    const menu = new EventTarget();
+    menu.focus = () => ++menuFocus;
+    menu.closest = selector => selector.includes(".clip-pass-button") ? menu : null;
+    const detail = () => ({
+        isConnected: true,
+        dataset: {spView: "account-view"},
+        querySelector: () => null,
+        querySelectorAll(selector) {
+            if (selector.startsWith("#frmAccount")) return [{}];
+            if (selector === "select") return [{selectize: {destroy() { ++destroyed; }}}];
+            return [];
+        },
+        find: selector => selector === "#actions-menu-account" ? [menu]
+            : selector === ".item-actions .mdl-menu" ? [menu]
+            : selector === "#list-account-files" ? files
+            : selector === "#retry-account-files" ? [retry] : {off() {}, bootstrapMaterialDatePicker() {}}
+    });
+    const root = detail();
+    const content = {
+        children: [root], childNodes: [root], firstElementChild: root,
+        empty() {}, appendChild(next) { this.firstElementChild = next; }
+    };
+    assert.ok(mount(content, "account-view"));
+    assert.ok(mount(content, "account-view"));
+    assert.equal(record.calls.length, 1);
+    menu.dispatchEvent(new Event("click"));
+    assert.equal(menuFocus, 1);
+    const first = record.calls[0];
+    first.callbackError();
+    first.resolve();
+    await first.xhr;
+    assert.equal(retry.hidden, false);
+    document.activeElement = retry;
+    retry.dispatchEvent(new Event("click"));
+    retry.dispatchEvent(new Event("click"));
+    assert.equal(record.calls.length, 2);
+    const second = record.calls[1];
+    second.callback('<div id="files-wrap"></div>');
+    second.resolve();
+    await second.xhr;
+    assert.equal(retry.hidden, true);
+    assert.equal(document.activeElement, files[0]);
+    assert.ok(install(content, detail(), "account-view"));
+    assert.equal(upgrades, 2);
+    assert.equal(record.calls.length, 3);
+    const last = record.calls[2];
+    let aborts = 0;
+    last.xhr.abort = () => ++aborts;
+    unmount(content);
+    unmount(content);
+    assert.equal(last.opts.isCurrent(), false);
+    retry.dispatchEvent(new Event("click"));
+    assert.equal(record.calls.length, 3);
+    assert.equal(aborts, 1);
+    assert.equal(destroyed, 2);
+    menu.dispatchEvent(new Event("click"));
+    assert.equal(menuFocus, 1);
+});
+
 test("parent selection synchronizes both password fields after loading, unlinking and relinking", async t => {
     const {actions, record} = setup();
     const {componentHandler} = globalThis;

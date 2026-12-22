@@ -1194,6 +1194,8 @@ sysPass.Triggers = function (log) {
         const $body = $("body");
         if (typeof window !== "undefined") {
             $(window).on("pagehide", function () {
+                sysPassApp.cancelPasswordCopies?.();
+                sysPassApp.actions.account.clearReveal();
                 document.querySelectorAll("[data-totp-recovery-codes]").forEach(clearTotpRecovery);
                 closeHelp();
             });

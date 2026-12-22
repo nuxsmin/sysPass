@@ -69,6 +69,7 @@ function unmount(content) {
     if (!dispose) return;
     mounted.delete(root);
     delete root.dataset.spMounted;
+    sysPassApp.cancelPasswordCopies?.();
     dispose();
 }
 

@@ -2985,7 +2985,8 @@ class AccountTest extends IntegrationTestCase
         $crawler = new Crawler($output);
 
         if ($expectsFileList) {
-            self::assertCount(1, $crawler->filterXPath('//div[@id="file-panel"]//div[@id="list-account-files"]'));
+            $this->checkViewPage($output);
+            $this->checkDetailActions($crawler->filterXPath('//*[@id="content"]'));
         }
 
         self::assertCount(0, $crawler->filterXPath('//*[@id="box-upload-files"]'));
@@ -3052,6 +3053,34 @@ class AccountTest extends IntegrationTestCase
         self::assertCount(1, $content->filterXPath('.//form[@data-onsubmit and @data-action-route="' . $this->expectedDispatch . '"]'));
     }
 
+    public static function detailRoutes(): array
+    {
+        return [['account/view/100'], ['account/viewFragment/100']];
+    }
+
+    #[Test]
+    #[DataProvider('detailRoutes')]
+    public function deniedDetailOmitsProtectedMarkup(string $route): void
+    {
+        $acl = $this->createStub(AclInterface::class);
+        $acl->method('checkUserAccess')->willReturn(false);
+        $container = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => $route]),
+            [AclInterface::class => $acl]
+        );
+        ob_start();
+        try {
+            self::runApp($container);
+        } finally {
+            $output = (string) ob_get_clean();
+        }
+        self::assertSame(403, $container->get(\Klein\Response::class)->code());
+        self::assertNotSame('', $output);
+        foreach (['frmAccount', 'renderedMarkup', 'list-account-files', 'account/viewPass', 'account/copyPass'] as $hook) {
+            self::assertStringNotContainsString($hook, $output);
+        }
+    }
+
     #[Test]
     #[BodyChecker('checkViewFragment')]
     public function viewFragment(): void
@@ -3075,7 +3104,15 @@ class AccountTest extends IntegrationTestCase
         self::assertStringNotContainsString('id="content"', $markup);
         $content = (new Crawler('<main>' . $markup . '</main>'))->filterXPath('//main');
         $this->checkViewRoot($content);
-        self::assertCount(1, $content->filterXPath('.//*[@id="list-account-files" and @data-action-route="accountFile/list" and @data-item-id="100"]'));
+        $this->checkDetailActions($content);
+    }
+
+    private function checkDetailActions(Crawler $content): void
+    {
+        self::assertCount(0, $content->filterXPath('.//*[@id="box-popup" or @data-pass or @name="password"]'));
+        self::assertCount(1, $content->filterXPath('.//*[@data-action-route="account/copyPass" and @data-useclipboard="1" and @data-item-id="100"]'));
+        self::assertCount(1, $content->filterXPath('.//button[@id="retry-account-files" and @type="button" and @hidden]'));
+        self::assertCount(1, $content->filterXPath('.//*[@id="file-panel"]//*[@id="list-account-files" and @data-action-route="accountFile/list" and @data-item-id="100"]'));
         self::assertCount(1, $content->filterXPath('.//*[@data-onclick="account/viewPass" and @data-action-route="account/viewPass"]'));
     }
 

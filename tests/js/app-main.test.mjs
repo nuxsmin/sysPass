@@ -107,9 +107,9 @@ async function initializePasswordHandlers({copyFails = false, copyPass, supporte
         Util: () => ({decodeEntities: value => value.replace('&amp;', '&'), redirect: url => redirects.push(url)}),
         Requests: () => ({}), // Boot must not dispatch any request.
     });
-    globalThis.sysPass.Main();
+    const app = globalThis.sysPass.Main();
     await new Promise(resolve => setImmediate(resolve));
-    return {handlers, copied, encrypted, redirects, successMessages, errorMessages};
+    return {app, handlers, copied, encrypted, redirects, successMessages, errorMessages};
 }
 
 function copyControl() {
@@ -223,6 +223,38 @@ test('account password copy discards a late success after the control leaves the
     assert.deepEqual(successMessages, []);
     assert.deepEqual(errorMessages, []);
     assert.equal(control.getAttribute('aria-busy'), undefined);
+});
+
+test('late clipboard completion cannot report success on a different screen', async () => {
+    let finish;
+    const {app, handlers, successMessages, errorMessages} = await initializePasswordHandlers({
+        copyPass: async () => ({status: 'OK', data: {accpass: 'synthetic'}}),
+    });
+    window.navigator = {clipboard: {writeText: () => new Promise(resolve => { finish = resolve; })}};
+    const control = copyControl();
+    const pending = handlers['click:.clip-pass-button'].call(control);
+    await new Promise(resolve => setImmediate(resolve));
+    app.cancelPasswordCopies();
+    finish();
+    await pending;
+    assert.deepEqual(successMessages, []);
+    assert.deepEqual(errorMessages, []);
+    assert.equal(control.getAttribute('aria-busy'), undefined);
+});
+
+test('late clipboard response is ignored even on remount of the same control', async () => {
+    let respond, aborts = 0;
+    const request = new Promise(resolve => { respond = resolve; });
+    request.abort = () => ++aborts;
+    const {app, handlers, errorMessages} = await initializePasswordHandlers({copyPass: () => request});
+    const control = copyControl();
+    const pending = handlers['click:.clip-pass-button'].call(control);
+    app.cancelPasswordCopies();
+    assert.equal(aborts, 1);
+    assert.equal(control.getAttribute('aria-busy'), undefined);
+    respond({status: 'OK', data: {accpass: 'synthetic'}});
+    await pending;
+    assert.deepEqual(errorMessages, []);
 });
 
 test('Enter submits a no-PKI password field without encrypting its value', async function () {

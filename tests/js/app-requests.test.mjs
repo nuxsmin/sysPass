@@ -559,6 +559,25 @@ test("search session expiry clears protected content without rendering login mar
     }
 });
 
+test("expired attachment and reveal requests force sign-in even after the detail was replaced", t => {
+    t.after(() => { delete globalThis.sysPass.viewBinders; });
+    for (const [route, type] of [["accountFile/list/42", "html"], ["account/viewPass/42/0", "json"]]) {
+        const events = [];
+        const content = {replaceChildren() { events.push("clear"); }};
+        const {requests, record, sysPassApp} = setupRequests({content});
+        sysPass.viewBinders = {unmount: () => events.push("unmount")};
+        sysPassApp.actions.main.logout = forced => events.push(forced ? "forced" : "logout");
+        const opts = Object.assign(requests.getRequestOpts(), {
+            method: "get", type, url: "/index.php?r=" + route, isCurrent: () => false
+        });
+        requests.getActionCall(opts, () => events.push("render"), () => events.push("retry"));
+        const {config} = record.ajaxCalls[0];
+        if (type === "html") config.success('{"status":10}');
+        else config.error({status: 403, getResponseHeader: name => name === "X-SysPass-Session-Ended" ? "1" : null});
+        assert.deepEqual(events, ["unmount", "clear", "forced"]);
+    }
+});
+
 test("a revoked session clears the mounted view before forced logout even on a stale Fragment", t => {
     const events = [];
     const content = {replaceChildren() { events.push("clear"); }};

@@ -339,6 +339,20 @@ clipboard. Try repeated activation during a delayed response, a denied
 request and a blocked write. Check that the control recovers, unrelated
 controls remain usable and feedback contains no credentials.
 
+On Account Details, activating **Copy Password** or **View Password**
+returns focus to **More Actions** as the menu closes. Only an authorized
+reveal response opens the dialog. Dismissal, Escape and the 30-second
+timeout clear the dialog and restore focus to the launcher. Leaving the
+view cancels that focus change, outstanding credential reads and pending
+copy feedback. A clipboard write already handed to the browser cannot be
+recalled.
+
+If the account file list fails, **Try again** repeats only that read. A
+successful retry moves focus from the button to the list if the button
+still has focus. On Edit, an upload refresh supersedes a pending file list.
+A failed upload permits a fresh selection without retrying the write
+automatically.
+
 ## Public link credential copy
 
 On the public Account Details page, **Copy Password** writes the password only

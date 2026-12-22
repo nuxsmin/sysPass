@@ -283,6 +283,11 @@ sysPass.Util = function (log) {
 
             opts.isCurrent = () => !disposed;
             const xhr = sysPassApp.requests.getActionCall(opts, function (json) {
+                if (!staged && (![0, 1, 2, 10].includes(json?.status)
+                    || (json.messages !== undefined && !Array.isArray(json.messages)))) {
+                    sysPassApp.msg.error(sysPassApp.config.LANG[1]);
+                    return;
+                }
                 if (json && json.status === 0 && typeof options.requestDoneAction === "function") {
                     options.requestDoneAction();
                 }

@@ -235,6 +235,8 @@ sysPass.Actions = function (log) {
      */
     const showFloatingBox = function (response, callback) {
         response = response || "";
+        // Magnific swaps content without firing close when a popup is already open.
+        if (response !== revealDialog && (revealRequest || revealDialog)) account.clearReveal();
 
         if (callback && callback.trigger && typeof callback.trigger.focus === "function") {
             lastPopupTrigger = callback.trigger;
@@ -378,14 +380,17 @@ sysPass.Actions = function (log) {
                     }
 
                     const triggerToFocus = lastPopupTrigger;
+                    if (callback?.restoreFocus) callback.trigger = null;
                     lastPopupTrigger = null;
 
                     if (triggerToFocus && typeof triggerToFocus.focus === "function") {
-                        setTimeout(function () {
+                        const restore = function () {
                             if (typeof document === "undefined" || !document.contains || document.contains(triggerToFocus)) {
                                 triggerToFocus.focus();
                             }
-                        }, 0);
+                        };
+                        if (callback?.restoreFocus) callback.restoreFocus(restore);
+                        else setTimeout(restore, 0);
                     }
                 }
             },
@@ -565,11 +570,44 @@ sysPass.Actions = function (log) {
      */
     let revealRequest;
     let revealDialog;
+    let revealFocus;
+    // Keep popup callbacks outside the request closure. Magnific retains its
+    // last configuration even after the popup has closed.
+    function showReveal(element, trigger) {
+        const $container = $(element);
+        revealDialog = $container;
+        const dismiss = setTimeout(() => {
+            if (revealDialog === $container) closeFloatingBox();
+        }, 30000);
+        showFloatingBox($container, {
+            trigger,
+            open: () => componentHandler.upgradeElements(element),
+            close: () => {
+                clearTimeout(dismiss);
+                revealDialog = null;
+                const popup = $.magnificPopup.instance;
+                if (popup) {
+                    popup._lastFocusedEl = null;
+                    popup.bgOverlay?.off("click.spModalBg");
+                    popup.wrap?.off("click.spModalBg");
+                }
+                try {
+                    componentHandler.downgradeElements(Array.from(element.querySelectorAll("[data-upgraded]")));
+                } finally {
+                    $container.empty();
+                }
+            },
+            restoreFocus: restore => { revealFocus = setTimeout(restore, 0); }
+        });
+    }
+
     const account = {
         clearReveal: function () {
-            revealRequest?.abort();
+            const request = revealRequest;
             revealRequest = null;
+            request?.abort?.();
             if (revealDialog) closeFloatingBox();
+            clearTimeout(revealFocus);
         },
         view: function ($obj) {
             log.info("account:show");
@@ -643,38 +681,26 @@ sysPass.Actions = function (log) {
                 });
 
             account.clearReveal();
-            opts.beforeApply = () => trigger.isConnected !== false;
+            opts.updateTheme = false;
+            const operation = {};
+            revealRequest = operation;
+            opts.isCurrent = () => revealRequest === operation && trigger.isConnected && !$.magnificPopup.instance?.isOpen;
             const request = sysPassApp.requests.getActionCall(opts, function (json) {
-                if (json.status !== 0) {
-                    sysPassApp.msg.out(json);
-                } else {
-                    const $container = $(json.data.html);
-                    revealDialog = $container;
-                    let dismissTimer;
-                    const scheduleDismiss = () => {
-                        clearTimeout(dismissTimer);
-                        dismissTimer = setTimeout(closeFloatingBox, 30000);
-                    };
-
-                    showFloatingBox($container, {
-                        trigger,
-                        close: () => {
-                            clearTimeout(dismissTimer);
-                            $container.off("mouseenter mouseleave");
-                            componentHandler.downgradeElements(Array.from($container[0].querySelectorAll("[data-upgraded]")));
-                            $container.empty();
-                            revealDialog = null;
-                        }
-                    });
-
-                    scheduleDismiss();
-                    $container.on("mouseleave", scheduleDismiss)
-                        .on("mouseenter", () => clearTimeout(dismissTimer));
+                if (json?.status !== 0 || typeof json.data?.html !== "string") {
+                    sysPassApp.msg.error(sysPassApp.config.LANG[1]);
+                    return;
                 }
+
+                const nodes = $.parseHTML(json.data.html.trim());
+                if (nodes?.length !== 1 || !nodes[0].matches?.("#box-popup.sp-account-password-reveal")) {
+                    sysPassApp.msg.error(sysPassApp.config.LANG[1]);
+                    return;
+                }
+                showReveal(nodes[0], trigger);
             });
-            revealRequest = request;
+            operation.abort = () => request.abort?.();
             request.always(() => {
-                if (revealRequest === request) revealRequest = null;
+                if (revealRequest === operation) revealRequest = null;
             });
         },
         // Ver la clave de una cuenta
@@ -779,7 +805,7 @@ sysPass.Actions = function (log) {
                 }
             });
         },
-        listFiles: function ($obj, preserveFocus = false, request = sysPassApp.requests.getActionCall) {
+        listFiles: function ($obj, preserveFocus = false, request = sysPassApp.requests.getActionCall, onResult) {
             log.info("account:getfiles");
 
             const opts = sysPassApp.requests.getRequestOpts();
@@ -803,6 +829,7 @@ sysPass.Actions = function (log) {
                 errorNode.textContent = message;
 
                 $obj.empty().append(errorNode);
+                onResult?.(false);
             };
 
             // The file-list endpoint also returns plain denial text. Only its
@@ -856,6 +883,7 @@ sysPass.Actions = function (log) {
                         && isFileList(normalized.data.html)
                     ) {
                         $obj.html(normalized.data.html);
+                        onResult?.(true);
                         return;
                     }
 
@@ -897,6 +925,7 @@ sysPass.Actions = function (log) {
 
                 if (isFileList(trimmed)) {
                     $obj.html(response);
+                    onResult?.(true);
                     return;
                 }
 
