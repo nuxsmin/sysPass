@@ -2,7 +2,7 @@
 
 import {disposeForm} from "./widgets.mjs";
 
-export function setupAccountView(root) {
+export function setupAccountView(root, {onParentLoaded} = {}) {
     const $root = $(root);
     const pending = new Set();
     let live = true;
@@ -62,7 +62,10 @@ export function setupAccountView(root) {
     };
     if ($parent.length) {
         $parent.on("change", syncPasswordFields);
-        sysPassApp.actions.items.get($parent, syncPasswordFields, request);
+        sysPassApp.actions.items.get($parent, () => {
+            syncPasswordFields();
+            onParentLoaded?.($parent.val());
+        }, request);
     }
     const $drop = $root.find("#drop-account-files");
     const upload = $drop.length ? sysPassApp.util.fileUpload($drop) : null;

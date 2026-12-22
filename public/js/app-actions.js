@@ -55,7 +55,7 @@ sysPass.Actions = function (log) {
     }
 
     // Función para cargar el contenido de la acción del menú seleccionada
-    const getContent = function (data, view, {canApply, refreshPanel, afterRender} = {}) {
+    const getContent = function (data, view, {canApply, refreshPanel, afterRender, timeout = 0} = {}) {
         log.info("getContent");
 
         if (sysPassApp.triggers?.allowTotpDeparture?.() === false) {
@@ -70,6 +70,7 @@ sysPass.Actions = function (log) {
         opts.method = "get";
         opts.type = fragment ? "json" : "html";
         opts.navigation = !refreshPanel;
+        opts.timeout = timeout;
         if (fragment) {
             opts.fragment = fragment;
             opts.updateTheme = false;
@@ -1050,22 +1051,29 @@ sysPass.Actions = function (log) {
                     });
 
                 request(opts, function (json) {
+                    const form = $obj[0].form;
+                    const pristine = form && form.dataset.hash === sysPassApp.util.hash.md5($(form).serialize());
                     callback(json.data);
 
                     $dst.setValue($obj.data("selected-id"), true);
                     onSelected?.();
 
-                    sysPassApp.triggers.updateFormHash();
+                    if (pristine) sysPassApp.triggers.updateFormHash($(form.parentElement));
                 });
             });
         },
         update: function ($obj) {
             log.info("items:update");
 
-            const $dst = $("#" + $obj.data("item-dst"))[0].selectize;
+            if ($obj[0]?.isConnected === false) return;
+            const select = $("#" + $obj.data("item-dst"))[0];
+            const $dst = select?.selectize;
+            if (!$dst) return;
 
             $dst.load(function (callback) {
                 const opts = sysPassApp.requests.getRequestOpts();
+                opts.isCurrent = () => select.isConnected && select.selectize === $dst;
+                opts.updateTheme = false;
                 opts.method = "get";
                 opts.url = sysPassApp.util.getUrl(ajaxUrl.entrypoint,
                     {
@@ -2488,6 +2496,9 @@ sysPass.Actions = function (log) {
             const opts = sysPassApp.requests.getRequestOpts();
             opts.method = "get";
             const actionRoute = $obj.data("action-route");
+            if ($obj.data("item-dst")) {
+                opts.isCurrent = () => $obj[0].isConnected;
+            }
             const isProfileDialog = actionRoute?.startsWith("userProfile/");
             if (isProfileDialog) {
                 opts.preserveFocus = true;

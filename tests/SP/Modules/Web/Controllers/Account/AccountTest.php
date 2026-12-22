@@ -3051,11 +3051,25 @@ class AccountTest extends IntegrationTestCase
         self::assertSame($this->expectedView, $content->getNode(0)->firstElementChild->getAttribute('data-sp-view'));
         self::assertNotSame('', $content->getNode(0)->firstElementChild->getAttribute('data-screen-title'));
         self::assertCount(1, $content->filterXPath('.//form[@data-onsubmit and @data-action-route="' . $this->expectedDispatch . '"]'));
+        if (in_array($this->expectedView, ['account-create', 'account-edit'], true)) {
+            $form = $content->filterXPath('.//form[@id="frmAccount" and @data-onsubmit="account/save"]');
+            self::assertCount(1, $form);
+            self::assertSame($this->expectedView === 'account-create' ? '' : '100', $form->attr('data-item-id'));
+            self::assertCount(1, $content->filterXPath('.//button[@form="frmAccount" and @type="submit"]'));
+            self::assertCount(1, $form->filterXPath('.//button[@data-open-saved and @type="button" and @hidden]'));
+            self::assertCount(1, $form->filterXPath(
+                './/*[@data-account-feedback and @data-unconfirmed and @role="status" and @tabindex="-1"]'
+            ));
+        }
     }
 
     public static function detailRoutes(): array
     {
-        return [['account/view/100'], ['account/viewFragment/100']];
+        return [
+            ['account/view/100'], ['account/viewFragment/100'],
+            ['account/create'], ['account/createFragment'],
+            ['account/edit/100'], ['account/editFragment/100'],
+        ];
     }
 
     #[Test]

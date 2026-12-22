@@ -611,6 +611,13 @@ on errors. The shell delegates action clicks. Binders own local handlers,
 widgets and initial requests. Clear pending reveals and password fields on
 departure and retain the Security panel’s recovery-code departure guard.
 
+On New Account and Edit Account, the [form binder](../../public/js/views/account-form.mjs)
+handles submission after the theme hides revealed fields. Keep Save locked until
+the write and follow-up navigation settle. Show errors as text and retain the
+draft on rejection. If the result is uncertain, ask the user to check the
+account before trying again. After confirmation, clear password fields. If the
+destination fails to load, **Open saved account** retries only the GET.
+
 An ordinary Fragment permission denial leaves the current view mounted.
 When Web initialization invalidates a signed-in session, the 403 carries
 `X-SysPass-Session-Ended: 1`. Handle this like a timeout, even on a stale

@@ -498,12 +498,13 @@ test("parent selection synchronizes both password fields after loading, unlinkin
     t.after(() => { globalThis.componentHandler = componentHandler; });
     globalThis.componentHandler = {upgradeElements() {}, downgradeElements() {}};
     sysPassApp.actions = actions;
-    sysPassApp.triggers.updateFormHash = () => {};
+    let resets = 0;
+    sysPassApp.triggers.updateFormHash = () => ++resets;
     const parent = makeElement({"action-route": "items/accountsUser", "selected-id": 42});
     parent.length = 1;
     parent.on = (event, handler) => { parent[event] = handler; };
     parent.off = event => { delete parent[event]; };
-    parent[0] = {selectize: {
+    parent[0] = {form: {dataset: {hash: "initial"}, serialize: () => "name=edited"}, selectize: {
         clearOptions() {},
         load(loadOptions) { loadOptions(items => { this.options = items; }); },
         setValue(id) { parent.val(String(this.options.find(item => item.id === id).id)); }
@@ -524,6 +525,7 @@ test("parent selection synchronizes both password fields after loading, unlinkin
     const [call] = record.calls;
     call.callback({status: 0, data: [{id: 42, name: "Parent"}]});
     await call.resolve();
+    assert.equal(resets, 0, "loading parent options cannot mark an intervening edit as saved");
     const linked = {disabled: true, required: false};
     const standalone = {disabled: false, required: true};
     // Disabled controls are excluded from native validation, so check both properties directly.
@@ -3493,4 +3495,17 @@ test("the scheduled Preferences reload leaves a newer edit in place", async func
     reloads[0]();
 
     assert.deepEqual(redirects, []);
+});
+
+test("late inline selector refresh belongs only to its original form", () => {
+    const trigger = makeElement({"item-dst": "tags", "item-route": "items/tags"});
+    trigger[0] = {isConnected: true};
+    const select = {isConnected: true, selectize: {load(request) { request(() => {}); }}};
+    const {actions, record} = setup({elements: {"#tags": [select]}});
+    actions.items.update(trigger);
+    const [call] = record.calls;
+    select.isConnected = trigger[0].isConnected = false;
+    assert.equal(call.opts.isCurrent?.(), false);
+    actions.items.update(trigger);
+    assert.equal(record.calls.length, 1);
 });
