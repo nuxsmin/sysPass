@@ -60,6 +60,7 @@ final class EventMessageFormatter implements EventMessageFormatterInterface
             'create.customField', 'edit.customField' => 'Field',
             'create.category', 'edit.category' => 'Category',
             'create.client' => 'Client',
+            'upload.accountFile' => 'File',
             default => null,
         } : null;
         // These account events read both names from storage, including after a revision restore.
@@ -69,6 +70,7 @@ final class EventMessageFormatter implements EventMessageFormatterInterface
                 'edit.account',
                 'edit.account.restore',
                 'delete.account',
+                'upload.accountFile',
             ], true)
             ? ['Account', 'Client']
             : [];

@@ -480,6 +480,12 @@ detail identical to Web text such as `A &amp; B` follows the Web rule and
 appears as `A & B`. An unchanged Edit or Copy submission records the
 account spelling submitted by the form, including any earlier encoding.
 
+For new Web uploads (`upload.accountFile`), apply the same check separately
+to the stored Account and Client names. The upload controller escapes the
+File name with `htmlspecialchars(..., ENT_QUOTES)`. The database formatter
+reverses that layer once, including apostrophes and double quotes. Type and
+Size retain their original formatting.
+
 The Web notification form applies `Filter::getString()` to Type, Component
 and Description on each save. Undo exactly one layer for display and editing.
 A user who types `&lt;` must still see those four characters after each edit.

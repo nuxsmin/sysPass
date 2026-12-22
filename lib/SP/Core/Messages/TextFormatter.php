@@ -54,8 +54,9 @@ final class TextFormatter implements FormatterInterface
                 function (array $detail) use ($translate) {
                     [$key, $value] = $detail;
                     if ($key === $this->webNameKey) {
-                        // Reverse Filter::getString once. Resource names are never message keys.
-                        $value = htmlspecialchars_decode($value, ENT_NOQUOTES | ENT_HTML401);
+                        // UploadController also escapes quotes, unlike Filter::getString().
+                        $quotes = $key === 'File' ? ENT_QUOTES : ENT_NOQUOTES;
+                        $value = htmlspecialchars_decode($value, $quotes | ENT_HTML401);
                     } elseif (in_array($key, $this->storedNameKeys, true)) {
                         // Preserve mixed or raw legacy names that the Web filter could not produce.
                         $decoded = htmlspecialchars_decode($value, ENT_NOQUOTES | ENT_HTML401);

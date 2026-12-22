@@ -162,6 +162,13 @@ class DatabaseHandlerTest extends UnitaryTestCase
         yield 'Web account history manager restore' => [true, 'restore.accountHistory', 'Data', false];
         yield 'API account restore' => [false, 'edit.account.restore', 'Account', false];
         yield 'API account restore client' => [false, 'edit.account.restore', 'Client', false];
+        yield 'Web upload type' => [true, 'upload.accountFile', 'Type', false];
+        yield 'Web upload size' => [true, 'upload.accountFile', 'Size', false];
+        yield 'Web download file' => [true, 'download.accountFile', 'File', false];
+        yield 'Web delete file' => [true, 'delete.accountFile', 'File', false];
+        yield 'API upload file' => [false, 'upload.accountFile', 'File', false];
+        yield 'API upload account' => [false, 'upload.accountFile', 'Account', false];
+        yield 'API upload client' => [false, 'upload.accountFile', 'Client', false];
         yield 'Web account bulk edit' => [true, 'edit.account.bulk', 'Client', false];
         yield 'API account create' => [false, 'create.account', 'Account', false];
         yield 'API account edit client' => [false, 'edit.account', 'Client', false];
@@ -227,8 +234,44 @@ class DatabaseHandlerTest extends UnitaryTestCase
         self::assertSame($original, $formatter->composeText($message));
     }
 
+    #[Test]
+    public function webUploadReversesOneLayerOfFilenameEscapingOnlyInTheDatabaseLog(): void
+    {
+        $formatter = new EventMessageFormatter(true);
+        $handler = $this->createHandler($formatter);
+        $name = "O'Brien \"É\" & <a> &lt; &quot; &#039;.txt";
+        $escaped = htmlspecialchars($name, ENT_QUOTES);
+        $message = EventMessage::build('File saved')->addDetail('File', $escaped);
+        $this->language->expects(self::once())->method('unsetAppLocales');
+        $this->eventLogService->expects(self::once())->method('create')
+            ->willReturnCallback(static function (Eventlog $row) use ($name): int {
+                self::assertSame('upload.accountFile', $row->getAction());
+                self::assertSame("File saved\nFile: $name", $row->getDescription());
+
+                return 1;
+            });
+
+        $handler->update('upload.accountFile', new Event($this, $message));
+
+        self::assertSame("File saved\nFile: $escaped", $formatter->composeText($message));
+    }
+
     public static function mixedAccountNames(): iterable
     {
+        yield 'upload with legacy client' => [
+            'upload.accountFile',
+            'File saved',
+            'Account &amp; Co &amp;lt; &amp;quot;',
+            'Legacy & Co &lt;',
+            "File saved\nAccount: Account & Co &lt; &quot;\nClient: Legacy & Co &lt;",
+        ];
+        yield 'upload with legacy account' => [
+            'upload.accountFile',
+            'File saved',
+            'Legacy & Co &amp;',
+            'Client &amp; Co &amp;#65;',
+            "File saved\nAccount: Legacy & Co &amp;\nClient: Client & Co &#65;",
+        ];
         yield 'restore with legacy client' => [
             'edit.account.restore',
             'Account restored',
