@@ -297,6 +297,18 @@ the public-link handler.
 
 ## Account search
 
+Enter in the search field and the named Search button submit the same form.
+Client and Category use labelled comboboxes. Select **All clients** or
+**All categories** to clear one filter. Close a list with Escape or choose
+an option with Enter. Focus stays on that filter.
+
+On a results update, keep focus where the user moved it. For a control
+inside replaced results, focus its replacement, preferring the same pager.
+If the page boundary removes the button, use the first remaining control
+in that pager. Fall back to the search field when the control disappears.
+When failure removes the focused control, focus **Try again**. Activating
+that button returns focus to the search field.
+
 Account search announces **Searching** in `#search-results-status` and marks
 `#res-content` busy. Each new search, sort or page request supersedes the
 previous read. Only the current response may replace rows and announce the

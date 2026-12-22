@@ -1339,6 +1339,20 @@ class AccountTest extends IntegrationTestCase
             './/form[@data-onsubmit="account/search" and @data-action-route="account/search"]'
         ));
         self::assertCount(1, $searchBox->filterXPath(
+            './/input[@id="search"]/following-sibling::button[@type="submit" and @aria-label="Search"]'
+        ));
+        self::assertCount(0, $searchBox->filterXPath('.//*[@tabindex > 0]'));
+        self::assertCount(2, $searchBox->filterXPath(
+            './/select[(@id="client" or @id="category") and @data-allow-empty-option="true" and not(contains(@class, "select-box-deselect"))]'
+        ));
+        foreach (['client', 'category', 'tags'] as $filter) {
+            self::assertCount(1, $searchBox->filterXPath(sprintf(
+                './/label[@for="%1$s" and normalize-space()]/following-sibling::select[@id="%1$s" and contains(@class, "sp-selectize-accessible")]',
+                $filter
+            )));
+        }
+        self::assertCount(0, $crawler->filterXPath('//*[@id="res-content" and (@aria-live or @role="status")]'));
+        self::assertCount(1, $searchBox->filterXPath(
             './/button[@data-help-trigger and @aria-controls="account-search-help"]'
         ));
         self::assertStringNotContainsString('shadow', (string)$searchBox->attr('class'));
@@ -1349,6 +1363,8 @@ class AccountTest extends IntegrationTestCase
         $filtersBtn = $crawler->filterXPath('//button[@id="btn-filters" and @type="button" and @aria-expanded]');
         self::assertCount(1, $filtersBtn);
         self::assertSame('false', $filtersBtn->attr('aria-expanded'));
+        self::assertSame('search-filters-tags', $filtersBtn->attr('aria-controls'));
+        self::assertCount(1, $searchBox->filterXPath('.//*[@id="search-filters-tags"]//select[@id="tags" and @aria-label]'));
         self::assertStringNotContainsString('is-active', (string)$filtersBtn->attr('class'));
         self::assertSame('expand_more', trim($filtersBtn->filterXPath('.//i[contains(concat(" ", normalize-space(@class), " "), " sp-filter-toggle__chevron ")]')->text()));
 
@@ -1359,7 +1375,7 @@ class AccountTest extends IntegrationTestCase
         self::assertCount(0, $favBtn->filterXPath('.//*[contains(concat(" ", normalize-space(@class), " "), " sp-color-text--warning ")]'));
         self::assertSame('0', $crawler->filterXPath('//input[@name="searchfav"]')->attr('value'));
 
-        $resetBtn = $crawler->filterXPath('//button[@id="btn-reset"]');
+        $resetBtn = $crawler->filterXPath('//button[@id="btn-reset" and @type="reset"]');
         self::assertCount(1, $resetBtn);
         self::assertNull($resetBtn->attr('title'));
         self::assertStringContainsString('Clear filters', $resetBtn->text());

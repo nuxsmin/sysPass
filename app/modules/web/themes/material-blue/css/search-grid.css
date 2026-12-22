@@ -283,6 +283,8 @@
 #content #data-search .tags-box .tag,
 #content #data-search .tags-box .sp-tag-chip {
   display: inline-flex;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   align-items: center;
   padding: 1px 6px;
   border: 1px solid color-mix(in srgb, var(--sp-border) 70%, transparent);

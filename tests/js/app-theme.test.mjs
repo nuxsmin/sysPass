@@ -503,12 +503,12 @@ function createFakeDom() {
             return this.trigger("submit");
         }
 
-        trigger(evName) {
+        trigger(evName, event = {}) {
             this.elements.forEach((el) => {
                 const list = el.listeners[evName] || [];
                 list.forEach(({handler, delegateSelector}) => {
                     if (!delegateSelector) {
-                        handler.call(el, {preventDefault: () => {}});
+                        handler.call(el, {preventDefault: () => {}, ...event});
                     }
                 });
             });
@@ -1530,13 +1530,29 @@ function searchFixture() {
     const root = new dom.FakeElement("div");
     const add = (tag, id, attrs = {}) => root.appendChild(new dom.FakeElement(tag, {id, ...attrs}));
     const form = add("form", "frmSearch", {"data-action-route": "account/search"});
+    const search = form.appendChild(new dom.FakeElement("input", {id: "search"}));
+    const doc = root.ownerDocument = {activeElement: search, body: dom.root};
+    const focusable = node => {
+        node.focus = () => { doc.activeElement = node; };
+        return node;
+    };
+    focusable(search);
     const start = form.appendChild(new dom.FakeElement("input", {name: "start", value: "9"}));
     const status = add("p", "search-results-status", {"data-loading": "Searching"});
     const retry = add("button", "search-retry", {hidden: ""});
+    focusable(retry);
     Object.defineProperty(retry, "hidden", {get: () => retry.getAttribute("hidden") !== undefined});
     const results = add("div", "res-content");
+    results.contains = node => results.queryAll("*").includes(node);
+    results.querySelector = selector => results.queryAll(selector)[0];
+    const control = (id, section = "search-header") => {
+        const group = new dom.FakeElement("div", {id: section});
+        group.querySelector = selector => group.queryAll(selector)[0];
+        focusable(group.appendChild(new dom.FakeElement("button", {id})));
+        return group;
+    };
     results.appendChild(new dom.FakeElement("span"));
-    results.append = node => results.appendChild(node);
+    results.append = (...nodes) => nodes.forEach(node => results.appendChild(node));
     root.querySelectorAll = results.querySelectorAll = () => [];
     dom.JQ.prototype.serialize = () => "search=example&tags[]=3&start=" + start.value;
     dom.JQ.prototype.first = function () { return new dom.JQ(this[0]); };
@@ -1557,17 +1573,80 @@ function searchFixture() {
             return {always(fn) { callbacks.push(fn); }};
         }
     };
-    const mount = () => setupSearch(root, html => {
+    const mount = (replacement = []) => setupSearch(root, html => {
         const summary = new dom.FakeElement("p", {class: "sp-search-empty__summary"});
         summary.textContent = html;
-        return {id: "res-content", childNodes: [summary]};
+        return {id: "res-content", childNodes: [...replacement, summary]};
     });
     const submit = () => {
         dom.$fn(form).trigger("submit");
         return calls.at(-1);
     };
-    return {mount, submit, results, status, retry, calls, start};
+    return {mount, submit, results, status, retry, calls, start, doc, search, control, dom, form};
 }
+
+test("closing a single filter recovers Selectize blur without reopening its list", () => {
+    const {mount, dom, form, doc, search} = searchFixture();
+    const client = form.appendChild(new dom.FakeElement("select", {id: "client"}));
+    const input = new dom.FakeElement("input");
+    const settings = {openOnFocus: true};
+    input.focus = () => {
+        assert.equal(settings.openOnFocus, false);
+        doc.activeElement = input;
+    };
+    client.selectize = {$control_input: $(input), settings};
+    mount();
+    for (const key of ["Enter", "Escape"]) {
+        doc.activeElement = doc.body;
+        $(input).trigger("keydown", {key});
+        assert.ok(doc.activeElement === input);
+        assert.equal(settings.openOnFocus, true);
+    }
+    search.focus();
+    $(input).trigger("keydown", {key: "Enter"});
+    assert.ok(doc.activeElement === search);
+});
+
+test("search retains the focused sort or pager in its own region unless focus has moved", t => {
+    globalThis.CSS = {escape: id => id};
+    t.after(() => delete globalThis.CSS);
+    const {mount, submit, results, doc, search, control} = searchFixture();
+    const sort = control("btn-order-1");
+    const top = control("btn-pager-next", "search-pager-top");
+    const bottom = control("btn-pager-next", "search-pager-bottom");
+    const next = [sort, top, bottom];
+    mount(next);
+    const update = () => submit().apply({status: 0, data: {html: "Showing 2 accounts"}});
+    results.appendChild(control("btn-order-1")).children[0].focus();
+    update();
+    assert.ok(doc.activeElement === sort.children[0]);
+    bottom.children[0].focus();
+    const newBottom = control("btn-pager-next", "search-pager-bottom");
+    next[2] = newBottom;
+    update();
+    assert.ok(doc.activeElement === newBottom.children[0]);
+    const last = control("btn-pager-prev", "search-pager-bottom");
+    next[2] = last;
+    update();
+    assert.ok(doc.activeElement === last.children[0]);
+    const pending = submit();
+    assert.equal(pending.opts.preserveFocus, true);
+    search.focus();
+    pending.apply({status: 0, data: {html: "Showing 2 accounts"}});
+    assert.ok(doc.activeElement === search);
+});
+
+test("failure replaces a focused result with retry and retry returns focus to search", () => {
+    const {mount, submit, results, doc, search, control, retry} = searchFixture();
+    mount();
+    results.appendChild(control("btn-order-1")).children[0].focus();
+    submit().fail();
+    assert.ok(doc.activeElement === retry);
+    $(retry).trigger("click");
+    assert.ok(doc.activeElement === search);
+    submit().fail();
+    assert.ok(doc.activeElement === search);
+});
 
 test("search feedback stays local through supersession, cancellation and remount", () => {
     const {mount, submit, results, status, retry} = searchFixture();
@@ -1655,6 +1734,8 @@ test("prebuilt search binder validates roots and disposes before replacement", f
     const label = form.appendChild(new dom.FakeElement("label", {class: "mdl-switch is-checked"}));
     label.MaterialSwitch = {off() { this.disabledByReset = true; }};
     const results = root.appendChild(new dom.FakeElement("div", {id: "res-content"}));
+    root.ownerDocument = {activeElement: form};
+    results.contains = () => false;
     const status = root.appendChild(new dom.FakeElement("p", {id: "search-results-status"}));
     root.querySelector = selector => root.queryAll(selector)[0];
     root.querySelectorAll = selector => root.queryAll(selector);

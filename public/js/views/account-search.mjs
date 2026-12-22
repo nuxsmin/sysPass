@@ -17,6 +17,7 @@ export function searchActions($form, request, {loading, render, fail, cancel}) {
         const opts = sysPassApp.requests.getRequestOpts();
         opts.method = "get";
         opts.useLoading = false;
+        opts.preserveFocus = true;
         opts.useStructuredErrors = true;
         opts.url = sysPassApp.util.getUrl("/index.php", {r: $form.data("action-route")});
         opts.data = $form.serialize();
@@ -97,6 +98,7 @@ export function setupSearch(root, parse) {
     const $results = $root.find("#res-content");
     const $status = $root.find("#search-results-status");
     const $retry = $root.find("#search-retry");
+    const searchInput = $form.find("#search")[0];
     const listeners = [];
     const pending = new Set();
     let live = true;
@@ -118,6 +120,7 @@ export function setupSearch(root, parse) {
     }
 
     function loading() {
+        if (root.ownerDocument.activeElement === $retry[0]) searchInput.focus();
         $retry.attr("hidden", "");
         $results.attr("aria-busy", "true");
         $status.removeClass("sp-sr-only").text($status.data("loading"));
@@ -130,32 +133,58 @@ export function setupSearch(root, parse) {
     }
 
     function clearResults() {
+        const active = root.ownerDocument.activeElement;
+        const focused = $results[0].contains(active) ? active : null;
         // Keep the delegated container. The existing response already wraps the rows.
         downgrade($results[0]);
         $results.empty();
+        return focused;
     }
 
     function fail(response) {
-        clearResults();
+        const focused = clearResults();
         $results.removeAttr("aria-busy");
         const description = response?.description;
         $status.text(typeof description === "string" && description.trim() ? description : sysPassApp.config.LANG[1]);
         $retry.removeAttr("hidden");
+        if (focused) $retry[0].focus();
     }
 
     function render(html) {
         const next = parse(html);
         if (next?.id !== "res-content") return fail();
         clearStatus();
-        clearResults();
+        const focused = clearResults();
         $results[0].append(...next.childNodes);
         const summary = $results.find(".sp-pager__summary, .sp-search-empty__summary").first().text().trim();
         $status.text(summary);
+        if (focused) {
+            // Both pagers use the same button IDs. Stay in the original pager at page boundaries.
+            const pager = $(focused).closest("#search-pager-top, #search-pager-bottom")[0];
+            const region = pager ? $results.find("#" + pager.id)[0] : $results[0];
+            const replacement = focused.id && region?.querySelector("#" + CSS.escape(focused.id));
+            (replacement || (pager && region?.querySelector("button")) || searchInput).focus();
+        }
     }
 
     const actions = searchActions($form, request, {loading, render, fail, cancel: clearStatus});
     sysPassApp.triggers.views.common($root);
     componentHandler.upgradeElements(root);
+    $form.find("#client, #category").each(function () {
+        const filter = this.selectize;
+        if (!filter) return;
+        // Selectize blurs single selections to dismiss mobile keyboards, even on keydown.
+        on(filter.$control_input, "keydown", function (event) {
+            if (!["Enter", "Escape"].includes(event.key) || root.ownerDocument.activeElement !== root.ownerDocument.body) return;
+            const {openOnFocus} = filter.settings;
+            filter.settings.openOnFocus = false;
+            try {
+                this.focus({preventScroll: true});
+            } finally {
+                filter.settings.openOnFocus = openOnFocus;
+            }
+        });
+    });
     bindControls($form, $results, actions, on);
     on($retry, "click", () => actions.search(false));
     on($form, "submit", event => {
