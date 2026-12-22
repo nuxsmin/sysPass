@@ -1,0 +1,90 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div class="sp-table-scroll" role="region" tabindex="0" aria-label="{=__('Results')}">
+    <table class="mdl-data-table mdl-js-data-table{if $selectable} mdl-data-table--selectable{/if} table-responsive data-table{if $statusColumn} sp-table-with-status{/if}"
+           {if !$simple}data-select-all-label="{=__('Select all rows')}" data-select-row-label="{=__('Select row')}"{/if}>
+        <thead>
+        <tr>
+            {foreach $headers as $header}
+                <th{if !$simple} scope="col"{/if} class="mdl-data-table__cell--non-numeric">{$header}</th>
+            {/foreach}
+            {if !$simple && $actionColumn}<th class="mdl-data-table__cell--non-numeric">&nbsp;</th>{/if}
+        </tr>
+        </thead>
+        <tbody id="data-rows-{$id}">
+        {if $empty}
+            <tr><td colspan="{$columnCount}">{=$filtered ? __('No notifications match your filters.') : __('No notifications found.')}</td></tr>
+        {/if}
+        {foreach $rows as $row}
+            <tr data-item-id="{$row['id']}">
+                {foreach $row['cells'] as $lines}
+                    <td class="cell-data">{if !$lines}&nbsp;{/if}{foreach $lines as $i => $line}{if $i}<br>{/if}{$line}{/foreach}</td>
+                {/foreach}
+                {if $iconColumn}
+                    <td class="cell-nodata">
+                        {foreach $row['icons'] as $icon}
+                            <i class="material-icons {$icon['class']}"
+                               {if $preset}role="img" aria-label="{$icon['title']}"{/if} title="{$icon['title']}">{$icon['icon']}</i>
+                        {/foreach}
+                        {if $row['checked'] !== null}
+                            <span>{=$row['checked'] ? __('Read') : __('Unread')}</span>
+                            {if $row['sticky']}<span>{=__('Cannot be dismissed')}</span>{/if}
+                        {/if}
+                    </td>
+                {/if}
+                {if $statusColumn}
+                    <td class="cell-data cell-status">
+                        {if $row['status']}
+                            <span class="sp-totp-status sp-totp-status--{$row['status']['status']}" data-totp-status tabindex="-1">{$row['status']['label']}</span>
+                        {/if}
+                    </td>
+                {/if}
+                {if $actionColumn}
+                    <td class="cell-actions">
+                        <div>
+                        {foreach $row['actions'] as $action}
+                            <button type="button" id="{$action['id']}"
+                                    class="btn-action sp-row-action{if $action['destructive']} sp-row-action--destructive{/if}"
+                                    aria-label="{$action['label']}" data-item-id="{$row['id']}"
+                                    data-onclick="{$action['click']}" data-action-route="{$action['route']}"
+                                    {if $action['confirm'] !== null}data-confirm="{$action['confirm']}"{/if}
+                                    {if $action['method'] !== null}data-action-method="{$action['method']}"{/if}
+                                    {if $action['next'] !== null}data-action-next="{$action['next']}"{/if}
+                                    {if $action['type'] !== null}data-item-type="{$action['type']}"{/if}>
+                                <i class="material-icons {$action['class']}" aria-hidden="true">{$action['icon']}</i>
+                            </button>
+                            {if $action['click'] === 'file/download'}
+                                <span class="mdl-typography--caption" role="status" aria-atomic="true" data-file-download-status></span>
+                            {/if}
+                            <span for="{$action['id']}" class="mdl-tooltip mdl-tooltip--top">{$action['title']}</span>
+                        {/foreach}
+                        {if $row['controls']}
+                            <button type="button" class="sp-row-action" data-totp-trigger
+                                    popovertarget="{$row['controls']['id']}" aria-label="{$row['controls']['label']}"
+                                    title="{$row['controls']['title']}"
+                                    data-pending="{$row['controls']['pending']}">
+                                <i class="material-icons" aria-hidden="true">{$row['controls']['icon']}</i>
+                            </button>
+                            <div id="{$row['controls']['id']}" class="sp-totp-actions" popover role="group"
+                                 aria-label="{$row['controls']['label']}" data-totp-controls
+                                 data-csrf="{$row['controls']['csrf']}" data-login="{$row['controls']['login']}"
+                                 data-disable-csrf="{$row['controls']['disableCsrf']}"
+                                 data-setup-pending="{$row['controls']['setupPending']}"
+                                 data-cancel="{$row['controls']['cancel']}"
+                                 data-failure="{$row['controls']['failure']}">
+                                <div class="sp-totp-actions__label">{$row['controls']['title']}</div>
+                                {foreach $row['controls']['actions'] as $action}
+                                    <button type="button" class="mdl-button" data-totp-action="{$action['name']}"
+                                            data-confirm-label="{$action['confirmLabel']}" data-confirm="{$action['confirm']}"
+                                            data-success="{$action['success']}">{$action['label']}</button>
+                                {/foreach}
+                            </div>
+                        {/if}
+                        </div>
+                    </td>
+                {/if}
+            </tr>
+        {/foreach}
+        </tbody>
+    </table>
+</div>
+{$pager}

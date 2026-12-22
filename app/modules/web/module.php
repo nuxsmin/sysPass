@@ -22,6 +22,8 @@
  * along with sysPass.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+use Latte\Engine;
+use Latte\Sandbox\SecurityPolicy;
 use SP\Core\Bootstrap\Path;
 use SP\Core\Bootstrap\PathsContext;
 use SP\Core\Bootstrap\ProcessEnvironment;
@@ -29,6 +31,7 @@ use SP\Core\Context\Session;
 use SP\Core\Crypt\Csrf;
 use SP\Domain\Account\Ports\AccountHistoryRepository;
 use SP\Domain\Account\Ports\AccountRepository;
+use SP\Domain\Common\Providers\Version;
 use SP\Domain\Core\Bootstrap\BootstrapInterface;
 use SP\Domain\Core\Bootstrap\ModuleInterface;
 use SP\Domain\Core\Context\Context;
@@ -56,6 +59,7 @@ use SP\Modules\Web\Presenters\Helpers\Account\AccountSearchData;
 use SP\Modules\Web\Controllers\Resource\CssController;
 use SP\Modules\Web\Controllers\Resource\JsController;
 use SP\Modules\Web\Init;
+use SP\Modules\Web\Mvc\View\LatteExtension;
 
 use function DI\add;
 use function DI\autowire;
@@ -68,6 +72,24 @@ return [
                        [Path::PLUGINS, FileSystem::buildPath(__DIR__, 'plugins')],
                    ]),
     BootstrapInterface::class => autowire(Bootstrap::class),
+    'latteRelease' => Version::getVersionStringNormalized(),
+    Engine::class => factory(static function (PathsContext $paths, string $release): Engine {
+        $cache = FileSystem::buildPath(\SP\getFromEnv('CACHE_PATH', $paths[Path::CACHE]), 'latte', $release);
+        if (!is_dir($cache) && !@mkdir($cache, 0750, true) && !is_dir($cache)) {
+            throw new RuntimeException('Unable to create the Latte cache directory.');
+        }
+
+        $policy = (new SecurityPolicy())
+            ->allowTags(['=', 'if', 'foreach'])
+            ->allowFunctions(['__']);
+
+        return (new Engine())
+            ->addExtension(new LatteExtension($release))
+            ->setPolicy($policy)
+            ->setSandboxMode(true)
+            ->setCacheDirectory($cache)
+            ->setAutoRefresh(defined('DEBUG') && DEBUG);
+    })->parameter('release', get('latteRelease')),
     ModuleInterface::class => autowire(Init::class)
         ->constructorParameter('sessionHandler', get(SessionHandlerInterface::class))
         ->constructorParameter('totpRecoveryEnabled', get('webTotpRecoveryEnabled')),

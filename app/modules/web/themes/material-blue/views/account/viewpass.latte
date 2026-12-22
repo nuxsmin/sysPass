@@ -1,0 +1,51 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div id="box-popup" class="box-password-view sp-account-password-reveal" {if $isImage}
+     aria-describedby="password-reveal-image-help"{/if}>
+    <h2 class="center">{$header}&nbsp;
+        {if $isLinked}
+            <i title="{=__('Linked Account')}"
+               class="material-icons">{$publicLinkIcon}</i>
+        {/if}
+    </h2>
+    {if $isImage}
+        <div class="password-reveal-row">
+            <div class="dialog-user-text">
+                <img src="data:image/png;base64,{$login}"
+                     alt="{=__('User')}">
+            </div>
+        </div>
+        <div class="password-reveal-row">
+            <div class="dialog-pass-text">
+                <img src="data:image/png;base64,{$pass}"
+                     alt="{=__('Password')}">
+            </div>
+        </div>
+        <p id="password-reveal-image-help">
+            {=__('Use the account’s Copy Password action to copy the password.')}
+        </p>
+    {else}
+        <div class="password-reveal-row">
+            <div class="dialog-text dialog-user-text">{$login}</div>
+            <button type="button" class="dialog-clip-button mdl-button mdl-js-button mdl-js-ripple-effect"
+                    title="{=__('Copy Username')}" aria-label="{=__('Copy Username')}"
+                    data-clipboard-target=".dialog-user-text">
+                {=__('User')}
+                <i class="material-icons" aria-hidden="true">{$clipboardIcon}</i>
+            </button>
+        </div>
+        <div class="password-reveal-row">
+            <div class="dialog-text dialog-pass-text">{$pass}</div>
+            <button type="button" class="dialog-clip-button mdl-button mdl-js-button mdl-js-ripple-effect"
+                    title="{=__('Copy Password')}" aria-label="{=__('Copy Password')}"
+                    data-clipboard-target=".dialog-pass-text">
+                {=__('Password')}
+                <i class="material-icons" aria-hidden="true">{$clipboardIcon}</i>
+            </button>
+        </div>
+    {/if}
+    <div class="action-in-box sp-dialog-footer">
+        <button type="button" class="btn-popup-close mdl-button mdl-js-button sp-btn-secondary">
+            {=__('Close')}
+        </button>
+    </div>
+</div>

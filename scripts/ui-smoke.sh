@@ -586,7 +586,7 @@ web_server_failure_report() {
 echo "Starting the run-owned web server..."
 ERROR_RENDER_FAULT_ARGS=()
 if [ "${SP_UI_ERROR_RENDER_FAULT:-0}" = 1 ]; then
-  ERROR_RENDER_FAULT_ARGS=(-v "$REPO_ROOT/tests/SP/Modules/Web/Controllers/Error/fixtures/partial-render.inc:$REPO_ROOT/app/modules/web/themes/material-blue/views/error/error.inc:ro")
+  ERROR_RENDER_FAULT_ARGS=(-v "$REPO_ROOT/tests/SP/Modules/Web/Controllers/Error/fixtures/error/error.latte:$REPO_ROOT/app/modules/web/themes/material-blue/views/error/error.latte:ro")
 fi
 INFORMATION_PHP_ARGS=()
 if [ "${SP_UI_INFORMATION_BACKUP:-0}" = 1 ]; then

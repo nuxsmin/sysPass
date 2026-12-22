@@ -31,8 +31,11 @@ use PHPUnit\Framework\Attributes\Test;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Install\Adapters\InstallData;
 use SP\Domain\Install\Ports\InstallerService;
+use SP\Modules\Web\Mvc\View\Components\SelectItem;
+use SP\Modules\Web\Mvc\View\TemplateInterface;
 use SP\Tests\BodyChecker;
 use SP\Tests\IntegrationTestCase;
 use Symfony\Component\DomCrawler\Crawler;
@@ -137,11 +140,50 @@ final class InstallTest extends IntegrationTestCase
         self::assertTrue($captured->isHostingMode());
     }
 
+    #[Test]
+    public function installerEscapesLanguageOptions(): void
+    {
+        $container = $this->buildContainer(self::buildRequest('get', 'index.php', ['r' => 'install/index']));
+        $view = $container->get(TemplateInterface::class);
+        $view->addTemplate('index', 'install');
+        $language = new SelectItem('en" data-extra="value', 'A & <em>B</em>');
+        $language->setSelected(true);
+        $view->assign('langs', [$language]);
+
+        $option = (new Crawler($view->render()))->filterXPath('//select[@name="sitelang"]/option[@selected]');
+        self::assertSame($language->getId(), $option->attr('value'));
+        self::assertSame($language->getName(), $option->text());
+    }
+
+    #[Test]
+    public function installerTreatsWarningsAsPlainText(): void
+    {
+        $container = $this->buildContainer(self::buildRequest('get', 'index.php', ['r' => 'install/index']));
+        $view = $container->get(TemplateInterface::class);
+        $view->addTemplate('index', 'install');
+        $view->assign('langs', []);
+        $view->append('errors', [
+            'type' => SPException::WARNING,
+            'description' => '<em>missing & unsafe</em>',
+            'hint' => '<em>hint</em>',
+        ]);
+        $output = $view->render();
+        $warning = (new Crawler($output))->filterXPath('//li[@class="msg-warning"]');
+        self::assertCount(0, $warning->filterXPath('.//em'));
+        self::assertStringContainsString('<em>missing & unsafe</em>', $warning->filterXPath('.//strong')->text());
+        self::assertCount(1, $warning->filterXPath('.//p[@class="hint"]'));
+    }
+
     private function outputCheckerIndex(string $output): void
     {
         $crawler = new Crawler($output);
 
-        self::assertCount(1, $crawler->filterXPath('//form[@id="frmInstall"]'));
+        $form = $crawler->filterXPath('//div[@id="container" and @data-page="install"]//form[@id="frmInstall"]');
+        self::assertCount(1, $form);
+        self::assertSame('main/install', $form->attr('data-onsubmit'));
+        self::assertSame('install/install', $form->attr('data-route'));
+        self::assertCount(4, $form->filterXPath('.//input[@type="password" and @required and @value=""]'));
+        self::assertCount(1, $form->filterXPath('.//select[@name="sitelang"]/option[@selected]'));
 
         // The browser validates these patterns with the `v` flag. The hyphen
         // and dot must stay escaped inside the character classes or the page

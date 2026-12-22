@@ -2646,7 +2646,7 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
             session_id('');
             [$ordinary] = $this->restoreWebRequest($dependencies, 'login/login', []);
             self::assertNotNull($ordinary->getPendingKeyHandle());
-            [$restricted, $response] = $this->restoreWebRequest($dependencies, 'bootstrap/getEnvironment');
+            [$restricted, $response] = $this->restoreWebRequest($dependencies, 'index/index');
             self::assertSame(403, (int)$response->code());
             self::assertFalse($restricted->isLoggedIn());
             [$completed, $response] = $this->restoreWebRequest($dependencies, 'login/challenge', [

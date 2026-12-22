@@ -38,7 +38,7 @@ if (getenv('SP_UI_TOTP_AUTH') === '1') {
     $route = $_GET['r'] ?? '';
     if (in_array($route, [
         'login/login', 'login/challenge', 'login/enrollment', 'login/recovery',
-        'userSettingsManager/index', 'configManager/index', 'accessManager/index', 'user/search',
+        'userSettingsManager/index', 'userSettingsManager/indexFragment', 'configManager/index', 'accessManager/index', 'user/search',
     ], true)) {
         $_SERVER['HTTPS'] = 'on';
     }

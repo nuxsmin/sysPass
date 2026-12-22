@@ -1,3 +1,4 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 import type { Page } from '@playwright/test';
 
 import { shellContract } from './contracts';
@@ -11,12 +12,15 @@ import { ActionTracker } from './readiness';
  * is reported consistently, and the opener returns the navigation lower bound
  * so callers can prove a reuse path did not silently re-login.
  */
-export const SEEDED_SHELL_CONTRACT = shellContract({
+const fixtures = {
   parentAccount: FIXTURE.names.parentAccount,
   childAccount: FIXTURE.names.childAccount,
   client: FIXTURE.names.client,
   category: FIXTURE.names.category,
-});
+};
+
+export const SEEDED_SHELL_CONTRACT = shellContract(fixtures);
+export const DIRECT_SEARCH_CONTRACT = shellContract(fixtures, 'direct');
 
 export async function openSeededShellPage(page: Page, tracker: ActionTracker): Promise<number> {
   tracker.setContract(SEEDED_SHELL_CONTRACT);

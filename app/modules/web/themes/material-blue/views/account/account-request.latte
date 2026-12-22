@@ -1,0 +1,76 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div data-sp-view="account-request" class="data-container"
+     data-screen-title="{=__('Request Account Modification')}">
+    <div id="title"
+         class="titleNormal">{=__('Request Account Modification')}</div>
+
+    <form method="post" name="requestmodify" id="frmRequestModify"
+          class="form-action"
+          data-onsubmit="account/request"
+          data-action-route="{$formRoute}"
+          data-item-id="{$accountId}"
+          data-hash="">
+        <table class="data">
+            <tr>
+                <td class="descField">{=__('Name')}</td>
+                <td class="valField">
+                    <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                        <input id="name" name="name" type="text"
+                               class="mdl-textfield__input mdl-color-text--indigo-400"
+                               value="{$name}"
+                               readonly>
+                        <label class="mdl-textfield__label"
+                               for="name">{=__('Account name')}</label>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td class="descField">{=__('Client')}</td>
+                <td class="valField">
+                    <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                        <input id="client" name="client" type="text"
+                               class="mdl-textfield__input mdl-color-text--indigo-400"
+                               value="{$clientName}"
+                               readonly>
+                        <label class="mdl-textfield__label"
+                               for="client">{=__('Client')}</label>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td class="descField">{=__('Request')}</td>
+                <td class="valField">
+                    <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                    <textarea
+                            class="mdl-textfield__input mdl-color-text--indigo-400"
+                            rows="3" id="description"
+                            name="description" maxlength="1000"></textarea>
+                        <label class="mdl-textfield__label"
+                               for="description">{=__('Request description')}</label>
+                    </div>
+                </td>
+            </tr>
+        </table>
+
+        <input type="hidden" name="isAjax" value="1">
+    </form>
+
+    <div class="item-actions">
+        <ul>
+            <li>
+                <button id="btnBack" type="button"
+                        class="btn-back mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored {$backClassButton}"
+                        title="{=__('Back')}">
+                    <i class="material-icons">{$backIcon}</i>
+                </button>
+            </li>
+            <li>
+                <button id="btnSave" form="frmRequestModify"
+                        class="mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored {$saveClassButton}"
+                        title="{=__('Send')}">
+                    <i class="material-icons">{$saveIcon}</i>
+                </button>
+            </li>
+        </ul>
+    </div>
+</div>

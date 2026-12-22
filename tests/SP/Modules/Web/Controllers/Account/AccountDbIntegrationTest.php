@@ -354,8 +354,8 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
                 'login' => 'no-date-edit',
                 'client_id' => '1',
                 'category_id' => '1',
-                'password' => 'secret',
-                'password_repeat' => 'secret',
+                'password' => 'synthetic-search-password-2104',
+                'password_repeat' => 'synthetic-search-password-2104',
                 'owner_id' => '',
                 'main_usergroup_id' => '',
             ]
@@ -399,6 +399,10 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
         $this->assertResponseWasDispatched($result);
         self::assertStringNotContainsString('must be of type', $result['body']);
         self::assertStringContainsString($name, $result['body']);
+        self::assertStringNotContainsString('synthetic-search-password-2104', $result['body']);
+        $stored = (string)$this->fetchValue('SELECT pass FROM Account WHERE id = ' . $itemId);
+        self::assertNotSame('', $stored);
+        self::assertStringNotContainsString($stored, $this->assertJsonOk($result)['data']['html']);
         self::assertStringContainsString('btn-favorite-' . $itemId, $result['body']);
     }
 

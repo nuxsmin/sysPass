@@ -1,0 +1,21 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div class="sp-cfg sp-cfg--default" id="config-general">
+    <form method="post" name="frmConfig" id="frmConfig" class="form-action sp-cfg-form"
+          data-onsubmit="config/save" data-action-route="configGeneral/save" data-appearance-save="site_theme_mode" data-hash="">
+        {$site}
+        {$events}
+        {$proxy}
+        {$auth}
+        <div class="sp-cfg-actions">
+            <button type="submit" form="frmConfig" id="btnSave-general" class="mdl-button mdl-js-button sp-cfg-btn sp-btn-primary">
+                <span class="sp-cfg-btn__label">{=__('Save settings')}</span>
+            </button>
+            <button type="button" id="btnBack-general" aria-label="{=__('Back')}"
+                    class="mdl-button mdl-js-button sp-cfg-btn sp-btn-secondary btn-back sp-config-secondary-action">
+                <i class="material-icons sp-cfg-icon" aria-hidden="true">arrow_back</i>
+                <span class="sp-cfg-btn__label">{=__('Back')}</span>
+            </button>
+        </div>
+    </form>
+    <div role="status" data-appearance-save-status="frmConfig" data-pending-message="{=__('Saving settings…')}"></div>
+</div>

@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -87,10 +87,8 @@ final class UserProfileGrid extends GridBase
     protected function getGridLayout(): DataGridInterface
     {
         // Grid
-        $gridTab = new DataGridTab($this->theme);
+        $gridTab = new DataGridTab();
         $gridTab->setId('tblProfiles');
-        $gridTab->setDataRowTemplate('datagrid-rows', 'grid');
-        $gridTab->setDataPagerTemplate('datagrid-nav-full', 'grid');
         $gridTab->setHeader($this->getHeader());
         $gridTab->setData($this->getData());
         $gridTab->setTitle(__('Profiles'));

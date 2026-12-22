@@ -106,7 +106,9 @@ class CategoryTest extends IntegrationTestCase
     {
         $this->addDatabaseMapperResolver(
             Category::class,
-            new QueryResult([CategoryGenerator::factory()->buildCategory()])
+            new QueryResult([CategoryGenerator::factory()->buildCategory()->mutate([
+                'name' => 'A & "B" <b>C</b>',
+            ])])
         );
 
         $container = $this->buildContainer(
@@ -175,7 +177,7 @@ class CategoryTest extends IntegrationTestCase
             Category::class,
             QueryResult::withTotalNumRows(
                 [
-                    $categoryGenerator->buildCategory(),
+                    $categoryGenerator->buildCategory()->mutate(['name' => '<b>Grid & text</b>']),
                     $categoryGenerator->buildCategory()
                 ],
                 2
@@ -219,9 +221,12 @@ class CategoryTest extends IntegrationTestCase
         $json = json_decode($output);
 
         $crawler = new Crawler($json->data->html);
-        $filter = $crawler->filterXPath(
-            '//div[@id="box-popup"]//form[@name="frmCategories"]//select|//input'
-        )->extract(['_name']);
+        $form = $crawler->filterXPath(
+            '//div[@id="box-popup"]//form[@id="frmCategories" and @name="frmCategories"]'
+            . '[@data-onsubmit="appMgmt/save" and @data-action-route="category/saveCreate"]'
+        );
+        self::assertCount(1, $form);
+        $filter = $form->filterXPath('//*[self::select or self::input]');
 
         self::assertCount(3, $filter);
     }
@@ -235,9 +240,13 @@ class CategoryTest extends IntegrationTestCase
         $json = json_decode($output);
 
         $crawler = new Crawler($json->data->html);
-        $filter = $crawler->filterXPath(
-            '//div[@id="box-popup"]//form[@name="frmCategories"]//select|//input'
-        )->extract(['_name']);
+        $form = $crawler->filterXPath(
+            '//div[@id="box-popup"]//form[@id="frmCategories" and @name="frmCategories"]'
+            . '[@data-onsubmit="appMgmt/save" and @data-action-route="category/saveEdit/100"]'
+        );
+        self::assertCount(1, $form);
+        self::assertSame('A & "B" <b>C</b>', $form->filterXPath('//input[@name="name"]')->attr('value'));
+        $filter = $form->filterXPath('//*[self::select or self::input]');
 
         self::assertCount(3, $filter);
         self::assertEquals('OK', $json->status);
@@ -257,6 +266,8 @@ class CategoryTest extends IntegrationTestCase
         )->extract(['data-item-id']);
 
         self::assertCount(2, $filter);
+        self::assertSame('<b>Grid & text</b>', $crawler->filterXPath('//tbody/tr[1]/td[1]')->text());
+        self::assertCount(0, $crawler->filterXPath('//tbody//b'));
         self::assertEquals('OK', $json->status);
     }
 
@@ -269,9 +280,12 @@ class CategoryTest extends IntegrationTestCase
         $json = json_decode($output);
 
         $crawler = new Crawler($json->data->html);
-        $filter = $crawler->filterXPath(
-            '//div[@id="box-popup"]//form[@name="frmCategories"]//select|//input'
-        )->extract(['_name']);
+        $form = $crawler->filterXPath(
+            '//div[@id="box-popup"]//form[@id="frmCategories" and @name="frmCategories"]'
+            . '[@data-onsubmit="appMgmt/save" and @data-action-route=""]'
+        );
+        self::assertCount(1, $form);
+        $filter = $form->filterXPath('//*[self::select or self::input]');
 
         self::assertCount(3, $filter);
         self::assertEquals('OK', $json->status);

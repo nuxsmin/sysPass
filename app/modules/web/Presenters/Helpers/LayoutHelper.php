@@ -43,6 +43,7 @@ use SP\Domain\Http\Providers\Uri;
 use SP\Domain\Install\Ports\InstallerService;
 use SP\Modules\Web\Html\DataGrid\Action\DataGridAction;
 use SP\Modules\Web\Mvc\View\TemplateInterface;
+use SP\Modules\Web\Presenters\ShellEnvironment;
 
 use function SP\__;
 use function SP\processException;
@@ -67,7 +68,8 @@ final class LayoutHelper extends HelperBase
         ThemeInterface                       $theme,
         CryptPKIHandler $cryptPKI,
         private readonly UriContextInterface $uriContext,
-        private readonly AclInterface        $acl
+        private readonly AclInterface        $acl,
+        private readonly ShellEnvironment $environment
     ) {
         parent::__construct($config, $context, $eventDispatcher, $template, $request);
 
@@ -159,12 +161,15 @@ final class LayoutHelper extends HelperBase
         $this->view->assign('lang', substr($resolvedLang, 0, 2));
         $this->view->assign('loadApp', $this->context->getAuthCompleted());
 
+        $publicKey = '';
         try {
-            $this->context->setPublicKey($this->cryptPKI->getPublicKey());
+            $publicKey = $this->cryptPKI->getPublicKey();
+            $this->context->setPublicKey($publicKey);
         } catch (SPException $e) {
             processException($e);
         }
 
+        $this->view->assign('environment', $this->environment->data($publicKey));
         $themeInfo = $this->theme->getInfo();
         $this->view->assign('themeColors', $themeInfo['themeColors'] ?? []);
         $this->getResourcesLinks($themeInfo);
@@ -178,8 +183,8 @@ final class LayoutHelper extends HelperBase
     {
         $version = Version::getVersionStringNormalized();
         $themeVersion = sha1($version . ':' . ($themeInfo['version'] ?? ''));
-        $baseUrl = ($this->configData->getApplicationUrl() ?? $this->uriContext->getWebUri()) .
-                   $this->uriContext->getSubUri();
+        $baseUrl = rtrim($this->configData->getApplicationUrl() ?? $this->uriContext->getWebUri(), '/')
+                   . $this->uriContext->getSubUri();
 
         $jsUriApp = new Uri($baseUrl);
         $jsUriApp->addParams(['_r' => 'resource/js', '_v' => $themeVersion]);
@@ -187,7 +192,7 @@ final class LayoutHelper extends HelperBase
         $this->view->append('jsLinks', $jsUriApp->getUriSigned($this->configData->getPasswordSalt()));
 
         $jsUriVendor = new Uri($baseUrl);
-        $jsUriVendor->addParams(['_r' => 'resource/js', 'g' => 1, '_v' => sha1($version)]);
+        $jsUriVendor->addParams(['_r' => 'resource/js', 'g' => 1, '_v' => $themeVersion]);
 
         $this->view->append('jsLinks', $jsUriVendor->getUriSigned($this->configData->getPasswordSalt()));
 
@@ -255,8 +260,8 @@ final class LayoutHelper extends HelperBase
         header('Content-Type: text/html; charset=UTF-8');
 
         // Cache Control
-        header('Cache-Control: public, no-cache, max-age=0, must-revalidate');
-        header('Pragma: public; max-age=0');
+        header('Cache-Control: private, no-store');
+        header('Pragma: no-cache');
     }
 
     /**

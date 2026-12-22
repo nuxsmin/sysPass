@@ -9,13 +9,15 @@ test('denied page remains usable at supported widths and zoom', async ({ isolate
   await expect(page.locator('#btn-search-create')).toHaveCount(0);
   await page.waitForFunction('typeof sysPassApp !== "undefined" && sysPassApp.requests && sysPassApp.requests.history.length() > 0');
   const fragmentResponse = page.waitForResponse((response) =>
-    response.url().includes('account/create') && response.status() === 403,
+    new URL(response.url()).searchParams.get('r') === 'account/createFragment' && response.status() === 403,
   );
   await page.evaluate('void sysPassApp.actions.getContent({ r: "account/create" }, "")');
-  await fragmentResponse;
-  await expect(page.locator('.sp-access-denied')).toBeVisible();
-  await page.locator('#access-denied-back').click();
-  await expect(page.locator('.sp-access-denied')).toHaveCount(0);
+  const denied = await (await fragmentResponse).json();
+  expect(denied.status).toBe('ERROR');
+  expect(denied.data?.renderedMarkup).toBeUndefined();
+  await expect(page.locator('.toast-error')).toBeVisible();
+  await expect(page.locator('#content > [data-sp-mounted="account-search"]')).toHaveCount(1);
+  await expect(page.locator('#frmAccount')).toHaveCount(0);
   const response = await page.goto('/index.php?r=account/create', { waitUntil: 'domcontentloaded' });
   expect(response?.status()).toBe(403);
   const panel = page.locator('.sp-access-denied');

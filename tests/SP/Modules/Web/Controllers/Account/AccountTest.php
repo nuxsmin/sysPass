@@ -86,6 +86,10 @@ class AccountTest extends IntegrationTestCase
 {
     private ?bool $legacyWikiEnabled    = null;
     private ?string $wikiSearchUrl      = null;
+    private string $expectedView;
+    private string $expectedDispatch;
+    private bool $fragment;
+
     private bool  $filesEnabled         = false;
     private bool  $accountExpireEnabled = false;
     private ?bool $optionalActions      = null;
@@ -310,6 +314,7 @@ class AccountTest extends IntegrationTestCase
                                           ->buildAccount()
                                           ->toArray(includeOuter: true);
         $properties['pass'] = $payload;
+        $properties['name'] = '"><em>Account & client</em>';
 
         $account = serialize(new Simple($properties));
         $publicLinkKey = new PublicLinkKey($this->passwordSalt);
@@ -330,7 +335,8 @@ class AccountTest extends IntegrationTestCase
         $this->addDatabaseMapperResolver(PublicLink::class, new QueryResult([$publicLink]));
 
         $container = $this->buildContainer(
-            IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'account/viewLink/' . self::$faker->sha1()])
+            IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'account/viewLink/' . $publicLinkKey->getHash()]),
+            [Context::class => $this->getUnauthenticatedContext()]
         );
 
         IntegrationTestCase::runApp($container);
@@ -1143,7 +1149,7 @@ class AccountTest extends IntegrationTestCase
             IntegrationTestCase::buildRequest(
                 'get',
                 'index.php',
-                ['r' => 'account/view/id/' . self::$faker->randomNumber(3)]
+                ['r' => 'account/view/id/' . self::$faker->randomNumber(3), 'isAjax' => 1]
             )
         );
 
@@ -1163,7 +1169,7 @@ class AccountTest extends IntegrationTestCase
 
         $this->addDatabaseMapperResolver(
             AccountSearchView::class,
-            QueryResult::withTotalNumRows([$accountSearchView], 1)
+            QueryResult::withTotalNumRows([$accountSearchView], 2)
         );
 
         $container = $this->buildContainer(
@@ -1171,7 +1177,7 @@ class AccountTest extends IntegrationTestCase
                 'post',
                 'index.php',
                 ['r' => 'account/search'],
-                ['search' => $accountSearchView->getName()]
+                ['search' => $accountSearchView->getName(), 'rpp' => 1, 'skey' => 1, 'sorder' => 0]
             )
         );
 
@@ -1324,8 +1330,17 @@ class AccountTest extends IntegrationTestCase
         $html = ob_get_clean();
         $crawler = new Crawler($html);
 
+        self::assertCount(1, $crawler->filterXPath(
+            '//*[@id="content" and @data-page="account-search"]/*[@data-sp-view="account-search" and last()=1]'
+        ));
         $searchBox = $crawler->filterXPath('//div[@id="searchbox"]');
         self::assertCount(1, $searchBox);
+        self::assertCount(1, $searchBox->filterXPath(
+            './/form[@data-onsubmit="account/search" and @data-action-route="account/search"]'
+        ));
+        self::assertCount(1, $searchBox->filterXPath(
+            './/button[@data-help-trigger and @aria-controls="account-search-help"]'
+        ));
         self::assertStringNotContainsString('shadow', (string)$searchBox->attr('class'));
         self::assertSame('All clients', trim($crawler->filterXPath('//select[@id="client"]/option[@value=""]')->text()));
         self::assertSame('All categories', trim($crawler->filterXPath('//select[@id="category"]/option[@value=""]')->text()));
@@ -1367,7 +1382,7 @@ class AccountTest extends IntegrationTestCase
         );
 
         $deniedContainer = $this->buildContainer(self::buildRequest('get', 'index.php', [
-            'r' => 'account/index',
+            'r' => 'account/indexFragment',
         ]), [
             AclInterface::class => $aclDenyCreate,
             ThemeIconsInterface::class =>
@@ -1376,7 +1391,9 @@ class AccountTest extends IntegrationTestCase
 
         ob_start();
         self::runApp($deniedContainer);
-        $deniedCrawler = new Crawler(ob_get_clean());
+        $deniedCrawler = new Crawler(json_decode(ob_get_clean(), true, flags: JSON_THROW_ON_ERROR)['data']['renderedMarkup']);
+        self::assertCount(0, $deniedCrawler->filterXPath('//*[@id="content"]'));
+        self::assertCount(1, $deniedCrawler->filterXPath('//*[@data-sp-view="account-search"]/div[@id="res-content"]'));
         self::assertCount(0, $deniedCrawler->filterXPath('//button[@id="btn-search-create"]'));
     }
 
@@ -1493,10 +1510,15 @@ class AccountTest extends IntegrationTestCase
         $account = new AccountSearchView(array_merge($generated->toArray(null, null, true), [
             'id' => 77,
             'name' => 'Production Database Primary',
+            'isPrivate' => 0,
+            'isPrivateGroup' => 0,
+            'userGroupName' => 'Admin <b>group</b> & ops',
+            'userLogin' => 'Owner <team>',
+            'publicLinkHash' => 'synthetic-link-must-stay-private',
             'clientName' => 'Acme Corp',
             'categoryName' => 'Database',
             'login' => 'db_admin',
-            'notes' => 'Cluster endpoint notes',
+            'notes' => "Cluster \"primary\" & 'secondary'\n<endpoint>",
             'num_files' => 2,
             'passDateChange' => time() - 3600,
             'parentId' => null,
@@ -1505,6 +1527,7 @@ class AccountTest extends IntegrationTestCase
 
         $permission = new AccountPermission(AclActionsInterface::ACCOUNT_SEARCH);
         $permission->setResultView(true);
+        $permission->setResultEdit(true);
         $permission->setShowView(true);
         $permission->setShowViewPass(true);
         $permission->setShowEdit(true);
@@ -1524,9 +1547,19 @@ class AccountTest extends IntegrationTestCase
             (object)['accountId' => 77, 'userId' => $userId],
         ]);
 
+        $routes = self::createStub(AclInterface::class);
+        $routes->method('checkUserAccess')->willReturn(true);
+        $routes->method('getRouteFor')->willReturnCallback(static fn(int $action): string => match ($action) {
+            AclActionsInterface::ACCOUNT_DELETE => 'account/delete',
+            AclActionsInterface::ACCOUNT_COPY_PASS => 'account/copyPass',
+            AclActionsInterface::ACCOUNT_VIEW_PASS => 'account/viewPass',
+            default => '',
+        });
+
         $container = $this->buildContainer(
             self::buildRequest('post', 'index.php', ['r' => 'account/search']),
             [
+                AclInterface::class => $routes,
                 AccountAclService::class => $acl,
                 \SP\Domain\Account\Ports\AccountToTagRepository::class => $tagRepo,
                 \SP\Domain\Account\Ports\AccountToFavoriteService::class => $favService,
@@ -1541,12 +1574,31 @@ class AccountTest extends IntegrationTestCase
         self::assertSame('OK', $output['status']);
 
         $crawler = new Crawler($output['data']['html']);
+        $accesses = $crawler->filterXPath('//div[@for="accesses-77"]//em');
+        self::assertSame('Admin <b>group</b> & ops', $accesses->first()->text());
+        self::assertSame('Owner <team>', $accesses->eq(1)->text());
+        self::assertStringNotContainsString('synthetic-link-must-stay-private', $output['data']['html']);
+        $notes = $crawler->filterXPath('//div[@for="notes-77"]//p[2]');
+        self::assertStringContainsString('&amp;', $notes->html());
+        self::assertStringContainsString('&lt;endpoint&gt;', $notes->html());
+        self::assertCount(0, $crawler->filterXPath('//div[@for="notes-77"]//p[2]//*[not(self::br)]'));
+        self::assertCount(1, $notes->filterXPath('.//br'));
+        self::assertSame("Cluster \"primary\" & 'secondary'\n<endpoint>", trim($notes->text(null, false)));
         self::assertCount(5, $crawler->filterXPath('//div[@id="data-search-header"]//li[@role="columnheader" and @aria-sort]'));
         self::assertCount(5, $crawler->filterXPath('//div[@id="data-search-header"]//button[starts-with(@id, "btn-order-")]'));
         self::assertCount(0, $crawler->filterXPath('//div[@id="data-search-header"]//*[contains(concat(" ", normalize-space(@class), " "), " sp-sort-arrows ") or contains(concat(" ", normalize-space(@class), " "), " sort-down ") or contains(concat(" ", normalize-space(@class), " "), " sort-up ")]'));
 
         $row = $crawler->filterXPath('//div[@id="search-rows"]//div[contains(concat(" ", normalize-space(@class), " "), " account-label ")]');
         self::assertCount(1, $row);
+        self::assertCount(1, $row->filterXPath(
+            './/button[@data-item-id="77" and @data-action-full="0" and @data-useclipboard="1" and @data-action-route="account/copyPass"]'
+        ));
+        self::assertCount(1, $row->filterXPath(
+            './/button[@data-item-id="77" and @data-action-full="1" and @data-onclick="account/viewPass"]'
+        ));
+        self::assertCount(1, $row->filterXPath(
+            './/li[@data-item-id="77" and @data-action-route="account/saveDelete" and @data-onclick="account/delete"]'
+        ));
         self::assertStringNotContainsString('shadow', (string)$row->attr('class'));
         self::assertCount(0, $row->filterXPath('.//div[contains(concat(" ", normalize-space(@class), " "), " field-customer ")]//*[contains(concat(" ", normalize-space(@class), " "), " mdl-chip ")]'));
         self::assertCount(1, $row->filterXPath('.//div[contains(concat(" ", normalize-space(@class), " "), " field-customer ")]//span[contains(concat(" ", normalize-space(@class), " "), " mdl-chip__contact ")]'));
@@ -2172,7 +2224,7 @@ class AccountTest extends IntegrationTestCase
      * @throws NotFoundExceptionInterface
      */
     #[Test]
-    #[BodyChecker('outputCheckerAccountContentPage')]
+    #[BodyChecker('checkViewPage')]
     public function viewDirectPageUsesAccountContentView(): void
     {
         $this->addDatabaseMapperResolver(
@@ -2576,6 +2628,9 @@ class AccountTest extends IntegrationTestCase
 
         self::assertCount(2, $filter);
         self::assertCount(1, $crawler->filterXPath('//button[@id="btnClipPass" and contains(@class, "sp-btn-primary") and @aria-label]'));
+        self::assertCount(1, $crawler->filterXPath(
+            '//button[@id="btnClipPass" and @data-clipboard-target="#password" and @data-onclick="account/copypass"]'
+        ));
         self::assertSame(
             'Your device may retain the password in clipboard history.',
             $crawler->filterXPath('//div[@id="actions" and @class="public-link"]//button[@id="btnClipPass"]')
@@ -2600,6 +2655,9 @@ class AccountTest extends IntegrationTestCase
 
         $crawler = new Crawler($output);
         $password = $crawler->filterXPath('//input[@id="password"]');
+
+        self::assertSame('"><em>Account & client</em>', $crawler->filterXPath('//input[@id="name"]')->attr('value'));
+        self::assertCount(0, $crawler->filterXPath('//div[@id="account-panel"]//em'));
 
         self::assertCount(1, $password);
         self::assertSame('"><script>alert(1)</script>', $password->attr('value'));
@@ -2688,6 +2746,7 @@ class AccountTest extends IntegrationTestCase
      */
     private function outputCheckerView(string $output): void
     {
+        $this->checkViewPage($output);
         $crawler = new Crawler($output);
         $filter = $crawler->filterXPath(
             '//div[contains(concat(" ", normalize-space(@class), " "), " data-container ")]//form[@name="frmaccount"]|//div[@class="item-actions"]//button'
@@ -2709,6 +2768,12 @@ class AccountTest extends IntegrationTestCase
         $filter = $crawler->filterXPath('//div[@id="res-content"]/div')->extract(['id']);
 
         self::assertCount(4, $filter);
+        self::assertCount(1, $crawler->filterXPath(
+            '//div[@id="data-search-header"]//li[@aria-sort="ascending"]/button[@id="btn-order-1" and @data-key="1" and @data-start="0" and @data-dir="1"]'
+        ));
+        self::assertCount(1, $crawler->filterXPath(
+            '//div[@id="search-pager-bottom"]//button[@id="btn-pager-next" and @data-onclick="account/sort" and @data-start="1" and @data-count="1"]'
+        ));
         self::assertEquals('OK', $json->status);
         self::assertStringNotContainsString('mdl-color-text--amber-A200', $json->data->html);
         self::assertStringNotContainsString('mdl-color-text--amber-A100', $json->data->html);
@@ -2736,6 +2801,9 @@ class AccountTest extends IntegrationTestCase
     private function outputCheckerDelete(string $output): void
     {
         $crawler = new Crawler($output);
+        self::assertCount(1,
+            $crawler->filterXPath('//form[@id="frmAccount"][@data-onsubmit="account/save"][@data-action-route="account/saveDelete"]')
+        );
         foreach (['Owner', 'Main Group', 'Password Date'] as $label) {
             $cell = $crawler->filterXPath('//div[@id="data-details"]//tr[td[1][normalize-space(.)="' . $label . '"]]/td[2]');
             self::assertSame(['Unavailable'], $cell->evaluate('normalize-space(text()[last()])'));
@@ -2770,7 +2838,8 @@ class AccountTest extends IntegrationTestCase
     {
         $crawler = new Crawler($output);
         $filter = $crawler->filterXPath(
-            '//div[@id="searchbox"]/form[@name="frmSearch"]|//div[@id="res-content"]'
+            '//*[@data-sp-view="account-search"]/div[@id="searchbox"]/form[@data-onsubmit="account/search"]'
+            . '|//*[@data-sp-view="account-search"]/div[@id="res-content"]'
         )->extract(['id']);
 
         self::assertCount(2, $filter);
@@ -2784,6 +2853,10 @@ class AccountTest extends IntegrationTestCase
     private function outputCheckerCreate(string $output): void
     {
         $crawler = new Crawler($output);
+        self::assertCount(1,
+            $crawler->filterXPath('//form[@id="frmAccount"][@data-onsubmit="account/save"][@data-action-route="account/saveCreate"]')
+        );
+        self::assertCount(0, $crawler->filterXPath('//input[@type="password"][@value]'));
         $filter = $crawler->filterXPath(
             '//div[contains(concat(" ", normalize-space(@class), " "), " data-container ")]//form[@name="frmaccount" and @data-action-route="account/saveCreate"]|//div[@class="item-actions"]//button'
         )->extract(['id']);
@@ -2802,7 +2875,7 @@ class AccountTest extends IntegrationTestCase
 
         self::assertCount(
             1,
-            $crawler->filterXPath('//div[@id="content" and @data-page="account"]'),
+            $crawler->filterXPath('//div[@id="content" and @data-page=./*/@data-sp-view and starts-with(@data-page,"account-")]'),
             'Direct account pages must stamp the account view binder on #content'
         );
     }
@@ -2902,7 +2975,140 @@ class AccountTest extends IntegrationTestCase
         self::assertCount(0, $crawler->filterXPath('//*[@id="fileUploadForm"]'));
     }
 
+    /** @return iterable<string, array{string, string, string, bool}> */
+    public static function accountTargets(): iterable
+    {
+        foreach ([
+            'index' => ['account-search', 'account/search'],
+            'create' => ['account-create', 'account/saveCreate'],
+            'edit' => ['account-edit', 'account/saveEdit'],
+            'copy' => ['account-copy', 'account/saveCopy'],
+            'delete' => ['account-delete', 'account/saveDelete'],
+            'editPass' => ['account-edit-pass', 'account/saveEditPass'],
+            'viewHistory' => ['account-history', 'account/saveRestore'],
+            'requestAccess' => ['account-request', 'account/saveRequest'],
+        ] as $action => [$view, $dispatch]) {
+            foreach ([false, true] as $fragment) {
+                yield $action . ($fragment ? ' Fragment' : ' Page') => [$action, $view, $dispatch, $fragment];
+            }
+        }
+    }
+
+    #[Test]
+    #[DataProvider('accountTargets')]
+    #[BodyChecker('checkAccountTarget')]
+    public function explicitAccountTarget(string $action, string $view, string $dispatch, bool $fragment): void
+    {
+        $this->expectedView = $view;
+        $this->expectedDispatch = $dispatch;
+        $this->fragment = $fragment;
+        $route = 'account/' . $action . ($fragment ? 'Fragment' : '');
+        if (!in_array($action, ['index', 'create'], true)) {
+            $route .= '/100';
+        }
+        if ($action === 'viewHistory') {
+            $history = AccountDataGenerator::factory()->buildAccountHistoryData()->mutate([
+                'dateEdit' => null, 'isDeleted' => 1, 'parentId' => 0,
+            ]);
+            $this->addDatabaseMapperResolver(AccountHistory::class, new QueryResult([$history]));
+        }
+        $this->runAccountRouteWithFiles($route, true, !$fragment);
+    }
+
+    private function checkAccountTarget(string $output): void
+    {
+        if ($this->fragment) {
+            $response = json_decode($output, true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame('OK', $response['status']);
+            self::assertSame(['renderedMarkup'], array_keys($response['data']));
+            $markup = $response['data']['renderedMarkup'];
+            self::assertStringNotContainsString('id="content"', $markup);
+            $content = (new Crawler('<main>' . $markup . '</main>'))->filterXPath('//main');
+        } else {
+            $content = (new Crawler($output))->filterXPath('//*[@id="content"]');
+            self::assertSame($this->expectedView, $content->attr('data-page'));
+        }
+        self::assertSame(1, $content->getNode(0)->childElementCount);
+        self::assertSame($this->expectedView, $content->getNode(0)->firstElementChild->getAttribute('data-sp-view'));
+        self::assertNotSame('', $content->getNode(0)->firstElementChild->getAttribute('data-screen-title'));
+        self::assertCount(1, $content->filterXPath('.//form[@data-onsubmit and @data-action-route="' . $this->expectedDispatch . '"]'));
+    }
+
+    #[Test]
+    #[BodyChecker('checkViewFragment')]
+    public function viewFragment(): void
+    {
+        $this->runAccountRouteWithFiles('account/viewFragment/100', true);
+    }
+
+    private function checkViewPage(string $output): void
+    {
+        $content = (new Crawler($output))->filterXPath('//*[@id="content" and @data-page="account-view"]');
+        self::assertCount(1, $content);
+        $this->checkViewRoot($content);
+    }
+
+    private function checkViewFragment(string $output): void
+    {
+        $response = json_decode($output, true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('OK', $response['status']);
+        self::assertSame(['renderedMarkup'], array_keys($response['data']));
+        $markup = $response['data']['renderedMarkup'];
+        self::assertStringNotContainsString('id="content"', $markup);
+        $content = (new Crawler('<main>' . $markup . '</main>'))->filterXPath('//main');
+        $this->checkViewRoot($content);
+        self::assertCount(1, $content->filterXPath('.//*[@id="list-account-files" and @data-action-route="accountFile/list" and @data-item-id="100"]'));
+        self::assertCount(1, $content->filterXPath('.//*[@data-onclick="account/viewPass" and @data-action-route="account/viewPass"]'));
+    }
+
+    private function checkViewRoot(Crawler $content): void
+    {
+        self::assertSame(1, $content->getNode(0)->childElementCount);
+        self::assertSame('account-view', $content->getNode(0)->firstElementChild->getAttribute('data-sp-view'));
+        self::assertSame('Account Details', $content->getNode(0)->firstElementChild->getAttribute('data-screen-title'));
+        self::assertCount(1, $content->filterXPath('.//form[@id="frmAccount" and @data-onsubmit="account/save" and @data-action-route=""]'));
+        self::assertCount(1, $content->filterXPath('.//*[@data-sp-view]'));
+    }
+
+    #[Test]
+    #[BodyChecker('checkEditDispatch')]
+    public function editExposesPermittedAccountActions(): void
+    {
+        $this->runAccountRouteWithFiles('account/edit/100', true);
+    }
+
+    private function checkEditDispatch(string $output): void
+    {
+        $crawler = new Crawler($output);
+        self::assertCount(1,
+            $crawler->filterXPath('//form[@id="frmAccount"][@data-onsubmit="account/save"][@data-action-route="account/saveEdit"]')
+        );
+        self::assertCount(1,
+            $crawler->filterXPath('//button[@form="frmAccount"][@data-onclick="account/save"][@data-action-route="account/save"]')
+        );
+        self::assertCount(1,
+            $crawler->filterXPath('//li[@data-item-id="100"][@data-onclick="account/delete"][@data-action-route="account/saveDelete"]')
+        );
+        self::assertCount(1,
+            $crawler->filterXPath('//li[@data-item-id="100"][@data-onclick="account/viewPass"][@data-action-route="account/viewPass"][@data-action-full="1"]')
+        );
+        self::assertCount(1,
+            $crawler->filterXPath('//li[@data-item-id="100"][@data-action-route="account/copyPass"][@data-useclipboard="1"][@data-action-full="0"]')
+        );
+    }
+
     private function renderAccountRouteWithFiles(string $route, bool $allowFileUpload): string
+    {
+        ob_start();
+        try {
+            $this->runAccountRouteWithFiles($route, $allowFileUpload);
+            return (string)ob_get_contents();
+        } finally {
+            ob_end_clean();
+        }
+    }
+
+    private function runAccountRouteWithFiles(string $route, bool $allowFileUpload, bool $ajax = false): void
     {
         $this->filesEnabled = true;
 
@@ -2919,7 +3125,7 @@ class AccountTest extends IntegrationTestCase
             new QueryResult([new Item(['id' => 101, 'name' => 'Linked Item'])])
         );
 
-        $acl = $this->createMock(AclInterface::class);
+        $acl = $this->createStub(AclInterface::class);
         $acl->method('checkUserAccess')
             ->willReturnCallback(
                 static fn(int $actionId): bool => $actionId !== AclActionsInterface::ACCOUNT_FILE_UPLOAD
@@ -2928,8 +3134,12 @@ class AccountTest extends IntegrationTestCase
         $acl->method('getRouteFor')
             ->willReturnCallback(
                 static fn(int $actionId): string => match ($actionId) {
+                    AclActionsInterface::ACCOUNT_SEARCH => 'account/search',
                     AclActionsInterface::ACCOUNT_FILE_LIST => 'accountFile/list',
                     AclActionsInterface::ACCOUNT_FILE_UPLOAD => 'accountFile/upload',
+                    AclActionsInterface::ACCOUNT_DELETE => 'account/delete',
+                    AclActionsInterface::ACCOUNT_VIEW_PASS => 'account/viewPass',
+                    AclActionsInterface::ACCOUNT_COPY_PASS => 'account/copyPass',
                     default => (string)$actionId,
                 }
             );
@@ -2943,25 +3153,19 @@ class AccountTest extends IntegrationTestCase
                     ->setResultView(true)
                     ->setResultEdit(true)
                     ->setShowFiles($acl->checkUserAccess(AclActionsInterface::ACCOUNT_FILE))
+                    ->setShowViewPass($acl->checkUserAccess(AclActionsInterface::ACCOUNT_VIEW_PASS))
                     ->setShowDelete($acl->checkUserAccess(AclActionsInterface::ACCOUNT_DELETE))
             );
 
         $container = $this->buildContainer(
-            IntegrationTestCase::buildRequest('get', 'index.php', ['r' => $route]),
+            IntegrationTestCase::buildRequest('get', 'index.php', ['r' => $route, 'isAjax' => (int)$ajax]),
             [
                 AclInterface::class => $acl,
                 AccountAclService::class => $accountAcl,
             ]
         );
 
-        ob_start();
-        try {
-            IntegrationTestCase::runApp($container);
-        } finally {
-            $output = (string)ob_get_clean();
-        }
-
-        return $output;
+        IntegrationTestCase::runApp($container);
     }
 
     #[Test]
@@ -3025,7 +3229,7 @@ class AccountTest extends IntegrationTestCase
         );
         self::assertCount(1, $context);
         self::assertStringContainsString('Production &lt;Gateway&gt; &amp; DB', $output);
-        self::assertStringContainsString('Acme &quot;Core&quot;', $output);
+        self::assertSame('Acme "Core"', $context->filterXPath('.//dd')->eq(1)->text());
         self::assertStringContainsString('svc_admin&amp;ops', $output);
 
         $urlLink = $context->filterXPath(
@@ -3210,10 +3414,7 @@ class AccountTest extends IntegrationTestCase
                 ->setResultView(true)
                 ->setResultEdit(true));
 
-        $params = ['r' => 'account/editPass/100'];
-        if ($isAjax) {
-            $params['isAjax'] = 1;
-        }
+        $params = ['r' => $isAjax ? 'account/editPassFragment/100' : 'account/editPass/100'];
 
         $container = $this->buildContainer(
             IntegrationTestCase::buildRequest('get', 'index.php', $params),
@@ -3230,6 +3431,6 @@ class AccountTest extends IntegrationTestCase
             $output = (string)ob_get_clean();
         }
 
-        return $output;
+        return $isAjax ? json_decode($output, true, flags: JSON_THROW_ON_ERROR)['data']['renderedMarkup'] : $output;
     }
 }

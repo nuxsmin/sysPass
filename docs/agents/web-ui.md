@@ -341,8 +341,8 @@ through fresh sign-in and policy readback.
 1. Use tabs for related, peer panels where the user needs one panel at a time.
    Use ordinary navigation links for separate destinations. Give tabs short,
    localized labels and use the shared tab rendering and binding path for the
-   view. The current starting points are [common tabs](../../app/modules/web/themes/material-blue/views/common/datatabs.inc)
-   and [grid tabs](../../app/modules/web/themes/material-blue/views/grid/datatabs-grid.inc).
+   view. The current starting points are [common tabs](../../app/modules/web/themes/material-blue/views/common/tab-set.latte)
+   and [grid panels](../../app/modules/web/themes/material-blue/views/grid/grid.latte).
 2. Select exactly one available tab on entry. Use a stable tab key when selection
    must survive reordering, permissions or a supported direct URL. If the
    selection is missing or unavailable, use the first available tab. If none are
@@ -416,7 +416,7 @@ to the Clear button that opened it, without a request or error toast.
 
 Event Log descriptions display stored text literally on initial load and
 after a search. Preserve demo masking and line breaks for separators, SQL
-layout and long lines. Only the presenter supplies line-break markup.
+layout and long lines. The presenter formats plain text. The [table template](../../app/modules/web/themes/material-blue/views/grid/table.latte) inserts line breaks between escaped lines.
 
 The Web notification form applies `Filter::getString()` to Type, Component
 and Description on each save. Undo exactly one layer for display and editing.
@@ -494,7 +494,7 @@ account passwords requires the source Master Password even when it matches the
 destination Master Password. A sysPass XML import reuses matching tags and
 creates missing tags before linking them to the imported accounts.
 
-Configuration forms built with [the shared configuration kit](../../app/modules/web/Html/ConfigKit.php)
+The [configuration templates](../../app/modules/web/themes/material-blue/views/configManager/)
 use CSS Grid label/control rows (`.sp-cfg-row`, stacking automatically on narrow
 viewports), switch rows (`.sp-cfg-switch` with proximity/indentation `.sp-cfg-dependents`
 grouping without decorative vertical borders or per-row separators), underlined
@@ -502,8 +502,9 @@ text/select controls aligned with Account details (`selectize-custom.scss` +
 inline `.password-actions`), and content-appropriate width variants (`xs`..`xl`,
 `full`). Keep essential switch and security descriptions visible inline
 (`.sp-cfg-switch__desc`, `.sp-cfg-notice`). Single-workflow tabs (**General**, **Mail**) place the Back button inside
-their primary `.sp-cfg-actions` bar; multi-workflow tabs retain separate operation
-groups with one page-level `back-action.inc` row. Accounts and Wiki share the
+their primary `.sp-cfg-actions` bar. Multi-workflow tabs retain separate operation
+groups with one page-level [Back row](../../app/modules/web/themes/material-blue/views/configManager/back-action.latte).
+Accounts and Wiki share the
 **Accounts** tab as two sibling forms (`#frmAccounts` and `#frmWiki`) with
 independent save boundaries and ACL gates.
 
@@ -559,3 +560,61 @@ that the focused control and its focus indicator stay clear of both the header a
   for required Page-load Actions and Render Contracts, [UI Workflow Tests](ui-workflow-tests.md)
   for JavaScript-to-backend wiring, and HTTP integration tests for server-side
   authorization and response contracts.
+
+## Account and preferences attachment
+
+The native binders target Chrome and Edge 93+, Firefox 92+ and Safari
+15.4+, including iOS Safari. Only Chromium runs in the automated browser suite.
+
+Keep canonical Page routes in direct links, button metadata and `nextAction`.
+[Shell navigation](../../public/js/app-actions.js) appends `Fragment` to
+the Action name before the item ID for in-shell GETs. For example,
+`account/edit/42` becomes `account/editFragment/42`. The same mapping
+applies to account index, create, view, copy, delete, editPass, viewHistory,
+requestAccess and `userSettingsManager/index`. Keep the tab query on direct
+links and Fragment calls, including the Security refresh after enrollment.
+Keep both preferences controllers in the session-open list in
+[Web initialization](../../app/modules/web/Init.php) so the Security panel’s
+new CSRF tokens persist for the next request.
+Save routes and the search-row delete confirmation retain their own contracts.
+
+Each pair shares server-side authorization, data preparation and events.
+The Page stamps `#content[data-page]` with the expected binder key. Both
+responses have a single content root with the corresponding `data-sp-view`.
+The [registry](../../public/js/views/index.mjs) validates the root and dispatch
+form before mounting. Unmount synchronously before replacing content, including
+on errors. The shell delegates action clicks. Binders own local handlers,
+widgets and initial requests. Clear pending reveals and password fields on
+departure and retain the Security panel’s recovery-code departure guard.
+
+An ordinary Fragment permission denial leaves the current view mounted.
+When Web initialization invalidates a signed-in session, the 403 carries
+`X-SysPass-Session-Ended: 1`. Handle this like a timeout, even on a stale
+request. Unmount and clear the protected content before forced sign-in.
+
+After a successful full-content Fragment navigation, keep focus assigned by
+the mounted view or by Back. Otherwise use the theme’s first visible input
+inside the new root (Name on New Account and Account Details). If it cannot
+take focus, focus the root without adding a tab stop. Panel refreshes keep
+their own focus handling. Rejected and stale responses leave focus alone.
+
+### HTML producers and insertion points
+
+| Producer | Consumer and constraints |
+| --- | --- |
+| Account and preferences Fragment Actions | [Request handling](../../public/js/app-requests.js) checks the expected same-origin URL, GET, response status and JSON content type. Only `OK` with the Web adapter’s `data.renderedMarkup` reaches the registry’s detached template. The validated root replaces `#content`. An invalid response leaves the prior root in place. |
+| Preferences Security readback | [Security refresh](../../public/js/app-triggers.js) takes the confirmed active panel from the same validated settings root and replaces only the live panel’s children. Status and confirmation messages use `textContent`. |
+| `account/search` | [Search binder](../../public/js/views/account-search.mjs) keeps the existing `data.html` results contract, checks the detached `#res-content` and moves its children into the delegated container. The status summary uses text. |
+| `accountFile/list` and `items/accountsUser` | [Account binder](../../public/js/views/account-view.mjs) delegates to the existing file-list and Selectize adapters. Only named file-list markup belongs in `#list-account-files`. Render denials as text. Parent options remain JSON data. |
+| Current and historical password reveal Actions | The existing authorized dialog template goes to `account.viewPass` in [app-actions.js](../../public/js/app-actions.js). Cancel outstanding reveal requests, close the popup and clear its content on dismissal or replacement. Never include a password in Page or Fragment markup. |
+
+The file-download completion cookie and recovery session-timeout protocol
+still depend on request headers or the legacy request flag in the Web adapter.
+Neither operation selects a render target.
+
+Run `npm ci`, `npm run build` and `npm run test:js` before packaging.
+Ship the tracked `public/js/view-binders.min.js` in the signed application
+script group with the matching theme and templates. Bump the theme version
+when changing these assets. Production does not need Node. To roll back,
+restore the preceding application, theme, templates and built scripts
+together, and clear the release's compiled templates and asset cache.

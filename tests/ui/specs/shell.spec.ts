@@ -12,8 +12,9 @@ import {
   type AccountNavigationMode,
 } from '../src/contracts';
 import { loginThroughUi } from '../src/login';
-import { ActionTracker } from '../src/readiness';
+import { readEnvironment, ActionTracker } from '../src/readiness';
 import {
+  DIRECT_SEARCH_CONTRACT,
   SEEDED_SHELL_CONTRACT as SHELL_CONTRACT,
   openSeededShellPage as openSeededShell,
 } from '../src/seeded-shell';
@@ -47,19 +48,6 @@ async function checkAccountTabs(page: Page) {
     await expect(page.locator('.sp-account-page .mdl-tabs__tab-bar')).toHaveCSS('border-bottom-style', 'solid');
     await expect(page.locator('.sp-account-page .item-actions')).toBeVisible();
   }
-}
-
-interface BootPayload {
-  status?: string;
-  data?: {
-    loggedin?: boolean;
-    locale?: string;
-    check_updates?: boolean;
-    check_notices?: boolean;
-    debug?: boolean;
-    csrf?: unknown;
-    session_timeout?: number;
-  };
 }
 
 interface NotificationsPayload {
@@ -101,23 +89,20 @@ test('authenticates once and loads the complete seeded shell', async ({ sessionP
     tracker.setSessionEstablished(true);
     await tracker.waitForReady(SHELL_CONTRACT, since);
 
-    const boot = tracker.getJson('bootstrap/getEnvironment', since) as BootPayload;
-    expect(boot.status).toBe('OK');
-    expect(boot.data?.loggedin).toBe(true);
-    expect(boot.data?.locale).toBe('en_US');
-    expect(boot.data?.check_updates).toBe(false);
-    expect(boot.data?.check_notices).toBe(false);
-    expect(boot.data?.debug).toBe(false);
-    expect(typeof boot.data?.csrf).toBe('string');
-    expect((boot.data?.csrf as string).length).toBeGreaterThan(0);
-    expect(boot.data?.session_timeout).toBeGreaterThan(0);
+    const boot = await readEnvironment(page);
+    expect(boot.loggedin).toBe(true);
+    expect(boot.locale).toBe('en_US');
+    expect(boot.check_updates).toBe(false);
+    expect(boot.check_notices).toBe(false);
+    expect(boot.debug).toBe(false);
+    expect(boot.session_timeout).toBeGreaterThan(0);
 
     const notifications = tracker.getJson('items/notifications', since) as NotificationsPayload;
     expect(notifications.status).toBe('OK');
     expect(notifications.data?.count).toBe(0);
     expect(typeof notifications.data?.message).toBe('string');
 
-    const accountIndex = tracker.getAction('account/index', since);
+    const accountIndex = tracker.getAction('account/indexFragment', since);
     expect(accountIndex?.status).toBe(200);
 
     await expect(page.locator('body')).toHaveClass(/main/);
@@ -134,6 +119,23 @@ test('authenticates once and loads the complete seeded shell', async ({ sessionP
       await page.setViewportSize({ width, height: 900 });
       await expect(page.locator('.sp-brand-home img:visible')).toHaveCount(1);
     }
+  } finally {
+    tracker.dispose();
+  }
+});
+
+test('direct account search mounts the same toolbar without a second index request', async ({
+  sessionPage: { page, context },
+}) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: true });
+  tracker.setContract(DIRECT_SEARCH_CONTRACT);
+  const since = Date.now();
+  try {
+    await page.goto('/index.php?r=account/index', { waitUntil: 'domcontentloaded' });
+    await tracker.waitForReady(DIRECT_SEARCH_CONTRACT, since);
+    await expect(page.locator('#content')).toHaveAttribute('data-page', 'account-search');
+    expect(tracker.actionCount('account/index', since)).toBe(1);
+    expect(tracker.actionCount('account/indexFragment', since)).toBe(0);
   } finally {
     tracker.dispose();
   }
@@ -342,12 +344,12 @@ test('account edit loads by direct full-page URL with file and linked-account ac
 test('account contracts require file-list and linked-account actions in both navigation modes', () => {
   for (const mode of ['in-shell', 'direct'] as AccountNavigationMode[]) {
     expect(accountViewContract({ mode, ...ACCOUNT_PAGE_OPTIONS }).actions.map((action) => action.route)).toEqual([
-      'account/view',
+      mode === 'direct' ? 'account/view' : 'account/viewFragment',
       'accountFile/list',
       'items/accountsUser',
     ]);
     expect(accountEditContract({ mode, ...ACCOUNT_PAGE_OPTIONS }).actions.map((action) => action.route)).toEqual([
-      'account/edit',
+      mode === 'direct' ? 'account/edit' : 'account/editFragment',
       'accountFile/list',
       'items/accountsUser',
     ]);
@@ -355,6 +357,6 @@ test('account contracts require file-list and linked-account actions in both nav
       accountCreateContract({ mode, parentAccount: FIXTURE.names.parentAccount }).actions.map(
         (action) => action.route,
       ),
-    ).toEqual(['account/create', 'items/accountsUser']);
+    ).toEqual([mode === 'direct' ? 'account/create' : 'account/createFragment', 'items/accountsUser']);
   }
 });

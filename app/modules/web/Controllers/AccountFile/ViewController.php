@@ -89,7 +89,7 @@ final class ViewController extends AccountFileBase
         if (in_array($type, self::MIME_VIEW)) {
             $this->view->assign('mime', $type);
             $this->view->assign('fileData', $fileDto);
-            $this->view->assign('data', htmlentities($fileDto->content));
+            $this->view->assign('data', $fileDto->content);
 
             $this->eventDispatcher->notify(
                 'show.accountFile',

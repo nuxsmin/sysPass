@@ -24,6 +24,7 @@ declare(strict_types=1);
  * along with sysPass.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+use Latte\Engine;
 use SP\Core\Definitions\ContainerFactory;
 use SP\Infrastructure\File\FileSystem;
 
@@ -51,6 +52,7 @@ if (!is_dir($configPath) && !mkdir($configPath, 0777, true) && !is_dir($configPa
     exit(2);
 }
 
+putenv('CACHE_PATH=' . $cacheRoot);
 putenv('CONFIG_PATH=' . $configPath);
 putenv('CONFIG_FILE=' . FileSystem::buildPath($configPath, 'config.xml'));
 putenv('LOG_FILE=' . FileSystem::buildPath($configPath, 'syspass.log'));
@@ -67,6 +69,13 @@ if (!is_array($moduleDefinitions)) {
 
 $compilationPath = ContainerFactory::getCompilationPath($cacheRoot, $module);
 
-ContainerFactory::createBuilder($root, $module, $moduleDefinitions, $compilationPath)->build();
+$container = ContainerFactory::createBuilder($root, $module, $moduleDefinitions, $compilationPath)->build();
+
+if ($module === 'web') {
+    $engine = $container->get(Engine::class);
+    foreach (glob($root . '/app/modules/web/themes/material-blue/views/*/*.latte') as $template) {
+        $engine->warmupCache($template);
+    }
+}
 
 echo $compilationPath;

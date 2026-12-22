@@ -60,6 +60,7 @@ final class LayoutHelperTest extends UnitaryTestCase
         $template->method('append')
                  ->willReturnCallback(static function (string $name, string $url) use (&$links): void {
                      parse_str((string)parse_url($url, PHP_URL_QUERY), $query);
+                     $query['path'] = parse_url($url, PHP_URL_PATH);
                      $links[$name][] = $query;
                  });
 
@@ -105,7 +106,8 @@ final class LayoutHelperTest extends UnitaryTestCase
             $theme,
             $cryptPKI,
             $uriContext,
-            $acl
+            $acl,
+            $this->createStub(\SP\Modules\Web\Presenters\ShellEnvironment::class)
         );
 
         $helper->initBody();
@@ -133,6 +135,12 @@ final class LayoutHelperTest extends UnitaryTestCase
         );
         $themeVersion = sha1(Version::getVersionStringNormalized() . ':4.0.0-test');
         self::assertSame($themeVersion, $links['jsLinks'][0]['v']);
+        $application = $links['jsLinks'][1];
+        self::assertSame($themeVersion, $application['v']);
+        self::assertSame('resource/js', $application['r']);
+        self::assertSame('1', $application['g']);
+        self::assertNotEmpty($application['h']);
+        self::assertSame('/syspass/index.php', $application['path']);
         self::assertSame($themeVersion, $links['jsLinks'][2]['v']);
         self::assertSame($themeVersion, $links['cssLinks'][1]['v']);
         self::assertSame(
@@ -218,7 +226,8 @@ final class LayoutHelperTest extends UnitaryTestCase
             $theme,
             $cryptPKI,
             $uriContext,
-            $acl
+            $acl,
+            $this->createStub(\SP\Modules\Web\Presenters\ShellEnvironment::class)
         );
 
         $helper->initBody();

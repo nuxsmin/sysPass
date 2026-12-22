@@ -5,6 +5,7 @@ import {createRequire} from "node:module";
 import {readFileSync} from "node:fs";
 import {Script} from "node:vm";
 import test from "node:test";
+import {searchActions} from "../../public/js/views/account-search.mjs";
 
 globalThis.sysPass = {};
 
@@ -26,6 +27,10 @@ function makeElement(dataMap) {
         classesRemoved: [],
         emptied: false,
         htmlValues: [],
+        text: function (value) {
+            this.textContent = value;
+            return this;
+        },
         children: [],
         dataMap: dataMap || {},
         eachCb: null,
@@ -111,10 +116,13 @@ function setup(options) {
     };
 
     globalThis.document = {
+        title: "sysPass :: Password Manager",
+        createTextNode: (textContent) => ({textContent}),
         createElement: function (tagName) {
             const attrs = {};
             return {
                 tagName: tagName,
+                get innerHTML() { return this.textContent.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;"); },
                 attrs: attrs,
                 children: [],
                 setAttribute: function (name, value) {
@@ -154,6 +162,7 @@ function setup(options) {
         'button[form="frmNotices"]:enabled': makeElement(),
         ".notifications-badge": makeCollection([badge]),
         ".notifications-tooltip": tooltip,
+        ".mdl-layout__content": {scrollTop: () => 0},
         "#updates": makeElement()
     }, opts.elements || {});
 
@@ -221,6 +230,7 @@ function setup(options) {
                     resolveFn = resolve;
                     rejectFn = reject;
                 });
+                promise.fail = (callback) => promise.catch(callback);
                 promise.always = (callback) => promise.then(callback, callback);
                 record.calls.push({
                     opts: opts,
@@ -266,6 +276,8 @@ function setup(options) {
 
     return {
         actions: globalThis.sysPass.Actions(log),
+        search: searchActions(elements["#frmSearch"], sysPassApp.requests.getActionCall,
+            html => resContent.empty().html(html)),
         activeTab,
         badge: badge,
         content: contentEl,
@@ -412,6 +424,111 @@ test("history password copy uses the shared copy action without a recursive hand
     assert.equal(context.record.calls[0].opts.async, false);
 });
 
+test("in-shell navigation dispatches only the corresponding Fragment and keeps the Page route", () => {
+    const {actions, record} = setup();
+    for (const [page, view, id] of [
+        ["account/index", "account-search"],
+        ["account/create", "account-create"],
+        ["account/view", "account-view", 42],
+        ["account/copy", "account-copy", 42],
+        ["account/delete", "account-delete", 42],
+        ["account/edit", "account-edit", 42],
+        ["account/editPass", "account-edit-pass", 42],
+        ["account/viewHistory", "account-history", 81],
+        ["account/requestAccess", "account-request", 42],
+        ["userSettingsManager/index", "user-settings"]
+    ]) {
+        const input = Object.freeze({r: id ? [page, id] : page});
+        actions.getContent(input);
+        const {opts} = record.calls.at(-1);
+        const route = page + "Fragment" + (id ? "/" + id : "");
+        assert.equal(opts.url, "/index.php?r=" + route);
+        assert.equal(opts.type, "json");
+        assert.deepEqual(opts.fragment, {route, view, id});
+        assert.equal(record.getUrlCalls.at(-1).data.isAjax, undefined);
+    }
+});
+
+test("shell titles use only the installed screen's localized label and original brand", t => {
+    const {actions, record, content} = setup();
+    const brand = document.title;
+    const root = {dataset: {screenTitle: "Detalles de cuenta"}, textContent: "Example record", contains: () => true};
+    globalThis.sysPass.viewBinders = {install: (_, next) => next === root, unmount() {}};
+    t.after(() => delete globalThis.sysPass.viewBinders);
+    content[0] = {firstElementChild: root};
+    actions.getContent({r: ["account/view", 42]});
+    const showAccount = record.calls.at(-1).callback;
+    assert.equal(document.title, brand);
+    showAccount(root);
+    assert.equal(document.title, "Detalles de cuenta – " + brand);
+
+    actions.getContent({r: "userSettingsManager/index"}, null, {refreshPanel() {}});
+    record.calls.at(-1).callback({});
+    assert.equal(document.title, "Detalles de cuenta – " + brand);
+
+    actions.getContent({r: "configManager/index"});
+    content[0].firstElementChild = {dataset: {screenTitle: "Configuración"}};
+    record.calls.at(-1).callback("<div></div>");
+    assert.equal(document.title, "Configuración – " + brand);
+    showAccount(null);
+    assert.equal(document.title, "Configuración – " + brand);
+
+    content[0].firstElementChild = {dataset: {}, textContent: "Example record"};
+    record.calls.at(-1).callback("<div></div>");
+    assert.equal(document.title, brand);
+});
+
+test("Fragment navigation hands off focus only after installation and respects targeted focus", t => {
+    const {actions, record} = setup();
+    const events = [];
+    const root = {contains: element => element === root};
+    globalThis.sysPass.viewBinders = {install(_, next) {
+        events.push("install");
+        return next === root;
+    }};
+    t.after(() => delete globalThis.sysPass.viewBinders);
+    sysPassApp.util.focus = container => {
+        assert.equal(container, root);
+        document.activeElement = root;
+        events.push("focus");
+    };
+    const navigate = (options, response = root) => {
+        document.activeElement = null;
+        actions.getContent({r: ["account/view", 42]}, "account", options);
+        record.calls.at(-1).callback(response);
+        return events.splice(0);
+    };
+    assert.deepEqual(navigate(), ["install", "focus"]);
+    assert.deepEqual(navigate({afterRender: () => true}), ["install"]);
+    assert.deepEqual(navigate({afterRender: () => false}), ["install", "focus"]);
+    assert.deepEqual(navigate({afterRender: () => { document.activeElement = root; }}), ["install"]);
+    assert.deepEqual(navigate({refreshPanel: () => events.push("refresh")}), ["refresh"]);
+    assert.deepEqual(navigate({}, null), ["install"]);
+    sysPassApp.util.focus = () => {};
+    root.focus = () => events.push("root");
+    assert.deepEqual(navigate(), ["install", "root"]);
+    assert.equal(root.tabIndex, -1);
+});
+
+test("successful modification requests return to the search binder", t => {
+    const button = makeElement();
+    button.prop = () => {};
+    const form = makeElement({"action-route": "account/saveRequest", "item-id": 1});
+    form.attr("id", "frmRequestModify");
+    form.removeData = () => {};
+    const context = setup({elements: {"button[form='frmRequestModify']": button}});
+    const mounted = [];
+    globalThis.sysPass.viewBinders = {unmount() {}, install: (_, root) => mounted.push(root)};
+    t.after(() => delete globalThis.sysPass.viewBinders);
+    context.actions.account.request(form);
+    context.record.calls[0].callback({status: 0, data: {nextAction: "account/index"}});
+    assert.equal(context.record.calls[1].opts.url, "/index.php?r=account/indexFragment");
+    const root = {contains: () => true};
+    context.record.calls[1].callback(root);
+    assert.deepEqual(mounted, [root]);
+    assert.equal(context.content.emptied, false);
+});
+
 test("account pager sends the requested offset and preserves the active sort", function () {
     const fields = new URLSearchParams({skey: "2", sorder: "1", start: "3", rpp: "3"});
     const form = makeForm({"action-route": "account/search"});
@@ -430,7 +547,7 @@ test("account pager sends the requested offset and preserves the active sort", f
     const context = setup({elements: {"#frmSearch": form}});
 
     for (const start of [6, 0]) {
-        context.actions.account.sort(makeElement({start, count: 3}));
+        context.search.sort(makeElement({start, count: 3}));
         const request = context.record.calls.at(-1).opts;
         assert.equal(request.url, "/index.php?r=account/search");
         const params = new URLSearchParams(request.data);
@@ -440,10 +557,56 @@ test("account pager sends the requested offset and preserves the active sort", f
     }
 });
 
+test("only the latest account search or sort can render results or report errors", function () {
+    const {search, record, resContent} = setup();
+    search.search();
+    search.sort(makeElement({key: 1, dir: 1, start: 0}));
+    search.search();
+
+    assert.deepEqual(record.calls.map(call => call.opts.isCurrent()), [false, false, true]);
+    record.calls[0].callback({status: 1, description: "stale error"});
+    record.calls[2].callback({status: 0, data: {html: "filtered"}});
+    record.calls[1].callback({status: 0, data: {html: "stale sort"}});
+
+    assert.deepEqual(resContent.htmlValues, ["filtered"]);
+    assert.deepEqual(record.out, []);
+});
+
+test("pending favorite writes block only the same item until success or failure settles", async function () {
+    const {search, record} = setup();
+    const button = id => makeElement({"item-id": id, "action-route-on": "accountFavorite/mark"});
+    let updated = 0;
+    const mark = id => search.saveFavorite(button(id), () => updated++);
+
+    mark(7);
+    mark(7); // A new button for the same item after a search redraw.
+    mark(8);
+    assert.deepEqual(record.calls.map(call => call.opts.data.r), ["accountFavorite/mark/7", "accountFavorite/mark/8"]);
+
+    record.calls[0].callback({status: 1});
+    mark(7);
+    assert.equal(record.calls.length, 2);
+    await record.calls[0].resolve();
+    mark(7);
+    assert.equal(record.calls.length, 3);
+
+    await record.calls[2].reject(); // Transport failure without an Action response.
+    mark(7);
+    mark(8);
+    assert.equal(record.calls.length, 4);
+    assert.equal(updated, 0);
+
+    record.calls[1].callback({status: 0});
+    await record.calls[1].resolve();
+    mark(8);
+    assert.equal(record.calls.length, 5);
+    assert.equal(updated, 1);
+});
+
 test("account.search reports an error envelope with null data once", function () {
     const context = setup();
 
-    context.actions.account.search();
+    context.search.search();
     assert.equal(context.record.calls.length, 1);
 
     assert.doesNotThrow(function () {
@@ -459,7 +622,7 @@ test("account.search reports an error envelope with null data once", function ()
 test("account.search renders successful results", function () {
     const context = setup();
 
-    context.actions.account.search();
+    context.search.search();
     context.record.calls[0].callback({status: 0, data: {html: "<div/>"}});
 
     assert.equal(context.record.out.length, 0);
@@ -467,50 +630,10 @@ test("account.search renders successful results", function () {
     assert.deepEqual(context.resContent.htmlValues, ["<div/>"]);
 });
 
-test("account.search updates polite #search-results-status live region with summary text", function () {
-    const liveStatus = {
-        length: 1,
-        value: "",
-        text: function (nextText) {
-            if (nextText !== undefined) {
-                this.value = nextText;
-                return this;
-            }
-            return this.value;
-        }
-    };
-    const resContent = makeElement();
-    resContent.find = function (selector) {
-        if (selector.includes("sp-pager__summary")) {
-            return {
-                first: function () {
-                    return {
-                        text: function () {
-                            return "Showing 1–2 of 2 accounts";
-                        }
-                    };
-                }
-            };
-        }
-        return this;
-    };
-    const context = setup({
-        elements: {
-            "#res-content": resContent,
-            "#search-results-status": liveStatus
-        }
-    });
-
-    context.actions.account.search();
-    context.record.calls[0].callback({status: 0, data: {html: "<div/>"}});
-
-    assert.equal(liveStatus.value, "Showing 1–2 of 2 accounts");
-});
-
 test("account.search reports a status 10 envelope without clearing results", function () {
     const context = setup();
 
-    context.actions.account.search();
+    context.search.search();
     context.record.calls[0].callback({status: 10, description: "session", data: null});
 
     assert.equal(context.record.out.length, 1);
@@ -542,7 +665,7 @@ test("account.save navigates after a successful save", function () {
 
     assert.equal(context.record.out.length, 1);
     assert.equal(context.record.calls.length, 2);
-    assert.equal(context.record.calls[1].opts.url, "/index.php?r=account/view/5");
+    assert.equal(context.record.calls[1].opts.url, "/index.php?r=account/viewFragment/5");
 });
 
 test("account.saveEditRestore reports an error envelope with null data once", function () {
@@ -577,7 +700,7 @@ test("account.saveEditRestore navigates after a successful restore", function ()
 
     assert.equal(context.record.out.length, 1);
     assert.equal(context.record.calls.length, 2);
-    assert.equal(context.record.calls[1].opts.url, "/index.php?r=account/view/5");
+    assert.equal(context.record.calls[1].opts.url, "/index.php?r=account/viewFragment/5");
 });
 
 test("notification.check blocks duplicate writes across row replacements and allows retry after rejection", async function () {
@@ -732,7 +855,8 @@ test("notification.getActive applies only the latest poll in either arrival orde
                 assert.deepEqual(badge.classesAdded, pending ? [badge.data("color-class")] : []);
                 assert.deepEqual(badge.classesRemoved, pending ? [] : [badge.data("color-class")]);
             }
-            assert.deepEqual([...new Set(tooltip.htmlValues)], [pending ? "pending" : "empty"]);
+            assert.equal(tooltip.textContent, pending ? "pending" : "empty");
+            assert.deepEqual(tooltip.htmlValues, []);
             assert.deepEqual(record.notifications, pending ? [["pending", "notice", "abc"]] : []);
             assert.deepEqual(record.out, []);
         }
@@ -757,7 +881,8 @@ test("notification.getActive ignores stale errors and allows retry after a curre
         assert.deepEqual(record.out, transport ? [] : [{status: 1, description: "failed", data: null}]);
         assert.deepEqual(record.errors, transport ? ["offline"] : []);
         assert.deepEqual(record.notifications, []);
-        assert.deepEqual([...new Set(tooltip.htmlValues)], ["empty"]);
+        assert.equal(tooltip.textContent, "empty");
+        assert.deepEqual(tooltip.htmlValues, []);
         for (const badge of badges) {
             assert.equal(badge.attrs["data-badge"], 0);
             assert.deepEqual(badge.classesAdded, []);
@@ -765,7 +890,7 @@ test("notification.getActive ignores stale errors and allows retry after a curre
 
         poll().success({status: "OK", data: pendingNotice});
         assert.deepEqual(record.notifications, [["pending", "notice", "abc"]]);
-        assert.equal(tooltip.htmlValues.at(-1), "pending");
+        assert.equal(tooltip.textContent, "pending");
         for (const badge of badges) {
             assert.equal(badge.attrs["data-badge"], 1);
             assert.deepEqual(badge.classesAdded, [badge.data("color-class")]);
@@ -817,7 +942,8 @@ test("notification.getActive updates the badge without notifying for zero notifi
     assert.equal(context.record.out.length, 0);
     assert.equal(context.badge.attrs["data-badge"], 0);
     assert.deepEqual(context.badge.classesRemoved, ["danger"]);
-    assert.deepEqual(context.tooltip.htmlValues, ["empty"]);
+    assert.deepEqual(context.tooltip.htmlValues, []);
+    assert.equal(context.tooltip.textContent, "empty");
     assert.equal(context.record.notifications.length, 0);
 });
 
@@ -839,7 +965,25 @@ test("notification.getActive notifies for active notifications", function () {
     assert.equal(context.record.out.length, 0);
     assert.equal(context.badge.attrs["data-badge"], 2);
     assert.deepEqual(context.badge.classesAdded, ["danger"]);
+    assert.equal(context.tooltip.textContent, "active");
+    assert.deepEqual(context.tooltip.htmlValues, []);
     assert.deepEqual(context.record.notifications, [["active", "one\ntwo", "abc"]]);
+});
+
+test("main.getNotices renders titles as text, separating notices with line breaks", function () {
+    const notices = makeElement();
+    const context = setup({elements: {"#notices": notices}});
+    sysPassApp.config.LANG[70] = "<em>Notices</em>";
+    context.actions.main.getNotices();
+    context.record.calls[0].callback({status: 0, data: [{title: "<em>one</em>"}, {title: "two"}]});
+    assert.deepEqual(notices.htmlValues, []);
+    const [link, tooltip] = notices.children;
+    assert.equal(link.children[0].attrs["data-badge"], "2");
+    assert.equal(tooltip.attrs.for, "notices-info");
+    assert.equal(tooltip.children[0].textContent, "<em>Notices</em>");
+    assert.equal(tooltip.children[1].textContent, "<em>one</em>");
+    assert.equal(tooltip.children[2].tagName, "br");
+    assert.equal(tooltip.children[3].textContent, "two");
 });
 
 test("main.getUpdates renders remote release values as text and attributes", function () {
@@ -1422,9 +1566,9 @@ test("main.getNotices renders notice badge with semantic warning class", functio
         data: [{title: "Notice 1"}]
     });
 
-    assert.equal(notices.htmlValues.length, 1);
-    assert.match(notices.htmlValues[0], /sp-color-text--warning/);
-    assert.doesNotMatch(notices.htmlValues[0], /mdl-color-text--amber-200/);
+    const badge = notices.children[0].children[0];
+    assert.match(badge.className, /sp-color-text--warning/);
+    assert.doesNotMatch(badge.className, /mdl-color-text--amber-200/);
 });
 
 test("notification.save ignores repeat submissions until the request settles and permits retry", async function () {
@@ -1791,7 +1935,7 @@ test("account.listFiles handles JSON ActionResponse error, warning, and status 1
         assert.equal(context.listAccountFiles.children[0].textContent, item.expectedDescription);
         assert.equal(context.record.out.length, 1);
         assert.equal(context.record.out[0].status, item.expectedStatus);
-        assert.equal(context.record.out[0].description, item.expectedDescription);
+        assert.equal(context.record.out[0].description, item.expectedDescription.replace("<script>", "&lt;script&gt;"));
         assert.equal(context.record.errors.length, 0);
     }
 });
@@ -1817,6 +1961,10 @@ test("account.listFiles rejects OK JSON without HTML, non-object JSON, plain-tex
         {
             payload: "You don't have permission to access this account",
             expectedText: "You don't have permission to access this account"
+        },
+        {
+            payload: "Denied <b>test</b>",
+            expectedText: "Denied <b>test</b>"
         },
         {
             payload: "Files management disabled",
@@ -3241,7 +3389,9 @@ test("the confirmed mode reconciles an untouched replacement without losing its 
     assert.equal(record.calls[1].opts.data, "resultsperpage=18&sk=sk");
 });
 
-test("a settings fragment arriving after the acknowledgement receives the confirmed mode", function () {
+test("a settings fragment arriving after the acknowledgement receives the confirmed mode", function (t) {
+    globalThis.sysPass.viewBinders = {install() { sysPassApp.triggers.views.common(content); return true; }};
+    t.after(() => delete globalThis.sysPass.viewBinders);
     const mounted = [];
     const forms = makeCollection(mounted);
     const {actions, content, record} = setup({elements: {
@@ -3268,7 +3418,8 @@ test("a settings fragment arriving after the acknowledgement receives the confir
     });
     reopened.attr("data-appearance-save", "themeMode");
     mounted.push(reopened);
-    record.calls[1].callback("settings rendered before the write");
+    assert.equal(record.calls[1].opts.url, "/index.php?r=userSettingsManager/indexFragment");
+    record.calls[1].callback({contains: () => true});
 
     assert.equal(mode.value, "dark");
     assert.equal(reopened.attr("data-hash"), sysPassApp.util.hash.md5("themeMode=dark"));

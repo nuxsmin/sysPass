@@ -18,7 +18,7 @@ use SP\Modules\Web\Presenters\TotpRecoveryPage;
 final class RecoveryController extends ControllerBase
 {
     public function __construct(
-        WebControllerHelper $helper,
+        private readonly WebControllerHelper $helper,
         private readonly WebTotpRecovery $recovery,
         private readonly TotpRecoveryPage $page,
     ) {
@@ -28,7 +28,7 @@ final class RecoveryController extends ControllerBase
     #[Action(ResponseType::JSON)]
     public function recoveryAction(): ActionResponse
     {
-        if ($this->isAjax && !$this->session->isLoggedIn()) {
+        if ($this->helper->recoverySessionExpired()) {
             $this->checkLoggedIn();
         }
         if (!$this->session instanceof Session || !$this->session->getAuthCompleted()) {

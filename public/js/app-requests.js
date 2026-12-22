@@ -34,6 +34,20 @@ sysPass.Requests = function (sysPassApp) {
         return response;
     };
     let loggingOut = false;
+    let navigation = 0;
+
+    function readFragment(response, xhr, expectedUrl, fragment) {
+        if (!xhr?.responseURL || xhr.status !== 200 || !/^application\/json(?:;|$)/i.test(xhr.getResponseHeader("Content-Type"))) {
+            return null;
+        }
+        const target = new URL(xhr.responseURL);
+        if (target.origin !== location.origin || target.pathname !== expectedUrl.pathname
+            || target.searchParams.getAll("r").length !== 1
+            || target.searchParams.get("r") !== fragment.route) {
+            return null;
+        }
+        return sysPass.viewBinders.fragment(response, fragment);
+    }
 
     /**
      * Historial de consultas AJAX
@@ -57,6 +71,7 @@ sysPass.Requests = function (sysPassApp) {
         addHistory: false,
         beforeSend: null,
         beforeApply: null,
+        isCurrent: null,
         guardErrors: false,
         hash: "",
         useLoading: true,
@@ -187,11 +202,12 @@ sysPass.Requests = function (sysPassApp) {
         loggingOut = true;
         log.info("Session expired; redirecting to login");
 
-        if (sysPassApp.actions
-            && sysPassApp.actions.main
-            && typeof sysPassApp.actions.main.logout === "function"
-        ) {
-            sysPassApp.actions.main.logout(true);
+        const content = $("#content")[0];
+        try {
+            sysPass.viewBinders?.unmount(content);
+        } finally {
+            content?.replaceChildren();
+            sysPassApp.actions?.main?.logout?.(true);
         }
     };
 
@@ -230,9 +246,22 @@ sysPass.Requests = function (sysPassApp) {
             headers = {"X-CSRF": sysPassApp.config.CSRF};
         }
 
+        const current = opts.navigation ? ++navigation : navigation;
+        const stale = () => (opts.navigation && current !== navigation) || opts.isCurrent?.() === false;
+        const url = getUrl(opts.url);
+        const fragment = opts.fragment;
+        const expected = fragment ? new URL(url, location.href) : null;
+        if (fragment && (expected.origin !== location.origin
+            || method !== "GET" || expected.searchParams.getAll("r").length !== 1
+            || expected.searchParams.get("r") !== fragment.route)) {
+            sysPassApp.msg.error(sysPassApp.config.LANG[1]);
+            return getNoopPromise();
+        }
+        let transport;
         return $.ajax({
+            ...(fragment ? {xhr: () => (transport = new XMLHttpRequest())} : {}),
             dataType: opts.type,
-            url: getUrl(opts.url),
+            url,
             method: opts.method,
             async: opts.async,
             data: opts.data,
@@ -257,8 +286,23 @@ sysPass.Requests = function (sysPassApp) {
                     return true;
                 }
 
-                if (typeof opts.beforeApply === "function" && !opts.beforeApply()) {
+                if (stale() || (typeof opts.beforeApply === "function" && !opts.beforeApply())) {
                     return;
+                }
+
+                if (fragment) {
+                    const root = readFragment(response, transport, expected, fragment);
+                    if (!root) {
+                        if (callbackError) {
+                            callbackError();
+                            return;
+                        }
+                        const message = response?.status === "ERROR" && typeof response.description === "string"
+                            ? response.description : sysPassApp.config.LANG[1];
+                        sysPassApp.msg.error(message, {escapeHtml: true});
+                        return;
+                    }
+                    response = root;
                 }
 
                 // Añadir entrada al historial
@@ -270,22 +314,24 @@ sysPass.Requests = function (sysPassApp) {
                 callbackOk(normalizeResponseStatus(response));
             },
             error: function (jqXHR, textStatus) {
-                if (jqXHR && (isSessionTimeoutResponse(jqXHR.responseJSON) || isSessionTimeoutResponse(jqXHR.responseText))) {
+                if (jqXHR && ((jqXHR.status === 403 && jqXHR.getResponseHeader?.("X-SysPass-Session-Ended") === "1")
+                    || isSessionTimeoutResponse(jqXHR.responseJSON) || isSessionTimeoutResponse(jqXHR.responseText))) {
                     triggerLogout();
                     return;
                 }
 
-                if (loggingOut || textStatus === "abort") {
+                if (loggingOut || stale() || textStatus === "abort") {
                     return;
                 }
 
-                if ((opts.type === "html" || opts.guardErrors === true)
+                if ((fragment || opts.type === "html" || opts.guardErrors === true)
                     && typeof opts.beforeApply === "function" && !opts.beforeApply()) {
                     return;
                 }
 
                 if (typeof callbackError !== "function" && opts.type === "html" && jqXHR.status === 403 &&
                     jqXHR.getResponseHeader("X-SysPass-Access-Denied") === "1") {
+                    sysPass.viewBinders?.unmount($("#content")[0]);
                     $("#content").html(jqXHR.responseText);
                     return;
                 }
@@ -298,6 +344,7 @@ sysPass.Requests = function (sysPassApp) {
 
                     if (opts.type === "html") {
                         const escapedDescription = $("<div>").text(description).html();
+                        sysPass.viewBinders?.unmount($("#content")[0]);
                         $("#content").html(sysPassApp.msg.html.error(escapedDescription));
                     }
 
@@ -313,7 +360,7 @@ sysPass.Requests = function (sysPassApp) {
                     sysPassApp.theme.loading.hide();
                 }
 
-                if (loggingOut) {
+                if (loggingOut || stale()) {
                     return;
                 }
 

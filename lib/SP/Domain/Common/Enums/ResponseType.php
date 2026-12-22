@@ -29,7 +29,7 @@ namespace SP\Domain\Common\Enums;
  */
 enum ResponseType
 {
-    case PLAIN_TEXT;
+    case HTML;
     case BINARY;
     case JSON;
     case JSON_RPC;

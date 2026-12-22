@@ -252,7 +252,9 @@ class AccountManagerTest extends IntegrationTestCase
 
         $this->addDatabaseMapperResolver(
             Client::class,
-            QueryResult::withTotalNumRows([ClientGenerator::factory()->buildClient()], 1)
+            QueryResult::withTotalNumRows([ClientGenerator::factory()->buildClient()->mutate([
+                'name' => 'A & <b>Client</b>',
+            ])], 1)
         );
 
         $this->addDatabaseMapperResolver(
@@ -442,9 +444,16 @@ class AccountManagerTest extends IntegrationTestCase
         $json = json_decode($output);
 
         $crawler = new Crawler($json->data->html);
+        $form = $crawler->filterXPath(
+            '//div[@id="box-popup"]//form[@id="frmAccountBulkEdit" and @name="frmAccountBulkEdit"]'
+            . '[@data-onsubmit="appMgmt/save" and @data-action-route="accountManager/saveBulkEdit"]'
+        );
+        self::assertCount(1, $form);
+        self::assertSame('A & <b>Client</b>', $form->filterXPath('//select[@id="client_id"]/option[2]')->text());
+        self::assertSame('100,200,300', $form->filterXPath('//input[@name="itemsId"]')->attr('value'));
         $filter = $crawler->filterXPath(
-            '//div[@id="box-popup"]//form[@name="frmAccountBulkEdit"]//select|//input|//div[@class="action-in-box"]/button'
-        )->extract(['_name']);
+            '//form[@id="frmAccountBulkEdit"]//*[self::select or self::input] | //button[@form="frmAccountBulkEdit"]'
+        );
 
         self::assertCount(19, $filter);
         self::assertEquals('OK', $json->status);

@@ -45,6 +45,7 @@ use SP\Domain\Auth\Ports\LoginUserService;
 use SP\Domain\Auth\Services\AuthException;
 use SP\Domain\Auth\Services\Login as RealLoginService;
 use SP\Domain\Auth\Services\LoginStatus;
+use SP\Domain\Common\Dtos\ActionResponse;
 use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Config\Ports\ConfigFileService;
 use SP\Domain\Core\Acl\AclInterface;
@@ -63,6 +64,7 @@ use SP\Domain\User\Models\User;
 use SP\Domain\User\Ports\UserPassRecoverService;
 use SP\Domain\User\Ports\UserRepository;
 use SP\Domain\User\Ports\UserService;
+use SP\Modules\Web\Presenters\TotpRecoveryPage;
 use SP\Tests\BodyChecker;
 use SP\Tests\Generators\UserDataGenerator;
 use SP\Tests\IntegrationTestCase;
@@ -192,17 +194,55 @@ final class LoginTest extends IntegrationTestCase
 
     #[Test]
     #[RunInSeparateProcess]
+    #[BodyChecker('outputCheckerIndex')]
     public function index(): void
     {
-        $context = $this->createConfiguredStub(SessionContext::class, [
-            'getUserData' => new UserDto(),
-            'isLoggedIn' => false,
-            'getAuthCompleted' => false,
-        ]);
-        $result = $this->dispatchRoute('get', 'login/index', definitions: [Context::class => $context]);
+        $this->runRoute('get', 'login/index', ['user' => '<em>untrusted</em>'], definitions: [Context::class => $this->anonymousContext()]);
+    }
+
+    #[Test]
+    #[RunInSeparateProcess]
+    public function anonymousLoginEscapesSignedReturnFieldsOnce(): void
+    {
+        $from = 'account/view&label=" data-extra="unexpected';
+        $query = http_build_query(['r' => 'login/index', 'from' => $from]);
+        $signature = Hash::signMessage($query, $this->passwordSalt);
+        $result = $this->dispatchRoute(
+            'get',
+            'login/index',
+            ['from' => $from, 'h' => $signature],
+            definitions: [Context::class => $this->anonymousContext()],
+            server: ['QUERY_STRING' => $query . '&h=' . urlencode($signature)]
+        );
 
         self::assertSame(200, $result['code']);
-        $this->outputCheckerIndex($result['body']);
+        $crawler = new Crawler($result['body']);
+        $field = $crawler->filterXPath('//input[@name="from"]');
+        self::assertSame($from, $field->attr('value'));
+        self::assertNull($field->attr('data-extra'));
+        self::assertCount(1, $crawler->filterXPath('//input[@name="h"]'));
+    }
+
+    #[Test]
+    public function anonymousRecoveryEscapesMessagesAndWithholdsCodesOnError(): void
+    {
+        $container = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'login/challenge'], server: ['HTTP_ACCEPT' => 'text/html']),
+            [Context::class => $this->anonymousContext()]
+        );
+        $response = $container->get(Response::class);
+        $container->get(TotpRecoveryPage::class)->respond(
+            $response,
+            'login/challenge',
+            null,
+            ActionResponse::error('<em>untrusted & rejected</em>', ['codes' => ['must-stay-private']])
+        );
+        $output = (string)$response->body();
+
+        self::assertStringNotContainsString('<script', $output);
+        self::assertStringContainsString('&lt;em&gt;untrusted &amp; rejected&lt;/em&gt;', $output);
+        self::assertStringNotContainsString('must-stay-private', $output);
+        self::assertStringNotContainsString('<form', $output);
     }
 
     #[Test]
@@ -593,11 +633,18 @@ final class LoginTest extends IntegrationTestCase
 
         $buildExpectedInvalidatedContext = function () use ($userDto): SessionContext {
             $context = $this->createMock(SessionContext::class);
-            $context->method('isLoggedIn')->willReturn(true);
+            // Initialization can invalidate the session before the controller checks it.
+            $loggedIn = true;
+            $context->method('isLoggedIn')->willReturnCallback(static function () use (&$loggedIn): bool {
+                return $loggedIn;
+            });
             $context->method('getAuthCompleted')->willReturn(true);
             $context->method('getUserData')->willReturn($userDto);
             $context->method('getUserProfile')->willReturn($this->getUserProfile());
-            $context->expects(self::once())->method('setUserData')->with(null);
+            $context->expects(self::once())->method('setUserData')->with(null)
+                ->willReturnCallback(static function () use (&$loggedIn): void {
+                    $loggedIn = false;
+                });
             $context->expects(self::once())->method('setAuthCompleted')->with(false);
             $context->expects(self::once())->method('resetAppStatus');
             $context->expects(self::once())->method('resetAccountAcl');
@@ -704,11 +751,28 @@ final class LoginTest extends IntegrationTestCase
         self::assertSame('OK', $validJson['status']);
     }
 
+    private function anonymousContext(): SessionContext
+    {
+        return $this->createConfiguredStub(SessionContext::class, [
+            'getUserData' => new UserDto(),
+            'isLoggedIn' => false,
+            'getAuthCompleted' => false,
+        ]);
+    }
+
     private function outputCheckerIndex(string $output): void
     {
         $crawler = new Crawler($output);
 
-        self::assertCount(1, $crawler->filterXPath('//form[@id="frmLogin"]'));
+        $form = $crawler->filterXPath(
+            '//div[@id="box-login"]/form[@id="frmLogin" and @method="post" and @data-onsubmit="main/login" and @data-route="login/login"]'
+        );
+        self::assertCount(1, $form);
+        self::assertSame(['pass', 'oldpass', 'mpass'], $form->filterXPath('//input[@type="password"]')->extract(['name']));
+        self::assertCount(0, $form->filterXPath('//input[(@type="password" or @name="user") and @value]'));
+        self::assertCount(1, $form->filterXPath('//input[@name="isAjax" and @value="1"]'));
+        self::assertCount(1, $form->filterXPath('//button[@id="btnLogin" and @type="submit"]'));
+        self::assertStringNotContainsString('untrusted', $output);
         self::assertCount(1, $crawler->filterXPath('//body[contains(@class, "sp-app") and @data-theme="auto"]'));
         self::assertCount(1, $crawler->filterXPath(
             '//meta[@name="theme-color" and @content="#FFFFFF" and @media="(prefers-color-scheme: light)"]'

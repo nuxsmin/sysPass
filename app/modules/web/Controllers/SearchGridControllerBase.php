@@ -48,7 +48,7 @@ abstract class SearchGridControllerBase extends ControllerBase
             return ActionResponse::error(__u('You don\'t have permission to do this operation'));
         }
 
-        $this->view->addTemplate('datagrid-table', 'grid');
+        $this->view->addTemplate('table', 'grid');
         $this->view->assign('index', $this->request->analyzeInt('activetab', 0));
         $this->view->assign('data', $this->getSearchGrid());
 

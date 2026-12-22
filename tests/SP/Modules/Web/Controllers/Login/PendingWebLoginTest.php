@@ -436,7 +436,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
     }
 
     #[TestWith(['account/requestAccess/1', 403])]
-    #[TestWith(['bootstrap/getEnvironment', 403])]
+    #[TestWith(['index/index', 403])]
     #[TestWith(['resource/js', 403])]
     #[TestWith(['login/login', 403])]
     #[TestWith(['login/enrollment', 403])]
@@ -468,12 +468,12 @@ final class PendingWebLoginTest extends IntegrationTestCase
         self::assertSame(302, (int)$response->code());
         self::assertSame('index.php?r=' . $route, $response->headers()->get('Location'));
         self::assertSame(200, $this->dispatch($route));
-        self::assertSame(403, $this->dispatch('bootstrap/getEnvironment'));
+        self::assertSame(403, $this->dispatch('index/index'));
         self::assertSame(403, $this->dispatch('login/index', method: 'post'));
     }
 
     #[WithEnvironmentVariable('SYSPASS_TOTP_SELF_ENROLLMENT_ENABLED', '0')]
-    #[TestWith(['bootstrap/getEnvironment'])]
+    #[TestWith(['index/index'])]
     #[TestWith(['login/challenge'])]
     public function testDisablingOptionalEnrollmentStillRejectsPreEnablementSessions(string $route): void
     {
@@ -549,7 +549,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         Session::close();
 
         $disabledNode = new Session();
-        self::assertSame(200, $this->dispatch('bootstrap/getEnvironment', [
+        self::assertSame(200, $this->dispatch('index/index', [
             Context::class => $disabledNode,
             'webTotpRecoveryEnabled' => false,
         ]));
@@ -558,7 +558,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         self::assertSame($sessionId, session_id());
 
         $enabledNode = new Session();
-        self::assertSame(403, $this->dispatch('bootstrap/getEnvironment', [
+        self::assertSame(403, $this->dispatch('index/index', [
             Context::class => $enabledNode,
             'webTotpRecoveryEnabled' => true,
         ]));
@@ -1139,7 +1139,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
             $personal = $route === 'userSettingsManager/index';
             $params = ['r' => $route];
             if ($personal) {
-                $params += ['tab' => $firstRequest === 'preferences' ? 'security' : 'unavailable', 'isAjax' => '1'];
+                $params += ['tab' => $firstRequest === 'preferences' ? 'security' : 'unavailable'];
             }
             $isGet = is_string($firstRequest);
             $container = $this->buildContainer(
@@ -2152,9 +2152,11 @@ final class PendingWebLoginTest extends IntegrationTestCase
 
     #[TestWith([false, 'login/recovery'])]
     #[TestWith([true, 'login/challenge'])]
-    #[TestWith([false, 'bootstrap/getEnvironment'])]
+    #[TestWith([false, 'index/index'])]
     #[TestWith([false, 'status/checkRelease'])]
     #[TestWith([false, 'status/checkNotices'])]
+    #[TestWith([false, 'account/viewFragment/42'])]
+    #[TestWith([false, 'userSettingsManager/indexFragment'])]
     public function testAResetInvalidatesAnExistingSessionEvenAfterEnrollment(bool $pending, string $route): void
     {
         $session = $this->beginPending(PendingLoginStep::Challenge);
@@ -2183,10 +2185,17 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $state->method('resetMarker')->willReturn(null);
         $http = $this->createMock(ClientInterface::class);
         $http->expects(self::never())->method('request');
-        self::assertSame(403, $this->dispatch($route, [
+        $response = $this->dispatchResponse($route, [
             ClientInterface::class => $http,
             WebTotpRecoveryRepository::class => $state,
-        ]));
+        ]);
+        self::assertSame(403, $response->code());
+        if (str_contains($route, 'Fragment')) {
+            self::assertSame('1', $response->headers()->get('X-SysPass-Session-Ended'));
+            $body = json_decode((string)$response->body(), true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame('ERROR', $body['status']);
+            self::assertStringNotContainsString('renderedMarkup', (string)$response->body());
+        }
         session_id($oldId);
         $reopened = new Session();
         $reopened->initialize();
@@ -2447,7 +2456,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $policy->method('current')->willReturn(new TotpPolicyState(true, 'policy-gen-rotated'));
         $policy->method('isMandatory')->willReturn(true);
 
-        $route = $pending ? 'login/challenge' : 'bootstrap/getEnvironment';
+        $route = $pending ? 'login/challenge' : 'index/index';
         $code = $this->dispatch($route, [
             TotpPolicyRepository::class => $policy,
         ]);
@@ -2714,7 +2723,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
             self::buildRequest(
                 'get',
                 'index.php',
-                $browser ? ['r' => 'userSettingsManager/index', 'tab' => 'security', 'isAjax' => '1'] : ['r' => 'login/recovery'],
+                $browser ? ['r' => 'userSettingsManager/indexFragment', 'tab' => 'security'] : ['r' => 'login/recovery'],
                 [],
                 [],
                 $headers,
@@ -2729,6 +2738,9 @@ final class PendingWebLoginTest extends IntegrationTestCase
             Session::close();
         }
         $discoverBody = (string)$discoverContainer->get(Response::class)->body();
+        if ($browser) {
+            $discoverBody = $this->settingsMarkup($discoverBody);
+        }
         if (!$selfEnrollmentEnabled) {
             $discovery = json_decode($discoverBody, true, flags: JSON_THROW_ON_ERROR);
             self::assertSame('OK', $discovery['status']);
@@ -2746,6 +2758,16 @@ final class PendingWebLoginTest extends IntegrationTestCase
         if ($browser) {
             self::assertStringContainsString('name="action" value="enroll-start"', $discoverBody);
             $security = new Crawler($discoverBody);
+            self::assertCount(1, $security->filterXPath(
+                '//form[@data-totp-management and @action="index.php?r=login/recovery" and @method="post"]'
+                . '//input[@data-totp-setup-candidate and @disabled and not(@value)]'
+            ));
+            self::assertCount(1, $security->filterXPath(
+                '//*[@data-totp-issued-codes and @hidden and @data-sensitive]//ul[@data-totp-code-list and not(*)]'
+            ));
+            self::assertCount(0, $security->filterXPath(
+                '//input[@name="enrollPassword" or @name="totpCode"]/@value | //*[@data-totp-setup]//img[@src]'
+            ));
             self::assertSame('Authenticator', $security->filterXPath('//h2[@data-totp-security-heading]')->innerText());
             self::assertSame('Current password', $security->filterXPath('//label[@for="totp-enroll-password"]')->text());
             self::assertCount(1, $security->filterXPath(
@@ -3030,7 +3052,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
             self::buildRequest(
                 'get',
                 'index.php',
-                ['r' => 'userSettingsManager/index', 'tab' => 'security', 'isAjax' => '1'],
+                ['r' => 'userSettingsManager/indexFragment', 'tab' => 'security'],
                 [],
                 [],
                 ['HTTP_ACCEPT' => 'text/html', 'HTTP_USER_AGENT' => 'synthetic agent', 'REMOTE_ADDR' => '127.0.0.1', 'HTTPS' => 'on'],
@@ -3044,7 +3066,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
             ob_end_clean();
             Session::close();
         }
-        $secHtml = (string)$secContainer->get(Response::class)->body();
+        $secHtml = $this->settingsMarkup((string)$secContainer->get(Response::class)->body());
         self::assertStringNotContainsString('name="action" value="disable"', $secHtml);
         self::assertStringContainsString('Authenticator required', $secHtml);
 
@@ -3253,7 +3275,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
             self::buildRequest(
                 'get',
                 'index.php',
-                $browser ? ['r' => 'userSettingsManager/index', 'tab' => 'security', 'isAjax' => '1'] : ['r' => 'login/recovery'],
+                $browser ? ['r' => 'userSettingsManager/indexFragment', 'tab' => 'security'] : ['r' => 'login/recovery'],
                 [],
                 [],
                 $headers,
@@ -3269,6 +3291,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         }
         $discoverBody = (string)$discoverContainer->get(Response::class)->body();
         if ($browser) {
+            $discoverBody = $this->settingsMarkup($discoverBody);
             self::assertStringContainsString('name="action" value="activate"', $discoverBody);
             self::assertStringNotContainsString('name="action" value="enroll-start"', $discoverBody);
             $crawler = new Crawler($discoverBody);
@@ -3488,5 +3511,15 @@ final class PendingWebLoginTest extends IntegrationTestCase
         SessionLifecycleHandler::destroyIfActive();
         unset($_COOKIE[SessionLifecycleHandler::completionCookieName()]);
         parent::tearDown();
+    }
+
+    private function settingsMarkup(string $body): string
+    {
+        $response = json_decode($body, true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('OK', $response['status']);
+        $markup = $response['data']['renderedMarkup'];
+        self::assertStringContainsString('data-sp-view="user-settings"', $markup);
+        self::assertStringNotContainsString('id="content"', $markup);
+        return $markup;
     }
 }

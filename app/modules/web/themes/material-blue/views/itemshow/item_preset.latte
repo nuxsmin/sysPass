@@ -1,0 +1,207 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div id="box-popup"{if $usesPresetDialog}
+     class="sp-item-preset-dialog {$dialogClass}"
+     aria-labelledby="item-preset-title"{/if}>
+    {if $usesPresetDialog}
+    <h2 class="center">
+        <span id="item-preset-title">{if $titleKey}{=__($titleKey)}{else}{$dialogTitle}{/if}</span>
+        <button type="button" class="btn-popup-close mdl-button mdl-js-button mdl-button--icon"
+                aria-label="{=__('Close')}">
+            <i class="material-icons" aria-hidden="true">close</i>
+        </button>
+    </h2>
+    {else}
+    <h2 class="center">{$header}<i
+                class="btn-popup-close material-icons">close</i></h2>
+    {/if}
+
+    <div class="mdl-tabs{$usesPresetDialog ? '' : ' mdl-js-tabs mdl-js-ripple-effect'}">
+        <form method="post" name="frmItemPreset" id="frmItemPreset"
+              class="form-action"
+              {if $usesPresetDialog}data-tab-set{/if}
+              {if $isPasswordPreset}data-unconfirmed-message="{=__('The save could not be confirmed. Check the preset in Preset Values before trying again.')}"{/if}
+              {if !$isReadOnlyPreset}data-onsubmit="appMgmt/save"
+              data-action-route="{$route}"
+              data-hash=""{/if}>
+
+            <div class="mdl-tabs__tab-bar"{if $usesPresetDialog}
+                 data-tab-list role="tablist" aria-labelledby="item-preset-title"{/if}>
+                <a href="#general-panel" class="mdl-tabs__tab is-active"{if $usesPresetDialog}
+                   id="item-preset-general-tab" role="tab" aria-controls="general-panel" aria-selected="true" tabindex="0"{/if}>
+                    {=__('General')}</a>
+                <a href="#presets-panel" class="mdl-tabs__tab"{if $usesPresetDialog}
+                   id="item-preset-values-tab" role="tab" aria-controls="presets-panel" aria-selected="false" tabindex="-1"{/if}>
+                    {$presetName}</a>
+            </div>
+
+            <div class="mdl-tabs__panel is-active" id="general-panel"{if $usesPresetDialog}
+                 role="tabpanel" aria-labelledby="item-preset-general-tab"{/if}{if $isReadOnlyPreset} tabindex="0"{/if}>
+                <table class="popup-data">
+                    <tbody>
+                    <tr>
+                        <td class="descField">{=__('User')}</td>
+                        <td class="valField">
+                            <div class="lowres-title">{=__('User')}</div>
+
+                            <select id="selUser" name="user_id"
+                                    class="select-box select-box-deselect"
+                                    title="{=__('User')}"{if $disabled} disabled{/if}>
+                                <option value="">{=__('Select User')}</option>
+                                {foreach $users as $user}
+                                    <option value="{$user['id']}"{if $user['selected']} selected{/if}>{$user['name']}</option>
+                                {/foreach}
+                            </select>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="descField">{=__('Group')}</td>
+                        <td class="valField">
+                            <div class="lowres-title">{=__('Group')}</div>
+
+                            <select id="selUserGroup" name="user_group_id"
+                                    class="select-box select-box-deselect"
+                                    title="{=__('Group')}"{if $disabled} disabled{/if}>
+                                <option value="">{=__('Select Group')}</option>
+                                {foreach $userGroups as $userGroup}
+                                    <option value="{$userGroup['id']}"{if $userGroup['selected']} selected{/if}>{$userGroup['name']}</option>
+                                {/foreach}
+                            </select>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="descField">{=__('Profile')}</td>
+                        <td class="valField">
+                            <div class="lowres-title">{=__('Profile')}</div>
+
+                            <select id="selUserProfile" name="user_profile_id"
+                                    class="select-box select-box-deselect"
+                                    title="{=__('Profile')}"{if $disabled} disabled{/if}>
+                                <option value="">{=__('Select Profile')}</option>
+                                {foreach $userProfiles as $userProfile}
+                                    <option value="{$userProfile['id']}"{if $userProfile['selected']} selected{/if}>{$userProfile['name']}</option>
+                                {/foreach}
+                            </select>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="descField">
+                            {=__('Priority')}
+
+                            <div class="sp-help">
+                                <button type="button" class="sp-help__trigger" aria-expanded="false"
+                                        aria-controls="preset-priority-help" aria-label="{=__('Help')} – {=__('Priority')}" data-help-trigger>
+                                    <i class="material-icons" aria-hidden="true">help_outline</i>
+                                </button>
+                                <div id="preset-priority-help" class="sp-help__popover" popover="manual" data-help-popover hidden>
+                                    {if $usesPresetDialog}
+                                        <p>{=__('A preset is eligible when any selected scope matches your user, primary group, an additional group you belong to, or your profile.')}</p>
+                                        <p>{=__('sysPass selects the eligible preset with the highest score. The score is the entered priority plus one bonus based on the first filled scope in this order: User (+3), Group (+2), Profile (+1).')}</p>
+                                        <p>{=__('Avoid equal scores for matching presets. If scores tie, the selected preset can vary.')}</p>
+                                        {if $isPrivatePreset}<p>{=__('A private account preset with no scope matches nobody.')}</p>{/if}
+                                        {if $isTimeoutPreset}<p>{=__('sysPass checks the client address against the selected preset. If the address does not match, sysPass uses the current session timeout or the site setting.')}</p>{/if}
+                                    {else}
+                                        <p>{=__('Assignment priority if values match with others assigned by user, group or profile.')}</p>
+                                    {/if}
+                                </div>
+                            </div>
+                        </td>
+                        <td class="valField">
+                            <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                                <input id="priority" name="priority" aria-describedby="preset-priority-help"
+                                       type="number" step="1"
+                                       pattern="[0-9]&#123;1,3&#125;"
+                                       class="mdl-textfield__input mdl-color-text--indigo-400"
+                                       maxlength="3" min="{$minPriority}"
+                                       max="{$maxPriority}"
+                                       value="{$priority}"{if $isReadOnlyPreset} disabled{/if}/>
+                                <label class="mdl-textfield__label"
+                                       for="priority">{=__('Assignment Priority')}</label>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="descField"></td>
+                        <td class="valField">
+                            <ul class="mdl-list">
+                                <li class="mdl-list__item mdl-list__item--two-line">
+                                    <div class="mdl-switch__box">
+                                        <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
+                                               for="fixed_enabled">
+                                            <input type="checkbox"
+                                                   id="fixed_enabled"
+                                                   class="mdl-switch__input"
+                                                   {if $isPermissionPreset}aria-describedby="permission-preset-forced-description"{/if}
+                                                   {if $isPrivatePreset}
+                                                   aria-labelledby="private-preset-forced-label"
+                                                   aria-describedby="private-preset-forced-description"
+                                                   {/if}
+                                                   {if $isTimeoutPreset}
+                                                   aria-labelledby="timeout-preset-forced-label"
+                                                   aria-describedby="timeout-preset-forced-description"
+                                                   {/if}
+                                                   name="fixed_enabled"{if $fixed} checked{/if}{if $isReadOnlyPreset} disabled{/if}/>
+                                        </label>
+                                    </div>
+
+                                    <span class="mdl-list__item-primary-content">
+                                <span{if $isPrivatePreset} id="private-preset-forced-label"{elseif $isTimeoutPreset}
+                                      id="timeout-preset-forced-label"{/if}>
+                                    {=__('Forced')}</span>
+                                <span class="mdl-list__item-sub-title"{if $isPermissionPreset}
+                                      id="permission-preset-forced-description"{elseif $isPrivatePreset}
+                                      id="private-preset-forced-description"{elseif $isTimeoutPreset}
+                                      id="timeout-preset-forced-description"{/if}>
+                                    {if $isPasswordPreset}
+                                        {=__('With Forced on, a password you supply must meet the selected preset’s rules.')}
+                                        {=__('With Forced off, the normal password checks apply.')}
+                                        {=__('Only the selected preset can supply preset rules.')}
+                                    {elseif $isPermissionPreset}
+                                        {=__('The selected preset fills in grants on the New Account form.')}
+                                        {=__('With Forced on, sysPass applies those grants when you save a new or changed account. A preset grant can change the View or Edit permission for a user or group already listed.')}
+                                    {elseif $isPrivatePreset}
+                                        {=__('With Forced off, the selected preset supplies defaults for new and copied accounts. You can change them if you have permission.')}
+                                        {=__('With Forced on, sysPass replaces both privacy settings when you save an account.')}
+                                        {=__('An enabled user setting applies only when you own the account. An enabled group setting applies only when your primary group matches the account’s group.')}
+                                    {elseif $isTimeoutPreset}
+                                        {=__('The selected timeout applies with Forced on or off.')}
+                                    {else}
+                                        {=__('Enforces the values to be set either on creating or updating an item.')}
+                                        <br>
+                                        {=__('Values will be merged with the existing ones.')}
+                                    {/if}
+                                </span>
+                            </span>
+                                </li>
+                            </ul>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mdl-tabs__panel" id="presets-panel"{if $usesPresetDialog}
+                 role="tabpanel" aria-labelledby="item-preset-values-tab" hidden{/if}{if $isReadOnlyPreset} tabindex="0"{/if}>
+                {$values}
+            </div>
+
+            <input type="hidden" name="type"
+                   value="{$type}">
+            <input type="hidden" name="isAjax" value="1">
+        </form>
+    </div>
+    {if !$isReadOnlyPreset}
+    <div class="action-in-box">
+        <button
+                class="mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored {$save['class']}"
+                form="frmItemPreset"
+                {if $isTimeoutPreset}aria-label="{$save['title']}"{/if}
+                title="{$save['title']}">
+            <i class="material-icons"{if $isTimeoutPreset} aria-hidden="true"{/if}>{$save['icon']}</i>
+        </button>
+    </div>
+    {/if}
+</div>

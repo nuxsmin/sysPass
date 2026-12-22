@@ -1,3 +1,4 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 import { parseActionRoute } from './diagnostics.mjs';
 import { buildLoginRedirectError } from './login-failure.mjs';
 
@@ -15,7 +16,7 @@ import { buildLoginRedirectError } from './login-failure.mjs';
  */
 export async function loginThroughUiFlow(page, credential) {
   const bootResponse = page.waitForResponse(
-    (response) => parseActionRoute(response.url()) === 'bootstrap/getEnvironment',
+    (response) => parseActionRoute(response.url()) === 'login/index',
     { timeout: 15_000 },
   );
   const loginResponse = page.waitForResponse(

@@ -24,71 +24,17 @@
 
 namespace SP\Modules\Web\Controllers\Account;
 
-use SP\Domain\Core\Events\Event;
-use SP\Domain\Account\Dtos\AccountEnrichedDto;
 use SP\Domain\Common\Attributes\Action;
 use SP\Domain\Common\Dtos\ActionResponse;
 use SP\Domain\Common\Enums\ResponseType;
-use SP\Domain\Common\Services\ServiceException;
-use SP\Domain\Core\Acl\AccountPermissionException;
-use SP\Domain\Core\Acl\AclActionsInterface;
-use SP\Domain\Core\Acl\UnauthorizedActionException;
-use SP\Domain\Core\Acl\UnauthorizedPageException;
-use SP\Domain\Core\Exceptions\ConstraintException;
-use SP\Domain\Core\Exceptions\QueryException;
-use SP\Domain\Core\Exceptions\SPException;
-use SP\Domain\User\Services\UpdatedMasterPassException;
-use SP\Domain\Core\Exceptions\NoSuchItemException;
 
-use function SP\__;
-
-/**
- * Class EditPassController
- */
-final class EditPassController extends AccountViewBase
+final class EditPassController extends AccountEditPassBase
 {
-    /**
-     * Obtener los datos para mostrar el interface para modificar la clave de cuenta
-     *
-     * @param int $id Account's ID
-     * @return ActionResponse
-     * @throws ServiceException
-     * @throws AccountPermissionException
-     * @throws UnauthorizedActionException
-     * @throws UnauthorizedPageException
-     * @throws ConstraintException
-     * @throws QueryException
-     * @throws SPException
-     * @throws UpdatedMasterPassException
-     * @throws NoSuchItemException
-     */
-    #[Action(ResponseType::PLAIN_TEXT)]
+    #[Action(ResponseType::HTML)]
     public function editPassAction(int $id): ActionResponse
     {
-        $this->accountHelper->initializeFor(AclActionsInterface::ACCOUNT_EDIT_PASS);
-
-        $accountEnrichedDto = new AccountEnrichedDto($this->accountService->getByIdEnriched($id));
-        $accountEnrichedDto = $this->accountService->withUsers($accountEnrichedDto);
-        $accountEnrichedDto = $this->accountService->withUserGroups($accountEnrichedDto);
-
-        $this->accountHelper->setViewForAccount($accountEnrichedDto);
-
-        $this->view->addTemplate('account-editpass');
-        $this->view->assign(
-            'title',
-            [
-                'class' => 'titleNormal',
-                'name' => __('Edit Account Password'),
-                'icon' => $this->icons->editPass()->getIcon(),
-            ]
-        );
-        $this->view->assign('formRoute', 'account/saveEditPass');
-
-        $this->eventDispatcher->notify('show.account.editpass', new Event($this));
-
-        if ($this->isAjax === false) {
-            $this->upgradeView('account');
-        }
+        $this->prepareContent($id);
+        $this->upgradeView('account-edit-pass');
 
         return ActionResponse::ok($this->render());
     }

@@ -85,7 +85,7 @@ final class IndexController extends ControllerBase
      * @throws QueryException
      * @throws SPException
      */
-    #[Action(ResponseType::PLAIN_TEXT)]
+    #[Action(ResponseType::HTML)]
     public function indexAction(): ActionResponse
     {
         return ActionResponse::ok($this->getGridTabs());

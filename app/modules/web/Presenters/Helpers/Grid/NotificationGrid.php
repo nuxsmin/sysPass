@@ -99,10 +99,8 @@ final class NotificationGrid extends GridBase
     protected function getGridLayout(): DataGridInterface
     {
         // Grid
-        $dataGrid = new DataGrid($this->theme);
+        $dataGrid = new DataGrid();
         $dataGrid->setId('tblNotifications');
-        $dataGrid->setDataRowTemplate('datagrid-rows', 'grid');
-        $dataGrid->setDataPagerTemplate('datagrid-nav-full', 'grid');
         $dataGrid->setHeader($this->getHeader());
         $dataGrid->setData($this->getData());
         $dataGrid->setTitle(__('Notifications'));
@@ -309,7 +307,7 @@ final class NotificationGrid extends GridBase
         $action->setTitle($label);
         $action->setIsSelection($selection);
         $action->addData('action-route', $this->acl->getRouteFor($id));
-        $action->addData('confirm', htmlspecialchars($message, ENT_QUOTES));
+        $action->addData('confirm', $message);
 
         return $action;
     }

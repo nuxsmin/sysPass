@@ -25,6 +25,8 @@ declare(strict_types=1);
 
 namespace SP\Domain\Common\Providers;
 
+use SP\LegacyTextCodec;
+
 /**
  * Class Html
  */
@@ -113,7 +115,7 @@ final class Html
         return preg_replace_callback(
             '/["<>\']+/u',
             static fn($matches) => urlencode($matches[0]),
-            strip_tags($url)
+            LegacyTextCodec::removeTags($url)
         );
     }
 }

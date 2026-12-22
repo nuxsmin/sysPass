@@ -362,7 +362,7 @@ test('account modification request displays a synthetic error without navigation
     await expect(control).toHaveAttribute('data-onclick', 'account/view');
     await expect(control).toHaveAttribute('type', 'button');
     await expect(control).toHaveAttribute('data-item-id', String(accountId));
-    const requestForm = restricted.page.waitForResponse((response) => response.request().method() === 'GET' && new URL(response.url()).searchParams.get('r') === `account/requestAccess/${accountId}`);
+    const requestForm = restricted.page.waitForResponse((response) => response.request().method() === 'GET' && new URL(response.url()).searchParams.get('r') === `account/requestAccessFragment/${accountId}`);
     await control.click();
     expect((await requestForm).status()).toBe(200);
     const form = restricted.page.locator('#frmRequestModify');
@@ -375,7 +375,7 @@ test('account modification request displays a synthetic error without navigation
     restricted.page.on('request', (request) => {
       const route = new URL(request.url()).searchParams.get('r');
       if (request.method() === 'POST' && route === saveRoute) saves++;
-      if (request.method() === 'GET' && route === 'account/index') navigations++;
+      if (request.method() === 'GET' && route === 'account/indexFragment') navigations++;
     });
     await restricted.page.route('**/index.php?**', async (route) => {
       if (route.request().method() === 'POST' && new URL(route.request().url()).searchParams.get('r') === saveRoute) {
@@ -419,7 +419,7 @@ test('account copy displays a synthetic error without navigating or creating a c
     const control = page.locator('.item-actions [data-onclick="account/copy"]');
     await expect(control).toHaveAttribute('data-action-route', 'account/copy');
     await expect(control).toHaveAttribute('data-item-id', String(sourceId));
-    const copyResponse = page.waitForResponse((response) => response.request().method() === 'GET' && new URL(response.url()).searchParams.get('r') === `account/copy/${sourceId}`);
+    const copyResponse = page.waitForResponse((response) => response.request().method() === 'GET' && new URL(response.url()).searchParams.get('r') === `account/copyFragment/${sourceId}`);
     await control.click();
     expect((await copyResponse).status()).toBe(200);
     const form = page.locator('#frmAccount');
@@ -430,7 +430,7 @@ test('account copy displays a synthetic error without navigating or creating a c
     await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
     page.on('request', (request) => {
       if (request.method() === 'POST' && parseActionRoute(request.url()) === 'account/saveCopy') saves++;
-      if (request.method() === 'GET' && parseActionRoute(request.url()) === 'account/view') navigations++;
+      if (request.method() === 'GET' && parseActionRoute(request.url()) === 'account/viewFragment') navigations++;
     });
     await page.route('**/index.php?**', async (route) => {
       if (route.request().method() === 'POST' && parseActionRoute(route.request().url()) === 'account/saveCopy') {
@@ -484,7 +484,7 @@ test('linked account copy saves with the prefilled parent and no local password'
     await tracker.waitForReady({
       name: 'linked account copy',
       actions: [
-        { route: 'account/copy', format: 'html' },
+        { route: 'account/copyFragment', format: 'json', renderedMarkup: true, content: ['data-sp-view="account-copy"'] },
         { route: 'items/accountsUser', format: 'json' },
       ],
       conditions: [
@@ -555,7 +555,7 @@ for (const entry of ['direct', 'in-app'] as const) {
   test(`account copy Back returns to the source and restores Copy focus after ${entry} entry`, async ({ sessionPage: { page, context, session } }) => {
     const tracker = new ActionTracker(page, context, { sessionEstablished: false });
     const sourceId = FIXTURE.ids.accounts.child;
-    const sourceRoute = `account/view/${sourceId}`;
+    const sourceRoute = `account/viewFragment/${sourceId}`;
     const copyRoute = `account/copy/${sourceId}`;
     const copy = page.locator(`.item-actions [data-onclick="account/copy"][data-item-id="${sourceId}"]`);
     const form = page.locator('#frmAccount');
@@ -686,7 +686,7 @@ test('account history restore displays a synthetic error without navigating or c
     await page.locator('.item-actions button[type="submit"][form="frmAccount"]').first().click();
     expect((await (await test.step('save the changed account', () => save, { timeout: 15_000 })).json()).status).toBe('OK');
     await test.step('wait for save navigation', async () => {
-      await tracker.waitForActions(['account/view'], sinceSave, Date.now() + 15_000);
+      await tracker.waitForActions(['account/viewFragment'], sinceSave, Date.now() + 15_000);
       await tracker.waitForQuiet(sinceSave);
     }, { timeout: 20_000 });
     // Find the generated history row via the manager; this bypasses the account-view history selector.
@@ -718,7 +718,7 @@ test('account history restore displays a synthetic error without navigating or c
     await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
     page.on('request', (request) => {
       if (matchesRestore(request.method(), request.postData())) saves++;
-      if (request.method() === 'GET' && new URL(request.url()).searchParams.get('r') === `account/view/${id}`) navigations++;
+      if (request.method() === 'GET' && new URL(request.url()).searchParams.get('r') === `account/viewFragment/${id}`) navigations++;
     });
     await page.route('**/index.php', async (route) => {
       const request = route.request();
@@ -767,7 +767,7 @@ test('account password edit displays a synthetic error without navigating', asyn
     await page.goto(`/index.php?r=account/view/${id}`, { waitUntil: 'domcontentloaded' });
     const control = page.locator('.item-actions [data-onclick="account/editPass"]').first();
     await expect(control).toHaveAttribute('data-action-route', 'account/editPass');
-    const formResponse = page.waitForResponse((response) => response.request().method() === 'GET' && new URL(response.url()).searchParams.get('r') === `account/editPass/${id}`);
+    const formResponse = page.waitForResponse((response) => response.request().method() === 'GET' && new URL(response.url()).searchParams.get('r') === `account/editPassFragment/${id}`);
     await control.click();
     expect((await formResponse).status()).toBe(200);
     const form = page.locator('#frmEditPass');
@@ -781,7 +781,7 @@ test('account password edit displays a synthetic error without navigating', asyn
     page.on('request', (request) => {
       const route = new URL(request.url()).searchParams.get('r');
       if (request.method() === 'POST' && route === saveRoute) saves++;
-      if (request.method() === 'GET' && route === `account/view/${id}`) navigations++;
+      if (request.method() === 'GET' && route === `account/viewFragment/${id}`) navigations++;
     });
     await page.route('**/index.php?**', async (route) => {
       if (route.request().method() === 'POST' && new URL(route.request().url()).searchParams.get('r') === saveRoute) {
@@ -826,7 +826,7 @@ test('account edit displays a synthetic warning without navigating or persisting
     await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
     page.on('request', (request) => {
       if (request.method() === 'POST' && matchesSave(request.url(), id)) saves++;
-      if (request.method() === 'GET' && new URL(request.url()).searchParams.get('r') === `account/view/${id}`) navigations++;
+      if (request.method() === 'GET' && new URL(request.url()).searchParams.get('r') === `account/viewFragment/${id}`) navigations++;
     });
     await page.route('**/index.php?**', async (route) => {
       if (route.request().method() === 'POST' && matchesSave(route.request().url(), id)) {
@@ -907,7 +907,7 @@ test('account edit dispatches and persists the changed name', async ({ sessionPa
     expect(envelope.status).toBe('OK');
     expect(envelope.data.itemId).toBe(id);
     expect(envelope.data.nextAction).toBe('account/view');
-    await tracker.waitForActions(['account/view'], since, Date.now() + 15_000);
+    await tracker.waitForActions(['account/viewFragment'], since, Date.now() + 15_000);
     const read = await page.request.get(`/index.php?r=account/view/${id}`);
     expect(read.status()).toBe(200);
     expect(await read.text()).toContain(name);
@@ -916,7 +916,7 @@ test('account edit dispatches and persists the changed name', async ({ sessionPa
   }
 });
 
-test('single account history delete displays a synthetic ERROR and reloads the active tab', async ({ sessionPage: { page, context, session } }) => {
+test('single account history delete displays a synthetic ERROR and refreshes filtered history in place', async ({ sessionPage: { page, context, session } }) => {
   test.setTimeout(90_000);
   const tracker = new ActionTracker(page, context, { sessionEstablished: false });
   const message = 'Synthetic account history delete error';
@@ -932,7 +932,7 @@ test('single account history delete displays a synthetic ERROR and reloads the a
     await page.locator('.item-actions button[type="submit"][form="frmAccount"]').first().click();
     expect((await (await savePromise).json()).status).toBe('OK');
     await test.step('wait for save navigation', async () => {
-      await tracker.waitForActions(['account/view'], sinceSave, Date.now() + 15_000);
+      await tracker.waitForActions(['account/viewFragment'], sinceSave, Date.now() + 15_000);
       await tracker.waitForQuiet(sinceSave);
     }, { timeout: 20_000 });
 
@@ -941,8 +941,8 @@ test('single account history delete displays a synthetic ERROR and reloads the a
     const grid = page.locator('#data-table-tblAccountsHistory');
     const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
     const panelId = await panel.getAttribute('id');
-    const tabIndex = await panel.getAttribute('data-tab-index');
-    await page.locator(`[data-tab-list] a[href="#${panelId}"]`).click();
+    const historyTab = page.locator(`[data-tab-list] a[href="#${panelId}"]`);
+    await historyTab.click();
     const form = page.locator('#frmSearchAccountHistory');
     await form.locator('label[for^="search-"]').first().click();
     await form.locator('input[name="search"]').fill(historyName);
@@ -957,6 +957,9 @@ test('single account history delete displays a synthetic ERROR and reloads the a
     await expect(control).toHaveAttribute('data-action-route', 'accountHistoryManager/delete');
     await expect(control).toHaveAttribute('data-item-id', historyId!);
     const deleteRoute = `accountHistoryManager/delete/${historyId}`;
+    // The results should be replaced while their parent panel stays mounted.
+    await panel.evaluate((element) => element.setAttribute('data-test-mounted', 'true'));
+    await row.evaluate((element) => element.setAttribute('data-test-stale', 'true'));
     await page.route('**/index.php?**', async (route) => {
       const request = route.request();
       if (request.method() === 'GET' && new URL(request.url()).searchParams.get('r') === deleteRoute) {
@@ -967,7 +970,9 @@ test('single account history delete displays a synthetic ERROR and reloads the a
     await control.click();
     await expect(page.locator('#orrsDiag #alert-text')).toBeVisible();
     const responsePromise = page.waitForResponse((response) => response.request().method() === 'GET' && new URL(response.url()).searchParams.get('r') === deleteRoute);
-    const refreshPromise = page.waitForResponse((response) => response.request().method() === 'GET' && parseActionRoute(response.url()) === 'itemManager/index');
+    const refreshPromise = page.waitForResponse((response) =>
+      response.request().method() === 'GET' && parseActionRoute(response.url()) === 'accountHistoryManager/search',
+    );
     await page.locator('#orrsDiag #positive').click();
     const response = await responsePromise;
     expect(response.status()).toBe(200);
@@ -976,7 +981,14 @@ test('single account history delete displays a synthetic ERROR and reloads the a
     // This records current browser behaviour, not a real server rollback guarantee.
     const refresh = await refreshPromise;
     expect(refresh.status()).toBe(200);
-    expect(new URL(refresh.url()).searchParams.get('tabIndex')).toBe(tabIndex);
+    expect(new URL(refresh.url()).searchParams.get('search')).toBe(historyName);
+    await expect(row).not.toHaveAttribute('data-test-stale', 'true');
+    await expect(row).toHaveAttribute('data-item-id', historyId!);
+    await expect(row).toBeVisible();
+    await expect(panel).toHaveAttribute('data-test-mounted', 'true');
+    await expect(historyTab).toHaveAttribute('aria-selected', 'true');
+    await expect(form.locator('input[name="search"]')).toHaveValue(historyName);
+    await expect(grid.locator('.filter-on')).toBeVisible();
     await expect(page.locator('.toast-error').filter({ hasText: message })).toBeVisible();
     await expect(page.locator('.toast-success')).toHaveCount(0);
     const sk = await page.evaluate(() => (0, eval)('sysPassApp').sk.get());

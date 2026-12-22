@@ -1,0 +1,83 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div id="box-pub-noheader">
+    {$brand}
+    <main id="box-login" class="box-form sp-panel round sp-recovery">
+        <h1 class="sp-auth-title">
+            {if $codes !== null}
+                {=__('Save your recovery codes')}
+            {elseif $challenge}
+                {=__('Two-factor verification')}
+            {elseif $enrollment}
+                {=__('Set up your authenticator')}
+            {else}
+                {=__('Authenticator recovery')}
+            {/if}
+        </h1>
+        {if $error !== null}
+            <p role="alert">{=__($error)}</p>
+        {/if}
+        {if $codes !== null}
+            {if $enrollment}
+                <p>{=__('Your authenticator is now enabled.')}</p>
+                <p>{=__('Save these recovery codes securely. Each code can be used once to sign in if your authenticator is unavailable.')}
+                    {=__('These codes will not be shown again.')}</p>
+            {else}
+                <p>{=__('Save these recovery codes in a secure place. They are shown only once, and each code can be used once.')}</p>
+            {/if}
+            {$codes}
+        {elseif $qr !== null}
+            <p>{=__('Scan this QR code with your authenticator, then enter the six-digit code.')}</p>
+            <p data-sensitive><img width="216" height="216" alt="{=__('Authenticator setup QR code')}"
+                                   src="data:image/png;base64,{$qr}"></p>
+        {elseif $error === null && !$hasActions}
+            <p>{=__('Authenticator recovery is unavailable.')}</p>
+        {elseif $error === null && $recovery}
+            <p>{=__('Open the Security tab in User preferences to manage your authenticator recovery.')}</p>
+        {/if}
+
+        {if $csrf !== null}
+            <form method="post" action="index.php?r={$route}">
+                <input type="hidden" name="csrf" value="{$csrf}">
+                {if $action !== null}
+                    <input type="hidden" name="action" value="{$action}">
+                {/if}
+                {$credentials}
+                {if $qr !== null}
+                    <p class="mdl-textfield">
+                        <label class="mdl-textfield__label" for="totp-enrollment-code">{=__('Authenticator code')}</label>
+                        <input id="totp-enrollment-code" class="mdl-textfield__input" name="totpCode" type="text"
+                               autocomplete="one-time-code" inputmode="numeric" required>
+                    </p>
+                    <p><button type="submit">{=__('Confirm authenticator')}</button></p>
+                {elseif $challenge}
+                    <p><label>{=__('Verification method')}
+                        <select name="action">
+                            <option value="authenticator">{=__('Authenticator code')}</option>
+                            <option value="recover">{=__('Recovery code')}</option>
+                        </select>
+                    </label></p>
+                    <p id="totp-authenticator-help">{=__('Enter the six-digit code from your authenticator app.')}</p>
+                    <p id="totp-recovery-help">{=__('For the recovery method, enter the full recovery code, including hyphens. Each recovery code works once.')}</p>
+                    <p class="mdl-textfield">
+                        <label class="mdl-textfield__label" for="totp-verification-code">{=__('Verification code')}</label>
+                        <input id="totp-verification-code" class="mdl-textfield__input" name="verificationCode" type="text" autocomplete="one-time-code"
+                               aria-describedby="totp-authenticator-help totp-recovery-help" required>
+                    </p>
+                    <p><button type="submit">{=__('Sign in')}</button></p>
+                {else}
+                    <p>{=__('Two-factor authentication is required for your account. Set up an authenticator before you can access sysPass.')}</p>
+                    <p><button type="submit">{=__('Set up a new authenticator')}</button></p>
+                {/if}
+            </form>
+        {elseif $codes !== null && !$recovery}
+            <div class="sp-auth-actions">
+                <a class="mdl-button sp-btn-primary sp-auth-primary" href="index.php">{=__('Continue to sysPass')}</a>
+            </div>
+        {elseif !$recovery && ($error !== null || !$hasActions)}
+            <p><a href="index.php?r=login/logout&amp;forced=1">{=__('Return to sign-in')}</a></p>
+        {/if}
+        {if $recovery}
+            <p><a href="index.php?r=userSettingsManager/index&amp;tab=security">{=__('Back to Security')}</a></p>
+        {/if}
+    </main>
+</div>

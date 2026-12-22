@@ -1,0 +1,82 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div id="box-popup">
+    <h2 class="center">{$header}<i
+                class="btn-popup-close material-icons">close</i></h2>
+
+    <form method="post" name="frmCategories" id="frmPlugins">
+        <table class="popup-data">
+            <tbody>
+            <tr>
+                <td class="descField">{=__('Name')}</td>
+                <td class="valField">
+                    <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                        <input id="name" name="name" type="text"
+                               class="mdl-textfield__input mdl-color-text--indigo-400"
+                               value="{$name}" readonly>
+                        <label class="mdl-textfield__label"
+                               for="name">{=__('Plugin name')}</label>
+                    </div>
+                </td>
+            </tr>
+            {if $hasInfo}
+            <tr>
+                <td class="descField">{=__('Version')}</td>
+                <td class="valField">
+                    <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                        <input id="version" name="version" type="text"
+                               class="mdl-textfield__input mdl-color-text--indigo-400"
+                               value="{$version}" readonly>
+                        <label class="mdl-textfield__label"
+                               for="version">{=__('Plugin version')}</label>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td class="descField">{=__('Compatible Version')}</td>
+                <td class="valField">
+                    <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                        <input id="compatible_version" name="compatible_version"
+                               type="text"
+                               class="mdl-textfield__input mdl-color-text--indigo-400"
+                               value="{$compatibleVersion}" readonly>
+                        <label class="mdl-textfield__label"
+                               for="compatible_version">{=__('sysPass compatible version')}</label>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td class="descField">{=__('Author')}</td>
+                <td class="valField">
+                    <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                        <input id="author" name="author" type="text"
+                               class="mdl-textfield__input mdl-color-text--indigo-400"
+                               value="{$author}" readonly>
+                        <label class="mdl-textfield__label"
+                               for="author">{=__('Plugin author')}</label>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td class="descField">{=__('Events')}</td>
+                <td class="valField">
+                    <div class="lowres-title">{=__('Events')}</div>
+
+                    <div class="list-wrap">
+                        <ul class="mdl-list">
+                            {foreach $events as $event}
+                                <li class="mdl-list__item">
+                                <span class="mdl-list__item-primary-content">
+                                <i class="material-icons mdl-list__item-icon">flash_on</i>
+                                    {$event}
+                                </span>
+                                </li>
+                            {/foreach}
+                        </ul>
+                    </div>
+                </td>
+            </tr>
+            {/if}
+            </tbody>
+        </table>
+    </form>
+</div>

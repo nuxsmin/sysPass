@@ -1,0 +1,130 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<h2 class="sp-settings-heading" tabindex="-1" data-totp-security-heading{if $activeEnrollment} data-totp-active-enrollment{/if}><i class="material-icons" aria-hidden="true">security</i> {=__('Authenticator')}</h2>
+{if $totpRetry}
+    <p role="alert" tabindex="-1" autofocus>{=__('The recovery change could not be completed. Follow the available steps below.')}</p>
+{/if}
+{if $activationFeedback !== null}
+<section class="sp-totp-recovery-group" aria-labelledby="totp-activate-title" data-totp-recovery-codes data-totp-enrollment>
+    <h3 id="totp-activate-title" data-totp-setup-copy>{=__('Activate authenticator')}</h3>
+    <p data-totp-setup-copy>{=__('Your previously configured authenticator is stored in an inactive state. Enter your current password and a live code from that authenticator to activate it.')}</p>
+    <form method="post" action="index.php?r=login/recovery" data-totp-management
+          data-pending="{=__('Activating authenticator…')}">
+        <input type="hidden" name="csrf" value="{$enrollCsrf}">
+        <div role="status" class="sp-totp-progress" data-totp-progress></div>
+        <div class="form-control">
+            <div class="mdl-textfield mdl-js-textfield">
+                <label class="mdl-textfield__label" for="totp-activate-password">{=__('Current password')}</label>
+                <input id="totp-activate-password" name="enrollPassword" type="password"
+                       class="mdl-textfield__input mdl-color-text--indigo-400 passwordfield__no-pki"
+                       maxlength="255" autocomplete="current-password" required>
+            </div>
+        </div>
+        <div class="form-control">
+            <div class="mdl-textfield mdl-js-textfield">
+                <label class="mdl-textfield__label" for="totp-activate-code">{=__('Authenticator code')}</label>
+                <input id="totp-activate-code" name="totpCode" type="text"
+                       class="mdl-textfield__input mdl-color-text--indigo-400"
+                       inputmode="numeric" maxlength="6" pattern="[0-9]&#123;6&#125;" autocomplete="one-time-code" required>
+            </div>
+        </div>
+        <button type="submit" class="mdl-button sp-btn-secondary sp-totp-form-action"
+                name="action" value="activate">{=__('Activate authenticator')}</button>
+    </form>
+    {$activationFeedback}
+</section>
+{/if}
+{if $activeEnrollment && $mandatory}
+<section class="sp-totp-recovery-group" aria-labelledby="totp-mandatory-title">
+    <h3 id="totp-mandatory-title">{=__('Authenticator required')}</h3>
+    <p>{=__('An administrator requires two-factor authentication for all Web accounts. Your authenticator cannot be disabled while this policy is active.')}</p>
+</section>
+{elseif $disableCsrf !== null}
+<section class="sp-totp-recovery-group" aria-labelledby="totp-disable-title">
+    <h3 id="totp-disable-title">{=__('Disable authenticator')}</h3>
+    <p>{=__('After disabling your authenticator, you can sign in without an authenticator code.')}</p>
+    <form method="post" action="index.php?r=login/recovery" data-totp-management data-totp-disable
+          data-pending="{=__('Disabling authenticator…')}"
+          data-failure="{=__('The authenticator could not be disabled. Check its status and confirm the action again.')}">
+        <input type="hidden" name="csrf" value="{$disableCsrf}">
+        <div role="status" class="sp-totp-progress" data-totp-progress></div>
+        <p role="alert" tabindex="-1" data-totp-disable-error hidden></p>
+        <label class="sp-totp-acknowledgement">
+            <input type="checkbox" name="confirmDisable" value="yes" required>
+            <span>{=__('I understand that disabling my authenticator will invalidate my recovery codes and sign me out of all Web sessions.')}</span>
+        </label>
+        <button type="submit" class="mdl-button sp-btn-secondary sp-totp-form-action sp-totp-disable-action"
+                name="action" value="disable">{=__('Disable authenticator')}</button>
+    </form>
+</section>
+{/if}
+{if $canEnroll || $activeEnrollment || $regenerateCsrf !== null || $canReplace}
+<section class="sp-totp-recovery-group" aria-labelledby="totp-codes-title" data-totp-recovery-codes{if $canEnroll} data-totp-enrollment{/if}>
+    <h3 id="totp-codes-title"{if $canEnroll} data-totp-setup-copy{else} tabindex="-1" data-totp-codes-heading{/if}>{$canEnroll ? __('Enable authenticator') : __('Recovery codes')}</h3>
+{if $usedRecoveryCode}
+    <p data-totp-recovery-notice>{=__('You signed in with a recovery code. Replace your authenticator or regenerate your recovery codes.')}</p>
+{/if}
+{if $canEnroll || $regenerateCsrf !== null || $canReplace}
+    <form method="post" action="index.php?r=login/recovery" data-totp-management
+          data-pending="{$canEnroll ? __('Enabling authenticator…') : __('Updating authenticator recovery…')}">
+        <input type="hidden" name="csrf" value="{$managementCsrf}">
+        <div role="status" class="sp-totp-progress" data-totp-progress></div>
+        {if $canEnroll || $canReplace}
+        <!-- Keep confirmation as the default submit action when the authenticator code field is enabled. -->
+        <section aria-labelledby="totp-setup-heading" data-totp-setup hidden>
+            <h4 id="totp-setup-heading" class="sp-totp-subheading" tabindex="-1">{=__('Set up your new authenticator')}</h4>
+            <p>{=__('Scan this QR code with your authenticator, then enter the six-digit code.')}</p>
+            {if !$canEnroll}
+            <p>{=__('Confirming the new authenticator replaces your current authenticator and invalidates your existing recovery codes.')}</p>
+            {/if}
+            <p class="sp-totp-setup-qr" data-sensitive><img width="216" height="216" alt="{=__('Authenticator setup QR code')}"></p>
+            <input type="hidden" name="{$canEnroll ? 'enrollmentCandidate' : 'replacementCandidate'}" data-totp-setup-candidate disabled>
+            <div class="sp-credential-fields">
+                <div class="mdl-textfield">
+                    <label for="totp-setup-code">{=__('Authenticator code')}</label>
+                    <input id="totp-setup-code" class="mdl-textfield__input" name="totpCode" type="text"
+                           inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]&#123;6&#125;"
+                           placeholder=" " required disabled>
+                </div>
+            </div>
+            <div class="sp-totp-code-actions">
+                <button type="submit" class="mdl-button sp-btn-primary"
+                        name="action" value="{$canEnroll ? 'enroll-confirm' : 'confirm'}">{=__('Confirm authenticator')}</button>
+                <button type="button" class="mdl-button sp-btn-secondary" data-totp-setup-cancel>{=__('Cancel')}</button>
+            </div>
+        </section>
+        {/if}
+        <div data-totp-recovery-actions>
+        {if $canEnroll}
+            <p>{=__('Protect your account with a time-based one-time password (TOTP) authenticator. Enter your current password to begin setup.')}</p>
+            <div class="sp-credential-fields">
+                <div>
+                    <label for="totp-enroll-password">{=__('Current password')}</label>
+                    <input id="totp-enroll-password" name="enrollPassword" type="password" class="passwordfield__no-pki"
+                           maxlength="255" autocomplete="current-password" required>
+                </div>
+            </div>
+            <button type="submit" class="mdl-button sp-btn-primary sp-totp-form-action"
+                    name="action" value="enroll-start">{=__('Enable authenticator')}</button>
+        {elseif $regenerateCsrf !== null}
+            <p>{=__('If you regenerate recovery codes, all existing recovery codes will stop working.')}</p>
+            <button type="submit" class="mdl-button sp-btn-secondary sp-totp-form-action"
+                    name="action" value="regenerate"
+                    aria-haspopup="dialog"
+                    data-regenerate-csrf="{$regenerateCsrf}"
+                    data-verification-title="{=__('Verify recovery-code regeneration')}"
+                    data-verification-pending="{=__('Regenerating recovery codes…')}"
+                    data-confirm-title="{=__('Regenerate recovery codes?')}"
+                    data-confirm="{=__('Your existing recovery codes will become invalid. Save the new codes securely after regeneration.')}"
+                    data-confirm-label="{=__('Regenerate codes')}"
+                    data-cancel="{=__('Cancel')}">{=__('Regenerate recovery codes')}</button>
+        {/if}
+        {if $canReplace}
+            <button type="submit" class="mdl-button sp-btn-secondary sp-totp-form-action"
+                    name="action" value="start">{=__('Replace authenticator')}</button>
+        {/if}
+        </div>
+    </form>
+{/if}
+    {$feedback}
+</section>
+{/if}

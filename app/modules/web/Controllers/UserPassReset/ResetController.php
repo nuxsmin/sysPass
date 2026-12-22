@@ -35,7 +35,7 @@ use SP\Modules\Web\Util\ErrorUtil;
  */
 final class ResetController extends ControllerBase
 {
-    #[Action(ResponseType::PLAIN_TEXT)]
+    #[Action(ResponseType::HTML)]
     public function resetAction(?string $hash = null): ActionResponse
     {
         $showForm = $hash !== null && $this->configData->isMailEnabled();

@@ -30,11 +30,13 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Plugin\Ports\PluginDataService;
 use SP\Domain\Plugin\Ports\PluginManagerService;
 use SP\Tests\BodyChecker;
 use SP\Tests\Generators\PluginGenerator;
 use SP\Tests\IntegrationTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 
 /**
  * Integration tests for the plugin area.
@@ -75,7 +77,10 @@ final class PluginTest extends IntegrationTestCase
     public function view(): void
     {
         $manager = $this->createStub(PluginManagerService::class);
-        $manager->method('getById')->willReturn(PluginGenerator::factory()->buildPlugin());
+        $manager->method('getById')->willReturn(PluginGenerator::factory()->buildPlugin()->mutate([
+            'name' => 'A"><b>plugin</b> & B',
+            'data' => 'private-plugin-data',
+        ]));
 
         $this->runRoute('get', 'plugin/view/100', [PluginManagerService::class => $manager]);
     }
@@ -118,7 +123,13 @@ final class PluginTest extends IntegrationTestCase
 
     public function checkIndex(string $output): void
     {
-        self::assertStringContainsString('Plugins', $output);
+        $page = new Crawler($output);
+        self::assertSame('Plugins', $page->filterXPath('//h5[@class="datagrid-header-title"]')->text());
+        self::assertCount(1, $page->filterXPath('//div[@id="data-table-tblPlugins"]//tbody[@id="data-rows-tblPlugins"]'));
+        self::assertCount(1, $page->filterXPath(
+            '//form[@data-target="#data-table-tblPlugins" and @data-onsubmit="plugin/search"'
+            . ' and @data-action-route="' . AclActionsInterface::PLUGIN_SEARCH . '"]//input[@name="search"]'
+        ));
     }
 
     public function checkSearch(string $output): void
@@ -141,7 +152,10 @@ final class PluginTest extends IntegrationTestCase
         $response = $this->decode($output);
 
         self::assertSame('OK', $response['status']);
-        self::assertStringContainsString('frmPlugins', $response['data']['html']);
+        $dialog = new Crawler($response['data']['html']);
+        $field = $dialog->filterXPath('//div[@id="box-popup"]//form[@id="frmPlugins"]//input[@id="name" and @readonly]');
+        self::assertSame('A"><b>plugin</b> & B', $field->attr('value'));
+        self::assertStringNotContainsString('private-plugin-data', $output);
     }
 
     public function checkReset(string $output): void

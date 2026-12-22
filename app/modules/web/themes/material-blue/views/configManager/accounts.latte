@@ -1,0 +1,301 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div class="sp-cfg sp-cfg--default" id="config-accounts">
+    {if $showAccounts}
+        {if !$gdIsAvailable}
+            <div class="sp-cfg-notice sp-cfg-notice--warning" role="alert">
+                <i class="material-icons sp-cfg-icon" aria-hidden="true">warning</i>
+                <div class="sp-cfg-notice__body">
+                    <p>{=__('The \'%s\' extension is unavailable', 'gd')}</p>
+                    <p>{=__('This extension is needed to display passwords as images')}</p>
+                </div>
+            </div>
+        {/if}
+        <form method="post" name="frmAccounts" id="frmAccounts" class="form-action sp-cfg-form"
+            data-onsubmit="config/save"
+            data-action-route="configAccount/save"
+            data-hash="">
+
+            <section class="sp-cfg-section" id="accounts-searching" aria-labelledby="accounts-searching-title">
+                <h3 id="accounts-searching-title" class="sp-cfg-section__title"><i class="material-icons sp-cfg-icon" aria-hidden="true">search</i>{=__('Searching')}</h3>
+                <div class="sp-cfg-row">
+                    <div class="sp-cfg-label"><label for="account_count">{=__('Results per page')}</label></div>
+                    <div class="sp-cfg-control">
+                        <div class="sp-cfg-input sp-cfg-w-xs">
+                            <div class="mdl-textfield mdl-js-textfield sp-cfg-textfield">
+                                <input type="number" class="mdl-textfield__input" id="account_count"
+                                      name="account_count" required
+                                      aria-describedby="account_count-help" step="6" pattern="{='[0-9]{1,5}'}"
+                                      maxlength="5"
+                                      value="{$accountCount}">
+                            </div>
+                        </div>
+                        <div class="sp-help">
+                            <button type="button" class="sp-help__trigger" aria-expanded="false"
+                                  aria-controls="account_count-help"
+                                  aria-label="{=__('Help')} – {=__('Results per page')}"
+                                  data-help-trigger>
+                                <i class="material-icons" aria-hidden="true">help_outline</i>
+                            </button>
+                            <div id="account_count-help" class="sp-help__popover" popover="manual" data-help-popover hidden>
+                                <p>{=__('Number of results per page to display when performing a search.')}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="sp-cfg-switch">
+                    <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect sp-cfg-switch__control" for="account_link_enabled">
+                        <input type="checkbox" id="account_link_enabled" name="account_link_enabled"
+                              class="mdl-switch__input"
+                              aria-labelledby="account_link_enabled-label"
+                              aria-describedby="account_link_enabled-desc"{if $isAccountLink} checked{/if}>
+                    </label>
+                    <div class="sp-cfg-switch__text">
+                        <label class="sp-cfg-switch__label" id="account_link_enabled-label" for="account_link_enabled">{=__('Account name as link')}</label>
+                        <div class="sp-cfg-switch__desc" id="account_link_enabled-desc">
+                            <p>{=__('Enables to use the account name as a link to account details.')}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="sp-cfg-switch">
+                    <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect sp-cfg-switch__control" for="account_globalsearch_enabled">
+                        <input type="checkbox" id="account_globalsearch_enabled" name="account_globalsearch_enabled"
+                              class="mdl-switch__input"
+                              aria-labelledby="account_globalsearch_enabled-label"
+                              aria-describedby="account_globalsearch_enabled-desc"{if $isGlobalSearch} checked{/if}>
+                    </label>
+                    <div class="sp-cfg-switch__text">
+                        <label class="sp-cfg-switch__label" id="account_globalsearch_enabled-label" for="account_globalsearch_enabled">{=__('Global searches')}</label>
+                        <div class="sp-cfg-switch__desc" id="account_globalsearch_enabled-desc">
+                            <p>{=__('Allows the users to do searches that includes all accounts, they won\'t be able to display the account details if they don\'t have permission.')}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="sp-cfg-switch">
+                    <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect sp-cfg-switch__control" for="account_passtoimage_enabled">
+                        <input type="checkbox" id="account_passtoimage_enabled" name="account_passtoimage_enabled"
+                              class="mdl-switch__input"
+                              aria-labelledby="account_passtoimage_enabled-label"
+                              aria-describedby="account_passtoimage_enabled-desc"{if $isAccountPassToImage} checked{/if}>
+                    </label>
+                    <div class="sp-cfg-switch__text">
+                        <label class="sp-cfg-switch__label" id="account_passtoimage_enabled-label" for="account_passtoimage_enabled">{=__('Image to show password')}</label>
+                        <div class="sp-cfg-switch__desc" id="account_passtoimage_enabled-desc">
+                            <p>{=__('The reveal dialog shows the username and password as images and hides its copy buttons.')}</p>
+                            <p>{=__('Authorized copy actions outside the dialog remain available.')}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="sp-cfg-switch">
+                    <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect sp-cfg-switch__control" for="account_resultsascards_enabled">
+                        <input type="checkbox" id="account_resultsascards_enabled"
+                              name="account_resultsascards_enabled"
+                              class="mdl-switch__input"
+                              aria-labelledby="account_resultsascards_enabled-label"
+                              aria-describedby="account_resultsascards_enabled-desc"{if $isResultsAsCards} checked{/if}>
+                    </label>
+                    <div class="sp-cfg-switch__text">
+                        <label class="sp-cfg-switch__label" id="account_resultsascards_enabled-label" for="account_resultsascards_enabled">{$resultsAsCardsLabel}</label>
+                        <div class="sp-cfg-switch__desc" id="account_resultsascards_enabled-desc">
+                            <p>{=__('Displays account\'s search results on a card like format.')}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="sp-cfg-switch">
+                    <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect sp-cfg-switch__control" for="account_fullgroup_access_enabled">
+                        <input type="checkbox" id="account_fullgroup_access_enabled"
+                              name="account_fullgroup_access_enabled"
+                              class="mdl-switch__input"
+                              aria-labelledby="account_fullgroup_access_enabled-label"
+                              aria-describedby="account_fullgroup_access_enabled-desc"{if $isAccountFullGroupAccess} checked{/if}>
+                    </label>
+                    <div class="sp-cfg-switch__text">
+                        <label class="sp-cfg-switch__label" id="account_fullgroup_access_enabled-label" for="account_fullgroup_access_enabled">{$secondaryGroupsAccessLabel}</label>
+                        <div class="sp-cfg-switch__desc" id="account_fullgroup_access_enabled-desc">
+                            <p>{=__('By default, an account\'s additional group grants can match the user\'s primary group.')}</p>
+                            <p>{=__('Enable this setting to consider the user\'s other group memberships as well.')}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="sp-cfg-switch">
+                    <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect sp-cfg-switch__control" for="account_expire_enabled">
+                        <input type="checkbox" id="account_expire_enabled" name="account_expire_enabled"
+                              class="mdl-switch__input"
+                              aria-labelledby="account_expire_enabled-label"{if $isAccountExpireEnabled} checked{/if}>
+                    </label>
+                    <div class="sp-cfg-switch__text">
+                        <label class="sp-cfg-switch__label" id="account_expire_enabled-label" for="account_expire_enabled">{=__('Accounts password expiry')}</label>
+                    </div>
+                </div>
+                <div class="sp-cfg-dependents" role="group" aria-label="{=__('Accounts password expiry')}" data-depends-on="account_expire_enabled">
+                    <div class="sp-cfg-row">
+                        <div class="sp-cfg-label"><label for="account_expire_time">{=__('Password expiry time')}</label></div>
+                        <div class="sp-cfg-control">
+                            <div class="sp-cfg-input sp-cfg-w-xs">
+                                <div class="mdl-textfield mdl-js-textfield sp-cfg-textfield">
+                                    <input type="number" class="mdl-textfield__input" id="account_expire_time"
+                                          name="account_expire_time"
+                                          aria-describedby="account_expire_time-help account_expire_time-unit" pattern="{='[0-9]{1,3}'}"
+                                          value="{$accountExpireTimeDays}">
+                                </div>
+                            </div>
+                            <span class="sp-cfg-unit" id="account_expire_time-unit">{=__('days')}</span>
+                            <div class="sp-help">
+                                <button type="button" class="sp-help__trigger" aria-expanded="false"
+                                      aria-controls="account_expire_time-help"
+                                      aria-label="{=__('Help')} – {=__('Password expiry time')}"
+                                      data-help-trigger>
+                                    <i class="material-icons" aria-hidden="true">help_outline</i>
+                                </button>
+                                <div id="account_expire_time-help" class="sp-help__popover" popover="manual" data-help-popover hidden>
+                                    <p>{=__('Number of days for account\'s password expiry date.')}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="sp-cfg-section" id="accounts-publiclinks" aria-labelledby="accounts-publiclinks-title">
+                <h3 id="accounts-publiclinks-title" class="sp-cfg-section__title"><i class="material-icons sp-cfg-icon" aria-hidden="true">link</i>{$publicLinksLabel}</h3>
+                <div class="sp-cfg-switch">
+                    <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect sp-cfg-switch__control" for="publiclinks_enabled">
+                        <input type="checkbox" id="publiclinks_enabled" name="publiclinks_enabled"
+                              class="mdl-switch__input"
+                              aria-labelledby="publiclinks_enabled-label"
+                              aria-describedby="publiclinks_enabled-desc"{if $isPublinksEnabled} checked{/if}>
+                    </label>
+                    <div class="sp-cfg-switch__text">
+                        <label class="sp-cfg-switch__label" id="publiclinks_enabled-label" for="publiclinks_enabled">{$enablePublicLinksLabel}</label>
+                        <div class="sp-cfg-switch__desc" id="publiclinks_enabled-desc">
+                            <p>{=__('Enables the ability to create public links to view an account\'s details')}</p>
+                            <p>{=__('Linked accounts will be visible by anyone that have the link.')}</p>
+                            <p>{=__('In order to create links, users must have activated the option on their profiles.')}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="sp-cfg-dependents" role="group" aria-label="{$publicLinksLabel}" data-depends-on="publiclinks_enabled">
+                    <div class="sp-cfg-switch">
+                        <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect sp-cfg-switch__control" for="publiclinks_image_enabled">
+                            <input type="checkbox" id="publiclinks_image_enabled" name="publiclinks_image_enabled"
+                                  class="mdl-switch__input"
+                                  aria-labelledby="publiclinks_image_enabled-label"{if $isPublinksImageEnabled} checked{/if}>
+                        </label>
+                        <div class="sp-cfg-switch__text">
+                            <label class="sp-cfg-switch__label" id="publiclinks_image_enabled-label" for="publiclinks_image_enabled">{=__('Use an image for password')}</label>
+                        </div>
+                    </div>
+                    <div class="sp-cfg-row">
+                        <div class="sp-cfg-label"><label for="publiclinks_maxtime">{=__('Expire time')}</label></div>
+                        <div class="sp-cfg-control">
+                            <div class="sp-cfg-input sp-cfg-w-xs">
+                                <div class="mdl-textfield mdl-js-textfield sp-cfg-textfield">
+                                    <input type="number" class="mdl-textfield__input" id="publiclinks_maxtime"
+                                          name="publiclinks_maxtime"
+                                          aria-describedby="publiclinks_maxtime-unit" step="5" pattern="{='[0-9]{1,5}'}"
+                                          maxlength="5"
+                                          value="{$publinksMaxTimeMinutes}">
+                                </div>
+                            </div>
+                            <span class="sp-cfg-unit" id="publiclinks_maxtime-unit">{=__('minutes')}</span>
+                        </div>
+                    </div>
+                    <div class="sp-cfg-row">
+                        <div class="sp-cfg-label"><label for="publiclinks_maxviews">{=__('Maximum visits')}</label></div>
+                        <div class="sp-cfg-control">
+                            <div class="sp-cfg-input sp-cfg-w-xs">
+                                <div class="mdl-textfield mdl-js-textfield sp-cfg-textfield">
+                                    <input type="number" class="mdl-textfield__input" id="publiclinks_maxviews"
+                                          name="publiclinks_maxviews" step="1" pattern="{='[0-9]{1,5}'}"
+                                          maxlength="5"
+                                          value="{$publinksMaxViews}">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="sp-cfg-section" id="accounts-files" aria-labelledby="accounts-files-title">
+                <h3 id="accounts-files-title" class="sp-cfg-section__title"><i class="material-icons sp-cfg-icon" aria-hidden="true">attachment</i>{=__('Files')}</h3>
+                <div class="sp-cfg-switch">
+                    <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect sp-cfg-switch__control" for="files_enabled">
+                        <input type="checkbox" id="files_enabled" name="files_enabled"
+                              class="mdl-switch__input"
+                              aria-labelledby="files_enabled-label"
+                              aria-describedby="files_enabled-desc"{if $isFilesEnabled} checked{/if}>
+                    </label>
+                    <div class="sp-cfg-switch__text">
+                        <label class="sp-cfg-switch__label" id="files_enabled-label" for="files_enabled">{=__('Files management')}</label>
+                        <div class="sp-cfg-switch__desc" id="files_enabled-desc">
+                            <p>{=__('Enables the uploading and downloading of accounts files.')}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="sp-cfg-dependents" role="group" aria-label="{=__('Files management')}" data-depends-on="files_enabled">
+                    <div class="sp-cfg-row sp-cfg-row--select sp-cfg-row--multi">
+                        <div class="sp-cfg-label"><label for="files_allowed_mimetypes">{=__('Allowed MIME types')}</label></div>
+                        <div class="sp-cfg-control">
+                            <div class="sp-cfg-input sp-cfg-w-xl">
+                                <select id="files_allowed_mimetypes" name="files_allowed_mimetypes[]"
+                                      aria-describedby="files_allowed_mimetypes-help" multiple="multiple"
+                                      data-create="true"
+                                      class="select-box sp-selectize-multi">
+                                    {foreach $mimeTypes as $item}
+                                        <option value="{$item['name']}"{if $item['selected']} selected{/if}>{$item['name']}</option>
+                                    {/foreach}
+                                </select>
+                            </div>
+                            <div class="sp-help">
+                                <button type="button" class="sp-help__trigger" aria-expanded="false"
+                                      aria-controls="files_allowed_mimetypes-help"
+                                      aria-label="{=__('Help')} – {=__('Allowed MIME types')}"
+                                      data-help-trigger>
+                                    <i class="material-icons" aria-hidden="true">help_outline</i>
+                                </button>
+                                <div id="files_allowed_mimetypes-help" class="sp-help__popover" popover="manual" data-help-popover hidden>
+                                    <p>{=__('Allowed file MIME types for uploading.')}</p>
+                                    <p>{=__('In order to add more MIME types, you need to add them into mime.xml file within the config directory.')}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="sp-cfg-row">
+                        <div class="sp-cfg-label"><label for="files_allowed_size">{=__('Maximum file size')}</label></div>
+                        <div class="sp-cfg-control">
+                            <div class="sp-cfg-input sp-cfg-w-sm">
+                                <div class="mdl-textfield mdl-js-textfield sp-cfg-textfield">
+                                    <input type="number" class="mdl-textfield__input" id="files_allowed_size"
+                                          name="files_allowed_size"
+                                          aria-describedby="files_allowed_size-help files_allowed_size-unit" step="512" pattern="{='[0-9]{1,5}'}"
+                                          maxlength="5"
+                                          value="{$filesAllowedSize}">
+                                </div>
+                            </div>
+                            <span class="sp-cfg-unit" id="files_allowed_size-unit">KB</span>
+                            <div class="sp-help">
+                                <button type="button" class="sp-help__trigger" aria-expanded="false"
+                                      aria-controls="files_allowed_size-help"
+                                      aria-label="{=__('Help')} – {=__('Maximum file size')}"
+                                      data-help-trigger>
+                                    <i class="material-icons" aria-hidden="true">help_outline</i>
+                                </button>
+                                <div id="files_allowed_size-help" class="sp-help__popover" popover="manual" data-help-popover hidden>
+                                    <p>{=__('Sets the maximum file size for uploading.')}</p>
+                                    <p>{=__('Absolute maximum is 16MB.')}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="sp-cfg-actions">
+                <button type="submit" class="mdl-button mdl-js-button sp-cfg-btn sp-btn-primary" form="frmAccounts">
+                    <span class="sp-cfg-btn__label">{=__('Save account settings')}</span>
+                </button>
+            </div>
+        </form>
+    {/if}
+    {$wiki}
+    {$backAction}
+</div>

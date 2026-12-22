@@ -66,50 +66,13 @@ interface DataGridInterface
 
     public function setOnCloseAction(int $action);
 
-    /**
-     * Establecer la plantilla utilizada para la cabecera
-     */
-    public function setDataHeaderTemplate(string $template);
+    public function getOnCloseAction(): int;
 
-    /**
-     * Devolver la plantilla utilizada para la cabecera
-     */
-    public function getDataHeaderTemplate(): string;
+    public function hasTotpControls(): bool;
 
-    /**
-     * Establecer la plantilla utilizada para las acciones
-     */
-    public function setDataActionsTemplate(string $template);
+    public function getDataActionsCount(): int;
 
-    /**
-     * Devolver la plantilla utilizada para las acciones
-     */
-    public function getDataActionsTemplate(): ?string;
-
-    /**
-     * Establecer la plantilla utilizada para el paginador
-     */
-    public function setDataPagerTemplate(string $template);
-
-    /**
-     * Devolver la plantilla utilizada para el paginador
-     */
-    public function getDataPagerTemplate(): ?string;
-
-    public function getBeforeTableTemplate(): ?string;
-
-    /** @return array{properties?: string, actions?: string} */
-    public function getRowAdditionTemplates(): array;
-
-    /**
-     * Establcer la plantilla utilizada para los datos de la consulta
-     */
-    public function setDataRowTemplate(string $template);
-
-    /**
-     * Devolver la plantilla utilizada para los datos de la consulta
-     */
-    public function getDataRowTemplate(): ?string;
+    public function getDataActionsMenuCount(): int;
 
     /**
      * Devuelve el tiempo total de carga del DataGrid

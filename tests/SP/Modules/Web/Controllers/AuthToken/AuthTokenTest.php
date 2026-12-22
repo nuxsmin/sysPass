@@ -644,9 +644,12 @@ class AuthTokenTest extends IntegrationTestCase
         $json = json_decode($output);
 
         $crawler = new Crawler($json->data->html);
-        $filter = $crawler->filterXPath(
-            '//div[@id="box-popup"]//form[@name="frmTokens"]//select|//input'
-        )->extract(['_name']);
+        $form = $crawler->filterXPath(
+            '//div[@id="box-popup"]//form[@id="frmTokens" and @name="frmTokens"]'
+            . '[@data-onsubmit="appMgmt/save" and @data-action-route="authToken/saveCreate"]'
+        );
+        self::assertCount(1, $form);
+        $filter = $form->filterXPath('//*[self::select or self::input]');
 
         self::assertCount(7, $filter);
     }
@@ -660,9 +663,12 @@ class AuthTokenTest extends IntegrationTestCase
         $json = json_decode($output);
 
         $crawler = new Crawler($json->data->html);
-        $filter = $crawler->filterXPath(
-            '//div[@id="box-popup"]//form[@name="frmTokens"]//select|//input'
-        )->extract(['_name']);
+        $form = $crawler->filterXPath(
+            '//div[@id="box-popup"]//form[@id="frmTokens" and @name="frmTokens"]'
+            . '[@data-onsubmit="appMgmt/save" and @data-action-route="authToken/saveEdit/100"]'
+        );
+        self::assertCount(1, $form);
+        $filter = $form->filterXPath('//*[self::select or self::input]');
 
         self::assertCount(7, $filter);
         self::assertEquals('OK', $json->status);
@@ -699,9 +705,12 @@ class AuthTokenTest extends IntegrationTestCase
         $json = json_decode($output);
 
         $crawler = new Crawler($json->data->html);
-        $filter = $crawler->filterXPath(
-            '//div[@id="box-popup"]//form[@name="frmTokens"]//select|//input'
-        )->extract(['_name']);
+        $form = $crawler->filterXPath(
+            '//div[@id="box-popup"]//form[@id="frmTokens" and @name="frmTokens"]'
+            . '[@data-onsubmit="appMgmt/save" and @data-action-route=""]'
+        );
+        self::assertCount(1, $form);
+        $filter = $form->filterXPath('//*[self::select or self::input]');
 
         self::assertCount(3, $filter);
         self::assertEquals('OK', $json->status);
@@ -709,9 +718,13 @@ class AuthTokenTest extends IntegrationTestCase
         self::assertStringContainsString('Expiration', $json->data->html);
         self::assertStringNotContainsString('secret-view-token-2026', $json->data->html);
 
-        $close = $crawler->filterXPath('//button[@type="button" and contains(@class, "btn-popup-close")]');
-        self::assertCount(1, $close);
-        self::assertSame('Close', $close->text());
+        $closeButton = 'button[@type="button" and contains(concat(" ", normalize-space(@class), " "), " btn-popup-close ")]';
+        $header = $crawler->filterXPath('//div[@id="box-popup"]/h2/' . $closeButton);
+        self::assertCount(1, $header);
+        self::assertSame('Close', $header->attr('aria-label'));
+        $footer = $crawler->filterXPath('//div[@id="box-popup"]/div[contains(@class, "sp-dialog-footer")]/' . $closeButton);
+        self::assertCount(1, $footer);
+        self::assertSame('Close', $footer->text());
         self::assertCount(0, $crawler->filterXPath('//button[@form="frmTokens"]'));
     }
 

@@ -31,6 +31,7 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\User\Models\ProfileData;
 use SP\Tests\BodyChecker;
 use SP\Tests\IntegrationTestCase;
@@ -91,5 +92,13 @@ class IndexControllerTest extends IntegrationTestCase
         )->extract(['id']);
 
         self::assertCount(5, $filter);
+        $selected = $crawler->filterXPath('//*[@role="tab" and @aria-selected="true" and @tabindex="0"]');
+        self::assertCount(1, $selected);
+        $panel = $crawler->filterXPath('//*[@role="tabpanel" and not(@hidden)]');
+        self::assertCount(1, $panel);
+        self::assertSame($selected->attr('aria-controls'), $panel->attr('id'));
+        self::assertSame($selected->attr('id'), $panel->attr('aria-labelledby'));
+        self::assertSame((string)AclActionsInterface::ACCESS_MANAGE, $panel->attr('data-tab-route'));
+        self::assertSame('0', $panel->attr('data-tab-index'));
     }
 }

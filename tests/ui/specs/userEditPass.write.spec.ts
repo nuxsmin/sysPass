@@ -45,7 +45,7 @@ async function submitLoginAttempt(
   password: string,
 ): Promise<LoginAttemptResponse> {
   const bootResponse = page.waitForResponse(
-    (response) => parseActionRoute(response.url()) === 'bootstrap/getEnvironment',
+    (response) => parseActionRoute(response.url()) === 'login/index',
     { timeout: 15_000 },
   );
   const loginResponse = page.waitForResponse(
@@ -235,9 +235,7 @@ test('admin user password save changes a disposable user password and closes the
       const otherPage = await otherContext.newPage();
       await loginThroughUi(otherPage, FIXTURE.credentials.admin);
       await expect(otherPage.locator('#content')).toBeVisible();
-      const otherEnvironment = await otherPage.request.get('/index.php?r=bootstrap/getEnvironment&isAjax=1');
-      const otherData = (await otherEnvironment.json()) as { data?: { csrf?: string } };
-      const otherCsrf = otherData.data?.csrf ?? '';
+      const otherCsrf = await otherPage.evaluate<string>('sysPassApp.config.CSRF');
       const replacement = await otherPage.request.post('/index.php?r=configEncryption/saveTemp', {
         headers: { 'X-CSRF': otherCsrf },
         form: { temporary_masterpass_maxtime: '3600', isAjax: '1' },

@@ -33,7 +33,7 @@ use SP\Domain\Common\Enums\ResponseType;
  */
 final class IndexController extends ErrorBase
 {
-    #[Action(ResponseType::PLAIN_TEXT)]
+    #[Action(ResponseType::HTML)]
     public function indexAction(): ActionResponse
     {
         $this->layoutHelper->getPublicLayout('error');

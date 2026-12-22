@@ -33,6 +33,8 @@ use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Exceptions\ConstraintException;
 use SP\Domain\Core\Exceptions\QueryException;
 
+use SP\Modules\Web\Mvc\Controller\WebControllerHelper;
+
 use function SP\__u;
 
 /**
@@ -85,9 +87,7 @@ final class DownloadController extends AccountFileBase
             'Content-Disposition',
             sprintf("attachment; filename=\"%s\"; filename*=UTF-8''%s", $asciiFilename, rawurlencode($filename))
         );
-        if (!$this->request->isAjax()) {
-            $response->header('Set-Cookie', 'fileDownload=true; path=/');
-        }
+        WebControllerHelper::signalFileDownload($this->request, $response);
 
         return ActionResponse::ok($fileDto->content);
     }

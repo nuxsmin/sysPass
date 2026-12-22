@@ -24,76 +24,17 @@
 
 namespace SP\Modules\Web\Controllers\Account;
 
-use SP\Domain\Core\Events\Event;
-use SP\Domain\Account\Dtos\AccountEnrichedDto;
-use SP\Domain\Account\Ports\AccountService;
 use SP\Domain\Common\Attributes\Action;
 use SP\Domain\Common\Dtos\ActionResponse;
 use SP\Domain\Common\Enums\ResponseType;
-use SP\Domain\Core\Acl\AccountPermissionException;
-use SP\Domain\Core\Acl\AclActionsInterface;
-use SP\Domain\Core\Acl\UnauthorizedActionException;
-use SP\Domain\Core\Acl\UnauthorizedPageException;
-use SP\Domain\Core\Exceptions\ConstraintException;
-use SP\Domain\Core\Exceptions\QueryException;
-use SP\Domain\Core\Exceptions\SPException;
-use SP\Domain\User\Services\UpdatedMasterPassException;
-use SP\Domain\Core\Exceptions\NoSuchItemException;
-use SP\Modules\Web\Presenters\Helpers\Account\AccountRequestHelper;
-use SP\Modules\Web\Mvc\Controller\WebControllerHelper;
 
-/**
- * Class RequestAccessController
- */
-final class RequestAccessController extends AccountControllerBase
+final class RequestAccessController extends AccountRequestAccessBase
 {
-
-    public function __construct(
-        WebControllerHelper                   $webControllerHelper,
-        private readonly AccountService       $accountService,
-        private readonly AccountRequestHelper $accountRequestHelper
-    ) {
-        parent::__construct($webControllerHelper);
-    }
-
-    /**
-     * Obtener los datos para mostrar el interface de solicitud de cambios en una cuenta
-     *
-     * @param int $id Account's ID
-     * @return ActionResponse
-     * @throws AccountPermissionException
-     * @throws UnauthorizedActionException
-     * @throws UnauthorizedPageException
-     * @throws ConstraintException
-     * @throws QueryException
-     * @throws UpdatedMasterPassException
-     */
-    #[Action(ResponseType::PLAIN_TEXT)]
+    #[Action(ResponseType::HTML)]
     public function requestAccessAction(int $id): ActionResponse
     {
-        $this->accountRequestHelper->initializeFor(AclActionsInterface::ACCOUNT_REQUEST);
-
-        if (!$this->accountService->isVisible($id, true)) {
-            throw new AccountPermissionException(SPException::INFO);
-        }
-
-        try {
-            $accountView = $this->accountService->getByIdEnriched($id);
-        } catch (NoSuchItemException) {
-            throw new AccountPermissionException(SPException::INFO);
-        }
-
-        $this->accountRequestHelper->setIsView(true);
-        $this->accountRequestHelper->setViewForRequest(new AccountEnrichedDto($accountView));
-
-        $this->view->addTemplate('account-request');
-        $this->view->assign('formRoute', 'account/saveRequest');
-
-        $this->eventDispatcher->notify('show.account.request', new Event($this));
-
-        if ($this->isAjax === false) {
-            $this->upgradeView();
-        }
+        $this->prepareContent($id);
+        $this->upgradeView('account-request');
 
         return ActionResponse::ok($this->render());
     }

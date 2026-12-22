@@ -54,10 +54,17 @@ for (const mode of ['light', 'dark'] as const) {
         expect.soft(await control.evaluate(node => (node as HTMLElement).tabIndex)).toBe(0);
         const ratio = await control.evaluate(node => {
           const icon = node.querySelector('.material-icons') ?? node;
-          const color = (value: string) => value.match(/[\d.]+/g)!.map(Number);
-          const mix = (front: number[], back: number[], alpha: number) =>
-            back.map((value, i) => value * (1 - alpha) + front[i] * alpha);
-          const layers = [];
+          type Color = [number, number, number, number?];
+          const color = (value: string): Color => {
+            const [r, g, b, alpha = 1] = (value.match(/[\d.]+/g) ?? []).map(Number);
+            if (r === undefined || g === undefined || b === undefined) throw new Error('Expected an RGB color');
+            return [r, g, b, alpha];
+          };
+          const mix = (front: Color, back: Color, alpha: number): Color => {
+            const blend = (i: 0 | 1 | 2) => back[i] * (1 - alpha) + front[i] * alpha;
+            return [blend(0), blend(1), blend(2)];
+          };
+          const layers: Color[] = [];
           for (let element: Element | null = icon; element; element = element.parentElement) {
             layers.unshift(color(getComputedStyle(element).backgroundColor));
           }
@@ -65,11 +72,11 @@ for (const mode of ['light', 'dark'] as const) {
           const style = getComputedStyle(icon);
           const rgb = color(style.color);
           const foreground = mix(rgb, background, (rgb[3] ?? 1) * Number(style.opacity));
-          const luminance = (channels: number[]) => channels.reduce((total, channel, i) => {
+          const linear = (channel: number) => {
             const value = channel / 255;
-            return total + [0.2126, 0.7152, 0.0722][i] *
-              (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
-          }, 0);
+            return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+          };
+          const luminance = ([r, g, b]: Color) => 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
           const a = luminance(foreground);
           const b = luminance(background);
           return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
@@ -90,10 +97,13 @@ for (const mode of ['light', 'dark'] as const) {
         await page.keyboard.press('Tab');
         await expect(details).toBeFocused();
         expect(await details.evaluate(node => node.matches(':focus-visible') && getComputedStyle(node).outlineStyle !== 'none')).toBe(true);
-        const navigated = page.waitForResponse(response => exactRoute(response.url()) === `account/view/${childId}`);
+        const childSince = Date.now();
+        const navigated = page.waitForResponse(response => exactRoute(response.url()) === `account/viewFragment/${childId}`);
         await page.keyboard.press('Enter');
         expect((await navigated).status()).toBe(200);
         await expect(page.locator('#password-source-account')).toHaveText(FIXTURE.names.parentAccount);
+        await tracker.waitForActions(['accountFile/list', 'items/accountsUser'], childSince, Date.now() + 10_000);
+        await tracker.waitForQuiet(childSince);
       }
 
       await page.setViewportSize({ width: 375, height: 900 });
@@ -104,13 +114,13 @@ for (const mode of ['light', 'dark'] as const) {
         await openSeededShell(page, tracker, session);
         const source = page.locator('#search-rows .account-label', { hasText: FIXTURE.names.parentAccount })
           .locator('[data-onclick="account/view"]').first();
-        const viewed = page.waitForResponse(response => exactRoute(response.url()) === `account/view/${sourceId}`);
+        const viewed = page.waitForResponse(response => exactRoute(response.url()) === `account/viewFragment/${sourceId}`);
         await source.click();
         expect((await viewed).status()).toBe(200);
       }
       const launcher = page.locator('.item-actions [data-onclick="account/editPass"]').first();
       await launcher.focus();
-      const loaded = page.waitForResponse(response => exactRoute(response.url()) === `account/editPass/${sourceId}`);
+      const loaded = page.waitForResponse(response => exactRoute(response.url()) === `account/editPassFragment/${sourceId}`);
       await launcher.press('Enter');
       expect((await loaded).status()).toBe(200);
       const form = page.locator('#frmEditPass');
@@ -138,7 +148,7 @@ for (const mode of ['light', 'dark'] as const) {
       for (const input of [password, repeat]) {
         await expect(input).toHaveAttribute('type', 'password');
       }
-      const back = page.waitForResponse(response => exactRoute(response.url()) === `account/view/${sourceId}`);
+      const back = page.waitForResponse(response => exactRoute(response.url()) === `account/viewFragment/${sourceId}`);
       await form.getByRole('button', { name: 'Back' }).click();
       expect((await back).status()).toBe(200);
       await expect(form).toHaveCount(0);

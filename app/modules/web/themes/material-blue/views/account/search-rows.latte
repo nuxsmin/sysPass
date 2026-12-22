@@ -1,0 +1,182 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div id="data-search">
+    {foreach $rows as $row}
+        <div class="account-label">
+            <div class="label-left">
+                <div class="label-row-up">
+                    <div class="field-customer label-field">
+                        <div class="field-name-hidden">{=__('Client')}</div>
+                        {if $row['clientLink'] !== null}
+                            <a href="{$row['clientLink']}" target="_blank" rel="noopener noreferrer"
+                               class="sp-client-link" title="{=__('Search in Wiki')}">
+                        {/if}
+                        <span class="sp-client-identity">
+                            <span {if $row['color']}style="background-color: #{$row['color']};"{/if}
+                                  class="mdl-chip__contact mdl-color-text--white" aria-hidden="true">{$row['initial']}</span>
+                            <span class="sp-client-name" title="{$row['client']}">{$row['shortClient']}</span>
+                        </span>
+                        {if $row['clientLink'] !== null}</a>{/if}
+                    </div>
+                    <div class="field-account field-text label-field">
+                        <div class="field-name">{=__('Name')}</div>
+                        <div class="sp-account-name-wrap">
+                            {if $row['clickable']}
+                                <button type="button" title="{=__('Account Details')}" class="btn-action sp-account-title"
+                                        data-action-route="{$viewRoute}" data-item-id="{$row['id']}"
+                                        data-onclick="account/view">{$row['name']}</button>
+                            {else}
+                                <div class="field-text sp-account-title">{$row['name']}</div>
+                            {/if}
+                        </div>
+                        {if $row['details'] && $row['details']['tags']}
+                            <div class="tags-box">
+                                {foreach $row['details']['tags'] as $tag}
+                                    <button type="button" class="tag sp-tag-chip"
+                                            title="{=__('Filter by tag: %s', $tag['name'])}"
+                                            data-tag-id="{$tag['id']}">{$tag['name']}</button>
+                                {/foreach}
+                            </div>
+                        {/if}
+                    </div>
+                    <div class="field-category field-text label-field">
+                        <div class="field-name">{=__('Category')}</div>
+                        <div class="field-text">{$row['category']}</div>
+                    </div>
+                    {if $row['details']}
+                        <div class="field-user field-text label-field">
+                            <div class="field-name">{=__('User')}</div>
+                            <div class="field-text">{$row['details']['login']}</div>
+                        </div>
+                        <div class="field-url field-text label-field">
+                            <div class="field-name">{=__('URL / IP')}</div>
+                            {if $row['details']['href'] !== null}
+                                <a href="{$row['details']['href']}" target="_blank" rel="noopener noreferrer"
+                                   title="{=__('Open link to: %s', $row['details']['url'])}">{$row['details']['shortUrl']}</a>
+                            {else}
+                                <div class="field-text">{$row['details']['shortUrl']}</div>
+                            {/if}
+                        </div>
+                    {else}
+                        <div class="field-user field-text label-field"></div>
+                        <div class="field-url field-text label-field"></div>
+                    {/if}
+                </div>
+            </div>
+            <div class="label-right">
+                <div class="account-info">
+                    {if $row['details']}
+                        {if $row['details']['expired']}
+                            <span id="icon-expired-{$row['id']}" class="sp-status-badge sp-status-badge--warning">
+                                <i class="material-icons {$warningClass}" aria-hidden="true">{$warningIcon}</i>
+                                <span>{=__('Expired')}</span>
+                            </span>
+                            <span for="icon-expired-{$row['id']}" class="mdl-tooltip mdl-tooltip--top">{=__('Password Expired')}</span>
+                        {/if}
+                        {if $row['details']['private'] || $row['details']['privateGroup']}
+                            <span id="icon-private-{$row['id']}" class="sp-prop-item sp-prop-item--muted">
+                                <i class="material-icons" aria-hidden="true">{$row['details']['private'] ? 'lock' : 'lock_open'}</i>
+                                <span>{$row['details']['private'] ? __('Private') : __('Private (Group)')}</span>
+                            </span>
+                            <span for="icon-private-{$row['id']}" class="mdl-tooltip mdl-tooltip--top">
+                                {$row['details']['private'] ? __('Private Account') : __('Private Account (Group)')}
+                            </span>
+                        {else}
+                            <span id="accesses-{$row['id']}" class="sp-prop-item sp-prop-item--info">
+                                <i class="material-icons" aria-hidden="true">face</i>
+                                <span>{=__('Shared')}</span>
+                            </span>
+                            <div class="mdl-tooltip mdl-tooltip--top" for="accesses-{$row['id']}">
+                                <div class="tooltip-text">
+                                    <p class="tooltip-header">{=__('Permissions')}</p>
+                                    <p>{foreach $row['details']['accesses'] as $i => $access}{if $i}<br>{/if}({$access['label']}) <em>{$access['name']}</em>{/foreach}</p>
+                                </div>
+                            </div>
+                        {/if}
+                        {if $row['details']['notes']}
+                            <span id="notes-{$row['id']}" class="sp-prop-icon">
+                                <i class="material-icons" aria-hidden="true">speaker_notes</i>
+                            </span>
+                            <div class="mdl-tooltip mdl-tooltip--top" for="notes-{$row['id']}">
+                                <div class="tooltip-text">
+                                    <p class="tooltip-header">{=__('Notes')}</p>
+                                    <p>{foreach $row['details']['notes'] as $i => $line}{if $i}<br>{="\n"}{/if}{$line}{/foreach}</p>
+                                </div>
+                            </div>
+                        {/if}
+                        {if $row['details']['files'] > 0}
+                            <span id="attachments-{$row['id']}" class="sp-prop-icon">
+                                <i class="material-icons" aria-hidden="true">attach_file</i>
+                                <span class="sp-prop-count sp-tabular">{$row['details']['files']}</span>
+                            </span>
+                            <div class="mdl-tooltip mdl-tooltip--top" for="attachments-{$row['id']}">
+                                <div class="tooltip-text">{=__('Attachments')}: {$row['details']['files']}</div>
+                            </div>
+                        {/if}
+                        {if $row['details']['link']}
+                            <span id="publiclink-{$row['id']}" class="sp-prop-icon">
+                                <i class="material-icons" aria-hidden="true">{$publicLinkIcon}</i>
+                            </span>
+                            <div class="mdl-tooltip mdl-tooltip--top" for="publiclink-{$row['id']}">
+                                <div class="tooltip-text">
+                                    <p class="tooltip-header">{=__('Public Link')}</p>
+                                    <p>{=__('Expiry Date')}: {$row['details']['link']['expiry']}<br>
+                                        {=__('Visits')}: {$row['details']['link']['visits']}</p>
+                                </div>
+                            </div>
+                        {/if}
+                        {if $row['details']['wiki'] !== null}
+                            <a href="{$row['details']['wiki']}" target="_blank" rel="noopener noreferrer"
+                               class="sp-prop-link" aria-label="{=__('Link to Wiki')}" title="{=__('Link to Wiki')}">
+                                <i class="material-icons" aria-hidden="true">library_books</i>
+                            </a>
+                        {/if}
+                        <button type="button" id="btn-favorite-{$row['id']}" class="icon-favorite sp-fav-btn"
+                                aria-pressed="{$row['details']['favorite'] ? 'true' : 'false'}"
+                                aria-label="{$row['details']['favorite'] ? __('Delete Favorite') : __('Mark as Favorite')}"
+                                data-action-route-on="{$favoriteRouteOn}" data-action-route-off="{$favoriteRouteOff}"
+                                data-item-id="{$row['id']}" data-status="{$row['details']['favorite'] ? 'on' : 'off'}">
+                            <i class="material-icons{if $row['details']['favorite']} sp-color-text--warning{/if}"
+                               aria-hidden="true">{$row['details']['favorite'] ? 'star' : 'star_border'}</i>
+                        </button>
+                        <span for="btn-favorite-{$row['id']}" class="mdl-tooltip mdl-tooltip--top">
+                            {$row['details']['favorite'] ? __('Delete Favorite') : __('Mark as Favorite')}
+                        </span>
+                    {/if}
+                </div>
+                {if $row['showActions']}
+                    <div class="account-actions">
+                        {foreach $row['buttons'] as $index => $action}
+                            <button type="button" id="btn-action-{$row['id']}-{$index}"
+                                    class="btn-action sp-row-action-btn {$action['classes']}" aria-label="{$action['title']}"
+                                    data-item-id="{$row['id']}" data-parent-id="{$row['parent']}"
+                                    data-action-route="{$action['route']}"
+                                    {if $action['click'] !== null}data-onclick="{$action['click']}"{/if}
+                                    {if $action['full'] !== null}data-action-full="{$action['full']}"{/if}
+                                    {if $action['clipboard'] !== null}data-useclipboard="{$action['clipboard']}"{/if}>
+                                <i class="material-icons {$action['iconClass']}" aria-hidden="true">{$action['icon']}</i>
+                            </button>
+                            <span for="btn-action-{$row['id']}-{$index}" class="mdl-tooltip mdl-tooltip--bottom">{$action['title']}</span>
+                        {/foreach}
+                        {if $row['menu']}
+                            <button type="button" id="actions-menu-lower-right-{$row['id']}"
+                                    aria-label="{=__('More Actions')}" class="mdl-button mdl-js-button mdl-button--icon">
+                                <i class="material-icons" aria-hidden="true">more_vert</i>
+                            </button>
+                            <ul class="mdl-menu mdl-menu--bottom-right mdl-js-menu mdl-js-ripple-effect"
+                                for="actions-menu-lower-right-{$row['id']}">
+                                {foreach $row['menu'] as $action}
+                                    <li class="btn-action mdl-menu__item {$action['classes']}"
+                                        data-item-id="{$row['id']}" data-parent-id="{$row['parent']}"
+                                        data-action-route="{$action['route']}" data-onclick="{$action['click']}">
+                                        <i class="material-icons {$action['iconClass']}" aria-hidden="true">{$action['icon']}</i>
+                                        {$action['name']}
+                                    </li>
+                                {/foreach}
+                            </ul>
+                        {/if}
+                    </div>
+                {/if}
+            </div>
+        </div>
+    {/foreach}
+</div>

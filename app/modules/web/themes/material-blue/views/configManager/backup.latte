@@ -1,0 +1,119 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div class="sp-cfg sp-cfg--default" id="config-backup">
+    {if !$pharIsAvailable}
+        <div class="sp-cfg-notice sp-cfg-notice--warning" role="alert">
+            <i class="material-icons sp-cfg-icon" aria-hidden="true">warning</i>
+            <div class="sp-cfg-notice__body">
+                <p>{=__('The \'%s\' extension is unavailable', 'phar')}</p>
+                <p>{=__('This extension is needed to build the application\'s backup files')}</p>
+            </div>
+        </div>
+    {/if}
+
+    <section class="sp-cfg-section" id="backup-application" aria-labelledby="backup-application-title">
+        <h3 id="backup-application-title" class="sp-cfg-section__title"><i class="material-icons sp-cfg-icon" aria-hidden="true">backup</i>{=__('Backup')}</h3>
+        <p class="sp-cfg-section__intro">{=__('Create compressed archives of the database and application files, including configuration.')}</p>
+        <dl class="sp-cfg-info">
+            <div class="sp-cfg-info__row">
+                <dt>{=__('Available backup')}</dt>
+                <dd><span class="{if !$hasBackup}sp-cfg-info__muted {/if}sp-tabular">{$lastBackupTime}</span></dd>
+            </div>
+        </dl>
+
+        <div class="sp-cfg-actions">
+            <button type="button" class="mdl-button mdl-js-button sp-cfg-btn sp-btn-primary btn-action"
+                  data-onclick="config/backup"
+                  data-action-route="configBackup/fileBackup">
+                <span class="sp-cfg-btn__label">{=__('Create backup')}</span>
+            </button>
+            <div class="sp-help">
+                <button type="button" class="sp-help__trigger" aria-expanded="false"
+                      aria-controls="backup-application-help-popover"
+                      aria-label="{=__('Help')} – {=__('Backup')}"
+                      data-help-trigger>
+                    <i class="material-icons" aria-hidden="true">help_outline</i>
+                </button>
+                <div id="backup-application-help-popover" class="sp-help__popover" popover="manual" data-help-popover hidden>
+                    <p>{=__('Backups stay on the server. Ask your server administrator for help with recovery.')}</p>
+                    <p>{=__('With this method it\'s possible to either save all sysPass data in another place or use it to make the application portable.')}</p>
+                </div>
+            </div>
+            <p class="sp-cfg-actions__note">{=__('Creating a new backup replaces previous backup files after completion. Existing files remain available if creation fails.')}</p>
+        </div>
+    </section>
+
+    <section class="sp-cfg-section" id="backup-export" aria-labelledby="backup-export-title">
+        <h3 id="backup-export-title" class="sp-cfg-section__title"><i class="material-icons sp-cfg-icon" aria-hidden="true">import_export</i>{$exportAccountsLabel}</h3>
+        <p class="sp-cfg-section__intro">{=__('Export accounts, clients, categories and tags into a compressed XML file for another sysPass instance.')}</p>
+        <dl class="sp-cfg-info">
+            <div class="sp-cfg-info__row">
+                <dt>{=__('Available export')}</dt>
+                <dd><span class="{if !$hasExport}sp-cfg-info__muted {/if}sp-tabular">{$lastExportTime}</span></dd>
+            </div>
+            {if $downloadExport !== null}
+                <div class="sp-cfg-info__row">
+                    <dt>{=__('Download')}</dt>
+                    <dd>
+                        <div class="sp-cfg-inline-actions">
+                            <a href="{$downloadExport}" class="mdl-button sp-cfg-btn sp-btn-secondary download" target="_blank" rel="noopener">
+                                <i class="material-icons sp-cfg-icon" aria-hidden="true">file_download</i>
+                                <span class="sp-cfg-btn__label">{=__('Download XML (%s)', $siteName)}</span>
+                            </a>
+                        </div>
+                    </dd>
+                </div>
+            {/if}
+        </dl>
+        <form method="post" name="frmExport" id="frmExport" class="form-action sp-cfg-form"
+            data-onsubmit="config/export"
+            data-action-route="configBackup/xmlExport">
+            <div class="sp-cfg-notice sp-cfg-notice--info" role="status" id="export-password-guidance">
+                <i class="material-icons sp-cfg-icon" aria-hidden="true">info_outline</i>
+                <div class="sp-cfg-notice__body">
+                    <p>{=__('Account passwords are always exported encrypted.')}</p>
+                    <p>{=__('An optional export password also encrypts the account, category, client and tag records.')}</p>
+                    <p>{=__('Export metadata remains readable.')}</p>
+                </div>
+            </div>
+            <div class="sp-cfg-row">
+                <div class="sp-cfg-label"><label for="export-password">{$exportPasswordLabel}</label></div>
+                <div class="sp-cfg-control">
+                    <div class="sp-cfg-input sp-cfg-password sp-cfg-w-md">
+                        <div class="mdl-textfield mdl-js-textfield sp-cfg-textfield">
+                            <input type="password" class="mdl-textfield__input passwordfield__input"
+                                  id="export-password"
+                                  name="exportPwd"
+                                  maxlength="255"
+                                  autocomplete="new-password"
+                                  aria-describedby="export-password-guidance"
+                                  value="">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="sp-cfg-row">
+                <div class="sp-cfg-label"><label for="export-password_repeat">{$exportPasswordRepeatLabel}</label></div>
+                <div class="sp-cfg-control">
+                    <div class="sp-cfg-input sp-cfg-w-md">
+                        <div class="mdl-textfield mdl-js-textfield sp-cfg-textfield">
+                            <input type="password" class="mdl-textfield__input" id="export-password_repeat"
+                                  name="exportPwdR"
+                                  maxlength="255"
+                                  autocomplete="new-password"
+                                  aria-describedby="export-password-guidance"
+                                  value="">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sp-cfg-actions">
+                <button type="submit" class="mdl-button mdl-js-button sp-cfg-btn sp-btn-primary" form="frmExport">
+                    <span class="sp-cfg-btn__label">{=__('Export accounts')}</span>
+                </button>
+                <p class="sp-cfg-actions__note">{=__('Exporting replaces the previous export file once validation succeeds.')}</p>
+            </div>
+        </form>
+    </section>
+    {$backAction}
+</div>

@@ -11,7 +11,7 @@ import {
   BROWSER_LOCALE,
   FIXED_USER_AGENT,
 } from '../src/env';
-import { ActionTracker } from '../src/readiness';
+import { readEnvironment, ActionTracker } from '../src/readiness';
 import { ADMIN_CREDENTIALS } from '../src/fixture';
 import { loginThroughUi } from '../src/login';
 
@@ -281,6 +281,8 @@ test('sign-out redirects immediately and shows one contextual confirmation', asy
     && /;\s*samesite=strict(?:;|$)/i.test(value));
   expect(replacementIssued).toBe(true);
   await expect(page).toHaveURL(/r=login&loggedOut=1$/);
+  await page.waitForFunction("typeof sysPassApp !== 'undefined' && Object.isFrozen(sysPassApp)");
+  expect((await readEnvironment(page)).loggedin).toBe(false);
   const notice = page.locator('#box-login').getByRole('status');
   await expect(notice).toHaveText('You have been signed out.');
   await expect(page.locator('#toast-container .toast-warning')).toHaveCount(0);
@@ -373,24 +375,9 @@ test('anonymous login page loads with its current boot contract', async ({ baseU
     await page.goto(`/index.php?r=${LOGIN_ROUTE}`, { waitUntil: 'domcontentloaded' });
     await tracker.waitForReady(contract, since);
 
-    const boot = tracker.getJson('bootstrap/getEnvironment') as
-      | {
-          status?: string;
-          data?: {
-            csrf?: unknown;
-            locale?: unknown;
-            loggedin?: unknown;
-            pki_key?: unknown;
-          };
-        }
-      | undefined;
-
-    expect(boot?.status).toBe('OK');
-    expect(boot?.data?.locale).toBe(APP_LOCALE);
-    expect(boot?.data?.loggedin).toBe(false);
-    expect(boot?.data?.csrf).toBeNull();
-    expect(typeof boot?.data?.pki_key).toBe('string');
-    expect((boot?.data?.pki_key as string).length).toBeGreaterThan(0);
+    const boot = await readEnvironment(page);
+    expect(boot.locale).toBe(APP_LOCALE);
+    expect(boot.loggedin).toBe(false);
   } finally {
     tracker.dispose();
   }

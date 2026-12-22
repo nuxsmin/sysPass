@@ -26,14 +26,18 @@ declare(strict_types=1);
 
 namespace SP\Tests\Modules\Web\Controllers\ConfigManager;
 
+use Latte\Engine;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use SP\Domain\Config\Ports\ConfigDataInterface;
+use SP\Domain\Core\Bootstrap\UriContextInterface;
+use SP\Domain\Core\UI\ThemeInterface;
 use SP\Modules\Web\Html\Assets\FontIcon;
 use SP\Modules\Web\Html\ConfigKit;
-use SP\Modules\Web\Mvc\View\TemplateInterface;
+use SP\Modules\Web\Mvc\View\LatteExtension;
+use SP\Modules\Web\Mvc\View\LatteView;
 use SP\Modules\Web\UI\ThemeIcons;
 
 #[Group('unitary')]
@@ -48,7 +52,7 @@ final class ConfigKitTest extends TestCase
         $legacyClass = 'Sp' . 'ConfigKit';
 
         self::assertFileDoesNotExist($directory . '/' . $legacyFile);
-        $templates = glob($directory . '/*.inc');
+        $templates = glob($directory . '/*.latte');
         self::assertNotEmpty($templates);
 
         $references = [];
@@ -104,12 +108,12 @@ final class ConfigKitTest extends TestCase
     private function renderAccounts(): string
     {
         $values = [
+            'ui' => new ConfigKit(),
             'showAccounts' => true,
             'showWiki' => false,
             'gdIsAvailable' => true,
             'mimeTypes' => [],
         ];
-        $_getvar = static fn(string $name): mixed => $values[$name] ?? null;
         $configData = $this->createStub(ConfigDataInterface::class);
         $configData->method('getAccountCount')->willReturn(10);
         $configData->method('getAccountExpireTime')->willReturn(0);
@@ -118,22 +122,22 @@ final class ConfigKitTest extends TestCase
         $configData->method('getFilesAllowedSize')->willReturn(1024);
         $icons = new ThemeIcons();
         $icons->addIcon('back', new FontIcon('arrow_back', 'icon'));
-        $view = $this->createStub(TemplateInterface::class);
+        $theme = $this->createStub(ThemeInterface::class);
+        $theme->method('getViewsPath')->willReturn(dirname(__DIR__, 6) . '/app/modules/web/themes/material-blue/views');
+        $view = new LatteView(
+            $theme,
+            $icons,
+            $this->createStub(UriContextInterface::class),
+            $configData,
+            'configManager',
+            (new Engine())->addExtension(new LatteExtension('test')),
+        );
+        foreach ($values as $key => $value) {
+            $view->assign($key, $value);
+        }
+        $view->addTemplate('accounts');
 
-        $render = function () use ($_getvar, $configData, $icons, $view): string {
-            $thisRef = $view;
-            unset($thisRef);
-            ob_start();
-            try {
-                include dirname(__DIR__, 6) . '/app/modules/web/themes/material-blue/views/configManager/accounts.inc';
-
-                return ob_get_contents();
-            } finally {
-                ob_end_clean();
-            }
-        };
-
-        return $render->bindTo($view, TemplateInterface::class)();
+        return $view->render();
     }
 
     #[Test]

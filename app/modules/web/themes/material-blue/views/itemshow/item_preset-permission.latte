@@ -1,0 +1,78 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<table class="popup-data">
+    <tbody>
+    <tr>
+        <td class="descField">{=__('Users')}</td>
+        <td class="valField">
+            <div class="account-permissions">
+                <div class="tag-list-box">
+                    <label class="sp-sr-only" for="users_view">{=__('Users') . ' - ' . __('View')}</label>
+                    <select id="users_view" name="users_view[]"
+                            multiple="multiple"
+                            class="select-box-tags">
+                        <option value="">{=__('Select Users')}</option>
+                        {foreach $usersView as $user}
+                            <option value="{$user['id']}"{if $user['selected']} selected{/if}>{$user['name']}</option>
+                        {/foreach}
+                    </select>
+
+                    <i class="material-icons select-icon" aria-hidden="true"
+                       title="{=__('View')}">{$viewIcon}</i>
+                </div>
+
+                <div class="tag-list-box">
+                    <label class="sp-sr-only" for="users_edit">{=__('Users') . ' - ' . __('Edit')}</label>
+                    <select id="users_edit" name="users_edit[]"
+                            multiple="multiple"
+                            class="select-box-tags">
+                        <option value="">{=__('Select Users')}</option>
+                        {foreach $usersEdit as $user}
+                            <option value="{$user['id']}"{if $user['selected']} selected{/if}>{$user['name']}</option>
+                        {/foreach}
+                    </select>
+
+                    <i class="material-icons select-icon" aria-hidden="true"
+                       title="{=__('Edit')}">{$editIcon}</i>
+                </div>
+            </div>
+        </td>
+    </tr>
+
+    <tr>
+        <td class="descField">{=__('Groups')}</td>
+        <td class="valField">
+            <div class="account-permissions">
+                <div class="tag-list-box">
+                    <label class="sp-sr-only" for="user_groups_view">{=__('Groups') . ' - ' . __('View')}</label>
+                    <select id="user_groups_view" name="user_groups_view[]"
+                            multiple="multiple"
+                            class="select-box-tags">
+                        <option value="">{=__('Select Groups')}</option>
+                        {foreach $userGroupsView as $userGroup}
+                            <option value="{$userGroup['id']}"{if $userGroup['selected']} selected{/if}>{$userGroup['name']}</option>
+                        {/foreach}
+                    </select>
+
+                    <i class="material-icons select-icon" aria-hidden="true"
+                       title="{=__('View')}">{$viewIcon}</i>
+                </div>
+
+                <div class="tag-list-box">
+                    <label class="sp-sr-only" for="user_groups_edit">{=__('Groups') . ' - ' . __('Edit')}</label>
+                    <select id="user_groups_edit" name="user_groups_edit[]"
+                            multiple="multiple"
+                            class="select-box-tags">
+                        <option value="">{=__('Select Groups')}</option>
+                        {foreach $userGroupsEdit as $userGroup}
+                            <option value="{$userGroup['id']}"{if $userGroup['selected']} selected{/if}>{$userGroup['name']}</option>
+                        {/foreach}
+                    </select>
+
+                    <i class="material-icons select-icon" aria-hidden="true"
+                       title="{=__('Edit')}">{$editIcon}</i>
+                </div>
+            </div>
+        </td>
+    </tr>
+    </tbody>
+</table>

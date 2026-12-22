@@ -1,3 +1,6 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+import { hasEnvironment } from './environment.mjs';
+
 const argumentsMap = new Map();
 
 for (let index = 2; index < process.argv.length; index += 2) {
@@ -39,12 +42,13 @@ while (Date.now() < deadline) {
     });
     const body = await response.text();
 
-    if (response.status === 200 && body.includes(marker)) {
+    const ready = new URL(url).pathname === '/__totp_test_ready' || hasEnvironment(body, false);
+    if (response.status === 200 && body.includes(marker) && ready) {
       process.stdout.write(`ready: ${response.status}\n`);
       process.exit(0);
     }
 
-    lastError = `status ${response.status}, marker ${body.includes(marker) ? 'present' : 'missing'}`;
+    lastError = `status ${response.status}, marker ${body.includes(marker) ? 'present' : 'missing'}, valid boot ${ready}`;
   } catch (error) {
     lastError = error instanceof Error ? error.message : String(error);
   } finally {

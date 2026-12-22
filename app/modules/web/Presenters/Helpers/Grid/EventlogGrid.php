@@ -80,10 +80,8 @@ final class EventlogGrid extends GridBase
     protected function getGridLayout(): DataGridInterface
     {
         // Grid
-        $gridTab = new DataGridTab($this->theme);
+        $gridTab = new DataGridTab();
         $gridTab->setId('tblEventLog');
-        $gridTab->setDataRowTemplate('datagrid-rows', 'grid');
-        $gridTab->setDataPagerTemplate('datagrid-nav-full', 'grid');
         $gridTab->setHeader($this->getHeader());
         $gridTab->setData($this->getData());
         $gridTab->setTitle(__('Event Log'));
@@ -165,7 +163,7 @@ final class EventlogGrid extends GridBase
                     $value = (string)(new CodePointString($value))->wordwrap(100, "\n", true);
                 }
 
-                return str_replace("\n", '<br>', htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+                return $value;
             },
             false
         );

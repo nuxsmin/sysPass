@@ -1,0 +1,24 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div class="sp-help">
+    <button type="button" class="sp-help__trigger" aria-expanded="false"
+            aria-controls="{$id}" aria-label="{=__('Help')} – {$label}" data-help-trigger>
+        <i class="material-icons" aria-hidden="true">help_outline</i>
+    </button>
+    <div id="{$id}" class="sp-help__popover" popover="manual" data-help-popover hidden>
+        <p>{=__('You could use either one or several special parameters separated by blank spaces')}</p>
+        <ul>
+            <li><code>user:"login"</code><br>{=__('Search for accounts which \'login\' has access rights')}</li>
+            <li><code>owner:"login"</code><br>{=__('Get the accounts in which user login "login" is the owner')}</li>
+            <li><code>group:"group_name"</code><br>{=__('Search for accounts which \'group_name\' has access rights')}</li>
+            <li><code>maingroup:"group_name"</code><br>{=__('Get the accounts in which main group "group_name" is set')}</li>
+            <li><code>file:"file_name"</code><br>{=__('Search for accounts which contain a file with the name \'file_name\'')}</li>
+            <li><code>client:"client_name"</code><br>{=__('Search for accounts by client name')}</li>
+            <li><code>category:"category_name"</code><br>{=__('Search for accounts by category name')}</li>
+            <li><code>id:"account_id"</code><br>{=__('Returns the account for the given ID')}</li>
+            <li><code>name_regex:"regex"</code><br>{=__('Search for accounts name by regular expression')}</li>
+            <li><code>is|not:expired</code><br>{=__('Search for accounts with expired password')}</li>
+            <li><code>is|not:private</code><br>{=__('Get private accounts for current user')}</li>
+            <li><code>op:and|or</code><br>{=__('Operator for special parameters')}</li>
+        </ul>
+    </div>
+</div>

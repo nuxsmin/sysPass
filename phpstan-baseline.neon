@@ -289,12 +289,6 @@ parameters:
 			path: lib/SP/Domain/Account/Adapters/AccountSearchItem.php
 
 		-
-			message: '#^Method SP\\Domain\\Account\\Adapters\\AccountSearchItem\:\:getAccesses\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: lib/SP/Domain/Account/Adapters/AccountSearchItem.php
-
-		-
 			message: '#^Instanceof between SP\\Domain\\Common\\Models\\Item and SP\\Domain\\Common\\Models\\Item will always evaluate to true\.$#'
 			identifier: instanceof.alwaysTrue
 			count: 1

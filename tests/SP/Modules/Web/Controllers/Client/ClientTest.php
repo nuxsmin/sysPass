@@ -105,7 +105,9 @@ class ClientTest extends IntegrationTestCase
     {
         $this->addDatabaseMapperResolver(
             Client::class,
-            new QueryResult([ClientGenerator::factory()->buildClient()])
+            new QueryResult([ClientGenerator::factory()->buildClient()->mutate([
+                'name' => 'A & "B" <b>C</b>',
+            ])])
         );
 
         $container = $this->buildContainer(
@@ -220,9 +222,12 @@ class ClientTest extends IntegrationTestCase
         $json = json_decode($output);
 
         $crawler = new Crawler($json->data->html);
-        $filter = $crawler->filterXPath(
-            '//div[@id="box-popup"]//form[@name="frmClients"]//select|//input'
-        )->extract(['_name']);
+        $form = $crawler->filterXPath(
+            '//div[@id="box-popup"]//form[@id="frmClients" and @name="frmClients"]'
+            . '[@data-onsubmit="appMgmt/save" and @data-action-route="client/saveCreate"]'
+        );
+        self::assertCount(1, $form);
+        $filter = $form->filterXPath('//*[self::select or self::input]');
 
         self::assertCount(4, $filter);
     }
@@ -236,9 +241,13 @@ class ClientTest extends IntegrationTestCase
         $json = json_decode($output);
 
         $crawler = new Crawler($json->data->html);
-        $filter = $crawler->filterXPath(
-            '//div[@id="box-popup"]//form[@name="frmClients"]//select|//input'
-        )->extract(['_name']);
+        $form = $crawler->filterXPath(
+            '//div[@id="box-popup"]//form[@id="frmClients" and @name="frmClients"]'
+            . '[@data-onsubmit="appMgmt/save" and @data-action-route="client/saveEdit/100"]'
+        );
+        self::assertCount(1, $form);
+        self::assertSame('A & "B" <b>C</b>', $form->filterXPath('//input[@name="name"]')->attr('value'));
+        $filter = $form->filterXPath('//*[self::select or self::input]');
 
         self::assertCount(4, $filter);
         self::assertEquals('OK', $json->status);
@@ -270,9 +279,12 @@ class ClientTest extends IntegrationTestCase
         $json = json_decode($output);
 
         $crawler = new Crawler($json->data->html);
-        $filter = $crawler->filterXPath(
-            '//div[@id="box-popup"]//form[@name="frmClients"]//select|//input'
-        )->extract(['_name']);
+        $form = $crawler->filterXPath(
+            '//div[@id="box-popup"]//form[@id="frmClients" and @name="frmClients"]'
+            . '[@data-onsubmit="appMgmt/save" and @data-action-route=""]'
+        );
+        self::assertCount(1, $form);
+        $filter = $form->filterXPath('//*[self::select or self::input]');
 
         self::assertCount(4, $filter);
         self::assertEquals('OK', $json->status);

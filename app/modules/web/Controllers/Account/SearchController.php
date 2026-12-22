@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -52,6 +52,7 @@ final class SearchController extends AccountControllerBase
     public function searchAction(): ActionResponse
     {
         $this->accountSearchHelper->getAccountSearch();
+        $this->view->addTemplate('search-index');
 
         $this->eventDispatcher->notify('show.account.search', new Event($this));
 

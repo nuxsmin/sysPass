@@ -49,7 +49,7 @@ final class ListController extends AccountFileBase
      * @throws ConstraintException
      * @throws QueryException
      */
-    #[Action(ResponseType::PLAIN_TEXT)]
+    #[Action(ResponseType::HTML)]
     public function listAction(int $accountId): ActionResponse
     {
         if (!$this->configData->isFilesEnabled()) {

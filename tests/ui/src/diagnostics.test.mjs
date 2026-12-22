@@ -1,3 +1,4 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
@@ -7,7 +8,6 @@ import { summarizeTest } from './summary.mjs';
 const CONTRACT = {
   name: 'test-shell',
   actions: [
-    { route: 'bootstrap/getEnvironment', format: 'json' },
     { route: 'account/index', format: 'html', content: ['Parent Account'] },
     { route: 'items/notifications', format: 'json' },
   ],
@@ -190,7 +190,7 @@ test('malformed JSON and missing envelopes fail', () => {
   detector.setContract(CONTRACT);
 
   complete(detector, '1', 'items/notifications', { body: '{not json' });
-  complete(detector, '2', 'bootstrap/getEnvironment', {
+  complete(detector, '2', 'items/notifications', {
     body: JSON.stringify({ data: { loggedin: true } }),
   });
 
@@ -464,7 +464,7 @@ test('readiness surfaces session loss before blocking on expected actions', asyn
   const detector = makeDetector({ sessionEstablished: true });
   detector.setContract(CONTRACT);
 
-  complete(detector, '1', 'bootstrap/getEnvironment', {
+  complete(detector, '1', 'items/notifications', {
     body: JSON.stringify({ status: 10, description: 'Session not started or timed out' }),
   });
 
@@ -651,3 +651,85 @@ test('a bare assertNoProblems throw keeps the detector kind and route', () => {
     { route: 'account/index', failureKind: 'http' },
   ]);
 });
+
+test('a complete shell without an embedded environment fails document inspection', () => {
+  const detector = makeDetector();
+  detector.setContract({ ...CONTRACT, environment: 'authenticated' });
+  const url = start(detector, '1', 'index', { isNavigationRequest: true, resourceType: 'document' });
+  detector.observeResponse({ id: '1', url, status: 200, headers: { 'content-type': 'text/html' } });
+  detector.observeBody({ id: '1', body: '<div id="content">Parent Account</div>' });
+  assert.ok(detector.problems().some(problem => problem.kind === 'invalid-environment'));
+});
+
+test('account Fragment requires success, typed markup and action-produced content', () => {
+  for (const response of [
+    { status: 'OK', data: { html: ACCOUNT_SHELL_MARKUP } },
+    { status: 'WARNING', data: { renderedMarkup: ACCOUNT_SHELL_MARKUP } },
+    { status: 'OK', description: ACCOUNT_SHELL_MARKUP, data: { renderedMarkup: '<main></main>' } },
+    { status: 'OK', data: { renderedMarkup: ACCOUNT_SHELL_MARKUP + '<div class="msg-critical"></div>' } },
+    { status: 'OK', data: { renderedMarkup: ACCOUNT_SHELL_MARKUP + '<form id="frmLogin"></form>' } },
+    { status: 10 },
+  ]) {
+    const detector = makeDetector();
+    detector.setContract({actions: [{route: 'account/viewFragment', format: 'json', renderedMarkup: true, content: ['E2E_Child_Account']}]});
+    complete(detector, '1', 'account/viewFragment', {
+      headers: {'content-type': 'application/json'}, body: JSON.stringify(response),
+    });
+    assert.ok(detector.result().problems.length > 0);
+  }
+});
+
+test('stale markup cannot replace a missing Fragment or eligible account data', async () => {
+  const detector = makeDetector();
+  detector.setContract({
+    actions: [
+      { route: 'account/viewFragment', format: 'json', renderedMarkup: true },
+      { route: 'items/accountsUser', format: 'json', content: ['E2E_Parent_Account'] },
+    ],
+  });
+  complete(detector, '1', 'account/view', { body: ACCOUNT_SHELL_MARKUP });
+  await assert.rejects(() => detector.waitForAction('account/viewFragment', 0, Date.now() + 40), /account\/viewFragment/);
+  complete(detector, '2', 'items/accountsUser', {
+    body: JSON.stringify({ status: 'OK', description: 'E2E_Parent_Account', data: [] }),
+  });
+  assert.ok(detector.problems().some(problem => problem.route === 'items/accountsUser'));
+});
+
+for (const [page, id] of [
+  ['account/index', ''],
+  ['account/create', ''],
+  ['account/edit', '/42'],
+  ['userSettingsManager/index', ''],
+]) {
+  const route = page + 'Fragment';
+  const exactRoute = route + id;
+  const marker = 'data-sp-view="fixture"';
+  const markup = '<div ' + marker + '>fixture</div>';
+  const headers = {'content-type': 'application/json'};
+  const body = JSON.stringify({status: 'OK', data: {renderedMarkup: markup}});
+  const contract = {actions: [{route, exactRoute, format: 'json', renderedMarkup: true, content: [marker]}]};
+
+  test(route + ' rejects stale Page content, the wrong target and invalid envelopes', async () => {
+    const stale = makeDetector();
+    stale.setContract(contract);
+    complete(stale, '1', page + id, {body: markup});
+    await assert.rejects(() => stale.waitForAction(route, 0, Date.now() + 40), new RegExp(route));
+    for (const [target, response] of [
+      [exactRoute + '/9', body],
+      [exactRoute + '&r=' + page, body],
+      [exactRoute, JSON.stringify({status: 'OK', data: {html: markup}})],
+      [exactRoute, JSON.stringify({status: 'OK', data: {renderedMarkup: markup, binder: 'fixture'}})],
+      [exactRoute, JSON.stringify({status: 'OK', data: {renderedMarkup: '<main></main>'}})],
+      [exactRoute, JSON.stringify({status: 'WARNING', data: {renderedMarkup: markup}})],
+    ]) {
+      const detector = makeDetector();
+      detector.setContract(contract);
+      complete(detector, '1', target, {headers, body: response});
+      assert.ok(detector.problems().some(problem => problem.route === route), target);
+    }
+    const valid = makeDetector();
+    valid.setContract(contract);
+    complete(valid, '1', exactRoute, {headers, body});
+    valid.assertNoProblems();
+  });
+}

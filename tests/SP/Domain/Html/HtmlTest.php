@@ -52,6 +52,16 @@ class HtmlTest extends UnitaryTestCase
     }
 
     #[Test]
+    public function safeUrlPreservesWhitespaceAndEncodesQuotesAfterRemovingTags(): void
+    {
+        self::assertSame(
+            'https://example.test/a  b%22%27?x=1&y=2',
+            Html::getSafeUrl("https://example.test/<b>a  b</b>\"'?x=1&y=2")
+        );
+        self::assertSame('malformed_url', Html::getSafeUrl('https://'));
+    }
+
+    #[Test]
     public function testGetSafeUrlOk()
     {
         $url = self::$faker->url;

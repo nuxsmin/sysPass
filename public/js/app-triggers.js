@@ -454,23 +454,24 @@ sysPass.Triggers = function (log) {
         return true;
     };
 
-    const clearTotpOnSessionEnd = function () {
-        document.querySelectorAll("[data-totp-recovery-codes]").forEach(clearTotpRecovery);
+    const clearTotpOnSessionEnd = function (container = document) {
+        container.querySelectorAll("[data-totp-recovery-codes]").forEach(clearTotpRecovery);
         window.removeEventListener("beforeunload", protectTotpUnload);
     };
 
     const readActiveTotpSecurity = function (panel, onActive, onFailure) {
         const opts = sysPassApp.requests.getRequestOpts();
+        opts.fragment = sysPassApp.actions.fragmentFor(panel.dataset.tabRoute);
         opts.url = sysPassApp.util.getUrl(sysPassApp.actions.ajaxUrl.entrypoint, {
-            r: panel.dataset.tabRoute, tab: "security", isAjax: 1, sk: sysPassApp.sk.get()
+            r: opts.fragment.route, tab: "security", sk: sysPassApp.sk.get()
         });
         opts.method = "get";
-        opts.type = "html";
+        opts.type = "json";
         opts.useLoading = false;
         opts.preserveFocus = true;
         opts.timeout = 15000;
-        sysPassApp.requests.getActionCall(opts, function (html) {
-            const response = new DOMParser().parseFromString(html, "text/html");
+        opts.beforeApply = () => panel.isConnected;
+        sysPassApp.requests.getActionCall(opts, function (response) {
             const heading = response.querySelector("[data-totp-security-heading][data-totp-active-enrollment]");
             const updated = heading?.closest("[role='tabpanel']");
             if (updated && !updated.querySelector("[data-totp-enrollment]")) {
@@ -1342,6 +1343,9 @@ sysPass.Triggers = function (log) {
             ",i.btn-action[data-onclick]" +
             ",a.btn-action[data-onclick]" +
             ",.btn-action-pager[data-onclick]", function () {
+            if (this.dataset?.onclick === "account/sort") {
+                return;
+            }
             if (this.hasAttribute("data-totp-recovery-action")) {
                 const heading = activeRecoveryHeading();
                 if (heading) {
@@ -1419,6 +1423,11 @@ sysPass.Triggers = function (log) {
                 });
                 requests.getActionCall(opts, function (response) {
                     history.del();
+                    if (opts.fragment) {
+                        // Restore the current launcher before the Fragment chooses default focus.
+                        previous.callback(response, focusCopy || focusEditPass || null);
+                        return;
+                    }
                     previous.callback(response);
                     if (focusCopy?.() || focusEditPass?.()) {
                         opts.preserveFocus = true;
@@ -1444,10 +1453,16 @@ sysPass.Triggers = function (log) {
             }
         }).on("submit", ".form-action", function (e) {
             e.preventDefault();
+            if (this.id === "frmSearch") {
+                return;
+            }
 
             handleFormAction($(this));
         }).on("reset", ".form-action", function (e) {
             e.preventDefault();
+            if (this.id === "frmSearch") {
+                return;
+            }
 
             log.info("reset");
 
@@ -1537,10 +1552,17 @@ sysPass.Triggers = function (log) {
                 const $content = $("#content");
                 const page = $content.data('page');
 
-                views.common($content);
-
-                if (page !== "" && typeof views[page] === "function") {
-                    views[page]();
+                if (sysPass.viewBinders.has(page)) {
+                    if (!sysPass.viewBinders.mount($content[0], page)) {
+                        sysPassApp.msg.error(sysPassApp.config.LANG[1]);
+                    }
+                } else if ($content.find("[data-sp-view]").length) {
+                    sysPassApp.msg.error(sysPassApp.config.LANG[1]);
+                } else {
+                    views.common($content);
+                    if (page !== "" && typeof views[page] === "function") {
+                        views[page]();
+                    }
                 }
             }
 
@@ -1554,53 +1576,6 @@ sysPass.Triggers = function (log) {
 
             if (typeof sysPassApp.theme.viewsTriggers.main === "function") {
                 sysPassApp.theme.viewsTriggers.main();
-            }
-        },
-        search: function () {
-            log.info("views:search");
-
-            const $frmSearch = $("#frmSearch");
-
-            if ($frmSearch.length === 0) {
-                return;
-            }
-
-            // $frmSearch.find("input[name='search']")
-            //     .on("keyup", function (e) {
-            //         e.preventDefault();
-            //
-            //         if (e.key === "Enter"
-            //             || e.which === 13
-            //         ) {
-            //             $frmSearch.submit();
-            //         }
-            //     });
-
-            $frmSearch.find("select, #rpp")
-                .on("change", function () {
-                    $frmSearch.submit();
-                });
-
-            $frmSearch.find("button.btn-clear")
-                .on("click", function (e) {
-                    e.preventDefault();
-
-                    $frmSearch.find("input[name=\"searchfav\"]").val(0);
-                    $frmSearch.find("input[name=\"gsearch\"]").val(0);
-
-                    $frmSearch[0].reset();
-                });
-
-            $("#globalSearch").click(function () {
-                    const val = $(this).prop("checked") == true ? 1 : 0;
-
-                    $frmSearch.find("input[name='gsearch']").val(val);
-                    $frmSearch.submit();
-                }
-            );
-
-            if (typeof sysPassApp.theme.viewsTriggers.search === "function") {
-                sysPassApp.theme.viewsTriggers.search();
             }
         },
         login: function () {
@@ -1780,41 +1755,6 @@ sysPass.Triggers = function (log) {
             const $publicLink = $("#actions.public-link");
             if ($publicLink.length > 0) {
                 sysPassApp.theme.passwordDetect($publicLink);
-            }
-
-            const $listFiles = $("#list-account-files");
-
-            if ($listFiles.length > 0) {
-                sysPassApp.actions.account.listFiles($listFiles, true);
-            }
-
-            const $dropFiles = $("#drop-account-files");
-
-            if ($dropFiles.length > 0) {
-                const upload = sysPassApp.util.fileUpload($dropFiles);
-
-                upload.url = sysPassApp.util.getUrl(
-                    sysPassApp.actions.ajaxUrl.entrypoint,
-                    {r: [$dropFiles.data("action-route"), $dropFiles.data("item-id")]}
-                );
-                upload.allowedMime = sysPassApp.config.FILES.ACCOUNT_ALLOWED_MIME;
-                upload.requestDoneAction = function () {
-                    sysPassApp.actions.account.listFiles($listFiles);
-                };
-            }
-
-            const $selParentAccount = $("#parent_account_id");
-
-            if ($selParentAccount.length > 0) {
-                const $passwords = $selParentAccount.closest("#frmAccount")
-                    .find('input[name="password"], input[name="password_repeat"]');
-                const syncPasswordFields = function () {
-                    const hasParent = $selParentAccount.val() > 0;
-                    $passwords.prop({disabled: hasParent, required: !hasParent});
-                };
-
-                $selParentAccount.on("change", syncPasswordFields);
-                sysPassApp.actions.items.get($selParentAccount, syncPasswordFields);
             }
         },
         install: function () {

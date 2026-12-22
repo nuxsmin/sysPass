@@ -109,7 +109,7 @@ abstract class PublicLinkViewBase extends ControllerBase
 
         $this->view->assign('nextAction', $this->acl->getRouteFor(AclActionsInterface::ACCESS_MANAGE));
 
-        if ($this->view->isView === true) {
+        if ($this->view->isView()) {
             $baseUrl = rtrim($this->configData->getApplicationUrl() ?: $this->uriContext->getWebUri(), '/');
 
             $this->view->assign(

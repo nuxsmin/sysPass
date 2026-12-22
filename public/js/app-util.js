@@ -131,12 +131,19 @@ sysPass.Util = function (log) {
      * @param {boolean} staged Select files without sending until start() is called.
      */
     const fileUpload = function ($obj, staged = false) {
-        let activeUploads = 0;
+        const activeUploads = new Set();
+        const listeners = [];
+        let disposed = false;
         let selectedFiles = [];
+
+        const listen = function ($target, event, handler) {
+            $target.on(event, handler);
+            listeners.push(() => $target.off(event, handler));
+        };
 
         const updateUploadState = function () {
             const $status = $obj.parent().find(".sp-file-upload-status");
-            const busy = activeUploads > 0;
+            const busy = activeUploads.size > 0;
             options.busyAction?.(busy);
 
             if (busy) {
@@ -183,7 +190,7 @@ sysPass.Util = function (log) {
 
             const $input = $form.find("input[type='file']");
 
-            $input.on("change", function () {
+            listen($input, "change", function () {
                 if (!this.files || this.files.length === 0) {
                     return;
                 }
@@ -215,8 +222,18 @@ sysPass.Util = function (log) {
             beforeSendAction: null,
             url: "",
             allowedMime: [],
+            dispose: function () {
+                if (disposed) return;
+                disposed = true;
+                listeners.forEach(remove => remove());
+                selectedFiles = [];
+                for (const xhr of activeUploads) xhr.abort?.();
+                activeUploads.clear();
+                updateUploadState();
+                $obj.removeClass?.("is-dragover");
+            },
             start: function () {
-                if (!staged || activeUploads || !selectedFiles.length || !options.url
+                if (!staged || activeUploads.size || !selectedFiles.length || !options.url
                     || options.beforeSendAction?.() === false) {
                     return;
                 }
@@ -264,20 +281,8 @@ sysPass.Util = function (log) {
                 opts.useStructuredErrors = typeof options.resultAction === "function";
             }
 
-            activeUploads += 1;
-            updateUploadState();
-
-            let settled = false;
-            const finishUpload = function () {
-                if (settled) {
-                    return;
-                }
-                settled = true;
-                activeUploads = Math.max(0, activeUploads - 1);
-                updateUploadState();
-            };
-
-            sysPassApp.requests.getActionCall(opts, function (json) {
+            opts.isCurrent = () => !disposed;
+            const xhr = sysPassApp.requests.getActionCall(opts, function (json) {
                 if (json && json.status === 0 && typeof options.requestDoneAction === "function") {
                     options.requestDoneAction();
                 }
@@ -287,8 +292,12 @@ sysPass.Util = function (log) {
                 } else if (json) {
                     sysPassApp.msg.out(json);
                 }
-            }, options.resultAction ? response => options.resultAction(file, response) : undefined).always(finishUpload);
-
+            }, options.resultAction ? response => options.resultAction(file, response) : undefined);
+            activeUploads.add(xhr);
+            updateUploadState();
+            xhr.always(() => {
+                if (activeUploads.delete(xhr) && !disposed) updateUploadState();
+            });
         };
 
         const checkFileSize = function (size) {
@@ -322,7 +331,7 @@ sysPass.Util = function (log) {
          */
         const handleFiles = function (filesArray) {
             if (staged) {
-                if (activeUploads || !filesArray.length) {
+                if (activeUploads.size || !filesArray.length) {
                     return;
                 }
                 options.clearFeedbackAction?.();
@@ -365,7 +374,7 @@ sysPass.Util = function (log) {
             const fallback = initForm(false);
             let dragDepth = 0;
 
-            $obj.on("dragenter", function (e) {
+            listen($obj, "dragenter", function (e) {
                 log.info("fileUpload:dragenter");
 
                 e.stopPropagation();
@@ -377,7 +386,7 @@ sysPass.Util = function (log) {
                 }
             });
 
-            $obj.on("dragover", function (e) {
+            listen($obj, "dragover", function (e) {
                 log.info("fileUpload:drag");
 
                 e.stopPropagation();
@@ -388,7 +397,7 @@ sysPass.Util = function (log) {
                 }
             });
 
-            $obj.on("dragleave", function (e) {
+            listen($obj, "dragleave", function (e) {
                 e.stopPropagation();
                 e.preventDefault();
                 dragDepth = Math.max(0, dragDepth - 1);
@@ -398,7 +407,7 @@ sysPass.Util = function (log) {
                 }
             });
 
-            $obj.on("drop", function (e) {
+            listen($obj, "drop", function (e) {
                 log.info("fileUpload:drop");
 
                 e.stopPropagation();
@@ -412,12 +421,12 @@ sysPass.Util = function (log) {
                 handleFiles(e.originalEvent.dataTransfer.files);
             });
 
-            $obj.on("click", function () {
+            listen($obj, "click", function () {
                 fallback.click();
             });
 
             if (!staged) {
-                $obj.on("keydown", function (e) {
+                listen($obj, "keydown", function (e) {
                     if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
                         e.preventDefault();
                         fallback.click();

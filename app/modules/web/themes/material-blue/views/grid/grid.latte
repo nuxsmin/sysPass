@@ -1,0 +1,81 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div class="tab-actions">
+    <ul>
+        {foreach $toolbar as $action}
+            {if $action['kind'] === 'button'}
+                <li>
+                    <button id="btn-add-{$action['id']}" type="button"
+                            class="btn-action mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored sp-btn-primary mdl-js-ripple-effect"
+                            aria-label="{$action['title']}" data-nextaction="{$nextAction}"
+                            data-onclick="{$action['click']}" data-action-route="{$action['route']}"
+                            {if $action['form'] !== null}data-action-form="{$action['form']}"{/if}>
+                        <i class="material-icons">{$action['icon']}</i>
+                    </button>
+                    <span for="btn-add-{$action['id']}" class="mdl-tooltip mdl-tooltip--bottom"
+                          title="{$action['title']}">{$action['name']}</span>
+                </li>
+            {elseif $action['kind'] === 'search'}
+                <li class="datagrid-action-search">
+                    <form method="post" id="{$action['name']}" name="{$action['name']}" class="form-action"
+                          data-target="#data-table-{$id}" data-onsubmit="{$action['submit']}" data-action-route="{$action['route']}">
+                        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+                            <label class="mdl-button mdl-js-button mdl-button--icon" id="btn-search-{$index}" for="search-{$index}">
+                                <i class="material-icons">search</i>
+                            </label>
+                            <span for="btn-search-{$index}" class="mdl-tooltip mdl-tooltip--bottom">{$action['title']}</span>
+                            <div class="mdl-textfield__expandable-holder">
+                                <input class="mdl-textfield__input" type="text" aria-label="{$action['title']}"
+                                       placeholder="{$action['title']}" id="search-{$index}" name="search">
+                                <label class="mdl-textfield__label" for="search-{$index}"></label>
+                            </div>
+                        </div>
+                        <button type="reset" id="btn-reset-{$index}" aria-label="{$clearTitle}"
+                                class="btn-clear mdl-button mdl-js-button mdl-button--icon">
+                            <i class="material-icons">{$clearIcon}</i>
+                        </button>
+                        <span for="btn-reset-{$index}" class="mdl-tooltip mdl-tooltip--bottom">{$clearTitle}</span>
+                        <input type="hidden" name="activetab" value="{$index}">
+                        <input type="hidden" name="start" value="0">
+                        <input type="hidden" name="count" value="{$count}">
+                        <input type="hidden" name="isAjax" value="1">
+                    </form>
+                </li>
+            {else}
+                <li>{$action['content']}</li>
+            {/if}
+        {/foreach}
+        <li>
+            <button type="button" id="btn-back-{$index}"
+                    class="btn-back mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored {$backClass}"
+                    title="{$backTitle}">
+                <i class="material-icons">{$backIcon}</i>
+            </button>
+            <span for="btn-back-{$index}" class="mdl-tooltip mdl-tooltip--bottom">{$backTitle}</span>
+        </li>
+        {if $menu}
+            <li class="sp-management-menu">
+                <button id="menu-{$id}-menu-lower-right" class="mdl-button mdl-js-button mdl-button--icon"
+                        aria-haspopup="menu" aria-expanded="false" aria-controls="menu-{$id}-list"
+                        aria-label="{=__('More Actions')}">
+                    <i class="material-icons" aria-hidden="true">more_vert</i>
+                </button>
+                <ul id="menu-{$id}-list" class="mdl-menu mdl-menu--bottom-right mdl-js-menu mdl-js-ripple-effect"
+                    role="menu" for="menu-{$id}-menu-lower-right">
+                    {foreach $menu as $action}
+                        <li class="btn-action mdl-menu__item" role="menuitem"
+                            {if $id === 'tblItemPreset' && $action['selection']}style="border-top: 1px solid var(--sp-border);"{/if}
+                            title="{$action['title']}" {if $action['selection']}data-selection="#data-table-{$id}"{/if}
+                            data-onclick="{$action['click']}" data-action-route="{$action['route']}"
+                            {if $action['confirm'] !== null}data-confirm="{$action['confirm']}"{/if}
+                            {if $action['next'] !== null}data-action-next="{$action['next']}"{/if}>
+                            <i aria-hidden="true" class="material-icons {$action['class']}">{$action['icon']}</i>
+                            {$action['name']}
+                        </li>
+                    {/foreach}
+                </ul>
+            </li>
+        {/if}
+    </ul>
+</div>
+{if $totp}<div role="status" class="sp-totp-progress" data-totp-progress></div>{/if}
+<div id="data-table-{$id}">{$table}</div>

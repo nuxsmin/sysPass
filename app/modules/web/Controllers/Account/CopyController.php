@@ -24,77 +24,18 @@
 
 namespace SP\Modules\Web\Controllers\Account;
 
-use SP\Domain\Core\Events\Event;
-use SP\Domain\Account\Dtos\AccountEnrichedDto;
 use SP\Domain\Common\Attributes\Action;
 use SP\Domain\Common\Dtos\ActionResponse;
 use SP\Domain\Common\Enums\ResponseType;
-use SP\Domain\Common\Services\ServiceException;
-use SP\Domain\Core\Acl\AccountPermissionException;
-use SP\Domain\Core\Acl\AclActionsInterface;
-use SP\Domain\Core\Acl\UnauthorizedActionException;
-use SP\Domain\Core\Acl\UnauthorizedPageException;
-use SP\Domain\Core\Exceptions\ConstraintException;
-use SP\Domain\Core\Exceptions\QueryException;
-use SP\Domain\Core\Exceptions\SPException;
-use SP\Domain\User\Services\UpdatedMasterPassException;
-use SP\Domain\Core\Exceptions\NoSuchItemException;
 
-use function SP\__;
-
-/**
- * Class CopyController
- */
-final class CopyController extends AccountViewBase
+final class CopyController extends AccountCopyBase
 {
-    /**
-     * Copy action
-     *
-     * @param int $id Account's ID
-     * @return ActionResponse
-     * @throws ServiceException
-     * @throws AccountPermissionException
-     * @throws UnauthorizedActionException
-     * @throws UnauthorizedPageException
-     * @throws ConstraintException
-     * @throws QueryException
-     * @throws SPException
-     * @throws UpdatedMasterPassException
-     * @throws NoSuchItemException
-     */
-    #[Action(ResponseType::PLAIN_TEXT)]
+    #[Action(ResponseType::HTML)]
     public function copyAction(int $id): ActionResponse
     {
-        $this->accountHelper->initializeFor(AclActionsInterface::ACCOUNT_COPY);
+        $this->prepareContent($id);
+        $this->upgradeView('account-copy');
 
-        $accountEnrichedDto = $this->accountService->withTags(
-            $this->accountService->withUserGroups(
-                $this->accountService->withUsers(
-                    new AccountEnrichedDto($this->accountService->getByIdEnriched($id))
-                )
-            )
-        );
-
-        $this->accountHelper->setViewForCopy($accountEnrichedDto);
-
-        $this->view->addTemplate('account');
-        $this->view->assign(
-            'title',
-            [
-                'class' => 'titleGreen',
-                'name' => __('Copy Account'),
-                'icon' => $this->icons->add()->getIcon(),
-            ]
-        );
-        $this->view->assign('formRoute', 'account/saveCopy');
-        $this->view->assign('copySourceId', $id);
-
-        $this->eventDispatcher->notify('show.account.copy', new Event($this));
-
-        if ($this->isAjax === false) {
-            $this->upgradeView();
-        }
-
-        return ActionResponse::ok($this->view->render());
+        return ActionResponse::ok($this->render());
     }
 }

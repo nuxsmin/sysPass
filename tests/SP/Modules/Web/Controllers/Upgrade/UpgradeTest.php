@@ -107,7 +107,14 @@ final class UpgradeTest extends IntegrationTestCase
     {
         $crawler = new Crawler($output);
 
-        self::assertCount(1, $crawler->filterXPath('//form[@id="frmUpgrade" and @method="post"]'));
+        $form = $crawler->filterXPath('//div[@id="container" and @data-page="upgrade"]//form[@id="frmUpgrade"]');
+        self::assertCount(1, $form);
+        self::assertSame('post', $form->attr('method'));
+        self::assertSame('main/upgrade', $form->attr('data-onsubmit'));
+        self::assertSame('upgrade/upgrade', $form->attr('data-action-route'));
+        self::assertCount(1, $form->filterXPath('.//input[@name="key" and @required and not(@value)]'));
+        self::assertCount(1, $form->filterXPath('.//input[@name="chkConfirm" and @required and not(@checked)]'));
+        self::assertStringNotContainsString('upgrade-key', $output);
         $warningText = trim($crawler->filterXPath('//div[contains(@class, "sp-alert--warning")]//p[contains(@class, "sp-alert__text")]')->text());
         self::assertStringNotContainsString('Please contact to the administrator', $warningText);
         self::assertStringContainsString('upgradekey', $warningText);

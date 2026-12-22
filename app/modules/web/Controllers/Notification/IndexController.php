@@ -56,7 +56,7 @@ final class IndexController extends ControllerBase
         $this->checkLoggedIn();
     }
 
-    #[Action(ResponseType::PLAIN_TEXT)]
+    #[Action(ResponseType::HTML)]
     public function indexAction(): ActionResponse
     {
         if (!$this->acl->checkUserAccess(AclActionsInterface::NOTIFICATION)) {

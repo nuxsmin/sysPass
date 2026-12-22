@@ -1,0 +1,389 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div data-sp-view="{$binder}" class="data-container sp-account-page{$isCopy ? ' sp-account-copy-page' : ''}"
+     data-screen-title="{$title['name']}">
+    <div id="title" class="titleNormal">
+        <i class="material-icons">{$title['icon']}</i>
+        {$title['name']}
+    </div>
+
+    <div class="mdl-tabs {$isCopy ? 'is-upgraded' : 'mdl-js-tabs mdl-js-ripple-effect'}"
+         {if $isCopy}data-tab-set{/if}>
+        <div class="mdl-tabs__tab-bar"
+             {if $isCopy}role="tablist" data-tab-list aria-label="{=__('Account')}"{/if}>
+            {foreach [
+                'account' => __('Account'),
+                'customfield' => $customFields ? __('Custom Fields') : null,
+                'permission' => $permissions ? __('Permissions') : null,
+                'file' => $files ? __('Files') : null,
+                'detail' => $details ? __('Details') : null,
+                'linked' => $linked ? __('Links') : null,
+            ] as $section => $label}
+                {if $label !== null}
+                    <a href="#{$section}-panel" class="mdl-tabs__tab{=($section === 'account') ? ' is-active' : ''}"
+                       {if $isCopy}id="copy-{$section}-tab" role="tab" aria-controls="{$section}-panel"
+                       aria-selected="{=($section === 'account') ? 'true' : 'false'}" tabindex="{=($section === 'account') ? '0' : '-1'}"{/if}>{$label}</a>
+                {/if}
+            {/foreach}
+        </div>
+
+        <form method="post" name="frmaccount" id="frmAccount"
+              class="form-action"
+              data-onsubmit="account/save"
+              data-action-route="{$formRoute}"
+              data-item-id="{$accountId ?: ''}"
+              {if $isCopy}data-copy-source-id="{$copySourceId}"{/if}
+              data-hash="">
+
+            <input type="hidden" name="isAjax" value="1">
+
+            <div class="mdl-tabs__panel is-active" id="account-panel"
+                 {if $isCopy}role="tabpanel" aria-labelledby="copy-account-tab" tabindex="0"{/if}>
+                <table class="data">
+                    {if $passwordSourceName}
+                        <tr class="sp-account-field--wide">
+                            <td class="descField">{=__('Password source')}</td>
+                            <td class="valField" id="password-source-account">{$passwordSourceName}</td>
+                        </tr>
+                    {/if}
+                    <tr>
+                        <td class="descField">{=__('Name')}</td>
+                        <td class="valField">
+                            <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                                <input id="name" name="name" type="text"
+                                       required
+                                       aria-describedby="account-name-error"
+                                       class="mdl-textfield__input mdl-color-text--indigo-400"
+                                       maxlength="100"
+                                       value="{$name}"
+                                    {if $isView}readonly{/if}
+                                >
+                                <label class="mdl-textfield__label"
+                                       for="name">{=__('Account name')}</label>
+                                <span class="mdl-textfield__error" id="account-name-error">{=__('Required')}</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="descField"><label for="client_id">{=__('Client')}</label></td>
+                        <td class="valField">
+                            <div class="lowres-title">{=__('Client')}</div>
+
+                            <select id="client_id" name="client_id"
+                                    class="select-box"
+                                    required {if $isView}disabled{/if}>
+                                <option value="">{=__('Select Client')}</option>
+                                {foreach $clients as $client}
+                                    <option
+                                            value="{$client['id']}"
+                                        {if $client['id'] === $clientId}selected{/if}
+                                    >
+                                        {$client['name']}
+                                    </option>
+                                {/foreach}
+                            </select>
+                            {if $addClientEnabled}
+                                <button type="button" class="btn-action btn-add-select sp-account-add"
+                                   title="{=__('New Client')}"
+                                   aria-label="{=__('New Client')}"
+                                   data-action-route="{$addClientRoute}"
+                                   data-item-route="items/clients"
+                                   data-item-dst="client_id"
+                                   data-item-id="0"
+                                   data-onclick="appMgmt/show"><i class="material-icons" aria-hidden="true">{$addIcon}</i></button>
+                            {/if}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="descField"><label for="category_id">{=__('Category')}</label></td>
+                        <td class="valField">
+                            <div class="lowres-title">{=__('Category')}</div>
+
+                            <select id="category_id" name="category_id"
+                                    class="select-box"
+                                    required {if $isView}disabled{/if}>
+                                <option value="">{=__('Select Category')}</option>
+                                {foreach $categories as $category}
+                                    <option
+                                            value="{$category['id']}"
+                                        {if $category['id'] === $categoryId}selected{/if}
+                                    >
+                                        {$category['name']}
+                                    </option>
+                                {/foreach}
+                            </select>
+                            {if $addCategoryEnabled}
+                                <button type="button" class="btn-action btn-add-select sp-account-add"
+                                   title="{=__('New Category')}"
+                                   aria-label="{=__('New Category')}"
+                                   data-action-route="{$addCategoryRoute}"
+                                   data-item-route="items/categories"
+                                   data-item-dst="category_id"
+                                   data-item-id="0"
+                                   data-onclick="appMgmt/show"><i class="material-icons" aria-hidden="true">{$addIcon}</i></button>
+                            {/if}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="descField">{=__('URL / IP')}</td>
+                        <td class="valField">
+                            <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                                <input id="url" name="url" type="text"
+                                       class="mdl-textfield__input mdl-color-text--indigo-400"
+                                       maxlength="255"
+                                       value="{$url}"
+                                    {if $isView}readonly{/if}
+                                >
+                                <label class="mdl-textfield__label"
+                                       for="url">{=__('Access URL or IP')}</label>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="descField">{=__('User')}</td>
+                        <td class="valField">
+                            <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                                <input id="login" name="login" type="text"
+                                       class="mdl-textfield__input mdl-color-text--indigo-400"
+                                       maxlength="50"
+                                       value="{$login}"
+                                    {if $isView}readonly{/if}
+                                >
+                                <label class="mdl-textfield__label"
+                                       for="login">{=__('Access user')}</label>
+                            </div>
+                        </td>
+                    </tr>
+                    {if $showPass}
+                        <tr>
+                            <td class="descField">{=__('Password')}</td>
+                            <td class="valField sp-account-password">
+                                <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                                    <input id="password" name="password"
+                                           type="password" required
+                                           class="mdl-textfield__input mdl-color-text--indigo-400 passwordfield__input"
+                                           maxlength="255"
+                                           autocomplete="off">
+                                    <label class="mdl-textfield__label"
+                                           for="password">{=__('Password')}</label>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="descField">{=__('Password (repeat)')}</td>
+                            <td class="valField">
+                                <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                                    <input id="password_repeat"
+                                           name="password_repeat"
+                                           type="password" required
+                                           class="mdl-textfield__input mdl-color-text--indigo-400"
+                                           maxlength="255" autocomplete="off">
+                                    <label class="mdl-textfield__label"
+                                           for="password_repeat">{=__('Password (repeat)')}</label>
+                                </div>
+                            </td>
+                        </tr>
+                        {if $expireEnabled}
+                            <tr>
+                                <td class="descField">{=__('Password Expiry Date')}</td>
+                                <td class="valField">
+                                    <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                                        <input id="password_date_expire"
+                                               name="password_date_expire"
+                                               type="date"
+                                               class="mdl-textfield__input mdl-color-text--indigo-400 password-datefield__input"
+                                               value="{$accountPassDateChange}"
+                                               data-dst-unix="password_date_expire_unix"
+                                            {if $isView}readonly{/if}
+                                        >
+                                        <input type='hidden'
+                                               name='password_date_expire_unix'
+                                               value=""/>
+                                        <label class="mdl-textfield__label"
+                                               for="password_date_expire">{=__('Date')}</label>
+                                    </div>
+
+                                    <i class="material-icons btn-action"
+                                       title="{=__('Select date')}">date_range</i>
+                                </td>
+                            </tr>
+                        {/if}
+                    {/if}
+                    <tr class="sp-account-field--wide">
+                        <td class="descField">{=__('Notes')}</td>
+                        <td class="valField">
+                            <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                        <textarea
+                                class="mdl-textfield__input mdl-color-text--indigo-400"
+                                rows="3" id="notes"
+                                name="notes"
+                                maxlength="5000" {if $isView}readonly{/if}>{$notes}</textarea>
+                                <label class="mdl-textfield__label"
+                                       for="notes">{=__('Notes about the account')}</label>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="sp-account-field--wide">
+                        <td class="descField">{if !$isView}<label for="tags">{=__('Tags')}</label>{else}{=__('Tags')}{/if}</td>
+                        <td class="valField">
+                            <div class="lowres-title">{=__('Tags')}</div>
+
+                            {if !$isView}
+                                <select id="tags" name="tags[]"
+                                        multiple="multiple"
+                                        class="select-box-tags">
+                                    <option value="">{=__('Select Tags')}</option>
+                                    {foreach $tags as $tag}
+                                        <option value="{$tag['id']}"
+                                            {if $tag['selected']}selected{/if}>
+                                            {$tag['name']}
+                                        </option>
+                                    {/foreach}
+                                </select>
+                                {if $addTagEnabled}
+                                    <button type="button" class="btn-action btn-add-select sp-account-add"
+                                       title="{=__('New Tag')}"
+                                       aria-label="{=__('New Tag')}"
+                                       data-action-route="{$addTagRoute}"
+                                       data-item-route="items/tags"
+                                       data-item-dst="tags"
+                                       data-item-id="0"
+                                       data-onclick="appMgmt/show"><i class="material-icons" aria-hidden="true">
+                                        {$addIcon}
+                                    </i></button>
+                                {/if}
+                                {if $isCopy}
+                                    <input type="hidden" name="tags_update"
+                                           value="1">
+                                {/if}
+                            {else}
+                                <div class="tag-list-box">
+                                    <div class="tag-list-body">
+                                        <div class="tags-list-items">
+                                            {foreach $tags as $tag}
+                                                {if $tag['selected']}
+                                                    <span class="tag">{$tag['name']}</span>
+                                                {/if}
+                                            {/foreach}
+                                        </div>
+                                    </div>
+                                </div>
+                            {/if}
+                        </td>
+                    </tr>
+
+                    {if !$linked}
+                        <tr>
+                            <td class="descField"><label for="parent_account_id">{=__('Linked Account')}</label></td>
+                            <td class="valField">
+                                <div class="lowres-title">{=__('Linked Account')}</div>
+
+                                <select id="parent_account_id"
+                                        name="parent_account_id"
+                                        class="select-box select-box-deselect" {if $isView}disabled{/if}
+                                        data-sk="{$sk}"
+                                        data-action-route="items/accountsUser"
+                                        data-item-id="{$accountId}"
+                                        data-selected-id="{$parentId}">
+                                    <option value="">{=__('Select Account')}</option>
+                                </select>
+                            </td>
+                        </tr>
+                    {/if}
+
+                    {if $historyData}
+                        <tr>
+                            <td class="descField"><label for="history_id">{=__('History')}</label></td>
+                            <td class="valField">
+                                <div class="lowres-title">{=__('History')}</div>
+
+                                <select id="history_id" name="history_id"
+                                        class="select-box"
+                                        data-action-route="account/viewHistory"
+                                        data-onchange="account/viewHistory">
+                                    <option value="">{=__('Select date')}</option>
+                                    {foreach $historyData as $history}
+                                        <option
+                                                value="{$history['id']}">
+                                            {$history['name']}
+                                        </option>
+                                    {/foreach}
+                                </select>
+                            </td>
+                        </tr>
+                    {/if}
+
+                    {if $lastModification}
+                        <tr>
+                            <td class="descField">{=__('Last Modification')}</td>
+                            <td class="valField">{$lastModification}
+                            </td>
+                        </tr>
+                    {/if}
+
+                    {if $publicLinkUrl !== null}
+                        <tr>
+                            <td class="descField">{=__('Public Link')}</td>
+                            <td class="valField">
+                                <div class="lowres-title">{=__('Public Link')}</div>
+
+                                <a href="{$publicLinkUrl}"
+                                   target="_blank"
+                                   title="{=__('Public Link')}">
+                                    <i class="material-icons">{$publicLinkIcon}</i>
+                                </a>
+                            </td>
+                        </tr>
+                    {/if}
+
+                    {if $accountId}
+                        <tr>
+                            <td class="descField">{=__('Direct Link')}</td>
+                            <td class="valField">
+                                <div class="lowres-title">{=__('Direct Link')}</div>
+
+                                <a href="{$deepLink}"
+                                   target="_blank"
+                                   title="{=__('Direct Link')}">
+                                    <i class="material-icons">{$publicLinkIcon}</i>
+                                </a>
+                            </td>
+                        </tr>
+                    {/if}
+                </table>
+            </div>
+
+            <div class="mdl-tabs__panel" id="customfield-panel"
+                 {if $isCopy && $customFields}role="tabpanel" aria-labelledby="copy-customfield-tab" tabindex="0" hidden{/if}>
+                {if $customFields}
+                    <div id="data-customfields">
+                        <table class="data">
+                            {$customFields}
+                        </table>
+                    </div>
+                {/if}
+            </div>
+
+            <div class="mdl-tabs__panel" id="permission-panel"
+                 {if $isCopy && $permissions}role="tabpanel" aria-labelledby="copy-permission-tab" tabindex="0" hidden{/if}>
+                {$permissions}
+            </div>
+        </form>
+
+        <div class="mdl-tabs__panel" id="file-panel"
+             {if $isCopy && $files}role="tabpanel" aria-labelledby="copy-file-tab" tabindex="0" hidden{/if}>
+            {$files}
+        </div>
+
+        <div class="mdl-tabs__panel" id="detail-panel"
+             {if $isCopy && $details}role="tabpanel" aria-labelledby="copy-detail-tab" tabindex="0" hidden{/if}>
+            {$details}
+        </div>
+
+        <div class="mdl-tabs__panel" id="linked-panel"
+             {if $isCopy && $linked}role="tabpanel" aria-labelledby="copy-linked-tab" tabindex="0" hidden{/if}>
+            {$linked}
+        </div>
+    </div>
+
+    {$actions}
+</div>

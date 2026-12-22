@@ -93,7 +93,7 @@ async function openEditPassFromAccountView(page: Page, accountId: number): Promi
   const loadPromise = page.waitForResponse(
     (response) =>
       response.request().method() === 'GET' &&
-      new URL(response.url()).searchParams.get('r') === `account/editPass/${accountId}`,
+      new URL(response.url()).searchParams.get('r') === `account/editPassFragment/${accountId}`,
   );
   await editPassButton.click();
   expect((await loadPromise).status()).toBe(200);
@@ -512,7 +512,7 @@ test('edit account password captures, responsive layout, accessibility, and regr
     const viewAfterSavePromise = page.waitForResponse(
       (response) =>
         response.request().method() === 'GET' &&
-        new URL(response.url()).searchParams.get('r') === `account/view/${account.id}`,
+        new URL(response.url()).searchParams.get('r') === `account/viewFragment/${account.id}`,
     );
 
     await saveBtn.click();
@@ -580,7 +580,7 @@ test('edit account password captures, responsive layout, accessibility, and regr
     const backNavPromise = page.waitForResponse(
       (response) =>
         response.request().method() === 'GET' &&
-        new URL(response.url()).searchParams.get('r') === `account/view/${account.id}`,
+        new URL(response.url()).searchParams.get('r') === `account/viewFragment/${account.id}`,
     );
     await page.locator('#btnBack').click();
     expect((await backNavPromise).status()).toBe(200);

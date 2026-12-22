@@ -2,7 +2,7 @@
 
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { Page, Request } from '@playwright/test';
+import type { Locator, Page, Request } from '@playwright/test';
 
 import { captureDesktopPair, desktopViewport as viewport } from '../src/desktop-screenshot';
 import { DEMO_CREDENTIALS, FIXTURE } from '../src/fixture';
@@ -13,7 +13,13 @@ import { navigateTierBIndex, openSeededShell, runTierBIndex, TIER_B_INDEX_CASES 
 const output = process.env.SP_UI_SCREENSHOT_DIR;
 test.skip(!output || !path.isAbsolute(output), 'Set an absolute SP_UI_SCREENSHOT_DIR to capture the gallery');
 
-function measureContrast(element: Element, channel: 'text' | 'outline' | 'border'): number {
+type ContrastChannel = 'text' | 'outline' | 'border';
+
+function contrast(locator: Locator, channel: ContrastChannel) {
+  return locator.evaluate(measureContrast, channel);
+}
+
+function measureContrast(element: Element, channel: ContrastChannel): number {
   const style = getComputedStyle(element);
   const backgrounds = ['white'];
   const paintedLayers: string[] = [];
@@ -133,11 +139,11 @@ test('capture the public link manager and an active public account link', async 
         if (profile !== 'narrow') {
           for (const action of [viewLink, renewLink, deleteLink]) {
             const name = await action.getAttribute('aria-label');
-            await expect.poll(() => action.evaluate(measureContrast, 'text'), {
+            await expect.poll(() => contrast(action, 'text'), {
               message: `${name} icon contrast in ${appearance}, ${profile}`,
             }).toBeGreaterThanOrEqual(3);
           }
-          await expect.poll(() => renewLink.evaluate(measureContrast, 'outline'), {
+          await expect.poll(() => contrast(renewLink, 'outline'), {
             message: `Renew focus contrast in ${appearance}, ${profile}`,
           }).toBeGreaterThanOrEqual(3);
         }
@@ -195,7 +201,7 @@ test('capture the public link manager and an active public account link', async 
         const accountOption = dialog.getByRole('option', { name: new RegExp(FIXTURE.names.parentAccount) });
         await expect(accountOption).toBeVisible();
         if (profile !== 'narrow') {
-          expect(await accountOption.evaluate(measureContrast, 'text'), `Account option contrast in ${appearance}`)
+          expect(await contrast(accountOption, 'text'), `Account option contrast in ${appearance}`)
             .toBeGreaterThanOrEqual(4.5);
         }
         const notify = dialog.getByRole('checkbox', { name: 'Notify', exact: true });
@@ -204,7 +210,7 @@ test('capture the public link manager and an active public account link', async 
         await expect(notifyLabel).toBeVisible();
         await expect(notify).toBeEnabled();
         if (profile !== 'narrow') {
-          expect(await notifyTrack.evaluate(measureContrast, 'border'), `Unchecked Notify contrast in ${appearance}`)
+          expect(await contrast(notifyTrack, 'border'), `Unchecked Notify contrast in ${appearance}`)
             .toBeGreaterThanOrEqual(3);
         }
         await notify.focus();
@@ -212,7 +218,7 @@ test('capture the public link manager and an active public account link', async 
         await page.keyboard.press('Space');
         await expect(notify).toBeChecked();
         if (profile !== 'narrow') {
-          expect(await notifyTrack.evaluate(measureContrast, 'border'), `Checked Notify contrast in ${appearance}`)
+          expect(await contrast(notifyTrack, 'border'), `Checked Notify contrast in ${appearance}`)
             .toBeGreaterThanOrEqual(3);
         }
         await page.keyboard.press('Space');
@@ -221,12 +227,12 @@ test('capture the public link manager and an active public account link', async 
         await expect(saveLink).toBeVisible();
         const title = dialog.locator('#public-link-dialog-title');
         if (profile !== 'narrow') {
-          expect(await title.evaluate(measureContrast, 'text'), `Dialog title contrast in ${appearance}`)
+          expect(await contrast(title, 'text'), `Dialog title contrast in ${appearance}`)
             .toBeGreaterThanOrEqual(4.5);
-          expect(await notifyLabel.evaluate(measureContrast, 'text'), `Notify label contrast in ${appearance}`)
+          expect(await contrast(notifyLabel, 'text'), `Notify label contrast in ${appearance}`)
             .toBeGreaterThanOrEqual(4.5);
           for (const control of [saveLink, close]) {
-            expect(await control.locator('.material-icons').evaluate(measureContrast, 'text'))
+            expect(await contrast(control.locator('.material-icons'), 'text'))
               .toBeGreaterThanOrEqual(3);
           }
         }

@@ -25,16 +25,10 @@ declare(strict_types=1);
 
 namespace SP\Modules\Web\Html\DataGrid;
 
-use SP\Domain\Core\Exceptions\FileNotFoundException;
-use SP\Domain\Core\UI\ThemeInterface;
 use SP\Modules\Web\Html\DataGrid\Action\DataGridActionInterface;
 use SP\Modules\Web\Html\DataGrid\Layout\DataGridHeaderInterface;
 use SP\Modules\Web\Html\DataGrid\Layout\DataGridPagerBase;
 use SP\Modules\Web\Html\DataGrid\Layout\DataGridPagerInterface;
-
-use function SP\__;
-use function SP\logger;
-use function SP\processException;
 
 /**
  * Class DataGridBase para crear una matriz de datos
@@ -78,38 +72,16 @@ abstract class DataGridBase implements DataGridInterface
      * La acción a realizar al cerrar la matriz
      */
     protected int $onCloseAction = 0;
-    /**
-     * La plantilla a utilizar para presentar la cabecera
-     */
-    protected ?string $headerTemplate = null;
-    /**
-     * La plantilla a utilizar para presentar las acciones
-     */
-    protected ?string $actionsTemplate = null;
-    /**
-     * La plantilla a utilizar para presentar el paginador
-     */
-    protected ?string $pagerTemplate = null;
-    private ?string $beforeTableTemplate = null;
-    private array $rowAdditionTemplates = [];
-    /**
-     * La plantilla a utilizar para presentar los datos
-     */
-    protected ?string $rowsTemplate = null;
-    /**
-     * La plantilla a utilizar para presentar la tabla
-     */
-    protected ?string         $tableTemplate = null;
-    protected ?ThemeInterface $theme         = null;
+    private bool $totpControls = false;
 
-    /**
-     * DataGridBase constructor.
-     *
-     * @param ThemeInterface $theme
-     */
-    public function __construct(ThemeInterface $theme)
+    public function enableTotpControls(): void
     {
-        $this->theme = $theme;
+        $this->totpControls = true;
+    }
+
+    public function hasTotpControls(): bool
+    {
+        return $this->totpControls;
     }
 
     public function getOnCloseAction(): int
@@ -190,130 +162,6 @@ abstract class DataGridBase implements DataGridInterface
     public function getGrid(): DataGridInterface
     {
         return $this;
-    }
-
-    /**
-     * Establecer la plantilla utilizada para la cabecera
-     */
-    public function setDataHeaderTemplate(string $template): DataGridBase
-    {
-        try {
-            $this->headerTemplate = $this->checkTemplate($template);
-        } catch (FileNotFoundException $e) {
-            processException($e);
-        }
-
-        return $this;
-    }
-
-    /**
-     * Comprobar si existe una plantilla y devolver la ruta completa
-     *
-     * @throws FileNotFoundException
-     */
-    protected function checkTemplate(string $template, ?string $base = null): string
-    {
-        $template = null === $base
-            ? $template . '.inc'
-            : $base . DIRECTORY_SEPARATOR . $template . '.inc';
-
-        $file = $this->theme->getViewsPath() . DIRECTORY_SEPARATOR . $template;
-
-        if (!is_readable($file)) {
-            throw new FileNotFoundException(sprintf(__('Unable to retrieve "%s" template: %s'), $template, $file));
-        }
-
-        return $file;
-    }
-
-    /**
-     * Devolver la plantilla utilizada para la cabecera
-     */
-    public function getDataHeaderTemplate(): string
-    {
-        return $this->headerTemplate;
-    }
-
-    /**
-     * Establecer la plantilla utilizada para las acciones
-     */
-    public function setDataActionsTemplate(string $template): DataGridBase
-    {
-        try {
-            $this->actionsTemplate = $this->checkTemplate($template);
-        } catch (FileNotFoundException $e) {
-            logger($e->getMessage());
-        }
-
-        return $this;
-    }
-
-    /**
-     * Devolver la plantilla utilizada para las acciones
-     */
-    public function getDataActionsTemplate(): ?string
-    {
-        return $this->actionsTemplate;
-    }
-
-    /**
-     * Establecer la plantilla utilizada para el paginador
-     */
-    public function setDataPagerTemplate(string $template, ?string $base = null): DataGridBase
-    {
-        try {
-            $this->pagerTemplate = $this->checkTemplate($template, $base);
-        } catch (FileNotFoundException $e) {
-            logger($e->getMessage());
-        }
-
-        return $this;
-    }
-
-    /**
-     * Devolver la plantilla utilizada para el paginador
-     */
-    public function getDataPagerTemplate(): ?string
-    {
-        return $this->pagerTemplate;
-    }
-
-    public function setBeforeTableTemplate(string $template, ?string $base = null): void
-    {
-        $this->beforeTableTemplate = $this->checkTemplate($template, $base);
-    }
-
-    public function getBeforeTableTemplate(): ?string
-    {
-        return $this->beforeTableTemplate;
-    }
-
-    /** @param DataGridInterface::ROW_SLOT_STATUS|DataGridInterface::ROW_SLOT_ACTIONS $slot */
-    public function setRowAdditionTemplate(string $slot, string $template, ?string $base = null): void
-    {
-        $this->rowAdditionTemplates[$slot] = $this->checkTemplate($template, $base);
-    }
-
-    /** @return array{properties?: string, actions?: string} */
-    public function getRowAdditionTemplates(): array
-    {
-        return $this->rowAdditionTemplates;
-    }
-
-    public function setDataRowTemplate(string $template, ?string $base = null): DataGridBase
-    {
-        try {
-            $this->rowsTemplate = $this->checkTemplate($template, $base);
-        } catch (FileNotFoundException $e) {
-            processException($e);
-        }
-
-        return $this;
-    }
-
-    public function getDataRowTemplate(): ?string
-    {
-        return $this->rowsTemplate;
     }
 
     /**
@@ -402,11 +250,6 @@ abstract class DataGridBase implements DataGridInterface
         }
 
         return $actions;
-    }
-
-    public function getDataTableTemplate(): ?string
-    {
-        return $this->tableTemplate;
     }
 
     public function getDataActionsMenuCount(): int

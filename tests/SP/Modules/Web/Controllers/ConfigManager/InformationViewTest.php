@@ -6,12 +6,17 @@ namespace SP\Tests\Modules\Web\Controllers\ConfigManager;
 
 use DOMDocument;
 use DOMXPath;
+use Latte\Engine;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
-use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Install\Services\Installer;
+use SP\Domain\Config\Ports\ConfigDataInterface;
+use SP\Domain\Core\Bootstrap\UriContextInterface;
+use SP\Domain\Core\UI\ThemeInterface;
 use SP\Modules\Web\Html\Assets\FontIcon;
 use SP\Modules\Web\Html\ConfigKit;
+use SP\Modules\Web\Mvc\View\LatteExtension;
+use SP\Modules\Web\Mvc\View\LatteView;
 use SP\Modules\Web\UI\ThemeIcons;
 
 #[Group('unitary')]
@@ -71,8 +76,6 @@ final class InformationViewTest extends TestCase
             'downloadLog' => true,
             'isDemo' => false,
         ];
-        $_getvar = static fn(string $name): mixed => $values[$name];
-        $_getRoute = static fn(string $route): string => '/index.php?r=' . $route;
         $configData = $this->createStub(ConfigDataInterface::class);
         $configData->method('getConfigVersion')->willReturn('fixture-config-version');
         $configData->method('getAppVersion')->willReturn('fixture-app-version');
@@ -80,16 +83,28 @@ final class InformationViewTest extends TestCase
         $icons = new ThemeIcons();
         $icons->addIcon('back', new FontIcon('arrow_back', 'icon'));
         $icons->addIcon('download', new FontIcon('file_download', 'icon'));
+        $context = $this->createStub(UriContextInterface::class);
+        $context->method('getWebUri')->willReturn('https://fixture.invalid/syspass/');
+        $context->method('getSubUri')->willReturn('index.php');
+        $theme = $this->createStub(ThemeInterface::class);
+        $theme->method('getViewsPath')->willReturn(dirname(__DIR__, 6) . '/app/modules/web/themes/material-blue/views');
+        $template = new LatteView(
+            $theme,
+            $icons,
+            $context,
+            $configData,
+            'configManager',
+            (new Engine())->addExtension(new LatteExtension('info-test')),
+        );
+        $template->addTemplate('info');
+        foreach ($values as $key => $value) {
+            $template->assign($key, $value);
+        }
         $serverSoftware = $_SERVER['SERVER_SOFTWARE'] ?? null;
         $_SERVER['SERVER_SOFTWARE'] = 'Fixture HTTP server';
-
-        ob_start();
         try {
-            include dirname(__DIR__, 6) . '/app/modules/web/themes/material-blue/views/configManager/info.inc';
-
-            return ob_get_contents();
+            return $template->render();
         } finally {
-            ob_end_clean();
             if ($serverSoftware === null) {
                 unset($_SERVER['SERVER_SOFTWARE']);
             } else {

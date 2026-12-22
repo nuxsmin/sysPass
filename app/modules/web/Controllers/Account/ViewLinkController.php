@@ -85,7 +85,7 @@ final class ViewLinkController extends AccountControllerBase
      * @throws SPException
      * @throws NoSuchItemException
      */
-    #[Action(ResponseType::PLAIN_TEXT)]
+    #[Action(ResponseType::HTML)]
     public function viewLinkAction(string $hash): ActionResponse
     {
         $this->layoutHelper->getPublicLayout('account-link', 'account');

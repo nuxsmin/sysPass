@@ -8,6 +8,17 @@ import { measureContrast } from '../src/contrast';
 import { captureDesktopPair, desktopViewport } from '../src/desktop-screenshot';
 import { ADMIN_CREDENTIALS, DEMO_CREDENTIALS, FIXTURE, RESTRICTED_CREDENTIALS, type FixtureCredential } from '../src/fixture';
 
+// Probe the protected shell without following a redirect to the session-clearing login route.
+async function isLoggedIn(page: Page): Promise<boolean> {
+  return page.evaluate(async () => {
+    const response = await fetch('/index.php?r=index', { redirect: 'manual', cache: 'no-store' });
+    if (response.type === 'opaqueredirect' || response.status === 403) return false;
+    if (!response.ok) throw new Error('Shell probe failed');
+    const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+    return JSON.parse(doc.getElementById('sp-environment')?.textContent ?? '').loggedin;
+  });
+}
+
 const provider = process.env.SP_UI_TOTP_PROVIDER ?? 'browser';
 const recoveryNoticeScreenshots = process.env.SP_UI_RECOVERY_NOTICE_SCREENSHOTS;
 const recoveryCodesScreenshots = process.env.SP_UI_RECOVERY_CODES_SCREENSHOTS;
@@ -414,7 +425,7 @@ test('pending local challenges enforce route and browser binding and fail closed
   const binding = cookies.find(cookie => cookie.name === '__Secure-PHPSESSID-pending-totp');
   if (!sid || !binding) throw new Error('Missing pending browser credentials');
   expect(binding.httpOnly && binding.secure && binding.sameSite === 'Strict').toBe(true);
-  const deniedRoutes = ['bootstrap/getEnvironment', 'login/recovery', `account/view/${FIXTURE.ids.accounts.parent}`];
+  const deniedRoutes = ['index', 'login/recovery', `account/view/${FIXTURE.ids.accounts.parent}`];
   expect(await page.evaluate(async routes => Promise.all(routes.map(async route => (
     await fetch(`/index.php?r=${route}`)
   ).status)), deniedRoutes)).toEqual([403, 403, 403]);
@@ -839,7 +850,7 @@ test('rejects an incorrect primary password', async ({ page }) => {
   const result = await submitPrimary(page, { ...ADMIN_CREDENTIALS, password: 'wrong-synthetic-password' });
   expect(result?.status).toBe('ERROR');
   expect(result?.description).toMatch(/wrong login/i);
-  const boot = await page.evaluate(async () => (await (await fetch('/index.php?r=bootstrap/getEnvironment')).json()).data.loggedin);
+  const boot = await isLoggedIn(page);
   expect(boot).toBe(false);
 });
 
@@ -854,7 +865,7 @@ test('rejects a disabled user after valid primary authentication', async ({ brow
     const result = await submitPrimary(page, RESTRICTED_CREDENTIALS);
     expect(result?.status).toBe('ERROR');
     expect(result?.description).toMatch(/user disabled/i);
-    const boot = await page.evaluate(async () => (await (await fetch('/index.php?r=bootstrap/getEnvironment')).json()).data.loggedin);
+    const boot = await isLoggedIn(page);
     expect(boot).toBe(false);
   } finally {
     await context.close();
@@ -892,7 +903,7 @@ test('trusted HTTP auto-login rejects a disabled user', async ({ browser, baseUR
     const response = await (await login).json();
     expect(response.status).toBe('ERROR');
     expect(response.description).toMatch(/user disabled/i);
-    expect(await page.evaluate(async () => (await (await fetch('/index.php?r=bootstrap/getEnvironment')).json()).data.loggedin)).toBe(false);
+    expect(await isLoggedIn(page)).toBe(false);
   } finally {
     await context.close();
   }
@@ -923,7 +934,7 @@ historyTest.describe('trusted HTTP history navigation', () => {
       const page = await context.newPage();
       await page.goto('/index.php?r=login/index');
       await page.waitForURL(/r=index$/);
-      expect(await page.evaluate(async () => (await (await fetch('/index.php?r=bootstrap/getEnvironment')).json()).data.loggedin)).toBe(true);
+      expect(await isLoggedIn(page)).toBe(true);
       const protectedUrl = page.url();
       const otherTab = await context.newPage();
       await otherTab.goto(protectedUrl);
@@ -938,7 +949,7 @@ historyTest.describe('trusted HTTP history navigation', () => {
       await expect(page.locator('#session-end-notice')).toHaveText('You have been signed out.');
       await page.waitForFunction("typeof sysPassApp !== 'undefined' && Object.isFrozen(sysPassApp)");
       expect(loginRequestsAfterLogout).toBe(0);
-      expect(await page.evaluate(async () => (await (await fetch('/index.php?r=bootstrap/getEnvironment')).json()).data.loggedin)).toBe(false);
+      expect(await isLoggedIn(page)).toBe(false);
 
       otherTab.on('request', request => {
         if (new URL(request.url()).searchParams.get('r') === 'login/login') loginRequestsAfterLogout++;
@@ -1316,8 +1327,8 @@ test('enables an authenticator inline and refreshes Security after the codes are
     await capture('04-rejected-code');
     let releaseReadback!: () => void;
     const holdReadback = new Promise<void>(resolve => { releaseReadback = resolve; });
-    await page.route(url => url.searchParams.get('r') === 'userSettingsManager/index'
-      && url.searchParams.get('isAjax') === '1', async route => {
+    await page.route(url => url.searchParams.get('r') === 'userSettingsManager/indexFragment'
+      && url.searchParams.get('tab') === 'security', async route => {
       await holdReadback;
       await route.continue();
     }, { times: 1 });
@@ -1338,8 +1349,8 @@ test('enables an authenticator inline and refreshes Security after the codes are
     await capture('07-recovery-codes');
     await verifyIssuedRecoveryCodes(page);
     await expect(qr).not.toHaveAttribute('src', /.+/);
-    await page.route(url => url.searchParams.get('r') === 'userSettingsManager/index'
-      && url.searchParams.get('isAjax') === '1', route => route.abort('failed'), { times: 1 });
+    await page.route(url => url.searchParams.get('r') === 'userSettingsManager/indexFragment'
+      && url.searchParams.get('tab') === 'security', route => route.abort('failed'), { times: 1 });
     await page.setViewportSize({ width: 320, height: 900 });
     await expect(security.getByRole('button', { name: 'Done' })).toBeFocused();
     await security.getByRole('button', { name: 'Done' }).press('Enter');
@@ -1716,9 +1727,7 @@ async function verifySelfInlineDisableAfterProofLoss(page: Page, browser: Browse
     const secondResponse = second.waitForResponse(response => new URL(response.url()).searchParams.get('r') === protectedRoute);
     await second.goto(`/index.php?r=${protectedRoute}`);
     expect((await secondResponse).status()).toBe(403);
-    expect(await second.evaluate(async () =>
-      (await (await fetch('/index.php?r=bootstrap/getEnvironment', { cache: 'no-store' })).json()).data.loggedin,
-    )).toBe(false);
+    expect(await isLoggedIn(second)).toBe(false);
   } finally {
     await otherContext.close();
   }
@@ -1737,10 +1746,6 @@ test('invalidated actor proof opens inline reauthentication for the confirmed di
 async function verifyAdministratorInlineDisable(page: Page, browser: Browser, baseURL: string | undefined, renameTarget: boolean): Promise<void> {
   if (!baseURL) throw new Error('Missing runner-owned origin');
   test.setTimeout(100_000);
-  const isLoggedIn = (sessionPage: Page) => sessionPage.evaluate(async () => {
-    const response = await fetch('/index.php?r=bootstrap/getEnvironment', { cache: 'no-store' });
-    return (await response.json()).data.loggedin;
-  });
   const signIn = async (sessionPage: Page, credentials: FixtureCredential, code: string) => {
     await submitPrimary(sessionPage, credentials, 'challenge');
     await sessionPage.locator('input[name="verificationCode"]').fill(code);
@@ -2133,7 +2138,7 @@ test('regeneration verifies a fresh authenticator code in the active Security ta
   await region.getByRole('button', { name: 'Done' }).click();
   await expect(regenerate).toBeFocused();
   await expect(region.locator('li code')).toHaveCount(0);
-  expect(await page.evaluate(async () => (await (await fetch('/index.php?r=bootstrap/getEnvironment')).json()).data.loggedin))
+  expect(await isLoggedIn(page))
     .toBe(true);
 
   await page.context().clearCookies({ name: 'PHPSESSID' });
@@ -2165,7 +2170,7 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
   await expect(page.getByText('Additional unlock credentials')).toHaveCount(0);
   await expect(page.locator('input[name="verificationCode"]')).toBeVisible();
   const denied = await page.evaluate(async () => {
-    const response = await fetch('/index.php?r=bootstrap/getEnvironment', { redirect: 'manual' });
+    const response = await fetch('/index.php?r=index', { redirect: 'manual' });
     return response.status;
   });
   expect(denied).toBe(403);
@@ -2178,16 +2183,13 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
   await challenge.getByRole('button').click();
   await expect(page.getByRole('alert')).toBeVisible();
   const firstFactorAttemptFinished = Date.now();
-  const afterFailure = await page.evaluate(async () => {
-    const response = await fetch('/index.php?r=bootstrap/getEnvironment');
-    return response.ok ? (await response.json()).data?.loggedin === true : false;
-  });
+  const afterFailure = await isLoggedIn(page);
   expect(afterFailure).toBe(false);
   const recoveryAfterFailure = await page.evaluate(async () => (await fetch('/index.php?r=login/recovery')).status);
   expect(recoveryAfterFailure).toBe(403);
   await primaryLogin(page);
   await expect(page.locator('input[name="verificationCode"]')).toBeVisible();
-  expect(await page.evaluate(async () => (await fetch('/index.php?r=bootstrap/getEnvironment')).status)).toBe(403);
+  expect(await page.evaluate(async () => (await fetch('/index.php?r=index')).status)).toBe(403);
   const before = await page.context().cookies();
   const oldSession = before.find(cookie => cookie.name === 'PHPSESSID');
   expect(oldSession).toBeDefined();
@@ -2206,12 +2208,12 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
   expect(completion?.secure).toBe(true);
   expect(completion?.httpOnly).toBe(true);
   expect(completion?.sameSite).toBe('Strict');
-  const allowed = await page.evaluate(async () => (await (await fetch('/index.php?r=bootstrap/getEnvironment')).json()).data.loggedin);
+  const allowed = await isLoggedIn(page);
   expect(allowed).toBe(true);
   const vaultOpened = await page.evaluate(async ({ id, password }) => {
-    const boot = await (await fetch('/index.php?r=bootstrap/getEnvironment')).json();
+    const boot = JSON.parse(document.getElementById('sp-environment')!.textContent!);
     const result = await (await fetch(`/index.php?r=account/viewPass/${id}`, {
-      method: 'POST', headers: { 'X-CSRF': boot.data.csrf },
+      method: 'POST', headers: { 'X-CSRF': boot.csrf },
     })).json();
     return result.status === 'OK' && result.data.html.includes(password);
   }, { id: FIXTURE.ids.accounts.parent, password: FIXTURE.content.parentPassword });
@@ -2530,7 +2532,7 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
     if (provider !== 'local') {
       await expect(recoveryPage.locator('#content').getByText(/signed in with a recovery code/)).toBeVisible();
     }
-    expect(await recoveryPage.evaluate(async () => (await (await fetch('/index.php?r=bootstrap/getEnvironment')).json()).data.loggedin)).toBe(true);
+    expect(await isLoggedIn(recoveryPage)).toBe(true);
 
     const replayPage = await replayContext.newPage();
     await primaryLogin(replayPage);
@@ -2704,13 +2706,13 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
         const csrf = await enrollmentPage.locator('input[name="csrf"]').inputValue();
         await writeFile(join(runRoot, 'totp-change-ldap-entry'), change, { flag: 'wx' });
         expect(await postEnrollment(enrollmentPage, csrf, 'confirm', authenticatorCode(unavailableSeed))).toBe('ERROR');
-        expect(await enrollmentPage.evaluate(async () => (await fetch('/index.php?r=bootstrap/getEnvironment')).status)).toBe(403);
+        expect(await enrollmentPage.evaluate(async () => (await fetch('/index.php?r=index')).status)).toBe(403);
         await enrollmentPage.goto('/index.php?r=login/logout');
         await submitPrimary(enrollmentPage, DEMO_CREDENTIALS, 'enrollment');
       }
     }
     await expect(enrollmentPage.getByText('Additional unlock credentials')).toHaveCount(0);
-    expect(await enrollmentPage.evaluate(async () => (await fetch('/index.php?r=bootstrap/getEnvironment')).status)).toBe(403);
+    expect(await enrollmentPage.evaluate(async () => (await fetch('/index.php?r=index')).status)).toBe(403);
     await submitRecoveryForm(enrollmentPage, 'Set up a new authenticator', {}, DEMO_CREDENTIALS);
     await expectRecoveryStylesheets(enrollmentPage);
     await expect(enrollmentPage.locator('script')).toHaveCount(0);
@@ -2723,7 +2725,7 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
     await expect(enrollmentPage.locator('input[name="pass"]')).toHaveCount(0);
     await expect(enrollmentPage.locator('main code')).toHaveCount(0);
     const resetSeed = await scanAuthenticatorQr(enrollmentPage);
-    expect(await enrollmentPage.evaluate(async () => (await fetch('/index.php?r=bootstrap/getEnvironment')).status)).toBe(403);
+    expect(await enrollmentPage.evaluate(async () => (await fetch('/index.php?r=index')).status)).toBe(403);
     const confirmationCsrf = await enrollmentPage.locator('input[name="csrf"]').inputValue();
     const confirmationCode = authenticatorCode(resetSeed);
     const pendingEnrollmentCookies = await enrollmentContext.cookies();
@@ -2772,7 +2774,7 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
         await replay.close();
       }
     }
-    expect(await enrollmentPage.evaluate(async () => (await (await fetch('/index.php?r=bootstrap/getEnvironment')).json()).data.loggedin)).toBe(true);
+    expect(await isLoggedIn(enrollmentPage)).toBe(true);
     if (provider === 'local' && process.getuid?.() !== 0) {
       const [spent, unused] = await enrollmentPage.locator('li code').allTextContents();
       const faultRoot = process.env.SP_UI_RUN_ROOT;
@@ -2788,10 +2790,7 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
           }
           expect(await postLocalFactor(candidate, csrf, attempt === 'unused' ? unused : spent, 'recover'))
             .toBe(attempt === 'unused' ? 'OK' : 'ERROR');
-          const loggedIn = await candidate.evaluate(async () => {
-            const response = await fetch('/index.php?r=bootstrap/getEnvironment');
-            return response.ok && (await response.json()).data?.loggedin === true;
-          });
+          const loggedIn = await isLoggedIn(candidate);
           expect(loggedIn).toBe(attempt === 'unused');
         } finally {
           await context.close();
@@ -2855,7 +2854,7 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
     await expect(page.locator('#session-end-notice')).toHaveText('You have been signed out.');
     await page.waitForFunction("typeof sysPassApp !== 'undefined' && Object.isFrozen(sysPassApp)");
     expect(loginRequestsAfterLogout).toBe(0);
-    expect(await page.evaluate(async () => (await (await fetch('/index.php?r=bootstrap/getEnvironment')).json()).data.loggedin)).toBe(false);
+    expect(await isLoggedIn(page)).toBe(false);
     await expect(page.locator('#box-login')).toBeVisible();
   }
 });

@@ -24,17 +24,35 @@
 sysPass.Actions = function (log) {
     "use strict";
 
-    // Variable para almacenar la llamada a setTimeout()
-
-    // Atributos de la ordenación de búsquedas
-    const order = {key: 0, dir: 0};
-
     // Objeto con las URLs de las acciones
     const ajaxUrl = {
         entrypoint: "/index.php"
     };
 
     Object.freeze(ajaxUrl);
+
+    const applicationTitle = document.title;
+
+    // Links, tab metadata and nextAction retain canonical Page routes.
+    const fragments = new Map([
+        ["account/index", "account-search"],
+        ["account/create", "account-create"],
+        ["account/view", "account-view"],
+        ["account/edit", "account-edit"],
+        ["account/delete", "account-delete"],
+        ["account/copy", "account-copy"],
+        ["account/editPass", "account-edit-pass"],
+        ["account/viewHistory", "account-history"],
+        ["account/requestAccess", "account-request"],
+        ["userSettingsManager/index", "user-settings"]
+    ]);
+
+    function fragmentFor(route) {
+        const [page, id] = Array.isArray(route) ? route : [route];
+        const view = fragments.get(page);
+        if (!view) return null;
+        return {view, id, route: sysPassApp.util.buildRoute([page + "Fragment", id])};
+    }
 
     // Función para cargar el contenido de la acción del menú seleccionada
     const getContent = function (data, view, {canApply, refreshPanel, afterRender} = {}) {
@@ -44,12 +62,18 @@ sysPass.Actions = function (log) {
             return $.Deferred().promise();
         }
 
-        data.isAjax = 1;
+        const fragment = fragmentFor(data.r);
+        data = fragment ? {...data, r: fragment.route} : {...data, isAjax: 1};
         data.sk = sysPassApp.sk.get();
 
         const opts = sysPassApp.requests.getRequestOpts();
         opts.method = "get";
-        opts.type = "html";
+        opts.type = fragment ? "json" : "html";
+        opts.navigation = !refreshPanel;
+        if (fragment) {
+            opts.fragment = fragment;
+            opts.updateTheme = false;
+        }
         opts.addHistory = refreshPanel === undefined;
         opts.preserveFocus = refreshPanel !== undefined;
         let appearanceVersionAtRequest = confirmedAppearanceVersion;
@@ -57,25 +81,44 @@ sysPass.Actions = function (log) {
         opts.beforeApply = () => canApply?.() !== false && sysPassApp.triggers?.allowTotpDeparture?.() !== false;
         opts.url = sysPassApp.util.getUrl(ajaxUrl.entrypoint, data);
 
-        return sysPassApp.requests.getActionCall(opts, function (response) {
+        return sysPassApp.requests.getActionCall(opts, function (response, focusAfterRender = afterRender) {
             if (refreshPanel) {
                 refreshPanel(response);
                 return;
             }
             const $content = $("#content");
 
-            $content.empty().html(response);
+            if (fragment) {
+                if (!sysPass.viewBinders.install($content[0], response, fragment.view)) return;
+                if (fragment.view === "user-settings") {
+                    reconcileAppearanceForms($content.find(appearanceForms), appearanceVersionAtRequest);
+                }
+            } else {
+                sysPass.viewBinders?.unmount($content[0]);
+                $content.empty().html(response);
 
-            const views = sysPassApp.triggers.views;
-            views.common($content);
-            reconcileAppearanceForms($content.find(appearanceForms), appearanceVersionAtRequest);
+                const views = sysPassApp.triggers.views;
+                views.common($content);
+                reconcileAppearanceForms($content.find(appearanceForms), appearanceVersionAtRequest);
 
-            if (view !== undefined && typeof views[view] === "function") {
-                views[view]();
+                if (view !== undefined && typeof views[view] === "function") {
+                    views[view]();
+                }
             }
 
-            if (afterRender?.()) {
+            // Screen labels come from the template, never from record text or request parameters.
+            const label = $content[0]?.firstElementChild?.dataset.screenTitle;
+            document.title = label ? `${label} – ${applicationTitle}` : applicationTitle;
+
+            if (focusAfterRender?.()) {
                 opts.preserveFocus = true;
+            } else if (fragment && !response.contains(document.activeElement)) {
+                // Native views skip theme:update. Keep the usual first input within the new root.
+                sysPassApp.util.focus($(response));
+                if (!response.contains(document.activeElement)) {
+                    response.tabIndex = -1;
+                    response.focus();
+                }
             }
 
             const $mdlContent = $(".mdl-layout__content");
@@ -520,7 +563,14 @@ sysPass.Actions = function (log) {
     /**
      * Objeto con acciones para las cuentas
      */
+    let revealRequest;
+    let revealDialog;
     const account = {
+        clearReveal: function () {
+            revealRequest?.abort();
+            revealRequest = null;
+            if (revealDialog) closeFloatingBox();
+        },
         view: function ($obj) {
             log.info("account:show");
 
@@ -568,7 +618,7 @@ sysPass.Actions = function (log) {
                                 return;
                             }
 
-                            account.search($obj);
+                            $obj.closest('[data-sp-view="account-search"]').find("#frmSearch").triggerHandler("submit");
                         });
                     }
                 }
@@ -592,11 +642,14 @@ sysPass.Actions = function (log) {
                     isAjax: 1
                 });
 
-            sysPassApp.requests.getActionCall(opts, function (json) {
+            account.clearReveal();
+            opts.beforeApply = () => trigger.isConnected !== false;
+            const request = sysPassApp.requests.getActionCall(opts, function (json) {
                 if (json.status !== 0) {
                     sysPassApp.msg.out(json);
                 } else {
                     const $container = $(json.data.html);
+                    revealDialog = $container;
                     let dismissTimer;
                     const scheduleDismiss = () => {
                         clearTimeout(dismissTimer);
@@ -605,13 +658,23 @@ sysPass.Actions = function (log) {
 
                     showFloatingBox($container, {
                         trigger,
-                        close: () => clearTimeout(dismissTimer)
+                        close: () => {
+                            clearTimeout(dismissTimer);
+                            $container.off("mouseenter mouseleave");
+                            componentHandler.downgradeElements(Array.from($container[0].querySelectorAll("[data-upgraded]")));
+                            $container.empty();
+                            revealDialog = null;
+                        }
                     });
 
                     scheduleDismiss();
                     $container.on("mouseleave", scheduleDismiss)
                         .on("mouseenter", () => clearTimeout(dismissTimer));
                 }
+            });
+            revealRequest = request;
+            request.always(() => {
+                if (revealRequest === request) revealRequest = null;
             });
         },
         // Ver la clave de una cuenta
@@ -643,32 +706,6 @@ sysPass.Actions = function (log) {
 
             getContent({r: [$obj.data("action-route"), $obj.data("item-id")]}, "account");
         },
-        saveFavorite: function ($obj, callback) {
-            log.info("account:saveFavorite");
-
-            const isOn = $obj.data("status") === "on";
-            const actionRoute = isOn ? $obj.data("action-route-off") : $obj.data("action-route-on");
-
-            const opts = sysPassApp.requests.getRequestOpts();
-            opts.url = ajaxUrl.entrypoint;
-            opts.data = {
-                r: sysPassApp.util.buildRoute([actionRoute, $obj.data("item-id")]),
-                sk: sysPassApp.sk.get(),
-                isAjax: 1
-            };
-
-            sysPassApp.requests.getActionCall(opts, function (json) {
-                sysPassApp.msg.out(json);
-
-                if (json.status === 0) {
-                    $obj.data("status", isOn ? "off" : "on");
-
-                    if (typeof callback === "function") {
-                        callback();
-                    }
-                }
-            });
-        },
         request: function ($obj) {
             log.info("account:request");
 
@@ -695,7 +732,7 @@ sysPass.Actions = function (log) {
                 sysPassApp.msg.out(json);
 
                 if (json.status === 0 && json.data?.nextAction !== undefined) {
-                    getContent({r: json.data.nextAction}, "account").always(releaseSubmission);
+                    getContent({r: json.data.nextAction}, "search").always(releaseSubmission);
                 } else {
                     releaseSubmission();
                 }
@@ -707,21 +744,6 @@ sysPass.Actions = function (log) {
 
             const actions = $obj.parent().children(".actions-optional");
             actions.show(250);
-        },
-        sort: function ($obj) {
-            log.info("account:sort");
-
-            const $frmSearch = $("#frmSearch");
-
-            const sortKey = $obj.data("key");
-            if (sortKey !== undefined) {
-                $frmSearch.find("input[name=\"skey\"]").val(sortKey);
-                $frmSearch.find("input[name=\"sorder\"]").val($obj.data("dir"));
-            }
-
-            $frmSearch.find("input[name=\"start\"]").val($obj.data("start"));
-
-            account.search();
         },
         editPass: function ($obj) {
             log.info("account:editpass");
@@ -755,7 +777,7 @@ sysPass.Actions = function (log) {
                 }
             });
         },
-        listFiles: function ($obj, preserveFocus = false) {
+        listFiles: function ($obj, preserveFocus = false, request = sysPassApp.requests.getActionCall) {
             log.info("account:getfiles");
 
             const opts = sysPassApp.requests.getRequestOpts();
@@ -781,6 +803,9 @@ sysPass.Actions = function (log) {
                 $obj.empty().append(errorNode);
             };
 
+            // The file-list endpoint also returns plain denial text. Only its
+            // named files template may be treated as HTML.
+            const isFileList = html => /^\s*<div\s+id="files-wrap">/.test(html);
             const parseJsonEnvelope = function (value) {
                 if (value !== null && typeof value === "object") {
                     return Array.isArray(value) ? null : value;
@@ -814,7 +839,7 @@ sysPass.Actions = function (log) {
                     : status;
             };
 
-            sysPassApp.requests.getActionCall(opts, function (response) {
+            request(opts, function (response) {
                 const envelope = parseJsonEnvelope(response);
 
                 if (envelope !== null) {
@@ -826,7 +851,7 @@ sysPass.Actions = function (log) {
                         && normalized.data !== null
                         && typeof normalized.data === "object"
                         && typeof normalized.data.html === "string"
-                        && /<[a-zA-Z][^>]*>/.test(normalized.data.html)
+                        && isFileList(normalized.data.html)
                     ) {
                         $obj.html(normalized.data.html);
                         return;
@@ -837,7 +862,11 @@ sysPass.Actions = function (log) {
                         : fallbackError;
 
                     if (normalized.status === 0) {
-                        sysPassApp.msg.error(message);
+                        sysPassApp.msg.error(message, {escapeHtml: true});
+                    } else if (normalized.status === 1 || normalized.status === 2) {
+                        const safe = document.createElement("span");
+                        safe.textContent = message;
+                        sysPassApp.msg.out({status: normalized.status, description: safe.innerHTML});
                     } else {
                         sysPassApp.msg.out(normalized);
                     }
@@ -864,55 +893,16 @@ sysPass.Actions = function (log) {
                     return;
                 }
 
-                if (/<[a-zA-Z][^>]*>/.test(trimmed)) {
+                if (isFileList(trimmed)) {
                     $obj.html(response);
                     return;
                 }
 
-                sysPassApp.msg.error(trimmed);
+                sysPassApp.msg.error(trimmed, {escapeHtml: true});
                 renderError(trimmed);
             }, function () {
                 sysPassApp.msg.error(fallbackError);
                 renderError(fallbackError);
-            });
-        },
-        search: function ($obj) {
-            log.info("account:search");
-
-            const $frmSearch = $("#frmSearch");
-            $frmSearch.find("input[name='sk']").val(sysPassApp.sk.get());
-
-            order.key = $frmSearch.find("input[name='skey']").val();
-            order.dir = $frmSearch.find("input[name='sorder']").val();
-
-            if ($obj !== undefined) {
-                $frmSearch.find("input[name='start']").val(0);
-            }
-
-            const opts = sysPassApp.requests.getRequestOpts();
-            opts.method = "get";
-            opts.url = sysPassApp.util.getUrl(ajaxUrl.entrypoint, {r: $frmSearch.data("action-route")});
-            opts.data = $frmSearch.serialize();
-
-            sysPassApp.requests.getActionCall(opts, function (json) {
-                if (json.status !== 0 || json.data === null || typeof json.data !== "object") {
-                    sysPassApp.msg.out(json);
-                    return;
-                }
-
-                const $resContent = $("#res-content");
-                $resContent.empty().html(json.data.html);
-
-                const $liveStatus = $("#search-results-status");
-                if ($liveStatus && $liveStatus.length > 0 && typeof $resContent.find === "function") {
-                    const $summary = $resContent.find(".sp-pager__summary, .sp-search-empty__summary");
-                    if ($summary && typeof $summary.first === "function") {
-                        const summaryText = String($summary.first().text() || "").trim();
-                        if (summaryText !== "") {
-                            $liveStatus.text(summaryText);
-                        }
-                    }
-                }
             });
         },
         save: function ($obj) {
@@ -1013,7 +1003,7 @@ sysPass.Actions = function (log) {
      * @param $obj
      */
     const items = {
-        get: function ($obj, onSelected) {
+        get: function ($obj, onSelected, request = sysPassApp.requests.getActionCall) {
             log.info("items:get");
 
             const $dst = $obj[0].selectize;
@@ -1028,7 +1018,7 @@ sysPass.Actions = function (log) {
                         sk: sysPassApp.sk.get()
                     });
 
-                sysPassApp.requests.getActionCall(opts, function (json) {
+                request(opts, function (json) {
                     callback(json.data);
 
                     $dst.setValue($obj.data("selected-id"), true);
@@ -1947,17 +1937,34 @@ sysPass.Actions = function (log) {
             const $notices = $("#notices");
 
             sysPassApp.requests.getActionCall(opts, function (json) {
-                if (json.status === 0) {
+                if (json.status === 0 && Array.isArray(json.data)) {
+                    $notices.empty();
                     if (json.data.length > 0) {
-                        $notices.html(
-                            `<a href="https://github.com/nuxsmin/sysPass/labels/Notices" target="_blank">
-                            <div id="notices-info" 
-                            class="material-icons mdl-badge mdl-badge--overlap sp-color-text--warning" 
-                            data-badge="${json.data.length}">feedback</div>
-                            </a>
-                            <span for="notices-info" class="mdl-tooltip mdl-tooltip--top mdl-tooltip--large">
-                            <div class="notices-title">${sysPassApp.config.LANG[70]}</div>${json.data.map(x => x.title).join('<br>')}
-                            </span>`);
+                        const link = document.createElement("a");
+                        link.href = "https://github.com/nuxsmin/sysPass/labels/Notices";
+                        link.target = "_blank";
+                        link.rel = "noopener noreferrer";
+                        const badge = document.createElement("div");
+                        badge.id = "notices-info";
+                        badge.className = "material-icons mdl-badge mdl-badge--overlap sp-color-text--warning";
+                        badge.setAttribute("data-badge", String(json.data.length));
+                        badge.textContent = "feedback";
+                        link.appendChild(badge);
+
+                        const tooltip = document.createElement("span");
+                        tooltip.setAttribute("for", "notices-info");
+                        tooltip.className = "mdl-tooltip mdl-tooltip--top mdl-tooltip--large";
+                        const heading = document.createElement("div");
+                        heading.className = "notices-title";
+                        heading.textContent = sysPassApp.config.LANG[70];
+                        tooltip.appendChild(heading);
+                        json.data.forEach(function (notice, index) {
+                            if (index > 0) {
+                                tooltip.appendChild(document.createElement("br"));
+                            }
+                            tooltip.appendChild(document.createTextNode(notice.title));
+                        });
+                        $notices.append(link, tooltip);
                     }
                 }
 
@@ -3123,7 +3130,7 @@ sysPass.Actions = function (log) {
                 }
 
                 const $badge = $(".notifications-badge");
-                const $tooltip = $(".notifications-tooltip");
+                $(".notifications-tooltip").text(json.data.count === 0 ? json.data.message : json.data.message_has);
 
                 $badge.each(function () {
                     const $this = $(this);
@@ -3131,10 +3138,8 @@ sysPass.Actions = function (log) {
 
                     if (json.data.count === 0) {
                         $this.removeClass($this.data("color-class"));
-                        $tooltip.empty().html(json.data.message);
                     } else {
                         $this.addClass($this.data("color-class"));
-                        $tooltip.empty().html(json.data.message_has);
                     }
                 });
 
@@ -3616,6 +3621,7 @@ sysPass.Actions = function (log) {
     };
 
     return {
+        fragmentFor: fragmentFor,
         getContent: getContent,
         initAppearanceSaveForms: initAppearanceSaveForms,
         showFloatingBox: showFloatingBox,

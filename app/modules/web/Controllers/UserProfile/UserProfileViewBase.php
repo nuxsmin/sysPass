@@ -91,7 +91,7 @@ abstract class UserProfileViewBase extends ControllerBase
 
         $this->view->assign('nextAction', $this->acl->getRouteFor(AclActionsInterface::ACCESS_MANAGE));
 
-        if ($this->view->isView === true) {
+        if ($this->view->isView()) {
             $this->view->assign(
                 'usedBy',
                 $profileId

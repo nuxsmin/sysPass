@@ -256,7 +256,7 @@ final class UserTest extends IntegrationTestCase
     }
 
     #[Test]
-    #[BodyChecker('outputCheckerForm')]
+    #[BodyChecker('outputCheckerViewForm')]
     public function view(): void
     {
         $this->addUserResolver();
@@ -407,19 +407,29 @@ final class UserTest extends IntegrationTestCase
         ];
     }
 
-    private function outputCheckerForm(string $output): void
+    private function outputCheckerViewForm(string $output): void
+    {
+        $this->outputCheckerForm($output, '');
+    }
+
+    private function outputCheckerForm(string $output, string $route): void
     {
         $json = $this->decodeSuccessfulResponse($output);
 
         $crawler = new Crawler($json['data']['html']);
-        $filter = $crawler->filterXPath('//div[@id="box-popup"]//form[@name="frmUsers"]//input[@name="name"]');
-
-        self::assertCount(1, $filter);
+        $root = $crawler->filterXPath('//div[@id="box-popup"]');
+        self::assertCount(1, $root);
+        $form = $root->filterXPath('.//form[@id="frmUsers" and @name="frmUsers"]');
+        self::assertCount(1, $form);
+        self::assertSame('appMgmt/save', $form->attr('data-onsubmit'));
+        self::assertSame($route, $form->attr('data-action-route'));
+        self::assertCount(1, $form->filterXPath('.//input[@name="name"]'));
+        self::assertCount($route === '' ? 0 : 1, $root->filterXPath('.//button[@form="frmUsers"]'));
     }
 
     private function outputCheckerEditForm(string $output): void
     {
-        $this->outputCheckerForm($output);
+        $this->outputCheckerForm($output, 'user/saveEdit/100');
         $crawler = new Crawler($this->decodeSuccessfulResponse($output)['data']['html']);
         self::assertCount(1, $crawler->filterXPath('//input[@id="email" and not(@placeholder) and not(@readonly)]'));
         self::assertCount(0, $crawler->filterXPath('//*[@id="details-panel"]'));
@@ -427,7 +437,7 @@ final class UserTest extends IntegrationTestCase
 
     private function outputCheckerCreateForm(string $output): void
     {
-        $this->outputCheckerForm($output);
+        $this->outputCheckerForm($output, 'user/saveCreate');
         $json = $this->decodeSuccessfulResponse($output);
         $crawler = new Crawler($json['data']['html']);
         $ldap = $crawler->filterXPath('//form[@name="frmUsers"]//input[@name="isLdap"]');
@@ -444,9 +454,14 @@ final class UserTest extends IntegrationTestCase
         $json = $this->decodeSuccessfulResponse($output);
 
         $crawler = new Crawler($json['data']['html']);
-        $filter = $crawler->filterXPath('//div[@id="box-popup"]//form[@name="updUsrPass"]//input[@name="password"]');
-
-        self::assertCount(1, $filter);
+        $form = $crawler->filterXPath('//div[@id="box-popup"]//form[@id="frmUpdUsrPass" and @name="updUsrPass"]');
+        self::assertCount(1, $form);
+        self::assertSame('user/savePassword', $form->attr('data-onsubmit'));
+        self::assertSame('user/saveEditPass/100', $form->attr('data-action-route'));
+        foreach (['password', 'password_repeat'] as $name) {
+            $fields = $form->filterXPath(sprintf('.//input[@name="%s" and @type="password" and not(@value)]', $name));
+            self::assertCount(1, $fields);
+        }
     }
 
     private function outputCheckerDeleteMultiple(string $output): void
@@ -480,6 +495,8 @@ final class UserTest extends IntegrationTestCase
 
         self::assertStringContainsString('tblUsers', $json['data']['html']);
         self::assertStringNotContainsString('data-totp-status', $json['data']['html']);
+        self::assertStringNotContainsString('data-totp-controls', $json['data']['html']);
+        self::assertStringNotContainsString('data-disable-csrf', $json['data']['html']);
         self::assertStringNotContainsString('>2FA</th>', $json['data']['html']);
     }
 
@@ -496,6 +513,7 @@ final class UserTest extends IntegrationTestCase
                   ->each(static fn(Crawler $status): string => $status->text())
         );
         self::assertCount(0, $table->filterXPath('.//td[contains(@class, "cell-nodata")]//*[@data-totp-status]'));
+        self::assertCount(3, $table->filterXPath('.//*[@data-totp-controls and @data-csrf and @data-disable-csrf]'));
         self::assertCount(3, $table->filterXPath('.//td[@class="cell-actions"]//*[@data-totp-trigger]'));
         self::assertCount(1, $table->filterXPath('.//td[@class="cell-actions"]//*[@data-totp-action="require-user"]'));
     }

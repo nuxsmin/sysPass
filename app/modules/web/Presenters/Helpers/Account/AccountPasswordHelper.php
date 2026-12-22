@@ -99,10 +99,7 @@ final class AccountPasswordHelper extends HelperBase
             );
         } else {
             $this->view->assign('login', $accountData->getLogin());
-            $this->view->assign(
-                'pass',
-                htmlspecialchars($pass, ENT_COMPAT)
-            );
+            $this->view->assign('pass', $pass);
         }
 
         return [

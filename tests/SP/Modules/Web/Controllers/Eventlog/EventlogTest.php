@@ -31,6 +31,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Database\Dtos\QueryResult;
 use SP\Domain\Security\Models\Eventlog;
 use SP\Domain\Security\Ports\EventlogService;
@@ -121,7 +122,13 @@ final class EventlogTest extends IntegrationTestCase
 
     public function checkIndex(string $output): void
     {
-        self::assertStringContainsString('Event Log', $output);
+        $page = new Crawler($output);
+        self::assertSame('Event Log', $page->filterXPath('//h5[@class="datagrid-header-title"]')->text());
+        self::assertCount(1, $page->filterXPath('//div[@id="data-table-tblEventLog"]//tbody[@id="data-rows-tblEventLog"]'));
+        self::assertCount(1, $page->filterXPath(
+            '//form[@data-target="#data-table-tblEventLog" and @data-onsubmit="appMgmt/search"'
+            . ' and @data-action-route="' . AclActionsInterface::EVENTLOG_SEARCH . '"]//input[@name="search"]'
+        ));
     }
 
     public function checkSearch(string $output): void

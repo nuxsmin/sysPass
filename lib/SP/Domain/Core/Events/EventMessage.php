@@ -6,7 +6,7 @@ declare(strict_types=1);
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace SP\Domain\Core\Events;
 
 use SP\Domain\Core\Messages\FormatterInterface;
+use SP\LegacyTextCodec;
 
 /**
  * Class EventMessage
@@ -64,19 +65,11 @@ class EventMessage
      */
     public function addDescription(string $description = ''): EventMessage
     {
-        $this->description[] = $this->formatString($description);
+        $this->description[] = LegacyTextCodec::removeTags($description);
 
         $this->descriptionCounter++;
 
         return $this;
-    }
-
-    /**
-     * Formatear una cadena para guardarla en el registro
-     */
-    private function formatString(string $string): string
-    {
-        return strip_tags($string);
     }
 
     /**
@@ -88,7 +81,7 @@ class EventMessage
             return $this;
         }
 
-        $this->details[] = [$this->formatString($key), $this->formatString((string)$value)];
+        $this->details[] = [LegacyTextCodec::removeTags($key), LegacyTextCodec::removeTags((string)$value)];
 
         $this->detailsCounter++;
 

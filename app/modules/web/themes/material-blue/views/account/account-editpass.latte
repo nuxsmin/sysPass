@@ -1,0 +1,138 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div data-sp-view="account-edit-pass" class="data-container sp-account-page sp-account-editpass-page"
+     data-screen-title="{=($title['name'] ?? '')}">
+    <div id="title" class="{=($title['class'] ?? 'titleNormal')}">
+        <i class="material-icons" aria-hidden="true">{=($title['icon'] ?? '')}</i>
+        <h1>{=($title['name'] ?? '')}</h1>
+    </div>
+
+    <section class="sp-account-context"
+             aria-label="{=__('Account')}">
+        <dl class="sp-account-context__list">
+            <div class="sp-account-context__item">
+                <dt class="sp-account-context__label">{=__('Name')}</dt>
+                <dd class="sp-account-context__value">{$accountName !== '' ? $accountName : '—'}</dd>
+            </div>
+            <div class="sp-account-context__item">
+                <dt class="sp-account-context__label">{=__('Client')}</dt>
+                <dd class="sp-account-context__value">{$clientName !== '' ? $clientName : '—'}</dd>
+            </div>
+            <div class="sp-account-context__item">
+                <dt class="sp-account-context__label">{=__('URL / IP')}</dt>
+                <dd class="sp-account-context__value">
+                    {if $isLinkableUrl}
+                        <a href="{$accountUrl}"
+                           target="_blank"
+                           rel="noopener noreferrer">{$accountUrl}</a>
+                    {elseif $accountUrl !== ''}
+                        {$accountUrl}
+                    {else}
+                        —
+                    {/if}
+                </dd>
+            </div>
+            <div class="sp-account-context__item">
+                <dt class="sp-account-context__label">{=__('User')}</dt>
+                <dd class="sp-account-context__value">{$accountLogin !== '' ? $accountLogin : '—'}</dd>
+            </div>
+        </dl>
+    </section>
+
+    <form method="post" name="editpass" id="frmEditPass" class="form-action"
+          data-onsubmit="account/save"
+          data-action-route="{$formRoute}"
+          data-item-id="{$accountId}"
+          data-hash="">
+        <div class="sp-account-editpass__fields">
+            <div class="sp-flow-field">
+                <div class="form-control">
+                    <div class="mdl-textfield mdl-js-textfield">
+                        <label class="mdl-textfield__label"
+                               for="password">{=__('Password')}</label>
+                        <input id="password" name="password" type="password"
+                               required
+                               class="mdl-textfield__input passwordfield__input"
+                               maxlength="255"
+                               autocomplete="new-password"
+                               aria-describedby="password-error">
+                    </div>
+                </div>
+                <div id="password-error"
+                     class="sp-field-error sp-password-required-error"
+                     data-required-msg="{=__('Required')}"
+                     role="alert"
+                     aria-live="polite"
+                     hidden></div>
+            </div>
+
+            <div class="sp-flow-field sp-account-editpass__field--repeat">
+                <div class="mdl-textfield mdl-js-textfield">
+                    <label class="mdl-textfield__label"
+                           for="password_repeat">{=__('Password (repeat)')}</label>
+                    <input id="password_repeat" name="password_repeat"
+                           type="password" required
+                           class="mdl-textfield__input"
+                           maxlength="255"
+                           autocomplete="new-password"
+                           aria-describedby="password-repeat-error"
+                           data-mismatch-msg="{=__('Passwords do not match')}"
+                           data-required-msg="{=__('Required')}">
+                </div>
+                <div id="password-repeat-error"
+                     class="sp-field-error sp-password-match-error"
+                     data-required-msg="{=__('Required')}"
+                     role="alert"
+                     aria-live="polite"
+                     hidden></div>
+            </div>
+
+            {if $expireEnabled}
+                <div class="sp-flow-field">
+                    <div class="form-control sp-account-editpass__date-control">
+                        <div class="mdl-textfield mdl-js-textfield">
+                            <label class="mdl-textfield__label"
+                                   for="password_date_expire">{=__('Password Expiry Date')}</label>
+                            <input id="password_date_expire"
+                                   name="password_date_expire" type="date"
+                                   class="mdl-textfield__input password-datefield__input"
+                                   value="{$accountPassDateChange}"
+                                   data-dst-unix="password_date_expire_unix">
+                            <input type="hidden"
+                                   name="password_date_expire_unix" value="">
+                        </div>
+                        <button type="button"
+                                class="sp-datepicker-trigger sp-password-toggle btn-action"
+                                aria-label="{=__('Select date')}"
+                                title="{=__('Select date')}">
+                            <i class="material-icons" aria-hidden="true">date_range</i>
+                        </button>
+                    </div>
+                </div>
+            {/if}
+        </div>
+
+        <input type="hidden" name="isAjax" value="1">
+
+        <div class="item-actions sp-account-editpass__actions">
+            <ul>
+                <li>
+                    <button id="btnBack" type="button"
+                            class="btn-back mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored {$backClassButton}"
+                            aria-label="{=__('Back')}"
+                            title="{=__('Back')}">
+                        <i class="material-icons" aria-hidden="true">{$backIcon}</i>
+                    </button>
+                </li>
+                <li>
+                    <button id="btnSave" name="btnSave" type="submit"
+                            form="frmEditPass"
+                            class="mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored {$saveClassButton}"
+                            aria-label="{=__('Save')}"
+                            title="{=__('Save')}">
+                        <i class="material-icons" aria-hidden="true">{$saveIcon}</i>
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </form>
+</div>

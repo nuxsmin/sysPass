@@ -47,7 +47,7 @@ use Symfony\Component\DomCrawler\Crawler;
 #[Group('integration')]
 class ItemPresetTest extends IntegrationTestCase
 {
-    private string $passwordFormResponse;
+    private Crawler $form;
 
     /**
      * @throws ContainerExceptionInterface
@@ -56,23 +56,29 @@ class ItemPresetTest extends IntegrationTestCase
      */
     #[Test]
     #[BodyChecker('outputCheckerForm')]
-    public function create()
+    #[TestWith([ItemPresetInterface::ITEM_TYPE_SESSION_TIMEOUT, 'timeout'])]
+    #[TestWith([ItemPresetInterface::ITEM_TYPE_ACCOUNT_PERMISSION, 'users_view'])]
+    #[TestWith([ItemPresetInterface::ITEM_TYPE_ACCOUNT_PRIVATE, 'private_user_enabled'])]
+    public function create(string $type, string $control): void
     {
         $container = $this->buildContainer(
             IntegrationTestCase::buildRequest(
                 'get',
                 'index.php',
-                ['r' => 'itemPreset/create/'.ItemPresetInterface::ITEM_TYPE_SESSION_TIMEOUT]
+                ['r' => 'itemPreset/create/' . $type]
             )
         );
 
         IntegrationTestCase::runApp($container);
+
+        self::assertSame('itemPreset/saveCreate', $this->form->attr('data-action-route'));
+        self::assertCount(1, $this->form->filterXPath('//*[@id="presets-panel"]//*[@id="' . $control . '"]'));
     }
 
     #[Test]
     #[TestWith(['itemPreset/create/'.ItemPresetInterface::ITEM_TYPE_ACCOUNT_PASSWORD])]
     #[TestWith(['itemPreset/edit/100'])]
-    #[BodyChecker('capturePasswordFormResponse')]
+    #[BodyChecker('outputCheckerForm')]
     public function passwordDialogRendersAccessibleControls(string $route): void
     {
         $generator = ItemPresetDataGenerator::factory();
@@ -89,13 +95,12 @@ class ItemPresetTest extends IntegrationTestCase
 
         IntegrationTestCase::runApp($container);
 
-        $json = $this->decodeSuccessfulResponse($this->passwordFormResponse);
-        $crawler = new Crawler($json['data']['html']);
+        $crawler = $this->form;
+        self::assertSame('appMgmt/save', $crawler->attr('data-onsubmit'));
         $label = $crawler->filterXPath('//label[@for = //input[@name="length"]/@id]');
 
         self::assertCount(1, $label);
         self::assertSame('Length', $label->text());
-        self::assertCount(1, $crawler->filterXPath('//*[@id="box-popup"]//button[@type="button" and @aria-label="Close"]'));
         self::assertCount(1, $crawler->filterXPath('//*[@data-tab-set]/*[@role="tablist"]'));
         self::assertCount(1, $crawler->filterXPath('//*[@id="item-preset-general-tab" and @aria-selected="true" and @tabindex="0"]'));
         self::assertCount(1, $crawler->filterXPath('//*[@id="item-preset-values-tab" and @aria-selected="false" and @tabindex="-1"]'));
@@ -283,14 +288,13 @@ class ItemPresetTest extends IntegrationTestCase
         $json = $this->decodeSuccessfulResponse($output);
 
         $crawler = new Crawler($json['data']['html']);
-        $filter = $crawler->filterXPath('//div[@id="box-popup"]//form[@name="frmItemPreset"]');
-
-        self::assertCount(1, $filter);
-    }
-
-    private function capturePasswordFormResponse(string $output): void
-    {
-        $this->passwordFormResponse = $output;
+        self::assertCount(1, $crawler->filterXPath('//*[@id="box-popup"]//button[@type="button" and @aria-label="Close"]'));
+        $this->form = $crawler->filterXPath(
+            '//div[@id="box-popup" and @aria-labelledby="item-preset-title"]'
+            . '//form[@name="frmItemPreset" and @id="frmItemPreset" and @data-tab-set]'
+        );
+        self::assertCount(1, $this->form);
+        self::assertCount(1, $this->form->filterXPath('//*[@id="priority" and @aria-describedby="preset-priority-help"]'));
     }
 
     private function outputCheckerDeleteMultiple(string $output): void

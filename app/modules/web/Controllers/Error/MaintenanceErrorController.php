@@ -33,7 +33,7 @@ use SP\Domain\Common\Enums\ResponseType;
  */
 final class MaintenanceErrorController extends ErrorBase
 {
-    #[Action(ResponseType::PLAIN_TEXT)]
+    #[Action(ResponseType::HTML)]
     public function maintenanceErrorAction(): ActionResponse
     {
         $this->layoutHelper->getPublicLayout('error-maintenance', 'maintenance');

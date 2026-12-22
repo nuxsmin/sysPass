@@ -457,12 +457,13 @@ test('populated account listing handles long values, multiple tags, properties, 
       },
     ];
 
+    let primaryAccountId: number | undefined;
     for (let i = 0; i < sampleAccounts.length; i += 1) {
       const spec = sampleAccounts[i]!;
       if (i > 0) {
         const createSince = Date.now();
         await page.locator('.btn-menu[data-route="account/create"]').first().click();
-        await tracker.waitForActions(['account/create'], createSince, Date.now() + 15_000);
+        await tracker.waitForActions(['account/createFragment'], createSince, Date.now() + 15_000);
         await expect(page.locator('#frmAccount')).toBeVisible();
         await expect(page.locator('#frmAccount #client_id + .selectize-control')).toHaveCount(1);
         await expect(page.locator('#frmAccount #tags + .selectize-control')).toHaveCount(1);
@@ -499,12 +500,29 @@ test('populated account listing handles long values, multiple tags, properties, 
       const env = validateCreateEnvelope(await (await saveResp).json());
       expect(env.ok, env.ok ? '' : env.message).toBe(true);
       if (env.ok) {
-        await tracker.waitForActions([env.nextAction], submitSince, Date.now() + 15_000);
+        if (i === 0) primaryAccountId = env.itemId;
+        await tracker.waitForActions([env.nextAction + 'Fragment'], submitSince, Date.now() + 15_000);
+        await expect(page.locator('#content > [data-sp-mounted="account-edit"] #frmAccount'))
+          .toHaveAttribute('data-item-id', String(env.itemId));
         await tracker.waitForQuiet(submitSince);
       }
     }
 
     await openSeededShell(page, tracker, session);
+
+    // Earlier write specs can push the long, multi-tag account beyond page one.
+    expect(primaryAccountId).toBeDefined();
+    const syntheticRow = page.locator('#search-rows .account-label').filter({
+      has: page.locator(`button.icon-favorite[data-item-id="${primaryAccountId}"]`),
+    });
+    const nextPage = page.locator('#btn-pager-next');
+    let pageNumber = 1;
+    while (await syntheticRow.count() === 0 && await nextPage.count() > 0) {
+      await runSearch(() => nextPage.click());
+      pageNumber += 1;
+      await expect(page.locator('.sp-pager__pages')).toHaveText(new RegExp(`^Page ${pageNumber} of \\d+$`));
+    }
+    await expect(syntheticRow.locator('.sp-account-title')).toHaveText(sampleAccounts[0]!.name);
 
     // Populated listing assertions across responsive widths
     for (const [width, label] of [[1440, 'desktop'], [768, 'tablet'], [375, 'mobile']] as const) {
@@ -544,7 +562,6 @@ test('populated account listing handles long values, multiple tags, properties, 
     expect(rowHtml).not.toContain('Synthetic!Populated42');
 
     // Toggle favorite on a populated row and verify semantic gold star is retained on account rows
-    const syntheticRow = page.locator('#search-rows .account-label', { hasText: 'Primary Kubernetes Production Control Plane Gateway Cluster' }).first();
     const rowFavBtn = syntheticRow.locator('button.icon-favorite');
     await expect(rowFavBtn).toHaveAttribute('aria-pressed', 'false');
     await rowFavBtn.click();

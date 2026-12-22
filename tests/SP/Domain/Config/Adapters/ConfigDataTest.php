@@ -35,6 +35,24 @@ use SP\Domain\Config\Adapters\ConfigData;
 final class ConfigDataTest extends TestCase
 {
     #[Test]
+    public function ldapFiltersKeepTheirStorageEncodingAcrossReloads(): void
+    {
+        $filter = " (&(cn=\"A &amp; B\")(n<=3)(n>=1)) ";
+        $encoded = " (&amp;(cn=\"A &amp;amp; B\")(n&lt;=3)(n&gt;=1)) ";
+        $config = ConfigData::fromStorage([]);
+        $config->setLdapFilterUserObject($filter)->setLdapFilterGroupObject($filter);
+        $stored = $config->getAttributes();
+        self::assertSame($encoded, $stored['ldapFilterUserObject']);
+        self::assertSame($encoded, $stored['ldapFilterGroupObject']);
+
+        $loaded = ConfigData::fromStorage($stored);
+        self::assertSame($filter, $loaded->getLdapFilterUserObject());
+        self::assertSame($filter, $loaded->getLdapFilterGroupObject());
+        self::assertNull($loaded->setLdapFilterUserObject(null)->getLdapFilterUserObject());
+        self::assertNull($loaded->setLdapFilterGroupObject(null)->getLdapFilterGroupObject());
+    }
+
+    #[Test]
     public function testBlankStoredEventSelectionsAreIgnored(): void
     {
         $config = ConfigData::fromStorage([

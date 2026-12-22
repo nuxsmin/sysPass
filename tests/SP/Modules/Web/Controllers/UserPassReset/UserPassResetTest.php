@@ -49,6 +49,7 @@ use SP\Domain\User\Ports\UserService;
 use SP\Tests\BodyChecker;
 use SP\Tests\Generators\UserDataGenerator;
 use SP\Tests\IntegrationTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 
 use function DI\autowire;
 
@@ -67,14 +68,14 @@ final class UserPassResetTest extends IntegrationTestCase
     #[BodyChecker('checkIndex')]
     public function index(): void
     {
-        $this->runRoute('get', 'userPassReset/index');
+        $this->runRoute('get', 'userPassReset/index', [Context::class => $this->anonymousContext()]);
     }
 
     #[Test]
     #[BodyChecker('checkReset')]
     public function reset(): void
     {
-        $this->runRoute('get', 'userPassReset/reset/abc123');
+        $this->runRoute('get', 'userPassReset/reset/abc123', [Context::class => $this->anonymousContext()]);
     }
 
     #[Test]
@@ -603,10 +604,22 @@ final class UserPassResetTest extends IntegrationTestCase
         self::assertContains('exception', $events);
     }
 
+    private function anonymousContext(): SessionContext
+    {
+        return self::createConfiguredStub(SessionContext::class, [
+            'getUserData' => new UserDto(),
+            'isLoggedIn' => false,
+            'getAuthCompleted' => false,
+        ]);
+    }
+
     public function checkIndex(string $output): void
     {
         self::assertMatchesRegularExpression('~r=resource%2Fjs(?:&|&amp;)g=1(?:&|&amp;)v=[a-f0-9]{40}~', $output);
-        self::assertStringContainsString('frmPassReset', $output);
+        self::assertCount(1, (new Crawler($output))->filterXPath(
+            '//main[@id="box-login"]/form[@id="frmPassReset" and @method="post" and @action="index.php?r=userPassReset/saveRequest"'
+            . ' and @data-onsubmit="user/requestPasswordReset" and @data-action-route="userPassReset/saveRequest" and @data-pending and @data-failure]'
+        ));
         self::assertStringContainsString(self::CONFIRMATION, $output);
         self::assertMatchesRegularExpression('/<body class="sp-app password-reset-request"/', $output);
         self::assertMatchesRegularExpression('/<h1[^>]*>Reset password<\/h1>/', $output);
@@ -629,7 +642,13 @@ final class UserPassResetTest extends IntegrationTestCase
         self::assertStringContainsString('data-action-route="userPassReset/saveReset"', $output);
         self::assertStringContainsString('sp-auth-primary', $output);
         self::assertStringContainsString('href="index.php">Back to sign in</a>', $output);
-        self::assertStringContainsString('frmUserPassReset', $output);
+        $form = (new Crawler($output))->filterXPath(
+            '//main[@id="box-login"]/form[@id="frmUserPassReset" and @method="post"'
+            . ' and @data-onsubmit="user/passreset" and @data-action-route="userPassReset/saveReset"]'
+        );
+        self::assertCount(1, $form);
+        self::assertCount(1, $form->filterXPath('//input[@type="hidden" and @name="hash" and @value="abc123"]'));
+        self::assertCount(0, $form->filterXPath('//input[@type="password" and @value]'));
         self::assertStringContainsString('sp-auth-brand', $output);
         self::assertStringContainsString('syspass-stacked-primary.svg', $output);
         self::assertStringContainsString('sp-panel', $output);

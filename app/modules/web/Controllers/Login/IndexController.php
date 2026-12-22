@@ -34,7 +34,7 @@ use SP\Modules\Web\Controllers\ControllerBase;
 
 final class IndexController extends ControllerBase
 {
-    #[Action(ResponseType::PLAIN_TEXT)]
+    #[Action(ResponseType::HTML)]
     public function indexAction(): ActionResponse
     {
         if ($this->session instanceof Session && ($pending = $this->session->getPendingLogin()) !== null) {

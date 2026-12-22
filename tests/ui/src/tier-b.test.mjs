@@ -16,7 +16,7 @@ const TIER_B_INDEXES = [
   ['securityManager/index', 'securityManager.spec.ts'],
   ['configManager/index', 'configManager.spec.ts'],
   ['notification/index', 'notification.spec.ts'],
-  ['userSettingsManager/index', 'userSettingsManager.spec.ts'],
+  ['userSettingsManager/indexFragment', 'userSettingsManager.spec.ts'],
 ];
 
 function makeDetector() {

@@ -73,7 +73,7 @@ export const TIER_B_INDEX_CASES = {
   userSettingsManager: {
     spec: 'userSettingsManager.spec.ts',
     trigger: '#btnPrefs',
-    route: 'userSettingsManager/index',
+    route: 'userSettingsManager/indexFragment',
     attributes: {
       'data-action-route': 'userSettingsManager/index',
       'data-onclick': 'user/showSettings',

@@ -1,0 +1,173 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<section class="sp-cfg-section" id="general-auth" aria-labelledby="general-auth-title">
+    <h3 id="general-auth-title" class="sp-cfg-section__title">
+        <i class="material-icons sp-cfg-icon" aria-hidden="true">verified_user</i>
+        {=__('Authentication')}
+    </h3>
+    <div class="sp-cfg-group" role="group" aria-labelledby="general-auth-totp-title" id="general-auth-totp">
+        <h4 id="general-auth-totp-title" class="sp-cfg-group__title">{=__('Two-factor authentication')}</h4>
+        <div class="sp-cfg-switch">
+            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect sp-cfg-switch__control" for="totp_mandatory_enabled">
+                <input type="checkbox" id="totp_mandatory_enabled" name="totp_mandatory_enabled" class="mdl-switch__input"
+                       aria-labelledby="totp_mandatory_label" aria-describedby="totp_mandatory_guidance"
+                       {if $mandatory}checked{/if}{if !$canManagePolicy} disabled{/if}>
+            </label>
+            <div class="sp-cfg-switch__text">
+                <label class="sp-cfg-switch__label" id="totp_mandatory_label" for="totp_mandatory_enabled">{=__('Require two-factor authentication for all users')}</label>
+                <div class="sp-cfg-switch__desc" id="totp_mandatory_guidance">
+                    <p>{if !$admin}
+                        {=__('Only application administrators can change the mandatory authenticator policy.')}
+                    {elseif !$https}
+                        {=__('HTTPS is required to change the mandatory authenticator policy.')}
+                    {elseif !$enrolled && $mandatory}
+                        {=__('Activate or set up your own authenticator in User preferences → Security before changing this policy.')}
+                    {elseif !$enrolled}
+                        {=__('Set up your own authenticator in User preferences → Security before enabling this policy. Enabling signs out all active web sessions.')}
+                    {else}
+                        {=__('Require every web user to confirm a TOTP authenticator. Enabling signs out all active web sessions.')}
+                    {/if}</p>
+                </div>
+                {if $canManagePolicy}
+                    <input type="hidden" name="totp_policy_present" value="1">
+                {/if}
+            </div>
+        </div>
+    </div>
+    <div class="sp-cfg-group" role="group" aria-labelledby="general-auth-basic-title" id="general-auth-basic">
+        <h4 id="general-auth-basic-title" class="sp-cfg-group__title">{=__('HTTP Auth Basic and SSO')}</h4>
+        <div class="sp-cfg-switch">
+            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect sp-cfg-switch__control" for="authbasic_enabled">
+                <input type="checkbox" id="authbasic_enabled" name="authbasic_enabled" class="mdl-switch__input"
+                       aria-labelledby="authbasic_enabled-label" aria-describedby="authbasic_enabled-desc"
+                       {if $basic}checked{/if}>
+            </label>
+            <div class="sp-cfg-switch__text">
+                <label class="sp-cfg-switch__label" id="authbasic_enabled-label" for="authbasic_enabled">{=__('Use Auth Basic')}</label>
+                <div class="sp-cfg-switch__desc" id="authbasic_enabled-desc">
+                    <p>{=__('Use Auth Basic for authorizing accesses to the application')}</p>
+                </div>
+            </div>
+        </div>
+        <div class="sp-cfg-dependents" role="group" aria-label="{=__('Use Auth Basic')}" data-depends-on="authbasic_enabled">
+            <div class="sp-cfg-switch">
+                <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect sp-cfg-switch__control" for="authbasicautologin_enabled">
+                    <input type="checkbox" id="authbasicautologin_enabled" name="authbasicautologin_enabled" class="mdl-switch__input"
+                           aria-labelledby="authbasicautologin_enabled-label"
+                           {if $sso}checked{/if}>
+                </label>
+                <div class="sp-cfg-switch__text">
+                    <label class="sp-cfg-switch__label" id="authbasicautologin_enabled-label" for="authbasicautologin_enabled">{=__('Use Auth Basic SSO')}</label>
+                </div>
+            </div>
+            <div class="sp-cfg-row">
+                <div class="sp-cfg-label"><label for="authbasic_domain">{=__('Domain')}</label></div>
+                <div class="sp-cfg-control">
+                    <div class="sp-cfg-input sp-cfg-w-md">
+                        <div class="mdl-textfield mdl-js-textfield sp-cfg-textfield">
+                            <input id="authbasic_domain" name="authbasic_domain" type="text" class="mdl-textfield__input sp-cfg-mono"
+                                   value="{$domain}" maxlength="128" aria-describedby="authbasic_domain-help" spellcheck="false">
+                        </div>
+                    </div>
+                    <div class="sp-help">
+                        <button type="button" class="sp-help__trigger" aria-expanded="false" aria-controls="authbasic_domain-help"
+                                aria-label="{=__('Help')} – {=__('Domain')}" data-help-trigger>
+                            <i class="material-icons" aria-hidden="true">help_outline</i>
+                        </button>
+                        <div id="authbasic_domain-help" class="sp-help__popover" popover="manual" data-help-popover hidden>
+                            <p>{=__('The domain will be added to sysPass user name for checking against the Auth Basic one.')}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="sp-cfg-row sp-cfg-row--select">
+                <div class="sp-cfg-label"><label for="sso_defaultgroup">{$groupLabel}</label></div>
+                <div class="sp-cfg-control">
+                    <div class="sp-cfg-input sp-cfg-w-md">
+                        <select id="sso_defaultgroup" name="sso_defaultgroup" class="select-box sel-chosen-usergroup" aria-describedby="sso_defaultgroup-help">
+                            <option value="">{=__('Select Group')}</option>
+                            {foreach $groups as $item}
+                                <option value="{$item['id']}"{if $item['selected']} selected{/if}>{$item['name']}</option>
+                            {/foreach}
+                        </select>
+                    </div>
+                    <div class="sp-help">
+                        <button type="button" class="sp-help__trigger" aria-expanded="false" aria-controls="sso_defaultgroup-help"
+                                aria-label="{=__('Help')} – {$groupLabel}" data-help-trigger>
+                            <i class="material-icons" aria-hidden="true">help_outline</i>
+                        </button>
+                        <div id="sso_defaultgroup-help" class="sp-help__popover" popover="manual" data-help-popover hidden>
+                            <p>{=__('Sets the default users group for newly created SSO users')}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="sp-cfg-row sp-cfg-row--select">
+                <div class="sp-cfg-label"><label for="sso_defaultprofile">{$profileLabel}</label></div>
+                <div class="sp-cfg-control">
+                    <div class="sp-cfg-input sp-cfg-w-md">
+                        <select id="sso_defaultprofile" name="sso_defaultprofile" class="select-box sel-chosen-profile" aria-describedby="sso_defaultprofile-help">
+                            <option value="">{=__('Select Profile')}</option>
+                            {foreach $profiles as $item}
+                                <option value="{$item['id']}"{if $item['selected']} selected{/if}>{$item['name']}</option>
+                            {/foreach}
+                        </select>
+                    </div>
+                    <div class="sp-help">
+                        <button type="button" class="sp-help__trigger" aria-expanded="false" aria-controls="sso_defaultprofile-help"
+                                aria-label="{=__('Help')} – {$profileLabel}" data-help-trigger>
+                            <i class="material-icons" aria-hidden="true">help_outline</i>
+                        </button>
+                        <div id="sso_defaultprofile-help" class="sp-help__popover" popover="manual" data-help-popover hidden>
+                            <p>{=__('Sets the default profile for the newly created SSO users.')}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="sp-cfg-group" role="group" aria-labelledby="general-auth-tokens-title" id="general-auth-tokens">
+        <h4 id="general-auth-tokens-title" class="sp-cfg-group__title">{=__('API tokens')}</h4>
+        <div class="sp-cfg-row">
+            <div class="sp-cfg-label"><label for="auth_token_default_time">{=__('Default token lifetime')}</label></div>
+            <div class="sp-cfg-control">
+                <div class="sp-cfg-input sp-cfg-w-xs">
+                    <div class="mdl-textfield mdl-js-textfield sp-cfg-textfield">
+                        <input id="auth_token_default_time" name="auth_token_default_time" type="number" class="mdl-textfield__input"
+                               value="{$defaultDays}" min="1" aria-describedby="auth_token_default_time-help auth_token_default_time-unit">
+                    </div>
+                </div>
+                <span class="sp-cfg-unit" id="auth_token_default_time-unit">{=__('days')}</span>
+                <div class="sp-help">
+                    <button type="button" class="sp-help__trigger" aria-expanded="false" aria-controls="auth_token_default_time-help"
+                            aria-label="{=__('Help')} – {=__('Default token lifetime')}" data-help-trigger>
+                        <i class="material-icons" aria-hidden="true">help_outline</i>
+                    </button>
+                    <div id="auth_token_default_time-help" class="sp-help__popover" popover="manual" data-help-popover hidden>
+                        <p>{=__('Default lifetime in days for newly created API authorizations.')}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="sp-cfg-row">
+            <div class="sp-cfg-label"><label for="auth_token_max_time">{=__('Maximum token lifetime')}</label></div>
+            <div class="sp-cfg-control">
+                <div class="sp-cfg-input sp-cfg-w-xs">
+                    <div class="mdl-textfield mdl-js-textfield sp-cfg-textfield">
+                        <input id="auth_token_max_time" name="auth_token_max_time" type="number" class="mdl-textfield__input"
+                               value="{$maxDays}" min="1"{if !$admin} disabled{/if} aria-describedby="auth_token_max_time-help auth_token_max_time-unit">
+                    </div>
+                </div>
+                <span class="sp-cfg-unit" id="auth_token_max_time-unit">{=__('days')}</span>
+                <div class="sp-help">
+                    <button type="button" class="sp-help__trigger" aria-expanded="false" aria-controls="auth_token_max_time-help"
+                            aria-label="{=__('Help')} – {=__('Maximum token lifetime')}" data-help-trigger>
+                        <i class="material-icons" aria-hidden="true">help_outline</i>
+                    </button>
+                    <div id="auth_token_max_time-help" class="sp-help__popover" popover="manual" data-help-popover hidden>
+                        <p>{=__('Maximum lifetime in days allowed for newly created or updated API authorizations.')}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

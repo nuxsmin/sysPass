@@ -1,0 +1,526 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+<div class="sp-cfg sp-cfg--default" id="config-ldap">
+    {if !$ldapIsAvailable}
+        <div class="sp-cfg-notice sp-cfg-notice--warning" role="alert">
+            <i class="material-icons sp-cfg-icon" aria-hidden="true">warning</i>
+            <div class="sp-cfg-notice__body">
+                <p>{=__('The \'%s\' extension is unavailable', 'ldap')}</p>
+                <p>{=__('This extension is needed to connect to the LDAP server')}</p>
+            </div>
+        </div>
+    {/if}
+    <form method="post" name="frmLdap" id="frmLdap" class="form-action sp-cfg-form"
+        data-onsubmit="config/save"
+        data-action-route="configLdap/save"
+        data-hash="">
+
+        <section class="sp-cfg-section" id="ldap-config" aria-labelledby="ldap-config-title">
+            <h3 id="ldap-config-title" class="sp-cfg-section__title"><i class="material-icons sp-cfg-icon" aria-hidden="true">business</i>{=__('Configuration')}</h3>
+            <div class="sp-cfg-switch">
+                <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect sp-cfg-switch__control" for="ldap_enabled">
+                    <input type="checkbox" id="ldap_enabled" name="ldap_enabled"
+                          class="mdl-switch__input"
+                          aria-labelledby="ldap_enabled-label"
+                          aria-describedby="ldap_enabled-desc"{if $isLdapEnabled} checked{/if}>
+                </label>
+                <div class="sp-cfg-switch__text">
+                    <label class="sp-cfg-switch__label" id="ldap_enabled-label" for="ldap_enabled">{=__('Enable LDAP')}</label>
+                    <div class="sp-cfg-switch__desc" id="ldap_enabled-desc">
+                        <p>{=__('Enables authentication against an LDAP server.')}</p>
+                        <p>{=__('This method will use MySQL as fallback.')}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="sp-cfg-dependents" role="group" aria-label="{=__('Enable LDAP')}" data-depends-on="ldap_enabled">
+                <div class="sp-cfg-switch">
+                    <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect sp-cfg-switch__control" for="ldap_tls_enabled">
+                        <input type="checkbox" id="ldap_tls_enabled" name="ldap_tls_enabled"
+                              class="mdl-switch__input"
+                              aria-labelledby="ldap_tls_enabled-label"
+                              aria-describedby="ldap_tls_enabled-desc"{if $isLdapTlsEnabled} checked{/if}>
+                    </label>
+                    <div class="sp-cfg-switch__text">
+                        <label class="sp-cfg-switch__label" id="ldap_tls_enabled-label" for="ldap_tls_enabled">TLS</label>
+                        <div class="sp-cfg-switch__desc" id="ldap_tls_enabled-desc">
+                            <p>{=__('Enables the connection over TLS')}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="sp-cfg-group" role="group" aria-labelledby="ldap-connection-title" id="ldap-connection">
+                    <h4 id="ldap-connection-title" class="sp-cfg-group__title">{=__('Directory connection')}</h4>
+                    <div class="sp-cfg-row sp-cfg-row--select">
+                        <div class="sp-cfg-label"><label for="ldap_server_type">{$serverTypeLabel}</label></div>
+                        <div class="sp-cfg-control">
+                            <div class="sp-cfg-input sp-cfg-w-md">
+                                <select id="ldap_server_type" name="ldap_server_type" class="select-box sel-chosen-usergroup">
+                                    <option value="">{$serverTypeLabel}</option>
+                                    {foreach $serverTypes as $item}
+                                        <option value="{$item['id']}"{if $item['selected']} selected{/if}>{$item['name']}</option>
+                                    {/foreach}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="sp-cfg-row">
+                        <div class="sp-cfg-label"><label for="ldap_server">{=__('Server')}</label></div>
+                        <div class="sp-cfg-control">
+                            <div class="sp-cfg-input sp-cfg-w-lg">
+                                <div class="mdl-textfield mdl-js-textfield sp-cfg-textfield">
+                                    <input type="text" class="mdl-textfield__input sp-cfg-mono"
+                                          id="ldap_server"
+                                          name="ldap_server"
+                                          aria-describedby="ldap_server-help"
+                                          maxlength="128" spellcheck="false"
+                                          value="{$ldapServer}">
+                                </div>
+                            </div>
+                            <div class="sp-help">
+                                <button type="button" class="sp-help__trigger" aria-expanded="false"
+                                      aria-controls="ldap_server-help"
+                                      aria-label="{=__('Help')} – {=__('Server')}"
+                                      data-help-trigger>
+                                    <i class="material-icons" aria-hidden="true">help_outline</i>
+                                </button>
+                                <div id="ldap_server-help" class="sp-help__popover" popover="manual" data-help-popover hidden>
+                                    <p>{=__('Hostname or IP address of LDAP server.')}</p>
+                                    <p>{=__('Examples:')}</p>
+                                    <ul>
+                                        <li><code>ldap.example.org</code></li>
+                                        <li><code>ldap://ldap.example.org</code></li>
+                                        <li><code>ldaps://ldap.example.org</code></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="sp-cfg-row">
+                        <div class="sp-cfg-label"><label for="ldap_binduser">{$bindUserLabel}</label></div>
+                        <div class="sp-cfg-control">
+                            <div class="sp-cfg-input sp-cfg-w-xl">
+                                <div class="mdl-textfield mdl-js-textfield sp-cfg-textfield">
+                                    <input type="text" class="mdl-textfield__input sp-cfg-mono"
+                                          id="ldap_binduser"
+                                          name="ldap_binduser"
+                                          aria-describedby="ldap_binduser-help"
+                                          maxlength="128" spellcheck="false"
+                                          value="{$ldapBindUser}">
+                                </div>
+                            </div>
+                            <div class="sp-help">
+                                <button type="button" class="sp-help__trigger" aria-expanded="false"
+                                      aria-controls="ldap_binduser-help"
+                                      aria-label="{=__('Help')} – {$bindUserLabel}"
+                                      data-help-trigger>
+                                    <i class="material-icons" aria-hidden="true">help_outline</i>
+                                </button>
+                                <div id="ldap_binduser-help" class="sp-help__popover" popover="manual" data-help-popover hidden>
+                                    <p>{=__('User to connect to LDAP service.')}</p>
+                                    <p>{=__('Examples:')}</p>
+                                    <ul>
+                                        <li><code>cn=syspass,ou=Users,dc=syspass,o=org</code></li>
+                                        <li><code>syspass</code></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="sp-cfg-row">
+                        <div class="sp-cfg-label"><label for="ldap_bindpass">{$bindPasswordLabel}</label></div>
+                        <div class="sp-cfg-control">
+                            <div class="sp-cfg-input sp-cfg-password sp-cfg-w-md">
+                                <div class="mdl-textfield mdl-js-textfield sp-cfg-textfield">
+                                    <input type="password" class="mdl-textfield__input passwordfield__input"
+                                          id="ldap_bindpass"
+                                          name="ldap_bindpass"
+                                          aria-describedby="ldap_bindpass-help{if $hasBindPass} ldap_bindpass-hint{/if}"
+                                          maxlength="128"
+                                          autocomplete="new-password"
+                                          value="{if $hasBindPass}***{/if}">
+                                </div>
+                            </div>
+                            <div class="sp-help">
+                                <button type="button" class="sp-help__trigger" aria-expanded="false"
+                                      aria-controls="ldap_bindpass-help"
+                                      aria-label="{=__('Help')} – {$bindPasswordLabel}"
+                                      data-help-trigger>
+                                    <i class="material-icons" aria-hidden="true">help_outline</i>
+                                </button>
+                                <div id="ldap_bindpass-help" class="sp-help__popover" popover="manual" data-help-popover hidden>
+                                    <p>{=__('LDAP connection user\'s password')}</p>
+                                </div>
+                            </div>
+                            {if $hasBindPass}
+                                <p class="sp-cfg-hint" id="ldap_bindpass-hint">{=__('This isn\'t the real LDAP password. You should set the real one before checking or importing LDAP objects')}</p>
+                            {/if}
+                        </div>
+                    </div>
+                    <div class="sp-cfg-row">
+                        <div class="sp-cfg-label"><label for="ldap_base">{=__('Search base')}</label></div>
+                        <div class="sp-cfg-control">
+                            <div class="sp-cfg-input sp-cfg-w-full">
+                                <div class="mdl-textfield mdl-js-textfield sp-cfg-textfield">
+                                    <input type="text" class="mdl-textfield__input sp-cfg-mono"
+                                          id="ldap_base"
+                                          name="ldap_base"
+                                          aria-describedby="ldap_base-help"
+                                          maxlength="128" spellcheck="false"
+                                          value="{$ldapBase}">
+                                </div>
+                            </div>
+                            <div class="sp-help">
+                                <button type="button" class="sp-help__trigger" aria-expanded="false"
+                                      aria-controls="ldap_base-help"
+                                      aria-label="{=__('Help')} – {=__('Search base')}"
+                                      data-help-trigger>
+                                    <i class="material-icons" aria-hidden="true">help_outline</i>
+                                </button>
+                                <div id="ldap_base-help" class="sp-help__popover" popover="manual" data-help-popover hidden>
+                                    <p>{=__('LDAP base to perform the LDAP users search.')}</p>
+                                    <p>{=__('Examples:')}</p>
+                                    <ul>
+                                        <li><code>cn=Users,dc=example,dc=org</code></li>
+                                        <li><code>ou=AdminUsers,dc=example,o=org</code></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="sp-cfg-row">
+                        <div class="sp-cfg-label"><label for="ldap_group">{=__('Group')}</label></div>
+                        <div class="sp-cfg-control">
+                            <div class="sp-cfg-input sp-cfg-w-full">
+                                <div class="mdl-textfield mdl-js-textfield sp-cfg-textfield">
+                                    <input type="text" class="mdl-textfield__input sp-cfg-mono"
+                                          id="ldap_group"
+                                          name="ldap_group"
+                                          aria-describedby="ldap_group-help"
+                                          maxlength="128" spellcheck="false"
+                                          value="{$ldapGroup}">
+                                </div>
+                            </div>
+                            <div class="sp-help">
+                                <button type="button" class="sp-help__trigger" aria-expanded="false"
+                                      aria-controls="ldap_group-help"
+                                      aria-label="{=__('Help')} – {=__('Group')}"
+                                      data-help-trigger>
+                                    <i class="material-icons" aria-hidden="true">help_outline</i>
+                                </button>
+                                <div id="ldap_group-help" class="sp-help__popover" popover="manual" data-help-popover hidden>
+                                    <p>{=__('LDAP group which user must belong to for granting to log in.')}</p>
+                                    <p>{=__('This group needs to be placed in the LDAP search base.')}</p>
+                                    <p>{=__('Examples:')}</p>
+                                    <ul>
+                                        <li><code>cn=GRP_SPUSERS,cn=Users,dc=example,dc=org</code></li>
+                                        <li><code>GRP_SPUSERS</code></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="sp-cfg-row sp-cfg-row--select">
+                        <div class="sp-cfg-label"><label for="ldap_defaultgroup">{$defaultGroupLabel}</label></div>
+                        <div class="sp-cfg-control">
+                            <div class="sp-cfg-input sp-cfg-w-md">
+                                <select id="ldap_defaultgroup" name="ldap_defaultgroup" aria-describedby="ldap_defaultgroup-help" class="select-box sel-chosen-usergroup">
+                                    <option value="">{=__('Select Group')}</option>
+                                    {foreach $userGroups as $item}
+                                        <option value="{$item['id']}"{if $item['selected']} selected{/if}>{$item['name']}</option>
+                                    {/foreach}
+                                </select>
+                            </div>
+                            <div class="sp-help">
+                                <button type="button" class="sp-help__trigger" aria-expanded="false"
+                                      aria-controls="ldap_defaultgroup-help"
+                                      aria-label="{=__('Help')} – {$defaultGroupLabel}"
+                                      data-help-trigger>
+                                    <i class="material-icons" aria-hidden="true">help_outline</i>
+                                </button>
+                                <div id="ldap_defaultgroup-help" class="sp-help__popover" popover="manual" data-help-popover hidden>
+                                    <p>{=__('Sets the default users group for newly created LDAP users')}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="sp-cfg-row sp-cfg-row--select">
+                        <div class="sp-cfg-label"><label for="ldap_defaultprofile">{$defaultProfileLabel}</label></div>
+                        <div class="sp-cfg-control">
+                            <div class="sp-cfg-input sp-cfg-w-md">
+                                <select id="ldap_defaultprofile" name="ldap_defaultprofile" aria-describedby="ldap_defaultprofile-help" class="select-box sel-chosen-profile">
+                                    <option value="">{=__('Select Profile')}</option>
+                                    {foreach $userProfiles as $item}
+                                        <option value="{$item['id']}"{if $item['selected']} selected{/if}>{$item['name']}</option>
+                                    {/foreach}
+                                </select>
+                            </div>
+                            <div class="sp-help">
+                                <button type="button" class="sp-help__trigger" aria-expanded="false"
+                                      aria-controls="ldap_defaultprofile-help"
+                                      aria-label="{=__('Help')} – {$defaultProfileLabel}"
+                                      data-help-trigger>
+                                    <i class="material-icons" aria-hidden="true">help_outline</i>
+                                </button>
+                                <div id="ldap_defaultprofile-help" class="sp-help__popover" popover="manual" data-help-popover hidden>
+                                    <p>{=__('Sets the default profile for the newly created LDAP users.')}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="sp-cfg-group" role="group" aria-labelledby="ldap-advanced-title" id="ldap-advanced">
+                    <h4 id="ldap-advanced-title" class="sp-cfg-group__title">{$advancedSettingsLabel}</h4>
+                    <div class="sp-cfg-row">
+                        <div class="sp-cfg-label"><label for="ldap_filter_user_object">{$userFilterLabel}</label></div>
+                        <div class="sp-cfg-control">
+                            <div class="sp-cfg-input sp-cfg-w-full">
+                                <div class="mdl-textfield mdl-js-textfield sp-cfg-textfield">
+                                    <input type="text" class="mdl-textfield__input sp-cfg-mono"
+                                          id="ldap_filter_user_object"
+                                          name="ldap_filter_user_object"
+                                          aria-describedby="ldap_filter_user_object-help" spellcheck="false"
+                                          value="{$ldapFilterUserObject}">
+                                </div>
+                            </div>
+                            <div class="sp-help">
+                                <button type="button" class="sp-help__trigger" aria-expanded="false"
+                                      aria-controls="ldap_filter_user_object-help"
+                                      aria-label="{=__('Help')} – {$userFilterLabel}"
+                                      data-help-trigger>
+                                    <i class="material-icons" aria-hidden="true">help_outline</i>
+                                </button>
+                                <div id="ldap_filter_user_object-help" class="sp-help__popover" popover="manual" data-help-popover hidden>
+                                    <p>{=__('LDAP filter for user objects lookup.')}</p>
+                                    <p>{=__('Examples:')}</p>
+                                    <ul>
+                                        <li><code>(|(objectClass=inetOrgPerson)(objectClass=person)(objectClass=simpleSecurityObject))</code></li>
+                                        <li><code>(objectClass=inetOrgPerson)</code></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="sp-cfg-row">
+                        <div class="sp-cfg-label"><label for="ldap_filter_group_object">{$groupFilterLabel}</label></div>
+                        <div class="sp-cfg-control">
+                            <div class="sp-cfg-input sp-cfg-w-full">
+                                <div class="mdl-textfield mdl-js-textfield sp-cfg-textfield">
+                                    <input type="text" class="mdl-textfield__input sp-cfg-mono"
+                                          id="ldap_filter_group_object"
+                                          name="ldap_filter_group_object"
+                                          aria-describedby="ldap_filter_group_object-help" spellcheck="false"
+                                          value="{$ldapFilterGroupObject}">
+                                </div>
+                            </div>
+                            <div class="sp-help">
+                                <button type="button" class="sp-help__trigger" aria-expanded="false"
+                                      aria-controls="ldap_filter_group_object-help"
+                                      aria-label="{=__('Help')} – {$groupFilterLabel}"
+                                      data-help-trigger>
+                                    <i class="material-icons" aria-hidden="true">help_outline</i>
+                                </button>
+                                <div id="ldap_filter_group_object-help" class="sp-help__popover" popover="manual" data-help-popover hidden>
+                                    <p>{=__('LDAP filter for group objects lookup.')}</p>
+                                    <p>{=__('Examples:')}</p>
+                                    <ul>
+                                        <li><code>(|(objectClass=groupOfNames)(objectClass=groupOfUniqueNames)(objectClass=group))</code></li>
+                                        <li><code>(objectClass=groupOfNames)</code></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="sp-cfg-row sp-cfg-row--select sp-cfg-row--multi">
+                        <div class="sp-cfg-label"><label for="ldap_filter_user_attributes">{$userAttributesLabel}</label></div>
+                        <div class="sp-cfg-control">
+                            <div class="sp-cfg-input sp-cfg-w-xl">
+                                <select id="ldap_filter_user_attributes" name="ldap_filter_user_attributes[]"
+                                      aria-describedby="ldap_filter_user_attributes-help" multiple="multiple"
+                                      data-create="true"
+                                      class="select-box sp-selectize-multi">
+                                    {foreach $userAttributes as $item}
+                                        <option value="{$item['name']}"{if $item['selected']} selected{/if}>{$item['name']}</option>
+                                    {/foreach}
+                                </select>
+                            </div>
+                            <div class="sp-help">
+                                <button type="button" class="sp-help__trigger" aria-expanded="false"
+                                      aria-controls="ldap_filter_user_attributes-help"
+                                      aria-label="{=__('Help')} – {$userAttributesLabel}"
+                                      data-help-trigger>
+                                    <i class="material-icons" aria-hidden="true">help_outline</i>
+                                </button>
+                                <div id="ldap_filter_user_attributes-help" class="sp-help__popover" popover="manual" data-help-popover hidden>
+                                    <p>{=__('LDAP attributes to lookup the user login. Each attribute will be chained in an OR filter.')}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="sp-cfg-row sp-cfg-row--select sp-cfg-row--multi">
+                        <div class="sp-cfg-label"><label for="ldap_filter_group_attributes">{$groupAttributesLabel}</label></div>
+                        <div class="sp-cfg-control">
+                            <div class="sp-cfg-input sp-cfg-w-xl">
+                                <select id="ldap_filter_group_attributes" name="ldap_filter_group_attributes[]"
+                                      aria-describedby="ldap_filter_group_attributes-help" multiple="multiple"
+                                      data-create="true"
+                                      class="select-box sp-selectize-multi">
+                                    {foreach $groupAttributes as $item}
+                                        <option value="{$item['name']}"{if $item['selected']} selected{/if}>{$item['name']}</option>
+                                    {/foreach}
+                                </select>
+                            </div>
+                            <div class="sp-help">
+                                <button type="button" class="sp-help__trigger" aria-expanded="false"
+                                      aria-controls="ldap_filter_group_attributes-help"
+                                      aria-label="{=__('Help')} – {$groupAttributesLabel}"
+                                      data-help-trigger>
+                                    <i class="material-icons" aria-hidden="true">help_outline</i>
+                                </button>
+                                <div id="ldap_filter_group_attributes-help" class="sp-help__popover" popover="manual" data-help-popover hidden>
+                                    <p>{=__('LDAP attributes to lookup the group name. Each attribute will be chained in an OR filter.')}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sp-cfg-actions" role="group" aria-label="{=__('LDAP configuration actions')}">
+                <button type="submit" class="mdl-button mdl-js-button sp-cfg-btn sp-btn-primary" form="frmLdap">
+                    <span class="sp-cfg-btn__label">{=__('Save settings')}</span>
+                </button>
+                <button type="button" class="mdl-button mdl-js-button sp-cfg-btn sp-btn-secondary btn-action"
+                      data-onclick="ldap/check"
+                      data-action-route="configLdap/check"
+                      data-src="#frmLdap">
+                    <span class="sp-cfg-btn__label">{=__('Test connection')}</span>
+                </button>
+                <p class="sp-cfg-actions__note">{=__('Test connection checks the last saved LDAP configuration.')}</p>
+            </div>
+        </section>
+
+        <section class="sp-cfg-section" id="ldap-import" aria-labelledby="ldap-import-title">
+            <h3 id="ldap-import-title" class="sp-cfg-section__title"><i class="material-icons sp-cfg-icon" aria-hidden="true">import_export</i>{=__('Import')}</h3>
+            <p class="sp-cfg-section__intro">{=__('Preview matching directory objects or import users and groups using the connection settings above.')}</p>
+            <div class="sp-cfg-row sp-cfg-row--select">
+                <div class="sp-cfg-label"><label for="ldap_login_attribute">{$loginAttributeLabel}</label></div>
+                <div class="sp-cfg-control">
+                    <div class="sp-cfg-input sp-cfg-w-md">
+                        <select id="ldap_login_attribute" name="ldap_login_attribute" required aria-describedby="ldap_login_attribute-help" class="select-box">
+                            <option value="samaccountname" selected>sAMAccountName</option>
+                            <option value="userprincipalname">userPrincipalName</option>
+                            <option value="uid">uid</option>
+                            <option value="login">login</option>
+                        </select>
+                    </div>
+                    <div class="sp-help">
+                        <button type="button" class="sp-help__trigger" aria-expanded="false"
+                              aria-controls="ldap_login_attribute-help"
+                              aria-label="{=__('Help')} – {$loginAttributeLabel}"
+                              data-help-trigger>
+                            <i class="material-icons" aria-hidden="true">help_outline</i>
+                        </button>
+                        <div id="ldap_login_attribute-help" class="sp-help__popover" popover="manual" data-help-popover hidden>
+                            <p>{=__('Defines the attribute for the user\'s login when importing.')}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="sp-cfg-row sp-cfg-row--select">
+                <div class="sp-cfg-label"><label for="ldap_username_attribute">{$nameAttributeLabel}</label></div>
+                <div class="sp-cfg-control">
+                    <div class="sp-cfg-input sp-cfg-w-md">
+                        <select id="ldap_username_attribute" name="ldap_username_attribute" required aria-describedby="ldap_username_attribute-help" class="select-box">
+                            <option value="displayname" selected>displayName</option>
+                            <option value="fullname">fullName</option>
+                            <option value="cn">cn</option>
+                            <option value="name">name</option>
+                        </select>
+                    </div>
+                    <div class="sp-help">
+                        <button type="button" class="sp-help__trigger" aria-expanded="false"
+                              aria-controls="ldap_username_attribute-help"
+                              aria-label="{=__('Help')} – {$nameAttributeLabel}"
+                              data-help-trigger>
+                            <i class="material-icons" aria-hidden="true">help_outline</i>
+                        </button>
+                        <div id="ldap_username_attribute-help" class="sp-help__popover" popover="manual" data-help-popover hidden>
+                            <p>{=__('Defines the attribute for the user\'s name when importing.')}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="sp-cfg-switch">
+                <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect sp-cfg-switch__control" for="ldap_import_groups">
+                    <input type="checkbox" id="ldap_import_groups" name="ldap_import_groups" class="mdl-switch__input" aria-labelledby="ldap_import_groups-label">
+                </label>
+                <div class="sp-cfg-switch__text">
+                    <label class="sp-cfg-switch__label" id="ldap_import_groups-label" for="ldap_import_groups">{$importGroupsLabel}</label>
+                </div>
+            </div>
+            <div class="sp-cfg-dependents" role="group" aria-label="{$importGroupsLabel}" data-depends-on="ldap_import_groups">
+                <div class="sp-cfg-row sp-cfg-row--select">
+                    <div class="sp-cfg-label"><label for="ldap_groupname_attribute">{$groupNameAttributeLabel}</label></div>
+                    <div class="sp-cfg-control">
+                        <div class="sp-cfg-input sp-cfg-w-md">
+                            <select id="ldap_groupname_attribute" name="ldap_groupname_attribute" required aria-describedby="ldap_groupname_attribute-help" class="select-box">
+                                <option value="cn">cn</option>
+                                <option value="name">name</option>
+                            </select>
+                        </div>
+                        <div class="sp-help">
+                            <button type="button" class="sp-help__trigger" aria-expanded="false"
+                                  aria-controls="ldap_groupname_attribute-help"
+                                  aria-label="{=__('Help')} – {$groupNameAttributeLabel}"
+                                  data-help-trigger>
+                                <i class="material-icons" aria-hidden="true">help_outline</i>
+                            </button>
+                            <div id="ldap_groupname_attribute-help" class="sp-help__popover" popover="manual" data-help-popover hidden>
+                                <p>{=__('Defines the attribute for the user group name when importing.')}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="sp-cfg-row">
+                <div class="sp-cfg-label"><label for="ldap_import_filter">{=__('Filter')}</label></div>
+                <div class="sp-cfg-control">
+                    <div class="sp-cfg-input sp-cfg-w-full">
+                        <div class="mdl-textfield mdl-js-textfield sp-cfg-textfield">
+                            <input type="text" class="mdl-textfield__input sp-cfg-mono"
+                                  id="ldap_import_filter"
+                                  name="ldap_import_filter"
+                                  aria-describedby="ldap_import_filter-help" spellcheck="false"
+                                  value="">
+                        </div>
+                    </div>
+                    <div class="sp-help">
+                        <button type="button" class="sp-help__trigger" aria-expanded="false"
+                              aria-controls="ldap_import_filter-help"
+                              aria-label="{=__('Help')} – {=__('Filter')}"
+                              data-help-trigger>
+                            <i class="material-icons" aria-hidden="true">help_outline</i>
+                        </button>
+                        <div id="ldap_import_filter-help" class="sp-help__popover" popover="manual" data-help-popover hidden>
+                            <p>{=__('Filter for importing LDAP users or groups.')}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sp-cfg-actions" role="group" aria-label="{=__('Directory import actions')}">
+                <button type="button" class="mdl-button mdl-js-button sp-cfg-btn sp-btn-primary btn-action"
+                      data-onclick="ldap/import"
+                      data-action-route="configLdap/import"
+                      data-src="#frmLdap">
+                    <span class="sp-cfg-btn__label">{=__('Import directory users')}</span>
+                </button>
+                <button type="button" class="mdl-button mdl-js-button sp-cfg-btn sp-btn-secondary btn-action"
+                      data-onclick="ldap/check"
+                      data-action-route="configLdap/checkImport"
+                      data-src="#frmLdap">
+                    <span class="sp-cfg-btn__label">{=__('Preview objects')}</span>
+                </button>
+            </div>
+        </section>
+    </form>
+    {$backAction}
+</div>

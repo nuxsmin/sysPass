@@ -174,7 +174,9 @@ test('account create submits through the JS form and persists the account', asyn
     const accountId = envelope.itemId;
     const nextRoute = envelope.nextAction;
 
-    await tracker.waitForActions([nextRoute], submitSince, Date.now() + 15_000);
+    await tracker.waitForActions([nextRoute + 'Fragment'], submitSince, Date.now() + 15_000);
+    await expect(page.locator('#content > [data-sp-mounted="account-edit"] #frmAccount'))
+      .toHaveAttribute('data-item-id', String(accountId));
     await tracker.waitForQuiet(submitSince);
 
     await expect(page.locator('#client_id')).toHaveValue(String(FIXTURE.ids.clients.primary));
@@ -207,7 +209,7 @@ test('account create submits through the JS form and persists the account', asyn
     );
     await page.locator('.item-actions button[type="submit"][form="frmAccount"]').first().click();
     expect((await (await updateResponse).json()).status).toBe('OK');
-    await tracker.waitForActions(['account/view'], updateSince, Date.now() + 15_000);
+    await tracker.waitForActions(['account/viewFragment'], updateSince, Date.now() + 15_000);
     await tracker.waitForQuiet(updateSince);
     await expect(page.locator('#client_id + .selectize-control .item')).toBeVisible();
     await expect(page.locator('#client_id + .selectize-control .item')).toHaveText(FIXTURE.names.secondClient);
@@ -232,7 +234,7 @@ test('account create submits through the JS form and persists the account', asyn
     );
     await page.locator('.item-actions button[type="submit"][form="frmAccount"]').first().click();
     expect((await (await privateResponse).json()).status).toBe('OK');
-    await tracker.waitForActions(['account/view'], privateSince, Date.now() + 15_000);
+    await tracker.waitForActions(['account/viewFragment'], privateSince, Date.now() + 15_000);
     await tracker.waitForQuiet(privateSince);
     await expect(page.locator('#private_enabled')).toBeChecked();
     await expect(page.locator('#private_enabled')).toBeDisabled();

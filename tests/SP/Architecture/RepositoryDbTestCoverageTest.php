@@ -115,7 +115,6 @@ final class RepositoryDbTestCoverageTest extends TestCase
             'update',
         ],
         'CustomFieldDefinition' => [
-            'create',
             'delete',
             'deleteByIdBatch',
             'getAll',

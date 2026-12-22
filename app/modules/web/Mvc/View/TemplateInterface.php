@@ -6,7 +6,7 @@ declare(strict_types=1);
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -26,104 +26,35 @@ declare(strict_types=1);
 
 namespace SP\Modules\Web\Mvc\View;
 
-/**
- * Interface TemplateInterface
- */
+use Latte\Runtime\Html;
+
+/** Presenter operations for composing a Latte view. */
 interface TemplateInterface
 {
-    /**
-     * Add a new content template
-     *
-     * @param string $name Template file name
-     * @param string|null $base Template base directory
-     */
     public function addContentTemplate(string $name, ?string $base = null): void;
 
-    /**
-     * Removes a template from the stack
-     */
     public function remove(string $name): void;
 
-    /**
-     * Add a new template
-     *
-     * @param string $name Template file name
-     * @param string|null $base Template base directory
-     */
     public function addTemplate(string $name, ?string $base = null): void;
 
-    /**
-     * Add a new partial template
-     *
-     * @param string $name Template file name
-     */
-    public function includePartial(string $name): string;
-
-    /**
-     * Include a new template without adding to the templates list
-     *
-     * @param string $name Template file name
-     * @param string|null $base Template base directory
-     */
-    public function includeTemplate(string $name, ?string $base = null): string;
-
-    /**
-     * Render the current templates. The output is buffered and then the content is returned
-     *
-     * @return string the templates content
-     */
     public function render(): string;
 
-    /**
-     * Append the value to an existing array variable
-     *
-     * @param string $name
-     * @param mixed $value
-     */
+    /** Keep nested output typed until the containing template renders it. */
+    public function renderMarkup(): Html;
+
     public function append(string $name, mixed $value): void;
 
-    /**
-     * Reset all the added templates
-     */
     public function reset(): void;
 
-    public function getBase(): string;
-
-
-    public function getContentTemplates(): array;
-
-    /**
-     * Assigns the current templates to contentTemplates
-     */
+    /** Move the current selection into the Page layout's content slot. */
     public function upgrade(): void;
 
-    /**
-     * Create a template var.
-     *
-     * @param string $name variable name
-     * @param mixed $value variable value
-     */
     public function assign(string $name, mixed $value): void;
 
-    /**
-     * @param string $name
-     * @return void
-     */
+    /** Whether the current item dialog was requested in view mode. */
+    public function isView(): bool;
+
     public function setLayout(string $name): void;
 
-    /**
-     * Add a new partial template
-     *
-     * @param string $name Template file name
-     */
     public function addPartial(string $name): void;
-
-    /**
-     * Create a template var with a scope. It will preffix the variable name with the scope set.
-     *
-     * @param string $name variable name
-     * @param mixed $value variable value
-     * @param string $scope variable scope
-     */
-    public function assignWithScope(string $name, mixed $value, string $scope): void;
 }

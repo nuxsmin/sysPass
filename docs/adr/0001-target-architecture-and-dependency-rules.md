@@ -1,3 +1,5 @@
+<!-- Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org -->
+
 # 0001 - Target architecture and dependency rules
 
 Status: Accepted (2026-10-31)
@@ -7,7 +9,7 @@ Issue: #2021 (tracking #1976)
 
 sysPass started as a layered application in which `lib/` mixed domain logic, infrastructure adapters and presentation code, while `app/modules/{web,api,cli}` reached into concrete services and global helpers. The migration described in `.kilo/plans/hexagonal-migration.md` turned `lib/` into the core and the modules into driving adapters, and `tests/SP/Architecture/LayerDependencyTest.php` now enforces the result as a hard rule rather than a shrinking allowlist.
 
-This ADR records the target architecture as it stands after the migration: the layers, what each layer may depend on, and the rules the architecture test enforces. The original plan section 1.2 listed six rules against the pre-migration baseline; this ADR keeps their intent and splits them into eight enforceable rules that map one-to-one to `LayerRules::RULES`, plus the container wiring invariant that no static rule can express.
+This ADR records the layers, their dependencies and the rules enforced by `LayerRules::RULES` and the container wiring test. ADR-0011 extends rule 3 to cover direct markup calls (#2091).
 
 ## Decision
 
@@ -21,9 +23,9 @@ This ADR records the target architecture as it stands after the migration: the l
 | **Infrastructure** `SP\Infrastructure\` (`lib/SP/Infrastructure`) | Driven adapters: repositories, database, filesystem, LDAP, SMTP, crypto implementations; implements Domain ports | Domain (ports, models, DTOs, exceptions), vendor libraries | Core, Modules, Util |
 | **Core** `SP\Core\` (`lib/SP/Core`) | Composition root and framework glue: bootstrap, DI definitions, session and context implementations, event dispatcher adapter, logging adapter | Domain, Infrastructure (composition root only), vendor libraries | Modules, except the documented controller-resolution convention |
 | **Modules** `SP\Modules\{Web,Api,Cli}\` (`app/modules`) | Driving adapters: HTTP, JSON-RPC and CLI request mapping, response mapping, view and theme rendering, presentation helpers | Domain ports, models, DTOs, use cases, domain exceptions; Core bootstrap contracts | Infrastructure outside their own bootstrap files, concrete Domain services (including static calls), presentation globals in Domain code |
-| **Presentation** `SP\Modules\Web\{Mvc,Html}\` (`app/modules/web`) | Templates, DataGrid, icons, select items and view helpers | Domain ports and models; module code | Domain concrete services, Infrastructure |
+| **Presentation** `SP\Modules\Web\{Mvc,Html}\` (`app/modules/web`) **(superseded for template files by [ADR-0011](0011-keep-server-side-rendering-with-an-auto-escaping-renderer.md))** | PHP classes for rendering, DataGrid, icons, select items and view helpers | Domain ports and models; module code | Domain concrete services, Infrastructure |
 
-> Superseded for template files by ADR-0011: templates depend on nothing and receive a View Model. The row above still governs the PHP classes of the Presentation layer (helpers, components, DataGrid).
+Latte templates (`.latte`) receive only their View Model. They have no direct dependencies on Domain ports, models or module services. The Latte sandbox restricts which operations templates can use, including calls to translation functions such as `__()`.
 
 ### Hard rules
 
@@ -32,6 +34,7 @@ The first six rules are enforced by `tests/SP/Architecture/LayerDependencyTest.p
 1. **Domain imports only Domain.** No `SP\Infrastructure`, `SP\Core`, `SP\Modules` or `SP\Util` import may appear in `lib/SP/Domain`. Rule key: `domain-only`.
 2. **Domain does not use the service locator.** No Domain file references `SP\Core\Application`. Rule key: `domain-application`.
 3. **Domain does not produce presentation.** Domain code throws exceptions with stable codes and untranslated message keys; it never calls `__()` or `processException()`. `__u()` is allowed because it is the gettext extraction marker and returns the untranslated key. Rule key: `domain-presentation-calls`.
+   The `domain-markup-calls` rule checks direct PHP markup calls throughout Domain, including its helpers. Templates escape plain text and render line breaks. The shared `SP\LegacyTextCodec` preserves existing input encoding, LDAP storage and tag removal for URLs and event text. Its strings still require output escaping. The `domain-rendered-markup` rule excludes Latte markup types from Domain. The `markup-producers` rule in `LayerRules` checks direct construction and keeps the email anchor exceptions separate from Web producers (#2094).
 4. **Infrastructure imports only Domain and vendor code.** No `SP\Core`, `SP\Modules` or `SP\Util` import may appear in `lib/SP/Infrastructure`. Rule key: `infrastructure-only`.
 5. **Modules are driving adapters.** Modules import Domain ports, models, DTOs, use cases and exceptions. They must not import Infrastructure outside their `module.php` bootstrap file, must not import concrete Domain `Services` classes, and must not call statics on them; exception types are the only allowed `Services` import. Rule keys: `modules-infrastructure`, `modules-concrete-services`.
 6. **The core never references the interface layer.** `lib/` must not reference `SP\Modules` except in the composition root `lib/SP/Core/Definitions/`. Rule key: `lib-modules`.

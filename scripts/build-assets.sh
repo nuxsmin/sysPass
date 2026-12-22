@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 # Usage: scripts/build-assets.sh
 # Rebuilds the minified front-end assets and source maps from tracked sources.
 
@@ -86,6 +87,8 @@ compile_scss
 minify_css_dir "$THEME_CSS"
 minify_js_dir "$THEME_JS"
 minify_js_dir "$PUBLIC_JS"
+"$ESBUILD_BIN" "$PUBLIC_JS/views/index.mjs" --bundle --format=iife --minify \
+  --target=chrome93,edge93,firefox92,safari15.4 --outfile="$PUBLIC_JS/view-binders.min.js"
 minify_js_dir "$VENDOR_JS"
 minify_css_dir "$VENDOR_CSS"
 minify_css "$THEME_CSS/fonts.css" "$PUBLIC_CSS/fonts.min.css"

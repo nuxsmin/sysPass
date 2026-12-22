@@ -1,0 +1,19 @@
+{* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org *}
+{if $errors}
+    <ul class="errors round">
+        {foreach $errors as $error}
+            <li class="msg-{$error['kind']}">
+                {if $error['kind'] !== 'ok'}
+                    <i class="material-icons {$error['class']}">{$error['icon']}</i>
+                {/if}
+                <strong>{$error['description']}</strong>
+                {if $error['hint']}
+                    {if $error['kind'] === 'ok'}
+                        <i class="material-icons {$error['class']}">{$error['icon']}</i>
+                    {/if}
+                    <p class="hint">{$error['hint']}</p>
+                {/if}
+            </li>
+        {/foreach}
+    </ul>
+{/if}
