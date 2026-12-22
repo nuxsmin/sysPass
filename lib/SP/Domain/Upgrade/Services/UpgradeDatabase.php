@@ -54,6 +54,8 @@ use function SP\__u;
 #[UpgradeVersion(UpgradeDatabase::TOTP_WEB_SCHEMA_VERSION)]
 #[UpgradeVersion(UpgradeDatabase::TOTP_WEB_SESSION_SCHEMA_VERSION)]
 #[UpgradeVersion(UpgradeDatabase::TOTP_POLICY_SCHEMA_VERSION)]
+#[UpgradeVersion(UpgradeDatabase::NOTIFICATION_READ_SCHEMA_VERSION)]
+#[UpgradeVersion(UpgradeDatabase::NOTIFICATION_REMOVAL_SCHEMA_VERSION)]
 final class UpgradeDatabase extends Service implements UpgradeHandlerService
 {
     public const TOTP_SCHEMA_VERSION = '400.26112701';
@@ -61,6 +63,8 @@ final class UpgradeDatabase extends Service implements UpgradeHandlerService
     public const TOTP_WEB_SCHEMA_VERSION = '400.26112801';
     public const TOTP_WEB_SESSION_SCHEMA_VERSION = '400.26112802';
     public const TOTP_POLICY_SCHEMA_VERSION = '400.26120201';
+    public const NOTIFICATION_READ_SCHEMA_VERSION = '400.26122101';
+    public const NOTIFICATION_REMOVAL_SCHEMA_VERSION = '400.26122201';
 
     public function __construct(
         ConfigFileService $config,

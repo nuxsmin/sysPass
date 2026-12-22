@@ -283,6 +283,7 @@ final readonly class Acl implements AclActionsInterface, AclInterface
             case self::NOTIFICATION:
             case self::NOTIFICATION_VIEW:
             case self::NOTIFICATION_SEARCH:
+            case self::NOTIFICATION_DISMISS:
             case self::NOTIFICATION_CHECK:
                 return true;
         }

@@ -41,6 +41,10 @@
             </tr>
             {if $isView}
                 <tr>
+                    <td class="descField">{=__('Status')}</td>
+                    <td class="valField">{=$checked ? __('Read') : __('Unread')}</td>
+                </tr>
+                <tr>
                     <td class="descField"><label for="notification_date">{=__('Date')}</label></td>
                     <td class="valField">
                         <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
@@ -143,11 +147,13 @@
                                                class="mdl-switch__input mdl-color-text--indigo-400"
                                                name="notification_checkout"
                                                aria-label="{=__('Read')}"
-                                            {if $checked}checked{/if}>
+                                               aria-describedby="desc-notification_checkout"
+                                            {if $checked}checked disabled{/if}>
                                     </label>
                                 </div>
                                 <span class="mdl-list__item-primary-content">
                                     <span>{=__('Read')}</span>
+                                    <span id="desc-notification_checkout" class="mdl-list__item-sub-title">{=__('Mark as read for yourself only if you are a recipient.')}</span>
                                 </span>
                             </li>
                         </ul>

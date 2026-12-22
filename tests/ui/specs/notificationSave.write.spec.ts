@@ -1,3 +1,5 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+
 import type { Page, Request as PlaywrightRequest } from '@playwright/test';
 
 import { FIXTURE } from '../src/fixture';
@@ -48,9 +50,12 @@ async function deleteNotificationById(
   security: SecurityTokens,
   id: string,
 ): Promise<void> {
-  await page.request.get(
-    `/index.php?r=notification/delete/${id}&sk=${encodeURIComponent(security.sk)}&isAjax=1`,
-  );
+  const response = await page.request.post(`/index.php?r=notification/delete/${id}`, {
+    headers: { 'X-CSRF': security.csrf },
+    form: { sk: security.sk, isAjax: '1' },
+  });
+  expect(response.status()).toBe(200);
+  expect((await response.json()).status).toBe('OK');
 }
 
 async function readNotificationSearch(page: Page, security: SecurityTokens): Promise<string> {

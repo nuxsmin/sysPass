@@ -1457,6 +1457,8 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
     {
         $pdo = $this->isolatedDatabase();
         $pdo->exec('CREATE TABLE User (id SMALLINT UNSIGNED PRIMARY KEY) ENGINE=InnoDB');
+        $pdo->exec('CREATE TABLE Notification (id INT UNSIGNED PRIMARY KEY, userId SMALLINT UNSIGNED,
+            checked TINYINT, sticky TINYINT, onlyAdmin TINYINT) ENGINE=InnoDB');
         $pdo->exec('CREATE TABLE CustomFieldDefinition (id INT PRIMARY KEY) ENGINE=InnoDB');
         $pdo->exec('CREATE TABLE CustomFieldData (id INT PRIMARY KEY, moduleId INT NOT NULL, itemId INT NOT NULL,
             definitionId INT NOT NULL, CONSTRAINT fk_CustomFieldData_definitionId FOREIGN KEY (definitionId)
@@ -1514,8 +1516,20 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
         $this->assertRejected(static fn() => $upgrade->upgrade('320.0', $config), 'Incompatible TOTP policy table');
         self::assertSame(UpgradeDatabase::TOTP_WEB_SESSION_SCHEMA_VERSION, $config->getDatabaseVersion());
         $pdo->exec('DROP TABLE TotpPolicy');
+        $pdo->exec('INSERT INTO Notification VALUES
+            (1, 1, 1, 0, 0), (2, NULL, 1, 1, 0), (3, NULL, 1, 0, 1), (4, 1, 0, 0, 0),
+            (5, 1, 1, 1, 0), (6, 1, 1, 0, 1)');
         $upgrade->upgrade('320.0', $config);
-        self::assertSame(UpgradeDatabase::TOTP_POLICY_SCHEMA_VERSION, $config->getDatabaseVersion());
+        self::assertSame(UpgradeDatabase::NOTIFICATION_REMOVAL_SCHEMA_VERSION, $config->getDatabaseVersion());
+        // Simulate retry after DDL and data committed but before the version was saved.
+        $config->setDatabaseVersion(UpgradeDatabase::TOTP_POLICY_SCHEMA_VERSION);
+        $schemaUpgrade->apply(UpgradeDatabase::NOTIFICATION_READ_SCHEMA_VERSION, $config);
+        $pdo->exec('INSERT INTO NotificationDismissal (notificationId, recipientId) VALUES (1, 1)');
+        $pdo->exec('INSERT INTO NotificationRemoval (notificationId, removedBy) VALUES (2, 1)');
+        $schemaUpgrade->apply(UpgradeDatabase::NOTIFICATION_REMOVAL_SCHEMA_VERSION, $config);
+        self::assertSame(1, $pdo->query('SELECT recipientId FROM NotificationDismissal')->fetchColumn());
+        self::assertSame(1, $pdo->query('SELECT removedBy FROM NotificationRemoval')->fetchColumn());
+        self::assertSame([[1, 1]], $pdo->query('SELECT notificationId, recipientId FROM NotificationRead')->fetchAll(PDO::FETCH_NUM));
         self::assertSame(Version::getVersionStringNormalized(), $config->getAppVersion());
         $schema->assertValid();
         $schema->assertRecoveryValid();

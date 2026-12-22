@@ -28,6 +28,7 @@ namespace SP\Domain\Notification\Ports;
 use SP\Domain\Common\Services\ServiceException;
 use SP\Domain\Core\Dtos\ItemSearchDto;
 use SP\Domain\Core\Exceptions\ConstraintException;
+use SP\Domain\Core\Exceptions\DatabaseException;
 use SP\Domain\Core\Exceptions\QueryException;
 use SP\Domain\Notification\Models\Notification as NotificationModel;
 use SP\Domain\Core\Exceptions\NoSuchItemException;
@@ -66,44 +67,20 @@ interface NotificationService
     public function getByIdBatch(array $ids): array;
 
     /**
-     * Deletes an item preserving the sticky ones
-     *
      * @throws ConstraintException
+     * @throws DatabaseException
      * @throws QueryException
-     * @throws NoSuchItemException
+     * @throws ServiceException If the request no longer holds the required write lock.
      */
-    public function delete(int $id): NotificationService;
+    public function dismiss(int $id): bool;
 
     /**
-     * Deletes an item
-     *
      * @throws ConstraintException
+     * @throws DatabaseException
      * @throws QueryException
-     * @throws NoSuchItemException
+     * @throws ServiceException If the request no longer holds the required write lock.
      */
-    public function deleteAdmin(int $id): NotificationService;
-
-    /**
-     * Deletes an item
-     *
-     * @param int[] $ids
-     *
-     * @throws ConstraintException
-     * @throws QueryException
-     * @throws ServiceException
-     */
-    public function deleteAdminBatch(array $ids): int;
-
-    /**
-     * Deletes all the items for given ids
-     *
-     * @param int[] $ids
-     *
-     * @throws ConstraintException
-     * @throws QueryException
-     * @throws ServiceException
-     */
-    public function deleteByIdBatch(array $ids): int;
+    public function remove(int $id): bool;
 
     /**
      * Returns the item for given id

@@ -25,6 +25,10 @@
                             <i class="material-icons {$icon['class']}"
                                {if $preset}role="img" aria-label="{$icon['title']}"{/if} title="{$icon['title']}">{$icon['icon']}</i>
                         {/foreach}
+                        {if $row['checked'] !== null}
+                            <span>{=$row['checked'] ? __('Read') : __('Unread')}</span>
+                            {if $row['sticky']}<span>{=__('Cannot be dismissed')}</span>{/if}
+                        {/if}
                     </td>
                 {/if}
                 {if $statusColumn}
@@ -42,6 +46,7 @@
                                     class="btn-action sp-row-action{if $action['destructive']} sp-row-action--destructive{/if}"
                                     aria-label="{$action['label']}" data-item-id="{$row['id']}"
                                     data-onclick="{$action['click']}" data-action-route="{$action['route']}"
+                                    {if $action['confirm'] !== null}data-confirm="{$action['confirm']}"{/if}
                                     {if $action['method'] !== null}data-action-method="{$action['method']}"{/if}
                                     {if $action['next'] !== null}data-action-next="{$action['next']}"{/if}
                                     {if $action['type'] !== null}data-item-type="{$action['type']}"{/if}>

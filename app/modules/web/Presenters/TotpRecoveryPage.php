@@ -66,14 +66,14 @@ final readonly class TotpRecoveryPage
         $this->view->assign('totpError', $result->status === ResponseStatus::ERROR
             ? (is_string($result->subject) ? $result->subject : 'Recovery verification failed')
             : null);
-        $containsSecrets = isset($data['codes']) || isset($data['seed']);
+        $suppressScripts = $route === 'login/challenge' || isset($data['codes']) || isset($data['seed']);
         if (isset($data['seed'])) {
             $this->view->assign('totpQr', self::enrollmentQr($data['seed'], $userId));
             unset($data['seed']);
         }
         $this->view->assign('totpData', $data);
-        $this->view->assign('suppressScripts', $containsSecrets);
-        if ($containsSecrets) {
+        $this->view->assign('suppressScripts', $suppressScripts);
+        if ($suppressScripts) {
             $response->header('Content-Security-Policy', "script-src 'none'");
         }
         $response->header('Content-Type', 'text/html; charset=utf-8')

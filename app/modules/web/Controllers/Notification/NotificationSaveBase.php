@@ -24,9 +24,12 @@
 
 namespace SP\Modules\Web\Controllers\Notification;
 
+use SP\Domain\Common\Dtos\ActionResponse;
 use SP\Modules\Web\Controllers\ControllerBase;
 use SP\Modules\Web\Forms\NotificationForm;
 use SP\Modules\Web\Mvc\Controller\WebControllerHelper;
+
+use function SP\__u;
 
 /**
  * Class NotificationSaveBase
@@ -43,5 +46,41 @@ abstract class NotificationSaveBase extends ControllerBase
         $this->checkLoggedIn();
 
         $this->form = new NotificationForm($this->config, $this->session, $this->request);
+    }
+
+    /** @return array{list<int>, int} */
+    protected function selection(): array
+    {
+        $items = $this->router->request()->paramsPost()->get('items');
+        $ids = [];
+        $invalid = 0;
+        foreach (is_array($items) ? $items : [] as $item) {
+            if ((!is_string($item) && !is_int($item))
+                || !preg_match('/^[1-9][0-9]{0,9}$/D', (string)$item) || (int)$item > 4294967295) {
+                ++$invalid;
+                continue;
+            }
+            $ids[(int)$item] = (int)$item;
+        }
+
+        return [array_values($ids), count($ids) + $invalid];
+    }
+
+    /** @param int[] $ids */
+    protected function selectionResponse(array $ids, int $total, string $success): ActionResponse
+    {
+        $count = count($ids);
+        $data = ['succeeded' => $count, 'failed' => $total - $count, 'ids' => $ids];
+        if (!$count) {
+            return ActionResponse::error(__u('No notifications changed'), $data);
+        }
+        if ($count < $total) {
+            return ActionResponse::warning(
+                __u('Completed %1$d of %2$d notifications. The rest were unchanged.'),
+                $data
+            );
+        }
+
+        return ActionResponse::ok($success, $data);
     }
 }

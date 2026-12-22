@@ -25,6 +25,8 @@ declare(strict_types=1);
 
 namespace SP\Tests\Generators;
 
+use SP\Domain\Common\Adapters\Serde;
+use SP\Domain\Crypt\Services\Hash;
 use SP\Domain\User\Models\User;
 use SP\Domain\User\Models\UserPreferences;
 
@@ -33,6 +35,28 @@ use SP\Domain\User\Models\UserPreferences;
  */
 final class UserDataGenerator extends DataGenerator
 {
+    public static function buildActiveUser(string $login, int $userGroupId, int $profileId, bool $isAdminApp): User
+    {
+        return new User([
+            'userGroupId' => $userGroupId,
+            'userProfileId' => $profileId,
+            'login' => $login,
+            'ssoLogin' => $login,
+            'name' => 'Synthetic ' . $login,
+            'email' => $login . '@example.test',
+            'pass' => Hash::hashKey('synthetic-pass-' . $login),
+            'lastUpdateMPass' => 1528236611,
+            'isAdminApp' => $isAdminApp,
+            'isAdminAcc' => false,
+            'isDisabled' => false,
+            'isChangePass' => false,
+            'isChangedPass' => false,
+            'isLdap' => false,
+            'isMigrate' => false,
+            'preferences' => Serde::serialize(new UserPreferences(['lang' => 'en_US'])),
+        ]);
+    }
+
     public function buildUserData(): User
     {
         return new User($this->getUserProperties());

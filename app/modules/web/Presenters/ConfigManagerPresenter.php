@@ -29,7 +29,6 @@ namespace SP\Modules\Web\Presenters;
 use RuntimeException;
 use SP\Core\Bootstrap\Path;
 use SP\Core\Bootstrap\PathsContext;
-use SP\Core\Crypt\CryptSessionHandler;
 use SP\Core\Language;
 use SP\Domain\Auth\Dtos\LdapParams;
 use SP\Domain\Auth\Enums\LdapTypeEnum;
@@ -46,7 +45,6 @@ use SP\Domain\Core\File\MimeTypesService;
 use SP\Domain\Core\PhpExtensionCheckerService;
 use SP\Domain\Core\UI\ThemeInterface;
 use SP\Domain\Crypt\Ports\TemporaryMasterPassService;
-use SP\Domain\Database\Ports\DatabaseUtilInterface;
 use SP\Domain\Export\Dtos\BackupFile as BackupFileDto;
 use SP\Domain\Export\Dtos\BackupFiles;
 use SP\Domain\Export\Dtos\BackupType;
@@ -65,7 +63,6 @@ use SP\Modules\Web\Mvc\View\Components\DataTab;
 use SP\Modules\Web\Mvc\View\Components\SelectItem;
 use SP\Modules\Web\Mvc\View\Components\SelectItemAdapter;
 use SP\Modules\Web\Mvc\View\TemplateInterface;
-use SP\Util\Util;
 use function SP\__;
 
 /**
@@ -84,7 +81,6 @@ final readonly class ConfigManagerPresenter
         private UserGroupService         $userGroupService,
         private UserProfileService       $userProfileService,
         private MimeTypesService         $mimeTypes,
-        private DatabaseUtilInterface    $databaseUtil,
         private ConfigService            $configService,
         private BackupFiles              $backupFiles,
         private PathsContext             $pathsContext,
@@ -411,35 +407,9 @@ final readonly class ConfigManagerPresenter
         $template = clone $this->view;
         $template->addTemplate('info');
         $template->assign('ui', $this->configKit);
-
-        $userDto = clone $this->context->getUserData();
-
-        $template->assign('dbInfo', $this->databaseUtil->getDBinfo());
-        $template->assign('dbName', $this->configData->getDbName() . '@' . $this->configData->getDbHost());
-        $template->assign(
-            'configBackupDate',
-            date('r', (int)$this->configService->getByParam('config_backup_date', '0'))
-        );
         $template->assign(
             'locale',
             Language::$localeStatus ?: sprintf('%s (%s)', $this->configData->getSiteLang(), __('Not installed'))
-        );
-        $template->assign('securedSession', CryptSessionHandler::$isSecured);
-        $template->assign(
-            'missingExtensions',
-            $this->extensionChecker->getMissing()
-        );
-        $template->assign('downloadRate', round(Util::getMaxDownloadChunk() / 1024 / 1024));
-
-        $isDemo = $this->configData->isDemoEnabled();
-
-        $template->assign(
-            'downloadConfigBackup',
-            !$isDemo && $userDto->isAdminApp
-        );
-        $template->assign(
-            'downloadLog',
-            !$isDemo && is_readable($this->pathsContext[Path::LOG_FILE]) && $userDto->isAdminApp
         );
 
         return new DataTab(__('Information'), $template);

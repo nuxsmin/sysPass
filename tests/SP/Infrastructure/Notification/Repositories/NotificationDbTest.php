@@ -27,7 +27,12 @@ namespace SP\Tests\Infrastructure\Notification\Repositories;
 
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use SP\Domain\Config\Adapters\ConfigData;
+use SP\Domain\Config\Ports\ConfigFileService;
 use SP\Domain\Core\Dtos\ItemSearchDto;
+use SP\Domain\Totp\Ports\TotpEnrollmentSchema;
+use SP\Domain\Upgrade\Services\UpgradeDatabase;
+use SP\Infrastructure\Database\DatabaseFileFactory;
 use SP\Domain\Notification\Models\Notification as NotificationModel;
 use SP\Infrastructure\Notification\Repositories\Notification;
 use SP\Tests\DatabaseRepositoryTestCase;
@@ -44,6 +49,7 @@ final class NotificationDbTest extends DatabaseRepositoryTestCase
     {
         parent::setUp();
 
+        $this->context->setUserData(new \SP\Domain\User\Dtos\UserDto(id: 2));
         $this->notification = new Notification(
             $this->db,
             $this->context,
@@ -94,6 +100,48 @@ final class NotificationDbTest extends DatabaseRepositoryTestCase
     }
 
     #[Test]
+    #[\PHPUnit\Framework\Attributes\TestWith([false])]
+    #[\PHPUnit\Framework\Attributes\TestWith([true])]
+    public function tiedNotificationsStayOnTheSamePagesAfterMarkingOneRead(bool $admin): void
+    {
+        $this->context->setUserData(new \SP\Domain\User\Dtos\UserDto(id: 2, isAdminApp: $admin));
+        $notice = \SP\Tests\Generators\NotificationDataGenerator::buildNotice('Tie', 'Accounts', 'Page test', sticky: true);
+        $ids = [];
+        // create() uses UNIX_TIMESTAMP(). Pin the connection clock to make ties deterministic.
+        $connection = $this->dbHandler->getConnection();
+        $connection->exec('SET timestamp = 1750000000');
+        try {
+            for ($i = 0; $i < 30; ++$i) {
+                $ids[] = $this->notification->create($notice)->getLastId();
+            }
+            $connection->exec('SET timestamp = 1749999999');
+            $olderId = $this->notification->create($notice)->getLastId();
+        } finally {
+            $connection->exec('SET timestamp = DEFAULT');
+        }
+
+        $expected = [...array_reverse($ids), $olderId];
+        $target = $expected[11];
+        foreach ([false, true] as $read) {
+            if ($read) {
+                self::assertSame(1, $this->notification->setCheckedById($target));
+            }
+            foreach (array_chunk($expected, 12) as $page => $pageIds) {
+                $search = new ItemSearchDto('Tie', $page * 12, 12);
+                $result = $admin
+                    ? $this->notification->searchForAdmin($search, 2)
+                    : $this->notification->searchForUserId($search, 2);
+                $rows = $result->getDataAsArray(NotificationModel::class);
+                self::assertSame(count($expected), $result->getTotalNumRows());
+                self::assertSame($pageIds, $this->ids($rows));
+                if ($page === 0) {
+                    self::assertSame($read, $rows[11]->isChecked());
+                }
+            }
+        }
+    }
+
+    #[Test]
     public function createGetUpdateAndSetCheckedRoundTrip(): void
     {
         $id = $this->notification->create(new NotificationModel([
@@ -131,6 +179,9 @@ final class NotificationDbTest extends DatabaseRepositoryTestCase
         ]));
         self::assertSame(1, $affected);
 
+        self::assertSame(0, $this->notification->getById($id)->getNumRows());
+        self::assertSame(0, $this->notification->setCheckedById($id));
+        $this->context->setUserData(new \SP\Domain\User\Dtos\UserDto(id: 3));
         $updated = $this->notification->getById($id)->getData(NotificationModel::class);
         self::assertSame('Warning', $updated->getType());
         self::assertSame('Security', $updated->getComponent());
@@ -145,8 +196,25 @@ final class NotificationDbTest extends DatabaseRepositoryTestCase
     }
 
     #[Test]
-    public function getAllGetByIdBatchAndDeleteVariantsHandleStickyAndEmptyInputs(): void
+    public function secondaryLookupsReturnTheRecipientsReceiptInsteadOfTheLegacyFlag(): void
     {
+        self::assertSame(1, $this->notification->setCheckedById(1));
+        $this->executeSql('UPDATE Notification SET date = UNIX_TIMESTAMP() WHERE id = 1');
+        foreach ([
+            $this->notification->getByIdBatch([1, 3]),
+            $this->notification->getAll(),
+            $this->notification->getForUserIdByDate('Accounts', 2),
+        ] as $result) {
+            $rows = $result->getDataAsArray(NotificationModel::class);
+            self::assertNotContains(3, $this->ids($rows));
+            self::assertTrue($rows[0]->isChecked());
+        }
+    }
+
+    #[Test]
+    public function getAllGetByIdBatchAndRemovalRespectStickyAndActor(): void
+    {
+        $this->context->setUserData(new \SP\Domain\User\Dtos\UserDto(id: 2, isAdminApp: true));
         $all = $this->notification->getAll()->getDataAsArray(NotificationModel::class);
         self::assertSame([1, 2, 3], $this->ids($all));
 
@@ -156,34 +224,56 @@ final class NotificationDbTest extends DatabaseRepositoryTestCase
         $batch = $this->notification->getByIdBatch([1, 2])->getDataAsArray(NotificationModel::class);
         self::assertSame([1, 2], $this->ids($batch));
 
-        // Non-admin delete preserves sticky notification (id=2), deletes non-sticky (id=1)
-        self::assertSame(0, $this->notification->delete(2)->getAffectedNumRows());
-        self::assertSame(1, $this->notification->delete(1)->getAffectedNumRows());
-        self::assertSame([2, 3], $this->ids($this->notification->getAll()->getDataAsArray(NotificationModel::class)));
-
-        // Non-admin batch delete skips sticky (id=2) and deletes non-sticky (id=3)
-        self::assertSame(1, $this->notification->deleteByIdBatch([2, 3])->getAffectedNumRows());
+        $this->context->setUserData(new \SP\Domain\User\Dtos\UserDto(id: 2));
+        self::assertFalse($this->notification->remove(2));
+        self::assertFalse($this->notification->dismiss(2));
+        self::assertFalse($this->notification->dismiss(3));
+        self::assertTrue($this->notification->dismiss(1));
+        self::assertFalse($this->notification->dismiss(1));
+        self::assertSame(0, $this->notification->setCheckedById(1));
         self::assertSame([2], $this->ids($this->notification->getAll()->getDataAsArray(NotificationModel::class)));
 
-        // Admin delete removes sticky notification (id=2)
-        self::assertSame(1, $this->notification->deleteAdmin(2)->getAffectedNumRows());
-        self::assertSame(0, $this->notification->getAll()->getNumRows());
+        // Later edits can make the item sticky. Honor that flag without losing a dismissal.
+        $this->executeSql('UPDATE Notification SET sticky = 1 WHERE id = 1');
+        self::assertSame(1, $this->notification->getById(1)->getNumRows());
+        $this->executeSql('UPDATE Notification SET sticky = 0 WHERE id = 1');
+        self::assertSame(0, $this->notification->getById(1)->getNumRows());
 
-        $idA = $this->notification->create(new NotificationModel([
-            'type' => 'T',
-            'component' => 'Accounts',
-            'description' => 'Sticky A',
-            'sticky' => true,
-        ]))->getLastId();
-        $idB = $this->notification->create(new NotificationModel([
-            'type' => 'T',
-            'component' => 'Accounts',
-            'description' => 'Normal B',
-            'sticky' => false,
-        ]))->getLastId();
+        $this->context->setUserData(new \SP\Domain\User\Dtos\UserDto(id: 3, isAdminApp: true));
+        self::assertFalse($this->notification->remove(1));
+        self::assertTrue($this->notification->remove(2));
+        self::assertFalse($this->notification->remove(2));
+        self::assertSame([3], $this->ids($this->notification->getAll()->getDataAsArray(NotificationModel::class)));
+        self::assertSame(0, $this->notification->getAllActiveForUserId(2)->getNumRows());
 
-        self::assertSame(2, $this->notification->deleteAdminBatch([$idA, $idB])->getAffectedNumRows());
-        self::assertSame(0, $this->notification->getAll()->getNumRows());
+        $this->context->setUserData(new \SP\Domain\User\Dtos\UserDto());
+        self::assertFalse($this->notification->remove(3));
+        self::assertFalse($this->notification->dismiss(3));
+    }
+
+    #[Test]
+    public function retryingTheRemovalUpgradePreservesReceiptsAndRemovalHistory(): void
+    {
+        $upgrade = new UpgradeDatabase(
+            self::createStub(ConfigFileService::class),
+            $this->eventDispatcher,
+            $this->context,
+            $this->db,
+            dirname(__DIR__, 5) . '/schemas',
+            new DatabaseFileFactory(),
+            self::createStub(TotpEnrollmentSchema::class)
+        );
+        $config = (new ConfigData())->setDatabaseVersion(UpgradeDatabase::NOTIFICATION_READ_SCHEMA_VERSION);
+        $this->context->setUserData(new \SP\Domain\User\Dtos\UserDto(id: 2, isAdminApp: true));
+        self::assertSame(1, $this->notification->setCheckedById(1));
+        self::assertTrue($this->notification->dismiss(1));
+        self::assertTrue($this->notification->remove(2));
+        self::assertTrue($upgrade->apply(UpgradeDatabase::NOTIFICATION_REMOVAL_SCHEMA_VERSION, $config));
+        self::assertSame(UpgradeDatabase::NOTIFICATION_REMOVAL_SCHEMA_VERSION, $config->getDatabaseVersion());
+        self::assertSame(1, self::getRowCount('NotificationRead'));
+        self::assertSame(1, self::getRowCount('NotificationDismissal'));
+        self::assertSame(1, self::getRowCount('NotificationRemoval'));
+        self::assertSame([3], $this->ids($this->notification->getAll()->getDataAsArray(NotificationModel::class)));
     }
 
     #[Test]
@@ -206,8 +296,8 @@ final class NotificationDbTest extends DatabaseRepositoryTestCase
             'userId' => 2,
             'sticky' => false,
             'onlyAdmin' => false,
-            'checked' => true,
         ]))->getLastId();
+        self::assertSame(1, $this->notification->setCheckedById($otherComponentId));
 
         $byDate = $this->notification->getForUserIdByDate('Accounts', 2)->getDataAsArray(NotificationModel::class);
         self::assertSame([$recentUser2Id], $this->ids($byDate));

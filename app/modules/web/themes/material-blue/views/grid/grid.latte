@@ -66,6 +66,7 @@
                             {if $id === 'tblItemPreset' && $action['selection']}style="border-top: 1px solid var(--sp-border);"{/if}
                             title="{$action['title']}" {if $action['selection']}data-selection="#data-table-{$id}"{/if}
                             data-onclick="{$action['click']}" data-action-route="{$action['route']}"
+                            {if $action['confirm'] !== null}data-confirm="{$action['confirm']}"{/if}
                             {if $action['next'] !== null}data-action-next="{$action['next']}"{/if}>
                             <i aria-hidden="true" class="material-icons {$action['class']}">{$action['icon']}</i>
                             {$action['name']}

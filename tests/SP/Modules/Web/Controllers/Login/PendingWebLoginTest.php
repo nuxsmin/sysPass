@@ -65,9 +65,11 @@ use SP\Domain\Core\Crypt\Crypt;
 use SP\Domain\Core\Crypt\VaultInterface;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Crypt\Services\Hash;
+use SP\Domain\Http\Providers\Uri;
 use SP\Domain\Security\Dtos\TrackRequest;
 use SP\Domain\Security\Ports\TrackService;
 use SP\Domain\Totp\Dtos\TotpRecoveryVersion;
+use SP\Domain\Totp\Dtos\WebSessionState;
 use SP\Domain\Totp\Dtos\TotpEnrollment;
 use SP\Domain\Totp\Dtos\TotpMutationProof;
 use SP\Domain\Totp\Dtos\TotpMutationPurpose;
@@ -389,6 +391,50 @@ final class PendingWebLoginTest extends IntegrationTestCase
         }
     }
 
+    public function testPendingChallengeDeniesEvenSignedJavaScript(): void
+    {
+        $uri = new Uri('http://localhost/index.php');
+        $uri->addParam('r', 'resource/js');
+        $query = (string)parse_url($uri->getUriSigned($this->passwordSalt), PHP_URL_QUERY);
+
+        [$code, $output] = $this->dispatchScript($query);
+        self::assertSame(200, $code);
+        self::assertStringContainsString('jQuery', $output);
+
+        $this->beginPending(PendingLoginStep::Challenge)->setSessionTimeout(300);
+        Session::close();
+
+        [$code, $output] = $this->dispatchScript($query, [
+            Context::class => new Session(),
+            SessionHandlerInterface::class => null,
+        ]);
+        self::assertSame(403, $code);
+        self::assertSame('', $output);
+        self::assertSame(200, $this->dispatch('login/challenge'));
+    }
+
+    private function dispatchScript(string $query, array $definitions = []): array
+    {
+        parse_str($query, $params);
+        $container = $this->buildContainer(
+            self::buildRequest('get', 'index.php', $params, [], [], [
+                'REMOTE_ADDR' => '127.0.0.1',
+                'QUERY_STRING' => $query,
+            ]),
+            $definitions,
+        );
+
+        ob_start();
+        try {
+            self::runApp($container);
+        } finally {
+            $output = (string)ob_get_clean();
+            Session::close();
+        }
+
+        return [$container->get(Response::class)->code(), $output];
+    }
+
     #[TestWith(['account/requestAccess/1', 403])]
     #[TestWith(['index/index', 403])]
     #[TestWith(['resource/js', 403])]
@@ -571,6 +617,10 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $body = (string)$response->body();
         self::assertStringStartsWith('text/html', $response->headers()->get('Content-Type'));
         self::assertSame('no-store', $response->headers()->get('Cache-Control'));
+        if (!$enrollment) {
+            self::assertFalse(str_contains($body, '<script'), 'The pending challenge must work without scripts.');
+            self::assertSame("script-src 'none'", $response->headers()->get('Content-Security-Policy'));
+        }
         if (!$https) {
             self::assertFalse(str_contains($body, '<form'), 'Insecure responses must omit the proof form.');
             self::assertFalse(str_contains($body, $token), 'Insecure responses must omit the CSRF token.');
@@ -704,6 +754,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
 
         $session = new Session();
         $state = $this->createMock(WebTotpRecoveryRepository::class);
+        $state->method('enabledSessionState')->willReturn(new WebSessionState(null, false, false));
         $attempts = $checkReplay ? self::exactly(2) : ($enabled && $https ? self::once() : self::never());
         $state->expects($attempts)
             ->method('reserveAttempt')->with(7)->willReturn($admitted);
@@ -857,6 +908,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
 
         $marker = random_bytes(16);
         $state = $this->createMock(WebTotpRecoveryRepository::class);
+        $state->method('enabledSessionState')->willReturn(new WebSessionState(null, false, false));
         $state->method('resetMarker')->willReturn($marker);
         $state->expects(self::once())->method('reserveAttempt')->with(7)->willReturn(true);
         $issued = ['v1-01-0123456789abcdef0123456789abcdef'];
@@ -1067,6 +1119,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 return $issued;
             });
         $state = self::createStub(WebTotpRecoveryRepository::class);
+        $state->method('enabledSessionState')->willReturn(new WebSessionState(null, true, false));
         $state->method('hasEnrollment')->willReturn(true);
         $enrollment = self::createStub(TotpEnrollmentRepository::class);
         $enrollment->method('find')->willReturn(new TotpEnrollment(7, true, 'synthetic enrolled seed'));
@@ -1410,6 +1463,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $sets = self::createStub(TotpRecoveryRepository::class);
         $sets->method('currentVersion')->willReturn($version);
         $state = $this->createMock(WebTotpRecoveryRepository::class);
+        $state->method('enabledSessionState')->willReturn(new WebSessionState(null, true, false));
         $state->method('hasEnrollment')->willReturn(true);
         $state->method('reserveAttempt')->willReturn(true);
         $seed = null;
@@ -1564,6 +1618,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $config = self::createStub(ConfigFileService::class);
         $config->method('getConfigData')->willReturn($configData);
         $state = $this->createMock(WebTotpRecoveryRepository::class);
+        $state->method('enabledSessionState')->willReturn(new WebSessionState(null, false, false));
         $state->method('resetMarker')->willReturn(random_bytes(16));
         $state->method('reserveAttempt')->willReturn(true);
         $state->expects($denied ? self::never() : self::once())->method('confirmReset')->willReturnCallback(
@@ -1732,7 +1787,9 @@ final class PendingWebLoginTest extends IntegrationTestCase
             [
                 Context::class => new Session(),
                 SessionHandlerInterface::class => null,
-                WebTotpRecoveryRepository::class => self::createStub(WebTotpRecoveryRepository::class),
+                WebTotpRecoveryRepository::class => self::createConfiguredStub(WebTotpRecoveryRepository::class, [
+                    'enabledSessionState' => new WebSessionState(null, $administrator, false),
+                ]),
                 TotpEnrollmentDisable::class => $disable,
                 'webTotpRecoveryEnabled' => true,
             ],
@@ -1844,7 +1901,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
             'targetId' => '8', 'verifiedLogin' => 'verified-user',
         ];
         $context = null;
-        $request = function (array $fields) use ($users, $track, $recovery, $directory, $disable, $post, &$context): array {
+        $request = function (array $fields) use ($users, $track, $recovery, $directory, $disable, $post, $admin, &$context): array {
             $context = new Session();
             $container = $this->buildContainer(
                 self::buildRequest('post', 'index.php', ['r' => 'login/recovery'], $fields + $post, [], [
@@ -1856,7 +1913,9 @@ final class PendingWebLoginTest extends IntegrationTestCase
                     UserService::class => $users,
                     TrackService::class => $track,
                     TotpRecoveryService::class => $recovery,
-                    WebTotpRecoveryRepository::class => self::createStub(WebTotpRecoveryRepository::class),
+                    WebTotpRecoveryRepository::class => self::createConfiguredStub(WebTotpRecoveryRepository::class, [
+                        'enabledSessionState' => new WebSessionState(null, $admin, false),
+                    ]),
                     TotpEnrollmentDisable::class => $disable,
                     'currentPasswordLdap' => $directory,
                     'webTotpRecoveryEnabled' => true,
@@ -1982,7 +2041,9 @@ final class PendingWebLoginTest extends IntegrationTestCase
             $dependencies + [
                 Context::class => new Session(),
                 SessionHandlerInterface::class => null,
-                WebTotpRecoveryRepository::class => self::createStub(WebTotpRecoveryRepository::class),
+                WebTotpRecoveryRepository::class => self::createConfiguredStub(WebTotpRecoveryRepository::class, [
+                    'enabledSessionState' => new WebSessionState(null, true, false),
+                ]),
                 TotpAdministratorReset::class => $reset,
                 'webTotpRecoveryEnabled' => true,
             ],
@@ -2047,7 +2108,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
 
         $allowed = $enabled && $https && $csrf && $confirmed && $administrator === true;
         $state = $this->createStub(WebTotpRecoveryRepository::class);
-        $state->method('sessionGeneration')->willReturn($generation);
+        $state->method('enabledSessionState')->willReturn(new WebSessionState($generation, (bool) $administrator, false));
         $reset = $this->createMock(TotpAdministratorReset::class);
         $revocation = $this->createMock(TotpAdministratorCodeRevocation::class);
         $resetExpectation = $reset->expects($allowed && !$revokeCodes ? self::once() : self::never())->method('resetByAdministrator');
@@ -2120,7 +2181,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         Session::close();
 
         $state = $this->createStub(WebTotpRecoveryRepository::class);
-        $state->method('sessionGeneration')->willReturn(random_bytes(16));
+        $state->method('enabledSessionState')->willReturn(new WebSessionState(random_bytes(16), true, false));
         $state->method('resetMarker')->willReturn(null);
         $http = $this->createMock(ClientInterface::class);
         $http->expects(self::never())->method('request');
@@ -2418,6 +2479,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $policy->method('current')->willReturn(new TotpPolicyState(true, 'policy-gen-1'));
         $state = $this->createMock(WebTotpRecoveryRepository::class);
         $state->method('sessionGeneration')->with(7)->willReturn('actor-gen-1');
+        $state->method('enabledSessionState')->with(7)->willReturn(new WebSessionState('actor-gen-1', false, false));
 
         $session = new Session();
         $session->initialize();
@@ -2601,7 +2663,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $state = self::createStub(WebTotpRecoveryRepository::class);
         $state->method('hasEnrollment')->willReturn(false);
         $state->method('resetMarker')->willReturn(null);
-        $state->method('sessionGeneration')->willReturn($generation);
+        $state->method('enabledSessionState')->willReturn(new WebSessionState($generation, false, false));
         $state->method('reserveAttempt')->willReturn(true);
         $enrollmentRepo = self::createStub(TotpEnrollmentRepository::class);
         $enrollmentRepo->method('find')->willReturn(null);
@@ -2968,6 +3030,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $policy->method('current')->willReturn(new TotpPolicyState(true, null));
 
         $state = self::createStub(WebTotpRecoveryRepository::class);
+        $state->method('enabledSessionState')->willReturn(new WebSessionState(null, true, false));
         $state->method('hasEnrollment')->willReturn(true);
         $state->method('resetMarker')->willReturn(null);
         $enrollmentRepo = self::createStub(TotpEnrollmentRepository::class);
@@ -3073,7 +3136,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
 
         $allowed = $enabled && $https && $csrf && $confirmed && $administrator;
         $state = $this->createStub(WebTotpRecoveryRepository::class);
-        $state->method('sessionGeneration')->willReturn($generation);
+        $state->method('enabledSessionState')->willReturn(new WebSessionState($generation, $administrator, false));
         $requirement = $this->createMock(TotpAdministratorEnrollmentRequirement::class);
         $expectation = $requirement->expects($allowed ? self::once() : self::never())->method('requireByAdministrator');
         if ($allowed) {
@@ -3157,7 +3220,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $state = self::createStub(WebTotpRecoveryRepository::class);
         $state->method('hasEnrollment')->willReturn(true);
         $state->method('resetMarker')->willReturn(null);
-        $state->method('sessionGeneration')->willReturn($generation);
+        $state->method('enabledSessionState')->willReturn(new WebSessionState($generation, false, false));
         $state->method('reserveAttempt')->willReturn(true);
 
         $enrollmentRepo = self::createStub(TotpEnrollmentRepository::class);

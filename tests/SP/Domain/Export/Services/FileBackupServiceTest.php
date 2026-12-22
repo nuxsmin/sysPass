@@ -105,6 +105,10 @@ class FileBackupServiceTest extends UnitaryTestCase
         self::assertStringContainsString('INSERT INTO `Client`', $sql);
         self::assertStringContainsString('CREATE TABLE `TotpEnrollment`', $sql);
         self::assertStringContainsString('INSERT INTO `TotpEnrollment`', $sql);
+        self::assertStringContainsString('CREATE TABLE `NotificationRead`', $sql);
+        self::assertStringContainsString('CREATE TABLE `NotificationDismissal`', $sql);
+        self::assertStringContainsString('CREATE TABLE `NotificationRemoval`', $sql);
+        self::assertStringContainsString('INSERT INTO `NotificationRead`', $sql);
     }
 
     /**

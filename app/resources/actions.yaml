@@ -555,6 +555,10 @@ actions:
     name: NOTIFICATION_DELETE
     text: Delete Notification
     route: notification/delete
+  - id: 1408
+    name: NOTIFICATION_DISMISS
+    text: Dismiss for me
+    route: notification/dismiss
   - id: 1407
     name: NOTIFICATION_CHECK
     text: Checkout Notification

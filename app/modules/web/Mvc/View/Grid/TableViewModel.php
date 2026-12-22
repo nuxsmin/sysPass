@@ -14,7 +14,7 @@ final readonly class TableViewModel
 {
     /**
      * @param list<string> $headers
-     * @param list<array{id: string, cells: list<list<string>>, icons: list<array<string,string>>,
+     * @param list<array{id: string, cells: list<list<string>>, icons: list<array<string,string>>, checked: ?bool, sticky: bool,
      *     actions: list<array<string,string|bool|null>>, status: ?array<string,string>, controls: ?array<string,string|list<array<string,string>>>}> $rows
      */
     private function __construct(
@@ -69,6 +69,8 @@ final readonly class TableViewModel
                 'id' => (string)$itemId,
                 'cells' => self::cells($id, $data->getDataRowSources(), $item),
                 'icons' => $icons,
+                'checked' => $id === 'tblNotifications' ? (bool)$item->checked : null,
+                'sticky' => $id === 'tblNotifications' && $item->sticky,
                 'actions' => $actions ? self::actions($grid, $item) : [],
                 'status' => $extra[DataGridInterface::ROW_SLOT_STATUS] ?? null,
                 'controls' => $controls,
@@ -141,6 +143,7 @@ final readonly class TableViewModel
                 'click' => (string)$action->getOnClick(),
                 'icon' => (string)$icon->getIcon(),
                 'class' => (string)$icon->getClass(),
+                'confirm' => $data['confirm'] ?? null,
                 'route' => (string)($data['action-route'] ?? ''),
                 'method' => $data['action-method'] ?? null,
                 'next' => $data['action-next'] ?? null,

@@ -365,8 +365,8 @@ sysPass.Main = function () {
         error: function (msg, options) {
             toastr.error(msg, undefined, options);
         },
-        warn: function (msg) {
-            toastr.warning(msg);
+        warn: function (msg, options) {
+            toastr.warning(msg, undefined, options);
         },
         info: function (msg) {
             toastr.info(msg);

@@ -45,9 +45,9 @@ use SP\Core\Crypt\CryptPKI;
 use SP\Domain\Common\Providers\Version;
 use SP\Domain\Common\Services\ServiceException;
 use SP\Domain\Config\Adapters\ConfigData;
+use SP\Domain\Config\Ports\ConfigBackupService;
 use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Config\Ports\ConfigFileService;
-use SP\Domain\Config\Ports\ConfigService;
 use SP\Domain\Core\Acl\AclInterface;
 use SP\Domain\Core\Acl\ActionsInterface;
 use SP\Domain\Core\Context\Context;
@@ -58,6 +58,7 @@ use SP\Domain\Core\Events\Event;
 use SP\Domain\Core\Events\EventDispatcherInterface;
 use SP\Domain\Core\Ports\AppLockHandler;
 use SP\Domain\Crypt\Ports\TemporaryMasterPassService;
+use SP\Domain\Export\Dtos\BackupFiles;
 use SP\Domain\Export\Ports\BackupFileService;
 use SP\Domain\Export\Ports\XmlAccountExportService;
 use SP\Domain\Export\Ports\XmlCategoryExportService;
@@ -85,7 +86,7 @@ use function DI\factory;
  * - Demo-mode guards vs unguarded actions & ResponseType::CALLBACK warning suppression
  * - Shared hash download without requester ownership isolation & missing-file HTTP 500
  * - XmlExportController keeps the prior download available after a failed replacement
- * - DownloadConfigBackupController pre-validation event emission & unredacted JSON secrets
+ * - Denied configuration and log downloads for all users
  * - ConfigEncryption stale lastUpdateMPass short-circuit & ConfigGeneral AppLock toggle
  */
 #[Group('integration')]
@@ -217,6 +218,28 @@ final class ConfigOperationsBoundaryTest extends IntegrationTestCase
     }
 
     #[Test]
+    public function authorizedBackupCreationStillRunsOnTheServer(): void
+    {
+        $service = $this->createMock(BackupFileService::class);
+        $result = $this->dispatchWeb('get', 'configBackup/fileBackup', [], [
+            BackupFileService::class => factory(function (BackupFiles $files) use ($service): BackupFileService {
+                $service->expects(self::once())->method('doBackup')
+                    ->with($this->backupDir, self::isString())
+                    ->willReturn($files);
+
+                return $service;
+            }),
+        ]);
+
+        self::assertSame(200, $result['code']);
+        self::assertSame([
+            'status' => 'OK',
+            'description' => 'Backup process finished',
+            'data' => null,
+        ], json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR));
+    }
+
+    #[Test]
     public function deniedBackupDispatchesDoNotCreateEmptySqlArtifacts(): void
     {
         // 1. Anonymous session denied on configBackup/fileBackup (real BackupFileService)
@@ -247,7 +270,6 @@ final class ConfigOperationsBoundaryTest extends IntegrationTestCase
     /**
      * Characterization: Demo mode behavior is inconsistent across Config/Backup/Export/Download:
      * - fileBackup and configGeneral/save return JSON WARNING.
-     * - downloadBackupApp, downloadBackupDb, downloadConfigBackup/json, downloadLog emit empty HTTP 200 body.
      * - xmlExport, downloadExport, and configEncryption/saveTemp lack isDemoEnabled() checks and execute.
      */
     #[Test]
@@ -274,24 +296,12 @@ final class ConfigOperationsBoundaryTest extends IntegrationTestCase
         $genRes = $this->dispatchWeb('post', 'configGeneral/save', ['site_theme' => 'material-blue']);
         self::assertSame('WARNING', json_decode($genRes['body'], true, 512, JSON_THROW_ON_ERROR)['status']);
 
-        // 2. ResponseType::CALLBACK controllers with demo check -> empty HTTP 200 body
-        foreach ([
-            'configBackup/downloadBackupApp',
-            'configBackup/downloadBackupDb',
-            'configGeneral/downloadConfigBackup/json',
-            'configGeneral/downloadLog',
-        ] as $route) {
-            $res = $this->dispatchWeb('get', $route);
-            self::assertSame(200, $res['code'], "Expected HTTP 200 on demo download {$route}");
-            self::assertSame('', $res['body'], "Expected empty CALLBACK body for demo warning on {$route}");
-        }
-
-        // 3. DownloadExportController has NO demo check -> streams archive bytes
+        // 2. DownloadExportController has NO demo check -> streams archive bytes
         $dlExportRes = $this->dispatchWeb('get', 'configBackup/downloadExport');
         self::assertSame(200, $dlExportRes['code']);
         self::assertSame('demo-export-gz-content', $dlExportRes['body']);
 
-        // 4. ConfigEncryption/SaveTempController has NO demo check -> creates temp pass
+        // 3. ConfigEncryption/SaveTempController has NO demo check -> creates temp pass
         $tempPassService = $this->createMock(TemporaryMasterPassService::class);
         $tempPassService->expects(self::once())->method('create')->willReturn('generated-temp-key');
         $saveTempRes = $this->dispatchWeb('post', 'configEncryption/saveTemp', [], [
@@ -299,7 +309,7 @@ final class ConfigOperationsBoundaryTest extends IntegrationTestCase
         ]);
         self::assertSame('OK', json_decode($saveTempRes['body'], true, 512, JSON_THROW_ON_ERROR)['status']);
 
-        // 5. XmlExportController has NO demo check -> exports and verifies
+        // 4. XmlExportController has NO demo check -> exports and verifies
         $xmlVerify = $this->createMock(XmlVerifyService::class);
         $xmlVerify->expects(self::once())
             ->method('verify')
@@ -317,12 +327,12 @@ final class ConfigOperationsBoundaryTest extends IntegrationTestCase
     }
 
     /**
-     * Characterization: DownloadBackupApp/Db/Export controllers share a single config backupHash/exportHash
+     * Characterization: The export controller uses a shared exportHash
      * across any user with isConfigBackup=true (no requester ownership isolation), and missing files throw
      * FileException mapped to HTTP 500 empty body under ResponseType::CALLBACK.
      */
     #[Test]
-    public function downloadsAreAccessibleCrossUserWithSharedHashAndMissingFileProducesHttp500EmptyBody(): void
+    public function exportIsAccessibleCrossUserWithSharedHashAndMissingFileProducesHttp500EmptyBody(): void
     {
         $this->sessionUser = $this->makeUserDto(20, false);
         $this->sessionProfile = new ProfileData(['configBackup' => true]);
@@ -339,8 +349,13 @@ final class ConfigOperationsBoundaryTest extends IntegrationTestCase
         file_put_contents($dbGz, 'db-bytes');
         file_put_contents($expGz, 'export-bytes');
 
-        self::assertSame('app-bytes', $this->dispatchWeb('get', 'configBackup/downloadBackupApp')['body']);
-        self::assertSame('db-bytes', $this->dispatchWeb('get', 'configBackup/downloadBackupDb')['body']);
+        foreach (['configBackup/downloadBackupApp', 'configBackup/downloadBackupDb'] as $route) {
+            $result = $this->dispatchWeb('get', $route);
+            self::assertSame(403, $result['code']);
+            self::assertSame('', $result['body']);
+        }
+        self::assertSame('app-bytes', file_get_contents($appGz));
+        self::assertSame('db-bytes', file_get_contents($dbGz));
         self::assertSame('export-bytes', $this->dispatchWeb('get', 'configBackup/downloadExport')['body']);
 
         // Remove export archive -> FileException -> HTTP 500 empty CALLBACK body
@@ -525,30 +540,33 @@ final class ConfigOperationsBoundaryTest extends IntegrationTestCase
         }
     }
 
-    /**
-     * Characterization: DownloadConfigBackupController dispatches download.configBackupFile audit event
-     * before checking $type !== 'json' (which yields HTTP 500 empty CALLBACK body), and type=json
-     * exports unredacted secrets from ConfigData.
-     */
     #[Test]
-    public function downloadConfigBackupAuditsUnsupportedTypeBeforeErrorAndExportsUnredactedSecrets(): void
+    #[TestWith([false, false, false])]
+    #[TestWith([false, true, true])]
+    #[TestWith([true, false, true])]
+    public function informationRespectsGeneralAccess(bool $admin, bool $general, bool $visible): void
     {
-        $secretConfig = new ConfigData([
-            ConfigDataInterface::DB_HOST => 'db.internal',
-            ConfigDataInterface::DB_PASS => 'super-secret-db-pass',
-            ConfigDataInterface::PASSWORD_SALT => 'super-secret-salt',
-            ConfigDataInterface::LDAP_BIND_PASS => 'super-secret-ldap-bind',
-            ConfigDataInterface::MAIL_PASS => 'super-secret-mail-pass',
-            ConfigDataInterface::PROXY_PASS => 'super-secret-proxy-pass',
-            ConfigDataInterface::UPGRADE_KEY => 'super-secret-upgrade-key',
-        ]);
+        $this->sessionUser = $this->makeUserDto(1, $admin);
+        $this->sessionProfile = new ProfileData(['configGeneral' => $general, 'configBackup' => true]);
+        $result = $this->dispatchWeb('get', 'configManager/index');
+        self::assertSame(200, $result['code']);
+        self::assertStringContainsString('frmExport', $result['body']);
+        self::assertSame($visible, str_contains($result['body'], 'config-info-title'));
+        self::assertFalse(str_contains(rawurldecode($result['body']), 'configGeneral/download'));
+        self::assertStringNotContainsString('PHP script owner', $result['body']);
+    }
 
-        $packed = bin2hex((string)gzcompress(serialize($secretConfig)));
-
-        $configService = $this->createStub(ConfigService::class);
-        $configService->method('getByParam')->willReturnCallback(
-            static fn(string $param): ?string => $param === 'config_backup' ? $packed : null
-        );
+    #[Test]
+    #[TestWith([false, false])]
+    #[TestWith([true, false])]
+    #[TestWith([false, true])]
+    #[TestWith([true, true])]
+    public function sensitiveDownloadsAreForbiddenEvenWithConfigurationAccess(bool $admin, bool $demo): void
+    {
+        $this->sessionUser = $this->makeUserDto(1, $admin);
+        $this->configOverrides = ['isDemoEnabled' => $demo];
+        $backup = $this->createMock(ConfigBackupService::class);
+        $backup->expects(self::never())->method('getBackup');
 
         $events = [];
         $dispatcher = $this->createStub(EventDispatcherInterface::class);
@@ -558,27 +576,25 @@ final class ConfigOperationsBoundaryTest extends IntegrationTestCase
             }
         );
 
-        // 1. Unsupported type='xml' emits download.configBackupFile BEFORE RuntimeException('Not implemented')
-        $unsupportedRes = $this->dispatchWeb('get', 'configGeneral/downloadConfigBackup/xml', [], [
-            ConfigService::class => $configService,
-            EventDispatcherInterface::class => $dispatcher,
-        ]);
-        self::assertSame(500, $unsupportedRes['code']);
-        self::assertSame('', $unsupportedRes['body']);
-        self::assertContains('download.configBackupFile', $events);
-
-        // 2. type='json' returns unredacted secrets
-        $jsonRes = $this->dispatchWeb('get', 'configGeneral/downloadConfigBackup/json', [], [
-            ConfigService::class => $configService,
-        ]);
-        self::assertSame(200, $jsonRes['code']);
-        $exported = json_decode($jsonRes['body'], true, 512, JSON_THROW_ON_ERROR);
-        self::assertSame('super-secret-db-pass', $exported[ConfigDataInterface::DB_PASS]);
-        self::assertSame('super-secret-salt', $exported[ConfigDataInterface::PASSWORD_SALT]);
-        self::assertSame('super-secret-ldap-bind', $exported[ConfigDataInterface::LDAP_BIND_PASS]);
-        self::assertSame('super-secret-mail-pass', $exported[ConfigDataInterface::MAIL_PASS]);
-        self::assertSame('super-secret-proxy-pass', $exported[ConfigDataInterface::PROXY_PASS]);
-        self::assertSame('super-secret-upgrade-key', $exported[ConfigDataInterface::UPGRADE_KEY]);
+        foreach ([
+            'configBackup/downloadBackupApp',
+            'configBackup/downloadBackupDb',
+            'configGeneral/downloadLog',
+            'configGeneral/downloadConfigBackup/json',
+            'configGeneral/downloadConfigBackup/xml',
+            'configGeneral/downloadConfigBackup',
+        ] as $route) {
+            $result = $this->dispatchWeb('get', $route, [], [
+                ConfigBackupService::class => $backup,
+                EventDispatcherInterface::class => $dispatcher,
+            ]);
+            self::assertSame(403, $result['code'], $route);
+            self::assertSame('', $result['body'], $route);
+        }
+        self::assertNotContains('download.logFile', $events);
+        self::assertNotContains('download.backupAppFile', $events);
+        self::assertNotContains('download.backupDbFile', $events);
+        self::assertNotContains('download.configBackupFile', $events);
     }
 
     /**

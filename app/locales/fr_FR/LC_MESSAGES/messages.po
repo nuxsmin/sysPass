@@ -7937,3 +7937,68 @@ msgstr "Vider tout le journal des événements, y compris les entrées masquées
 
 msgid "Clear all tracks, including those hidden by filters?"
 msgstr "Effacer toutes les traces, y compris celles masquées par les filtres ?"
+
+#: app/modules/web/themes/material-blue/views/configManager/backup.inc:89
+msgid "Backups stay on the server. Ask your server administrator for help with recovery."
+msgstr "Les sauvegardes restent sur le serveur. Contactez l’administrateur du serveur pour les restaurer."
+
+#: app/modules/web/themes/material-blue/views/notification/notification.inc:100
+msgid "Unread"
+msgstr "Non lue"
+
+#: app/modules/web/themes/material-blue/views/notification/notification.inc:242
+msgid "Mark as read for yourself only if you are a recipient."
+msgstr "Si vous en êtes destinataire, marquez-la comme lue pour vous uniquement."
+
+#: app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php:278
+msgid "Dismiss for me"
+msgstr "Masquer pour moi"
+
+#: app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php:278
+msgid "Dismiss selected for me"
+msgstr "Masquer la sélection pour moi"
+
+#: app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php:298
+msgid "Remove for everyone"
+msgstr "Supprimer pour tout le monde"
+
+#: app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php:298
+msgid "Remove selected for everyone"
+msgstr "Supprimer la sélection pour tout le monde"
+
+#: app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php:281
+msgid "Dismiss this notification only for you?"
+msgstr "Masquer cette notification uniquement pour vous ?"
+
+#: app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php:280
+msgid "Dismiss the selected notifications only for you? Notifications that cannot be dismissed will stay in your list."
+msgstr "Masquer les notifications sélectionnées uniquement pour vous ? Les notifications qui ne peuvent pas être masquées resteront dans votre liste."
+
+#: app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php:165 app/modules/web/themes/material-blue/views/grid/datagrid-rows.inc:73
+msgid "Cannot be dismissed"
+msgstr "Impossible à masquer"
+
+#: app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php:301
+msgid "Remove this notification for all recipients?"
+msgstr "Supprimer cette notification pour tous les destinataires ?"
+
+#: app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php:300
+msgid "Remove the selected notifications for all recipients?"
+msgstr "Supprimer les notifications sélectionnées pour tous les destinataires ?"
+
+#: app/modules/web/Controllers/Notification/DismissController.php:66
+msgid "Notification dismissed"
+msgstr "Notification masquée"
+
+#: app/modules/web/Controllers/Notification/DismissController.php:66
+msgid "Notifications dismissed"
+msgstr "Notifications masquées"
+
+#: app/modules/web/Controllers/Notification/NotificationSaveBase.php:80
+#, php-format
+msgid "Completed %1$d of %2$d notifications. The rest were unchanged."
+msgstr "Notifications traitées : %1$d sur %2$d. Les autres restent inchangées."
+
+#: app/modules/web/Controllers/Notification/NotificationSaveBase.php:76 app/modules/web/Controllers/Notification/DismissController.php:69
+msgid "No notifications changed"
+msgstr "Aucune notification modifiée"

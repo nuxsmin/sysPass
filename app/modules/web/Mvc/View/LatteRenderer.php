@@ -16,6 +16,8 @@ use SP\Domain\Core\UI\ThemeInterface;
 use SP\Modules\Web\Html\Assets\FontIcon;
 use SP\Modules\Web\Html\DataGrid\DataGridInterface;
 use SP\Modules\Web\Html\DataGrid\DataGridTab;
+use SP\Modules\Web\Presenters\Helpers\NotificationDescription;
+use SP\Modules\Web\Presenters\Helpers\NotificationMetadata;
 
 use function SP\__;
 
@@ -83,10 +85,7 @@ final readonly class LatteRenderer
             'configManager/general-auth.latte' => $this->generalViews()->auth(),
             'configManager/mail.latte' => $this->generalViews()->mail(),
             'configManager/wiki.latte' => $this->generalViews()->wiki(),
-            'configManager/info.latte' => $this->generalViews()->info(
-                $this->backAction(),
-                (string)$this->icons->getIconByName('download')->getIcon(),
-            ),
+            'configManager/info.latte' => $this->generalViews()->info($this->backAction()),
             'grid/grid.latte' => $this->grid($get('data'), 0),
             'grid/table.latte' => $this->table($get('data'), $get('data')->getId() === 'tblEventLog'),
             'grid/pager.latte' => Grid\PagerViewModel::fromGrid($get('data')),
@@ -657,15 +656,15 @@ final readonly class LatteRenderer
             $view,
             (string)$get('route'),
             (string)$get('nextAction'),
-            (string)$item->getType(),
-            (string)$item->getComponent(),
+            NotificationMetadata::text($item->getType()),
+            NotificationMetadata::text($item->getComponent()),
             $view ? (string)Date::getDateFromUnix($item->getDate()) : '',
-            (string)$item->getDescription(),
+            NotificationDescription::text($item->getDescription()),
             $admin,
             $admin ? $this->selectOptions('users') : [],
             $admin && $item->isSticky(),
             $admin && $item->isOnlyAdmin(),
-            $admin && $item->isChecked(),
+            $item->isChecked(),
             $save instanceof FontIcon ? $save->getClassButton() : (string)$save->getClass(),
             (string)$save->getTitle(),
         );

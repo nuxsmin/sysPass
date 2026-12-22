@@ -150,6 +150,7 @@ interface AclActionsInterface
     public const NOTIFICATION_CREATE        = 1404;
     public const NOTIFICATION_EDIT          = 1405;
     public const NOTIFICATION_DELETE        = 1406;
+    public const NOTIFICATION_DISMISS       = 1408;
     public const NOTIFICATION_CHECK         = 1407;
     public const CONFIG                     = 1501;
     public const CONFIG_GENERAL             = 1502;

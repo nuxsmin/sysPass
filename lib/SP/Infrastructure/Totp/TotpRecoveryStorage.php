@@ -38,6 +38,7 @@ use SP\Domain\Totp\Dtos\TotpMutationProof;
 use SP\Domain\Totp\Dtos\TotpMutationPurpose;
 use SP\Domain\Totp\Dtos\TotpPolicyState;
 use SP\Domain\Totp\Dtos\TotpRecoveryVersion;
+use SP\Domain\Totp\Dtos\WebSessionState;
 use SP\Domain\Totp\Exceptions\TotpEnrollmentStorageException;
 use SP\Domain\Totp\Exceptions\TotpDisableException;
 use SP\Domain\Totp\Exceptions\TotpPolicyException;
@@ -848,21 +849,40 @@ final readonly class TotpRecoveryStorage implements
 
     public function sessionGeneration(int $userId, bool $requireEnabledUser = false): ?string
     {
+        if ($requireEnabledUser) {
+            return $this->enabledSessionState($userId)->generation;
+        }
+
         $generation = $this->execute(
             $this->storage->getConnection(),
             'read_session_generation',
-            $requireEnabledUser
-                ? 'SELECT g.generation FROM User u LEFT JOIN TotpWebSessionGeneration g ON g.userId = u.id
-                   WHERE u.id = ? AND COALESCE(u.isDisabled, 0) = 0'
-                : 'SELECT generation FROM TotpWebSessionGeneration WHERE userId = ?',
+            'SELECT generation FROM TotpWebSessionGeneration WHERE userId = ?',
             [$userId]
         )->fetchColumn();
 
-        if ($requireEnabledUser && $generation === false) {
+        return $generation === false ? null : $generation;
+    }
+
+    public function enabledSessionState(int $userId): WebSessionState
+    {
+        $row = $this->execute(
+            $this->storage->getConnection(),
+            'read_session_generation',
+            'SELECT g.generation, u.isAdminApp, u.isAdminAcc
+             FROM User u LEFT JOIN TotpWebSessionGeneration g ON g.userId = u.id
+             WHERE u.id = ? AND COALESCE(u.isDisabled, 0) = 0',
+            [$userId]
+        )->fetch(PDO::FETCH_ASSOC);
+
+        if ($row === false) {
             throw new NoSuchItemException('Enabled User required for Web session');
         }
 
-        return $generation === false ? null : $generation;
+        return new WebSessionState(
+            $row['generation'],
+            (int) $row['isAdminApp'] === 1,
+            (int) $row['isAdminAcc'] === 1,
+        );
     }
 
     /** @inheritDoc */

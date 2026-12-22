@@ -31,7 +31,6 @@ use PDO;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use SP\Core\Acl\Acl;
-use SP\Domain\Common\Adapters\Serde;
 use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Config\Ports\ConfigFileService;
 use SP\Domain\Core\Acl\AclInterface;
@@ -39,12 +38,17 @@ use SP\Domain\Core\Acl\ActionsInterface;
 use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Core\Crypt\VaultInterface;
-use SP\Domain\Crypt\Services\Hash;
+use SP\Domain\Core\Events\EventDispatcherInterface;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\ProfileData;
-use SP\Domain\User\Models\UserPreferences;
+use SP\Domain\User\Models\User;
+use SP\Infrastructure\Notification\Repositories\Notification as NotificationRepository;
+use SP\Infrastructure\User\Repositories\User as UserRepository;
+use SP\Infrastructure\User\Repositories\UserProfile as UserProfileRepository;
 use SP\Tests\DatabaseIntegrationTestCase;
+use SP\Tests\Generators\NotificationDataGenerator;
 use SP\Tests\Generators\UserDataGenerator;
+use SP\Tests\Generators\UserProfileDataGenerator;
 
 use function DI\autowire;
 use function DI\get;
@@ -53,7 +57,7 @@ use function SP\Tests\getDbHandler;
 /**
  * DB-backed characterization tests for Notification routes (UC-NOTIF-*),
  * cross-user / onlyAdmin / sticky isolation, polling (items/notifications),
- * form broadcast persistence, and non-atomic batch deletion against MariaDB.
+ * form broadcast persistence, and partial dismissal and global removal against MariaDB.
  */
 #[Group('integration')]
 final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrationTestCase
@@ -61,25 +65,112 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
     private const MASTER_PASS = '12345678900';
 
     #[Test]
+    public function webDescriptionsRoundTripThroughRepeatedEditsAndPlainTextSummaries(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $pdo->exec('DELETE FROM Notification');
+        $profile = new ProfileData();
+        $admin = $this->seedUser('notif_author', 1, $profile, true);
+        $preview = 'A & <b> &lt; "é" ' . str_repeat('é', 12) . '&';
+        $grid = $preview . str_repeat('é', 6) . '&';
+        $text = $grid . ' </textarea> &amp; &#65;';
+        $draft = [
+            'notification_type' => 'Notice',
+            'notification_component' => 'System',
+            'notification_description' => $text,
+            'notification_sticky' => 'on',
+        ];
+        $this->assertJsonOk($this->dispatchAsUser('post', 'notification/saveCreate', $admin, $profile, [], $draft));
+        $id = (int)$pdo->query('SELECT id FROM Notification')->fetchColumn();
+        $read = function (string $route) use ($admin, $profile): array {
+            return $this->assertJsonOk($this->dispatchAsUser('get', $route, $admin, $profile))['data'];
+        };
+
+        for ($edit = 0; $edit < 2; ++$edit) {
+            $html = $read('notification/edit/' . $id)['html'];
+            self::assertSame(1, preg_match('~<textarea[^>]*id="notification_description"[^>]*>(.*?)</textarea>~s', $html, $matches));
+            self::assertSame(htmlspecialchars($text, ENT_QUOTES), $matches[1]);
+            $draft['notification_description'] = html_entity_decode($matches[1], ENT_QUOTES | ENT_HTML5);
+            $this->assertJsonOk($this->dispatchAsUser('post', 'notification/saveEdit/' . $id, $admin, $profile, [], $draft));
+        }
+        self::assertSame(
+            htmlspecialchars($text, ENT_NOQUOTES),
+            $pdo->query('SELECT description FROM Notification WHERE id = ' . $id)->fetchColumn()
+        );
+        self::assertStringContainsString(htmlspecialchars($text, ENT_QUOTES), $read('notification/view/' . $id)['html']);
+        self::assertStringContainsString(
+            '<td class="cell-data">' . htmlspecialchars($grid, ENT_QUOTES) . '...</td>',
+            $read('notification/search')['html']
+        );
+        self::assertSame(['(System) - ' . $preview . '...'], $read('items/notifications')['notifications']);
+    }
+
+    #[Test]
+    public function legacyEventDescriptionsRemainEscapedAndSummariesRemoveGeneratedMarkup(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $pdo->exec('DELETE FROM Notification');
+        $profile = new ProfileData();
+        $admin = $this->seedUser('notif_event', 1, $profile, true);
+        $event = '<div class="event-message"><div class="event-description">Request &lt; A & B</div></div>';
+        $id = $this->seedNotification('Notice', 'System', $event, null, sticky: true);
+        foreach (['notification/view/', 'notification/edit/'] as $route) {
+            $data = $this->assertJsonOk($this->dispatchAsUser('get', $route . $id, $admin, $profile))['data'];
+            self::assertStringContainsString(htmlspecialchars($event, ENT_QUOTES), $data['html']);
+            self::assertStringNotContainsString($event, $data['html']);
+        }
+        $grid = $this->assertJsonOk($this->dispatchAsUser('get', 'notification/search', $admin, $profile));
+        self::assertStringContainsString('<td class="cell-data">Request &amp;lt; A &amp; B</td>', $grid['data']['html']);
+        $poll = $this->assertJsonOk($this->dispatchAsUser('get', 'items/notifications', $admin, $profile));
+        self::assertSame(['(System) - Request &lt; A & B'], $poll['data']['notifications']);
+    }
+
+    #[Test]
+    public function markingGlobalReadChangesOnlyTheCurrentRecipientsBadge(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $pdo->exec('DELETE FROM Notification');
+        $profile = new ProfileData();
+        $reader = $this->seedUser('notif_reader', 5, $profile);
+        $other = $this->seedUser('notif_other', 6, $profile);
+        $id = $this->seedNotification('Global', 'General', 'Shared', null, sticky: true);
+
+        foreach ([$reader, $other] as $user) {
+            $poll = $this->dispatchAsUser('get', 'items/notifications', $user, $profile);
+            self::assertSame(1, $this->assertJsonOk($poll)['data']['count']);
+        }
+        foreach (['get', 'post'] as $method) {
+            $this->assertJsonOk($this->dispatchAsUser($method, 'notification/check/' . $id, $reader, $profile));
+        }
+        $poll = $this->dispatchAsUser('get', 'items/notifications', $reader, $profile);
+        self::assertSame(0, $this->assertJsonOk($poll)['data']['count']);
+        $poll = $this->dispatchAsUser('get', 'items/notifications', $other, $profile);
+        self::assertSame(1, $this->assertJsonOk($poll)['data']['count']);
+        foreach ([$reader, $other] as $actor) {
+            $expected = $actor === $reader ? 'Read' : 'Unread';
+            foreach (['notification/search', 'notification/view/' . $id] as $route) {
+                $html = $this->assertJsonOk($this->dispatchAsUser('get', $route, $actor, $profile))['data']['html'];
+                self::assertStringContainsString('Shared', $html);
+                self::assertMatchesRegularExpression('/>\\s*' . $expected . '\\s*</', $html);
+                if ($route === 'notification/search') {
+                    self::assertSame($actor === $other, str_contains($html, 'data-onclick="notification/check"'));
+                }
+            }
+        }
+        self::assertSame([$reader->id], $pdo->query('SELECT recipientId FROM NotificationRead')->fetchAll(PDO::FETCH_COLUMN));
+    }
+
+    #[Test]
     public function anonymousAndIncompleteSessionsAreRejectedAcrossNotificationAndPollingRoutes(): void
     {
         $pdo = getDbHandler()->getConnection();
-        self::truncateTable('Notification');
+        $pdo->exec('DELETE FROM Notification');
 
-        $victim = $this->seedUser($pdo, 'notif_gate_victim', 5, new ProfileData());
-        $seedId = $this->seedNotification(
-            $pdo,
-            'Alert',
-            'Accounts',
-            'Sensitive gate target description',
-            $victim->id,
-            0,
-            0,
-            0
-        );
+        $victim = $this->seedUser('notif_gate_victim', 5, new ProfileData());
+        $seedId = $this->seedNotification('Alert', 'Accounts', 'Sensitive gate target description', $victim->id);
 
         $emptyProfile = new ProfileData();
-        $incompleteUser = $this->seedUser($pdo, 'notif_gate_incomplete', 5, $emptyProfile);
+        $incompleteUser = $this->seedUser('notif_gate_incomplete', 5, $emptyProfile);
 
         foreach ([
             'anonymous' => [false, false, null, null],
@@ -114,6 +205,8 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
                     ],
                 ],
                 ['post', 'notification/check/' . $seedId, [], []],
+                ['post', 'notification/dismiss/' . $seedId, [], []],
+                ['post', 'notification/dismiss', [], ['items' => [$seedId]]],
                 ['post', 'notification/delete/' . $seedId, [], []],
                 ['post', 'notification/delete', [], ['items' => [$seedId]]],
             ] as [$method, $route, $get, $post]) {
@@ -163,294 +256,178 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
         self::assertIsArray($row);
         self::assertSame(0, (int)$row['checked']);
         self::assertSame('Sensitive gate target description', $row['description']);
+        self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM NotificationRead')->fetchColumn());
     }
 
     #[Test]
-    public function nonAdminViewAndCheckBypassCrossUserAndOnlyAdminIsolationAndMutateSharedBroadcastState(): void
+    public function nonAdminCannotViewOrMarkOtherRecipientsNotifications(): void
     {
         $pdo = getDbHandler()->getConnection();
-        self::truncateTable('Notification');
+        $pdo->exec('DELETE FROM Notification');
 
         $emptyProfile = new ProfileData();
-        $userA = $this->seedUser($pdo, 'notif_actor_a', 5, $emptyProfile);
-        $userB = $this->seedUser($pdo, 'notif_victim_b', 6, $emptyProfile);
+        $userA = $this->seedUser('notif_actor_a', 5, $emptyProfile);
+        $userB = $this->seedUser('notif_victim_b', 6, $emptyProfile);
 
-        $nPrivateB = $this->seedNotification(
-            $pdo,
-            'PrivateB',
-            'Accounts',
-            'SECRET_USER_B_NOTICE_TEXT',
-            $userB->id,
-            0,
-            0,
-            0
-        );
-        $nOnlyAdmin = $this->seedNotification(
-            $pdo,
-            'AdminOnly',
-            'System',
-            'SECRET_ONLY_ADMIN_NOTICE_TEXT',
-            null,
-            0,
-            1,
-            0
-        );
-        $nStickyBroadcast = $this->seedNotification(
-            $pdo,
-            'Broadcast',
-            'General',
-            'GLOBAL_STICKY_BROADCAST_TEXT',
-            null,
-            1,
-            0,
-            0
-        );
-
-        // 1. User A (blank ProfileData, non-admin) views User B's private notification and onlyAdmin=1 notification
-        $viewB = $this->dispatchAsUser('get', 'notification/view/' . $nPrivateB, $userA, $emptyProfile);
-        $viewBJson = $this->assertJsonOk($viewB);
-        self::assertStringContainsString('SECRET_USER_B_NOTICE_TEXT', (string)($viewBJson['data']['html'] ?? ''));
-
-        $viewAdmin = $this->dispatchAsUser('get', 'notification/view/' . $nOnlyAdmin, $userA, $emptyProfile);
-        $viewAdminJson = $this->assertJsonOk($viewAdmin);
-        self::assertStringContainsString('SECRET_ONLY_ADMIN_NOTICE_TEXT', (string)($viewAdminJson['data']['html'] ?? ''));
-
-        // Missing ID returns HTTP 500 NoSuchItemException
-        $viewMissing = $this->dispatchAsUser('get', 'notification/view/999999', $userA, $emptyProfile);
-        self::assertSame(500, $viewMissing['code']);
-        $viewMissingJson = $this->decodeJson($viewMissing['body']);
-        self::assertSame('ERROR', $viewMissingJson['status'] ?? null);
-        self::assertSame('Notification not found', $viewMissingJson['description'] ?? null);
-
-        // 2. Under production DI (QueryFactory::mysql), non-admin User A marks User B's private notification
-        //    AND onlyAdmin=1 notification checked=1 without cross-user or onlyAdmin isolation
-        $checkB = $this->dispatchAsUser('post', 'notification/check/' . $nPrivateB, $userA, $emptyProfile);
-        $this->assertJsonOk($checkB, 'Notification read');
-        self::assertSame(1, (int)$pdo->query('SELECT checked FROM Notification WHERE id = ' . $nPrivateB)->fetchColumn());
-
-        $checkAdmin = $this->dispatchAsUser('post', 'notification/check/' . $nOnlyAdmin, $userA, $emptyProfile);
-        $this->assertJsonOk($checkAdmin, 'Notification read');
-        self::assertSame(1, (int)$pdo->query('SELECT checked FROM Notification WHERE id = ' . $nOnlyAdmin)->fetchColumn());
-
-        // 3. Shared broadcast read state: User B sees sticky broadcast before User A checks it; after User A checks it,
-        //    checked=1 mutates the shared row so User B polling items/notifications returns count=0
-        $pollBBefore = $this->dispatchAsUser('get', 'items/notifications', $userB, $emptyProfile);
-        $pollBBeforeJson = $this->assertJsonOk($pollBBefore);
-        self::assertSame(1, $pollBBeforeJson['data']['count'] ?? null);
-
-        $checkSticky = $this->dispatchAsUser('post', 'notification/check/' . $nStickyBroadcast, $userA, $emptyProfile);
-        $this->assertJsonOk($checkSticky, 'Notification read');
-        self::assertSame(
-            1,
-            (int)$pdo->query('SELECT checked FROM Notification WHERE id = ' . $nStickyBroadcast)->fetchColumn()
-        );
-
-        $pollBAfter = $this->dispatchAsUser('get', 'items/notifications', $userB, $emptyProfile);
-        $pollBAfterJson = $this->assertJsonOk($pollBAfter);
-        self::assertSame(0, $pollBAfterJson['data']['count'] ?? null);
-
-        // 4. Repeated check on already checked=1 row returns OK "Notification read" (PDO FOUND_ROWS matches 1 row)
-        $recheck = $this->dispatchAsUser('post', 'notification/check/' . $nStickyBroadcast, $userA, $emptyProfile);
-        $this->assertJsonOk($recheck, 'Notification read');
-        self::assertSame(
-            1,
-            (int)$pdo->query('SELECT checked FROM Notification WHERE id = ' . $nStickyBroadcast)->fetchColumn()
-        );
+        $nPrivateB = $this->seedNotification('PrivateB', 'Accounts', 'SECRET_USER_B_NOTICE_TEXT', $userB->id);
+        $nOnlyAdmin = $this->seedNotification('AdminOnly', 'System', 'SECRET_ONLY_ADMIN_NOTICE_TEXT', null, onlyAdmin: true);
+        foreach ([$nPrivateB, $nOnlyAdmin, 999999] as $id) {
+            $view = $this->dispatchAsUser('get', 'notification/view/' . $id, $userA, $emptyProfile);
+            self::assertSame(500, $view['code']);
+            $check = $this->dispatchAsUser('get', 'notification/check/' . $id, $userA, $emptyProfile);
+            foreach ([$view, $check] as $result) {
+                $json = $this->decodeJson($result['body']);
+                self::assertSame('ERROR', $json['status']);
+                self::assertSame('Notification not found', $json['description']);
+                self::assertStringNotContainsString('SECRET_', $result['body']);
+            }
+        }
+        self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM NotificationRead')->fetchColumn());
+        $this->assertJsonOk($this->dispatchAsUser('get', 'notification/check/' . $nPrivateB, $userB, $emptyProfile));
+        self::assertSame($userB->id, (int)$pdo->query('SELECT recipientId FROM NotificationRead')->fetchColumn());
     }
 
     #[Test]
-    public function deleteLacksAclCheckAllowsCrossUserAndOnlyAdminDeletionAndIsNonTransactionalOnBatch(): void
+    public function dismissalIsPersonalAndCannotHideStickyNotices(): void
     {
         $pdo = getDbHandler()->getConnection();
-        self::truncateTable('Notification');
+        $pdo->exec('DELETE FROM Notification');
+        $profile = new ProfileData();
+        $owner = $this->seedUser('notif_owner', 5, $profile);
+        $admin = $this->seedUser('notif_actor', 6, $profile, true);
+        $other = $this->seedUser('notif_admin', 1, $profile, true);
+        $private = $this->seedNotification('Private', 'Accounts', 'Private text', $owner->id);
+        $shared = $this->seedNotification('Restricted', 'System', 'Admin text', null, onlyAdmin: true);
+        $sticky = $this->seedNotification('Sticky', 'System', 'Sticky text', null, sticky: true);
 
-        $emptyProfile = new ProfileData();
-        $userA = $this->seedUser($pdo, 'notif_del_a', 5, $emptyProfile);
-        $userB = $this->seedUser($pdo, 'notif_del_b', 6, $emptyProfile);
-        $admin = $this->seedUser($pdo, 'notif_del_admin', 1, $emptyProfile, true);
-
-        $nB1 = $this->seedNotification($pdo, 'PrivB1', 'Accounts', 'User B row 1', $userB->id, 0, 0, 0);
-        $nB2 = $this->seedNotification($pdo, 'PrivB2', 'Accounts', 'User B row 2', $userB->id, 0, 0, 0);
-        $nB3 = $this->seedNotification($pdo, 'PrivB3', 'Accounts', 'User B row 3', $userB->id, 0, 0, 0);
-        $nOnlyAdmin = $this->seedNotification($pdo, 'AdminDel', 'System', 'Admin only row', null, 0, 1, 0);
-        $nSticky = $this->seedNotification($pdo, 'Sticky', 'System', 'Sticky row', null, 1, 0, 0);
-        $nAdminVictim1 = $this->seedNotification($pdo, 'AdmV1', 'System', 'Admin batch victim 1', $userB->id, 0, 0, 0);
-        $nAdminVictim2 = $this->seedNotification($pdo, 'AdmV2', 'System', 'Admin batch victim 2', $userB->id, 0, 0, 0);
-
-        // 1. Under production DI (QueryFactory::mysql), single delete($id) lacks NOTIFICATION_DELETE ACL check:
-        //    non-admin User A deletes User B's notification
-        $delB1 = $this->dispatchAsUser('post', 'notification/delete/' . $nB1, $userA, $emptyProfile);
-        $this->assertJsonOk($delB1, 'Notification deleted');
-        self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM Notification WHERE id = ' . $nB1)->fetchColumn());
-
-        // 2. Batch delete also lacks NOTIFICATION_DELETE ACL check: User A deletes User B's row and onlyAdmin=1 row
-        $batchDelCommon = $this->dispatchAsUser(
-            'post',
-            'notification/delete',
-            $userA,
-            $emptyProfile,
-            [],
-            ['items' => [$nB2, $nOnlyAdmin]]
-        );
-        $this->assertJsonOk($batchDelCommon, 'Notifications deleted');
-        self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM Notification WHERE id = ' . $nB2)->fetchColumn());
-        self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM Notification WHERE id = ' . $nOnlyAdmin)->fetchColumn());
-
-        // 3. Non-admin cannot delete sticky=1 row (WHERE id = :id AND sticky = 0)
-        $delSticky = $this->dispatchAsUser('post', 'notification/delete/' . $nSticky, $userA, $emptyProfile);
-        $delStickyJson = $this->decodeJson($delSticky['body']);
-        self::assertSame('ERROR', $delStickyJson['status'] ?? null);
-        self::assertSame('Notification not found', $delStickyJson['description'] ?? null);
-        self::assertSame(1, (int)$pdo->query('SELECT COUNT(*) FROM Notification WHERE id = ' . $nSticky)->fetchColumn());
-
-        // 4. Empty batch items=[] returns OK without DB changes (tested under default QueryFactory::COMMON)
-        $emptyBatch = $this->dispatchAsUser(
-            'post',
-            'notification/delete',
-            $userA,
-            $emptyProfile,
-            [],
-            ['items' => []]
-        );
-        $this->assertJsonOk($emptyBatch, 'Notifications deleted');
-        self::assertSame(1, (int)$pdo->query('SELECT COUNT(*) FROM Notification WHERE id = ' . $nB3)->fetchColumn());
-
-        // 5. Non-admin mixed batch [otherUserNonSticky, sticky] permanently deletes otherUserNonSticky without a transaction
-        $nonAdminMixed = $this->dispatchAsUser(
-            'post',
-            'notification/delete',
-            $userA,
-            $emptyProfile,
-            [],
-            ['items' => [$nB3, $nSticky]]
-        );
-        $nonAdminMixedJson = $this->decodeJson($nonAdminMixed['body']);
-        self::assertSame('ERROR', $nonAdminMixedJson['status'] ?? null);
-        self::assertSame('Error while deleting the notifications', $nonAdminMixedJson['description'] ?? null);
-        self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM Notification WHERE id = ' . $nB3)->fetchColumn());
-        self::assertSame(1, (int)$pdo->query('SELECT COUNT(*) FROM Notification WHERE id = ' . $nSticky)->fetchColumn());
-
-        // 6. Admin mixed [valid, 999999] and duplicate [valid, valid] also delete valid rows outside any transaction
-        $adminMixed = $this->dispatchAsUser(
-            'post',
-            'notification/delete',
-            $admin,
-            $emptyProfile,
-            [],
-            ['items' => [$nAdminVictim1, 999999]]
-        );
-        $adminMixedJson = $this->decodeJson($adminMixed['body']);
-        self::assertSame('ERROR', $adminMixedJson['status'] ?? null);
-        self::assertSame('Error while deleting the notifications', $adminMixedJson['description'] ?? null);
-        self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM Notification WHERE id = ' . $nAdminVictim1)->fetchColumn());
-
-        $adminDup = $this->dispatchAsUser(
-            'post',
-            'notification/delete',
-            $admin,
-            $emptyProfile,
-            [],
-            ['items' => [$nAdminVictim2, $nAdminVictim2]]
-        );
-        $adminDupJson = $this->decodeJson($adminDup['body']);
-        self::assertSame('ERROR', $adminDupJson['status'] ?? null);
-        self::assertSame('Error while deleting the notifications', $adminDupJson['description'] ?? null);
-        self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM Notification WHERE id = ' . $nAdminVictim2)->fetchColumn());
-
-        // Admin single delete sticky=1 succeeds with QueryFactory('mysql')
-        $adminDelSticky = $this->dispatchAsUser('post', 'notification/delete/' . $nSticky, $admin, $emptyProfile, [], [], [], [], true);
-        $this->assertJsonOk($adminDelSticky, 'Notification deleted');
-        self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM Notification WHERE id = ' . $nSticky)->fetchColumn());
+        foreach ([
+            ['get', $owner, $private],
+            ['post', $admin, $private],
+            ['post', $owner, $shared],
+            ['post', $admin, $sticky],
+            ['post', $owner, $sticky],
+        ] as [$method, $actor, $id]) {
+            $result = $this->dispatchAsUser($method, 'notification/dismiss/' . $id, $actor, $profile);
+            self::assertSame('ERROR', $this->decodeJson($result['body'])['status']);
+        }
+        $this->assertJsonOk($this->dispatchAsUser('post', 'notification/dismiss/' . $private, $owner, $profile));
+        $response = $this->dispatchAsUser('post', 'notification/dismiss', $admin, $profile, [], [
+            'items' => [$private, $shared, (string)$shared, $sticky, 999999, [$sticky]], 'recipientId' => $other->id,
+        ]);
+        $json = $this->decodeJson($response['body']);
+        self::assertSame('WARNING', $json['status']);
+        self::assertSame('Completed %1$d of %2$d notifications. The rest were unchanged.', $json['description']);
+        self::assertSame(['succeeded' => 1, 'failed' => 4, 'ids' => [$shared]], $json['data']);
+        foreach ([$owner, $admin, $other] as $user) {
+            $poll = $this->assertJsonOk($this->dispatchAsUser('get', 'items/notifications', $user, $profile));
+            self::assertSame($user === $other ? 2 : 1, $poll['data']['count']);
+            $grid = $this->assertJsonOk($this->dispatchAsUser('get', 'notification/search', $user, $profile));
+            self::assertStringContainsString('Sticky text', $grid['data']['html']);
+            self::assertStringNotContainsString('Private text', $grid['data']['html']);
+            self::assertSame($user === $other, str_contains($grid['data']['html'], 'Admin text'));
+        }
+        foreach (['view', 'check', 'dismiss'] as $action) {
+            $res = $this->dispatchAsUser('post', 'notification/' . $action . '/' . $shared, $admin, $profile);
+            self::assertSame('ERROR', $this->decodeJson($res['body'])['status']);
+        }
+        self::assertSame(2, (int)$pdo->query('SELECT COUNT(*) FROM NotificationDismissal')->fetchColumn());
+        self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM NotificationRead')->fetchColumn());
+        self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM NotificationRemoval')->fetchColumn());
     }
 
     #[Test]
-    public function searchAndPollingExposeAsymmetricVisibilityAcrossAdminOnlyNullUserAndStickyNotifications(): void
+    public function globalRemovalRequiresPermissionAndAnEligibleAudience(): void
     {
         $pdo = getDbHandler()->getConnection();
-        self::truncateTable('Notification');
+        $pdo->exec('DELETE FROM Notification');
+        $profile = new ProfileData();
+        $owner = $this->seedUser('notif_owner', 5, $profile);
+        $actor = $this->seedUser('notif_actor', 6, $profile);
+        $admin = $this->seedUser('notif_admin', 1, $profile, true);
+        $private = $this->seedNotification('Private', 'Accounts', 'Private text', $owner->id);
+        $shared = $this->seedNotification('Shared', 'System', 'Sticky row', null, sticky: true);
+        $restricted = $this->seedNotification('Admin', 'System', 'Admin only', null, onlyAdmin: true);
 
-        $emptyProfile = new ProfileData();
-        $userA = $this->seedUser($pdo, 'notif_vis_a', 5, $emptyProfile);
-        $userB = $this->seedUser($pdo, 'notif_vis_b', 6, $emptyProfile);
-        $admin = $this->seedUser($pdo, 'notif_vis_admin', 1, $emptyProfile, true);
-
-        $this->seedNotification($pdo, 'OwnA', 'Accounts', 'DESC_OWN_A', $userA->id, 0, 0, 0);
-        $this->seedNotification($pdo, 'OwnB', 'Accounts', 'DESC_OWN_B', $userB->id, 0, 0, 0);
-        $this->seedNotification($pdo, 'AdmSticky', 'System', 'DESC_ADMIN_STICKY', null, 1, 1, 0);
-        $this->seedNotification($pdo, 'AdmUserB', 'System', 'DESC_ADMIN_USER_B', $userB->id, 0, 1, 0);
-        $this->seedNotification($pdo, 'NullNonSticky', 'System', 'DESC_NULL_NONSTICKY', null, 0, 0, 0);
-        $this->seedNotification($pdo, 'GlobalSticky', 'General', 'DESC_GLOBAL_STICKY', null, 1, 0, 0);
-
-        // 1. Non-admin search (searchForUserId): leaks onlyAdmin=1 sticky=1 due to bare "OR sticky = 1",
-        //    includes (userId IS NULL AND onlyAdmin = 0), excludes OwnB & AdmUserB
-        $userSearch = $this->dispatchAsUser('get', 'notification/search', $userA, $emptyProfile);
-        $userSearchJson = $this->assertJsonOk($userSearch);
-        $userHtml = (string)($userSearchJson['data']['html'] ?? '');
-        self::assertStringContainsString('DESC_OWN_A', $userHtml);
-        self::assertStringContainsString('DESC_ADMIN_STICKY', $userHtml);
-        self::assertStringContainsString('DESC_NULL_NONSTICKY', $userHtml);
-        self::assertStringContainsString('DESC_GLOBAL_STICKY', $userHtml);
-        self::assertStringNotContainsString('DESC_OWN_B', $userHtml);
-        self::assertStringNotContainsString('DESC_ADMIN_USER_B', $userHtml);
-
-        // 2. Non-admin polling (getAllActiveForUserId): returns OwnA and GlobalSticky,
-        //    excludes AdmSticky (onlyAdmin=0) and NullNonSticky (userId IS NULL omitted!)
-        $userPoll = $this->dispatchAsUser('get', 'items/notifications', $userA, $emptyProfile);
-        $userPollJson = $this->assertJsonOk($userPoll);
-        self::assertSame(2, $userPollJson['data']['count'] ?? null);
-        $userPollItems = implode(' | ', $userPollJson['data']['notifications'] ?? []);
-        self::assertStringContainsString('DESC_OWN_A', $userPollItems);
-        self::assertStringContainsString('DESC_GLOBAL_STICKY', $userPollItems);
-        self::assertStringNotContainsString('DESC_ADMIN_STICKY', $userPollItems);
-        self::assertStringNotContainsString('DESC_NULL_NONSTICKY', $userPollItems);
-
-        // 3. Admin search (searchForAdmin): omits NullNonSticky (userId IS NULL, onlyAdmin=0, sticky=0), includes AdmUserB
-        $adminSearch = $this->dispatchAsUser('get', 'notification/search', $admin, $emptyProfile);
-        $adminSearchJson = $this->assertJsonOk($adminSearch);
-        $adminHtml = (string)($adminSearchJson['data']['html'] ?? '');
-        self::assertStringContainsString('DESC_ADMIN_STICKY', $adminHtml);
-        self::assertStringContainsString('DESC_ADMIN_USER_B', $adminHtml);
-        self::assertStringContainsString('DESC_GLOBAL_STICKY', $adminHtml);
-        self::assertStringNotContainsString('DESC_NULL_NONSTICKY', $adminHtml);
-        self::assertStringNotContainsString('DESC_OWN_A', $adminHtml);
-
-        // 4. Admin polling (getAllActiveForAdmin): includes NullNonSticky (userId IS NULL),
-        //    omits AdmUserB (userId = B->id, onlyAdmin = 1, sticky = 0)!
-        $adminPoll = $this->dispatchAsUser('get', 'items/notifications', $admin, $emptyProfile);
-        $adminPollJson = $this->assertJsonOk($adminPoll);
-        self::assertSame(3, $adminPollJson['data']['count'] ?? null);
-        $adminPollItems = implode(' | ', $adminPollJson['data']['notifications'] ?? []);
-        self::assertStringContainsString('DESC_ADMIN_STICKY', $adminPollItems);
-        self::assertStringContainsString('DESC_NULL_NONSTICKY', $adminPollItems);
-        self::assertStringContainsString('DESC_GLOBAL_STICKY', $adminPollItems);
-        self::assertStringNotContainsString('DESC_ADMIN_USER_B', $adminPollItems);
+        foreach ([
+            ['post', $actor, '/' . $private, ['admin' => '1']],
+            ['post', $owner, '/' . $private, []],
+            ['post', $actor, '', ['items' => [$private, $restricted]]],
+            ['post', $admin, '/' . $private, []],
+            ['get', $admin, '/' . $shared, []],
+            ['post', $admin, '', ['items' => []]],
+        ] as [$method, $user, $suffix, $body]) {
+            $result = $this->dispatchAsUser($method, 'notification/delete' . $suffix, $user, $profile, [], $body);
+            self::assertSame('ERROR', $this->decodeJson($result['body'])['status']);
+        }
+        $this->assertJsonOk($this->dispatchAsUser('post', 'notification/check/' . $shared, $owner, $profile));
+        $response = $this->dispatchAsUser('post', 'notification/delete', $admin, $profile, [], [
+            'items' => [$private, $restricted, $restricted, 999999, $shared . 'bad'],
+        ]);
+        $json = $this->decodeJson($response['body']);
+        self::assertSame('WARNING', $json['status']);
+        self::assertSame('Completed %1$d of %2$d notifications. The rest were unchanged.', $json['description']);
+        self::assertSame(['succeeded' => 1, 'failed' => 3, 'ids' => [$restricted]], $json['data']);
+        $this->assertJsonOk($this->dispatchAsUser('post', 'notification/delete/' . $shared, $admin, $profile));
+        self::assertSame(3, (int)$pdo->query('SELECT COUNT(*) FROM Notification')->fetchColumn());
+        self::assertSame(1, (int)$pdo->query('SELECT COUNT(*) FROM NotificationRead')->fetchColumn());
+        self::assertSame(2, (int)$pdo->query('SELECT COUNT(*) FROM NotificationRemoval')->fetchColumn());
+        foreach ([$owner, $admin] as $user) {
+            $res = $this->dispatchAsUser('get', 'notification/view/' . $shared, $user, $profile);
+            self::assertSame('ERROR', $this->decodeJson($res['body'])['status']);
+        }
+        $this->assertJsonOk($this->dispatchAsUser('get', 'notification/view/' . $private, $owner, $profile));
     }
 
     #[Test]
-    public function createAndEditDenyNonAdminBlockBroadcastFormSubmissionsAndResetCheckedState(): void
+    public function searchAndPollingAgreeOnExplicitRecipientsAndRestrictedBroadcasts(): void
     {
         $pdo = getDbHandler()->getConnection();
-        self::truncateTable('Notification');
+        $pdo->exec('DELETE FROM Notification');
 
         $emptyProfile = new ProfileData();
-        $nonAdmin = $this->seedUser($pdo, 'notif_mgmt_nonadmin', 5, $emptyProfile);
-        $admin = $this->seedUser($pdo, 'notif_mgmt_admin', 1, $emptyProfile, true);
+        $userA = $this->seedUser('notif_vis_a', 5, $emptyProfile);
+        $userB = $this->seedUser('notif_vis_b', 6, $emptyProfile);
+        $admin = $this->seedUser('notif_vis_admin', 1, $emptyProfile, true);
 
-        $existingCheckedId = $this->seedNotification(
-            $pdo,
-            'Existing',
-            'Accounts',
-            'Already checked content',
-            $nonAdmin->id,
-            0,
-            0,
-            1
-        );
+        $this->seedNotification('OwnA', 'Accounts', 'DESC_OWN_A', $userA->id);
+        $this->seedNotification('OwnB', 'Accounts', 'DESC_OWN_B', $userB->id);
+        $this->seedNotification('AdmSticky', 'System', 'DESC_ADMIN_STICKY', null, sticky: true, onlyAdmin: true);
+        $this->seedNotification('AdmUserB', 'System', 'DESC_ADMIN_USER_B', $userB->id, onlyAdmin: true);
+        $this->seedNotification('NullNonSticky', 'System', 'DESC_NULL_NONSTICKY', null);
+        $this->seedNotification('GlobalSticky', 'General', 'DESC_GLOBAL_STICKY', null, sticky: true);
+
+        foreach ([$userA, $userB, $admin] as $actor) {
+            $search = $this->dispatchAsUser('get', 'notification/search', $actor, $emptyProfile);
+            $html = $this->assertJsonOk($search)['data']['html'];
+            $poll = $this->assertJsonOk($this->dispatchAsUser('get', 'items/notifications', $actor, $emptyProfile));
+            self::assertSame(2, $poll['data']['count']);
+            foreach ([$html, implode(' | ', $poll['data']['notifications'])] as $text) {
+                self::assertStringContainsString('DESC_GLOBAL_STICKY', $text);
+                self::assertStringNotContainsString('DESC_NULL_NONSTICKY', $text);
+                self::assertStringNotContainsString('DESC_ADMIN_USER_B', $text);
+                foreach (['DESC_OWN_A' => $userA, 'DESC_OWN_B' => $userB, 'DESC_ADMIN_STICKY' => $admin] as $label => $recipient) {
+                    self::assertSame($recipient === $actor, str_contains($text, $label), $label);
+                }
+            }
+        }
+    }
+
+    #[Test]
+    public function onlyAdminsManageAudiencesAndEditsPreserveOtherRecipientsReadState(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $pdo->exec('DELETE FROM Notification');
+
+        $emptyProfile = new ProfileData();
+        $nonAdmin = $this->seedUser('notif_mgmt_nonadmin', 5, $emptyProfile);
+        $admin = $this->seedUser('notif_mgmt_admin', 1, $emptyProfile, true);
+
+        $existingId = $this->seedNotification('Existing', 'Accounts', 'Existing content', $nonAdmin->id);
 
         // 1. Non-admin is denied create, edit, saveCreate, saveEdit
         foreach ([
             ['get', 'notification/create', []],
-            ['get', 'notification/edit/' . $existingCheckedId, []],
+            ['get', 'notification/edit/' . $existingId, []],
             [
                 'post',
                 'notification/saveCreate',
@@ -463,7 +440,7 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
             ],
             [
                 'post',
-                'notification/saveEdit/' . $existingCheckedId,
+                'notification/saveEdit/' . $existingId,
                 [
                     'notification_type' => 'Notice',
                     'notification_component' => 'Accounts',
@@ -476,55 +453,35 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
             $this->assertJsonDenied($res, "You don't have permission to do this operation");
         }
 
-        // 2. Broadcast via HTML <select> empty option ('') OR omitted notification_user:
-        //    Filter::getInt('') returns null (not 0), so $userId === 0 is false, sticky/onlyAdmin stay false,
-        //    and NotificationForm rejects both with ValidationException "A target  is needed"
+        $draft = [
+            'notification_type' => 'Notice',
+            'notification_component' => 'System',
+            'notification_description' => 'Shared announcement',
+        ];
         foreach ([
-            'empty_select' => ['notification_user' => ''],
-            'omitted_user' => [],
-        ] as $label => $userParam) {
-            $res = $this->dispatchAsUser(
-                'post',
-                'notification/saveCreate',
-                $admin,
-                $emptyProfile,
-                [],
-                array_merge(
-                    [
-                        'notification_type' => 'Notice',
-                        'notification_component' => 'System',
-                        'notification_description' => 'Broadcast ' . $label,
-                        'notification_sticky' => 'on',
-                    ],
-                    $userParam
-                )
-            );
-            $json = $this->decodeJson($res['body']);
-            self::assertSame('ERROR', $json['status'] ?? null, $label);
-            self::assertSame('A target  is needed', $json['description'] ?? null, $label);
+            ['notification_user' => ''],
+            ['notification_user' => 'invalid', 'notification_sticky' => 'on'],
+            ['notification_user' => ['1'], 'notification_sticky' => 'on'],
+        ] as $invalid) {
+            foreach (['notification/saveCreate', 'notification/saveEdit/' . $existingId] as $route) {
+                $res = $this->dispatchAsUser('post', $route, $admin, $emptyProfile, [], $draft + $invalid);
+                self::assertSame('A target  is needed', $this->decodeJson($res['body'])['description']);
+                self::assertSame(1, (int)$pdo->query('SELECT COUNT(*) FROM Notification')->fetchColumn());
+                self::assertSame('Existing content', $pdo->query('SELECT description FROM Notification')->fetchColumn());
+            }
         }
-
-        // 3. Explicit notification_user='0' + sticky=1 passes NotificationForm validation and sets userId=0,
-        //    then fails MariaDB FK fk_Notification_userId -> ERROR "Error while adding the notification"
-        $fkBroadcastRes = $this->dispatchAsUser(
-            'post',
-            'notification/saveCreate',
-            $admin,
-            $emptyProfile,
-            [],
-            [
-                'notification_type' => 'Notice',
-                'notification_component' => 'System',
-                'notification_description' => 'Broadcast explicit userId=0',
-                'notification_user' => '0',
+        foreach (['', '0'] as $value) {
+            $create = $this->dispatchAsUser('post', 'notification/saveCreate', $admin, $emptyProfile, [], $draft + [
+                'notification_user' => $value,
                 'notification_sticky' => 'on',
-            ]
-        );
-        $fkBroadcastJson = $this->decodeJson($fkBroadcastRes['body']);
-        self::assertSame('ERROR', $fkBroadcastJson['status'] ?? null);
-        self::assertSame('Integrity constraint', $fkBroadcastJson['description'] ?? null);
+                'notification_checkout' => 'on',
+            ]);
+            $this->assertJsonOk($create, 'Notification created');
+        }
+        self::assertSame(2, (int)$pdo->query('SELECT COUNT(*) FROM Notification WHERE userId IS NULL AND sticky = 1')->fetchColumn());
+        self::assertSame(2, (int)$pdo->query('SELECT COUNT(*) FROM NotificationRead WHERE recipientId = ' . $admin->id)->fetchColumn());
+        $this->assertJsonOk($this->dispatchAsUser('get', 'notification/check/' . $existingId, $nonAdmin, $emptyProfile));
 
-        // 4. Admin creating for explicit valid userId persists checked=0 notification in MariaDB (works under QueryFactory::COMMON)
         $createOkRes = $this->dispatchAsUser(
             'post',
             'notification/saveCreate',
@@ -536,38 +493,42 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
                 'notification_component' => 'System',
                 'notification_description' => 'Created for explicit user',
                 'notification_user' => (string)$nonAdmin->id,
+                'notification_checkout' => 'on',
+                'notification_sticky' => 'on',
+                'notification_onlyadmin' => 'on',
             ]
         );
         $this->assertJsonOk($createOkRes, 'Notification created');
+        self::assertSame(2, (int)$pdo->query('SELECT COUNT(*) FROM Notification WHERE sticky = 0 AND onlyAdmin = 0')->fetchColumn());
+        self::assertSame(3, (int)$pdo->query('SELECT COUNT(*) FROM NotificationRead')->fetchColumn());
         self::assertSame(
             2,
             (int)$pdo->query('SELECT COUNT(*) FROM Notification WHERE userId = ' . $nonAdmin->id)->fetchColumn()
         );
 
-        // 5. Under production DI (QueryFactory::mysql) and fixed NotificationRepository::update(), saveEdit succeeds,
-        //    updates fields, and resets checked=1 back to checked=0 when notification_checkout is omitted
+        // An administrative edit cannot change the targeted recipient’s receipt.
         $editRes = $this->dispatchAsUser(
             'post',
-            'notification/saveEdit/' . $existingCheckedId,
+            'notification/saveEdit/' . $existingId,
             $admin,
             $emptyProfile,
             [],
             [
                 'notification_type' => 'ExistingEdited',
                 'notification_component' => 'Accounts',
-                'notification_description' => 'Updated content resets checked state',
+                'notification_description' => 'Updated content preserves read state',
                 'notification_user' => (string)$nonAdmin->id,
             ]
         );
         $this->assertJsonOk($editRes, 'Notification updated');
 
         $editedRow = $pdo->query(
-            'SELECT type, checked, description FROM Notification WHERE id = ' . $existingCheckedId
+            'SELECT type, description FROM Notification WHERE id = ' . $existingId
         )->fetch(PDO::FETCH_ASSOC);
         self::assertIsArray($editedRow);
         self::assertSame('ExistingEdited', $editedRow['type']);
-        self::assertSame(0, (int)$editedRow['checked']);
-        self::assertSame('Updated content resets checked state', $editedRow['description']);
+        self::assertSame(1, (int)$pdo->query('SELECT COUNT(*) FROM NotificationRead WHERE recipientId = ' . $nonAdmin->id)->fetchColumn());
+        self::assertSame('Updated content preserves read state', $editedRow['description']);
 
         // 6. Editing non-existent ID returns OK "Notification updated" with 0 affected rows
         $editMissingRes = $this->dispatchAsUser(
@@ -584,6 +545,46 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
             ]
         );
         $this->assertJsonOk($editMissingRes, 'Notification updated');
+    }
+
+    #[Test]
+    public function adminOnlyReceiptsSurviveAudienceChangesAndRespectPendingUpgrade(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $pdo->exec('DELETE FROM Notification');
+        $profile = new ProfileData();
+        $admin = $this->seedUser('notif_owner', 1, $profile, true);
+        $peer = $this->seedUser('notif_peer', 1, $profile, true);
+        $user = $this->seedUser('notif_new', 5, $profile);
+        $draft = [
+            'notification_type' => 'Notice',
+            'notification_component' => 'System',
+            'notification_description' => 'Restricted notice',
+            'notification_user' => '',
+            'notification_onlyadmin' => 'on',
+        ];
+        $this->assertJsonOk($this->dispatchAsUser('post', 'notification/saveCreate', $admin, $profile, [], $draft));
+        $id = (int)$pdo->query('SELECT id FROM Notification')->fetchColumn();
+        foreach (['notification/search', 'notification/check/' . $id, 'items/notifications'] as $route) {
+            $res = $this->dispatchAsUser('get', $route, $admin, $profile, [], [], ['getDatabaseVersion' => '400.26120201']);
+            self::assertSame(302, $res['code']);
+        }
+        self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM NotificationRead')->fetchColumn());
+        $this->assertJsonOk($this->dispatchAsUser('get', 'notification/check/' . $id, $admin, $profile));
+        $count = function (UserDto $actor) use ($profile): int {
+            $res = $this->dispatchAsUser('get', 'items/notifications', $actor, $profile);
+            return $this->assertJsonOk($res)['data']['count'];
+        };
+        self::assertSame([0, 1, 0], array_map($count, [$admin, $peer, $user]));
+        $targeted = array_replace($draft, ['notification_user' => (string)$user->id]);
+        $this->assertJsonOk($this->dispatchAsUser('post', 'notification/saveEdit/' . $id, $admin, $profile, [], $targeted));
+        self::assertSame([0, 0, 1], array_map($count, [$admin, $peer, $user]));
+        $denied = $this->dispatchAsUser('get', 'notification/check/' . $id, $admin, $profile);
+        self::assertSame('ERROR', $this->decodeJson($denied['body'])['status']);
+        $this->assertJsonOk($this->dispatchAsUser('post', 'notification/saveEdit/' . $id, $admin, $profile, [], $draft));
+        self::assertSame([0, 1, 0], array_map($count, [$admin, $peer, $user]));
+        $pdo->exec('DELETE FROM Notification');
+        self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM NotificationRead')->fetchColumn());
     }
 
     /**
@@ -673,6 +674,11 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
         ob_start();
         try {
             static::runApp($container);
+        } catch (\Klein\Exceptions\LockedResponseException $exception) {
+            if (!isset($configOverrides['getDatabaseVersion'])) {
+                throw $exception;
+            }
+            self::assertStringContainsString('upgrade', (string)$container->get(Response::class)->headers()->get('Location'));
         } finally {
             $echoed = (string)ob_get_clean();
         }
@@ -723,77 +729,86 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
     }
 
     private function seedUser(
-        PDO         $pdo,
         string      $login,
         int         $userGroupId,
         ProfileData $profile,
         bool        $isAdminApp = false
     ): UserDto {
-        $profileStmt = $pdo->prepare('INSERT INTO UserProfile (name, profile) VALUES (?, ?)');
-        $profileStmt->execute(['Profile ' . $login, Serde::serialize($profile)]);
-        $profileId = (int)$pdo->lastInsertId();
+        $events = self::createStub(EventDispatcherInterface::class);
+        $profiles = new UserProfileRepository($this->db, $this->dbContext, $events, $this->queryFactory);
+        $profileModel = UserProfileDataGenerator::buildNamedProfile('Profile ' . $login, $profile);
+        $profileId = $profiles->create($profileModel)->getLastId();
 
-        $userStmt = $pdo->prepare(
-            'INSERT INTO User (name, userGroupId, login, pass, email, userProfileId, isAdminApp, isAdminAcc, isDisabled, hashSalt, isChangePass, isChangedPass, isLdap, isMigrate, lastUpdateMPass, preferences)
-             VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0, ?, 0, 0, 0, 0, 1528236611, ?)'
-        );
-        $userStmt->execute([
-            'Synthetic ' . $login,
-            $userGroupId,
-            $login,
-            Hash::hashKey('synthetic-pass-' . $login),
-            $login . '@example.test',
-            $profileId,
-            $isAdminApp ? 1 : 0,
-            sha1($login),
-            Serde::serialize(new UserPreferences(['lang' => 'en_US'])),
-        ]);
-        $userId = (int)$pdo->lastInsertId();
+        $users = new UserRepository($this->db, $this->dbContext, $events, $this->queryFactory);
+        $user = UserDataGenerator::buildActiveUser($login, $userGroupId, $profileId, $isAdminApp);
+        $userId = $users->create($user)->getLastId();
 
-        return UserDto::fromModel(UserDataGenerator::factory()->buildUserData())->mutate([
-            'id' => $userId,
-            'userGroupId' => $userGroupId,
-            'userProfileId' => $profileId,
-            'login' => $login,
-            'ssoLogin' => $login,
-            'name' => 'Synthetic ' . $login,
-            'email' => $login . '@example.test',
-            'lastUpdateMPass' => 1528236611,
-            'isAdminApp' => $isAdminApp,
-            'isAdminAcc' => false,
-            'isDisabled' => false,
-            'isChangePass' => false,
-            'isChangedPass' => false,
-            'isLdap' => false,
-            'isMigrate' => false,
-            'preferences' => new UserPreferences(['lang' => 'en_US']),
-        ]);
+        return UserDto::fromModel($users->getById($userId)->getData(User::class));
     }
 
     private function seedNotification(
-        PDO     $pdo,
-        string  $type,
-        string  $component,
-        string  $description,
-        ?int    $userId,
-        int     $sticky,
-        int     $onlyAdmin,
-        int     $checked
+        string $type,
+        string $component,
+        string $description,
+        ?int   $userId,
+        bool   $sticky = false,
+        bool   $onlyAdmin = false
     ): int {
-        $stmt = $pdo->prepare(
-            'INSERT INTO Notification (type, component, description, date, checked, userId, sticky, onlyAdmin)
-             VALUES (?, ?, ?, UNIX_TIMESTAMP(), ?, ?, ?, ?)'
+        $notifications = new NotificationRepository(
+            $this->db,
+            $this->dbContext,
+            self::createStub(EventDispatcherInterface::class),
+            $this->queryFactory
         );
-        $stmt->execute([
-            $type,
-            $component,
-            $description,
-            $checked,
-            $userId,
-            $sticky,
-            $onlyAdmin,
-        ]);
 
-        return (int)$pdo->lastInsertId();
+        $notice = NotificationDataGenerator::buildNotice($type, $component, $description, $userId, $sticky, $onlyAdmin);
+
+        return $notifications->create($notice)->getLastId();
+    }
+
+    #[Test]
+    public function webMetadataRoundTripsThroughGridSearchAndRepeatedEdits(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $profile = new ProfileData();
+        $admin = $this->seedUser('notif_metadata', 1, $profile, true);
+        $type = 'R&D <b> "&lt;"';
+        $prefix = 'A & B ' . str_repeat('é', 30) . '&';
+        $component = $prefix . ' &amp; &#65;';
+        $draft = [
+            'notification_type' => $type,
+            'notification_component' => $component,
+            'notification_description' => 'Metadata roundtrip',
+            'notification_sticky' => 'on',
+        ];
+        $this->assertJsonOk($this->dispatchAsUser('post', 'notification/saveCreate', $admin, $profile, [], $draft));
+        $id = (int)$pdo->query("SELECT id FROM Notification WHERE description = 'Metadata roundtrip'")->fetchColumn();
+        self::assertGreaterThan(0, $id);
+
+        for ($edit = 0; $edit <= 2; ++$edit) {
+            $index = $this->dispatchAsUser('get', 'notification/index', $admin, $profile);
+            self::assertSame(200, $index['code']);
+            $search = $this->assertJsonOk(
+                $this->dispatchAsUser('get', 'notification/search', $admin, $profile, ['search' => 'R&D'])
+            );
+            foreach ([$index['body'], $search['data']['html']] as $html) {
+                self::assertStringContainsString('<td class="cell-data">' . htmlspecialchars($type, ENT_QUOTES) . '</td>', $html);
+                self::assertStringContainsString('<td class="cell-data">' . htmlspecialchars($prefix, ENT_QUOTES) . '...</td>', $html);
+            }
+            $poll = $this->assertJsonOk($this->dispatchAsUser('get', 'items/notifications', $admin, $profile));
+            self::assertContains('(' . $component . ') - Metadata roundtrip', $poll['data']['notifications']);
+
+            $route = $edit < 2 ? 'notification/edit/' : 'notification/view/';
+            $dialog = $this->assertJsonOk($this->dispatchAsUser('get', $route . $id, $admin, $profile));
+            foreach (['notification_type' => $type, 'notification_component' => $component] as $name => $text) {
+                $pattern = '~<input[^>]*name="' . $name . '"[^>]*value="([^"]*)"~';
+                self::assertSame(1, preg_match($pattern, $dialog['data']['html'], $matches));
+                self::assertSame(htmlspecialchars($text, ENT_QUOTES), $matches[1]);
+                $draft[$name] = html_entity_decode($matches[1], ENT_QUOTES | ENT_HTML5);
+            }
+            if ($edit < 2) {
+                $this->assertJsonOk($this->dispatchAsUser('post', 'notification/saveEdit/' . $id, $admin, $profile, [], $draft));
+            }
+        }
     }
 }

@@ -2670,7 +2670,7 @@ msgstr "Totale tijd"
 #: app/modules/web/Controllers/NotificationController.php:270
 #: app/modules/web/Controllers/NotificationController.php:273
 msgid "Notifications deleted"
-msgstr "Berichten verwijderd"
+msgstr "Notificaties verwijderd"
 
 #: app/modules/web/Controllers/NotificationController.php:285
 #: app/modules/web/Controllers/NotificationController.php:289
@@ -4557,7 +4557,7 @@ msgstr "Dit is een test mail om de configuratie te verifiëren"
 #: lib/SP/Services/Notification/NotificationService.php:180
 #: lib/SP/Services/Notification/NotificationService.php:210
 msgid "Notification not found"
-msgstr "Bericht niet gevonden"
+msgstr "Notificatie niet gevonden"
 
 #: lib/SP/Services/Plugin/PluginDataService.php:97
 #: lib/SP/Services/Plugin/PluginDataService.php:121
@@ -7823,3 +7823,68 @@ msgstr "Het volledige gebeurtenislogboek wissen, inclusief de vermeldingen die d
 
 msgid "Clear all tracks, including those hidden by filters?"
 msgstr "Alle tracks wissen, inclusief de tracks die door filters zijn verborgen?"
+
+#: app/modules/web/themes/material-blue/views/configManager/backup.inc:89
+msgid "Backups stay on the server. Ask your server administrator for help with recovery."
+msgstr "Back-ups blijven op de server. Vraag de serverbeheerder om hulp bij het herstellen."
+
+#: app/modules/web/themes/material-blue/views/notification/notification.inc:100
+msgid "Unread"
+msgstr "Ongelezen"
+
+#: app/modules/web/themes/material-blue/views/notification/notification.inc:242
+msgid "Mark as read for yourself only if you are a recipient."
+msgstr "Als je ontvanger bent, kun je de melding alleen voor jezelf als gelezen markeren."
+
+#: app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php:278
+msgid "Dismiss for me"
+msgstr "Voor mij verbergen"
+
+#: app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php:278
+msgid "Dismiss selected for me"
+msgstr "Selectie voor mij verbergen"
+
+#: app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php:298
+msgid "Remove for everyone"
+msgstr "Voor iedereen verwijderen"
+
+#: app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php:298
+msgid "Remove selected for everyone"
+msgstr "Selectie voor iedereen verwijderen"
+
+#: app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php:281
+msgid "Dismiss this notification only for you?"
+msgstr "Deze notificatie alleen voor jou verbergen?"
+
+#: app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php:280
+msgid "Dismiss the selected notifications only for you? Notifications that cannot be dismissed will stay in your list."
+msgstr "De geselecteerde notificaties alleen voor jou verbergen? Notificaties die je niet kunt verbergen, blijven in je lijst staan."
+
+#: app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php:165 app/modules/web/themes/material-blue/views/grid/datagrid-rows.inc:73
+msgid "Cannot be dismissed"
+msgstr "Kan niet worden verborgen"
+
+#: app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php:301
+msgid "Remove this notification for all recipients?"
+msgstr "Deze notificatie voor alle ontvangers verwijderen?"
+
+#: app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php:300
+msgid "Remove the selected notifications for all recipients?"
+msgstr "De geselecteerde notificaties voor alle ontvangers verwijderen?"
+
+#: app/modules/web/Controllers/Notification/DismissController.php:66
+msgid "Notification dismissed"
+msgstr "Notificatie verborgen"
+
+#: app/modules/web/Controllers/Notification/DismissController.php:66
+msgid "Notifications dismissed"
+msgstr "Notificaties verborgen"
+
+#: app/modules/web/Controllers/Notification/NotificationSaveBase.php:80
+#, php-format
+msgid "Completed %1$d of %2$d notifications. The rest were unchanged."
+msgstr "%1$d van de %2$d notificaties verwerkt. De overige zijn ongewijzigd."
+
+#: app/modules/web/Controllers/Notification/NotificationSaveBase.php:76 app/modules/web/Controllers/Notification/DismissController.php:69
+msgid "No notifications changed"
+msgstr "Geen notificaties gewijzigd"

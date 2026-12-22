@@ -8,7 +8,6 @@ namespace SP\Modules\Web\Mvc\View\ConfigManager;
 use Latte\Runtime\Html;
 use SP\Domain\Common\Providers\Version;
 use SP\Domain\Config\Ports\ConfigDataInterface;
-use SP\Domain\Http\Providers\Uri;
 use SP\Modules\Web\Html\ConfigKit;
 use SP\Modules\Web\Mvc\View\LatteRenderer;
 
@@ -126,42 +125,11 @@ final readonly class GeneralViewFactory
         );
     }
 
-    public function info(Html $backAction, string $downloadIcon): InfoViewModel
+    public function info(Html $backAction): InfoViewModel
     {
-        $get = $this->renderer->get(...);
-        $demo = (bool)$get('isDemo');
-        $db = array_map('strval', $get('dbInfo'));
-        $statistics = $db['SERVER_INFO'] ?? null;
-        unset($db['SERVER_INFO']);
-        $opcache = function_exists('opcache_get_status') ? opcache_get_status(false) : false;
-        // Both downloads have historically been gated by log availability.
-        $download = (bool)$get('downloadLog');
-        $base = (string)$get('baseUrl');
         return new InfoViewModel(
             versionText: Version::VERSION_TEXT,
-            version: Version::getVersionStringNormalized(),
-            configVersion: (string)$this->config->getConfigVersion(),
-            appVersion: $this->config->getAppVersion(),
-            databaseVersion: $this->config->getDatabaseVersion(),
-            dbInfo: $db,
-            statistics: $statistics,
-            dbName: $demo ? '***' : (string)$get('dbName'),
-            phpVersion: PHP_VERSION,
-            serverSoftware: $demo ? '***' : ($_SERVER['SERVER_SOFTWARE'] ?? ''),
-            memory: (int)(memory_get_usage(true) / 1024),
-            scriptOwner: $demo ? '***' : get_current_user(),
-            downloadRate: (int)$get('downloadRate'),
-            extensions: implode(', ', get_loaded_extensions()),
-            missingExtensions: implode(', ', $get('missingExtensions', [])),
-            opcache: isset($opcache['opcache_statistics']) ? array_map('strval', $opcache['opcache_statistics']) : null,
-            locale: (string)$get('locale'),
-            securedSession: (bool)$get('securedSession'),
-            configBackupDate: (string)$get('configBackupDate'),
-            downloadLog: $download,
-            backupUrl: $download ? (new Uri($base))->addParam('r', 'configGeneral/downloadConfigBackup/json')->getUri() : '',
-            logName: $download ? basename(LOG_FILE) : '',
-            logUrl: $download ? (new Uri($base))->addParam('r', 'configGeneral/downloadLog')->getUri() : '',
-            downloadIcon: $downloadIcon,
+            locale: (string)$this->renderer->get('locale'),
             backAction: $backAction,
         );
     }

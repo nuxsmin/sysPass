@@ -32,6 +32,30 @@ use SP\Domain\Notification\Models\Notification;
  */
 final class NotificationDataGenerator extends DataGenerator
 {
+    public static function buildNotice(
+        ?string $type = null,
+        ?string $component = null,
+        ?string $description = null,
+        ?int $userId = null,
+        bool $sticky = false,
+        bool $onlyAdmin = false,
+        bool $checked = false,
+        ?int $id = null,
+        ?int $date = null
+    ): Notification {
+        return new Notification([
+            'id' => $id,
+            'date' => $date,
+            'type' => $type,
+            'component' => $component,
+            'description' => $description,
+            'userId' => $userId,
+            'sticky' => $sticky,
+            'onlyAdmin' => $onlyAdmin,
+            'checked' => $checked,
+        ]);
+    }
+
     public function buildNotification(): Notification
     {
         return new Notification($this->notificationProperties());

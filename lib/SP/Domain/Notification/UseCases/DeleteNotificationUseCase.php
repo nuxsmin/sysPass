@@ -31,6 +31,10 @@ use SP\Domain\Common\Dtos\Command;
 use SP\Domain\Common\Ports\EventEmitter;
 use SP\Domain\Common\Ports\UseCase;
 use SP\Domain\Core\Events\EventMessage;
+use SP\Domain\Core\Exceptions\ConstraintException;
+use SP\Domain\Core\Exceptions\DatabaseException;
+use SP\Domain\Core\Exceptions\QueryException;
+use SP\Domain\Notification\Exceptions\NotificationException;
 use SP\Domain\Notification\Ports\NotificationService;
 use SP\Domain\Notification\UseCases\Dtos\DeleteNotificationCommand;
 use SP\Domain\Notification\UseCases\Dtos\DeleteNotificationResult;
@@ -51,16 +55,21 @@ final readonly class DeleteNotificationUseCase implements UseCase
     ) {
     }
 
+    /** @throws NotificationException */
     public function execute(Command $command): DeleteNotificationResult
     {
         if (!$command instanceof DeleteNotificationCommand) {
             throw new LogicException(sprintf('Expected command %s', DeleteNotificationCommand::class));
         }
 
-        if ($command->admin) {
-            $this->notificationService->deleteAdmin($command->id);
-        } else {
-            $this->notificationService->delete($command->id);
+        try {
+            $removed = $this->notificationService->remove($command->id);
+        } catch (ConstraintException | DatabaseException | QueryException) {
+            throw NotificationException::removalFailed();
+        }
+
+        if (!$removed) {
+            throw NotificationException::notFound();
         }
 
         $this->eventEmitter->emit(

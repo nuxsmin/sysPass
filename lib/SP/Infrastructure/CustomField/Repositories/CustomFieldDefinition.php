@@ -207,7 +207,7 @@ final class CustomFieldDefinition extends BaseRepository implements CustomFieldD
             ->innerJoin('CustomFieldType AS CF_Type', 'CF_Type.id = CF_Definition.typeId')
             ->cols(CustomFieldDefinitionModel::getColsWithPreffix('CF_Definition'))
             ->cols(['CF_Type.name AS typeKey', 'CF_Type.text AS typeName'])
-            ->orderBy(['CF_Definition.moduleId ASC'])
+            ->orderBy(['CF_Definition.moduleId ASC', 'CF_Definition.id ASC'])
             ->limit($itemSearchData->getLimitCount())
             ->offset($itemSearchData->getLimitStart());
 

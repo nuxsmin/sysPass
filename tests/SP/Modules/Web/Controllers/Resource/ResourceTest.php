@@ -47,7 +47,12 @@ final class ResourceTest extends IntegrationTestCase
 
     public static function invalidSignatures(): array
     {
-        return ['missing' => [null], 'altered' => ['invalid-signature']];
+        return [
+            'missing CSS' => ['resource/css', null],
+            'altered CSS' => ['resource/css', 'invalid-signature'],
+            'missing JS' => ['resource/js', null],
+            'altered JS' => ['resource/js', 'invalid-signature'],
+        ];
     }
 
     #[Test]
@@ -74,9 +79,9 @@ final class ResourceTest extends IntegrationTestCase
 
     #[Test]
     #[DataProvider('invalidSignatures')]
-    public function unsignedOrAlteredResourceRequestIsRejectedThroughDispatch(?string $signature): void
+    public function unsignedOrAlteredResourceRequestIsRejectedThroughDispatch(string $route, ?string $signature): void
     {
-        $params = ['r' => 'resource/css'];
+        $params = ['r' => $route];
         if ($signature !== null) {
             $params['h'] = $signature;
         }
@@ -91,8 +96,8 @@ final class ResourceTest extends IntegrationTestCase
             $output = (string) ob_get_clean();
         }
 
-        self::assertSame(500, $container->get(Response::class)->code());
-        self::assertStringNotContainsString('body{}', $output);
+        self::assertSame(403, $container->get(Response::class)->code());
+        self::assertSame('', $output);
     }
 
     protected function setUp(): void
