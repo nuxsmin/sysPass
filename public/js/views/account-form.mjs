@@ -42,7 +42,7 @@ export function setupAccountForm(root) {
     function openSaved() {
         if (!current() || !destination || navigation) return;
         busy(true);
-        navigation = actions.getContent({r: destination}, "account", {timeout: 30000});
+        navigation = actions.getContent({r: destination}, undefined, {timeout: 30000});
         // A successful installation unmounts this root before the GET settles.
         navigation.always(() => {
             navigation = null;

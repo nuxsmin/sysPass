@@ -1361,7 +1361,7 @@ test("search controls syncs #rpp readout, #btn-favorite state, button.show-filte
     assert.equal(sortCalls.length, 1);
 
     dom.$fn(createBtn).trigger("click");
-    assert.deepEqual(contentCalls, [{opts: {r: "account/create"}, view: "account"}]);
+    assert.deepEqual(contentCalls, [{opts: {r: "account/create"}, view: undefined}]);
 });
 
 test("favorite confirmation updates the same account after search replaces its button", function () {

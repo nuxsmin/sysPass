@@ -95,7 +95,7 @@ export function bindControls($frmSearch, $resContent, actions, on) {
 
     on($frmSearch.find(".sp-search-create"), "click", function () {
         const $btn = $(this);
-        sysPassApp.actions.getContent({r: $btn.data("route")}, $btn.data("view"));
+        sysPassApp.actions.getContent({r: $btn.data("route")});
     });
 
     on($frmSearch, "reset", function () {

@@ -613,17 +613,17 @@ sysPass.Actions = function (log) {
         view: function ($obj) {
             log.info("account:show");
 
-            getContent({r: [$obj.data("action-route"), $obj.data("item-id")]}, "account");
+            getContent({r: [$obj.data("action-route"), $obj.data("item-id")]});
         },
         viewHistory: function ($obj) {
             log.info("account:showHistory");
 
-            getContent({r: [$obj.data("action-route"), $obj.val()]}, "account");
+            getContent({r: [$obj.data("action-route"), $obj.val()]});
         },
         edit: function ($obj) {
             log.info("account:edit");
 
-            getContent({r: [$obj.data("action-route"), $obj.data("item-id")]}, "account");
+            getContent({r: [$obj.data("action-route"), $obj.data("item-id")]});
         },
         delete: function ($obj) {
             log.info("account:delete");
@@ -733,7 +733,7 @@ sysPass.Actions = function (log) {
         copy: function ($obj) {
             log.info("account:copy");
 
-            getContent({r: [$obj.data("action-route"), $obj.data("item-id")]}, "account");
+            getContent({r: [$obj.data("action-route"), $obj.data("item-id")]});
         },
         request: function ($obj) {
             log.info("account:request");
@@ -761,18 +761,11 @@ sysPass.Actions = function (log) {
                 sysPassApp.msg.out(json);
 
                 if (json.status === 0 && json.data?.nextAction !== undefined) {
-                    getContent({r: json.data.nextAction}, "search").always(releaseSubmission);
+                    getContent({r: json.data.nextAction}).always(releaseSubmission);
                 } else {
                     releaseSubmission();
                 }
             }).fail(releaseSubmission);
-        },
-        // Mostrar los botones de acción en los resultados de búsqueda
-        menu: function ($obj) {
-            $obj.hide();
-
-            const actions = $obj.parent().children(".actions-optional");
-            actions.show(250);
         },
         editPass: function ($obj) {
             log.info("account:editpass");
@@ -780,7 +773,7 @@ sysPass.Actions = function (log) {
             const parentId = $obj.data("parent-id");
             const itemId = parentId === undefined ? $obj.data("item-id") : parentId;
 
-            getContent({r: [$obj.data("action-route"), itemId]}, "account");
+            getContent({r: [$obj.data("action-route"), itemId]});
         },
         saveEditRestore: function ($obj) {
             log.info("account:restore");
@@ -802,7 +795,7 @@ sysPass.Actions = function (log) {
                 if (json.data.itemId !== undefined
                     && json.data.nextAction !== undefined
                 ) {
-                    getContent({r: [json.data.nextAction, json.data.itemId]}, "account");
+                    getContent({r: [json.data.nextAction, json.data.itemId]});
                 }
             });
         },
@@ -870,6 +863,7 @@ sysPass.Actions = function (log) {
             };
 
             request(opts, function (response) {
+                file.clearDownloadTimers($obj[0]);
                 const envelope = parseJsonEnvelope(response);
 
                 if (envelope !== null) {
@@ -933,6 +927,7 @@ sysPass.Actions = function (log) {
                 sysPassApp.msg.error(trimmed, {escapeHtml: true});
                 renderError(trimmed);
             }, function () {
+                file.clearDownloadTimers($obj[0]);
                 sysPassApp.msg.error(fallbackError);
                 renderError(fallbackError);
             });
@@ -1015,7 +1010,7 @@ sysPass.Actions = function (log) {
                 if (json.data.itemId !== undefined
                     && json.data.nextAction !== undefined
                 ) {
-                    getContent({r: [json.data.nextAction, json.data.itemId]}, "account");
+                    getContent({r: [json.data.nextAction, json.data.itemId]});
                 } else {
                     recoverFromSaveFailure();
                 }
@@ -2112,6 +2107,12 @@ sysPass.Actions = function (log) {
      * Objeto con las acciones de los archivos
      */
     const file = {
+        clearDownloadTimers: function (list) {
+            for (const status of list?.querySelectorAll("[data-file-download-status]") ?? []) {
+                clearTimeout(downloadStatusTimers.get(status));
+                downloadStatusTimers.delete(status);
+            }
+        },
         view: function ($obj) {
             log.info("file:view");
 
@@ -2164,7 +2165,7 @@ sysPass.Actions = function (log) {
             } finally {
                 $obj.removeAttr("aria-busy").removeAttr("aria-disabled");
                 $status.text(started ? sysPassApp.config.LANG[80] : "");
-                if (started && status) {
+                if (started && status?.isConnected) {
                     downloadStatusTimers.set(status, setTimeout(() => {
                         $status.text("");
                         downloadStatusTimers.delete(status);
@@ -2174,6 +2175,9 @@ sysPass.Actions = function (log) {
         },
         delete: function ($obj) {
             log.info("file:delete");
+
+            // A confirmed delete may finish after another account has opened.
+            const list = $obj.closest("#list-account-files")[0];
 
             const atext = "<div id=\"alert\"><p id=\"alert-text\">" + sysPassApp.config.LANG[15] + "</p></div>";
 
@@ -2192,6 +2196,8 @@ sysPass.Actions = function (log) {
                     onClick: function (e) {
                         const opts = sysPassApp.requests.getRequestOpts();
                         opts.method = "get";
+                        opts.updateTheme = false;
+                        opts.isCurrent = () => list.isConnected;
                         opts.url = sysPassApp.util.getUrl(ajaxUrl.entrypoint,
                             {
                                 r: [$obj.data("action-route"), $obj.data("item-id")],
@@ -2202,7 +2208,7 @@ sysPass.Actions = function (log) {
                             sysPassApp.msg.out(json);
 
                             if (json.status === 0) {
-                                account.listFiles($("#list-account-files"));
+                                list?.dispatchEvent(new Event("sp:file-deleted"));
                             }
                         });
                     }

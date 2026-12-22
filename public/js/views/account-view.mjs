@@ -53,6 +53,7 @@ export function setupAccountView(root, {onParentLoaded} = {}) {
         if (!listing && !retry.hidden) loadFiles();
     }
     retry?.addEventListener("click", retryList);
+    $files[0]?.addEventListener("sp:file-deleted", loadFiles);
     if ($files.length) loadFiles();
     const $parent = $root.find("#parent_account_id");
     const $passwords = $root.find('input[name="password"], input[name="password_repeat"]');
@@ -84,6 +85,8 @@ export function setupAccountView(root, {onParentLoaded} = {}) {
         menu?.removeEventListener("click", focusLauncher);
         retry?.removeEventListener("click", retryList);
         $parent.off("change", syncPasswordFields);
+        $files[0]?.removeEventListener("sp:file-deleted", loadFiles);
+        if ($files[0]) sysPassApp.actions.file.clearDownloadTimers($files[0]);
         upload?.dispose();
         for (const xhr of pending) xhr.abort?.();
         sysPassApp.actions.account.clearReveal();

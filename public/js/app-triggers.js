@@ -1438,12 +1438,12 @@ sysPass.Triggers = function (log) {
             } else {
                 if (copySourceId) {
                     sysPassApp.actions.getContent(
-                        {r: ["account/view", copySourceId]}, "account", {afterRender: focusCopy}
+                        {r: ["account/view", copySourceId]}, undefined, {afterRender: focusCopy}
                     );
                 } else if (editPassAccountId) {
                     if (sysPassApp.actions && typeof sysPassApp.actions.getContent === 'function') {
                         sysPassApp.actions.getContent(
-                            {r: ["account/view", editPassAccountId]}, "account", {afterRender: focusEditPass}
+                            {r: ["account/view", editPassAccountId]}, undefined, {afterRender: focusEditPass}
                         );
                     } else {
                         window.location.assign(window.location.pathname + "?r=account/view/" + encodeURIComponent(editPassAccountId));
@@ -1549,7 +1549,7 @@ sysPass.Triggers = function (log) {
             }
 
             if ($obj.data("upgraded") === 0) {
-                sysPassApp.actions.getContent({r: "account/index"}, "search");
+                sysPassApp.actions.getContent({r: "account/index"});
             } else {
                 const $content = $("#content");
                 const page = $content.data('page');

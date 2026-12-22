@@ -150,6 +150,7 @@ function setup(options) {
         };
     }
     const listAccountFiles = makeElement({"action-route": "accountFile/list", "item-id": 10, "delete": 1});
+    listAccountFiles[0] = Object.assign(new EventTarget(), {isConnected: true, querySelectorAll: () => []});
     const badge = makeElement({"color-class": "danger"});
     const tooltip = makeElement();
     const elements = Object.assign({
@@ -429,7 +430,7 @@ test("account detail mounts once, retries a failed list and cancels work on repl
     let upgrades = 0, destroyed = 0;
     globalThis.componentHandler = {upgradeElements() { ++upgrades; }, downgradeElements() {}};
     files.length = 1;
-    files[0] = {focus() { document.activeElement = this; }};
+    files[0].focus = () => { document.activeElement = files[0]; };
     const retry = new EventTarget();
     retry.hidden = true;
     let menuFocus = 0;
@@ -1372,7 +1373,7 @@ test("file.download updates the adjacent status and clears the busy control on c
     let finish;
     globalThis.sysPassApp.config.LANG[79] = "Downloading file";
     globalThis.sysPassApp.config.LANG[80] = "Download started";
-    const status = {0: {}, text: (message) => events.push(message)};
+    const status = {0: {isConnected: true}, text: (message) => events.push(message)};
     control.next = (selector) => {
         assert.equal(selector, "[data-file-download-status]");
         return status;
@@ -1410,11 +1411,72 @@ test("file.download updates the adjacent status and clears the busy control on c
     await pending;
     timeouts.mock.calls[2].result.callback();
     assert.deepEqual(events.slice(-2), ["Download started", ""]);
+
+    const active = actions.file.download(control);
+    finish(true);
+    await active;
+    actions.file.clearDownloadTimers({querySelectorAll: () => [status[0]]});
+    assert.equal(cancelled.mock.calls.at(-1).arguments[0], timeouts.mock.calls[3].result);
+
+    const late = actions.file.download(control);
+    status[0].isConnected = false;
+    finish(true);
+    await late;
+    assert.equal(timeouts.mock.callCount(), 4);
 });
 
-test("file.delete dispatches delete on confirm and reloads #list-account-files only on status 0", function () {
-    const context = setup();
+function deleteControl(list) {
     const control = makeElement({"action-route": "accountFile/delete", "item-id": 77});
+    control.closest = selector => {
+        assert.equal(selector, "#list-account-files");
+        return list;
+    };
+    return control;
+}
+
+test("file.delete refreshes only the originating mounted list and supersedes its pending read", async t => {
+    const {setupAccountView} = await import("../../public/js/views/account-view.mjs");
+    const {actions, record, listAccountFiles: files} = setup();
+    sysPassApp.actions = actions;
+    const {componentHandler} = globalThis;
+    t.after(() => { globalThis.componentHandler = componentHandler; });
+    globalThis.componentHandler = {upgradeElements() {}, downgradeElements() {}};
+    files.length = 1;
+    const root = {
+        isConnected: true,
+        querySelectorAll: () => [],
+        find: selector => selector === "#list-account-files" ? files : {off() {}, bootstrapMaterialDatePicker() {}}
+    };
+    const dispose = setupAccountView(root);
+    const aborted = [];
+    record.calls[0].xhr.abort = () => { aborted.push(0); record.calls[0].resolve(); };
+    actions.file.delete(deleteControl(files));
+    record.dialogs[0].positive.onClick();
+    record.calls[1].callback({status: 0});
+    assert.equal(record.calls.length, 3);
+    assert.deepEqual(aborted, [0]);
+    await record.calls[0].xhr;
+    assert.equal(record.calls[0].opts.isCurrent(), false);
+    const refresh = record.calls[2];
+    assert.equal(refresh.opts.url, "/index.php?r=accountFile/list/10");
+    assert.equal(refresh.opts.method, "get");
+    assert.equal(refresh.opts.type, "html");
+    refresh.xhr.abort = () => aborted.push(2);
+    actions.file.delete(deleteControl(files));
+    record.dialogs[1].positive.onClick();
+    dispose();
+    assert.equal(refresh.opts.isCurrent(), false);
+    assert.deepEqual(aborted, [0, 2]);
+    files[0].isConnected = false;
+    assert.equal(record.calls[3].opts.isCurrent(), false);
+    files.dataMap["item-id"] = 11;
+    record.calls[3].callback({status: 0});
+    assert.equal(record.calls.length, 4);
+});
+
+test("file.delete waits for confirmation and reports success", function () {
+    const context = setup();
+    const control = deleteControl(context.listAccountFiles);
 
     context.actions.file.delete(control);
     assert.equal(context.record.dialogs.length, 1);
@@ -1428,16 +1490,13 @@ test("file.delete dispatches delete on confirm and reloads #list-account-files o
     context.record.calls[0].callback({status: 0, description: "File deleted", data: null});
     assert.equal(context.record.out.length, 1);
     assert.equal(context.record.out[0].description, "File deleted");
-    assert.equal(context.record.calls.length, 2);
-    assert.equal(context.record.calls[1].opts.method, "get");
-    assert.equal(context.record.calls[1].opts.type, "html");
-    assert.equal(context.record.calls[1].opts.url, "/index.php?r=accountFile/list/10");
+    assert.equal(context.record.calls.length, 1);
 });
 
 test("file.delete passes ERROR and WARNING to msg.out without reloading #list-account-files", function () {
     for (const status of [1, 2]) {
         const context = setup();
-        const control = makeElement({"action-route": "accountFile/delete", "item-id": 77});
+        const control = deleteControl(context.listAccountFiles);
 
         context.actions.file.delete(control);
         context.record.dialogs[0].positive.onClick();
@@ -1452,7 +1511,7 @@ test("file.delete passes ERROR and WARNING to msg.out without reloading #list-ac
 
 test("file.delete cancel reports cancellation without dispatching a request", function () {
     const context = setup();
-    const control = makeElement({"action-route": "accountFile/delete", "item-id": 77});
+    const control = deleteControl(context.listAccountFiles);
 
     context.actions.file.delete(control);
     context.record.dialogs[0].negative.onClick({preventDefault: function () {}});

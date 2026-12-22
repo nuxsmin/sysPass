@@ -823,7 +823,7 @@ test("Back from a direct-loaded password editor restores focus to that account's
     assert.equal(contentCalls.length, 1);
     const [{data, view, options}] = contentCalls;
     assert.deepEqual(data, {r: ["account/view", "42"]});
-    assert.equal(view, "account");
+    assert.equal(view, undefined);
     assert.equal(options.afterRender(), true);
     assert.equal(document.activeElement, launcher);
 });

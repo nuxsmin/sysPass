@@ -169,12 +169,14 @@ final class ResourceTest extends IntegrationTestCase
         self::assertStringContainsString('jQuery', $out0);
 
         // g=1 (app JS)
-        $uri1 = new Uri('http://localhost/index.php');
+        $uri1 = new Uri('http://localhost/syspass/index.php');
         $uri1->addParams(['r' => 'resource/js', 'g' => 1]);
         $query1 = (string) parse_url($uri1->getUriSigned($this->passwordSalt), PHP_URL_QUERY);
         parse_str($query1, $params1);
 
-        $c1 = $this->buildContainer(self::buildRequest('get', 'index.php', $params1, [], [], ['QUERY_STRING' => $query1]));
+        $c1 = $this->buildContainer(
+            self::buildRequest('get', '/syspass/index.php', $params1, [], [], ['QUERY_STRING' => $query1])
+        );
         ob_start();
         try {
             self::runApp($c1);
@@ -182,7 +184,9 @@ final class ResourceTest extends IntegrationTestCase
             $out1 = (string) ob_get_clean();
         }
         self::assertSame(200, $c1->get(Response::class)->code());
-        self::assertStringContainsString('sysPass', $out1);
+        self::assertSame(1, substr_count($out1, 'sysPass.viewBinders='));
+        self::assertStringContainsString('sysPass.Triggers=', $out1);
+        self::assertStringContainsString('sysPass.Actions=', $out1);
 
         // Out-of-range group g=99 returns empty 200 because ActionResponse::ok('') has string subject, not Closure
         $uri99 = new Uri('http://localhost/index.php');
