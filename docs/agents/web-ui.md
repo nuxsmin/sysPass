@@ -456,7 +456,9 @@ layout and long lines. Only the presenter supplies line-break markup.
 
 For new Web events, the database log formatter reverses one layer of
 `Filter::getString()` on the name when a tag, category, custom field, user
-group or user profile is created or edited. It also does this when a client is created.
+group or user profile is created or edited. For `create.user` and `edit.user`,
+including details-only edits, it does this only for the `User` detail.
+The same conversion applies when a client is created.
 Client edits still record only the client ID.
 For example, entering `A & B` records `A & B`, while entering `A &amp; B`
 records `A &amp; B`. Keep this conversion out of the grid. Existing rows,

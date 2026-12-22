@@ -56,6 +56,7 @@ final class EventMessageFormatter implements EventMessageFormatterInterface
             'create.tag', 'edit.tag',
             'create.userGroup', 'edit.userGroup',
             'create.userProfile', 'edit.userProfile' => 'Name',
+            'create.user', 'edit.user' => 'User',
             'create.customField', 'edit.customField' => 'Field',
             'create.category', 'edit.category' => 'Category',
             'create.client' => 'Client',
