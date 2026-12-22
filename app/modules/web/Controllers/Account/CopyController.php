@@ -92,7 +92,7 @@ final class CopyController extends AccountViewBase
         $this->eventDispatcher->notify('show.account.copy', new Event($this));
 
         if ($this->isAjax === false) {
-            $this->upgradeView();
+            $this->upgradeView('account');
         }
 
         return ActionResponse::ok($this->view->render());

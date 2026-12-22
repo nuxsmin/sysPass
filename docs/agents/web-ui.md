@@ -184,9 +184,13 @@ the menu button that opened the action.
 The account copy form shows **Copy Account** above its tabs. **Back** replays
 the prior in-app view when one exists. On direct entry it loads Account Details
 for the source. When the returned view offers **Copy Account** for that source,
-Back opens its action menu and restores focus to the Copy item. The Account,
-Custom Fields, and Permissions panels use the shared keyboard tab binder and
-keep their inputs inside the copy form.
+Back opens its action menu and restores focus to the Copy item. Direct and
+in-app entry both load the eligible Linked Account options and select the
+source's parent when available.
+
+Copy and Edit use the shared keyboard tab binder for all available panels.
+Account, Custom Fields and Permissions keep their inputs inside the account
+form. Edit keeps Files, Details and Links outside that form.
 
 On Copy Account, permission selectors retain a visible focus outline in
 forced colors. Long user and group names wrap inside grant chips with room

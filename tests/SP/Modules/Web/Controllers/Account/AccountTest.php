@@ -2495,6 +2495,8 @@ class AccountTest extends IntegrationTestCase
      */
     private function outputCheckerCopy(string $output): void
     {
+        $this->outputCheckerAccountContentPage($output);
+
         $crawler = new Crawler($output);
         self::assertCount(0, $crawler->filterXPath('//div[@id="data-details"]'));
         $filter = $crawler->filterXPath(
@@ -2825,6 +2827,30 @@ class AccountTest extends IntegrationTestCase
     }
 
     #[Test]
+    public function editConnectsFormAndFilePanelsToOneTabList(): void
+    {
+        $crawler = new Crawler($this->renderAccountRouteWithFiles('account/edit/100', true));
+        $list = $crawler->filterXPath('//*[@data-tab-set]/*[@data-tab-list and @role="tablist"]');
+        self::assertCount(1, $list);
+        self::assertNotEmpty($list->attr('aria-label'));
+        self::assertCount(1, $list->filterXPath('.//a[@aria-selected="true"]'));
+        self::assertCount(1, $list->filterXPath('.//a[@tabindex="0"]'));
+
+        foreach (['account', 'permission', 'file'] as $section) {
+            $tab = $list->filterXPath('.//a[@role="tab" and @aria-controls="' . $section . '-panel"]');
+            self::assertCount(1, $tab);
+            $active = $section === 'account';
+            self::assertSame($active ? 'true' : 'false', $tab->attr('aria-selected'));
+            self::assertSame($active ? '0' : '-1', $tab->attr('tabindex'));
+            $panel = $crawler->filterXPath('//*[@role="tabpanel" and @id="' . $section . '-panel"]');
+            self::assertCount(1, $panel);
+            self::assertNotEmpty($tab->attr('id'));
+            self::assertSame($tab->attr('id'), $panel->attr('aria-labelledby'));
+            self::assertSame(!$active, $panel->getNode(0)->hasAttribute('hidden'));
+        }
+    }
+
+    #[Test]
     public function editRendersFileDropzoneWhenUploadIsAuthorized(): void
     {
         $output = $this->renderAccountRouteWithFiles('account/edit/100', true);
@@ -2919,7 +2945,7 @@ class AccountTest extends IntegrationTestCase
             new QueryResult([new Item(['id' => 101, 'name' => 'Linked Item'])])
         );
 
-        $acl = $this->createMock(AclInterface::class);
+        $acl = $this->createStub(AclInterface::class);
         $acl->method('checkUserAccess')
             ->willReturnCallback(
                 static fn(int $actionId): bool => $actionId !== AclActionsInterface::ACCOUNT_FILE_UPLOAD
@@ -2942,6 +2968,7 @@ class AccountTest extends IntegrationTestCase
                     ->setCompiledShowAccess(true)
                     ->setResultView(true)
                     ->setResultEdit(true)
+                    ->setShowPermission($actionId === AclActionsInterface::ACCOUNT_EDIT)
                     ->setShowFiles($acl->checkUserAccess(AclActionsInterface::ACCOUNT_FILE))
                     ->setShowDelete($acl->checkUserAccess(AclActionsInterface::ACCOUNT_DELETE))
             );
