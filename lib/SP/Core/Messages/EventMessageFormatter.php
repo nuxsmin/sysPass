@@ -50,11 +50,11 @@ final class EventMessageFormatter implements EventMessageFormatterInterface
             return '';
         }
 
-        // Only these Web creates supply a freshly filtered name. API and legacy values
+        // These Web events supply a freshly filtered name. API and legacy values
         // have no such guarantee, even when they use the same event identifier.
         $nameKey = $this->web ? match ($eventlogAction) {
-            'create.tag' => 'Name',
-            'create.category' => 'Category',
+            'create.tag', 'edit.tag' => 'Name',
+            'create.category', 'edit.category' => 'Category',
             'create.client' => 'Client',
             default => null,
         } : null;

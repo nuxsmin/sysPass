@@ -145,14 +145,22 @@ class DatabaseHandlerTest extends UnitaryTestCase
         yield 'Web tag' => [true, 'create.tag', 'Name', true];
         yield 'Web category' => [true, 'create.category', 'Category', true];
         yield 'Web client' => [true, 'create.client', 'Client', true];
+        yield 'Web tag edit' => [true, 'edit.tag', 'Name', true];
+        yield 'Web category edit' => [true, 'edit.category', 'Category', true];
+        yield 'Web client edit' => [true, 'edit.client', 'Client', false];
+        yield 'Web category deletion' => [true, 'delete.category', 'Category', false];
+        yield 'Web tag edit other detail' => [true, 'edit.tag', 'Category', false];
+        yield 'Web category edit other detail' => [true, 'edit.category', 'Name', false];
         yield 'API tag' => [false, 'create.tag', 'Name', false];
+        yield 'API tag edit' => [false, 'edit.tag', 'Name', false];
+        yield 'API category edit' => [false, 'edit.category', 'Category', false];
         yield 'other event' => [true, 'create.other', 'Name', false];
         yield 'other detail' => [true, 'create.tag', 'Other', false];
     }
 
     #[Test]
     #[DataProvider('resourceEvents')]
-    public function testEnteredNameOnlyInWebCreateAuditText(
+    public function testEnteredNameOnlyInSupportedWebAuditDetails(
         bool $web,
         string $action,
         string $key,

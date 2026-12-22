@@ -331,7 +331,7 @@ msgstr "Send details in the response"
 #: app/modules/web/themes/material-blue/views/login/index.inc:98
 #: app/modules/web/themes/material-blue/views/userpassreset/reset.inc:29
 msgid "Password"
-msgstr "Password"
+msgstr "パスワード"
 
 #: app/modules/api/Controllers/Help/AccountHelp.php:70
 #: app/modules/api/Controllers/Help/AccountHelp.php:91

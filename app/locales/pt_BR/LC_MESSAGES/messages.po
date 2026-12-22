@@ -1843,7 +1843,7 @@ msgstr "Accounts (H)"
 #: app/modules/web/themes/material-blue/views/notification/notification.inc:55
 #: app/modules/web/themes/material-blue/views/wiki/wikipage.inc:38
 msgid "Date"
-msgstr "Date"
+msgstr "Data"
 
 #: app/modules/web/Controllers/Helpers/Grid/AccountHistoryGrid.php:108
 #: app/modules/web/Controllers/Helpers/Grid/NotificationGrid.php:131

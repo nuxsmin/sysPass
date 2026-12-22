@@ -447,8 +447,9 @@ Event Log descriptions display stored text literally on initial load and
 after a search. Preserve demo masking and line breaks for separators, SQL
 layout and long lines. Only the presenter supplies line-break markup.
 
-For new Web tag, category and client creation events, the database log
-formatter reverses one layer of `Filter::getString()` on the name detail.
+For new Web events, the database log formatter reverses one layer of
+`Filter::getString()` on the name when a tag or category is created or
+edited, or a client is created. Client edits still record only the client ID.
 For example, entering `A & B` records `A & B`, while entering `A &amp; B`
 records `A &amp; B`. Keep this conversion out of the grid. Existing rows,
 API events and messages sent through other channels retain their spelling.

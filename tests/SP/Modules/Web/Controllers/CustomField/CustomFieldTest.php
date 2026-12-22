@@ -37,6 +37,7 @@ use SP\Domain\CustomField\Models\CustomFieldDefinition;
 use SP\Domain\CustomField\Models\CustomFieldDefinitionSearchResult;
 use SP\Domain\CustomField\Models\CustomFieldType;
 use SP\Domain\Database\Dtos\QueryResult;
+use SP\Modules\Web\Presenters\Helpers\CustomFields;
 use SP\Tests\BodyChecker;
 use SP\Tests\Generators\CustomFieldDefinitionGenerator;
 use SP\Tests\IntegrationTestCase;
@@ -72,6 +73,15 @@ class CustomFieldTest extends IntegrationTestCase
         bindtextdomain('messages', dirname(__DIR__, 6) . '/app/locales');
         bind_textdomain_codeset('messages', 'UTF-8');
         textdomain('messages');
+
+        $typeLabels = [
+            'hu_HU' => ['date' => 'Dátum'],
+            'pt_BR' => ['date' => 'Data'],
+            'ja_JP' => ['password' => 'パスワード'],
+        ];
+        foreach ($typeLabels[$locale] ?? [] as $key => $label) {
+            self::assertSame($label, CustomFields::getTypeLabel($key, ''), $locale);
+        }
 
         foreach ([
             'New Field', 'Edit Field', 'Close', 'Field name', 'Help Text', "Field's help", 'Required', 'Encrypted', 'Save',
