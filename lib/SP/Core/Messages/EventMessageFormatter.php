@@ -50,8 +50,8 @@ final class EventMessageFormatter implements EventMessageFormatterInterface
             return '';
         }
 
-        // These Web events supply a freshly filtered name. API and legacy values
-        // have no such guarantee, even when they use the same event identifier.
+        // These Web events supply names with a known layer of HTML escaping.
+        // The same event identifier alone does not establish that for API events.
         $nameKey = $this->web ? match ($eventlogAction) {
             'create.tag', 'edit.tag',
             'create.userGroup', 'edit.userGroup',
@@ -60,7 +60,7 @@ final class EventMessageFormatter implements EventMessageFormatterInterface
             'create.customField', 'edit.customField' => 'Field',
             'create.category', 'edit.category' => 'Category',
             'create.client' => 'Client',
-            'upload.accountFile' => 'File',
+            'upload.accountFile', 'download.accountFile' => 'File',
             default => null,
         } : null;
         // These account events read both names from storage, including after a revision restore.

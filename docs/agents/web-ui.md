@@ -497,6 +497,10 @@ File name with `htmlspecialchars(..., ENT_QUOTES)`. The database formatter
 reverses that layer once, including apostrophes and double quotes. Type and
 Size retain their original formatting.
 
+New Web downloads (`download.accountFile`) apply the same one-layer
+conversion to the File detail from storage, so the Event Log and the
+downloaded file use the same name.
+
 The Web notification form applies `Filter::getString()` to Type, Component
 and Description on each save. Undo exactly one layer for display and editing.
 A user who types `&lt;` must still see those four characters after each edit.

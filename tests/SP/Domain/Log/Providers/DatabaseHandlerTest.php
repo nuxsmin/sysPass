@@ -164,8 +164,9 @@ class DatabaseHandlerTest extends UnitaryTestCase
         yield 'API account restore client' => [false, 'edit.account.restore', 'Client', false];
         yield 'Web upload type' => [true, 'upload.accountFile', 'Type', false];
         yield 'Web upload size' => [true, 'upload.accountFile', 'Size', false];
-        yield 'Web download file' => [true, 'download.accountFile', 'File', false];
+        yield 'Web download file' => [true, 'download.accountFile', 'File', true];
         yield 'Web delete file' => [true, 'delete.accountFile', 'File', false];
+        yield 'API download file' => [false, 'download.accountFile', 'File', false];
         yield 'API upload file' => [false, 'upload.accountFile', 'File', false];
         yield 'API upload account' => [false, 'upload.accountFile', 'Account', false];
         yield 'API upload client' => [false, 'upload.accountFile', 'Client', false];
@@ -234,26 +235,36 @@ class DatabaseHandlerTest extends UnitaryTestCase
         self::assertSame($original, $formatter->composeText($message));
     }
 
+    public static function webAttachmentFilenameEvents(): iterable
+    {
+        yield 'upload' => ['upload.accountFile', 'File saved'];
+        yield 'download' => ['download.accountFile', 'File downloaded'];
+    }
+
     #[Test]
-    public function webUploadReversesOneLayerOfFilenameEscapingOnlyInTheDatabaseLog(): void
+    #[DataProvider('webAttachmentFilenameEvents')]
+    public function webAttachmentFilenameReversesOneLayerOfEscapingOnlyInTheDatabaseLog(
+        string $action,
+        string $description
+    ): void
     {
         $formatter = new EventMessageFormatter(true);
         $handler = $this->createHandler($formatter);
         $name = "O'Brien \"É\" & <a> &lt; &quot; &#039;.txt";
         $escaped = htmlspecialchars($name, ENT_QUOTES);
-        $message = EventMessage::build('File saved')->addDetail('File', $escaped);
+        $message = EventMessage::build($description)->addDetail('File', $escaped);
         $this->language->expects(self::once())->method('unsetAppLocales');
         $this->eventLogService->expects(self::once())->method('create')
-            ->willReturnCallback(static function (Eventlog $row) use ($name): int {
-                self::assertSame('upload.accountFile', $row->getAction());
-                self::assertSame("File saved\nFile: $name", $row->getDescription());
+            ->willReturnCallback(static function (Eventlog $row) use ($name, $action, $description): int {
+                self::assertSame($action, $row->getAction());
+                self::assertSame("$description\nFile: $name", $row->getDescription());
 
                 return 1;
             });
 
-        $handler->update('upload.accountFile', new Event($this, $message));
+        $handler->update($action, new Event($this, $message));
 
-        self::assertSame("File saved\nFile: $escaped", $formatter->composeText($message));
+        self::assertSame("$description\nFile: $escaped", $formatter->composeText($message));
     }
 
     public static function mixedAccountNames(): iterable
