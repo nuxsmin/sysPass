@@ -4066,6 +4066,12 @@ body.maintenance #wrap > footer {
   box-sizing: border-box;
   min-width: 0;
 }
+#box-popup.sp-custom-field-dialog .selectize-input {
+  max-width: 100%;
+}
+#box-popup.sp-custom-field-dialog input[type=checkbox].mdl-switch__input {
+  width: auto;
+}
 #box-popup.sp-custom-field-dialog .sp-custom-field-help {
   margin: 0 0 var(--sp-space-2);
   color: var(--sp-muted);

@@ -1193,7 +1193,7 @@ msgstr "Account"
 #: lib/SP/Services/CustomField/CustomFieldDefService.php:76
 #: app/modules/web/themes/material-blue/views/itemshow/user_profile.inc:330
 msgid "Clients"
-msgstr "Utenti"
+msgstr "Clienti"
 
 #: app/modules/web/Controllers/ConfigBackupController.php:126
 #: app/modules/web/Controllers/Helpers/Grid/CategoryGrid.php:94
@@ -7865,3 +7865,19 @@ msgstr "Nessuna assegnazione"
 #: app/modules/web/themes/material-blue/views/account/account-permissions.inc:44
 msgid "Effective access also depends on ownership, group membership, profile permissions and privacy settings."
 msgstr "L’accesso effettivo dipende anche dalla proprietà dell’account, dall’appartenenza ai gruppi, dai permessi del profilo e dalle impostazioni di riservatezza."
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:49
+msgid "Close"
+msgstr "Chiudi"
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:60
+msgid "The save could not be confirmed. Reopen the field and check its saved settings before trying again."
+msgstr "Impossibile confermare il salvataggio. Riapri il campo e verifica le impostazioni salvate prima di riprovare."
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:157
+msgid "Supported inputs require a value when editing an item in the selected module. Changing this switch alone leaves existing values unchanged."
+msgstr "Quando si modifica un elemento del modulo selezionato, i campi supportati richiedono un valore. La sola modifica di questa opzione non cambia i valori esistenti."
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:174
+msgid "This setting controls encryption the next time a value is written in the selected module. Changing this switch alone keeps the storage format of existing values."
+msgstr "Questa opzione controlla la cifratura al prossimo salvataggio di un valore nel modulo selezionato. La sola modifica di questa opzione mantiene il formato di archiviazione dei valori esistenti."

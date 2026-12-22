@@ -26,7 +26,9 @@ declare(strict_types=1);
 
 namespace SP\Modules\Web\Controllers\CustomField;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
 use Psr\Container\ContainerExceptionInterface;
@@ -47,6 +49,39 @@ use Symfony\Component\DomCrawler\Crawler;
 class CustomFieldTest extends IntegrationTestCase
 {
     private Crawler $rendered;
+
+    public static function dialogLocales(): iterable
+    {
+        foreach (glob(dirname(__DIR__, 6) . '/app/locales/*/LC_MESSAGES/messages.po') as $catalog) {
+            $locale = basename(dirname($catalog, 2));
+            if ($locale !== 'en_US') {
+                yield $locale => [$locale];
+            }
+        }
+    }
+
+    #[Test]
+    #[DataProvider('dialogLocales')]
+    #[RunInSeparateProcess]
+    public function dialogMessagesAreLocalized(string $locale): void
+    {
+        if (setlocale(LC_ALL, 'es_ES.UTF-8', 'es_ES.utf8') === false) {
+            self::markTestSkipped('A non-C locale is required for gettext');
+        }
+        putenv('LANGUAGE=' . $locale);
+        bindtextdomain('messages', dirname(__DIR__, 6) . '/app/locales');
+        bind_textdomain_codeset('messages', 'UTF-8');
+        textdomain('messages');
+
+        foreach ([
+            'New Field', 'Edit Field', 'Close', 'Field name', 'Help Text', "Field's help", 'Required', 'Encrypted', 'Save',
+            'Supported inputs require a value when editing an item in the selected module. Changing this switch alone leaves existing values unchanged.',
+            'This setting controls encryption the next time a value is written in the selected module. Changing this switch alone keeps the storage format of existing values.',
+            'The save could not be confirmed. Reopen the field and check its saved settings before trying again.',
+        ] as $message) {
+            self::assertNotSame($message, \SP\__($message), $locale . ' missing translation for ' . $message);
+        }
+    }
 
     /**
      * @throws ContainerExceptionInterface

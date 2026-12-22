@@ -1153,7 +1153,7 @@ msgstr "Versió"
 #: app/modules/web/themes/material-blue/views/common/aux-customfields.inc:17
 #: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:90
 msgid "Encrypted"
-msgstr ""
+msgstr "Xifrat"
 
 #: app/modules/web/Controllers/ConfigBackupController.php:123
 #: app/modules/web/themes/material-blue/views/config/info.inc:146
@@ -7466,3 +7466,19 @@ msgstr "Sense assignacions"
 #: app/modules/web/themes/material-blue/views/account/account-permissions.inc:44
 msgid "Effective access also depends on ownership, group membership, profile permissions and privacy settings."
 msgstr "L’accés efectiu també depèn de la propietat del compte, la pertinença a grups, els permisos del perfil i la configuració de privadesa."
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:49
+msgid "Close"
+msgstr "Tanca"
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:60
+msgid "The save could not be confirmed. Reopen the field and check its saved settings before trying again."
+msgstr "No s’ha pogut confirmar que s’hagin desat els canvis. Torneu a obrir el camp i comproveu la configuració desada abans de tornar-ho a provar."
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:157
+msgid "Supported inputs require a value when editing an item in the selected module. Changing this switch alone leaves existing values unchanged."
+msgstr "En editar un element del mòdul seleccionat, cal introduir un valor als camps compatibles. Canviar només aquest interruptor no modifica els valors existents."
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:174
+msgid "This setting controls encryption the next time a value is written in the selected module. Changing this switch alone keeps the storage format of existing values."
+msgstr "Aquesta opció controla el xifratge la pròxima vegada que es desi un valor al mòdul seleccionat. Canviar només aquest interruptor conserva el format d’emmagatzematge dels valors existents."

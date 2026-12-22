@@ -38,7 +38,11 @@ interface EventMessageFormatterInterface
      *
      * @param EventMessage<mixed> $message
      */
-    public function composeText(EventMessage $message, string $delimiter = PHP_EOL): string;
+    public function composeText(
+        EventMessage $message,
+        string $delimiter = PHP_EOL,
+        ?string $eventlogAction = null
+    ): string;
 
     /**
      * Compose the message as HTML.

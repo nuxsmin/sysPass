@@ -251,6 +251,10 @@ even if they already closed the dialog. A confirmed Save refreshes the
 originating grid while its screen remains open. The refresh preserves the
 selected tab and any reopened draft.
 
+At 320 CSS pixels, keep the Type and Module selectors and both switch
+controls inside the Create and Edit dialogs. Check the translated headings,
+switch descriptions and Close label alongside the field labels.
+
 For Custom Fields, **Delete Field** and **Delete Selected** open a confirmation
 with initial focus on Cancel. Escape and Cancel return focus to the row
 action or the selection menu button without reporting an error. Rejection
@@ -435,6 +439,12 @@ to the Clear button that opened it, without a request or error toast.
 Event Log descriptions display stored text literally on initial load and
 after a search. Preserve demo masking and line breaks for separators, SQL
 layout and long lines. Only the presenter supplies line-break markup.
+
+For new Web tag, category and client creation events, the database log
+formatter reverses one layer of `Filter::getString()` on the name detail.
+For example, entering `A & B` records `A & B`, while entering `A &amp; B`
+records `A &amp; B`. Keep this conversion out of the grid. Existing rows,
+API events and messages sent through other channels retain their spelling.
 
 The Web notification form applies `Filter::getString()` to Type, Component
 and Description on each save. Undo exactly one layer for display and editing.

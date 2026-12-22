@@ -3155,6 +3155,14 @@ body.maintenance {
     min-width: 0;
   }
 
+  .selectize-input {
+    max-width: 100%;
+  }
+
+  input[type="checkbox"].mdl-switch__input {
+    width: auto;
+  }
+
   .sp-custom-field-help {
     margin: 0 0 var(--sp-space-2);
     color: var(--sp-muted);

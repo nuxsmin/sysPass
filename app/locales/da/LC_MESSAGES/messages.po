@@ -6646,9 +6646,8 @@ msgid "Help Text"
 msgstr "Hjælpetekst"
 
 #: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:69
-#, fuzzy
 msgid "Field's help"
-msgstr "Hjælp til felter"
+msgstr "Hjælp til feltet"
 
 #: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:80
 msgid "Required"
@@ -7971,3 +7970,19 @@ msgstr "Ingen tildelinger"
 #: app/modules/web/themes/material-blue/views/account/account-permissions.inc:44
 msgid "Effective access also depends on ownership, group membership, profile permissions and privacy settings."
 msgstr "Den faktiske adgang afhænger også af ejerskab, gruppemedlemskab, profilrettigheder og privatlivsindstillinger."
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:49
+msgid "Close"
+msgstr "Luk"
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:60
+msgid "The save could not be confirmed. Reopen the field and check its saved settings before trying again."
+msgstr "Det kunne ikke bekræftes, at ændringerne blev gemt. Åbn feltet igen, og kontrollér de gemte indstillinger, før du prøver igen."
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:157
+msgid "Supported inputs require a value when editing an item in the selected module. Changing this switch alone leaves existing values unchanged."
+msgstr "Understøttede felter kræver en værdi, når du redigerer et element i det valgte modul. Hvis du kun ændrer denne indstilling, forbliver eksisterende værdier uændrede."
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:174
+msgid "This setting controls encryption the next time a value is written in the selected module. Changing this switch alone keeps the storage format of existing values."
+msgstr "Denne indstilling styrer krypteringen, næste gang en værdi gemmes i det valgte modul. Hvis du kun ændrer denne indstilling, bevares lagringsformatet for eksisterende værdier."

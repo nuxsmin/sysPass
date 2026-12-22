@@ -1167,7 +1167,7 @@ msgstr "Version"
 #: app/modules/web/themes/material-blue/views/common/aux-customfields.inc:17
 #: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:90
 msgid "Encrypted"
-msgstr "Encrypted"
+msgstr "Chiffré"
 
 #: app/modules/web/Controllers/ConfigBackupController.php:123
 #: app/modules/web/themes/material-blue/views/config/info.inc:146
@@ -8014,3 +8014,15 @@ msgstr "Aucune attribution"
 #: app/modules/web/themes/material-blue/views/account/account-permissions.inc:44
 msgid "Effective access also depends on ownership, group membership, profile permissions and privacy settings."
 msgstr "L’accès effectif dépend aussi du propriétaire du compte, de l’appartenance aux groupes, des autorisations du profil et des paramètres de confidentialité."
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:60
+msgid "The save could not be confirmed. Reopen the field and check its saved settings before trying again."
+msgstr "L’enregistrement n’a pas pu être confirmé. Rouvrez le champ et vérifiez les paramètres enregistrés avant de réessayer."
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:157
+msgid "Supported inputs require a value when editing an item in the selected module. Changing this switch alone leaves existing values unchanged."
+msgstr "Lors de la modification d’un élément du module sélectionné, une valeur est requise pour les champs pris en charge. Modifier uniquement cette option ne change pas les valeurs existantes."
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:174
+msgid "This setting controls encryption the next time a value is written in the selected module. Changing this switch alone keeps the storage format of existing values."
+msgstr "Cette option détermine si la prochaine valeur enregistrée dans le module sélectionné sera chiffrée. Modifier uniquement cette option ne change pas le format de stockage des valeurs existantes."

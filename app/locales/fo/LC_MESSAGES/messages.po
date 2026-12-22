@@ -7820,3 +7820,19 @@ msgstr "Einki tillutað"
 #: app/modules/web/themes/material-blue/views/account/account-permissions.inc:44
 msgid "Effective access also depends on ownership, group membership, profile permissions and privacy settings."
 msgstr "Verulig atgongd veldst eisini um eigaraviðurskifti, bólkalimaskap, rættindi hjá vangamyndini og privatlívsstillingar."
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:49
+msgid "Close"
+msgstr "Lat aftur"
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:60
+msgid "The save could not be confirmed. Reopen the field and check its saved settings before trying again."
+msgstr "Tað bar ikki til at vátta, at broytingarnar vórðu goymdar. Lat reinina upp aftur og kanna goymdu stillingarnar, áðrenn tú roynir aftur."
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:157
+msgid "Supported inputs require a value when editing an item in the selected module. Changing this switch alone leaves existing values unchanged."
+msgstr "Reinar, ið stuðla hesum, krevja eitt virði, tá ið tú ritstjórnar ein lut í valda mótlinum. Verður bert henda stilling broytt, verða verandi virði ikki broytt."
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:174
+msgid "This setting controls encryption the next time a value is written in the selected module. Changing this switch alone keeps the storage format of existing values."
+msgstr "Henda stilling stýrir bronglingini, næstu ferð eitt virði verður goymt í valda mótlinum. Verður bert henda stilling broytt, varðveita verandi virði sítt goymslusnið."

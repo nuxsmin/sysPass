@@ -6,7 +6,7 @@ declare(strict_types=1);
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2021, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -37,11 +37,10 @@ use function SP\__;
  */
 final class TextFormatter implements FormatterInterface
 {
-    private string $delimiter;
-
-    public function __construct(string $delimiter = PHP_EOL)
-    {
-        $this->delimiter = $delimiter;
+    public function __construct(
+        private readonly string $delimiter = PHP_EOL,
+        private readonly ?string $webNameKey = null
+    ) {
     }
 
     public function formatDetail(array $text, bool $translate = false): string
@@ -49,12 +48,16 @@ final class TextFormatter implements FormatterInterface
         return implode(
             $this->delimiter,
             array_map(
-                static function ($value) use ($translate) {
-                    return sprintf(
-                        '%s: %s',
-                        $translate ? __($value[0]) : $value[0],
-                        $translate ? __($value[1]) : $value[1]
-                    );
+                function (array $detail) use ($translate) {
+                    [$key, $value] = $detail;
+                    if ($key === $this->webNameKey) {
+                        // Reverse Filter::getString once. Resource names are never message keys.
+                        $value = htmlspecialchars_decode($value, ENT_NOQUOTES | ENT_HTML401);
+                    } elseif ($translate) {
+                        $value = __($value);
+                    }
+
+                    return sprintf('%s: %s', $translate ? __($key) : $key, $value);
                 },
                 $text
             )

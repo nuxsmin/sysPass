@@ -231,7 +231,8 @@ final class CoreDefinitions
             EventDispatcherInterface::class => create(EventDispatcher::class),
             EventEmitter::class => autowire(EventDispatcherEmitter::class),
             TranslationService::class => autowire(GettextTranslation::class),
-            EventMessageFormatterInterface::class => create(EventMessageFormatter::class),
+            EventMessageFormatterInterface::class => create(EventMessageFormatter::class)
+                ->constructor($module === 'web'),
             MailMessageFormatterInterface::class => create(MailMessageFormatter::class),
             ConfigFileService::class => create(ConfigFile::class)
                 ->constructor(

@@ -101,7 +101,7 @@ final class DatabaseHandler extends Provider implements EventReceiver
             $eventMessage = $event->getEventMessage();
 
             $properties['description'] = $eventMessage !== null
-                ? $this->messageFormatter->composeText($eventMessage)
+                ? $this->messageFormatter->composeText($eventMessage, eventlogAction: $eventType)
                 : null;
         }
 

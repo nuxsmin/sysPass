@@ -1197,7 +1197,7 @@ msgstr "Версия"
 #: app/modules/web/themes/material-blue/views/common/aux-customfields.inc:17
 #: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:90
 msgid "Encrypted"
-msgstr "Encrypted"
+msgstr "Зашифровано"
 
 #: app/modules/web/Controllers/ConfigBackupController.php:123
 #: app/modules/web/themes/material-blue/views/config/info.inc:146
@@ -1226,9 +1226,8 @@ msgstr "Учетные записи"
 #: app/modules/web/Controllers/Helpers/Grid/ClientGrid.php:93
 #: lib/SP/Services/CustomField/CustomFieldDefService.php:76
 #: app/modules/web/themes/material-blue/views/itemshow/user_profile.inc:330
-#, fuzzy
 msgid "Clients"
-msgstr "Заказчики"
+msgstr "Клиенты"
 
 #: app/modules/web/Controllers/ConfigBackupController.php:126
 #: app/modules/web/Controllers/Helpers/Grid/CategoryGrid.php:94
@@ -6782,9 +6781,8 @@ msgid "Help Text"
 msgstr "Текст помощи"
 
 #: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:69
-#, fuzzy
 msgid "Field's help"
-msgstr "Подсказка"
+msgstr "Подсказка для поля"
 
 #: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:80
 msgid "Required"
@@ -8121,3 +8119,19 @@ msgstr "Нет назначений"
 #: app/modules/web/themes/material-blue/views/account/account-permissions.inc:44
 msgid "Effective access also depends on ownership, group membership, profile permissions and privacy settings."
 msgstr "Фактический доступ также зависит от владельца учётной записи, членства в группах, прав профиля и настроек конфиденциальности."
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:49
+msgid "Close"
+msgstr "Закрыть"
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:60
+msgid "The save could not be confirmed. Reopen the field and check its saved settings before trying again."
+msgstr "Не удалось подтвердить сохранение. Снова откройте поле и проверьте сохранённые настройки перед повторной попыткой."
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:157
+msgid "Supported inputs require a value when editing an item in the selected module. Changing this switch alone leaves existing values unchanged."
+msgstr "При редактировании элемента в выбранном модуле необходимо заполнить поддерживаемые поля. Само переключение этой настройки не меняет существующие значения."
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:174
+msgid "This setting controls encryption the next time a value is written in the selected module. Changing this switch alone keeps the storage format of existing values."
+msgstr "Эта настройка определяет, будет ли значение зашифровано при следующей записи в выбранном модуле. Само переключение этой настройки не меняет формат хранения существующих значений."

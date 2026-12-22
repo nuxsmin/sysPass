@@ -73,14 +73,7 @@ class DatabaseHandlerTest extends UnitaryTestCase
 
         $this->configData->setLogEvents([]);
 
-        $databaseHandler = new DatabaseHandler(
-            $this->config,
-            $this->eventDispatcherStub,
-            $this->context,
-            $this->eventLogService,
-            $this->language,
-            new EventMessageFormatter()
-        );
+        $databaseHandler = $this->createHandler(new EventMessageFormatter());
         $out = $databaseHandler->getEvents();
 
         $this->assertEquals($expected, $out);
@@ -145,6 +138,43 @@ class DatabaseHandlerTest extends UnitaryTestCase
             ->method('unsetAppLocales');
 
         $this->databaseHandler->update('test_a.update', $event);
+    }
+
+    public static function resourceEvents(): iterable
+    {
+        yield 'Web tag' => [true, 'create.tag', 'Name', true];
+        yield 'Web category' => [true, 'create.category', 'Category', true];
+        yield 'Web client' => [true, 'create.client', 'Client', true];
+        yield 'API tag' => [false, 'create.tag', 'Name', false];
+        yield 'other event' => [true, 'create.other', 'Name', false];
+        yield 'other detail' => [true, 'create.tag', 'Other', false];
+    }
+
+    #[Test]
+    #[DataProvider('resourceEvents')]
+    public function testEnteredNameOnlyInWebCreateAuditText(
+        bool $web,
+        string $action,
+        string $key,
+        bool $decode
+    ): void {
+        $formatter = new EventMessageFormatter($web);
+        $handler = $this->createHandler($formatter);
+        $entered = 'A & <b>É</b> &lt; &#65; "North"';
+        $stored = 'A &amp; &lt;b&gt;É&lt;/b&gt; &amp;lt; &amp;#65; "North"';
+        $message = EventMessage::build('Added &amp; saved')->addDetail($key, $stored)->addDetail('ID', 23);
+        $original = $formatter->composeText($message);
+        $expected = "Added &amp; saved\n$key: " . ($decode ? $entered : $stored) . "\nID: 23";
+        $this->language->expects(self::once())->method('unsetAppLocales');
+        $this->eventLogService->expects(self::once())->method('create')
+            ->with(self::callback(static fn(Eventlog $row): bool =>
+                $row->getDescription() === $expected && $row->getAction() === $action
+            ));
+
+        $handler->update($action, new Event($this, $message));
+
+        self::assertSame("Added &amp; saved\n$key: $stored\nID: 23", $original);
+        self::assertSame($original, $formatter->composeText($message));
     }
 
     public static function throwableEvents(): iterable
@@ -224,13 +254,18 @@ class DatabaseHandlerTest extends UnitaryTestCase
         $this->eventLogService = $this->createMock(EventlogService::class);
         $this->language = $this->createMock(LanguageInterface::class);
 
-        $this->databaseHandler = new DatabaseHandler(
+        $this->databaseHandler = $this->createHandler(new EventMessageFormatter());
+    }
+
+    private function createHandler(EventMessageFormatter $formatter): DatabaseHandler
+    {
+        return new DatabaseHandler(
             $this->config,
             $this->eventDispatcherStub,
             $this->context,
             $this->eventLogService,
             $this->language,
-            new EventMessageFormatter()
+            $formatter
         );
     }
 }

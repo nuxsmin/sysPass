@@ -34,16 +34,31 @@ use SP\Domain\Core\Messages\EventMessageFormatterInterface;
  */
 final class EventMessageFormatter implements EventMessageFormatterInterface
 {
+    public function __construct(private readonly bool $web = false)
+    {
+    }
+
     /**
      * @param EventMessage<mixed> $message
      */
-    public function composeText(EventMessage $message, string $delimiter = PHP_EOL): string
-    {
+    public function composeText(
+        EventMessage $message,
+        string $delimiter = PHP_EOL,
+        ?string $eventlogAction = null
+    ): string {
         if ($message->getDescriptionCounter() === 0 && $message->getDetailsCounter() === 0) {
             return '';
         }
 
-        $formatter = new TextFormatter($delimiter);
+        // Only these Web creates supply a freshly filtered name. API and legacy values
+        // have no such guarantee, even when they use the same event identifier.
+        $nameKey = $this->web ? match ($eventlogAction) {
+            'create.tag' => 'Name',
+            'create.category' => 'Category',
+            'create.client' => 'Client',
+            default => null,
+        } : null;
+        $formatter = new TextFormatter($delimiter, $nameKey);
 
         return implode(
             $delimiter,

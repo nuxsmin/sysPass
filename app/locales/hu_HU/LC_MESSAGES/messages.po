@@ -1220,7 +1220,7 @@ msgstr "Verzió"
 #: app/modules/web/themes/material-blue/views/common/aux-customfields.inc:17
 #: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:90
 msgid "Encrypted"
-msgstr "Encrypted"
+msgstr "Titkosított"
 
 #: app/modules/web/Controllers/ConfigBackupController.php:123
 #: app/modules/web/themes/material-blue/views/config/info.inc:146
@@ -1249,9 +1249,8 @@ msgstr "Fiókok"
 #: app/modules/web/Controllers/Helpers/Grid/ClientGrid.php:93
 #: lib/SP/Services/CustomField/CustomFieldDefService.php:76
 #: app/modules/web/themes/material-blue/views/itemshow/user_profile.inc:330
-#, fuzzy
 msgid "Clients"
-msgstr "Ügyfél"
+msgstr "Ügyfelek"
 
 #: app/modules/web/Controllers/ConfigBackupController.php:126
 #: app/modules/web/Controllers/Helpers/Grid/CategoryGrid.php:94
@@ -1595,16 +1594,14 @@ msgstr "Inaktív"
 #: app/modules/web/Controllers/CustomFieldController.php:111
 #: app/modules/web/Controllers/Helpers/Grid/CustomFieldGrid.php:159
 #: app/modules/web/Controllers/Helpers/Grid/CustomFieldGrid.php:160
-#, fuzzy
 msgid "New Field"
-msgstr "Új felhasználó"
+msgstr "Új mező"
 
 #: app/modules/web/Controllers/CustomFieldController.php:175
 #: app/modules/web/Controllers/Helpers/Grid/CustomFieldGrid.php:177
 #: app/modules/web/Controllers/Helpers/Grid/CustomFieldGrid.php:178
-#, fuzzy
 msgid "Edit Field"
-msgstr "Módosítás"
+msgstr "Mező szerkesztése"
 
 #: app/modules/web/Controllers/CustomFieldController.php:213
 #: app/modules/web/Controllers/CustomFieldController.php:216
@@ -2061,9 +2058,8 @@ msgstr "Custom Fields"
 #: app/modules/web/Controllers/Helpers/Grid/CustomFieldGrid.php:108
 #: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:49
 #: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:51
-#, fuzzy
 msgid "Module"
-msgstr "Modul nem elérhetõ"
+msgstr "Modul"
 
 #: app/modules/web/Controllers/Helpers/Grid/CustomFieldGrid.php:110
 #: app/modules/web/Controllers/Helpers/Grid/UserGrid.php:112
@@ -6805,19 +6801,16 @@ msgstr ""
 "are granted to access to the accounts."
 
 #: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:30
-#, fuzzy
 msgid "Field name"
-msgstr "Ügyfél név"
+msgstr "Mező neve"
 
 #: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:63
-#, fuzzy
 msgid "Help Text"
-msgstr "Keresendõ szöveg"
+msgstr "Súgószöveg"
 
 #: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:69
-#, fuzzy
 msgid "Field's help"
-msgstr "Segítség :: GYIK :: Változások Listája"
+msgstr "Mező súgója"
 
 #: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:80
 msgid "Required"
@@ -8167,3 +8160,19 @@ msgstr "Nincs hozzárendelés"
 #: app/modules/web/themes/material-blue/views/account/account-permissions.inc:44
 msgid "Effective access also depends on ownership, group membership, profile permissions and privacy settings."
 msgstr "A tényleges hozzáférés a tulajdonostól, a csoporttagságtól, a profil jogosultságaitól és az adatvédelmi beállításoktól is függ."
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:49
+msgid "Close"
+msgstr "Bezárás"
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:60
+msgid "The save could not be confirmed. Reopen the field and check its saved settings before trying again."
+msgstr "A mentést nem sikerült megerősíteni. Nyissa meg újra a mezőt, és ellenőrizze a mentett beállításokat, mielőtt újra próbálkozna."
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:157
+msgid "Supported inputs require a value when editing an item in the selected module. Changing this switch alone leaves existing values unchanged."
+msgstr "A kiválasztott modul elemeinek szerkesztésekor a támogatott mezőkben kötelező értéket megadni. A kapcsoló átállítása önmagában nem módosítja a meglévő értékeket."
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:174
+msgid "This setting controls encryption the next time a value is written in the selected module. Changing this switch alone keeps the storage format of existing values."
+msgstr "Ez a beállítás szabályozza a titkosítást, amikor legközelebb értéket ment a kiválasztott modulban. A kapcsoló átállítása önmagában nem módosítja a meglévő értékek tárolási formátumát."

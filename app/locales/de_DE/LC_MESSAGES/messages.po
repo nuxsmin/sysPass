@@ -7946,3 +7946,15 @@ msgstr "Keine Zuweisungen"
 #: app/modules/web/themes/material-blue/views/account/account-permissions.inc:44
 msgid "Effective access also depends on ownership, group membership, profile permissions and privacy settings."
 msgstr "Der tatsächliche Zugriff hängt auch von Eigentümerschaft, Gruppenmitgliedschaft, Profilberechtigungen und Datenschutzeinstellungen ab."
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:60
+msgid "The save could not be confirmed. Reopen the field and check its saved settings before trying again."
+msgstr "Das Speichern konnte nicht bestätigt werden. Öffnen Sie das Feld erneut und prüfen Sie die gespeicherten Einstellungen, bevor Sie es erneut versuchen."
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:157
+msgid "Supported inputs require a value when editing an item in the selected module. Changing this switch alone leaves existing values unchanged."
+msgstr "Beim Bearbeiten eines Eintrags im ausgewählten Modul ist für unterstützte Felder ein Wert erforderlich. Das Umschalten allein ändert bestehende Werte nicht."
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:174
+msgid "This setting controls encryption the next time a value is written in the selected module. Changing this switch alone keeps the storage format of existing values."
+msgstr "Diese Einstellung bestimmt, ob ein Wert beim nächsten Speichern im ausgewählten Modul verschlüsselt wird. Das Umschalten allein ändert das Speicherformat bestehender Werte nicht."

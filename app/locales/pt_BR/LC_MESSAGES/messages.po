@@ -832,7 +832,7 @@ msgstr "File saved"
 #: app/modules/web/themes/material-blue/views/notification/notification.inc:23
 #: app/modules/web/themes/material-blue/views/notification/notification.inc:30
 msgid "Type"
-msgstr "Type"
+msgstr "Tipo"
 
 #: app/modules/web/Controllers/AccountFileController.php:248
 #: app/modules/web/Controllers/Helpers/Grid/FileGrid.php:110
@@ -1151,7 +1151,7 @@ msgstr "Version"
 #: app/modules/web/themes/material-blue/views/common/aux-customfields.inc:17
 #: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:90
 msgid "Encrypted"
-msgstr "Encrypted"
+msgstr "Criptografado"
 
 #: app/modules/web/Controllers/ConfigBackupController.php:123
 #: app/modules/web/themes/material-blue/views/config/info.inc:146
@@ -1179,14 +1179,14 @@ msgstr "Contas"
 #: lib/SP/Services/CustomField/CustomFieldDefService.php:76
 #: app/modules/web/themes/material-blue/views/itemshow/user_profile.inc:330
 msgid "Clients"
-msgstr "Clients"
+msgstr "Clientes"
 
 #: app/modules/web/Controllers/ConfigBackupController.php:126
 #: app/modules/web/Controllers/Helpers/Grid/CategoryGrid.php:94
 #: lib/SP/Services/CustomField/CustomFieldDefService.php:75
 #: app/modules/web/themes/material-blue/views/itemshow/user_profile.inc:298
 msgid "Categories"
-msgstr "Categories"
+msgstr "Categorias"
 
 #: app/modules/web/Controllers/ConfigBackupController.php:127
 #: app/modules/web/Controllers/Helpers/Grid/TagGrid.php:94
@@ -1632,7 +1632,7 @@ msgstr "Restore account from this point"
 #: app/modules/web/themes/material-blue/inc/Icons.php:51
 #: app/modules/web/themes/material-blue/views/account/account-editpass.inc:130
 msgid "Save"
-msgstr "Save"
+msgstr "Salvar"
 
 #: app/modules/web/Controllers/Helpers/Account/AccountActionsHelper.php:354
 #: app/modules/web/Controllers/Helpers/Account/AccountActionsHelper.php:355
@@ -1926,7 +1926,7 @@ msgstr "Custom Fields"
 #: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:49
 #: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:51
 msgid "Module"
-msgstr "Module"
+msgstr "Módulo"
 
 #: app/modules/web/Controllers/Helpers/Grid/CustomFieldGrid.php:110
 #: app/modules/web/Controllers/Helpers/Grid/UserGrid.php:112
@@ -2386,7 +2386,7 @@ msgstr "Change User's Password"
 #: app/modules/web/themes/material-blue/views/itemshow/item_preset-permission.inc:53
 #: app/modules/web/themes/material-blue/views/itemshow/user_profile.inc:266
 msgid "Groups"
-msgstr "Groups"
+msgstr "Grupos"
 
 #: app/modules/web/Controllers/Helpers/Grid/UserGroupGrid.php:138
 msgid "Search for Group"
@@ -6391,19 +6391,19 @@ msgstr ""
 
 #: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:30
 msgid "Field name"
-msgstr "Field name"
+msgstr "Nome do campo"
 
 #: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:63
 msgid "Help Text"
-msgstr "Help Text"
+msgstr "Texto de ajuda"
 
 #: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:69
 msgid "Field's help"
-msgstr "Field's help"
+msgstr "Ajuda do campo"
 
 #: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:80
 msgid "Required"
-msgstr "Required"
+msgstr "Obrigatório"
 
 #: app/modules/web/themes/material-blue/views/itemshow/item_preset-password.inc:16
 #: app/modules/web/themes/material-blue/views/itemshow/item_preset-password.inc:24
@@ -7524,3 +7524,19 @@ msgstr "Nenhuma atribuição"
 #: app/modules/web/themes/material-blue/views/account/account-permissions.inc:44
 msgid "Effective access also depends on ownership, group membership, profile permissions and privacy settings."
 msgstr "O acesso efetivo também depende da propriedade da conta, da participação em grupos, das permissões do perfil e das configurações de privacidade."
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:49
+msgid "Close"
+msgstr "Fechar"
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:60
+msgid "The save could not be confirmed. Reopen the field and check its saved settings before trying again."
+msgstr "Não foi possível confirmar se as alterações foram salvas. Reabra o campo e confira as configurações salvas antes de tentar novamente."
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:157
+msgid "Supported inputs require a value when editing an item in the selected module. Changing this switch alone leaves existing values unchanged."
+msgstr "Ao editar um item no módulo selecionado, é obrigatório informar um valor nos campos compatíveis. Alterar apenas esta opção não modifica os valores existentes."
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:174
+msgid "This setting controls encryption the next time a value is written in the selected module. Changing this switch alone keeps the storage format of existing values."
+msgstr "Esta opção controla a criptografia na próxima vez que um valor for gravado no módulo selecionado. Alterar apenas esta opção mantém o formato de armazenamento dos valores existentes."

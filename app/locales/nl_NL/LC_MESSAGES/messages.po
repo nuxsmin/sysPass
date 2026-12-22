@@ -846,7 +846,6 @@ msgstr "Bestand opgeslagen"
 #: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:37
 #: app/modules/web/themes/material-blue/views/notification/notification.inc:23
 #: app/modules/web/themes/material-blue/views/notification/notification.inc:30
-#, fuzzy
 msgid "Type"
 msgstr "Type"
 
@@ -1990,7 +1989,6 @@ msgstr "Aangepaste velden"
 #: app/modules/web/Controllers/Helpers/Grid/CustomFieldGrid.php:108
 #: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:49
 #: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:51
-#, fuzzy
 msgid "Module"
 msgstr "Module"
 
@@ -7900,3 +7898,19 @@ msgstr "Geen toewijzingen"
 #: app/modules/web/themes/material-blue/views/account/account-permissions.inc:44
 msgid "Effective access also depends on ownership, group membership, profile permissions and privacy settings."
 msgstr "De daadwerkelijke toegang hangt ook af van eigendom, groepslidmaatschap, profielrechten en privacyinstellingen."
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:49
+msgid "Close"
+msgstr "Sluiten"
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:60
+msgid "The save could not be confirmed. Reopen the field and check its saved settings before trying again."
+msgstr "Het opslaan kon niet worden bevestigd. Open het veld opnieuw en controleer de opgeslagen instellingen voordat u het opnieuw probeert."
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:157
+msgid "Supported inputs require a value when editing an item in the selected module. Changing this switch alone leaves existing values unchanged."
+msgstr "Bij het bewerken van een item in de geselecteerde module is een waarde verplicht voor ondersteunde velden. Alleen deze instelling wijzigen heeft geen invloed op bestaande waarden."
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:174
+msgid "This setting controls encryption the next time a value is written in the selected module. Changing this switch alone keeps the storage format of existing values."
+msgstr "Deze instelling bepaalt of een waarde wordt versleuteld wanneer deze de volgende keer in de geselecteerde module wordt opgeslagen. Alleen deze instelling wijzigen heeft geen invloed op de opslagindeling van bestaande waarden."

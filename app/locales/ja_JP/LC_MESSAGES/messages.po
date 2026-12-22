@@ -111,7 +111,7 @@ msgstr "アカウントを表示"
 #: app/modules/web/themes/material-blue/views/itemshow/user_profile.inc:533
 #: app/modules/web/themes/material-blue/views/plugin/plugin.inc:22
 msgid "Name"
-msgstr "Name"
+msgstr "名前"
 
 #: app/modules/api/Controllers/AccountController.php:72
 #: app/modules/api/Controllers/AccountController.php:104
@@ -831,7 +831,7 @@ msgstr "ファイルを保存しました"
 #: app/modules/web/themes/material-blue/views/notification/notification.inc:23
 #: app/modules/web/themes/material-blue/views/notification/notification.inc:30
 msgid "Type"
-msgstr "Type"
+msgstr "種類"
 
 #: app/modules/web/Controllers/AccountFileController.php:248
 #: app/modules/web/Controllers/Helpers/Grid/FileGrid.php:110
@@ -1638,7 +1638,7 @@ msgstr "この時点のアカウントを復元する"
 #: app/modules/web/themes/material-blue/inc/Icons.php:51
 #: app/modules/web/themes/material-blue/views/account/account-editpass.inc:130
 msgid "Save"
-msgstr "Save"
+msgstr "保存"
 
 #. (itstool) path: action/text
 #: app/modules/web/Controllers/Helpers/Account/AccountActionsHelper.php:354
@@ -2422,7 +2422,7 @@ msgstr "Search for track"
 #: app/modules/web/themes/material-blue/views/itemshow/user_group.inc:56
 #: app/modules/web/themes/material-blue/views/itemshow/user_profile.inc:250
 msgid "Users"
-msgstr "Users"
+msgstr "ユーザー"
 
 #. (itstool) path: action/text
 #: app/modules/web/Controllers/Helpers/Grid/UserGrid.php:148
@@ -2477,7 +2477,7 @@ msgstr "ユーザーのログインパスワードを変更"
 #: app/modules/web/themes/material-blue/views/itemshow/item_preset-permission.inc:53
 #: app/modules/web/themes/material-blue/views/itemshow/user_profile.inc:266
 msgid "Groups"
-msgstr "Groups"
+msgstr "グループ"
 
 #. (itstool) path: action/text
 #: app/modules/web/Controllers/Helpers/Grid/UserGroupGrid.php:138
@@ -6723,7 +6723,7 @@ msgstr "フィールド名"
 
 #: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:63
 msgid "Help Text"
-msgstr "Help Text"
+msgstr "ヘルプテキスト"
 
 #: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:69
 msgid "Field's help"
@@ -7918,3 +7918,19 @@ msgstr "割り当てなし"
 #: app/modules/web/themes/material-blue/views/account/account-permissions.inc:44
 msgid "Effective access also depends on ownership, group membership, profile permissions and privacy settings."
 msgstr "実際のアクセス権は、所有者、所属グループ、プロファイルの権限、プライバシー設定にも左右されます。"
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:49
+msgid "Close"
+msgstr "閉じる"
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:60
+msgid "The save could not be confirmed. Reopen the field and check its saved settings before trying again."
+msgstr "保存を確認できませんでした。フィールドを開き直し、保存された設定を確認してからもう一度お試しください。"
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:157
+msgid "Supported inputs require a value when editing an item in the selected module. Changing this switch alone leaves existing values unchanged."
+msgstr "選択したモジュールの項目を編集するときに、対応するフィールドへの入力が必須になります。このスイッチを切り替えるだけでは、既存の値は変更されません。"
+
+#: app/modules/web/themes/material-blue/views/itemshow/custom_field.inc:174
+msgid "This setting controls encryption the next time a value is written in the selected module. Changing this switch alone keeps the storage format of existing values."
+msgstr "この設定は、選択したモジュールで次に値を書き込むときに暗号化するかどうかを決めます。このスイッチを切り替えるだけでは、既存の値の保存形式は変更されません。"
