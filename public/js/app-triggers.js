@@ -108,6 +108,8 @@ sysPass.Triggers = function (log) {
 
     // Detectar los campos select y añadir funciones
     const selectDetect = function ($container) {
+        const configKeyboardSelectors = "#frmConfig #sel-sitelang, #frmConfig #log_events, "
+            + "#frmAccounts #files_allowed_mimetypes, #frmMail #sel-mailsecurity";
         const options = {
             valueField: "id",
             labelField: "name",
@@ -164,24 +166,59 @@ sysPass.Triggers = function (log) {
             }
 
             $this.selectize($.extend(self_options, options));
-            if ($this.attr("id") === "parent_account_id") {
+            const configKeyboard = $this.closest(configKeyboardSelectors).length > 0;
+            if (configKeyboard || $this.attr("id") === "parent_account_id") {
+                const selectize = $this[0].selectize;
+                if (configKeyboard) {
+                    // A scrollable list can become a native Tab stop in Chromium.
+                    selectize.$dropdown_content.attr("tabindex", "-1");
+                    selectize.$control_input.on("blur", function () {
+                        if (selectize.ignoreFocus && selectize.isOpen) {
+                            // Selectize skips blur while opening. Finish it after the queued focus callback.
+                            setTimeout(() => {
+                                if (this.isConnected && selectize.isOpen && this.ownerDocument.activeElement !== this) {
+                                    selectize.onBlur();
+                                }
+                            }, 0);
+                        }
+                    });
+                }
                 // Selectize adds the header after onInitialize and hides it on blur, before Tab can focus it.
-                const linked = $this[0].selectize;
-                linked.$dropdown_header?.find(".selectize-dropdown-header-close").attr("tabindex", "-1");
+                selectize.$dropdown_header?.find(".selectize-dropdown-header-close").attr("tabindex", "-1");
 
-                // Selectize blurs a populated single select on close. Run after its key handler.
-                linked.$control_input.on("keydown", function (event) {
+                // Run after Selectize has handled dismissal or option selection.
+                selectize.$control_input.on("keydown", function (event) {
                     if ((event.key !== "Enter" && event.key !== "Escape") || !event.isDefaultPrevented()
-                        || linked.isOpen || !linked.items.length || this.ownerDocument.activeElement !== this.ownerDocument.body) {
+                        || (configKeyboard && selectize.isLocked)) {
                         return;
                     }
 
-                    const {openOnFocus} = linked.settings;
-                    linked.settings.openOnFocus = false;
+                    if (configKeyboard && event.key === "Enter" && selectize.isOpen) {
+                        selectize.close();
+                    }
+                    if (selectize.isOpen) {
+                        return;
+                    }
+
+                    const {openOnFocus} = selectize.settings;
+                    // Closing a populated single select blurs its input. Opening can also leave a focus callback queued.
+                    const restoreFocus = selectize.items.length > 0 && this.ownerDocument.activeElement === this.ownerDocument.body;
+                    const pendingOpen = configKeyboard && openOnFocus && selectize.ignoreFocus;
+                    if (!restoreFocus && !pendingOpen) {
+                        return;
+                    }
+
+                    selectize.settings.openOnFocus = false;
                     try {
-                        this.focus({preventScroll: true});
+                        if (restoreFocus) {
+                            this.focus({preventScroll: true});
+                        }
                     } finally {
-                        linked.settings.openOnFocus = openOnFocus;
+                        if (pendingOpen) {
+                            setTimeout(() => { selectize.settings.openOnFocus = openOnFocus; }, 0);
+                        } else {
+                            selectize.settings.openOnFocus = openOnFocus;
+                        }
                     }
                 });
             }

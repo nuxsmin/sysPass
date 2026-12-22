@@ -152,6 +152,15 @@ with the list closed. Down Arrow reopens the list. Backspace clears a
 selection when the search text is empty. The dropdown header also clears
 it by pointer.
 
+In Configuration, Tab and Shift+Tab move between the affected selectors and
+their adjacent controls. These selectors are **Language** and **Events** in
+General, **Allowed MIME types** in Accounts, and **Security** in Mail.
+Skip the dropdown list and the Mail clear link during sequential navigation.
+Escape dismisses the dropdown. Enter selects the highlighted option and
+closes the dropdown. Both leave focus on the input. Preserve pointer
+selection and clearing, and let Tab create a pending entry in controls
+that already support it.
+
 In Account permissions, group explicit User and Group assignments by View
 and Edit. Explain that ownership, group membership, profile permissions and
 privacy also affect access. Show **None assigned** only for confirmed empty

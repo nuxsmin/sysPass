@@ -270,7 +270,7 @@ test("views.upgrade syncs #btnChange aria-disabled and toggles invalid styling o
     assert.equal(btnChange.attr("aria-disabled"), "true");
 });
 
-test("selectDetect skips the header and restores keyboard focus only on Linked Account", t => {
+test("selectDetect restores Linked Account keyboard focus and leaves other account selectors alone", t => {
     const {$, sysPassApp} = globalThis;
     t.after(() => Object.assign(globalThis, {$, sysPassApp}));
     globalThis.$ = Object.assign(node => node, {extend: Object.assign});
@@ -321,6 +321,109 @@ test("selectDetect skips the header and restores keyboard focus only on Linked A
         assert.equal(afterKey("Tab"), doc.body);
         select[0].selectize.items = [];
         assert.equal(afterKey("Escape"), doc.body);
+    }
+});
+
+test("Configuration selectors skip popup tab stops and close on handled Enter and Escape", async t => {
+    const {$, sysPassApp} = globalThis;
+    t.after(() => Object.assign(globalThis, {$, sysPassApp}));
+    globalThis.$ = Object.assign(node => node, {extend: Object.assign});
+    globalThis.sysPassApp = {config: {LANG: {51: "Clear"}}};
+    const triggers = globalThis.sysPass.Triggers({info() {}});
+    const empty = {each: () => empty, selectize: () => empty};
+
+    for (const [form, id, multiple, scoped] of [
+        ["frmConfig", "sel-sitelang", false, true],
+        ["frmConfig", "log_events", true, true],
+        ["frmAccounts", "files_allowed_mimetypes", true, true],
+        ["frmMail", "sel-mailsecurity", false, true],
+        ["frmInstaller", "sel-sitelang", false, false],
+        ["frmMail", "mail_events", true, false],
+    ]) {
+        const select = makeNode("select", {id});
+        select.closest = selector => ({length: Number(selector.split(/,\s*/).includes(`#${form} #${id}`))});
+        const list = makeNode("div");
+        const header = makeNode("a");
+        const input = makeNode("input");
+        const settings = {openOnFocus: true};
+        const document = {body: {}};
+        const widget = {
+            settings, items: ["1"], $control_input: input, $dropdown_content: list,
+            $dropdown_header: id === "sel-mailsecurity" || !scoped ? {find: () => header} : undefined,
+            close() { this.isOpen = false; },
+            onBlur() { this.close(); }
+        };
+        input[0] = {
+            ownerDocument: document,
+            isConnected: true,
+            focus(options) {
+                assert.deepEqual(options, {preventScroll: true});
+                document.activeElement = this;
+                widget.isOpen = settings.openOnFocus;
+            }
+        };
+        select[0] = {selectize: widget};
+        triggers.selectDetect({find: selector => selector === ".select-box" ? select : empty});
+        assert.equal(list.attr("tabindex"), scoped ? "-1" : undefined, id);
+        assert.equal(header.attr("tabindex"), id === "sel-mailsecurity" ? "-1" : undefined, id);
+
+        const press = (key, {open, active, handled = true, locked = false}) => {
+            document.activeElement = active;
+            widget.isOpen = open;
+            widget.isLocked = locked;
+            for (const listener of input.listeners.keydown || []) {
+                listener.call(input[0], {key, isDefaultPrevented: () => handled});
+            }
+            assert.equal(settings.openOnFocus, true);
+        };
+
+        for (const key of ["Enter", "Escape"]) {
+            const open = multiple && key === "Enter";
+            press(key, {open, active: multiple ? input[0] : document.body});
+            assert.equal(widget.isOpen, scoped ? false : open, id);
+            assert.equal(document.activeElement, scoped || multiple ? input[0] : document.body, id);
+        }
+        press("Enter", {open: true, active: input[0], handled: false});
+        assert.equal(widget.isOpen, true, id);
+        press("Enter", {open: true, active: input[0], locked: true});
+        assert.equal(widget.isOpen, true, id);
+        press("Tab", {open: true, active: input[0]});
+        assert.equal(widget.isOpen, true, id);
+        press("Escape", {open: false, active: header});
+        assert.equal(document.activeElement, header, id);
+
+        if (scoped) {
+            widget.ignoreFocus = true;
+            // Selectize schedules its focus handling when a list opens.
+            const pendingFocus = new Promise(resolve => setTimeout(() => {
+                widget.ignoreFocus = false;
+                widget.isOpen = settings.openOnFocus;
+                resolve();
+            }, 0));
+            document.activeElement = multiple ? input[0] : document.body;
+            widget.isOpen = false;
+            const dismiss = {key: "Escape", isDefaultPrevented: () => true};
+            for (const listener of input.listeners.keydown || []) {
+                listener.call(input[0], dismiss);
+                listener.call(input[0], dismiss);
+            }
+            await pendingFocus;
+            assert.equal(widget.isOpen, false, id);
+            await new Promise(resolve => setTimeout(resolve, 0));
+            assert.equal(document.activeElement, input[0], id);
+            assert.equal(settings.openOnFocus, true, id);
+        }
+
+        widget.ignoreFocus = true;
+        widget.isOpen = true;
+        document.activeElement = header;
+        setTimeout(() => { widget.ignoreFocus = false; }, 0);
+        for (const listener of input.listeners.blur || []) {
+            listener.call(input[0]);
+        }
+        await new Promise(resolve => setTimeout(resolve, 0));
+        assert.equal(widget.isOpen, !scoped, id);
+        assert.equal(document.activeElement, header, id);
     }
 });
 
