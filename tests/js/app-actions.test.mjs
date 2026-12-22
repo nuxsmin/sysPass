@@ -492,6 +492,7 @@ test("Details password copy uses the selected account or its linked parent", fun
         const control = makeElement({"action-route": "account/copyPass", "parent-id": parentId, "item-id": 5});
         context.actions.account.copyPass(control);
         assert.equal(context.record.calls.at(-1).opts.url, "/index.php?r=account/copyPass/" + expectedId);
+        assert.notEqual(context.record.calls.at(-1).opts.async, false);
     }
 });
 
@@ -504,7 +505,7 @@ test("history password copy uses the shared copy action without a recursive hand
     assert.equal(context.record.calls.length, 1);
     assert.equal(context.record.calls[0].opts.url, "/index.php?r=account/copyPassHistory/5");
     assert.equal(context.record.calls[0].opts.method, "get");
-    assert.equal(context.record.calls[0].opts.async, false);
+    assert.notEqual(context.record.calls[0].opts.async, false);
 });
 
 test("in-shell navigation dispatches only the corresponding Fragment and keeps the Page route", () => {

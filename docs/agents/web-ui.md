@@ -295,6 +295,28 @@ restores it. With no Application URL, the redirect uses the validated request
 authority. A public-link visit is recorded only when the HTTPS request reaches
 the public-link handler.
 
+## Signed-in account password copy
+
+The [Copy Password handler](../../public/js/app-main.js) uses the same
+[asynchronous request](../../public/js/app-actions.js) for current, linked
+and historical accounts. Only the activated control is busy through the
+request and clipboard write. Ignore a late response after that control
+leaves the document. Require a successful Action Response with a string in
+`data.accpass` before calling `navigator.clipboard.writeText`.
+
+On the supported Chrome, Edge, Firefox and Safari versions, direct copy
+requires a secure context and browser permission at write time. Chromium
+may permit a write after the request returns. Firefox and Safari can require
+transient user activation that the request outlives. Report success only
+after the write completes. If blocked, prompt the user to check permissions
+and retry with the tab active. Each retry makes a fresh authorized request.
+Never cache a password for the next click or fall back to a hidden field.
+
+For manual checks, use an isolated synthetic account and an isolated
+clipboard. Try repeated activation during a delayed response, a denied
+request and a blocked write. Check that the control recovers, unrelated
+controls remain usable and feedback contains no credentials.
+
 ## Public link credential copy
 
 On the public Account Details page, **Copy Password** writes the password only

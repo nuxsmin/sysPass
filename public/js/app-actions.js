@@ -691,7 +691,8 @@ sysPass.Actions = function (log) {
 
             const opts = sysPassApp.requests.getRequestOpts();
             opts.method = "get";
-            opts.async = false;
+            opts.useLoading = false;
+            opts.updateTheme = false;
             opts.url = sysPassApp.util.getUrl(ajaxUrl.entrypoint,
                 {
                     r: [$obj.data("action-route"), id],
@@ -699,7 +700,8 @@ sysPass.Actions = function (log) {
                     isAjax: 1
                 });
 
-            return sysPassApp.requests.getActionCall(opts);
+            // Let the clipboard handler report a single, generic failure on rejection.
+            return sysPassApp.requests.getActionCall(opts, undefined, () => {});
         },
         copy: function ($obj) {
             log.info("account:copy");
