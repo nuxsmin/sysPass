@@ -1033,9 +1033,6 @@ sysPass.Actions = function (log) {
 
             const $dst = $("#" + $obj.data("item-dst"))[0].selectize;
 
-            const selected = $dst.getValue();
-
-            $dst.clearOptions();
             $dst.load(function (callback) {
                 const opts = sysPassApp.requests.getRequestOpts();
                 opts.method = "get";
@@ -1046,7 +1043,15 @@ sysPass.Actions = function (log) {
                     });
 
                 sysPassApp.requests.getActionCall(opts, function (json) {
-                    callback(json);
+                    // Legacy items routes return a bare array, JSON Actions wrap it in data.
+                    const options = Array.isArray(json) ? json : json?.data;
+                    if (!Array.isArray(options)) {
+                        callback();
+                        return;
+                    }
+                    const selected = $dst.getValue();
+                    $dst.clearOptions();
+                    callback(options);
                     $dst.setValue(selected, true);
                 });
             });

@@ -6,6 +6,7 @@ import {readFileSync} from "node:fs";
 import {Script} from "node:vm";
 import test from "node:test";
 import {searchActions} from "../../public/js/views/account-search.mjs";
+import {setupAccountView} from "../../public/js/views/account-view.mjs";
 
 globalThis.sysPass = {};
 
@@ -326,6 +327,90 @@ for (const [area, key, label] of [["eventlog", 20, "Clear event log"], ["track",
         assert.ok(record.calls[0].opts.url.endsWith("?r=" + area + "/clear"));
     });
 }
+
+for (const [destination, route, selected] of [
+    ["tags", "items/tags", ["2", "1"]],
+    ["client_id", "items/clients", "2"],
+    ["category_id", "items/categories", "1"]
+]) {
+    test(`inline ${route} refresh loads options and silently restores the selection`, () => {
+        const options = [{id: 1, name: "One"}, {id: 2, name: "Two"}, {id: 3, name: "New"}];
+        for (const response of [options, {status: 0, data: options}]) {
+            const events = [];
+            const selectize = {
+                getValue: () => selected,
+                clearOptions() { events.push("clear"); },
+                load(loadOptions) { loadOptions(items => events.push(items)); },
+                setValue(value, silent) { events.push([value, silent]); }
+            };
+            const {actions, record} = setup({elements: {["#" + destination]: [{selectize}]}});
+            actions.items.update(makeElement({"item-dst": destination, "item-route": route}));
+            const [call] = record.calls;
+            assert.equal(call.opts.method, "get");
+            assert.equal(record.getUrlCalls[0].data.r, route);
+            call.callback(response);
+            assert.deepEqual(events, ["clear", options, [selected, true]]);
+        }
+    });
+}
+
+test("inline tag refresh leaves the selection intact when no options are returned", () => {
+    const events = [];
+    const selectize = {
+        clearOptions() { events.push("clear"); },
+        load(loadOptions) { loadOptions(items => events.push(items)); }
+    };
+    const {actions, record} = setup({elements: {"#tags": [{selectize}]}});
+    actions.items.update(makeElement({"item-dst": "tags", "item-route": "items/tags"}));
+    record.calls[0].callback({status: 1, description: "Unavailable"});
+    assert.deepEqual(events, [undefined]);
+});
+
+test("parent selection synchronizes both password fields after loading, unlinking and relinking", async t => {
+    const {actions, record} = setup();
+    const {componentHandler} = globalThis;
+    t.after(() => { globalThis.componentHandler = componentHandler; });
+    globalThis.componentHandler = {upgradeElements() {}, downgradeElements() {}};
+    sysPassApp.actions = actions;
+    sysPassApp.triggers.updateFormHash = () => {};
+    const parent = makeElement({"action-route": "items/accountsUser", "selected-id": 42});
+    parent.length = 1;
+    parent.on = (event, handler) => { parent[event] = handler; };
+    parent.off = event => { delete parent[event]; };
+    parent[0] = {selectize: {
+        clearOptions() {},
+        load(loadOptions) { loadOptions(items => { this.options = items; }); },
+        setValue(id) { parent.val(String(this.options.find(item => item.id === id).id)); }
+    }};
+    const passwords = [{}, {}];
+    const root = {
+        isConnected: true,
+        querySelectorAll: () => [],
+        find(selector) {
+            if (selector === "#parent_account_id") return parent;
+            if (selector === 'input[name="password"], input[name="password_repeat"]') {
+                return {prop: props => passwords.forEach(field => Object.assign(field, props))};
+            }
+            return {bootstrapMaterialDatePicker() {}};
+        }
+    };
+    const unmount = setupAccountView(root);
+    const [call] = record.calls;
+    call.callback({status: 0, data: [{id: 42, name: "Parent"}]});
+    await call.resolve();
+    const linked = {disabled: true, required: false};
+    const standalone = {disabled: false, required: true};
+    // Disabled controls are excluded from native validation, so check both properties directly.
+    assert.deepEqual(passwords, [linked, linked]);
+    parent.val("");
+    parent.change();
+    assert.deepEqual(passwords, [standalone, standalone]);
+    parent.val("42");
+    parent.change();
+    assert.deepEqual(passwords, [linked, linked]);
+    unmount();
+    assert.equal(parent.change, undefined);
+});
 
 test("processed recovery requests replace the form with one accessible confirmation", function () {
     for (const [status, delayedFocus] of [[0, "submit"], [1, "initialReturn"], [2, "footer"]]) {

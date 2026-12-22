@@ -108,7 +108,7 @@ sysPass.Triggers = function (log) {
 
     // Detectar los campos select y añadir funciones
     const selectDetect = function ($container) {
-        const options = {
+        const defaults = {
             valueField: "id",
             labelField: "name",
             searchField: ["name"],
@@ -137,14 +137,14 @@ sysPass.Triggers = function (log) {
 
         $container.find(".select-box").each(function (e) {
             const $this = $(this);
-            const self_options = {};
+            const options = {...defaults};
 
             if ($this.data("allow-empty-option") === true) {
-                self_options.allowEmptyOption = true;
+                options.allowEmptyOption = true;
             }
 
             if ($this.data("create") === true) {
-                self_options.create = true;
+                options.create = true;
             }
 
             options.plugins = $this.hasClass("select-box-deselect") ? {"clear_selection": {title: sysPassApp.config.LANG[51]}} : {};
@@ -163,7 +163,7 @@ sysPass.Triggers = function (log) {
                 };
             }
 
-            $this.selectize($.extend(self_options, options));
+            $this.selectize(options);
         });
 
         $container.find("#allowed_exts").selectize({

@@ -241,6 +241,26 @@ test("views.upgrade syncs #btnChange aria-disabled and toggles invalid styling o
     assert.equal(btnChange.attr("aria-disabled"), "true");
 });
 
+test("selectDetect keeps the history action off the next unconfigured select", t => {
+    const {$, sysPassApp} = globalThis;
+    t.after(() => Object.assign(globalThis, {$, sysPassApp}));
+    const history = makeNode("select");
+    history.data = key => key === "onchange" ? "account/viewHistory" : undefined;
+    const plain = makeNode("select");
+    const calls = [];
+    globalThis.$ = Object.assign(node => node, {extend: Object.assign});
+    globalThis.sysPassApp = {actions: {account: {viewHistory: select => calls.push(select)}}};
+    const selects = {each(callback) { history.each(callback); plain.each(callback); }};
+    sysPass.Triggers({info() {}}).selectDetect({
+        find: selector => selector === ".select-box" ? selects : {selectize() {}}
+    });
+
+    history.selectizeConfig.onChange("1");
+    plain.selectizeConfig.onChange?.("2");
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0], history);
+});
+
 test("selectDetect forwards aria-describedby from original select to selectize control input", function () {
     const select = makeNode("select", {id: "sel-sitelang", "aria-describedby": "sitelang-hint"});
     const emptySet = {each: () => emptySet, selectize: () => emptySet};
