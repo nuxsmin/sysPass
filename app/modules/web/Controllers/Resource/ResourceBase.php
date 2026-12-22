@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -25,6 +25,7 @@
 namespace SP\Modules\Web\Controllers\Resource;
 
 use SP\Core\Bootstrap\PathsContext;
+use SP\Domain\Core\Acl\UnauthorizedActionException;
 use SP\Domain\Core\Exceptions\SessionTimeout;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\File\Ports\FileHandlerFactoryInterface;
@@ -41,7 +42,7 @@ abstract class ResourceBase extends SimpleControllerBase
 
     /**
      * @throws SessionTimeout
-     * @throws SPException
+     * @throws UnauthorizedActionException
      */
     public function __construct(
         SimpleControllerHelper           $simpleControllerHelper,
@@ -52,6 +53,11 @@ abstract class ResourceBase extends SimpleControllerBase
     ) {
         parent::__construct($simpleControllerHelper);
 
-        $this->request->verifySignature($this->configData->getPasswordSalt());
+        $key = $this->configData->getPasswordSalt();
+        try {
+            $this->request->verifySignature($key);
+        } catch (SPException $e) {
+            throw new UnauthorizedActionException(previous: $e);
+        }
     }
 }

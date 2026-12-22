@@ -9,6 +9,7 @@ use SP\Domain\Core\Exceptions\NoSuchItemException;
 use SP\Domain\Totp\Dtos\TotpEnrollment;
 use SP\Domain\Totp\Dtos\TotpMutationProof;
 use SP\Domain\Totp\Dtos\TotpRecoveryVersion;
+use SP\Domain\Totp\Dtos\WebSessionState;
 
 interface WebTotpRecoveryRepository
 {
@@ -16,6 +17,9 @@ interface WebTotpRecoveryRepository
 
     /** @throws NoSuchItemException When an enabled User is required and none exists. */
     public function sessionGeneration(int $userId, bool $requireEnabledUser = false): ?string;
+
+    /** @throws NoSuchItemException When the User is disabled or missing. */
+    public function enabledSessionState(int $userId): WebSessionState;
 
     public function hasEnrollment(int $userId): bool;
 

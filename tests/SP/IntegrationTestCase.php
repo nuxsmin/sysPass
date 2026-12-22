@@ -228,8 +228,9 @@ abstract class IntegrationTestCase extends TestCase
         $totpPolicy->method('policySessionGeneration')->willReturn(null);
 
         return [
-            \SP\Domain\Totp\Ports\WebTotpRecoveryRepository::class => self::createStub(
-                \SP\Domain\Totp\Ports\WebTotpRecoveryRepository::class
+            \SP\Domain\Totp\Ports\WebTotpRecoveryRepository::class => self::createConfiguredStub(
+                \SP\Domain\Totp\Ports\WebTotpRecoveryRepository::class,
+                ['enabledSessionState' => new \SP\Domain\Totp\Dtos\WebSessionState(null, false, false)]
             ),
             \SP\Domain\Totp\Ports\TotpPolicyRepository::class => $totpPolicy,
             ConfigFileService::class => $configFileService,

@@ -276,7 +276,7 @@ final class Init extends HttpModuleBase
             || ($controller === GetEnvironmentController::class
                 && $this->configData->isInstalled() && !$this->checkUpgradeNeeded())
         ) {
-            $this->invalidateRevokedSession();
+            $this->refreshSessionAccess();
         }
 
         // Initialize event handlers
@@ -355,7 +355,7 @@ final class Init extends HttpModuleBase
         }
     }
 
-    private function invalidateRevokedSession(): void
+    private function refreshSessionAccess(): void
     {
         if (!$this->context instanceof Session) {
             return;
@@ -367,14 +367,24 @@ final class Init extends HttpModuleBase
         }
 
         try {
-            $generation = $this->totpState->sessionGeneration($userId, requireEnabledUser: true);
+            $state = $this->totpState->enabledSessionState($userId);
         } catch (NoSuchItemException) {
             $this->invalidateOutdatedSession($this->context);
         }
 
-        if ($this->context->getTotpSessionGeneration() !== $generation
+        if ($this->context->getTotpSessionGeneration() !== $state->generation
             || $this->context->getTotpPolicySessionGeneration() !== $this->totpPolicy->policySessionGeneration()) {
             $this->invalidateOutdatedSession($this->context);
+        }
+
+        if ($this->context->getAuthCompleted()) {
+            $user = $this->context->getUserData();
+            if ($user->isAdminApp !== $state->isAdminApp || $user->isAdminAcc !== $state->isAdminAcc) {
+                $this->context->setUserData($user->mutate([
+                    'isAdminApp' => $state->isAdminApp,
+                    'isAdminAcc' => $state->isAdminAcc,
+                ]));
+            }
         }
     }
 
