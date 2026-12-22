@@ -476,6 +476,11 @@ body.maintenance {
       border-right: 0;
     }
 
+    #frmAccount #permission-panel input#private_group_enabled {
+      // Allow room for the visible switch and outline below the zero-size focus target.
+      scroll-margin-block-end: calc(var(--sp-space-6) + var(--sp-space-1));
+    }
+
     &.sp-account-copy-page #customfield-panel .mdl-textfield {
       display: flex;
       flex-direction: column;

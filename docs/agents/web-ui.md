@@ -167,7 +167,9 @@ privacy also affect access. Show **None assigned** only for confirmed empty
 lists. Use **Unavailable** when assigned names cannot be displayed. Respect
 the existing visibility checks for assignments and each privacy setting.
 Account Details shows stored privacy values as read-only text. Create, Edit
-and Copy keep their existing controls and preset rules.
+and Copy keep their existing controls and preset rules. Keyboard focus on
+**Private for Group** keeps the visible switch and focus outline clear of
+the footer.
 
 On Account Details, the Linked Accounts row actions use named buttons for
 **Edit Account** and **Account Details**. In the dedicated account password

@@ -1682,6 +1682,9 @@ body.maintenance #wrap > footer {
 #content .sp-account-page .mdl-tabs__panel td.descField {
   border-right: 0;
 }
+#content .sp-account-page #frmAccount #permission-panel input#private_group_enabled {
+  scroll-margin-block-end: calc(var(--sp-space-6) + var(--sp-space-1));
+}
 #content .sp-account-page.sp-account-copy-page #customfield-panel .mdl-textfield {
   display: flex;
   flex-direction: column;
