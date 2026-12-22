@@ -7917,3 +7917,68 @@ msgstr "Clear the entire event log, including entries hidden by filters? Valid o
 
 msgid "Clear all tracks, including those hidden by filters?"
 msgstr "Clear all tracks, including those hidden by filters?"
+
+#: app/modules/web/themes/material-blue/views/configManager/backup.inc:89
+msgid "Backups stay on the server. Ask your server administrator for help with recovery."
+msgstr "Backups stay on the server. Ask your server administrator for help with recovery."
+
+#: app/modules/web/themes/material-blue/views/notification/notification.inc:100
+msgid "Unread"
+msgstr "Unread"
+
+#: app/modules/web/themes/material-blue/views/notification/notification.inc:242
+msgid "Mark as read for yourself only if you are a recipient."
+msgstr "Mark as read for yourself only if you are a recipient."
+
+#: app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php:278
+msgid "Dismiss for me"
+msgstr "Dismiss for me"
+
+#: app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php:278
+msgid "Dismiss selected for me"
+msgstr "Dismiss selected for me"
+
+#: app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php:298
+msgid "Remove for everyone"
+msgstr "Remove for everyone"
+
+#: app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php:298
+msgid "Remove selected for everyone"
+msgstr "Remove selected for everyone"
+
+#: app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php:281
+msgid "Dismiss this notification only for you?"
+msgstr "Dismiss this notification only for you?"
+
+#: app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php:280
+msgid "Dismiss the selected notifications only for you? Notifications that cannot be dismissed will stay in your list."
+msgstr "Dismiss the selected notifications only for you? Notifications that cannot be dismissed will stay in your list."
+
+#: app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php:165 app/modules/web/themes/material-blue/views/grid/datagrid-rows.inc:73
+msgid "Cannot be dismissed"
+msgstr "Cannot be dismissed"
+
+#: app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php:301
+msgid "Remove this notification for all recipients?"
+msgstr "Remove this notification for all recipients?"
+
+#: app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php:300
+msgid "Remove the selected notifications for all recipients?"
+msgstr "Remove the selected notifications for all recipients?"
+
+#: app/modules/web/Controllers/Notification/DismissController.php:66
+msgid "Notification dismissed"
+msgstr "Notification dismissed"
+
+#: app/modules/web/Controllers/Notification/DismissController.php:66
+msgid "Notifications dismissed"
+msgstr "Notifications dismissed"
+
+#: app/modules/web/Controllers/Notification/NotificationSaveBase.php:80
+#, php-format
+msgid "Completed %1$d of %2$d notifications. The rest were unchanged."
+msgstr "Completed %1$d of %2$d notifications. The rest were unchanged."
+
+#: app/modules/web/Controllers/Notification/NotificationSaveBase.php:76 app/modules/web/Controllers/Notification/DismissController.php:69
+msgid "No notifications changed"
+msgstr "No notifications changed"
