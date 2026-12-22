@@ -156,7 +156,12 @@ class DatabaseHandlerTest extends UnitaryTestCase
         yield 'API account delete name' => [false, 'delete.account', 'Name', false];
         yield 'API account delete client' => [false, 'delete.account', 'Client', false];
         yield 'Web account other detail' => [true, 'create.account', 'Name', false];
-        yield 'Web account restore' => [true, 'edit.account.restore', 'Account', false];
+        yield 'Web account restore' => [true, 'edit.account.restore', 'Account', true];
+        yield 'Web account restore client' => [true, 'edit.account.restore', 'Client', true];
+        yield 'Web account restore other detail' => [true, 'edit.account.restore', 'Name', false];
+        yield 'Web account history manager restore' => [true, 'restore.accountHistory', 'Data', false];
+        yield 'API account restore' => [false, 'edit.account.restore', 'Account', false];
+        yield 'API account restore client' => [false, 'edit.account.restore', 'Client', false];
         yield 'Web account bulk edit' => [true, 'edit.account.bulk', 'Client', false];
         yield 'API account create' => [false, 'create.account', 'Account', false];
         yield 'API account edit client' => [false, 'edit.account', 'Client', false];
@@ -224,6 +229,20 @@ class DatabaseHandlerTest extends UnitaryTestCase
 
     public static function mixedAccountNames(): iterable
     {
+        yield 'restore with legacy client' => [
+            'edit.account.restore',
+            'Account restored',
+            'Revision &amp; Co &amp;amp; &amp;lt;',
+            'Legacy & Co &lt;',
+            "Account restored\nAccount: Revision & Co &amp; &lt;\nClient: Legacy & Co &lt;",
+        ];
+        yield 'restore with legacy account' => [
+            'edit.account.restore',
+            'Account restored',
+            'Legacy & Co &amp;',
+            'Client &amp; Co &amp;#65;',
+            "Account restored\nAccount: Legacy & Co &amp;\nClient: Client & Co &#65;",
+        ];
         yield 'edit with legacy client' => [
             'edit.account',
             'Account updated',

@@ -62,9 +62,14 @@ final class EventMessageFormatter implements EventMessageFormatterInterface
             'create.client' => 'Client',
             default => null,
         } : null;
-        // Create (including Copy), edit and single deletion read both names from storage.
+        // These account events read both names from storage, including after a revision restore.
         $storedNameKeys = $this->web
-            && in_array($eventlogAction, ['create.account', 'edit.account', 'delete.account'], true)
+            && in_array($eventlogAction, [
+                'create.account',
+                'edit.account',
+                'edit.account.restore',
+                'delete.account',
+            ], true)
             ? ['Account', 'Client']
             : [];
         $formatter = new TextFormatter($delimiter, $nameKey, $storedNameKeys);
