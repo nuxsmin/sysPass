@@ -37,7 +37,7 @@ final readonly class SearchNotificationsResult implements Result
     /**
      * @param Notification[] $notifications
      */
-    public function __construct(public array $notifications, public int $total)
+    public function __construct(public array $notifications, public int $total, public int $start)
     {
     }
 }

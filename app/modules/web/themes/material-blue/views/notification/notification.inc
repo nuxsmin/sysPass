@@ -36,10 +36,15 @@ use SP\Domain\Core\UI\ThemeIconsInterface;
 use SP\Domain\Notification\Models\Notification;
 use SP\Modules\Web\Mvc\View\Components\SelectItem;
 use SP\Modules\Web\Mvc\View\TemplateInterface;
+use SP\Modules\Web\Presenters\Helpers\NotificationDescription;
+use SP\Modules\Web\Presenters\Helpers\NotificationMetadata;
 
 use function SP\__;
 
 $notification = $_getvar('notification');
+$type = NotificationMetadata::text($notification->getType());
+$component = NotificationMetadata::text($notification->getComponent());
+$description = NotificationDescription::text($notification->getDescription());
 $isView = (bool)$_getvar('isView');
 ?>
 <div id="box-popup"
@@ -68,7 +73,7 @@ $isView = (bool)$_getvar('isView');
                                type="text"
                                class="mdl-textfield__input mdl-color-text--indigo-400"
                                value="<?php
-                               echo htmlspecialchars((string)$notification->getType(), ENT_QUOTES); ?>" <?php
+                               echo htmlspecialchars($type, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" <?php
                         echo $_getvar('disabled'); ?>>
                         <label class="mdl-textfield__label"
                                for="notification_type"><?php
@@ -85,7 +90,7 @@ $isView = (bool)$_getvar('isView');
                                name="notification_component" type="text"
                                class="mdl-textfield__input mdl-color-text--indigo-400"
                                value="<?php
-                               echo htmlspecialchars((string)$notification->getComponent(), ENT_QUOTES); ?>" <?php
+                               echo htmlspecialchars($component, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" <?php
                         echo $_getvar('disabled'); ?>>
                         <label class="mdl-textfield__label"
                                for="notification_component"><?php
@@ -95,6 +100,10 @@ $isView = (bool)$_getvar('isView');
             </tr>
             <?php
             if ($isView): ?>
+                <tr>
+                    <td class="descField"><?php echo __('Status'); ?></td>
+                    <td class="valField"><?php echo htmlspecialchars($notification->isChecked() ? __('Read') : __('Unread'), ENT_QUOTES); ?></td>
+                </tr>
                 <tr>
                     <td class="descField"><label for="notification_date"><?php
                         echo __('Date'); ?></label></td>
@@ -128,7 +137,7 @@ $isView = (bool)$_getvar('isView');
                                     id="notification_description"
                                     name="notification_description" <?php
                             echo $_getvar('readonly'); ?>><?php
-                                echo htmlspecialchars((string)$notification->getDescription(), ENT_QUOTES); ?></textarea>
+                                echo htmlspecialchars($description, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></textarea>
                             <label class="mdl-textfield__label"
                                    for="notification_description"><?php
                                 echo __('Description'); ?></label>
@@ -137,7 +146,7 @@ $isView = (bool)$_getvar('isView');
                     else: ?>
                         <div class="notification-description sp-readonly-value">
                             <?php
-                            echo htmlspecialchars((string)$notification->getDescription(), ENT_QUOTES); ?>
+                            echo htmlspecialchars($description, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                         </div>
                     <?php
                     endif; ?>
@@ -227,12 +236,15 @@ $isView = (bool)$_getvar('isView');
                                                class="mdl-switch__input mdl-color-text--indigo-400"
                                                name="notification_checkout"
                                                aria-label="<?php echo htmlspecialchars(__('Read'), ENT_QUOTES); ?>"
-                                            <?php echo $notification->isChecked() ? 'checked' : ' '; ?>
+                                               aria-describedby="desc-notification_checkout"
+                                            <?php echo $notification->isChecked() ? 'checked disabled' : ' '; ?>
                                             <?php echo $_getvar('disabled'); ?>/>
                                     </label>
                                 </div>
                                 <span class="mdl-list__item-primary-content">
                                     <span><?php echo __('Read'); ?></span>
+                                    <span id="desc-notification_checkout" class="mdl-list__item-sub-title"><?php
+                                        echo __('Mark as read for yourself only if you are a recipient.'); ?></span>
                                 </span>
                             </li>
                         </ul>

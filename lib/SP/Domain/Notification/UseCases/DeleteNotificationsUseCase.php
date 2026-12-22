@@ -42,6 +42,8 @@ use SP\Domain\Notification\UseCases\Dtos\DeleteNotificationsResult;
  */
 final readonly class DeleteNotificationsUseCase implements UseCase
 {
+    use ProcessesNotificationSelection;
+
     /**
      * @param NotificationService<\SP\Domain\Notification\Models\Notification> $notificationService
      */
@@ -57,18 +59,18 @@ final readonly class DeleteNotificationsUseCase implements UseCase
             throw new LogicException(sprintf('Expected command %s', DeleteNotificationsCommand::class));
         }
 
-        if ($command->admin) {
-            $this->notificationService->deleteAdminBatch($command->ids);
-        } else {
-            $this->notificationService->deleteByIdBatch($command->ids);
+        $removed = $this->processSelection($command->ids, $this->notificationService->remove(...));
+
+        if ($removed !== []) {
+            $this->eventEmitter->emit(
+                'delete.notification.selection',
+                $this,
+                EventMessage::build()
+                    ->addDescription('Notifications deleted')
+                    ->addDetail('Notification', implode(', ', $removed))
+            );
         }
 
-        $this->eventEmitter->emit(
-            'delete.notification.selection',
-            $this,
-            EventMessage::build()->addDescription('Notifications deleted')
-        );
-
-        return new DeleteNotificationsResult($command->ids);
+        return new DeleteNotificationsResult($removed);
     }
 }

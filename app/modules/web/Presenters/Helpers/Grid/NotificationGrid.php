@@ -24,20 +24,19 @@
 
 namespace SP\Modules\Web\Presenters\Helpers\Grid;
 
-
 use SP\Domain\Common\Adapters\Date;
 use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Exceptions\SPException;
-use SP\Domain\Common\Providers\Html;
+use SP\Domain\Database\Dtos\QueryResult;
 use SP\Modules\Web\Html\DataGrid\Action\DataGridAction;
-use SP\Modules\Web\Html\DataGrid\Action\DataGridActionInterface;
 use SP\Modules\Web\Html\DataGrid\Action\DataGridActionSearch;
 use SP\Modules\Web\Html\DataGrid\Action\DataGridActionType;
 use SP\Modules\Web\Html\DataGrid\DataGrid;
 use SP\Modules\Web\Html\DataGrid\DataGridData;
 use SP\Modules\Web\Html\DataGrid\DataGridInterface;
 use SP\Modules\Web\Html\DataGrid\Layout\DataGridHeader;
-use SP\Domain\Database\Dtos\QueryResult;
+use SP\Modules\Web\Presenters\Helpers\NotificationDescription;
+use SP\Modules\Web\Presenters\Helpers\NotificationMetadata;
 
 use function SP\__;
 use function SP\getElapsedTime;
@@ -50,7 +49,6 @@ use function SP\getElapsedTime;
 final class NotificationGrid extends GridBase
 {
     private ?QueryResult $queryResult = null;
-    private ?bool $isAdminApp = null;
 
     /**
      * @param QueryResult $queryResult
@@ -68,30 +66,27 @@ final class NotificationGrid extends GridBase
         $grid->addDataAction($searchAction);
         $grid->setPager($this->getPager($searchAction));
 
-        $this->isAdminApp = $this->context->getUserData()->isAdminApp;
+        $isAdminApp = $this->context->getUserData()->isAdminApp;
 
-        if ($this->isAdminApp) {
+        if ($isAdminApp) {
             $grid->addDataAction($this->getCreateAction());
         }
 
         $grid->addDataAction($this->getViewAction());
-        $grid->addDataAction($this->setNonAdminFilter($this->getCheckAction()));
+        $grid->addDataAction($this->getCheckAction());
 
-        if ($this->isAdminApp) {
-            $grid->addDataAction($this->setNonAdminFilter($this->getEditAction()));
+        if ($isAdminApp) {
+            $grid->addDataAction($this->getEditAction());
         }
 
-        $grid->addDataAction($this->setNonAdminFilter($this->getDeleteAction()));
-        $grid->addDataAction(
-            $this->setNonAdminFilter(
-                $this->getDeleteAction()
-                     ->setTitle(__('Delete Selected'))
-                     ->setName(__('Delete Selected'))
-                     ->setIsSelection(true)
-            ),
-            true
-        );
-
+        if ($this->acl->checkUserAccess(AclActionsInterface::NOTIFICATION_DISMISS)) {
+            $grid->addDataAction($this->getDismissAction());
+            $grid->addDataAction($this->getDismissAction(true), true);
+        }
+        if ($isAdminApp && $this->acl->checkUserAccess(AclActionsInterface::NOTIFICATION_DELETE)) {
+            $grid->addDataAction($this->getDeleteAction());
+            $grid->addDataAction($this->getDeleteAction(true), true);
+        }
 
         $grid->setTime(round(getElapsedTime($this->queryTimeStart), 5));
 
@@ -148,14 +143,12 @@ final class NotificationGrid extends GridBase
                 return Date::getDateFromUnix($value);
             }
         );
-        $gridData->addDataRowSource('type');
-        $gridData->addDataRowSource('component');
+        $gridData->addDataRowSource('type', filter: NotificationMetadata::text(...));
+        $gridData->addDataRowSource('component', filter: NotificationMetadata::text(...));
         $gridData->addDataRowSource(
             'description',
             false,
-            function ($data) {
-                return Html::stripTags($data);
-            }
+            static fn(?string $value): string => NotificationDescription::text($value, summary: true)
         );
         $gridData->addDataRowSourceWithIcon(
             'checked',
@@ -169,7 +162,7 @@ final class NotificationGrid extends GridBase
         );
         $gridData->addDataRowSourceWithIcon(
             'sticky',
-            $this->icons->group()->mutate(title: __('Global'))
+            $this->icons->group()->mutate(title: __('Cannot be dismissed'))
         );
         $gridData->setData($this->queryResult);
 
@@ -238,21 +231,6 @@ final class NotificationGrid extends GridBase
     }
 
     /**
-     * @param DataGridActionInterface $gridAction
-     *
-     * @return DataGridActionInterface
-     */
-    private function setNonAdminFilter(
-        DataGridActionInterface $gridAction
-    ): DataGridActionInterface {
-        if (!$this->isAdminApp) {
-            $gridAction->setFilterRowSource('sticky');
-        }
-
-        return $gridAction;
-    }
-
-    /**
      * @return DataGridAction
      */
     private function getCheckAction(): DataGridAction
@@ -295,28 +273,44 @@ final class NotificationGrid extends GridBase
         return $gridAction;
     }
 
-    /**
-     * @return DataGridAction
-     */
-    private function getDeleteAction(): DataGridAction
+    private function getDismissAction(bool $selection = false): DataGridAction
     {
-        $gridAction = new DataGridAction();
-        $gridAction->setId(AclActionsInterface::NOTIFICATION_DELETE);
-        $gridAction->setType(DataGridActionType::DELETE_ITEM);
-        $gridAction->setName(__('Delete Notification'));
-        $gridAction->setTitle(__('Delete Notification'));
-        $gridAction->setIcon($this->icons->delete());
-        $gridAction->setOnClickFunction('notification/delete');
-        $gridAction->setFilterRowSource('checked', 0);
-        $gridAction->addData(
-            'action-route',
-            $this->acl->getRouteFor(AclActionsInterface::NOTIFICATION_DELETE)
-        );
-        $gridAction->addData(
-            'action-next',
-            $this->acl->getRouteFor(AclActionsInterface::NOTIFICATION)
-        );
+        $label = $selection ? __('Dismiss selected for me') : __('Dismiss for me');
+        $message = $selection
+            ? __('Dismiss the selected notifications only for you? Notifications that cannot be dismissed will stay in your list.')
+            : __('Dismiss this notification only for you?');
+        $action = $this->getRemovalAction(AclActionsInterface::NOTIFICATION_DISMISS, $label, $message, $selection);
+        $action->setIcon($this->icons->clear());
+        $action->setOnClickFunction('notification/dismiss');
+        $action->setFilterRowSource('sticky');
 
-        return $gridAction;
+        return $action;
+    }
+
+    private function getDeleteAction(bool $selection = false): DataGridAction
+    {
+        $label = $selection ? __('Remove selected for everyone') : __('Remove for everyone');
+        $message = $selection
+            ? __('Remove the selected notifications for all recipients?')
+            : __('Remove this notification for all recipients?');
+        $action = $this->getRemovalAction(AclActionsInterface::NOTIFICATION_DELETE, $label, $message, $selection);
+        $action->setType(DataGridActionType::DELETE_ITEM);
+        $action->setIcon($this->icons->delete());
+        $action->setOnClickFunction('notification/delete');
+
+        return $action;
+    }
+
+    private function getRemovalAction(int $id, string $label, string $message, bool $selection): DataGridAction
+    {
+        $action = new DataGridAction();
+        $action->setId($id);
+        $action->setName($label);
+        $action->setTitle($label);
+        $action->setIsSelection($selection);
+        $action->addData('action-route', $this->acl->getRouteFor($id));
+        $action->addData('confirm', htmlspecialchars($message, ENT_QUOTES));
+
+        return $action;
     }
 }

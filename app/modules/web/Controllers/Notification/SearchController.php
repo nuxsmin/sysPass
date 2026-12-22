@@ -28,6 +28,7 @@ use SP\Domain\Common\Attributes\Action;
 use SP\Domain\Common\Dtos\ActionResponse;
 use SP\Domain\Common\Enums\ResponseType;
 use SP\Domain\Core\Acl\AclActionsInterface;
+use SP\Domain\Core\Dtos\ItemSearchDto;
 use SP\Domain\Notification\UseCases\Dtos\SearchNotificationsCommand;
 use SP\Domain\Notification\UseCases\SearchNotificationsUseCase;
 use SP\Modules\Web\Controllers\ControllerBase;
@@ -62,9 +63,10 @@ final class SearchController extends ControllerBase
         }
 
         $this->view->addTemplate('datagrid-table', 'grid');
-        $this->view->assign('data', $this->getSearchGrid());
+        $grid = $this->getSearchGrid();
+        $this->view->assign('data', $grid);
 
-        return ActionResponse::ok('', ['html' => $this->render()]);
+        return ActionResponse::ok('', ['html' => $this->render(), 'start' => $grid->getPager()->getLimitStart()]);
     }
 
     private function getSearchGrid(): \SP\Modules\Web\Html\DataGrid\DataGridInterface
@@ -75,6 +77,7 @@ final class SearchController extends ControllerBase
         );
 
         $result = $this->searchNotificationsUseCase->execute(new SearchNotificationsCommand($itemSearchData));
+
         $this->view->assign('notificationEmpty', $result->total === 0);
         $this->view->assign('notificationFiltered', trim((string)$itemSearchData->getSeachString()) !== '');
 
@@ -82,7 +85,7 @@ final class SearchController extends ControllerBase
             $this->notificationGrid->getGrid(
                 \SP\Domain\Database\Dtos\QueryResult::withTotalNumRows($result->notifications, $result->total)
             ),
-            $itemSearchData
+            new ItemSearchDto($itemSearchData->getSeachString(), $result->start, $itemSearchData->getLimitCount())
         );
     }
 }

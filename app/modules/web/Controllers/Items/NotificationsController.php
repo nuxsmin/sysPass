@@ -34,6 +34,8 @@ use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Notification\Ports\NotificationService;
 use SP\Modules\Web\Controllers\SimpleControllerBase;
 use SP\Modules\Web\Mvc\Controller\SimpleControllerHelper;
+use SP\Modules\Web\Presenters\Helpers\NotificationDescription;
+use SP\Modules\Web\Presenters\Helpers\NotificationMetadata;
 
 use function SP\__;
 
@@ -64,8 +66,8 @@ final class NotificationsController extends SimpleControllerBase
                 /** @var \SP\Domain\Notification\Models\Notification $notification */
                 return sprintf(
                     '(%s) - %s',
-                    $notification->getComponent(),
-                    Html::truncate(Html::stripTags($notification->getDescription()), 30)
+                    NotificationMetadata::text($notification->getComponent()),
+                    Html::truncate(NotificationDescription::text($notification->getDescription(), summary: true), 30)
                 );
             },
             $this->notificationService->getAllActiveForCurrentUser()

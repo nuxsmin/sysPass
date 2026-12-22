@@ -463,6 +463,37 @@ CREATE TABLE `Notification`
   COLLATE = utf8mb3_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
+DROP TABLE IF EXISTS `NotificationRead`;
+CREATE TABLE `NotificationRead`
+(
+    `notificationId` INT UNSIGNED      NOT NULL,
+    `recipientId`    SMALLINT UNSIGNED NOT NULL,
+    PRIMARY KEY (`notificationId`, `recipientId`),
+    KEY `idx_NotificationRead_recipient` (`recipientId`),
+    CONSTRAINT `fk_NotificationRead_notification` FOREIGN KEY (`notificationId`) REFERENCES `Notification` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_NotificationRead_recipient` FOREIGN KEY (`recipientId`) REFERENCES `User` (`id`) ON DELETE CASCADE
+) ENGINE = InnoDB;
+
+DROP TABLE IF EXISTS `NotificationRemoval`;
+CREATE TABLE `NotificationRemoval`
+(
+    `notificationId` INT UNSIGNED NOT NULL PRIMARY KEY,
+    `removedBy` SMALLINT UNSIGNED NOT NULL,
+    `removedAt` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT `fk_NotificationRemoval_notification` FOREIGN KEY (`notificationId`) REFERENCES `Notification` (`id`) ON DELETE CASCADE
+) ENGINE = InnoDB;
+
+DROP TABLE IF EXISTS `NotificationDismissal`;
+CREATE TABLE `NotificationDismissal`
+(
+    `notificationId` INT UNSIGNED NOT NULL,
+    `recipientId` SMALLINT UNSIGNED NOT NULL,
+    `dismissedAt` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`notificationId`, `recipientId`),
+    CONSTRAINT `fk_NotificationDismissal_notification` FOREIGN KEY (`notificationId`) REFERENCES `Notification` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_NotificationDismissal_recipient` FOREIGN KEY (`recipientId`) REFERENCES `User` (`id`) ON DELETE CASCADE
+) ENGINE = InnoDB;
+
 --
 -- Table structure for table `Plugin`
 --

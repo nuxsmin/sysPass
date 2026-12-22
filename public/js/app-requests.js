@@ -57,6 +57,7 @@ sysPass.Requests = function (sysPassApp) {
         addHistory: false,
         beforeSend: null,
         beforeApply: null,
+        guardErrors: false,
         hash: "",
         useLoading: true,
         useFullLoading: false,
@@ -278,7 +279,8 @@ sysPass.Requests = function (sysPassApp) {
                     return;
                 }
 
-                if (opts.type === "html" && typeof opts.beforeApply === "function" && !opts.beforeApply()) {
+                if ((opts.type === "html" || opts.guardErrors === true)
+                    && typeof opts.beforeApply === "function" && !opts.beforeApply()) {
                     return;
                 }
 

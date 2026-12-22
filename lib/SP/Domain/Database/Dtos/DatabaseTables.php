@@ -64,6 +64,9 @@ final class DatabaseTables
         'Plugin',
         'Track',
         'Notification',
+        'NotificationRead',
+        'NotificationDismissal',
+        'NotificationRemoval',
         'account_data_v',
         'account_search_v',
     ];

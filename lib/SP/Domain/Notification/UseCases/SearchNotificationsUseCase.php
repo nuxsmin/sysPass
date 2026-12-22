@@ -29,6 +29,7 @@ namespace SP\Domain\Notification\UseCases;
 use LogicException;
 use SP\Domain\Common\Dtos\Command;
 use SP\Domain\Common\Ports\UseCase;
+use SP\Domain\Core\Dtos\ItemSearchDto;
 use SP\Domain\Notification\Models\Notification;
 use SP\Domain\Notification\Ports\NotificationService;
 use SP\Domain\Notification\UseCases\Dtos\SearchNotificationsCommand;
@@ -55,10 +56,22 @@ final readonly class SearchNotificationsUseCase implements UseCase
         }
 
         $result = $this->notificationService->search($command->search);
+        $start = $command->search->getLimitStart();
+        $total = $result->getTotalNumRows();
+        if ($start > 0 && $start >= $total) {
+            $count = $command->search->getLimitCount();
+            $start = $total > 0 && $count > 0 ? intdiv($total - 1, $count) * $count : 0;
+            if ($total > 0) {
+                $result = $this->notificationService->search(
+                    new ItemSearchDto($command->search->getSeachString(), $start, $count)
+                );
+            }
+        }
 
         return new SearchNotificationsResult(
             $result->getDataAsArray(Notification::class),
-            $result->getTotalNumRows()
+            $result->getTotalNumRows(),
+            $start
         );
     }
 }

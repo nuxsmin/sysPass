@@ -24,16 +24,16 @@
 
 namespace SP\Modules\Web\Controllers\Notification;
 
-use Exception;
 use SP\Domain\Common\Attributes\Action;
 use SP\Domain\Common\Dtos\ActionResponse;
 use SP\Domain\Common\Enums\ResponseType;
 use SP\Domain\Core\Acl\AclActionsInterface;
+use SP\Domain\Http\Method;
+use SP\Domain\Notification\Exceptions\NotificationException;
 use SP\Domain\Notification\UseCases\DeleteNotificationUseCase;
 use SP\Domain\Notification\UseCases\DeleteNotificationsUseCase;
 use SP\Domain\Notification\UseCases\Dtos\DeleteNotificationCommand;
 use SP\Domain\Notification\UseCases\Dtos\DeleteNotificationsCommand;
-use SP\Modules\Web\Mvc\Controller\ItemTrait;
 use SP\Modules\Web\Mvc\Controller\WebControllerHelper;
 
 use function SP\__u;
@@ -43,8 +43,6 @@ use function SP\__u;
  */
 final class DeleteController extends NotificationSaveBase
 {
-    use ItemTrait;
-
     public function __construct(
         WebControllerHelper $webControllerHelper,
         private readonly DeleteNotificationUseCase $deleteNotificationUseCase,
@@ -56,27 +54,24 @@ final class DeleteController extends NotificationSaveBase
     #[Action(ResponseType::JSON)]
     public function deleteAction(?int $id = null): ActionResponse
     {
-        try {
-            if ($id === null) {
-                $ids = array_map(
-                    'intval',
-                    $this->request->analyzeArray('items') ?? []
-                );
-
-                $this->deleteNotificationsUseCase->execute(
-                    new DeleteNotificationsCommand($ids, $this->userDto->isAdminApp)
-                );
-
-                return ActionResponse::ok(__u('Notifications deleted'));
-            }
-
-            $this->deleteNotificationUseCase->execute(
-                new DeleteNotificationCommand($id, $this->userDto->isAdminApp)
-            );
-        } catch (Exception $e) {
-            return ActionResponse::error($e->getMessage());
+        if ($this->request->getMethod() !== Method::POST || !$this->userDto->isAdminApp
+            || !$this->acl->checkUserAccess(AclActionsInterface::NOTIFICATION_DELETE)) {
+            return ActionResponse::error(__u('You don\'t have permission to do this operation'));
         }
 
-        return ActionResponse::ok(__u('Notification deleted'));
+        try {
+            if ($id === null) {
+                [$ids, $total] = $this->selection();
+                $result = $this->deleteNotificationsUseCase->execute(new DeleteNotificationsCommand($ids));
+
+                return $this->selectionResponse($result->ids, $total, __u('Notifications deleted'));
+            }
+
+            $this->deleteNotificationUseCase->execute(new DeleteNotificationCommand($id));
+
+            return $this->selectionResponse([$id], 1, __u('Notification deleted'));
+        } catch (NotificationException $error) {
+            return ActionResponse::error($error->getMessage());
+        }
     }
 }

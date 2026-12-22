@@ -30,6 +30,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use SP\Domain\Database\Dtos\QueryResult;
 use SP\Domain\Notification\Ports\NotificationService;
 use SP\Tests\BodyChecker;
 use SP\Tests\Generators\NotificationDataGenerator;
@@ -41,6 +42,8 @@ use SP\Tests\IntegrationTestCase;
 #[Group('integration')]
 final class NotificationTest extends IntegrationTestCase
 {
+    private string $gridResponse = '';
+
     #[Test]
     #[BodyChecker('checkIndex')]
     public function index(): void
@@ -53,6 +56,64 @@ final class NotificationTest extends IntegrationTestCase
     public function search(): void
     {
         $this->runRoute('get', 'notification/search');
+    }
+
+    #[Test]
+    #[BodyChecker('captureGridResponse')]
+    public function indexRendersNotificationText(): void
+    {
+        $this->runRoute('get', 'notification/index', $this->gridService());
+        $this->checkGridText($this->gridResponse);
+    }
+
+    #[Test]
+    #[BodyChecker('captureGridResponse')]
+    public function searchRendersNotificationText(): void
+    {
+        $this->runRoute('get', 'notification/search', $this->gridService());
+        $response = $this->decode($this->gridResponse);
+        self::assertSame('OK', $response['status']);
+        $this->checkGridText($response['data']['html']);
+    }
+
+    #[Test]
+    #[BodyChecker('captureGridResponse')]
+    public function recipientCanDismissOnlyNonStickyRows(): void
+    {
+        $this->runRoute('get', 'notification/index', $this->gridService());
+        self::assertStringNotContainsString('data-onclick="notification/delete"', $this->gridResponse);
+        self::assertStringContainsString('Dismiss selected for me', $this->gridResponse);
+        self::assertStringContainsString('Dismiss this notification only for you?', $this->gridResponse);
+        preg_match_all('~<tr data-item-id="(\d+)">(.*?)</tr>~s', $this->gridResponse, $matches);
+        $rows = array_combine($matches[1], $matches[2]);
+        self::assertStringContainsString('aria-label="Dismiss for me"', $rows[100]);
+        self::assertStringNotContainsString('notification/dismiss', $rows[101]);
+        self::assertStringContainsString('Cannot be dismissed', $rows[101]);
+        self::assertStringNotContainsString('Global', $rows[101]);
+        self::assertStringContainsString('Notifications that cannot be dismissed will stay in your list.', $this->gridResponse);
+    }
+
+    #[Test]
+    #[BodyChecker('captureGridResponse')]
+    public function searchRecoversWhenTheLastPageDisappears(): void
+    {
+        $service = $this->createStub(NotificationService::class);
+        $service->method('search')->willReturnCallback(static function ($criteria) {
+            self::assertSame('Review', $criteria->getSeachString());
+            $rows = $criteria->getLimitStart() === 2
+                ? [NotificationDataGenerator::buildNotice(id: 101, date: 1700000000)]
+                : [];
+            return QueryResult::withTotalNumRows($rows, 3);
+        });
+        $this->runRoute('get', 'notification/search', [NotificationService::class => $service], [
+            'search' => 'Review', 'start' => 4, 'count' => 2,
+        ]);
+        $response = $this->decode($this->gridResponse);
+        self::assertSame('OK', $response['status'], $response['description']);
+        $data = $response['data'];
+        self::assertStringContainsString('data-item-id="101"', $data['html']);
+        self::assertSame(2, $data['start']);
+        self::assertStringContainsString('Results: 3–3 / 3', $data['html']);
     }
 
     #[Test]
@@ -120,17 +181,17 @@ final class NotificationTest extends IntegrationTestCase
     }
 
     #[Test]
-    #[BodyChecker('checkDeleted')]
-    public function deleteSingle(): void
+    #[BodyChecker('checkRemovalDenied')]
+    public function deleteSingleRequiresAdminEvenWithAclGrant(): void
     {
-        $this->runRoute('get', 'notification/delete/100', $this->noopService());
+        $this->runRoute('post', 'notification/delete/100', $this->noopService());
     }
 
     #[Test]
-    #[BodyChecker('checkDeletedMultiple')]
-    public function deleteMultiple(): void
+    #[BodyChecker('checkRemovalDenied')]
+    public function deleteMultipleRequiresAdminEvenWithAclGrant(): void
     {
-        $this->runRoute('get', 'notification/delete', $this->noopService(), ['items' => [100, 200]]);
+        $this->runRoute('post', 'notification/delete', $this->noopService(), [], ['items' => [100, 200]]);
     }
 
     public function checkIndex(string $output): void
@@ -149,6 +210,27 @@ final class NotificationTest extends IntegrationTestCase
     public function checkCreate(string $output): void
     {
         self::assertStringContainsString('notification_component', $output);
+    }
+
+    public function captureGridResponse(string $output): void
+    {
+        $this->gridResponse = $output;
+    }
+
+    private function checkGridText(string $html): void
+    {
+        preg_match_all('~<td class="cell-data">(.*?)</td>~s', $html, $cells);
+        self::assertSame([
+            '&lt;b&gt;Notice&lt;/b&gt;',
+            'A &amp; &quot;B&quot; &amp;lt;',
+            'A &lt; B ' . str_repeat('é', 30) . '&amp;...',
+        ], array_slice($cells[1], 1, 3));
+        self::assertSame(['&nbsp;', '42', 'Request A &amp; B'], array_slice($cells[1], 5, 3));
+        self::assertSame(['&nbsp;', '&nbsp;', '&nbsp;'], array_slice($cells[1], 9, 3));
+        self::assertSame(['R&amp;D', '&lt;b&gt; &amp;lt;', '&nbsp;'], array_slice($cells[1], 13));
+        foreach (['Read', 'Only Admins', 'Cannot be dismissed'] as $title) {
+            self::assertMatchesRegularExpression('~<i class="material-icons [^"]*"\s+title="' . $title . '"~', $html);
+        }
     }
 
     public function checkEdit(string $output): void
@@ -176,14 +258,9 @@ final class NotificationTest extends IntegrationTestCase
         self::assertSame('Notification read', $this->decode($output)['description']);
     }
 
-    public function checkDeleted(string $output): void
+    public function checkRemovalDenied(string $output): void
     {
-        self::assertSame('Notification deleted', $this->decode($output)['description']);
-    }
-
-    public function checkDeletedMultiple(string $output): void
-    {
-        self::assertSame('Notifications deleted', $this->decode($output)['description']);
+        self::assertSame('ERROR', $this->decode($output)['status']);
     }
 
     private function decode(string $output): array
@@ -198,7 +275,42 @@ final class NotificationTest extends IntegrationTestCase
 
     private function noopService(): array
     {
-        return [NotificationService::class => $this->createStub(NotificationService::class)];
+        $service = $this->createStub(NotificationService::class);
+        $service->method('remove')->willReturn(true);
+
+        return [NotificationService::class => $service];
+    }
+
+    private function gridService(): array
+    {
+        $notification = NotificationDataGenerator::buildNotice(
+            id: 100,
+            date: 1700000000,
+            type: '<b>Notice</b>',
+            component: 'A & "B" &lt;',
+            description: 'A < B ' . str_repeat('é', 30) . '&more',
+        );
+        $event = NotificationDataGenerator::buildNotice(
+            id: 101,
+            date: 1700000001,
+            type: '0',
+            component: '42',
+            description: '<div class="event-message"><div class="event-description">Request A & B</div></div>',
+            checked: true,
+            sticky: true,
+            onlyAdmin: true,
+        );
+        $empty = NotificationDataGenerator::buildNotice(id: 102, date: 1700000002);
+        $web = NotificationDataGenerator::buildNotice(
+            id: 103,
+            date: 1700000003,
+            type: 'R&amp;D',
+            component: '&lt;b&gt; &amp;lt;',
+        );
+        $service = $this->createStub(NotificationService::class);
+        $service->method('search')->willReturn(QueryResult::withTotalNumRows([$notification, $event, $empty, $web], 4));
+
+        return [NotificationService::class => $service];
     }
 
     private function serviceStub(): array

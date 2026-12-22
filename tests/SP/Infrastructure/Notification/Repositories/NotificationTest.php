@@ -25,7 +25,6 @@ declare(strict_types=1);
 
 namespace SP\Tests\Infrastructure\Notification\Repositories;
 
-use Aura\SqlQuery\Common\DeleteInterface;
 use Aura\SqlQuery\Common\InsertInterface;
 use Aura\SqlQuery\Common\SelectInterface;
 use Aura\SqlQuery\Common\UpdateInterface;
@@ -68,6 +67,11 @@ class NotificationTest extends UnitaryTestCase
                 $query = $arg->getQuery();
                 $values = $query->getBindValues();
 
+                self::assertSame(2, $values['recipientId']);
+                self::assertSame(2, $values['userId']);
+                self::assertSame(2, $values['dismissedBy']);
+                unset($values['dismissedBy'], $values['recipientId'], $values['userId']);
+
                 return count($values) === 3
                        && array_shift($values) === array_shift($ids)
                        && array_shift($values) === array_shift($ids)
@@ -94,7 +98,9 @@ class NotificationTest extends UnitaryTestCase
                 $query = $arg->getQuery();
                 $params = $query->getBindValues();
 
-                return count($params) === 1
+                return count($params) === 3
+                       && $params['dismissedBy'] === $params['userId']
+                       && $params['recipientId'] === 100
                        && $params['userId'] === 100
                        && $arg->getMapClassName() === NotificationModel::class
                        && is_a($query, SelectInterface::class)
@@ -118,7 +124,9 @@ class NotificationTest extends UnitaryTestCase
                 $query = $arg->getQuery();
                 $params = $query->getBindValues();
 
-                return count($params) === 1
+                return count($params) === 3
+                       && $params['dismissedBy'] === $params['userId']
+                       && $params['recipientId'] === 100
                        && $params['userId'] === 100
                        && $arg->getMapClassName() === NotificationModel::class
                        && is_a($query, SelectInterface::class)
@@ -139,30 +147,6 @@ class NotificationTest extends UnitaryTestCase
      * @throws QueryException
      */
     #[Test]
-    public function testDelete()
-    {
-        $id = self::$faker->randomNumber();
-
-        $callback = new Callback(
-            static function (QueryData $arg) use ($id) {
-                $query = $arg->getQuery();
-
-                return $query->getBindValues()['id'] === $id
-                       && is_a($query, DeleteInterface::class)
-                       && !empty($query->getStatement());
-            }
-        );
-
-        $this->database->expects(self::once())->method('runQuery')->with($callback);
-
-        $this->notification->delete($id);
-    }
-
-    /**
-     * @throws ConstraintException
-     * @throws QueryException
-     */
-    #[Test]
     public function testUpdate()
     {
         $notification = NotificationDataGenerator::factory()->buildNotification();
@@ -172,14 +156,14 @@ class NotificationTest extends UnitaryTestCase
                 $query = $arg->getQuery();
                 $params = $query->getBindValues();
 
-                return count($params) === 8
+                return count($params) === 7
                        && !array_key_exists('date', $params)
                        && $params['id'] === $notification->getId()
                        && $params['type'] === $notification->getType()
                        && $params['userId'] === $notification->getUserId()
                        && $params['component'] === $notification->getComponent()
                        && $params['description'] === $notification->getDescription()
-                       && $params['checked'] === $notification->isChecked()
+                       && !array_key_exists('checked', $params)
                        && $params['sticky'] === $notification->isSticky()
                        && $params['onlyAdmin'] === $notification->isOnlyAdmin()
                        && is_a($query, UpdateInterface::class)
@@ -210,10 +194,12 @@ class NotificationTest extends UnitaryTestCase
                 $query = $arg->getQuery();
                 $params = $query->getBindValues();
 
-                return count($params) === 2
+                return count($params) === 4
+                       && $params['dismissedBy'] === $params['userId']
                        && $params['id'] === 100
-                       && $params['checked'] === 1
-                       && is_a($query, UpdateInterface::class)
+                       && $params['recipientId'] === 2
+                       && $params['userId'] === 2
+                       && str_contains($query->getStatement(), 'INSERT INTO NotificationRead')
                        && !empty($query->getStatement());
             }
         );
@@ -237,7 +223,9 @@ class NotificationTest extends UnitaryTestCase
                 $query = $arg->getQuery();
                 $params = $query->getBindValues();
 
-                return count($params) === 1
+                return count($params) === 3
+                       && $params['dismissedBy'] === $params['userId']
+                       && $params['recipientId'] === 100
                        && $params['userId'] === 100
                        && $arg->getMapClassName() === NotificationModel::class
                        && is_a($query, SelectInterface::class)
@@ -258,38 +246,6 @@ class NotificationTest extends UnitaryTestCase
      * @throws QueryException
      */
     #[Test]
-    public function testDeleteAdminBatch()
-    {
-        $ids = [self::$faker->randomNumber(), self::$faker->randomNumber(), self::$faker->randomNumber()];
-
-        $callback = new Callback(
-            static function (QueryData $arg) use ($ids) {
-                $query = $arg->getQuery();
-                $values = $query->getBindValues();
-
-                return count($values) === 3
-                       && array_shift($values) === array_shift($ids)
-                       && array_shift($values) === array_shift($ids)
-                       && array_shift($values) === array_shift($ids)
-                       && $arg->getMapClassName() === Simple::class
-                       && is_a($query, DeleteInterface::class)
-                       && !empty($query->getStatement());
-            }
-        );
-
-        $this->database
-            ->expects(self::once())
-            ->method('runQuery')
-            ->with($callback);
-
-        $this->notification->deleteAdminBatch($ids);
-    }
-
-    /**
-     * @throws ConstraintException
-     * @throws QueryException
-     */
-    #[Test]
     public function testCreate()
     {
         $notification = NotificationDataGenerator::factory()->buildNotification();
@@ -299,12 +255,12 @@ class NotificationTest extends UnitaryTestCase
                 $query = $arg->getQuery();
                 $params = $query->getBindValues();
 
-                return count($params) === 7
+                return count($params) === 6
                        && $params['type'] === $notification->getType()
                        && $params['userId'] === $notification->getUserId()
                        && $params['component'] === $notification->getComponent()
                        && $params['description'] === $notification->getDescription()
-                       && $params['checked'] === $notification->isChecked()
+                       && !array_key_exists('checked', $params)
                        && $params['sticky'] === $notification->isSticky()
                        && $params['onlyAdmin'] === $notification->isOnlyAdmin()
                        && is_a($query, InsertInterface::class)
@@ -321,30 +277,6 @@ class NotificationTest extends UnitaryTestCase
         $this->notification->create($notification);
     }
 
-    /**
-     * @throws ConstraintException
-     * @throws QueryException
-     */
-    #[Test]
-    public function testDeleteAdmin()
-    {
-        $id = self::$faker->randomNumber();
-
-        $callback = new Callback(
-            static function (QueryData $arg) use ($id) {
-                $query = $arg->getQuery();
-
-                return $query->getBindValues()['id'] === $id
-                       && is_a($query, DeleteInterface::class)
-                       && !empty($query->getStatement());
-            }
-        );
-
-        $this->database->expects(self::once())->method('runQuery')->with($callback);
-
-        $this->notification->deleteAdmin($id);
-    }
-
     #[Test]
     public function testGetById()
     {
@@ -353,7 +285,9 @@ class NotificationTest extends UnitaryTestCase
                 $query = $arg->getQuery();
                 $params = $query->getBindValues();
 
-                return count($params) === 1
+                return count($params) === 4
+                       && $params['dismissedBy'] === $params['userId']
+                       && $params['recipientId'] === 2
                        && $params['id'] === 100
                        && $arg->getMapClassName() === NotificationModel::class
                        && is_a($query, SelectInterface::class)
@@ -369,38 +303,6 @@ class NotificationTest extends UnitaryTestCase
         $this->notification->getById(100);
     }
 
-    /**
-     * @throws ConstraintException
-     * @throws QueryException
-     */
-    #[Test]
-    public function testDeleteByIdBatch()
-    {
-        $ids = [self::$faker->randomNumber(), self::$faker->randomNumber(), self::$faker->randomNumber()];
-
-        $callback = new Callback(
-            static function (QueryData $arg) use ($ids) {
-                $query = $arg->getQuery();
-                $values = $query->getBindValues();
-
-                return count($values) === 3
-                       && array_shift($values) === array_shift($ids)
-                       && array_shift($values) === array_shift($ids)
-                       && array_shift($values) === array_shift($ids)
-                       && $arg->getMapClassName() === Simple::class
-                       && is_a($query, DeleteInterface::class)
-                       && !empty($query->getStatement());
-            }
-        );
-
-        $this->database
-            ->expects(self::once())
-            ->method('runQuery')
-            ->with($callback);
-
-        $this->notification->deleteByIdBatch($ids);
-    }
-
     #[Test]
     public function testSearchForUserId()
     {
@@ -412,7 +314,9 @@ class NotificationTest extends UnitaryTestCase
                 $params = $query->getBindValues();
                 $searchStringLike = '%' . $item->getSeachString() . '%';
 
-                return count($params) === 3
+                return count($params) === 5
+                       && $params['dismissedBy'] === $params['userId']
+                       && $params['recipientId'] === 100
                        && $params['userId'] === 100
                        && $params['type'] === $searchStringLike
                        && $params['component'] === $searchStringLike
@@ -441,7 +345,9 @@ class NotificationTest extends UnitaryTestCase
                 $params = $query->getBindValues();
                 $searchStringLike = '%' . $item->getSeachString() . '%';
 
-                return count($params) === 3
+                return count($params) === 5
+                       && $params['dismissedBy'] === $params['userId']
+                       && $params['recipientId'] === 100
                        && $params['userId'] === 100
                        && $params['type'] === $searchStringLike
                        && $params['component'] === $searchStringLike
@@ -488,7 +394,9 @@ class NotificationTest extends UnitaryTestCase
                 $query = $arg->getQuery();
                 $params = $query->getBindValues();
 
-                return count($params) === 2
+                return count($params) === 4
+                       && $params['dismissedBy'] === $params['userId']
+                       && $params['recipientId'] === 100
                        && $params['userId'] === 100
                        && $params['component'] === 'test'
                        && $arg->getMapClassName() === NotificationModel::class
@@ -509,6 +417,7 @@ class NotificationTest extends UnitaryTestCase
     {
         parent::setUp();
 
+        $this->context->setUserData(new \SP\Domain\User\Dtos\UserDto(id: 2));
         $this->database = $this->createMock(DatabaseInterface::class);
         $queryFactory = new QueryFactory('mysql');
 

@@ -12,6 +12,8 @@ use SP\Modules\Web\Html\DataGrid\Action\DataGridActionType;
 use SP\Modules\Web\Html\DataGrid\DataGridInterface;
 use SP\Modules\Web\Mvc\View\TemplateInterface;
 
+use function SP\__;
+
 if (!isset($data)) {
     $data = $_getvar('data');
 }
@@ -48,6 +50,9 @@ if ($dataGridData->getDataCount() > 0):
                     if ($rowSrc['truncate'] === true):
                         $value = Html::truncate($value, intdiv(150, $numFields));
                     endif;
+                    if ($data->getId() === 'tblNotifications'):
+                        $value = htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                    endif;
                 else:
                     $value = '&nbsp;';
                 endif;
@@ -62,6 +67,12 @@ if ($dataGridData->getDataCount() > 0):
 
             if (count($rowIcons) > 0): ?>
                 <td class="cell-nodata">
+                    <?php if ($data->getId() === 'tblNotifications'): ?>
+                        <span><?php echo htmlspecialchars($dataItem->checked ? __('Read') : __('Unread'), ENT_QUOTES); ?></span>
+                        <?php if ($dataItem->sticky): ?>
+                            <span><?php echo htmlspecialchars(__('Cannot be dismissed'), ENT_QUOTES); ?></span>
+                        <?php endif; ?>
+                    <?php endif; ?>
                     <?php
                     foreach ($rowIcons as $rowSrcIcon): ?>
                         <?php

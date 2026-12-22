@@ -68,7 +68,7 @@ final class AccountRequestDbIntegrationTest extends DatabaseIntegrationTestCase
     public function anonymousAndIncompleteSessionsAreRejectedOnRequestFormAndSaveRequest(): void
     {
         $pdo = getDbHandler()->getConnection();
-        self::truncateTable('Notification');
+        $pdo->exec('DELETE FROM Notification');
         self::truncateTable('Track');
 
         $emptyProfile = new ProfileData();
@@ -116,7 +116,7 @@ final class AccountRequestDbIntegrationTest extends DatabaseIntegrationTestCase
     public function unprivilegedGuessedPrivatePrivateGroupAndMissingAccountsAreGenericallyDeniedWithoutOracle(): void
     {
         $pdo = getDbHandler()->getConnection();
-        self::truncateTable('Notification');
+        $pdo->exec('DELETE FROM Notification');
         self::truncateTable('Track');
 
         $noGlobalProfile = new ProfileData();
@@ -233,7 +233,7 @@ final class AccountRequestDbIntegrationTest extends DatabaseIntegrationTestCase
     public function readOnlyAndGlobalSearchUsersNotifyOnlyOwnerRequireNonEmptyReasonAndLeaveGrantsUnchanged(): void
     {
         $pdo = getDbHandler()->getConnection();
-        self::truncateTable('Notification');
+        $pdo->exec('DELETE FROM Notification');
         self::truncateTable('Track');
 
         $roProfile = (new ProfileData())->setAccView(true);
@@ -333,7 +333,7 @@ final class AccountRequestDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertSame(0, (int)$grantIsEdit->fetchColumn());
 
         // 3. Global-search user requests access to discovered non-private account without disclosure or duplicate notifications
-        self::truncateTable('Notification');
+        $pdo->exec('DELETE FROM Notification');
 
         $globalFormRes = $this->dispatchSessionState(
             'get',
@@ -382,7 +382,7 @@ final class AccountRequestDbIntegrationTest extends DatabaseIntegrationTestCase
     public function rateLimitAllowsAtMostThreeRequestsPerUserAndAccountInRolling24Hours(): void
     {
         $pdo = getDbHandler()->getConnection();
-        self::truncateTable('Notification');
+        $pdo->exec('DELETE FROM Notification');
         self::truncateTable('Track');
 
         $globalProfile = (new ProfileData())->setAccGlobalSearch(true);
@@ -436,7 +436,7 @@ final class AccountRequestDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertSame(3, (int)$pdo->query('SELECT COUNT(*) FROM Notification')->fetchColumn());
 
         // Deleting Notifications does NOT reset the Track-based rate limit
-        self::truncateTable('Notification');
+        $pdo->exec('DELETE FROM Notification');
         $afterDeleteRes = $this->dispatchSessionState(
             'post',
             'account/saveRequest/' . $accountX,

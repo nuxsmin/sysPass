@@ -36,7 +36,7 @@ final readonly class DeleteNotificationsCommand implements Command
     /**
      * @param int[] $ids
      */
-    public function __construct(public array $ids, public bool $admin)
+    public function __construct(public array $ids)
     {
     }
 }

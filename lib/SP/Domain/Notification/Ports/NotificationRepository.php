@@ -26,8 +26,10 @@ declare(strict_types=1);
 namespace SP\Domain\Notification\Ports;
 
 use SP\Domain\Common\Ports\Repository;
+use SP\Domain\Common\Services\ServiceException;
 use SP\Domain\Core\Dtos\ItemSearchDto;
 use SP\Domain\Core\Exceptions\ConstraintException;
+use SP\Domain\Core\Exceptions\DatabaseException;
 use SP\Domain\Core\Exceptions\QueryException;
 use SP\Domain\Notification\Models\Notification as NotificationModel;
 use SP\Domain\Database\Dtos\QueryResult;
@@ -61,15 +63,20 @@ interface NotificationRepository extends Repository
     public function update(NotificationModel $notification): int;
 
     /**
-     * Deletes an item
-     *
-     * @param int $id
-     *
-     * @return QueryResult
      * @throws ConstraintException
+     * @throws DatabaseException
      * @throws QueryException
+     * @throws ServiceException If the request no longer holds the required write lock.
      */
-    public function delete(int $id): QueryResult;
+    public function dismiss(int $id): bool;
+
+    /**
+     * @throws ConstraintException
+     * @throws DatabaseException
+     * @throws QueryException
+     * @throws ServiceException If the request no longer holds the required write lock.
+     */
+    public function remove(int $id): bool;
 
     /**
      * Returns the item for given id
@@ -95,38 +102,6 @@ interface NotificationRepository extends Repository
      * @return QueryResult<T>
      */
     public function getByIdBatch(array $notificationsId): QueryResult;
-
-    /**
-     * Deletes all the items for given ids
-     *
-     * @param array $notificationsId
-     * @return QueryResult
-     * @throws ConstraintException
-     * @throws QueryException
-     */
-    public function deleteByIdBatch(array $notificationsId): QueryResult;
-
-    /**
-     * Deletes an item
-     *
-     * @param int $id
-     *
-     * @return QueryResult
-     * @throws ConstraintException
-     * @throws QueryException
-     */
-    public function deleteAdmin(int $id): QueryResult;
-
-    /**
-     * Deletes an item
-     *
-     * @param array $notificationsId
-     *
-     * @return QueryResult
-     * @throws ConstraintException
-     * @throws QueryException
-     */
-    public function deleteAdminBatch(array $notificationsId): QueryResult;
 
     /**
      * Searches for items by a given filter
