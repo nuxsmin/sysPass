@@ -60,7 +60,7 @@ class IndexControllerTest extends IntegrationTestCase
     #[Test]
     #[TestWith([false])]
     #[TestWith([true])]
-    public function informationIdentifiesAndMasksScriptOwner(bool $demo): void
+    public function informationOnlyShowsPublicVersionAndLanguage(bool $demo): void
     {
         $this->demo = $demo;
         ob_start();
@@ -69,10 +69,12 @@ class IndexControllerTest extends IntegrationTestCase
         } finally {
             $view = new Crawler((string)ob_get_clean());
         }
-        $owner = $view->filterXPath('//dt[normalize-space(.)="PHP script owner"]/following-sibling::dd[1]/code');
-        self::assertCount(1, $owner);
-        $expected = get_current_user() === '' ? 'Unavailable' : get_current_user();
-        self::assertTrue($owner->text() === ($demo ? '***' : $expected));
+        $info = $view->filterXPath('//section[@class="sp-config-info"]');
+        self::assertCount(1, $info);
+        self::assertSame(['sysPass version', 'Language'], $info->filterXPath('.//dt')->each(
+            static fn (Crawler $term): string => $term->text()
+        ));
+        self::assertCount(0, $info->filterXPath('.//a | .//details'));
     }
 
     #[Test]
@@ -445,7 +447,7 @@ class IndexControllerTest extends IntegrationTestCase
     }
 
     #[Test]
-    public function backupTabSeparatesAvailabilityFromEmptyStateAndShowsDownloadsWhenPresent(): void
+    public function backupTabAllowsCreationAndOnlyOffersXmlDownload(): void
     {
         $missingFactory = self::createStub(\SP\Domain\File\Ports\FileHandlerFactoryInterface::class);
         $missingFactory->method('create')->willThrowException(
@@ -506,9 +508,13 @@ class IndexControllerTest extends IntegrationTestCase
         }
         $presentCrawler = new Crawler($presentHtml);
         self::assertCount(0, $presentCrawler->filterXPath('//div[@id="config-backup"]//*[contains(@class,"sp-status-badge")]'));
-        self::assertCount(3, $presentCrawler->filterXPath('//div[@id="config-backup"]//a[contains(@class,"download")]'));
+        self::assertFalse(str_contains(rawurldecode($presentHtml), 'configBackup/downloadBackup'));
+        self::assertFalse(str_contains($presentHtml, 'save and download'));
+        self::assertTrue(str_contains($presentHtml, 'configBackup/fileBackup'));
+        self::assertTrue(str_contains(rawurldecode($presentHtml), 'configBackup/downloadExport'));
+        self::assertCount(1, $presentCrawler->filterXPath('//div[@id="config-backup"]//a[contains(@class,"download")]'));
         self::assertCount(
-            3,
+            1,
             $presentCrawler->filterXPath('//div[@id="config-backup"]//a[contains(@class,"download")]//i[normalize-space()="file_download"]')
         );
         self::assertCount(

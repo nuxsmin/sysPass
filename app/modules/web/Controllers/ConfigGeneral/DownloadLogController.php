@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -24,86 +24,20 @@
 
 namespace SP\Modules\Web\Controllers\ConfigGeneral;
 
-
-use Klein\Response;
-use SP\Core\Bootstrap\Path;
-use SP\Core\Bootstrap\PathsContext;
-use SP\Core\Context\Session;
-use SP\Domain\Core\Events\Event;
-use SP\Domain\Core\Events\EventMessage;
 use SP\Domain\Common\Attributes\Action;
 use SP\Domain\Common\Dtos\ActionResponse;
-use SP\Domain\Common\Enums\ResponseStatus;
 use SP\Domain\Common\Enums\ResponseType;
-use SP\Domain\Core\Acl\AclActionsInterface;
-use SP\Domain\Core\Exceptions\SessionTimeout;
+use SP\Domain\Core\Acl\UnauthorizedPageException;
 use SP\Domain\Core\Exceptions\SPException;
-use SP\Domain\File\Ports\FileHandlerFactoryInterface;
 use SP\Modules\Web\Controllers\SimpleControllerBase;
-use SP\Modules\Web\Mvc\Controller\SimpleControllerHelper;
 
-use function SP\__;
-use function SP\__u;
-
-/**
- * Class DownloadLogController
- */
 final class DownloadLogController extends SimpleControllerBase
 {
-    public function __construct(
-        SimpleControllerHelper        $simpleControllerHelper,
-        private readonly PathsContext $pathsContext,
-        private readonly FileHandlerFactoryInterface $fileHandlerFactory
-    ) {
-        parent::__construct($simpleControllerHelper);
-    }
-
+    /** Keep old links subject to session checks and explicitly deny the download. */
     #[Action(ResponseType::CALLBACK)]
     public function downloadLogAction(): ActionResponse
     {
-        if ($this->configData->isDemoEnabled()) {
-            return ActionResponse::warning(__('Ey, this is a DEMO!!'));
-        }
-
-        Session::close();
-
-        $file = $this->fileHandlerFactory->create($this->pathsContext[Path::LOG_FILE]);
-
-        $this->eventDispatcher->notify(
-            'download.logFile',
-            new Event(
-                $this,
-                EventMessage::build(__u('File downloaded'))->addDetail(__u('File'), $file->getName())
-            )
-        );
-
-        return new ActionResponse(
-            ResponseStatus::OK,
-            function (Response $response) use ($file) {
-                $response->header('Cache-Control', 'max-age=60, must-revalidate')
-                         ->header('Content-length', $file->getFileSize())
-                         ->header('Content-type', $file->getFileType())
-                         ->header('Content-Description', ' sysPass file')
-                         ->header('Content-transfer-encoding', 'chunked')
-                         ->header(
-                             'Content-Disposition',
-                             sprintf("attachment; filename=\"%s\"", basename($file->getName()))
-                         )
-                         ->header('Set-Cookie', 'fileDownload=true; path=/')
-                         ->send();
-
-                $file->readChunked();
-            }
-        );
-    }
-
-    /**
-     * @throws SessionTimeout
-     * @throws SPException
-     */
-    protected function initialize(): void
-    {
         $this->checks();
-        $this->checkAccess(AclActionsInterface::CONFIG_GENERAL);
+        throw new UnauthorizedPageException(SPException::INFO);
     }
 }

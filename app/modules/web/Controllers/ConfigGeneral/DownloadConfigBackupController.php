@@ -24,86 +24,20 @@
 
 namespace SP\Modules\Web\Controllers\ConfigGeneral;
 
-use Klein\Response;
-use RuntimeException;
-use SP\Domain\Core\Events\Event;
-use SP\Domain\Core\Events\EventMessage;
 use SP\Domain\Common\Attributes\Action;
 use SP\Domain\Common\Dtos\ActionResponse;
-use SP\Domain\Common\Enums\ResponseStatus;
 use SP\Domain\Common\Enums\ResponseType;
-use SP\Domain\Common\Services\ServiceException;
-use SP\Domain\Config\Ports\ConfigBackupService;
-use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Acl\UnauthorizedPageException;
-use SP\Domain\Core\Exceptions\SessionTimeout;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Modules\Web\Controllers\SimpleControllerBase;
-use SP\Modules\Web\Mvc\Controller\SimpleControllerHelper;
 
-use function SP\__;
-use function SP\__u;
-
-/**
- * Class DownloadConfigBackupController
- */
 final class DownloadConfigBackupController extends SimpleControllerBase
 {
-    public function __construct(
-        SimpleControllerHelper                 $simpleControllerHelper,
-        protected readonly ConfigBackupService $configBackupService
-    ) {
-        parent::__construct($simpleControllerHelper);
-    }
-
-    /**
-     * @throws ServiceException
-     * @throws SPException
-     */
+    /** Keep old links subject to session checks and explicitly deny the download. */
     #[Action(ResponseType::CALLBACK)]
-    public function downloadConfigBackupAction(string $type): ActionResponse
-    {
-        if ($this->configData->isDemoEnabled()) {
-            return ActionResponse::warning(__('Ey, this is a DEMO!!'));
-        }
-
-        $this->eventDispatcher->notify(
-            'download.configBackupFile',
-            new Event(
-                $this,
-                EventMessage::build(__u('File downloaded'))->addDetail(__u('File'), 'config.json')
-            )
-        );
-
-        if ($type !== 'json') {
-            throw new RuntimeException('Not implemented');
-        }
-
-        $data = $this->configBackupService->configToJson($this->configBackupService->getBackup());
-
-        return new ActionResponse(
-            ResponseStatus::OK,
-            function (Response $response) use ($data) {
-                $response->header('Cache-Control', 'max-age=60, must-revalidate')
-                         ->header('Content-length', strlen($data))
-                         ->header('Content-type', 'application/json')
-                         ->header('Content-Description', ' sysPass file')
-                         ->header('Content-transfer-encoding', 'binary')
-                         ->header('Content-Disposition', 'attachment; filename="config.json"')
-                         ->header('Set-Cookie', 'fileDownload=true; path=/')
-                         ->body($data);
-            }
-        );
-    }
-
-    /**
-     * @throws SPException
-     * @throws SessionTimeout
-     * @throws UnauthorizedPageException
-     */
-    protected function initialize(): void
+    public function downloadConfigBackupAction(): ActionResponse
     {
         $this->checks();
-        $this->checkAccess(AclActionsInterface::CONFIG_GENERAL);
+        throw new UnauthorizedPageException(SPException::INFO);
     }
 }

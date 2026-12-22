@@ -22,59 +22,34 @@ final class InformationViewTest extends TestCase
         self::assertStringNotContainsString('Enabled plugins', $this->render());
     }
 
-    public function testDiagnosticsAndDownloadsPreserveTheirDisplayConditions(): void
+    public function testInformationRejectsLegacyDiagnosticsAndDownloads(): void
     {
         $html = $this->render();
         $document = new DOMDocument();
         $document->loadHTML('<?xml encoding="UTF-8">' . $html, LIBXML_NOERROR | LIBXML_NOWARNING);
         $xpath = new DOMXPath($document);
 
-        self::assertSame(2.0, $xpath->evaluate(
-            'count(//details[(@id="info-db-statistics" or @id="info-extensions") and not(@open)]/summary)'
-        ));
-        self::assertStringContainsString('Uptime: 42 &lt;raw&gt;', $html);
+        self::assertStringContainsString(Installer::VERSION_TEXT, $html);
+        self::assertStringContainsString('en_US.UTF-8', $html);
         foreach ([
-            Installer::VERSION_TEXT, 'fixture-config-version', 'fixture-app-version', 'fixture-schema-version',
-            '10.11.6-MariaDB', 'mysqlnd 8.3.12', 'fixture.invalid via TCP/IP', 'fixture_db@fixture.invalid',
-            PHP_VERSION, 'Fixture HTTP server', ' KB', '2 MB/s', 'sample_extension', 'en_US.UTF-8',
+            'fixture-config-version', 'fixture-app-version', 'fixture-schema-version',
+            '10.11.6-MariaDB', 'mysqlnd 8.3.12', 'fixture.invalid', 'Uptime: 42',
+            PHP_VERSION, 'Fixture HTTP server', ' KB', '2 MB/s', 'sample_extension',
             'Unencrypted on the server', 'Fri, 04 Dec 2026 10:15:00 +0000', basename(LOG_FILE),
+            'configGeneral/download', 'PHP script owner', 'OPcache', 'PHP extensions',
         ] as $value) {
-            self::assertStringContainsString($value, $html);
+            self::assertStringNotContainsString($value, $html);
         }
-        self::assertStringContainsString(implode(', ', get_loaded_extensions()), $html);
-
-        $opcache = function_exists('opcache_get_status') ? opcache_get_status(false) : false;
-        if (isset($opcache['opcache_statistics'])) {
-            self::assertSame(1.0, $xpath->evaluate('count(//details[@id="info-opcache"][not(@open)])'));
-            foreach (array_keys($opcache['opcache_statistics']) as $key) {
-                self::assertStringContainsString('<code>' . $key . '</code>', $html);
-            }
-        }
-        self::assertSame(2.0, $xpath->evaluate('count(//a[contains(@class, "download")][@target="_blank"])'));
-        self::assertSame(2.0, $xpath->evaluate(
-            'count(//a[contains(@class, "download")]/i[@class="material-icons"]'
-            . '[@aria-hidden="true"][normalize-space()="file_download"])'
-        ));
-        self::assertStringContainsString('configGeneral/downloadConfigBackup/json', $html);
-        self::assertStringContainsString('configGeneral/downloadLog', $html);
+        self::assertSame(0.0, $xpath->evaluate('count(//details | //a)'));
         self::assertSame(1.0, $xpath->evaluate(
             'count(//button[contains(@class, "btn-back")][@aria-label="Back"]'
             . '[text()[normalize-space()="Back"]]/i[contains(@class, "material-icons")]'
             . '[@aria-hidden="true"][normalize-space()="arrow_back"])'
         ));
 
-        $restricted = $this->render(['downloadLog' => false, 'isDemo' => true]);
-        self::assertStringNotContainsString('fixture_db@fixture.invalid', $restricted);
-        self::assertStringNotContainsString('Fixture HTTP server', $restricted);
-        self::assertStringNotContainsString('configGeneral/download', $restricted);
-        self::assertStringContainsString('>Encrypted on the server<', $this->render(['securedSession' => true]));
-
-        self::assertSame(0.0, $xpath->evaluate('count(//details[contains(@class, "sp-info-help")])'));
-        self::assertSame(2.0, $xpath->evaluate('count(//button[contains(@class, "sp-help__trigger")][@type="button"])'));
+        self::assertSame(1.0, $xpath->evaluate('count(//button[contains(@class, "sp-help__trigger")][@type="button"])'));
         self::assertSame(1.0, $xpath->evaluate('count(//button[@aria-label="Help – Language"][@aria-controls="info-locale-help"][@aria-expanded="false"])'));
-        self::assertSame(1.0, $xpath->evaluate('count(//button[@aria-label="Help – Encrypted Session"][@aria-controls="info-session-help"][@aria-expanded="false"])'));
         self::assertSame(1.0, $xpath->evaluate('count(//div[@id="info-locale-help"][contains(@class, "sp-help__popover")])'));
-        self::assertSame(1.0, $xpath->evaluate('count(//div[@id="info-session-help"][contains(@class, "sp-help__popover")])'));
     }
 
     private function render(array $overrides = []): string

@@ -68,28 +68,6 @@ $backupRows = [
     ],
 ];
 
-if ($hasBackup && $isAdminApp) {
-    $backupRows[] = [
-        'label' => __('Download'),
-        'html' => '<div class="sp-cfg-inline-actions">'
-            . $ui->linkButton([
-                'href' => $_getRoute('configBackup/downloadBackupDb'),
-                'class' => 'download',
-                'icon' => 'file_download',
-                'label' => __('Download DB backup'),
-                'attrs' => ['target' => '_blank', 'rel' => 'noopener'],
-            ])
-            . $ui->linkButton([
-                'href' => $_getRoute('configBackup/downloadBackupApp'),
-                'class' => 'download',
-                'icon' => 'file_download',
-                'label' => __('Download sysPass backup'),
-                'attrs' => ['target' => '_blank', 'rel' => 'noopener'],
-            ])
-            . '</div>',
-    ];
-}
-
 $ui->info($backupRows);
 
 $ui->actions(
@@ -108,8 +86,7 @@ $ui->actions(
             'backup-application',
             __('Backup'),
             [
-                __('The backup allows you to save and download sysPass database and application files including its configuration.'),
-                __('With this method it\'s possible to either save all sysPass data in another place or use it to make the application portable.'),
+                __('Backups stay on the server. Ask your server administrator for help with recovery.'),
             ],
             false
         ),
