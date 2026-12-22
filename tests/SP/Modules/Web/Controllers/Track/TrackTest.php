@@ -27,9 +27,12 @@ declare(strict_types=1);
 namespace SP\Modules\Web\Controllers\Track;
 
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use SP\Domain\Core\LanguageInterface;
 use SP\Domain\Database\Dtos\QueryResult;
 use SP\Domain\Security\Models\Track;
 use SP\Domain\Security\Ports\TrackService;
@@ -48,6 +51,36 @@ final class TrackTest extends IntegrationTestCase
     public function search(): void
     {
         $this->runRoute('get', 'track/search');
+    }
+
+    #[Test]
+    #[RunInSeparateProcess]
+    #[TestWith(['ca_ES', 'Data de desbloqueig'])]
+    #[TestWith(['da', 'Dato for oplåsning'])]
+    #[TestWith(['hu_HU', 'Feloldás dátuma'])]
+    #[TestWith(['it_IT', 'Data di sblocco'])]
+    #[TestWith(['ja_JP', 'ロック解除日時'])]
+    #[TestWith(['pl_PL', 'Data odblokowania'])]
+    #[TestWith(['pt_BR', 'Data de desbloqueio'])]
+    #[TestWith(['ru_RU', 'Дата разблокировки'])]
+    public function unlockTimestampHeaderIsLocalized(string $locale, string $expected): void
+    {
+        if (setlocale(LC_ALL, 'es_ES.UTF-8', 'es_ES.utf8') === false) {
+            self::markTestSkipped('A non-C locale is required for gettext');
+        }
+        putenv('LANGUAGE=' . $locale);
+        bindtextdomain('messages', dirname(__DIR__, 6) . '/app/locales');
+        bind_textdomain_codeset('messages', 'UTF-8');
+        textdomain('messages');
+
+        // Keep the selected gettext locale during Web initialization.
+        ob_start();
+        $this->runRoute('get', 'track/search', [LanguageInterface::class => self::createStub(LanguageInterface::class)]);
+        $response = json_decode(ob_get_clean(), true, flags: JSON_THROW_ON_ERROR);
+
+        self::assertSame('OK', $response['status']);
+        $grid = new Crawler($response['data']['html']);
+        self::assertSame($expected, $grid->filterXPath('//th[@scope="col"]')->eq(1)->text());
     }
 
     #[Test]

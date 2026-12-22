@@ -2400,7 +2400,7 @@ msgstr "Tracks"
 
 #: app/modules/web/Controllers/Helpers/Grid/TrackGrid.php:101
 msgid "Date Unlocked"
-msgstr "ログイン日時"
+msgstr "ロック解除日時"
 
 #: app/modules/web/Controllers/Helpers/Grid/TrackGrid.php:102
 msgid "Source"

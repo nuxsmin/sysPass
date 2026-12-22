@@ -2330,7 +2330,7 @@ msgstr ""
 
 #: app/modules/web/Controllers/Helpers/Grid/TrackGrid.php:101
 msgid "Date Unlocked"
-msgstr ""
+msgstr "Data de desbloqueig"
 
 #: app/modules/web/Controllers/Helpers/Grid/TrackGrid.php:102
 msgid "Source"
