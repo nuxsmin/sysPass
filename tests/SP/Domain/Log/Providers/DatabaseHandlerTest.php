@@ -152,6 +152,10 @@ class DatabaseHandlerTest extends UnitaryTestCase
         yield 'Web custom field edit' => [true, 'edit.customField', 'Field', true];
         yield 'Web user group' => [true, 'create.userGroup', 'Name', true];
         yield 'Web user group edit' => [true, 'edit.userGroup', 'Name', true];
+        yield 'Web user profile' => [true, 'create.userProfile', 'Name', true];
+        yield 'Web user profile edit' => [true, 'edit.userProfile', 'Name', true];
+        yield 'Web user profile edit other detail' => [true, 'edit.userProfile', 'Field', false];
+        yield 'Web user profile deletion' => [true, 'delete.userProfile', 'Name', false];
         yield 'Web custom field other detail' => [true, 'create.customField', 'Name', false];
         yield 'Web user group edit other detail' => [true, 'edit.userGroup', 'Field', false];
         yield 'Web category deletion' => [true, 'delete.category', 'Category', false];
@@ -164,6 +168,8 @@ class DatabaseHandlerTest extends UnitaryTestCase
         yield 'API custom field edit' => [false, 'edit.customField', 'Field', false];
         yield 'API user group' => [false, 'create.userGroup', 'Name', false];
         yield 'API user group edit' => [false, 'edit.userGroup', 'Name', false];
+        yield 'API user profile' => [false, 'create.userProfile', 'Name', false];
+        yield 'API user profile edit' => [false, 'edit.userProfile', 'Name', false];
         yield 'other event' => [true, 'create.other', 'Name', false];
         yield 'other detail' => [true, 'create.tag', 'Other', false];
     }

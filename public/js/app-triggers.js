@@ -166,7 +166,24 @@ sysPass.Triggers = function (log) {
             $this.selectize($.extend(self_options, options));
             if ($this.attr("id") === "parent_account_id") {
                 // Selectize adds the header after onInitialize and hides it on blur, before Tab can focus it.
-                $this[0].selectize.$dropdown_header?.find(".selectize-dropdown-header-close").attr("tabindex", "-1");
+                const linked = $this[0].selectize;
+                linked.$dropdown_header?.find(".selectize-dropdown-header-close").attr("tabindex", "-1");
+
+                // Selectize blurs a populated single select on close. Run after its key handler.
+                linked.$control_input.on("keydown", function (event) {
+                    if ((event.key !== "Enter" && event.key !== "Escape") || !event.isDefaultPrevented()
+                        || linked.isOpen || !linked.items.length || this.ownerDocument.activeElement !== this.ownerDocument.body) {
+                        return;
+                    }
+
+                    const {openOnFocus} = linked.settings;
+                    linked.settings.openOnFocus = false;
+                    try {
+                        this.focus({preventScroll: true});
+                    } finally {
+                        linked.settings.openOnFocus = openOnFocus;
+                    }
+                });
             }
         });
 

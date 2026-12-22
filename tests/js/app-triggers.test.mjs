@@ -270,7 +270,7 @@ test("views.upgrade syncs #btnChange aria-disabled and toggles invalid styling o
     assert.equal(btnChange.attr("aria-disabled"), "true");
 });
 
-test("selectDetect skips only the Linked Account dropdown close link during Tab traversal", t => {
+test("selectDetect skips the header and restores keyboard focus only on Linked Account", t => {
     const {$, sysPassApp} = globalThis;
     t.after(() => Object.assign(globalThis, {$, sysPassApp}));
     globalThis.$ = Object.assign(node => node, {extend: Object.assign});
@@ -281,15 +281,46 @@ test("selectDetect skips only the Linked Account dropdown close link during Tab 
     for (const id of ["parent_account_id", "other_selector"]) {
         const select = makeNode("select", {id}).addClass("select-box-deselect");
         const close = makeNode("a", {href: "#"});
+        const input = makeNode("input");
+        const settings = {openOnFocus: true};
+        const doc = {body: {}};
+        input[0] = {
+            ownerDocument: doc,
+            focus() {
+                doc.activeElement = this;
+                select[0].selectize.isOpen = settings.openOnFocus;
+            }
+        };
         select[0] = {};
         select.selectize = options => {
             assert.equal(options.plugins.clear_selection.title, "Clear");
             select[0].selectize = {
+                settings, items: ["1"], $control_input: input,
                 $dropdown_header: {find: selector => selector === ".selectize-dropdown-header-close" ? close : empty}
             };
         };
         triggers.selectDetect({find: selector => selector === ".select-box" ? select : empty});
-        assert.equal(close.attr("tabindex"), id === "parent_account_id" ? "-1" : undefined);
+        const linked = id === "parent_account_id";
+        assert.equal(close.attr("tabindex"), linked ? "-1" : undefined);
+
+        const afterKey = (key, handled = true, active = doc.body) => {
+            doc.activeElement = active;
+            for (const listener of input.listeners.keydown || []) {
+                listener.call(input[0], {key, isDefaultPrevented: () => handled});
+            }
+            return doc.activeElement;
+        };
+        for (const key of ["Enter", "Escape"]) {
+            select[0].selectize.isOpen = false;
+            assert.equal(afterKey(key), linked ? input[0] : doc.body);
+            assert.equal(select[0].selectize.isOpen, false);
+            assert.equal(settings.openOnFocus, true);
+            assert.equal(afterKey(key, false), doc.body);
+            assert.equal(afterKey(key, true, close), close);
+        }
+        assert.equal(afterKey("Tab"), doc.body);
+        select[0].selectize.items = [];
+        assert.equal(afterKey("Escape"), doc.body);
     }
 });
 

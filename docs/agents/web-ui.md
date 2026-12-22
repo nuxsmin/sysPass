@@ -146,10 +146,11 @@ scripts. The standalone enrollment form renders and accepts native input without
 
 On account forms, Tab and Shift+Tab move between **Linked Account** and
 the adjacent controls. Skip the dropdown's clear link because the list
-closes as focus leaves the input. Escape closes the list, Enter selects
-the highlighted account and Backspace clears a selection from the focused
-input when its search text is empty. The dropdown header also clears it
-by pointer.
+closes as focus leaves the input. Escape dismisses the list and Enter
+selects the highlighted account. Both leave visible focus on the input
+with the list closed. Down Arrow reopens the list. Backspace clears a
+selection when the search text is empty. The dropdown header also clears
+it by pointer.
 
 In Account permissions, group explicit User and Group assignments by View
 and Edit. Explain that ownership, group membership, profile permissions and
@@ -454,8 +455,8 @@ after a search. Preserve demo masking and line breaks for separators, SQL
 layout and long lines. Only the presenter supplies line-break markup.
 
 For new Web events, the database log formatter reverses one layer of
-`Filter::getString()` on the name when a tag, category, custom field or user
-group is created or edited. It also does this when a client is created.
+`Filter::getString()` on the name when a tag, category, custom field, user
+group or user profile is created or edited. It also does this when a client is created.
 Client edits still record only the client ID.
 For example, entering `A & B` records `A & B`, while entering `A &amp; B`
 records `A &amp; B`. Keep this conversion out of the grid. Existing rows,
