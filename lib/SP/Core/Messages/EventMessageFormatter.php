@@ -62,7 +62,11 @@ final class EventMessageFormatter implements EventMessageFormatterInterface
             'create.client' => 'Client',
             default => null,
         } : null;
-        $formatter = new TextFormatter($delimiter, $nameKey);
+        // Account create (including Copy) and edit read both names back from storage.
+        $storedNameKeys = $this->web && in_array($eventlogAction, ['create.account', 'edit.account'], true)
+            ? ['Account', 'Client']
+            : [];
+        $formatter = new TextFormatter($delimiter, $nameKey, $storedNameKeys);
 
         return implode(
             $delimiter,

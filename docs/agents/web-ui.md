@@ -464,6 +464,16 @@ For example, entering `A & B` records `A & B`, while entering `A &amp; B`
 records `A &amp; B`. Keep this conversion out of the grid. Existing rows,
 API events and messages sent through other channels retain their spelling.
 
+Web account creation, Copy (both `create.account`) and `edit.account` read
+the Account and Client names back from storage. For each detail separately,
+the database formatter reverses one layer only if applying
+`Filter::getString()` again reproduces the entire detail. This preserves
+mixed text such as `A & B &lt;`. The check runs after `EventMessage` strips
+raw tags. Imported and legacy names have no source marker, so a client
+detail identical to Web text such as `A &amp; B` follows the Web rule and
+appears as `A & B`. An unchanged Edit or Copy submission records the
+account spelling submitted by the form, including any earlier encoding.
+
 The Web notification form applies `Filter::getString()` to Type, Component
 and Description on each save. Undo exactly one layer for display and editing.
 A user who types `&lt;` must still see those four characters after each edit.

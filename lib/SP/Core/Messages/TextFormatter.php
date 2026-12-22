@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Core\Messages;
 
+use SP\Domain\Common\Providers\Filter;
 use SP\Domain\Core\Messages\FormatterInterface;
 
 use function SP\__;
@@ -37,9 +38,11 @@ use function SP\__;
  */
 final class TextFormatter implements FormatterInterface
 {
+    /** @param list<string> $storedNameKeys */
     public function __construct(
         private readonly string $delimiter = PHP_EOL,
-        private readonly ?string $webNameKey = null
+        private readonly ?string $webNameKey = null,
+        private readonly array $storedNameKeys = []
     ) {
     }
 
@@ -53,6 +56,12 @@ final class TextFormatter implements FormatterInterface
                     if ($key === $this->webNameKey) {
                         // Reverse Filter::getString once. Resource names are never message keys.
                         $value = htmlspecialchars_decode($value, ENT_NOQUOTES | ENT_HTML401);
+                    } elseif (in_array($key, $this->storedNameKeys, true)) {
+                        // Preserve mixed or raw legacy names that the Web filter could not produce.
+                        $decoded = htmlspecialchars_decode($value, ENT_NOQUOTES | ENT_HTML401);
+                        if (Filter::getString($decoded) === $value) {
+                            $value = $decoded;
+                        }
                     } elseif ($translate) {
                         $value = __($value);
                     }

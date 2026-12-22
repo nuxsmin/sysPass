@@ -145,6 +145,15 @@ class DatabaseHandlerTest extends UnitaryTestCase
         yield 'Web tag' => [true, 'create.tag', 'Name', true];
         yield 'Web category' => [true, 'create.category', 'Category', true];
         yield 'Web client' => [true, 'create.client', 'Client', true];
+        yield 'Web account create or copy' => [true, 'create.account', 'Account', true];
+        yield 'Web account create or copy client' => [true, 'create.account', 'Client', true];
+        yield 'Web account edit' => [true, 'edit.account', 'Account', true];
+        yield 'Web account edit client' => [true, 'edit.account', 'Client', true];
+        yield 'Web account other detail' => [true, 'create.account', 'Name', false];
+        yield 'Web account restore' => [true, 'edit.account.restore', 'Account', false];
+        yield 'Web account bulk edit' => [true, 'edit.account.bulk', 'Client', false];
+        yield 'API account create' => [false, 'create.account', 'Account', false];
+        yield 'API account edit client' => [false, 'edit.account', 'Client', false];
         yield 'Web tag edit' => [true, 'edit.tag', 'Name', true];
         yield 'Web category edit' => [true, 'edit.category', 'Category', true];
         yield 'Web client edit' => [true, 'edit.client', 'Client', false];
@@ -205,6 +214,34 @@ class DatabaseHandlerTest extends UnitaryTestCase
 
         self::assertSame("Added &amp; saved\n$key: $stored\nID: 23", $original);
         self::assertSame($original, $formatter->composeText($message));
+    }
+
+    #[Test]
+    public function accountAuditChecksEachStoredNameIndependently(): void
+    {
+        $handler = $this->createHandler(new EventMessageFormatter(true));
+        $this->language->expects(self::exactly(2))->method('unsetAppLocales');
+        $this->eventLogService->expects(self::exactly(2))->method('create')
+            ->willReturnCallback(static function (Eventlog $row): int {
+                self::assertSame(match ($row->getAction()) {
+                    'edit.account' => "Account updated\nAccount: Resaved &amp; &lt;\nClient: Legacy & Co &lt; &#65;",
+                    'create.account' => "Account created\nAccount: Legacy & Co &amp;\nClient: Client & Co",
+                }, $row->getDescription());
+
+                return 1;
+            });
+
+        $message = EventMessage::build('Account updated')
+            ->addDetail('Account', 'Resaved &amp;amp; &amp;lt;')
+            ->addDetail('Client', 'Legacy & Co &lt; &#65;');
+
+        $handler->update('edit.account', new Event($this, $message));
+
+        $message = EventMessage::build('Account created')
+            ->addDetail('Account', 'Legacy & Co &amp;')
+            ->addDetail('Client', 'Client &amp; Co');
+
+        $handler->update('create.account', new Event($this, $message));
     }
 
     public static function throwableEvents(): iterable
