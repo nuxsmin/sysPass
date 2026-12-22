@@ -2615,7 +2615,7 @@ sysPass.Actions = function (log) {
                     }
 
                     if (historySearchForm) {
-                        grid.refreshAccountManagement(historySearchForm);
+                        grid.refreshSearch(historySearchForm);
                         return;
                     }
 
@@ -2977,6 +2977,95 @@ sysPass.Actions = function (log) {
         }
     };
 
+    let latestNotificationPoll;
+    const pendingNotificationChecks = new Set();
+    const pendingNotificationRemovals = new Set();
+
+    const reportNotificationError = function (json) {
+        const description = typeof json?.description === "string" && json.description.trim();
+        sysPassApp.msg.error(description || sysPassApp.config.LANG[1], {escapeHtml: true});
+    };
+
+    function confirmNotificationRemoval($obj) {
+        const items = grid.getSelection($obj);
+        if (items === false) {
+            return;
+        }
+        const ids = items.length ? items : [$obj.data("item-id")];
+        const pending = () => ids.some(id => pendingNotificationRemovals.has(id));
+        if (pending()) {
+            return;
+        }
+
+        const form = $("#frmSearchNotification")?.[0];
+        const label = $obj.attr("aria-label") || $obj.attr("title");
+        const opener = items.length ? $("#menu-tblNotifications-menu-lower-right")?.[0] : $obj[0];
+        opener?.focus?.({preventScroll: true});
+        mdlDialog().show({
+            confirmation: true,
+            title: label,
+            text: $obj.data("confirm"),
+            negative: {title: sysPassApp.config.LANG[44]},
+            positive: {
+                title: label,
+                onClick: function () {
+                    if (!pending() && (!form || form.isConnected)) {
+                        removeNotifications($obj, form, items, ids);
+                    }
+                }
+            }
+        });
+    }
+
+    function removeNotifications($obj, form, items, ids) {
+        const opts = sysPassApp.requests.getRequestOpts();
+        opts.method = "post";
+        opts.url = sysPassApp.util.getUrl(ajaxUrl.entrypoint, {
+            r: [$obj.data("action-route"), items.length ? null : ids[0]]
+        });
+        opts.data = {items, sk: sysPassApp.sk.get(), isAjax: 1};
+        ids.forEach(id => pendingNotificationRemovals.add(id));
+        $obj.attr("aria-busy", "true").attr("aria-disabled", "true");
+        const release = function () {
+            ids.forEach(id => pendingNotificationRemovals.delete(id));
+            $obj.removeAttr("aria-busy").removeAttr("aria-disabled");
+        };
+        let refresh;
+        sysPassApp.requests.getActionCall(opts, function (json) {
+            if (Number(json?.status) === 10) {
+                sysPassApp.msg.out(json);
+                return;
+            }
+            const result = json?.data;
+            const partial = json?.status === 2;
+            if ((json?.status === 0 || partial)
+                && typeof json.description === "string" && json.description.trim()
+                && Array.isArray(result?.ids) && result.ids.length > 0
+                && new Set(result.ids).size === result.ids.length
+                && result.ids.every(id => ids.includes(id))
+                && result.succeeded === result.ids.length
+                && result.failed === ids.length - result.succeeded
+                && partial === (result.failed > 0)) {
+                if (partial) {
+                    const message = json.description.replaceAll("%1$d", result.succeeded).replaceAll("%2$d", ids.length);
+                    sysPassApp.msg.warn(message, {escapeHtml: true});
+                } else {
+                    sysPassApp.msg.ok(json.description, {escapeHtml: true});
+                }
+                refresh = grid.refreshSearch(form);
+            } else {
+                reportNotificationError(json?.status === 1 ? json : null);
+            }
+            notification.getActive();
+        }).always(function () {
+            if (refresh) {
+                refresh.always(release);
+            } else {
+                release();
+            }
+        });
+    }
+
     /**
      * Objeto para las acciones de las notificaciones
      */
@@ -2984,26 +3073,48 @@ sysPass.Actions = function (log) {
         check: function ($obj) {
             log.info("notification:check");
 
+            const itemId = $obj.data("item-id");
+            if (pendingNotificationChecks.has(itemId)) {
+                return;
+            }
+
+            const form = $("#frmSearchNotification")?.[0];
             const opts = sysPassApp.requests.getRequestOpts();
             opts.method = "get";
             opts.url = sysPassApp.util.getUrl(ajaxUrl.entrypoint,
                 {
-                    r: [$obj.data("action-route"), $obj.data("item-id")],
+                    r: [$obj.data("action-route"), itemId],
                     sk: sysPassApp.sk.get(),
                     isAjax: 1
                 });
 
+            pendingNotificationChecks.add(itemId);
+            $obj.attr("aria-busy", "true").attr("aria-disabled", "true");
+            let refresh;
+            const release = function () {
+                pendingNotificationChecks.delete(itemId);
+                $obj.removeAttr("aria-busy").removeAttr("aria-disabled");
+            };
             sysPassApp.requests.getActionCall(opts, function (json) {
                 if (json && Number(json.status) === 10) {
                     sysPassApp.msg.out(json);
                     return;
                 }
 
-                if (json.status === 0) {
-                    getContent({r: $obj.data("action-next")});
+                if (json?.status === 0) {
+                    sysPassApp.msg.ok(json.description, {escapeHtml: true});
+                    refresh = grid.refreshSearch(form);
+                } else {
+                    reportNotificationError(json);
                 }
 
                 notification.getActive();
+            }).always(function () {
+                if (refresh) {
+                    refresh.always(release);
+                } else {
+                    release();
+                }
             });
         },
         search: function ($obj) {
@@ -3019,9 +3130,17 @@ sysPass.Actions = function (log) {
         save: function ($obj) {
             log.info("notification:save");
 
+            if ($obj.attr("data-submitting") === "1") {
+                return;
+            }
+
             const opts = sysPassApp.requests.getRequestOpts();
             opts.url = ajaxUrl.entrypoint + "?r=" + $obj.data("route");
             opts.data = $obj.serialize() + "&sk=" + sysPassApp.sk.get();
+
+            const $save = $('button[form="frmNotices"]:enabled');
+            $obj.attr("data-submitting", "1");
+            $save.attr("disabled", "disabled");
 
             sysPassApp.requests.getActionCall(opts, function (json) {
                 sysPassApp.msg.out(json);
@@ -3033,39 +3152,21 @@ sysPass.Actions = function (log) {
                         notification.getActive();
                     });
                 }
+            }).always(function () {
+                $obj.removeAttr("data-submitting");
+                $save.removeAttr("disabled");
             });
         },
-        delete: function ($obj) {
-            log.info("notification:delete");
-
-            grid.delete($obj, function (items) {
-                const opts = sysPassApp.requests.getRequestOpts();
-                opts.method = "get";
-                opts.url = sysPassApp.util.getUrl(ajaxUrl.entrypoint,
-                    {
-                        r: [$obj.data("action-route"), (items.length === 0 ? $obj.data("item-id") : null)],
-                        sk: sysPassApp.sk.get(),
-                        isAjax: 1
-                    });
-                opts.data = {items: items};
-
-                sysPassApp.requests.getActionCall(opts, function (json) {
-                    sysPassApp.msg.out(json);
-
-                    if (json && Number(json.status) === 10) {
-                        return;
-                    }
-
-                    getContent({r: $obj.data("action-next")}).then(function () {
-                        notification.getActive();
-                    });
-                });
-            });
-        },
+        dismiss: confirmNotificationRemoval,
+        delete: confirmNotificationRemoval,
         getActive: function () {
             log.info("notification:getActive");
 
+            const poll = {};
+            latestNotificationPoll = poll;
             const opts = sysPassApp.requests.getRequestOpts();
+            opts.beforeApply = () => latestNotificationPoll === poll;
+            opts.guardErrors = true;
             opts.method = "get";
             opts.useLoading = false;
             opts.url = sysPassApp.util.getUrl(ajaxUrl.entrypoint,
@@ -3119,7 +3220,7 @@ sysPass.Actions = function (log) {
     const userGridReads = new WeakMap();
     const customFieldGridReads = new WeakMap();
     const itemPresetGridReads = new WeakMap();
-    const accountManagementGridReads = new WeakMap();
+    const refreshableGridReads = new WeakMap();
     const grid = {
         search: function ($obj, submittedData = $obj.serialize(), preserveGridContext = false) {
             log.info("grid:search");
@@ -3251,18 +3352,27 @@ sysPass.Actions = function (log) {
 
             const form = $obj[0];
             const isHistorySearch = form?.id === "frmSearchAccountHistory";
-            if (isHistorySearch || form?.id === "frmSearchAccount") {
+            const isNotificationSearch = form?.id === "frmSearchNotification";
+            if (isHistorySearch || isNotificationSearch || form?.id === "frmSearchAccount") {
                 const criteria = new URLSearchParams(submittedData);
                 criteria.delete("sk");
                 const read = {data: criteria.toString()};
-                accountManagementGridReads.set(form, read);
+                refreshableGridReads.set(form, read);
                 criteria.set("sk", sysPassApp.sk.get());
                 opts.data = criteria.toString();
-                opts.beforeApply = () => form.isConnected && accountManagementGridReads.get(form) === read;
+                opts.beforeApply = () => form.isConnected && refreshableGridReads.get(form) === read;
                 opts.preserveFocus = preserveGridContext;
             }
+            if (isNotificationSearch) {
+                opts.guardErrors = true;
+                opts.updateTheme = false;
+            }
 
-            sysPassApp.requests.getActionCall(opts, function (json) {
+            return sysPassApp.requests.getActionCall(opts, function (json) {
+                if (isNotificationSearch && (json?.status !== 0 || typeof json.data?.html !== "string")) {
+                    reportNotificationError(json);
+                    return;
+                }
                 if (json.status === 0) {
                     const target = $target[0];
                     const previousScroll = preserveGridContext ? target.querySelector(".sp-table-scroll") : null;
@@ -3272,11 +3382,16 @@ sysPass.Actions = function (log) {
                     const restoreFocus = preserveGridContext && target.contains(focused);
 
                     $target.html(json.data.html);
-                    if (isHistorySearch) {
-                        const start = target.querySelector("[data-history-start]")?.dataset.historyStart;
+                    if (isNotificationSearch) {
+                        sysPassApp.theme.ajax.complete(true);
+                    }
+                    if (isHistorySearch || isNotificationSearch) {
+                        const start = isNotificationSearch
+                            ? json.data.start
+                            : target.querySelector("[data-history-start]")?.dataset.historyStart;
                         if (start !== undefined) {
                             form.elements.start.value = start;
-                            const read = accountManagementGridReads.get(form);
+                            const read = refreshableGridReads.get(form);
                             const criteria = new URLSearchParams(read.data);
                             criteria.set("start", start);
                             read.data = criteria.toString();
@@ -3286,7 +3401,10 @@ sysPass.Actions = function (log) {
                         const scroll = target.querySelector(".sp-table-scroll");
                         scroll?.scrollTo(scrollLeft, scrollTop);
                         if (restoreFocus) {
-                            (findGridControl(target, focused) || scroll)?.focus({preventScroll: true});
+                            const view = isNotificationSearch && focused.dataset.itemId
+                                ? target.querySelector(`tr[data-item-id="${CSS.escape(focused.dataset.itemId)}"] [data-onclick="notification/show"]`)
+                                : null;
+                            (findGridControl(target, focused) || view || scroll)?.focus({preventScroll: true});
                         }
                     }
                 } else {
@@ -3294,14 +3412,14 @@ sysPass.Actions = function (log) {
                 }
             });
         },
-        refreshAccountManagement: function (form) {
-            if (form.isConnected) {
-                const submittedData = accountManagementGridReads.get(form)?.data
+        refreshSearch: function (form) {
+            if (form?.isConnected) {
+                const submittedData = refreshableGridReads.get(form)?.data
                     ?? new URLSearchParams(Array.from(
                         form.querySelectorAll("input[name]"),
                         input => [input.name, input.defaultValue]
                     )).toString();
-                grid.search($(form), submittedData, true);
+                return grid.search($(form), submittedData, true);
             }
         },
         nav: function ($obj, callback) {
@@ -3455,7 +3573,7 @@ sysPass.Actions = function (log) {
                             getContent({r: [actionNext, itemId]});
                         } else if ($searchForms.length > 0) {
                             $searchForms.each(function () {
-                                grid.refreshAccountManagement(this);
+                                grid.refreshSearch(this);
                             });
                         } else {
                             getContent({

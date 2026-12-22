@@ -12,6 +12,7 @@ globalThis.sysPass = {};
 
 const require = createRequire(import.meta.url);
 require("../../public/js/app-actions.js");
+require("../../public/js/app-requests.js");
 require("../../public/js/app-util.js");
 
 const log = {
@@ -160,6 +161,7 @@ function setup(options) {
         "#list-account-files": listAccountFiles,
         "form[data-appearance-save]": makeCollection([]),
         "select.select-box-tags[data-hash][data-updated=true]": makeCollection([]),
+        'button[form="frmNotices"]:enabled': makeElement(),
         ".notifications-badge": makeCollection([badge]),
         ".notifications-tooltip": tooltip,
         ".mdl-layout__content": {scrollTop: () => 0},
@@ -929,6 +931,221 @@ test("account.saveEditRestore navigates after a successful restore", function ()
     assert.equal(context.record.calls[1].opts.url, "/index.php?r=account/viewFragment/5");
 });
 
+test("notification.check blocks duplicate writes across row replacements and allows retry after rejection", async function () {
+    const {actions, record} = setup();
+    const row = () => makeElement({"action-route": "notification/check", "item-id": 5});
+    const control = row();
+    actions.notification.check(control);
+    actions.notification.check(control);
+    actions.notification.check(row());
+    assert.equal(record.calls.length, 1);
+    assert.equal(record.calls[0].opts.url, "/index.php?r=notification/check/5");
+    assert.equal(control.attr("aria-busy"), "true");
+    assert.equal(control.attr("aria-disabled"), "true");
+    record.calls[0].callback({status: 1, description: "Access denied"});
+    record.calls[0].resolve();
+    await Promise.resolve();
+    assert.deepEqual(record.errors, ["Access denied"]);
+    assert.deepEqual(record.calls.slice(1).map(call => call.opts.url), ["/index.php?r=items/notifications"]);
+    assert.deepEqual(control.attrs, {});
+    actions.notification.check(control);
+    record.calls[2].reject();
+    await Promise.resolve();
+    assert.deepEqual(control.attrs, {});
+    actions.notification.check(control);
+    assert.equal(record.calls.length, 4);
+});
+
+function setupNotificationGrid() {
+    const form = makeForm({"action-route": "notification/search", target: "#data-table-tblNotifications"});
+    form[0] = form;
+    form.id = "frmSearchNotification";
+    form.isConnected = true;
+    form.querySelectorAll = () => [{name: "search", defaultValue: ""}, {name: "start", defaultValue: "0"}];
+    form.serialize = () => "search=Audit&start=20&count=10&sk=old";
+    const table = makeElement();
+    const scroll = {scrollLeft: 35, scrollTop: 70, scrollTo(x, y) { this.restored = [x, y]; }};
+    const view = {focus(options) { document.activeElement = this; this.options = options; }};
+    const control = makeElement({"action-route": "notification/check", "item-id": 5, "action-next": "notification/index"});
+    control[0] = {dataset: {actionRoute: "notification/check", itemId: "5"}, closest: () => control[0]};
+    table[0] = {
+        isConnected: true,
+        contains: element => element === control[0],
+        querySelector(selector) {
+            if (selector === ".sp-table-scroll") return scroll;
+            if (selector.includes('data-item-id="5"') && selector.includes("notification/show")) return view;
+            return null;
+        }
+    };
+    const context = setup({elements: {"#frmSearchNotification": form, "#data-table-tblNotifications": table}});
+    globalThis.CSS = {escape: value => value};
+    document.activeElement = control[0];
+    sysPassApp.theme.ajax = {complete: preserve => assert.equal(preserve, true)};
+    sysPassApp.msg.ok = description => context.record.out.push(description);
+    return {...context, form, control, table, scroll, view};
+}
+
+test("notification.check refreshes only the submitted page, restoring scroll and focus to View", async function () {
+    const {actions, record, form, control, table, scroll, view} = setupNotificationGrid();
+    actions.notification.search(form);
+    form.serialize = () => "search=draft";
+    actions.notification.check(control);
+    record.calls[1].callback({status: 0, description: "Notification read"});
+    record.calls[1].resolve();
+    await Promise.resolve();
+    actions.notification.check(control);
+    assert.equal(record.calls.length, 4);
+    const refresh = record.calls[2];
+    assert.deepEqual(record.out, ["Notification read"]);
+    assert.equal(refresh.opts.url, "/index.php?r=notification/search");
+    assert.equal(refresh.opts.data, "search=Audit&start=20&count=10&sk=sk");
+    assert.equal(record.calls[3].opts.url, "/index.php?r=items/notifications");
+    assert.equal(record.calls[0].opts.beforeApply(), false);
+    assert.equal(refresh.opts.beforeApply(), true);
+    refresh.callback({status: 0, data: {html: "Read"}});
+    refresh.resolve();
+    await Promise.resolve();
+    assert.deepEqual(control.attrs, {});
+    assert.deepEqual(table.htmlValues, ["Read"]);
+    assert.deepEqual(scroll.restored, [35, 70]);
+    assert.equal(document.activeElement, view);
+    assert.deepEqual(view.options, {preventScroll: true});
+});
+
+test("notification.check ignores a departed grid and lets newer searches supersede its refresh", function () {
+    const {actions, record, form, control, table} = setupNotificationGrid();
+    const requests = [];
+    globalThis.$.ajax = config => {
+        requests.push(config);
+        return {always() {}};
+    };
+    sysPassApp.log = log;
+    sysPassApp.config.APP_ROOT = "";
+    sysPassApp.requests = sysPass.Requests(sysPassApp);
+    sysPassApp.theme.loading = {hide() {}};
+    actions.notification.check(control);
+    requests[0].success({status: 0, description: "Notification read"});
+    assert.equal(requests[1].data, "search=&start=0&sk=sk");
+    actions.notification.search(form);
+    const stale = {status: 0, data: {html: "Stale rows"}};
+    requests[1].success(stale);
+    requests[1].error({status: 500});
+    requests[1].complete({responseJSON: stale});
+    assert.deepEqual(record.errors, []);
+    assert.deepEqual(table.htmlValues, []);
+    requests[3].success({status: 1, description: "Search failed"});
+    assert.deepEqual(record.errors, ["Search failed"]);
+    assert.deepEqual(table.htmlValues, []);
+    actions.notification.search(form);
+    form.isConnected = false;
+    requests[4].success(stale);
+    assert.deepEqual(table.htmlValues, []);
+
+    const departed = setupNotificationGrid();
+    departed.actions.notification.check(departed.control);
+    departed.form.isConnected = false;
+    departed.record.calls[0].callback({status: 0, description: "Notification read"});
+    assert.deepEqual(departed.record.calls.slice(1).map(call => call.opts.url), ["/index.php?r=items/notifications"]);
+});
+
+function setupNotificationPolls() {
+    const badges = ["header", "drawer"].map(name => makeElement({"color-class": name + "-warning"}));
+    const context = setup({elements: {".notifications-badge": makeCollection(badges)}});
+    const requests = [];
+    globalThis.$.ajax = config => requests.push(config);
+    sysPassApp.log = log;
+    sysPassApp.requests = sysPass.Requests(sysPassApp);
+    const poll = () => {
+        context.actions.notification.getActive();
+        return requests.at(-1);
+    };
+    return {...context, badges, poll};
+}
+
+const pendingNotice = {
+    count: 1, message_has: "pending", notifications: ["notice"], hash: "abc"
+};
+const emptyNotices = {count: 0, message: "empty"};
+
+test("notification.getActive applies only the latest poll in either arrival order", function () {
+    for (const newestFirst of [true, false]) {
+        for (const pending of [false, true]) {
+            const {poll, badges, tooltip, record} = setupNotificationPolls();
+            const older = poll();
+            const newer = poll();
+            const stale = () => older.success({status: "OK", data: pending ? emptyNotices : pendingNotice});
+            const current = () => newer.success({status: "OK", data: pending ? pendingNotice : emptyNotices});
+            for (const deliver of newestFirst ? [current, stale] : [stale, current]) {
+                deliver();
+            }
+            for (const badge of badges) {
+                assert.equal(badge.attrs["data-badge"], pending ? 1 : 0);
+                assert.deepEqual(badge.classesAdded, pending ? [badge.data("color-class")] : []);
+                assert.deepEqual(badge.classesRemoved, pending ? [] : [badge.data("color-class")]);
+            }
+            assert.equal(tooltip.textContent, pending ? "pending" : "empty");
+            assert.deepEqual(tooltip.htmlValues, []);
+            assert.deepEqual(record.notifications, pending ? [["pending", "notice", "abc"]] : []);
+            assert.deepEqual(record.out, []);
+        }
+    }
+});
+
+test("notification.getActive ignores stale errors and allows retry after a current failure", function () {
+    for (const transport of [false, true]) {
+        const {poll, badges, tooltip, record} = setupNotificationPolls();
+        const fail = request => transport
+            ? request.error({status: 503, responseJSON: {description: "offline"}}, "error")
+            : request.success({status: "ERROR", description: "failed", data: null});
+        const staleFailure = poll();
+        poll().success({status: "OK", data: emptyNotices});
+        fail(staleFailure);
+        assert.deepEqual(record.out, []);
+        assert.deepEqual(record.errors, []);
+
+        const staleSuccess = poll();
+        fail(poll());
+        staleSuccess.success({status: "OK", data: pendingNotice});
+        assert.deepEqual(record.out, transport ? [] : [{status: 1, description: "failed", data: null}]);
+        assert.deepEqual(record.errors, transport ? ["offline"] : []);
+        assert.deepEqual(record.notifications, []);
+        assert.equal(tooltip.textContent, "empty");
+        assert.deepEqual(tooltip.htmlValues, []);
+        for (const badge of badges) {
+            assert.equal(badge.attrs["data-badge"], 0);
+            assert.deepEqual(badge.classesAdded, []);
+        }
+
+        poll().success({status: "OK", data: pendingNotice});
+        assert.deepEqual(record.notifications, [["pending", "notice", "abc"]]);
+        assert.equal(tooltip.textContent, "pending");
+        for (const badge of badges) {
+            assert.equal(badge.attrs["data-badge"], 1);
+            assert.deepEqual(badge.classesAdded, [badge.data("color-class")]);
+        }
+    }
+});
+
+test("notification.getActive still honors session expiry from a superseded poll", function () {
+    for (const transport of [false, true]) {
+        const {poll, record} = setupNotificationPolls();
+        const logouts = [];
+        sysPassApp.actions = {main: {logout: expired => logouts.push(expired)}};
+        const older = poll();
+        const newer = poll();
+        if (transport) {
+            older.error({status: 401, responseJSON: {status: 10}}, "error");
+        } else {
+            older.success({status: 10});
+        }
+        newer.success({status: "OK", data: pendingNotice});
+        assert.deepEqual(logouts, [true]);
+        assert.deepEqual(record.notifications, []);
+        assert.deepEqual(record.errors, []);
+        assert.deepEqual(record.out, []);
+    }
+});
+
 test("notification.getActive reports an error envelope with null data once", function () {
     const context = setup();
 
@@ -1640,6 +1857,35 @@ test("main.getNotices renders notice badge with semantic warning class", functio
     assert.doesNotMatch(badge.className, /mdl-color-text--amber-200/);
 });
 
+test("notification.save ignores repeat submissions until the request settles and permits retry", async function () {
+    for (const route of ["notification/saveCreate", "notification/saveEdit/42"]) {
+        const disabled = makeElement();
+        disabled.attr("disabled", "disabled");
+        const {actions, record} = setup({elements: {'button[form="frmNotices"]': disabled}});
+        const form = makeForm({route});
+        const save = $('button[form="frmNotices"]:enabled');
+
+        actions.notification.save(form);
+        actions.notification.save(form);
+        assert.equal(record.calls.length, 1);
+        record.calls[0].callback({status: 1, description: "A target is needed"});
+        record.calls[0].resolve();
+        await Promise.resolve();
+        assert.equal(disabled.attr("disabled"), "disabled");
+        assert.equal(save.attr("disabled"), undefined);
+
+        actions.notification.save(form);
+        assert.equal(record.calls.length, 2);
+        assert.equal(save.attr("disabled"), "disabled");
+        record.calls[1].reject(new Error("Transport failed"));
+        await Promise.resolve();
+        assert.equal(save.attr("disabled"), undefined);
+
+        actions.notification.save(form);
+        assert.equal(record.calls.length, 3);
+    }
+});
+
 test("notification.save closes popup, refreshes list, and reloads badge after list resolves on status 0", async function () {
     for (const route of ["notification/saveCreate", "notification/saveEdit/42"]) {
         const context = setup();
@@ -1717,121 +1963,107 @@ test("notification.save keeps popup open and skips list/badge reload on ERROR an
     }
 });
 
-test("notification.delete dispatches single delete on confirm and reloads list then badge on OK, ERROR and WARNING", async function () {
-    for (const outcome of [
-        {status: 0, description: "Notification deleted"},
-        {status: 1, description: "Delete error"},
-        {status: 2, description: "Delete warning"}
-    ]) {
-        const context = setup();
-        const control = makeElement({
-            "action-route": "notification/delete",
-            "action-next": "notification/index",
-            "item-id": 42
-        });
-
-        context.actions.notification.delete(control);
-        assert.equal(context.record.dialogs.length, 1);
-        assert.equal(context.record.calls.length, 0);
-
-        context.record.dialogs[0].positive.onClick({preventDefault: function () {}});
-        assert.equal(context.record.calls.length, 1);
-        assert.equal(context.record.calls[0].opts.method, "get");
-        assert.equal(context.record.calls[0].opts.url, "/index.php?r=notification/delete/42");
-        assert.deepEqual(context.record.calls[0].opts.data, {items: []});
-
-        context.record.calls[0].callback({
-            status: outcome.status,
-            description: outcome.description,
-            data: null
-        });
-        assert.equal(context.record.out.length, 1);
-        assert.equal(context.record.out[0].status, outcome.status);
-        assert.equal(context.record.out[0].description, outcome.description);
-        assert.equal(context.record.calls.length, 2);
-        assert.equal(context.record.calls[1].opts.method, "get");
-        assert.equal(context.record.calls[1].opts.type, "html");
-        assert.equal(context.record.calls[1].opts.url, "/index.php?r=notification/index");
-
+test("notification removal confirms scope, sends one POST and refreshes the last submitted grid and badge", async function () {
+    for (const action of ["dismiss", "delete"]) {
+        const {actions, record, form, control, table} = setupNotificationGrid();
+        const label = action === "dismiss" ? "Dismiss for me" : "Remove for everyone";
+        control.dataMap["action-route"] = "notification/" + action;
+        control.dataMap.confirm = label + "?";
+        control.attr("aria-label", label);
+        actions.notification.search(form);
+        form.serialize = () => "search=draft";
+        actions.notification[action](control);
+        const dialog = record.dialogs[0];
+        assert.equal(dialog.confirmation, true);
+        assert.equal(dialog.positive.title, label);
+        assert.equal(dialog.text, label + "?");
+        assert.equal(record.calls.length, 1);
+        dialog.positive.onClick();
+        actions.notification[action](makeElement(control.dataMap));
+        assert.equal(record.dialogs.length, 1);
+        const write = record.calls[1];
+        assert.equal(write.opts.url, "/index.php?r=notification/" + action + "/5");
+        assert.equal(write.opts.method, "post");
+        assert.deepEqual(write.opts.data, {items: [], sk: "sk", isAjax: 1});
+        write.callback({status: 0, description: "Done", data: {succeeded: 1, failed: 0, ids: [5]}});
+        write.resolve();
         await Promise.resolve();
-        assert.equal(context.record.calls.length, 2);
-
-        context.record.calls[1].resolve();
+        assert.equal(control.attr("aria-busy"), "true");
+        assert.deepEqual(record.out, ["Done"]);
+        assert.equal(record.calls[2].opts.data, "search=Audit&start=20&count=10&sk=sk");
+        assert.equal(record.calls[3].opts.url, "/index.php?r=items/notifications");
+        form.elements = {start: {}};
+        document.activeElement = null;
+        record.calls[2].callback({status: 0, data: {html: "remaining", start: 10}});
+        record.calls[2].resolve();
         await Promise.resolve();
-        assert.equal(context.record.calls.length, 3);
-        assert.equal(context.record.calls[2].opts.url, "/index.php?r=items/notifications");
+        assert.deepEqual(table.htmlValues, ["remaining"]);
+        assert.equal(form.elements.start.value, 10);
+        assert.equal(control.attr("aria-busy"), undefined);
     }
 });
 
-test("notification.delete builds bulk delete route without trailing item id and sends items[]", function () {
-    const selectedRows = [
-        makeElement({"item-id": 11}),
-        makeElement({"item-id": 22})
-    ];
-    const gridTable = makeElement();
-    gridTable.find = function (selector) {
-        if (selector === ".is-selected") {
-            return makeCollection(selectedRows);
-        }
-        return this;
-    };
-
-    const context = setup({
-        elements: {"#data-table-tblNotifications": gridTable}
-    });
-    const control = makeElement({
-        "action-route": "notification/delete",
-        "action-next": "notification/index",
-        "selection": "#data-table-tblNotifications"
-    });
-
-    context.actions.notification.delete(control);
-    assert.equal(context.record.dialogs.length, 1);
-
-    context.record.dialogs[0].positive.onClick({preventDefault: function () {}});
-    assert.equal(context.record.calls.length, 1);
-    assert.equal(context.record.calls[0].opts.method, "get");
-    assert.equal(context.record.calls[0].opts.url, "/index.php?r=notification/delete");
-    assert.deepEqual(context.record.calls[0].opts.data, {items: [11, 22]});
+test("notification removal submits selected IDs and reports partial success without a success toast", function () {
+    for (const [action, description, message] of [
+        ["dismiss", "%1$d of %2$d", "1 of 2"],
+        ["delete", "%2$d 件中 %1$d 件の通知を処理しました。", "2 件中 1 件の通知を処理しました。"]
+    ]) {
+        const {actions, table, record} = setupNotificationGrid();
+        table.find = () => makeCollection([11, 22].map(id => makeElement({"item-id": id})));
+        const control = makeElement({
+            "action-route": "notification/" + action, selection: "#data-table-tblNotifications"
+        });
+        control.attr("title", "Selected");
+        sysPassApp.msg.warn = (message, options) => record.warnings = {message, options};
+        actions.notification[action](control);
+        assert.equal(record.dialogs[0].positive.title, "Selected");
+        record.dialogs[0].positive.onClick();
+        const write = record.calls[0];
+        assert.equal(write.opts.method, "post");
+        assert.equal(write.opts.url, "/index.php?r=notification/" + action);
+        assert.deepEqual(write.opts.data.items, [11, 22]);
+        write.callback({status: 2, description, data: {succeeded: 1, failed: 1, ids: [11]}});
+        assert.deepEqual(record.warnings, {message, options: {escapeHtml: true}});
+        assert.deepEqual(record.out, []);
+        assert.deepEqual(record.calls.slice(1).map(call => call.opts.url),
+            ["/index.php?r=notification/search", "/index.php?r=items/notifications"]);
+    }
 });
 
-test("notification.delete aborts without dialog or request when bulk selection is empty", function () {
-    const gridTable = makeElement();
-    gridTable.find = function (selector) {
-        if (selector === ".is-selected") {
-            return makeCollection([]);
+test("notification removal keeps rows on rejection or malformed success and releases the pending guard", async function () {
+    for (const response of [
+        null, {status: 1, description: "Denied"},
+        {status: 0, description: "Done", data: {succeeded: 1, failed: 0, ids: [99]}}
+    ]) {
+        const {actions, record, control} = setupNotificationGrid();
+        control.dataMap["action-route"] = "notification/dismiss";
+        actions.notification.dismiss(control);
+        record.dialogs[0].positive.onClick();
+        if (response) {
+            record.calls[0].callback(response);
+            record.calls[0].resolve();
+            assert.deepEqual(record.errors, [response.status === 1 ? "Denied" : "There was an error"]);
+        } else {
+            record.calls[0].reject();
         }
-        return this;
-    };
-
-    const context = setup({
-        elements: {"#data-table-tblNotifications": gridTable}
-    });
-    const control = makeElement({
-        "action-route": "notification/delete",
-        "action-next": "notification/index",
-        "selection": "#data-table-tblNotifications"
-    });
-
-    context.actions.notification.delete(control);
-    assert.equal(context.record.dialogs.length, 0);
-    assert.equal(context.record.calls.length, 0);
+        await Promise.resolve();
+        assert.deepEqual(record.out, []);
+        assert.ok(!record.calls.some(call => call.opts.url.includes("notification/search")));
+        actions.notification.dismiss(control);
+        assert.equal(record.dialogs.length, 2);
+    }
 });
 
-test("notification.delete cancel reports cancellation without dispatching a request", function () {
-    const context = setup();
-    const control = makeElement({
-        "action-route": "notification/delete",
-        "action-next": "notification/index",
-        "item-id": 42
-    });
-
-    context.actions.notification.delete(control);
-    assert.equal(context.record.dialogs.length, 1);
-    context.record.dialogs[0].negative.onClick({preventDefault: function () {}});
-
-    assert.equal(context.record.calls.length, 0);
-    assert.deepEqual(context.record.errors, ["Cancel"]);
+test("notification removal skips empty selections and cancellation is silent", function () {
+    const {actions, record, table, control} = setupNotificationGrid();
+    table.find = () => makeCollection([]);
+    actions.notification.dismiss(makeElement({selection: "#data-table-tblNotifications"}));
+    assert.equal(record.dialogs.length, 0);
+    actions.notification.delete(control);
+    assert.equal(record.dialogs[0].negative.title, "Cancel");
+    assert.equal(record.dialogs[0].negative.onClick, undefined);
+    assert.deepEqual(record.calls, []);
+    assert.deepEqual(record.errors, []);
 });
 
 test("user.savePassword dispatches POST, displays status via msg.out, and closes popup on status 0", function () {

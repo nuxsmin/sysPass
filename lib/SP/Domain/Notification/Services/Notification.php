@@ -27,8 +27,9 @@ declare(strict_types=1);
 namespace SP\Domain\Notification\Services;
 
 use SP\Domain\Common\Services\Service;
-use SP\Domain\Common\Services\ServiceException;
 use SP\Domain\Config\Ports\ConfigFileService;
+use SP\Domain\Core\Acl\AclActionsInterface;
+use SP\Domain\Core\Acl\AclInterface;
 use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Dtos\ItemSearchDto;
 use SP\Domain\Core\Events\EventDispatcherInterface;
@@ -54,7 +55,8 @@ final class Notification extends Service implements NotificationService
         ConfigFileService $config,
         EventDispatcherInterface $eventDispatcher,
         Context $context,
-        private readonly NotificationRepository $notificationRepository
+        private readonly NotificationRepository $notificationRepository,
+        private readonly AclInterface $acl
     ) {
         parent::__construct($config, $eventDispatcher, $context);
     }
@@ -67,7 +69,16 @@ final class Notification extends Service implements NotificationService
      */
     public function create(NotificationModel $notification): int
     {
-        return $this->notificationRepository->create($notification)->getLastId();
+        if (!$notification->isChecked()) {
+            return $this->notificationRepository->create($notification)->getLastId();
+        }
+
+        return $this->notificationRepository->transactionAware(function () use ($notification): int {
+            $id = $this->notificationRepository->create($notification)->getLastId();
+            $this->setCheckedById($id);
+
+            return $id;
+        }, $this);
     }
 
     /**
@@ -78,7 +89,16 @@ final class Notification extends Service implements NotificationService
      */
     public function update(NotificationModel $notification): int
     {
-        return $this->notificationRepository->update($notification);
+        if (!$notification->isChecked()) {
+            return $this->notificationRepository->update($notification);
+        }
+
+        return $this->notificationRepository->transactionAware(function () use ($notification): int {
+            $affected = $this->notificationRepository->update($notification);
+            $this->setCheckedById((int)$notification->getId());
+
+            return $affected;
+        }, $this);
     }
 
     /**
@@ -95,76 +115,20 @@ final class Notification extends Service implements NotificationService
             ->getDataAsArray(NotificationModel::class);
     }
 
-    /**
-     * Deletes an item preserving the sticky ones
-     *
-     * @throws ConstraintException
-     * @throws QueryException
-     * @throws NoSuchItemException
-     */
-    public function delete(int $id): NotificationService
+    public function dismiss(int $id): bool
     {
-        if ($this->notificationRepository->delete($id)->getAffectedNumRows() === 0) {
-            throw NoSuchItemException::info(__u('Notification not found'));
-        }
-
-        return $this;
+        return $this->context->getUserData()->id > 0
+            && $this->acl->checkUserAccess(AclActionsInterface::NOTIFICATION_DISMISS)
+            && $this->notificationRepository->dismiss($id);
     }
 
-    /**
-     * Deletes an item
-     *
-     * @throws ConstraintException
-     * @throws QueryException
-     * @throws NoSuchItemException
-     */
-    public function deleteAdmin(int $id): NotificationService
+    public function remove(int $id): bool
     {
-        if ($this->notificationRepository->deleteAdmin($id)->getAffectedNumRows() === 0) {
-            throw NoSuchItemException::info(__u('Notification not found'));
-        }
+        $actor = $this->context->getUserData();
 
-        return $this;
-    }
-
-    /**
-     * Deletes an item
-     *
-     * @param int[] $ids
-     *
-     * @throws ConstraintException
-     * @throws QueryException
-     * @throws ServiceException
-     */
-    public function deleteAdminBatch(array $ids): int
-    {
-        $count = $this->notificationRepository->deleteAdminBatch($ids)->getAffectedNumRows();
-
-        if ($count !== count($ids)) {
-            throw ServiceException::warning(__u('Error while deleting the notifications'));
-        }
-
-        return $count;
-    }
-
-    /**
-     * Deletes all the items for given ids
-     *
-     * @param int[] $ids
-     *
-     * @throws ConstraintException
-     * @throws QueryException
-     * @throws ServiceException
-     */
-    public function deleteByIdBatch(array $ids): int
-    {
-        $count = $this->notificationRepository->deleteByIdBatch($ids)->getAffectedNumRows();
-
-        if ($count !== count($ids)) {
-            throw ServiceException::warning(__u('Error while deleting the notifications'));
-        }
-
-        return $count;
+        return $actor->id > 0 && $actor->isAdminApp
+            && $this->acl->checkUserAccess(AclActionsInterface::NOTIFICATION_DELETE)
+            && $this->notificationRepository->remove($id);
     }
 
     /**

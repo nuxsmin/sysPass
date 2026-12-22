@@ -33,7 +33,7 @@ use SP\Domain\Common\Dtos\Command;
  */
 final readonly class DeleteNotificationCommand implements Command
 {
-    public function __construct(public int $id, public bool $admin)
+    public function __construct(public int $id)
     {
     }
 }

@@ -179,6 +179,9 @@ final class SchemaContractTest extends DatabaseRepositoryTestCase
      * @var string[]
      */
     private const REPOSITORY_ONLY_TABLES = [
+        'NotificationRead',
+        'NotificationDismissal',
+        'NotificationRemoval',
         'AccountToFavorite',
         'AccountToTag',
         'TotpEnrollment',
@@ -289,6 +292,9 @@ final class SchemaContractTest extends DatabaseRepositoryTestCase
         'SP\Domain\User\Models\UserProfile' => 'insertUserProfile',
         'SP\Domain\User\Models\UserToUserGroup' => 'insertUserToUserGroup',
         'AccountToFavorite' => 'insertAccountToFavorite',
+        'NotificationDismissal' => 'insertNotificationDismissal',
+        'NotificationRemoval' => 'insertNotificationRemoval',
+        'NotificationRead' => 'insertNotificationRead',
         'AccountToTag' => 'insertAccountToTag',
     ];
 
@@ -1017,6 +1023,24 @@ final class SchemaContractTest extends DatabaseRepositoryTestCase
                 'data' => null,
             ])
         );
+    }
+
+    private function insertNotificationDismissal(): void
+    {
+        $this->context->setUserData(new \SP\Domain\User\Dtos\UserDto(id: 2));
+        $this->repository(NotificationRepository::class)->dismiss(1);
+    }
+
+    private function insertNotificationRemoval(): void
+    {
+        $this->context->setUserData(new \SP\Domain\User\Dtos\UserDto(id: 2, isAdminApp: true));
+        $this->repository(NotificationRepository::class)->remove(2);
+    }
+
+    private function insertNotificationRead(): void
+    {
+        $this->context->setUserData(new \SP\Domain\User\Dtos\UserDto(id: 2));
+        $this->repository(NotificationRepository::class)->setCheckedById(1);
     }
 
     private function insertNotification(): void

@@ -89,15 +89,12 @@ TESTS_UI_ENABLED=true SP_UI_TIER=B SP_UI_MANUAL_CHECKS=1 \
   SP_UI_SPECS=configurationInformation.manual.spec.ts ./scripts/ui-smoke.sh
 ```
 
-The checks cover authenticated tab switching, keyboard access to disclosures,
-the Chromium accessibility tree, log download, Back, and navigation after
-successful and failed downloads. The fault cases use only the run-owned log
-and the fixture's absent configuration backup.
-Set `SP_UI_INFORMATION_BACKUP=1` to replace the missing-file and failure
-scenario with a successful download of a minimal synthetic JSON backup.
-For local captures, set `SP_UI_INFORMATION_SCREENSHOTS` to a directory for
-the PNG files and enable the synthetic backup. This captures the authenticated
-shell and applies the reference dark palette for a separate preview.
+The checks cover authenticated tab switching, keyboard access to Language
+help, the Chromium accessibility tree, absence of diagnostic disclosures
+and download links, and Back. Set `SP_UI_INFORMATION_BACKUP=1` to check
+the same behavior with a synthetic backup present. For local captures,
+set `SP_UI_INFORMATION_SCREENSHOTS` to a directory for light and dark
+desktop and narrow PNG files.
 
 Run the Import Accounts regression on a fresh synthetic instance:
 

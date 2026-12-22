@@ -301,7 +301,7 @@ test('configuration contextual help popovers preserve layout geometry, accessibi
       }
     }
 
-    // 5. Important inline security descriptions and Information diagnostic disclosures remain visible/functional
+    // 5. Check security guidance and the limited Information panel
     await tabLinks.nth(4).click();
     await expect(config.locator('#config-encryption .sp-cfg-notice, #config-encryption .sp-cfg-section__intro').first()).toBeVisible();
 
@@ -328,10 +328,7 @@ test('configuration contextual help popovers preserve layout geometry, accessibi
     await expect(config.locator('#config-import-workflow .sp-cfg-section__intro')).toContainText('created automatically');
 
     await tabLinks.nth(7).click();
-    const infoDbSummary = config.locator('#info-db-statistics > summary');
-    await infoDbSummary.click();
-    await expect(config.locator('#info-db-statistics')).toHaveAttribute('open', '');
-    await infoDbSummary.click();
+    await expect(config.locator('.sp-config-info details, .sp-config-info a')).toHaveCount(0);
 
     // 6. Tab switch dismisses open popover automatically
     await config.locator('button[aria-controls="info-locale-help"]').click();

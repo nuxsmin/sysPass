@@ -92,6 +92,7 @@ final readonly class GridViewModel
             'class' => (string)$action->getIcon()->getClass(),
             'click' => (string)$action->getOnClick(),
             'selection' => $action->isSelection(),
+            'confirm' => $data['confirm'] ?? null,
             'route' => (string)($data['action-route'] ?? ''),
             'form' => $data['action-form'] ?? null,
             'next' => $data['action-next'] ?? null,

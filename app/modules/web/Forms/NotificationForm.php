@@ -26,6 +26,7 @@ namespace SP\Modules\Web\Forms;
 
 use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Exceptions\ValidationException;
+use SP\Domain\Http\Method;
 use SP\Domain\Notification\Models\Notification;
 
 use function SP\__u;
@@ -72,7 +73,15 @@ final class NotificationForm extends FormBase implements FormInterface
      */
     protected function analyzeRequestData(): void
     {
-        $userId = $this->request->analyzeInt('notification_user');
+        // A malformed selection must never silently turn a targeted notice into a broadcast.
+        $request = $this->request->getRequest();
+        $params = $this->request->getMethod() === Method::POST ? $request->paramsPost() : $request->paramsGet();
+        $selection = $params->get('notification_user');
+        $noUser = in_array($selection, [null, '', '0', 0], true);
+        $userId = $noUser ? null : filter_var($selection, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($userId === false || (!$noUser && !is_string($selection) && !is_int($selection))) {
+            throw new ValidationException(__u('A target  is needed'));
+        }
 
         $properties = [
             'id' => $this->itemId,
@@ -80,10 +89,11 @@ final class NotificationForm extends FormBase implements FormInterface
             'component' => $this->request->analyzeString('notification_component'),
             'description' => $this->request->analyzeString('notification_description'),
             'userId' => $userId,
-            'checked' => $this->request->analyzeBool('notification_checkout', false),
+            'checked' => ($noUser || $userId === $this->context->getUserData()->id)
+                && $this->request->analyzeBool('notification_checkout', false),
         ];
 
-        if ($userId === 0 && $this->context->getUserData()->isAdminApp) {
+        if ($noUser && $this->context->getUserData()->isAdminApp) {
             $properties['onlyAdmin'] = $this->request->analyzeBool('notification_onlyadmin', false);
             $properties['sticky'] = $this->request->analyzeBool('notification_sticky', false);
         }

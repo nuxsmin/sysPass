@@ -33,12 +33,16 @@ use PHPUnit\Framework\TestCase;
 use SP\Core\Messages\EventMessageFormatter;
 use SP\Domain\Core\Dtos\ItemSearchDto;
 use SP\Domain\Database\Dtos\QueryResult;
+use SP\Domain\Core\Exceptions\QueryException;
+use SP\Domain\Notification\Exceptions\NotificationException;
 use SP\Domain\Notification\Models\Notification;
 use SP\Domain\Notification\Ports\NotificationService;
 use SP\Domain\Notification\UseCases\CheckNotificationUseCase;
 use SP\Domain\Notification\UseCases\CreateNotificationUseCase;
 use SP\Domain\Notification\UseCases\DeleteNotificationUseCase;
 use SP\Domain\Notification\UseCases\DeleteNotificationsUseCase;
+use SP\Domain\Notification\UseCases\DismissNotificationsUseCase;
+use SP\Domain\Notification\UseCases\Dtos\DismissNotificationsCommand;
 use SP\Domain\Notification\UseCases\Dtos\CheckNotificationCommand;
 use SP\Domain\Notification\UseCases\Dtos\CreateNotificationCommand;
 use SP\Domain\Notification\UseCases\Dtos\DeleteNotificationCommand;
@@ -94,29 +98,81 @@ final class NotificationUseCasesTest extends TestCase
     }
 
     #[Test]
-    public function deleteAsAdminUsesTheAdminDeletion(): void
+    public function globalRemovalAuditsOnlyTheSuccessfulItem(): void
     {
-        $this->service->expects($this->once())->method('deleteAdmin');
-        $this->service->expects($this->never())->method('delete');
+        $this->service->expects($this->once())->method('remove')->with(9)->willReturn(true);
 
         $result = (new DeleteNotificationUseCase($this->service, $this->eventEmitter))
-            ->execute(new DeleteNotificationCommand(9, true));
+            ->execute(new DeleteNotificationCommand(9));
 
         self::assertSame(9, $result->id);
         self::assertEvent('delete.notification', "Notification deleted\nNotification: 9");
     }
 
     #[Test]
-    public function deleteBatchAsUserUsesTheUserDeletion(): void
+    public function globalRemovalUsesStableErrorsWithoutExposingStorageFailures(): void
     {
-        $this->service->expects($this->once())->method('deleteByIdBatch');
-        $this->service->expects($this->never())->method('deleteAdminBatch');
+        $this->service->method('remove')->willReturnCallback(static function (int $id): bool {
+            if ($id === 2) {
+                throw QueryException::error('Storage details');
+            }
+
+            return false;
+        });
+        $useCase = new DeleteNotificationUseCase($this->service, $this->eventEmitter);
+        foreach ([
+            1 => [72001, 'Notification not found'],
+            2 => [72002, 'Error while deleting the notification'],
+        ] as $id => [$code, $key]) {
+            try {
+                $useCase->execute(new DeleteNotificationCommand($id));
+                self::fail('Removal should have failed');
+            } catch (NotificationException $error) {
+                self::assertSame($code, $error->getCode());
+                self::assertSame($key, $error->getMessage());
+                self::assertNull($this->eventEmitter->getLastEvent());
+            }
+        }
+    }
+
+    #[Test]
+    public function batchRemovalAuditsOnlySuccessfulItemsOnce(): void
+    {
+        $this->service->expects(self::exactly(3))->method('remove')->willReturn(true, false, true);
 
         $result = (new DeleteNotificationsUseCase($this->service, $this->eventEmitter))
-            ->execute(new DeleteNotificationsCommand([1, 2], false));
+            ->execute(new DeleteNotificationsCommand([1, 2, 1, 3]));
 
-        self::assertSame([1, 2], $result->ids);
-        self::assertEvent('delete.notification.selection', 'Notifications deleted');
+        self::assertSame([1, 3], $result->ids);
+        self::assertEvent('delete.notification.selection', "Notifications deleted\nNotification: 1, 3");
+    }
+
+    #[Test]
+    public function dismissalPreservesSuccessfulItemsAcrossWriteFailure(): void
+    {
+        $this->service->expects(self::exactly(3))->method('dismiss')->willReturnCallback(static function (int $id) {
+            if ($id === 2) {
+                throw \SP\Domain\Core\Exceptions\QueryException::error('Write failed');
+            }
+
+            return true;
+        });
+        $this->service->expects(self::never())->method('remove');
+        $result = (new DismissNotificationsUseCase($this->service, $this->eventEmitter))
+            ->execute(new DismissNotificationsCommand([1, 2, 1, 3]));
+
+        self::assertSame([1, 3], $result->ids);
+        self::assertEvent('dismiss.notification.selection', "Notifications dismissed\nNotification: 1, 3");
+    }
+
+    #[Test]
+    public function noChangesEmitNoSuccessEvent(): void
+    {
+        $result = (new DismissNotificationsUseCase($this->service, $this->eventEmitter))
+            ->execute(new DismissNotificationsCommand([8]));
+
+        self::assertSame([], $result->ids);
+        self::assertNull($this->eventEmitter->getLastEvent());
     }
 
     #[Test]
@@ -146,13 +202,45 @@ final class NotificationUseCasesTest extends TestCase
     #[Test]
     public function searchReturnsTheNotifications(): void
     {
-        $this->service->method('search')->willReturn(QueryResult::withTotalNumRows([], 6));
+        $this->service->expects(self::once())->method('search')->willReturn(QueryResult::withTotalNumRows([], 6));
 
         $result = (new SearchNotificationsUseCase($this->service))
             ->execute(new SearchNotificationsCommand(new ItemSearchDto()));
 
         self::assertSame([], $result->notifications);
         self::assertSame(6, $result->total);
+        self::assertSame(0, $result->start);
+    }
+
+    #[Test]
+    public function searchResetsTheOffsetWhenNoNotificationsRemain(): void
+    {
+        $this->service->expects(self::once())->method('search')->willReturn(QueryResult::withTotalNumRows([], 0));
+
+        $result = (new SearchNotificationsUseCase($this->service))
+            ->execute(new SearchNotificationsCommand(new ItemSearchDto('Review', 4, 2)));
+
+        self::assertSame([], $result->notifications);
+        self::assertSame(0, $result->start);
+    }
+
+    #[Test]
+    public function searchReturnsTheLastRemainingPageAndEffectiveOffset(): void
+    {
+        $notice = NotificationDataGenerator::factory()->buildNotification();
+        $this->service->expects(self::exactly(2))->method('search')
+            ->willReturnCallback(static function (ItemSearchDto $search) use ($notice): QueryResult {
+                self::assertSame('Review', $search->getSeachString());
+                self::assertSame(2, $search->getLimitCount());
+                return QueryResult::withTotalNumRows($search->getLimitStart() === 2 ? [$notice] : [], 3);
+            });
+
+        $result = (new SearchNotificationsUseCase($this->service))
+            ->execute(new SearchNotificationsCommand(new ItemSearchDto('Review', 4, 2)));
+
+        self::assertCount(1, $result->notifications);
+        self::assertSame(2, $result->start);
+        self::assertSame(3, $result->total);
     }
 
     private function assertEvent(string $name, string $text): void

@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Generators;
 
+use SP\Domain\Common\Adapters\Serde;
 use SP\Domain\User\Models\ProfileData;
 use SP\Domain\User\Models\UserProfile;
 
@@ -33,6 +34,11 @@ use SP\Domain\User\Models\UserProfile;
  */
 final class UserProfileDataGenerator extends DataGenerator
 {
+    public static function buildNamedProfile(string $name, ProfileData $profile): UserProfile
+    {
+        return new UserProfile(['name' => $name, 'profile' => Serde::serialize($profile)]);
+    }
+
     public function buildUserProfileData(): UserProfile
     {
         return new UserProfile($this->getUserProfileProperties());

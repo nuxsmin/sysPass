@@ -13,8 +13,6 @@ final readonly class BackupViewModel
         public bool $pharIsAvailable,
         public bool $hasBackup,
         public string $lastBackupTime,
-        public ?string $downloadBackupDb,
-        public ?string $downloadBackupApp,
         public bool $hasExport,
         public string $lastExportTime,
         public ?string $downloadExport,

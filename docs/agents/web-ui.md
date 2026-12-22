@@ -137,8 +137,10 @@ asynchronous replacement.
 
 Use the MDL underline for the code field in the TOTP sign-in challenge, recovery
 code sign-in, and inline and required enrollment. Keep labels visible and the
-shared sign-in field suitable for authenticator and recovery codes. The
-standalone enrollment form renders and accepts native input without JavaScript.
+shared sign-in field suitable for authenticator and recovery codes. Keep
+the pending sign-in challenge script-free, including any additional unlock
+fields. Pending sessions can load stylesheets but cannot load application
+scripts. The standalone enrollment form renders and accepts native input without JavaScript.
 
 On Account Details, the Linked Accounts row actions use named buttons for
 **Edit Account** and **Account Details**. In the dedicated account password
@@ -474,6 +476,39 @@ Event Log descriptions display stored text literally on initial load and
 after a search. Preserve demo masking and line breaks for separators, SQL
 layout and long lines. The presenter formats plain text. The [table template](../../app/modules/web/themes/material-blue/views/grid/table.latte) inserts line breaks between escaped lines.
 
+The Web notification form applies `Filter::getString()` to Type, Component
+and Description on each save. Undo exactly one layer for display and editing.
+A user who types `&lt;` must still see those four characters after each edit.
+Use [NotificationMetadata](../../app/modules/web/Presenters/Helpers/NotificationMetadata.php)
+for Type and Component in the grid and dialog, and for Component in polling.
+It preserves raw labels that the form could not produce. There is no source
+marker, so a legacy label identical to encoded Web text follows the Web rule.
+Truncate grid values as text before escaping them for HTML.
+
+Use [NotificationDescription](../../app/modules/web/Presenters/Helpers/NotificationDescription.php)
+for Description.
+Grid and polling summaries strip raw markup stored by the event formatter.
+Saving an event through this form stores its visible source as Web text,
+so those tags can appear literally in subsequent summaries. Escape all
+three full values in the dialog. The browser notification body uses plain text.
+
+In **Notifications**, **Dismiss for me** hides a read or unread notice for
+the current recipient and removes it from their unread count. Sticky notices
+show **Cannot be dismissed** regardless of audience. **Remove for everyone** requires an application
+administrator with notification deletion access and applies to all recipients.
+Both actions keep history. Use the same scope in the row and selection menu,
+confirmation text and confirmation button. Cancel and Escape close silently.
+The server checks each selected ID. Show a warning for partial success, refresh
+the badge and refresh the results in place with the last submitted filter.
+If the page disappears, show the last remaining page. Keep rows in place on
+rejection and release pending controls when requests settle.
+
+When notification polls overlap, only the most recently started poll may
+update the header and drawer badges, change their tooltips, send a browser
+notification or report an error. If it fails, keep the last confirmed state
+until a fresh poll succeeds. Session expiry still takes precedence on every
+response.
+
 In the account history management grid, **Restore** opens the shared
 confirmation dialog for the selected revision. **Cancel** closes the dialog
 and leaves the live account unchanged. A successful Restore refreshes the
@@ -531,17 +566,16 @@ Accounts and Wiki share the
 **Accounts** tab as two sibling forms (`#frmAccounts` and `#frmWiki`) with
 independent save boundaries and ACL gates.
 
-Configuration → Information uses the shared configuration tab width, definition
-lists for diagnostic rows, native `<details>` disclosures for database statistics,
-PHP extensions, and OPcache, and the shared anchored contextual help popover for
-Language and Encrypted Session explanations. The diagnostic disclosures start
-collapsed. Keep PDO server statistics as text because the driver supplies one
-formatted string. Both Information download links use the theme's Material
-download icon and retain the existing visibility gate, which requires a readable
-log, application administrator privileges and a non-demo instance.
+Configuration → Information requires General access. The panel shows the
+public sysPass release and Language with its contextual help. Keep infrastructure
+and security diagnostics out of the response, including hidden markup.
+The application log and configuration JSON download routes deny all signed-in
+users, including administrators and demo users. The separate Backup tab
+continues to require its own permission. Application and database backups stay
+on the server. Their download routes also deny all users. Keep Create backup,
+the backup timestamp and the separate XML export workflow available.
 
-**PHP script owner** identifies the owner reported by PHP. Show **Unavailable**
-for an empty lookup and keep the demo mask. In Configuration → Encryption,
+In Configuration → Encryption,
 show **Failed attempts** and **Attempt limit** on separate rows. Preserve
 a stored zero and show **Unavailable** for a missing count. Keep the limit
 visible in either case. When the status cannot be verified, identify the

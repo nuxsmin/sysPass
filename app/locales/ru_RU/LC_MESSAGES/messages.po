@@ -2698,7 +2698,7 @@ msgstr "Общее время"
 #: app/modules/web/Controllers/NotificationController.php:270
 #: app/modules/web/Controllers/NotificationController.php:273
 msgid "Notifications deleted"
-msgstr "Уведомление удалено"
+msgstr "Уведомления удалены"
 
 #: app/modules/web/Controllers/NotificationController.php:285
 #: app/modules/web/Controllers/NotificationController.php:289
@@ -8044,3 +8044,68 @@ msgstr "Очистить весь журнал событий, включая з
 
 msgid "Clear all tracks, including those hidden by filters?"
 msgstr "Удалить все треки, включая скрытые фильтрами?"
+
+#: app/modules/web/themes/material-blue/views/configManager/backup.inc:89
+msgid "Backups stay on the server. Ask your server administrator for help with recovery."
+msgstr "Резервные копии остаются на сервере. За помощью в восстановлении обратитесь к администратору сервера."
+
+#: app/modules/web/themes/material-blue/views/notification/notification.inc:100
+msgid "Unread"
+msgstr "Не прочитано"
+
+#: app/modules/web/themes/material-blue/views/notification/notification.inc:242
+msgid "Mark as read for yourself only if you are a recipient."
+msgstr "Если вы получатель, отметьте уведомление как прочитанное только для себя."
+
+#: app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php:278
+msgid "Dismiss for me"
+msgstr "Скрыть у меня"
+
+#: app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php:278
+msgid "Dismiss selected for me"
+msgstr "Скрыть выбранные у меня"
+
+#: app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php:298
+msgid "Remove for everyone"
+msgstr "Удалить у всех"
+
+#: app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php:298
+msgid "Remove selected for everyone"
+msgstr "Удалить выбранные у всех"
+
+#: app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php:281
+msgid "Dismiss this notification only for you?"
+msgstr "Скрыть это уведомление только у вас?"
+
+#: app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php:280
+msgid "Dismiss the selected notifications only for you? Notifications that cannot be dismissed will stay in your list."
+msgstr "Скрыть выбранные уведомления только у вас? Уведомления, которые нельзя скрыть, останутся в вашем списке."
+
+#: app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php:165 app/modules/web/themes/material-blue/views/grid/datagrid-rows.inc:73
+msgid "Cannot be dismissed"
+msgstr "Нельзя скрыть"
+
+#: app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php:301
+msgid "Remove this notification for all recipients?"
+msgstr "Удалить это уведомление у всех получателей?"
+
+#: app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php:300
+msgid "Remove the selected notifications for all recipients?"
+msgstr "Удалить выбранные уведомления у всех получателей?"
+
+#: app/modules/web/Controllers/Notification/DismissController.php:66
+msgid "Notification dismissed"
+msgstr "Уведомление скрыто"
+
+#: app/modules/web/Controllers/Notification/DismissController.php:66
+msgid "Notifications dismissed"
+msgstr "Уведомления скрыты"
+
+#: app/modules/web/Controllers/Notification/NotificationSaveBase.php:80
+#, php-format
+msgid "Completed %1$d of %2$d notifications. The rest were unchanged."
+msgstr "Обработано уведомлений: %1$d из %2$d. Остальные не изменились."
+
+#: app/modules/web/Controllers/Notification/NotificationSaveBase.php:76 app/modules/web/Controllers/Notification/DismissController.php:69
+msgid "No notifications changed"
+msgstr "Ни одно уведомление не изменено"

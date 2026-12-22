@@ -108,8 +108,6 @@ final readonly class ConfigViewFactory
             pharIsAvailable: (bool)$get('pharIsAvailable'),
             hasBackup: (bool)$get('hasBackup'),
             lastBackupTime: (string)$get('lastBackupTime'),
-            downloadBackupDb: $get('hasBackup') && $admin ? $route('downloadBackupDb') : null,
-            downloadBackupApp: $get('hasBackup') && $admin ? $route('downloadBackupApp') : null,
             hasExport: (bool)$get('hasExport'),
             lastExportTime: (string)$get('lastExportTime'),
             downloadExport: $get('hasExport') && ($admin || $get('isDemo')) ? $route('downloadExport') : null,

@@ -30,7 +30,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\MockObject;
-use SP\Domain\Common\Services\ServiceException;
+use SP\Domain\Core\Acl\AclInterface;
 use SP\Domain\Core\Dtos\ItemSearchDto;
 use SP\Domain\Core\Exceptions\ConstraintException;
 use SP\Domain\Core\Exceptions\QueryException;
@@ -237,7 +237,7 @@ class NotificationTest extends UnitaryTestCase
     #[Test]
     public function testCreate()
     {
-        $notification = NotificationDataGenerator::factory()->buildNotification();
+        $notification = NotificationDataGenerator::factory()->buildNotification()->mutate(['checked' => false]);
 
         $this->notificationRepository
             ->expects($this->once())
@@ -297,44 +297,6 @@ class NotificationTest extends UnitaryTestCase
     }
 
     /**
-     * @throws ConstraintException
-     * @throws NoSuchItemException
-     * @throws QueryException
-     */
-    #[Test]
-    public function testDelete()
-    {
-        $this->notificationRepository
-            ->expects($this->once())
-            ->method('delete')
-            ->with(100)
-            ->willReturn(new QueryResult(null, 1));
-
-        $this->notification->delete(100);
-    }
-
-    /**
-     * @throws ConstraintException
-     * @throws NoSuchItemException
-     * @throws QueryException
-     */
-    #[Test]
-    public function testDeleteWithException()
-    {
-        $this->notificationRepository
-            ->expects($this->once())
-            ->method('delete')
-            ->with(100)
-            ->willReturn(new QueryResult(null, 0));
-
-        $this->expectException(NoSuchItemException::class);
-        $this->expectExceptionMessage('Notification not found');
-
-
-        $this->notification->delete(100);
-    }
-
-    /**
      * @throws Exception
      */
     #[Test]
@@ -364,7 +326,7 @@ class NotificationTest extends UnitaryTestCase
     #[Test]
     public function testUpdate()
     {
-        $notification = NotificationDataGenerator::factory()->buildNotification();
+        $notification = NotificationDataGenerator::factory()->buildNotification()->mutate(['checked' => false]);
 
         $this->notificationRepository
             ->expects($this->once())
@@ -434,115 +396,22 @@ class NotificationTest extends UnitaryTestCase
         $this->notification->getById(100);
     }
 
-    /**
-     * @throws ConstraintException
-     * @throws NoSuchItemException
-     * @throws QueryException
-     */
     #[Test]
-    public function testDeleteAdmin()
+    public function adminWithoutExplicitRemovalPermissionCannotRemove(): void
     {
-        $this->notificationRepository
-            ->expects($this->once())
-            ->method('deleteAdmin')
-            ->with(100)
-            ->willReturn(new QueryResult(null, 1));
-
-        $this->notification->deleteAdmin(100);
+        $this->context->setUserData(new UserDto(id: 1, isAdminApp: true));
+        $this->notificationRepository->expects(self::never())->method('remove');
+        self::assertFalse($this->notification->remove(100));
     }
 
-    /**
-     * @throws ConstraintException
-     * @throws NoSuchItemException
-     * @throws QueryException
-     */
     #[Test]
-    public function testDeleteAdminWithException()
+    public function missingActorCannotDismissOrRemove(): void
     {
-        $this->notificationRepository
-            ->expects($this->once())
-            ->method('deleteAdmin')
-            ->with(100)
-            ->willReturn(new QueryResult(null, 0));
-
-        $this->expectException(NoSuchItemException::class);
-        $this->expectExceptionMessage('Notification not found');
-
-        $this->notification->deleteAdmin(100);
-    }
-
-    /**
-     * @throws ConstraintException
-     * @throws ServiceException
-     * @throws QueryException
-     */
-    #[Test]
-    public function testDeleteByIdBatch()
-    {
-        $this->notificationRepository
-            ->expects($this->once())
-            ->method('deleteByIdBatch')
-            ->with([100, 200, 300])
-            ->willReturn(new QueryResult(null, 3));
-
-        $this->notification->deleteByIdBatch([100, 200, 300]);
-    }
-
-    /**
-     * @throws ConstraintException
-     * @throws ServiceException
-     * @throws QueryException
-     */
-    #[Test]
-    public function testDeleteByIdBatchWithException()
-    {
-        $this->notificationRepository
-            ->expects($this->once())
-            ->method('deleteByIdBatch')
-            ->with([100, 200, 300])
-            ->willReturn(new QueryResult(null, 1));
-
-        $this->expectException(ServiceException::class);
-        $this->expectExceptionMessage('Error while deleting the notifications');
-
-        $this->notification->deleteByIdBatch([100, 200, 300]);
-    }
-
-    /**
-     * @throws ConstraintException
-     * @throws ServiceException
-     * @throws QueryException
-     */
-    #[Test]
-    public function testDeleteAdminBatch()
-    {
-        $this->notificationRepository
-            ->expects($this->once())
-            ->method('deleteAdminBatch')
-            ->with([100, 200, 300])
-            ->willReturn(new QueryResult(null, 3));
-
-        $this->notification->deleteAdminBatch([100, 200, 300]);
-    }
-
-    /**
-     * @throws ConstraintException
-     * @throws ServiceException
-     * @throws QueryException
-     */
-    #[Test]
-    public function testDeleteAdminBatchWithException()
-    {
-        $this->notificationRepository
-            ->expects($this->once())
-            ->method('deleteAdminBatch')
-            ->with([100, 200, 300])
-            ->willReturn(new QueryResult(null, 1));
-
-        $this->expectException(ServiceException::class);
-        $this->expectExceptionMessage('Error while deleting the notifications');
-
-        $this->notification->deleteAdminBatch([100, 200, 300]);
+        $this->context->setUserData(new UserDto());
+        $this->notificationRepository->expects(self::never())->method('remove');
+        $this->notificationRepository->expects(self::never())->method('dismiss');
+        self::assertFalse($this->notification->dismiss(100));
+        self::assertFalse($this->notification->remove(100));
     }
 
     protected function setUp(): void
@@ -555,7 +424,8 @@ class NotificationTest extends UnitaryTestCase
             $this->config,
             $this->eventDispatcherStub,
             $this->context,
-            $this->notificationRepository
+            $this->notificationRepository,
+            $this->createStub(AclInterface::class)
         );
     }
 }

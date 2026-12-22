@@ -27,6 +27,7 @@ namespace SP\Tests\Infrastructure\CustomField\Repositories;
 
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Dtos\ItemSearchDto;
 use SP\Domain\CustomField\Models\CustomFieldDefinition as CustomFieldDefinitionModel;
 use SP\Domain\CustomField\Services\CustomFieldItem;
@@ -75,6 +76,34 @@ final class CustomFieldDefinitionDbTest extends DatabaseRepositoryTestCase
     public function searchReturnsEveryDefinitionWithoutAFilter(): void
     {
         self::assertSame(3, $this->customFieldDefinition->search(new ItemSearchDto())->getTotalNumRows());
+    }
+
+    #[Test]
+    public function searchPaginatesByModuleThenDefinitionId(): void
+    {
+        $category = $this->customFieldDefinition->getById(2)->getData(CustomFieldDefinitionModel::class);
+        $categoryIds = [];
+        for ($i = 1; $i <= 23; ++$i) {
+            $definition = $category->mutate(['name' => 'Grid Category ' . $i]);
+            $categoryIds[] = $this->customFieldDefinition->create($definition)->getLastId();
+        }
+        $account = $category->mutate(['name' => 'Grid Account', 'moduleId' => AclActionsInterface::ACCOUNT]);
+        $accountId = $this->customFieldDefinition->create($account)->getLastId();
+
+        foreach ([0, 12, 0, 12] as $start) {
+            $page = $this->customFieldDefinition->search(new ItemSearchDto('Grid Category', $start, 12));
+            self::assertSame(23, $page->getTotalNumRows());
+            self::assertSame(
+                array_slice($categoryIds, $start, 12),
+                array_map(
+                    static fn(CustomFieldDefinitionModel $row): int => $row->getId(),
+                    $page->getDataAsArray(CustomFieldDefinitionModel::class)
+                )
+            );
+        }
+
+        $first = $this->customFieldDefinition->search(new ItemSearchDto('Grid', 0, 1));
+        self::assertSame($accountId, $first->getData(CustomFieldDefinitionModel::class)->getId());
     }
 
     #[Test]

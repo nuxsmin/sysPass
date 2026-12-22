@@ -17,7 +17,7 @@ test('configuration metadata remains readable in both themes', async ({ sessionP
     await expect(page.locator('body.sp-app')).toHaveCSS('color-scheme', mode);
     for (const size of [{ width: 1440, height: 900 }, { width: 320, height: 700 }]) {
       await page.setViewportSize(size);
-      for (const [name, label] of [['Information', 'PHP script owner'], ['Encryption', 'Failed attempts']]) {
+      for (const [name, label] of [['Information', 'sysPass version'], ['Encryption', 'Failed attempts']]) {
         await page.getByRole('tab', { name, exact: true }).click();
         const panel = page.getByRole('tabpanel', { name, exact: true });
         const term = panel.locator('dt').filter({ hasText: label });
