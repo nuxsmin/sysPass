@@ -916,7 +916,7 @@ test('account edit dispatches and persists the changed name', async ({ sessionPa
   }
 });
 
-test('single account history delete displays a synthetic ERROR and reloads the active tab', async ({ sessionPage: { page, context, session } }) => {
+test('single account history delete displays a synthetic ERROR and refreshes filtered history in place', async ({ sessionPage: { page, context, session } }) => {
   test.setTimeout(90_000);
   const tracker = new ActionTracker(page, context, { sessionEstablished: false });
   const message = 'Synthetic account history delete error';
@@ -941,8 +941,8 @@ test('single account history delete displays a synthetic ERROR and reloads the a
     const grid = page.locator('#data-table-tblAccountsHistory');
     const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
     const panelId = await panel.getAttribute('id');
-    const tabIndex = await panel.getAttribute('data-tab-index');
-    await page.locator(`[data-tab-list] a[href="#${panelId}"]`).click();
+    const historyTab = page.locator(`[data-tab-list] a[href="#${panelId}"]`);
+    await historyTab.click();
     const form = page.locator('#frmSearchAccountHistory');
     await form.locator('label[for^="search-"]').first().click();
     await form.locator('input[name="search"]').fill(historyName);
@@ -957,6 +957,9 @@ test('single account history delete displays a synthetic ERROR and reloads the a
     await expect(control).toHaveAttribute('data-action-route', 'accountHistoryManager/delete');
     await expect(control).toHaveAttribute('data-item-id', historyId!);
     const deleteRoute = `accountHistoryManager/delete/${historyId}`;
+    // The results should be replaced while their parent panel stays mounted.
+    await panel.evaluate((element) => element.setAttribute('data-test-mounted', 'true'));
+    await row.evaluate((element) => element.setAttribute('data-test-stale', 'true'));
     await page.route('**/index.php?**', async (route) => {
       const request = route.request();
       if (request.method() === 'GET' && new URL(request.url()).searchParams.get('r') === deleteRoute) {
@@ -967,7 +970,9 @@ test('single account history delete displays a synthetic ERROR and reloads the a
     await control.click();
     await expect(page.locator('#orrsDiag #alert-text')).toBeVisible();
     const responsePromise = page.waitForResponse((response) => response.request().method() === 'GET' && new URL(response.url()).searchParams.get('r') === deleteRoute);
-    const refreshPromise = page.waitForResponse((response) => response.request().method() === 'GET' && parseActionRoute(response.url()) === 'itemManager/index');
+    const refreshPromise = page.waitForResponse((response) =>
+      response.request().method() === 'GET' && parseActionRoute(response.url()) === 'accountHistoryManager/search',
+    );
     await page.locator('#orrsDiag #positive').click();
     const response = await responsePromise;
     expect(response.status()).toBe(200);
@@ -976,7 +981,14 @@ test('single account history delete displays a synthetic ERROR and reloads the a
     // This records current browser behaviour, not a real server rollback guarantee.
     const refresh = await refreshPromise;
     expect(refresh.status()).toBe(200);
-    expect(new URL(refresh.url()).searchParams.get('tabIndex')).toBe(tabIndex);
+    expect(new URL(refresh.url()).searchParams.get('search')).toBe(historyName);
+    await expect(row).not.toHaveAttribute('data-test-stale', 'true');
+    await expect(row).toHaveAttribute('data-item-id', historyId!);
+    await expect(row).toBeVisible();
+    await expect(panel).toHaveAttribute('data-test-mounted', 'true');
+    await expect(historyTab).toHaveAttribute('aria-selected', 'true');
+    await expect(form.locator('input[name="search"]')).toHaveValue(historyName);
+    await expect(grid.locator('.filter-on')).toBeVisible();
     await expect(page.locator('.toast-error').filter({ hasText: message })).toBeVisible();
     await expect(page.locator('.toast-success')).toHaveCount(0);
     const sk = await page.evaluate(() => (0, eval)('sysPassApp').sk.get());
