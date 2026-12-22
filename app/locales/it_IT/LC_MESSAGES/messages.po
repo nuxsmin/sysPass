@@ -7853,3 +7853,15 @@ msgstr "Notifiche elaborate: %1$d su %2$d. Le altre sono rimaste invariate."
 #: app/modules/web/Controllers/Notification/NotificationSaveBase.php:76 app/modules/web/Controllers/Notification/DismissController.php:69
 msgid "No notifications changed"
 msgstr "Nessuna notifica modificata"
+
+#: app/modules/web/themes/material-blue/views/account/account-permissions.inc:42
+msgid "Explicit assignments"
+msgstr "Assegnazioni esplicite"
+
+#: app/modules/web/themes/material-blue/views/account/account-permissions.inc:80
+msgid "None assigned"
+msgstr "Nessuna assegnazione"
+
+#: app/modules/web/themes/material-blue/views/account/account-permissions.inc:44
+msgid "Effective access also depends on ownership, group membership, profile permissions and privacy settings."
+msgstr "L’accesso effettivo dipende anche dalla proprietà dell’account, dall’appartenenza ai gruppi, dai permessi del profilo e dalle impostazioni di riservatezza."

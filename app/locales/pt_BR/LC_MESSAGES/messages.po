@@ -7512,3 +7512,15 @@ msgstr "Notificações processadas: %1$d de %2$d. As demais permaneceram inalter
 #: app/modules/web/Controllers/Notification/NotificationSaveBase.php:76 app/modules/web/Controllers/Notification/DismissController.php:69
 msgid "No notifications changed"
 msgstr "Nenhuma notificação foi alterada"
+
+#: app/modules/web/themes/material-blue/views/account/account-permissions.inc:42
+msgid "Explicit assignments"
+msgstr "Atribuições explícitas"
+
+#: app/modules/web/themes/material-blue/views/account/account-permissions.inc:80
+msgid "None assigned"
+msgstr "Nenhuma atribuição"
+
+#: app/modules/web/themes/material-blue/views/account/account-permissions.inc:44
+msgid "Effective access also depends on ownership, group membership, profile permissions and privacy settings."
+msgstr "O acesso efetivo também depende da propriedade da conta, da participação em grupos, das permissões do perfil e das configurações de privacidade."

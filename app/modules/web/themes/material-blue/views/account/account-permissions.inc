@@ -25,270 +25,88 @@
 
 use SP\Domain\Account\Adapters\AccountPermission;
 use SP\Domain\Account\Models\AccountView;
-use SP\Domain\Config\Ports\ConfigDataInterface;
-use SP\Domain\Core\UI\ThemeIconsInterface;
-use SP\Domain\ItemPreset\Models\AccountPrivate;
 use SP\Modules\Web\Mvc\View\Components\SelectItem;
 
 use function SP\__;
 
 /**
  * @var callable $_getvar
- * @var ThemeIconsInterface $icons
  * @var AccountView $accountView
  * @var AccountPermission $accountAcl
- * @var ConfigDataInterface $configData
- * @var AccountPrivate $accountPrivate
  */
 
 ?>
 
 <div id="data-accesses">
+    <?php if ($accountAcl->isShowPermission()): ?>
+        <h3 class="mdl-typography--subhead"><?php echo htmlspecialchars(__('Explicit assignments'), ENT_QUOTES); ?></h3>
+        <p><?php echo htmlspecialchars(
+            __('Effective access also depends on ownership, group membership, profile permissions and privacy settings.'),
+            ENT_QUOTES
+        ); ?></p>
+    <?php endif; ?>
     <table class="data">
-        <?php
-        if ($accountAcl->isShowPermission()): ?>
-            <tr>
-                <td class="descField"><?php
-                    echo __('Users'); ?></td>
-                <td class="valField">
-                    <div class="account-permissions">
-                        <div class="tag-list-box">
-                            <?php if (!$_getvar('isView')): ?><label for="other_users_view"><?php else: ?><span><?php endif; ?><?php echo __('Users') . ' - ' . __('View'); ?><?php if (!$_getvar('isView')): ?></label><?php else: ?></span><?php endif; ?>
-                            <?php
-                            if (!$_getvar('isView')): ?>
-                                <select id="other_users_view"
-                                        aria-label="<?php echo htmlspecialchars(__('Users') . ' - ' . __('View'), ENT_QUOTES); ?>"
-                                        name="other_users_view[]"
-                                        multiple="multiple"
-                                        class="select-box-tags" <?php
-                                echo $_getvar('disabled'); ?>>
-                                    <option value=""><?php
-                                        echo __('Select Users'); ?></option>
-                                    <?php
-                                    /** @var SelectItem $otherUser */
-                                    foreach ($_getvar('otherUsersView') as $otherUser): ?>
-                                        <?php
-                                        if ($otherUser->isSkip()): continue; endif; ?>
-                                        <option
-                                                value="<?php
-                                                echo $otherUser->getId(); ?>"
-                                            <?php
-                                            echo $otherUser->isSelected() ? 'selected' : '' ?>><?php
-                                            echo htmlspecialchars($otherUser->getName(), ENT_QUOTES); ?></option>
-                                    <?php
-                                    endforeach; ?>
-                                </select>
-                                <i class="material-icons select-icon"
-                                   title="<?php
-                                   echo __('View'); ?>"><?php
-                                    echo $icons->view()->getIcon(); ?></i>
-                            <?php
-                            else: ?>
-                                <div class="tag-list-body">
-                                    <i class="material-icons select-icon"
-                                       title="<?php
-                                       echo __('View'); ?>"><?php
-                                        echo $icons->view()->getIcon(); ?></i>
-                                    <div class="tags-list-items">
-                                        <?php
-                                        /** @var SelectItem $otherUser */
-                                        foreach ($_getvar('otherUsersView') as $otherUser): ?>
-                                            <?php
-                                            if ($otherUser->isSelected()): ?>
+        <?php if ($accountAcl->isShowPermission()):
+            $assignmentGroups = [
+                [__('Users'), __('Select Users'), 'other_users', 'otherUsers'],
+                [__('Groups'), __('Select Groups'), 'other_usergroups', 'otherUserGroups'],
+            ];
+            $emptyAssignments = $_getvar('emptyAssignments', []);
+            foreach ($assignmentGroups as [$principal, $placeholder, $prefix, $key]): ?>
+                <tr>
+                    <td class="descField" id="<?php echo $prefix; ?>"><?php echo htmlspecialchars($principal, ENT_QUOTES); ?></td>
+                    <td class="valField">
+                        <div class="account-permissions" role="group" aria-labelledby="<?php echo $prefix; ?>">
+                            <?php foreach (['View' => __('View'), 'Edit' => __('Edit')] as $mode => $label):
+                                $id = $prefix . '_' . strtolower($mode);
+                                $items = $_getvar($key . $mode, []);
+                                ?>
+                                <div class="tag-list-box">
+                                    <?php if ($_getvar('isView')): ?>
+                                        <strong><?php echo htmlspecialchars($label, ENT_QUOTES); ?></strong>
+                                        <div class="tags-list-items">
+                                            <?php $shown = false;
+                                            foreach ($items as $item):
+                                                if (!$item->isSelected() || $item->isSkip()) {
+                                                    continue;
+                                                }
+                                                $shown = true;
+                                                $name = $item->getName(); ?>
                                                 <span class="tag"><?php
-                                                    echo htmlspecialchars($otherUser->getName(), ENT_QUOTES); ?></span>
-                                            <?php
+                                                    echo htmlspecialchars(trim($name) === '' ? __('Unavailable') : $name, ENT_QUOTES); ?></span>
+                                            <?php endforeach;
+                                            if (!$shown):
+                                                echo htmlspecialchars(
+                                                    ($emptyAssignments[$key . $mode] ?? false) ? __('None assigned') : __('Unavailable'),
+                                                    ENT_QUOTES
+                                                );
                                             endif; ?>
-                                        <?php
-                                        endforeach; ?>
-                                    </div>
+                                        </div>
+                                    <?php else: ?>
+                                        <label for="<?php echo $id; ?>"><span class="sp-sr-only"><?php
+                                            echo htmlspecialchars($principal, ENT_QUOTES); ?> - </span><?php
+                                            echo htmlspecialchars($label, ENT_QUOTES); ?></label>
+                                        <select id="<?php echo $id; ?>"
+                                                aria-label="<?php echo htmlspecialchars($principal . ' - ' . $label, ENT_QUOTES); ?>"
+                                                name="<?php echo $id; ?>[]" multiple="multiple"
+                                                class="select-box-tags" <?php echo $_getvar('disabled'); ?>>
+                                            <option value=""><?php echo htmlspecialchars($placeholder, ENT_QUOTES); ?></option>
+                                            <?php foreach ($items as $item):
+                                                if ($item->isSkip()) {
+                                                    continue;
+                                                } ?>
+                                                <option value="<?php echo htmlspecialchars((string)$item->getId(), ENT_QUOTES); ?>"
+                                                    <?php echo $item->isSelected() ? 'selected' : ''; ?>><?php
+                                                    echo htmlspecialchars($item->getName(), ENT_QUOTES); ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    <?php endif; ?>
                                 </div>
-                            <?php
-                            endif; ?>
+                            <?php endforeach; ?>
                         </div>
-
-                        <div class="tag-list-box">
-                            <?php if (!$_getvar('isView')): ?><label for="other_users_edit"><?php else: ?><span><?php endif; ?><?php echo __('Users') . ' - ' . __('Edit'); ?><?php if (!$_getvar('isView')): ?></label><?php else: ?></span><?php endif; ?>
-                            <?php
-                            if (!$_getvar('isView')): ?>
-                                <select id="other_users_edit"
-                                        aria-label="<?php echo htmlspecialchars(__('Users') . ' - ' . __('Edit'), ENT_QUOTES); ?>"
-                                        name="other_users_edit[]"
-                                        multiple="multiple"
-                                        class="select-box-tags" <?php
-                                echo $_getvar('disabled'); ?>>
-                                    <option value=""><?php
-                                        echo __('Select Users'); ?></option>
-                                    <?php
-                                    /** @var SelectItem $otherUser */
-                                    foreach ($_getvar('otherUsersEdit') as $otherUser): ?>
-                                        <?php
-                                        if ($otherUser->isSkip()): continue; endif; ?>
-                                        <option
-                                                value="<?php
-                                                echo $otherUser->getId(); ?>"
-                                            <?php
-                                            echo $otherUser->isSelected() ? 'selected' : '' ?>><?php
-                                            echo htmlspecialchars($otherUser->getName(), ENT_QUOTES); ?></option>
-                                    <?php
-                                    endforeach; ?>
-                                </select>
-                                <i class="material-icons select-icon"
-                                   title="<?php
-                                   echo __('Edit'); ?>"><?php
-                                    echo $icons->edit()->getIcon(); ?></i>
-                            <?php
-                            else: ?>
-                                <div class="tag-list-body">
-                                    <i class="material-icons select-icon"
-                                       title="<?php
-                                       echo __('Edit'); ?>"><?php
-                                        echo $icons->edit()->getIcon(); ?></i>
-                                    <div class="tags-list-items">
-                                        <?php
-                                        /** @var SelectItem $otherUser */
-                                        foreach ($_getvar('otherUsersEdit') as $otherUser): ?>
-                                            <?php
-                                            if ($otherUser->isSelected()): ?>
-                                                <span class="tag"><?php
-                                                    echo htmlspecialchars($otherUser->getName(), ENT_QUOTES); ?></span>
-                                            <?php
-                                            endif; ?>
-                                        <?php
-                                        endforeach; ?>
-                                    </div>
-                                </div>
-                            <?php
-                            endif; ?>
-                        </div>
-                    </div>
-                </td>
-            </tr>
-            <tr>
-                <td class="descField"><?php
-                    echo __('Groups'); ?></td>
-                <td class="valField">
-                    <div class="account-permissions">
-                        <div class="tag-list-box">
-                            <?php if (!$_getvar('isView')): ?><label for="other_usergroups_view"><?php else: ?><span><?php endif; ?><?php echo __('Groups') . ' - ' . __('View'); ?><?php if (!$_getvar('isView')): ?></label><?php else: ?></span><?php endif; ?>
-                            <?php
-                            if (!$_getvar('isView')): ?>
-                                <select id="other_usergroups_view"
-                                        aria-label="<?php echo htmlspecialchars(__('Groups') . ' - ' . __('View'), ENT_QUOTES); ?>"
-                                        name="other_usergroups_view[]"
-                                        multiple="multiple"
-                                        class="select-box-tags" <?php
-                                echo $_getvar('disabled'); ?>>
-                                    <option value=""><?php
-                                        echo __('Select Groups'); ?></option>
-                                    <?php
-                                    /** @var SelectItem $otherUserGroup */
-                                    foreach ($_getvar('otherUserGroupsView') as $otherUserGroup): ?>
-                                        <?php
-                                        if ($otherUserGroup->isSkip()): continue; endif; ?>
-                                        <option
-                                                value="<?php
-                                                echo $otherUserGroup->getId(); ?>"
-                                            <?php
-                                            echo $otherUserGroup->isSelected() ? 'selected' : '' ?>><?php
-                                            echo htmlspecialchars($otherUserGroup->getName(), ENT_QUOTES); ?></option>
-                                    <?php
-                                    endforeach; ?>
-                                </select>
-                                <i class="material-icons select-icon"
-                                   title="<?php
-                                   echo __('View'); ?>"><?php
-                                    echo $icons->view()->getIcon(); ?></i>
-                            <?php
-                            else: ?>
-                                <div class="tag-list-body">
-                                    <i class="material-icons select-icon"
-                                       title="<?php
-                                       echo __('View'); ?>"><?php
-                                        echo $icons->view()->getIcon(); ?></i>
-                                    <div class="tags-list-items">
-                                        <?php
-                                        /** @var SelectItem $otherUserGroup */
-                                        foreach ($_getvar('otherUserGroupsView') as $otherUserGroup): ?>
-                                            <?php
-                                            if ($otherUserGroup->isSelected()): ?>
-                                                <span class="tag"><?php
-                                                    echo htmlspecialchars(
-                                                        $otherUserGroup->getName(),
-                                                        ENT_QUOTES
-                                                    ); ?></span>
-                                            <?php
-                                            endif; ?>
-                                        <?php
-                                        endforeach; ?>
-                                    </div>
-                                </div>
-                            <?php
-                            endif; ?>
-                        </div>
-
-                        <div class="tag-list-box">
-                            <?php if (!$_getvar('isView')): ?><label for="other_usergroups_edit"><?php else: ?><span><?php endif; ?><?php echo __('Groups') . ' - ' . __('Edit'); ?><?php if (!$_getvar('isView')): ?></label><?php else: ?></span><?php endif; ?>
-                            <?php
-                            if (!$_getvar('isView')): ?>
-                                <select id="other_usergroups_edit"
-                                        aria-label="<?php echo htmlspecialchars(__('Groups') . ' - ' . __('Edit'), ENT_QUOTES); ?>"
-                                        name="other_usergroups_edit[]"
-                                        multiple="multiple"
-                                        class="select-box-tags" <?php
-                                echo $_getvar('disabled'); ?>>
-                                    <option value=""><?php
-                                        echo __('Select Groups'); ?></option>
-                                    <?php
-                                    /** @var SelectItem $otherUserGroup */
-                                    foreach ($_getvar('otherUserGroupsEdit') as $otherUserGroup): ?>
-                                        <?php
-                                        if ($otherUserGroup->isSkip()): continue; endif; ?>
-                                        <option
-                                                value="<?php
-                                                echo $otherUserGroup->getId(); ?>"
-                                            <?php
-                                            echo $otherUserGroup->isSelected() ? 'selected' : '' ?>><?php
-                                            echo htmlspecialchars($otherUserGroup->getName(), ENT_QUOTES); ?></option>
-                                    <?php
-                                    endforeach; ?>
-                                </select>
-                                <i class="material-icons select-icon"
-                                   title="<?php
-                                   echo __('Edit'); ?>"><?php
-                                    echo $icons->edit()->getIcon(); ?></i>
-                            <?php
-                            else: ?>
-                                <div class="tag-list-body">
-                                    <i class="material-icons select-icon"
-                                       title="<?php
-                                       echo __('Edit'); ?>"><?php
-                                        echo $icons->edit()->getIcon(); ?></i>
-                                    <div class="tags-list-items">
-                                        <?php
-                                        /** @var SelectItem $otherUserGroup */
-                                        foreach ($_getvar('otherUserGroupsEdit') as $otherUserGroup): ?>
-                                            <?php
-                                            if ($otherUserGroup->isSelected()): ?>
-                                                <span class="tag"><?php
-                                                    echo htmlspecialchars(
-                                                        $otherUserGroup->getName(),
-                                                        ENT_QUOTES
-                                                    ); ?></span>
-                                            <?php
-                                            endif; ?>
-                                        <?php
-                                        endforeach; ?>
-                                    </div>
-                                </div>
-                            <?php
-                            endif; ?>
-                        </div>
-                    </div>
-                </td>
-            </tr>
-
-            <?php
+                    </td>
+                </tr>
+            <?php endforeach;
             if ($_getvar('copyAction')): // Forces an update of permissions when copying from another account
                 ?>
                 <input type="hidden" name="other_users_view_update" value="1">
@@ -369,52 +187,48 @@ use function SP\__;
         endif; ?>
 
         <?php
-        if ($_getvar('allowPrivate') === true):
-            $checked = ($gotData && !$_getvar('copyAction') && $accountView->getIsPrivate()) || $_getvar('privateUserCheck');
-            ?>
+        $privacyFields = [];
+        if ($_getvar('allowPrivate') === true) {
+            $privacyFields['private_enabled'] = [
+                __('Private Account'),
+                __('Private'),
+                $gotData ? $accountView->getIsPrivate() : null,
+                $_getvar('privateUserCheck'),
+            ];
+        }
+        if ($_getvar('allowPrivateGroup') === true) {
+            $privacyFields['private_group_enabled'] = [
+                __('Private Account for Group'),
+                __('Private for Group'),
+                $gotData ? $accountView->getIsPrivateGroup() : null,
+                $_getvar('privateUserGroupCheck'),
+            ];
+        }
+        foreach ($privacyFields as $id => [$title, $label, $stored, $preset]): ?>
             <tr>
-                <td class="descField"><?php
-                    echo __('Private Account'); ?></td>
+                <td class="descField"><?php echo htmlspecialchars($title, ENT_QUOTES); ?></td>
                 <td class="valField">
-                    <input type="hidden" name="private_enabled" value="0">
-                    <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                           for="private_enabled">
-                        <input name="private_enabled" type="checkbox"
-                               id="private_enabled"
-                               class="mdl-switch__input" <?php
-                        echo $checked ? 'checked ' : '';
-                        echo $_getvar('disabled'); ?>/>
-                        <span class="mdl-switch__label"><?php
-                            echo __('Private'); ?></span>
-                    </label>
+                    <?php if ($_getvar('isView')):
+                        [$value, $status] = match ($stored) {
+                            1 => ['1', __('Yes')],
+                            0 => ['0', __('No')],
+                            default => ['unavailable', __('Unavailable')],
+                        }; ?>
+                        <span id="<?php echo $id; ?>" data-value="<?php echo $value; ?>"><?php
+                            echo htmlspecialchars($status, ENT_QUOTES); ?></span>
+                    <?php else:
+                        $checked = (!$_getvar('copyAction') && $stored) || $preset; ?>
+                        <input type="hidden" name="<?php echo $id; ?>" value="0">
+                        <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect" for="<?php echo $id; ?>">
+                            <input name="<?php echo $id; ?>" type="checkbox" id="<?php echo $id; ?>"
+                                   class="mdl-switch__input" <?php
+                            echo $checked ? 'checked ' : '';
+                            echo $_getvar('disabled'); ?>/>
+                            <span class="mdl-switch__label"><?php echo htmlspecialchars($label, ENT_QUOTES); ?></span>
+                        </label>
+                    <?php endif; ?>
                 </td>
             </tr>
-        <?php
-        endif; ?>
-
-        <?php
-        if ($_getvar('allowPrivateGroup') === true):
-            $checked = ($gotData && !$_getvar('copyAction') && $accountView->getIsPrivateGroup()) || $_getvar('privateUserGroupCheck');
-            ?>
-            <tr>
-                <td class="descField"><?php
-                    echo __('Private Account for Group'); ?></td>
-                <td class="valField">
-                    <input type="hidden" name="private_group_enabled" value="0">
-                    <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                           for="private_group_enabled">
-                        <input name="private_group_enabled" type="checkbox"
-                               id="private_group_enabled"
-                               class="mdl-switch__input" <?php
-                        echo $checked ? 'checked ' : '';
-                        echo $_getvar('disabled'); ?>/>
-                        <span class="mdl-switch__label"><?php
-                            echo __('Private for Group'); ?></span>
-                    </label>
-                </td>
-            </tr>
-        <?php
-        endif; ?>
+        <?php endforeach; ?>
     </table>
 </div>
-

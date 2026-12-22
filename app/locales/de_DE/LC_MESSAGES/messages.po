@@ -7934,3 +7934,15 @@ msgstr "%1$d von %2$d Benachrichtigungen wurden verarbeitet. Die übrigen bliebe
 #: app/modules/web/Controllers/Notification/NotificationSaveBase.php:76 app/modules/web/Controllers/Notification/DismissController.php:69
 msgid "No notifications changed"
 msgstr "Keine Benachrichtigungen geändert"
+
+#: app/modules/web/themes/material-blue/views/account/account-permissions.inc:42
+msgid "Explicit assignments"
+msgstr "Explizite Zuweisungen"
+
+#: app/modules/web/themes/material-blue/views/account/account-permissions.inc:80
+msgid "None assigned"
+msgstr "Keine Zuweisungen"
+
+#: app/modules/web/themes/material-blue/views/account/account-permissions.inc:44
+msgid "Effective access also depends on ownership, group membership, profile permissions and privacy settings."
+msgstr "Der tatsächliche Zugriff hängt auch von Eigentümerschaft, Gruppenmitgliedschaft, Profilberechtigungen und Datenschutzeinstellungen ab."

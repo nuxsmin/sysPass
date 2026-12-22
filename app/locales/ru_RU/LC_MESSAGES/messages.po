@@ -8109,3 +8109,15 @@ msgstr "Обработано уведомлений: %1$d из %2$d. Остал�
 #: app/modules/web/Controllers/Notification/NotificationSaveBase.php:76 app/modules/web/Controllers/Notification/DismissController.php:69
 msgid "No notifications changed"
 msgstr "Ни одно уведомление не изменено"
+
+#: app/modules/web/themes/material-blue/views/account/account-permissions.inc:42
+msgid "Explicit assignments"
+msgstr "Явные назначения"
+
+#: app/modules/web/themes/material-blue/views/account/account-permissions.inc:80
+msgid "None assigned"
+msgstr "Нет назначений"
+
+#: app/modules/web/themes/material-blue/views/account/account-permissions.inc:44
+msgid "Effective access also depends on ownership, group membership, profile permissions and privacy settings."
+msgstr "Фактический доступ также зависит от владельца учётной записи, членства в группах, прав профиля и настроек конфиденциальности."

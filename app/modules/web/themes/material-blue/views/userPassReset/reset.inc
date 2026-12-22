@@ -41,14 +41,14 @@ $escape = static fn(string $text): string => htmlspecialchars($text, ENT_QUOTES 
                     <div class="mdl-textfield mdl-js-textfield">
                         <label class="mdl-textfield__label" for="password"><?= $escape(__('Password')) ?></label>
                         <input id="password" name="password" type="password" required
-                               class="mdl-textfield__input passwordfield__input" maxlength="255" autocomplete="off">
+                               class="mdl-textfield__input passwordfield__input" maxlength="255" autocomplete="new-password">
                     </div>
                 </div>
                 <div class="form-control">
                     <div class="mdl-textfield mdl-js-textfield">
                         <label class="mdl-textfield__label" for="password_repeat"><?= $escape(__('Password (repeat)')) ?></label>
                         <input id="password_repeat" name="password_repeat" type="password" required
-                               class="mdl-textfield__input" maxlength="255" autocomplete="off">
+                               class="mdl-textfield__input" maxlength="255" autocomplete="new-password">
                     </div>
                 </div>
                 <input type="hidden" name="hash" value="<?= $escape($_getvar('hash')) ?>">

@@ -78,6 +78,18 @@ final class UserPassResetTest extends IntegrationTestCase
     }
 
     #[Test]
+    public function resetMarksBothFieldsAsNewPasswords(): void
+    {
+        $result = $this->dispatchRoute('get', 'userPassReset/reset/abc123');
+        self::assertSame(200, $result['code']);
+        $xpath = $this->xpathForHtml($result['body']);
+        foreach (['password', 'password_repeat'] as $name) {
+            $field = "//form[@id='frmUserPassReset']//input[@type='password' and @name='$name']";
+            self::assertSame('new-password', $xpath->evaluate("string($field/@autocomplete)"), $name);
+        }
+    }
+
+    #[Test]
     #[DataProvider('unavailableResetCases')]
     public function unavailableResetEmitsOneWarningAndBackButton(string $route, bool $mailEnabled): void
     {
@@ -96,9 +108,7 @@ final class UserPassResetTest extends IntegrationTestCase
         self::assertSame(1, substr_count($output, 'id="btnBack"'));
         self::assertStringNotContainsString('id="frmUserPassReset"', $output);
 
-        $document = new \DOMDocument();
-        $document->loadHTML('<?xml encoding="UTF-8">' . $output, LIBXML_NOERROR | LIBXML_NOWARNING);
-        $xpath = new \DOMXPath($document);
+        $xpath = $this->xpathForHtml($output);
         $back = '//button[@id="btnBack"]';
         self::assertContains('sp-btn-secondary', explode(' ', $xpath->evaluate("string($back/@class)")));
         self::assertSame('true', $xpath->evaluate("string($back/i/@aria-hidden)"));
@@ -703,6 +713,14 @@ final class UserPassResetTest extends IntegrationTestCase
             UserPassRecoverService::class => $recover,
             MailService::class => $this->createStub(MailService::class),
         ];
+    }
+
+    private function xpathForHtml(string $html): \DOMXPath
+    {
+        $document = new \DOMDocument();
+        $document->loadHTML('<?xml encoding="UTF-8">' . $html, LIBXML_NOERROR | LIBXML_NOWARNING);
+
+        return new \DOMXPath($document);
     }
 
     private function decode(string $output): array

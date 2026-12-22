@@ -7454,3 +7454,15 @@ msgstr "S’han processat %1$d de %2$d notificacions. La resta no ha canviat."
 #: app/modules/web/Controllers/Notification/NotificationSaveBase.php:76 app/modules/web/Controllers/Notification/DismissController.php:69
 msgid "No notifications changed"
 msgstr "No s’ha modificat cap notificació"
+
+#: app/modules/web/themes/material-blue/views/account/account-permissions.inc:42
+msgid "Explicit assignments"
+msgstr "Assignacions explícites"
+
+#: app/modules/web/themes/material-blue/views/account/account-permissions.inc:80
+msgid "None assigned"
+msgstr "Sense assignacions"
+
+#: app/modules/web/themes/material-blue/views/account/account-permissions.inc:44
+msgid "Effective access also depends on ownership, group membership, profile permissions and privacy settings."
+msgstr "L’accés efectiu també depèn de la propietat del compte, la pertinença a grups, els permisos del perfil i la configuració de privadesa."

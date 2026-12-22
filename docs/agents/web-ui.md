@@ -115,7 +115,9 @@ emergency HTML.
 Sign-in, password-reset request and password-reset completion share the
 authentication brand partial, compact card styles and footer. Completion
 keeps both password labels visible above their fields and offers a Back to
-sign in link below Change. The request form shows field errors
+sign in link below Change. Both the new password and its confirmation use
+`autocomplete="new-password"` so password managers can fill them together.
+The request form shows field errors
 after a submission attempt and displays request progress and feedback inside
 the card. A completed application response shows the same conditional
 confirmation for eligible and ineligible requests. If the currently focused
@@ -141,6 +143,14 @@ shared sign-in field suitable for authenticator and recovery codes. Keep
 the pending sign-in challenge script-free, including any additional unlock
 fields. Pending sessions can load stylesheets but cannot load application
 scripts. The standalone enrollment form renders and accepts native input without JavaScript.
+
+In Account permissions, group explicit User and Group assignments by View
+and Edit. Explain that ownership, group membership, profile permissions and
+privacy also affect access. Show **None assigned** only for confirmed empty
+lists. Use **Unavailable** when assigned names cannot be displayed. Respect
+the existing visibility checks for assignments and each privacy setting.
+Account Details shows stored privacy values as read-only text. Create, Edit
+and Copy keep their existing controls and preset rules.
 
 On Account Details, the Linked Accounts row actions use named buttons for
 **Edit Account** and **Account Details**. In the dedicated account password

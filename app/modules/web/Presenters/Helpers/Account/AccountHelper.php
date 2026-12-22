@@ -163,6 +163,13 @@ final class AccountHelper extends AccountHelperBase
             )
         );
 
+        // Selected options alone cannot distinguish an empty assignment from a missing principal.
+        $this->view->assign('emptyAssignments', [
+            'otherUsersView' => $usersView === [],
+            'otherUsersEdit' => $usersEdit === [],
+            'otherUserGroupsView' => $userGroupsView === [],
+            'otherUserGroupsEdit' => $userGroupsEdit === [],
+        ]);
         $this->view->assign('otherUsersView', $selectUsers->getItemsFromModelSelected($usersView));
         $this->view->assign('otherUsersEdit', $selectUsers->getItemsFromModelSelected($usersEdit));
         $this->view->assign('otherUserGroupsView', $selectUserGroups->getItemsFromModelSelected($userGroupsView));

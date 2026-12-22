@@ -7906,3 +7906,15 @@ msgstr "%2$d 件中 %1$d 件の通知を処理しました。残りの通知に�
 #: app/modules/web/Controllers/Notification/NotificationSaveBase.php:76 app/modules/web/Controllers/Notification/DismissController.php:69
 msgid "No notifications changed"
 msgstr "変更された通知はありません"
+
+#: app/modules/web/themes/material-blue/views/account/account-permissions.inc:42
+msgid "Explicit assignments"
+msgstr "明示的な割り当て"
+
+#: app/modules/web/themes/material-blue/views/account/account-permissions.inc:80
+msgid "None assigned"
+msgstr "割り当てなし"
+
+#: app/modules/web/themes/material-blue/views/account/account-permissions.inc:44
+msgid "Effective access also depends on ownership, group membership, profile permissions and privacy settings."
+msgstr "実際のアクセス権は、所有者、所属グループ、プロファイルの権限、プライバシー設定にも左右されます。"

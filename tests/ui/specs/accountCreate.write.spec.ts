@@ -18,6 +18,12 @@ function uniqueSuffix(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
+async function expectBothPrivacyFlagsEnabled(page: Page): Promise<void> {
+  for (const id of ['private_enabled', 'private_group_enabled']) {
+    await expect(page.locator(`span#${id}`)).toHaveAttribute('data-value', '1');
+  }
+}
+
 async function selectFixtureValue(page: Page, selector: string, value: number): Promise<void> {
   await expect(page.locator(`${selector} + .selectize-control`)).toHaveCount(1);
 
@@ -189,10 +195,7 @@ test('account create submits through the JS form and persists the account', asyn
     await page.goto(`/index.php?r=account/view/${accountId}`, { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#client_id')).toHaveValue(String(FIXTURE.ids.clients.primary));
     await expect(page.locator('#client_id + .selectize-control')).toContainText(FIXTURE.names.client);
-    await expect(page.locator('#private_enabled')).toBeChecked();
-    await expect(page.locator('#private_enabled')).toBeDisabled();
-    await expect(page.locator('#private_group_enabled')).toBeChecked();
-    await expect(page.locator('#private_group_enabled')).toBeDisabled();
+    await expectBothPrivacyFlagsEnabled(page);
     await page.goto(`/index.php?r=account/edit/${accountId}`, { waitUntil: 'domcontentloaded' });
 
     await selectFixtureValue(page, '#client_id', FIXTURE.ids.clients.secondary);
@@ -234,10 +237,7 @@ test('account create submits through the JS form and persists the account', asyn
     expect((await (await privateResponse).json()).status).toBe('OK');
     await tracker.waitForActions(['account/view'], privateSince, Date.now() + 15_000);
     await tracker.waitForQuiet(privateSince);
-    await expect(page.locator('#private_enabled')).toBeChecked();
-    await expect(page.locator('#private_enabled')).toBeDisabled();
-    await expect(page.locator('#private_group_enabled')).toBeChecked();
-    await expect(page.locator('#private_group_enabled')).toBeDisabled();
+    await expectBothPrivacyFlagsEnabled(page);
 
     await page.goto(`/index.php?r=account/view/${accountId}`, { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#frmAccount')).toHaveAttribute('data-item-id', String(accountId));
