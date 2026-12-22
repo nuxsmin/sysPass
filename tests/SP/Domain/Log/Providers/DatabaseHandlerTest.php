@@ -148,12 +148,22 @@ class DatabaseHandlerTest extends UnitaryTestCase
         yield 'Web tag edit' => [true, 'edit.tag', 'Name', true];
         yield 'Web category edit' => [true, 'edit.category', 'Category', true];
         yield 'Web client edit' => [true, 'edit.client', 'Client', false];
+        yield 'Web custom field' => [true, 'create.customField', 'Field', true];
+        yield 'Web custom field edit' => [true, 'edit.customField', 'Field', true];
+        yield 'Web user group' => [true, 'create.userGroup', 'Name', true];
+        yield 'Web user group edit' => [true, 'edit.userGroup', 'Name', true];
+        yield 'Web custom field other detail' => [true, 'create.customField', 'Name', false];
+        yield 'Web user group edit other detail' => [true, 'edit.userGroup', 'Field', false];
         yield 'Web category deletion' => [true, 'delete.category', 'Category', false];
         yield 'Web tag edit other detail' => [true, 'edit.tag', 'Category', false];
         yield 'Web category edit other detail' => [true, 'edit.category', 'Name', false];
         yield 'API tag' => [false, 'create.tag', 'Name', false];
         yield 'API tag edit' => [false, 'edit.tag', 'Name', false];
         yield 'API category edit' => [false, 'edit.category', 'Category', false];
+        yield 'API custom field' => [false, 'create.customField', 'Field', false];
+        yield 'API custom field edit' => [false, 'edit.customField', 'Field', false];
+        yield 'API user group' => [false, 'create.userGroup', 'Name', false];
+        yield 'API user group edit' => [false, 'edit.userGroup', 'Name', false];
         yield 'other event' => [true, 'create.other', 'Name', false];
         yield 'other detail' => [true, 'create.tag', 'Other', false];
     }

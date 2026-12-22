@@ -190,7 +190,9 @@ source's parent when available.
 
 Copy and Edit use the shared keyboard tab binder for all available panels.
 Account, Custom Fields and Permissions keep their inputs inside the account
-form. Edit keeps Files, Details and Links outside that form.
+form. If native validation blocks Save, reveal the tab containing the first
+invalid field so the browser can focus it and display its message. Keep all
+drafts intact. Edit keeps Files, Details and Links outside that form.
 
 On Copy Account, permission selectors retain a visible focus outline in
 forced colors. Long user and group names wrap inside grant chips with room
@@ -452,8 +454,9 @@ after a search. Preserve demo masking and line breaks for separators, SQL
 layout and long lines. Only the presenter supplies line-break markup.
 
 For new Web events, the database log formatter reverses one layer of
-`Filter::getString()` on the name when a tag or category is created or
-edited, or a client is created. Client edits still record only the client ID.
+`Filter::getString()` on the name when a tag, category, custom field or user
+group is created or edited. It also does this when a client is created.
+Client edits still record only the client ID.
 For example, entering `A & B` records `A & B`, while entering `A &amp; B`
 records `A &amp; B`. Keep this conversion out of the grid. Existing rows,
 API events and messages sent through other channels retain their spelling.

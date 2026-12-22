@@ -162,6 +162,35 @@ function makeNode(tag, attrs = {}) {
     };
 }
 
+test("account validation opens only the first invalid field's hidden tab before native focus", t => {
+    const savedDollar = globalThis.$;
+    t.after(() => globalThis.$ = savedDollar);
+    const opened = [];
+    const panel = {id: "customfield-panel", hidden: true};
+    const field = {closest: selector => selector === "[role='tabpanel']" ? panel : null};
+    const later = {closest: () => ({id: "permission-panel", hidden: true})};
+    const form = {
+        querySelector: selector => selector === ":invalid" ? field : null,
+        parentElement: {
+            querySelector: selector => ({click: () => opened.push(selector)})
+        }
+    };
+    let report;
+    form.addEventListener = (event, handler, capture) => {
+        if (event === "invalid" && capture === true) {
+            report = handler;
+        }
+    };
+    globalThis.$ = selector => selector === "[data-tab-set] > #frmAccount" ? [form] : {length: 0};
+    globalThis.sysPass.Triggers({info() {}}).views.account();
+    assert.equal(typeof report, "function");
+    report({target: field});
+    report({target: later});
+    panel.hidden = false;
+    report({target: field});
+    assert.deepEqual(opened, ["[role='tab'][aria-controls='customfield-panel']"]);
+});
+
 test('account view initializes public-link password controls', function () {
     const publicLink = {length: 1};
     const empty = {length: 0};

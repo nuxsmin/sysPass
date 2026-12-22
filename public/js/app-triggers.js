@@ -1781,6 +1781,18 @@ sysPass.Triggers = function (log) {
         account: function () {
             log.info("views:account");
 
+            const form = $("[data-tab-set] > #frmAccount")[0];
+            form?.addEventListener("invalid", event => {
+                // Reveal only the first invalid field before the browser focuses it.
+                if (event.target !== form.querySelector(":invalid")) {
+                    return;
+                }
+                const panel = event.target.closest("[role='tabpanel']");
+                if (panel?.hidden) {
+                    form.parentElement.querySelector(`[role='tab'][aria-controls='${panel.id}']`)?.click();
+                }
+            }, true);
+
             const $publicLink = $("#actions.public-link");
             if ($publicLink.length > 0) {
                 sysPassApp.theme.passwordDetect($publicLink);
