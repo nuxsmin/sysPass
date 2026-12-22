@@ -251,6 +251,14 @@ even if they already closed the dialog. A confirmed Save refreshes the
 originating grid while its screen remains open. The refresh preserves the
 selected tab and any reopened draft.
 
+For Custom Fields, **Delete Field** and **Delete Selected** open a confirmation
+with initial focus on Cancel. Escape and Cancel return focus to the row
+action or the selection menu button without reporting an error. Rejection
+keeps the filtered rows and selection available. A confirmed deletion
+refreshes only that grid using its last submitted search and page. Keep
+the progress message and busy state until the refresh finishes. If deletion
+removes the last page, return to the last remaining page under that filter.
+
 ## Choose the scope of each update
 
 | User interaction | Expected behavior |

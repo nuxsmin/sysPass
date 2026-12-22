@@ -25,6 +25,7 @@
 namespace SP\Modules\Web\Controllers\CustomField;
 
 use SP\Domain\Core\Acl\AclActionsInterface;
+use SP\Domain\Core\Dtos\ItemSearchDto;
 use SP\Domain\CustomField\UseCases\Dtos\SearchCustomFieldsCommand;
 use SP\Domain\CustomField\UseCases\SearchCustomFieldsUseCase;
 use SP\Modules\Web\Controllers\SearchGridControllerBase;
@@ -57,6 +58,15 @@ final class SearchController extends SearchGridControllerBase
         );
 
         $result = $this->searchCustomFieldsUseCase->execute(new SearchCustomFieldsCommand($itemSearchData));
+
+        $total = $result->result->getTotalNumRows();
+        $start = $itemSearchData->getLimitStart();
+        $count = $itemSearchData->getLimitCount();
+        if ($start > 0 && $start >= $total) {
+            $lastStart = $total > 0 && $count > 0 ? intdiv($total - 1, $count) * $count : 0;
+            $itemSearchData = new ItemSearchDto($itemSearchData->getSeachString(), $lastStart, $count);
+            $result = $this->searchCustomFieldsUseCase->execute(new SearchCustomFieldsCommand($itemSearchData));
+        }
 
         return $this->customFieldGrid->updatePager(
             $this->customFieldGrid->getGrid($result->result),

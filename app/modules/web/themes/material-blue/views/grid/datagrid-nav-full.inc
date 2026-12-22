@@ -54,7 +54,11 @@ if ($isAccountSearch) {
     );
 }
 ?>
-<div class="pager sp-pager"<?= $data->getId() === 'tblAccountsHistory' ? ' data-history-start="' . $limitStart . '"' : '' ?>>
+<div class="pager sp-pager"<?= match ($data->getId()) {
+    'tblAccountsHistory' => ' data-history-start="' . $limitStart . '"',
+    'tblCustomFields' => ' data-field-start="' . $limitStart . '"',
+    default => '',
+} ?>>
     <div class="pager-left">
         <span class="sp-pager__summary sp-tabular">
             <?php echo htmlspecialchars($summaryText, ENT_QUOTES); ?>

@@ -175,6 +175,36 @@ class CustomFieldTest extends IntegrationTestCase
         IntegrationTestCase::runApp($container);
     }
 
+    #[Test]
+    #[BodyChecker('outputCheckerSearch')]
+    public function searchReturnsLastRemainingPage(): void
+    {
+        $offsets = [];
+        $this->databaseQueryResolver = function ($queryData) use (&$offsets): QueryResult {
+            if ($queryData->getMapClassName() !== CustomFieldDefinitionSearchResult::class) {
+                return $this->resolveDatabaseQuery($queryData);
+            }
+            $query = $queryData->getQuery();
+            $offsets[] = $query->getOffset();
+            self::assertSame('%Reference%', $query->getBindValues()['name']);
+            return QueryResult::withTotalNumRows([], 10);
+        };
+        $container = $this->buildContainer(
+            IntegrationTestCase::buildRequest(
+                'get',
+                'index.php',
+                ['r' => 'customField/search', 'search' => 'Reference', 'start' => 10, 'count' => 10]
+            )
+        );
+
+        IntegrationTestCase::runApp($container);
+        self::assertSame([10, 0], $offsets);
+        $summary = $this->rendered->filterXPath('//span[contains(@class, "sp-pager__summary")]');
+        self::assertSame('Results: 1–10 / 10', $summary->text());
+        $pager = $this->rendered->filterXPath('//div[contains(@class, "sp-pager")]');
+        self::assertSame('0', $pager->attr('data-field-start'));
+    }
+
     /**
      * @throws ContainerExceptionInterface
      * @throws Exception

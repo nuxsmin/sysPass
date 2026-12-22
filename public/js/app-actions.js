@@ -96,6 +96,40 @@ sysPass.Actions = function (log) {
             : control.id && table?.querySelector("#" + CSS.escape(control.id));
     };
 
+    function replaceGridRows($target, html) {
+        const scroller = $target[0].querySelector(".sp-table-scroll");
+        const $markup = $("<div>").append($.parseHTML(html));
+        const incomingScroller = $markup.children(".sp-table-scroll")[0];
+        if (scroller && incomingScroller) {
+            // Hidden tabs report zero offsets. Keep the scrolling box mounted.
+            $(scroller).html(incomingScroller.innerHTML);
+            $(scroller).siblings().remove();
+            $(scroller).after($markup.children().not(incomingScroller));
+            return scroller;
+        }
+        $target.empty().append($markup.contents());
+    }
+
+    function captureGridScroll(target) {
+        const previous = target.querySelector(".sp-table-scroll");
+        const left = previous?.scrollLeft ?? 0;
+        const top = previous?.scrollTop ?? 0;
+        return () => {
+            const scroll = target.querySelector(".sp-table-scroll");
+            scroll?.scrollTo(left, top);
+            return scroll;
+        };
+    }
+
+    function syncGridStart(form, read, start) {
+        if (start !== undefined) {
+            form.elements.start.value = start;
+            const criteria = new URLSearchParams(read.data);
+            criteria.set("start", start);
+            read.data = criteria.toString();
+        }
+    }
+
     const findItemPresetControl = function (table, control) {
         return findGridControl(table, control) || document.getElementById("menu-tblItemPreset-menu-lower-right");
     };
@@ -2433,6 +2467,66 @@ sysPass.Actions = function (log) {
         });
     };
 
+    function gridDeleteOptions($obj, items) {
+        const opts = sysPassApp.requests.getRequestOpts();
+        opts.method = "get";
+        opts.url = sysPassApp.util.getUrl(ajaxUrl.entrypoint, {
+            r: [$obj.data("action-route"), items.length ? null : $obj.data("item-id")],
+            sk: sysPassApp.sk.get(),
+            isAjax: 1
+        });
+        opts.data = {items};
+        return opts;
+    }
+
+    const pendingFieldDeletes = new WeakSet();
+
+    function confirmFieldDelete($obj) {
+        const items = grid.getSelection($obj);
+        const $search = $("#frmSearchCustomField");
+        const form = $search[0];
+        if (items === false || !form?.isConnected || pendingFieldDeletes.has(form)) {
+            return;
+        }
+
+        const opener = items.length ? $("#menu-tblCustomFields-menu-lower-right")[0] : $obj[0];
+        const label = $obj.attr("aria-label") || $obj.attr("title");
+        opener.focus({preventScroll: true});
+        mdlDialog().show({
+            confirmation: true,
+            title: label,
+            text: sysPassApp.config.LANG[12],
+            negative: {title: sysPassApp.config.LANG[44]},
+            positive: {
+                title: label,
+                onClick: function () {
+                    if (!form.isConnected || pendingFieldDeletes.has(form)) {
+                        return;
+                    }
+                    pendingFieldDeletes.add(form);
+                    const $table = $($search.data("target"));
+                    const status = $("#custom-field-delete-status")[0];
+                    $table.attr("aria-busy", "true");
+                    status.textContent = label + "…";
+                    const opts = gridDeleteOptions($obj, items);
+                    opts.timeout = 30000;
+                    const release = () => {
+                        pendingFieldDeletes.delete(form);
+                        $table.removeAttr("aria-busy");
+                        status.textContent = "";
+                    };
+                    let refresh;
+                    sysPassApp.requests.getActionCall(opts, function (json) {
+                        sysPassApp.msg.out(json);
+                        if (json?.status === 0 && form.isConnected) {
+                            refresh = grid.refreshSearch(form);
+                        }
+                    }).always(() => refresh ? refresh.always(release) : release());
+                }
+            }
+        });
+    }
+
     /**
      * Objeto con acciones sobre elementos de la aplicación
      */
@@ -2532,21 +2626,16 @@ sysPass.Actions = function (log) {
             tabs.state.update($obj);
 
             const actionRoute = $obj.data("action-route");
+            if (actionRoute === "customField/delete") {
+                confirmFieldDelete($obj);
+                return;
+            }
             const historySearchForm = actionRoute === "accountHistoryManager/delete"
                 ? $obj.closest("[data-tab-set]").find("#frmSearchAccountHistory")[0]
                 : undefined;
 
             grid.delete($obj, function (items) {
-                const opts = sysPassApp.requests.getRequestOpts();
-                opts.method = "get";
-                opts.url = sysPassApp.util.getUrl(ajaxUrl.entrypoint,
-                    {
-                        r: [actionRoute, (items.length === 0 ? $obj.data("item-id") : null)],
-                        sk: sysPassApp.sk.get(),
-                        isAjax: 1
-                    });
-                opts.data = {items: items};
-
+                const opts = gridDeleteOptions($obj, items);
                 sysPassApp.requests.getActionCall(opts, function (json) {
                     sysPassApp.msg.out(json);
 
@@ -3211,7 +3300,7 @@ sysPass.Actions = function (log) {
                 const form = $obj[0];
                 const panel = form.closest("[role='tabpanel']");
                 const table = $target[0];
-                const read = {};
+                const read = {data: submittedData};
                 customFieldGridReads.set(form, read);
                 const canApply = () => panel?.isConnected && customFieldGridReads.get(form) === read;
                 const showError = () => {
@@ -3219,9 +3308,12 @@ sysPass.Actions = function (log) {
                         sysPassApp.msg.error(sysPassApp.config.LANG[1]);
                     }
                 };
+                if (preserveGridContext) {
+                    opts.timeout = 30000;
+                }
                 opts.beforeApply = canApply;
                 opts.updateTheme = false;
-                sysPassApp.requests.getActionCall(opts, function (json) {
+                return sysPassApp.requests.getActionCall(opts, function (json) {
                     if (json?.status !== 0 || typeof json.data?.html !== "string") {
                         showError();
                         return;
@@ -3229,7 +3321,13 @@ sysPass.Actions = function (log) {
                     const focused = document.activeElement;
                     const restoreFocus = !panel.hidden && table.contains(focused);
                     const restorePopupTrigger = table.contains(lastPopupTrigger);
-                    $target.html(json.data.html);
+                    const restoreScroll = preserveGridContext && !panel.hidden ? captureGridScroll(table) : null;
+                    if (preserveGridContext && panel.hidden) {
+                        replaceGridRows($target, json.data.html);
+                    } else {
+                        $target.html(json.data.html);
+                    }
+                    syncGridStart(form, read, table.querySelector("[data-field-start]")?.dataset.fieldStart);
                     const findReplacement = control => {
                         const {itemId, actionRoute, actionForm} = control.dataset;
                         const replacement = actionForm === form.id
@@ -3242,11 +3340,11 @@ sysPass.Actions = function (log) {
                         lastPopupTrigger = findReplacement(lastPopupTrigger);
                     }
                     sysPassApp.theme.ajax.complete(true);
+                    restoreScroll?.();
                     if (restoreFocus) {
                         findReplacement(focused)?.focus({preventScroll: true});
                     }
                 }, showError);
-                return;
             }
 
             if ($obj[0]?.id === "frmSearchItemPreset") {
@@ -3263,25 +3361,14 @@ sysPass.Actions = function (log) {
                         return;
                     }
                     const focused = document.activeElement;
-                    const scroller = table.querySelector(".sp-table-scroll");
-                    const $markup = $("<div>").append($.parseHTML(json.data.html));
-                    const incomingScroller = $markup.children(".sp-table-scroll")[0];
-                    const keepScroller = scroller && incomingScroller;
-                    const restoreFocus = table.contains(focused) && (!keepScroller || focused !== scroller);
+                    const restoreFocus = table.contains(focused);
                     const restoreOpener = table.contains(lastPopupTrigger);
-                    if (keepScroller) {
-                        // Keep the scrolling box mounted even when its tab is hidden.
-                        $(scroller).html(incomingScroller.innerHTML);
-                        $(scroller).siblings().remove();
-                        $(scroller).after($markup.children().not(incomingScroller));
-                    } else {
-                        $target.empty().append($markup.contents());
-                    }
+                    const keptScroller = replaceGridRows($target, json.data.html);
                     if (restoreOpener) {
                         lastPopupTrigger = findItemPresetControl(table, lastPopupTrigger);
                     }
                     sysPassApp.theme.ajax.complete(true);
-                    if (restoreFocus) {
+                    if (restoreFocus && focused !== keptScroller) {
                         findItemPresetControl(table, focused)?.focus({preventScroll: true});
                     }
                 }, () => {
@@ -3317,9 +3404,7 @@ sysPass.Actions = function (log) {
                 }
                 if (json.status === 0) {
                     const target = $target[0];
-                    const previousScroll = preserveGridContext ? target.querySelector(".sp-table-scroll") : null;
-                    const scrollLeft = previousScroll?.scrollLeft ?? 0;
-                    const scrollTop = previousScroll?.scrollTop ?? 0;
+                    const restoreScroll = preserveGridContext ? captureGridScroll(target) : null;
                     const focused = preserveGridContext ? document.activeElement : null;
                     const restoreFocus = preserveGridContext && target.contains(focused);
 
@@ -3331,17 +3416,10 @@ sysPass.Actions = function (log) {
                         const start = isNotificationSearch
                             ? json.data.start
                             : target.querySelector("[data-history-start]")?.dataset.historyStart;
-                        if (start !== undefined) {
-                            form.elements.start.value = start;
-                            const read = refreshableGridReads.get(form);
-                            const criteria = new URLSearchParams(read.data);
-                            criteria.set("start", start);
-                            read.data = criteria.toString();
-                        }
+                        syncGridStart(form, refreshableGridReads.get(form), start);
                     }
-                    if (preserveGridContext) {
-                        const scroll = target.querySelector(".sp-table-scroll");
-                        scroll?.scrollTo(scrollLeft, scrollTop);
+                    if (restoreScroll) {
+                        const scroll = restoreScroll();
                         if (restoreFocus) {
                             const view = isNotificationSearch && focused.dataset.itemId
                                 ? target.querySelector(`tr[data-item-id="${CSS.escape(focused.dataset.itemId)}"] [data-onclick="notification/show"]`)
@@ -3356,7 +3434,8 @@ sysPass.Actions = function (log) {
         },
         refreshSearch: function (form) {
             if (form?.isConnected) {
-                const submittedData = refreshableGridReads.get(form)?.data
+                const submittedData = customFieldGridReads.get(form)?.data
+                    ?? refreshableGridReads.get(form)?.data
                     ?? new URLSearchParams(Array.from(
                         form.querySelectorAll("input[name]"),
                         input => [input.name, input.defaultValue]

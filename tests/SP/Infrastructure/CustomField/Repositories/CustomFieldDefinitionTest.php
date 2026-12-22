@@ -190,8 +190,7 @@ class CustomFieldDefinitionTest extends UnitaryTestCase
                 $query = $arg->getQuery();
                 $bindValues = $query->getBindValues();
 
-                return count($bindValues) === 1
-                       && $bindValues['ids'] === $ids
+                return array_values($bindValues) === $ids
                        && is_a($query, DeleteInterface::class)
                        && !empty($query->getStatement());
             }

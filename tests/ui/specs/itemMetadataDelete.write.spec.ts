@@ -216,15 +216,16 @@ test('Category delete displays a synthetic ERROR and reloads the active tab', as
   }
 });
 
-test('Custom field delete displays a synthetic ERROR and reloads the active tab', async ({ sessionPage: { page, context, session } }) => {
+test('Custom field delete preserves the filtered selection on a synthetic ERROR', async ({ sessionPage: { page, context, session } }) => {
   const tracker = new ActionTracker(page, context, { sessionEstablished: false });
   const name = `E2E FIELD DELETE ${Date.now()}-${Math.random().toString(36).slice(2)}`;
   let cleanupId: string | null = null;
   let cleanupSk = '';
   const envelope = { status: 'ERROR', description: 'Synthetic custom field delete error', messages: [], data: null };
-  const refreshes: PlaywrightRequest[] = [];
+  let refreshCount = 0;
   const onRequest = (request: PlaywrightRequest) => {
-    if (request.method() === 'GET' && parseActionRoute(request.url()) === 'itemManager/index') refreshes.push(request);
+    const route = parseActionRoute(request.url());
+    if (request.method() === 'GET' && (route === 'itemManager/index' || route === 'customField/search')) refreshCount++;
   };
 
   try {
@@ -262,14 +263,23 @@ test('Custom field delete displays a synthetic ERROR and reloads the active tab'
     const grid = page.locator('#data-table-tblCustomFields');
     const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
     const panelId = await panel.getAttribute('id');
-    const tabIndex = await panel.getAttribute('data-tab-index');
     await page.locator(`[data-tab-list] a[href="#${panelId}"]`).click();
+    const searchForm = panel.locator('#frmSearchCustomField');
+    const search = searchForm.locator('input[name="search"]');
+    await searchForm.locator('label.mdl-button').click();
+    await search.fill(name);
+    const searchResponse = page.waitForResponse(response => parseActionRoute(response.url()) === 'customField/search');
+    await search.press('Enter');
+    expect((await searchResponse).status()).toBe(200);
+    await expect(grid.locator('.sp-pager__filter')).toHaveCount(1);
     const row = grid.locator('tr').filter({ hasText: name });
     await expect(row).toHaveCount(1);
     await expect(row.locator('td.cell-data').nth(2)).toHaveText(choices.typeName!);
     const id = await row.getAttribute('data-item-id');
     expect(id).toMatch(/^\d+$/);
     cleanupId = id;
+    await row.locator('label.mdl-checkbox').click();
+    await expect(row).toHaveClass(/is-selected/);
     const control = row.locator('[data-onclick="appMgmt/delete"]');
     await expect(control).toHaveAttribute('data-action-route', 'customField/delete');
     await expect(control).toHaveAttribute('data-item-id', id!);
@@ -282,26 +292,25 @@ test('Custom field delete displays a synthetic ERROR and reloads the active tab'
     });
     await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
     await control.click();
-    await expect(page.locator('#orrsDiag #alert-text')).toBeVisible();
+    await expect(page.locator('#orrsDiag #positive')).toBeVisible();
     page.on('request', onRequest);
     const requestPromise = page.waitForRequest((request) => request.method() === 'GET' && new URL(request.url()).searchParams.get('r') === `customField/delete/${id}`);
     const responsePromise = page.waitForResponse((response) => response.request().method() === 'GET' && new URL(response.url()).searchParams.get('r') === `customField/delete/${id}`);
-    const refreshPromise = page.waitForResponse((response) => response.request().method() === 'GET' && parseActionRoute(response.url()) === 'itemManager/index');
+    const since = Date.now();
     await page.locator('#orrsDiag #positive').click();
     const request = await requestPromise;
     expect(new URL(request.url()).searchParams.get('isAjax')).toBe('1');
     const response = await responsePromise;
     expect(response.status()).toBe(200);
     expect(await response.json()).toEqual(envelope);
-    // Record current refresh behavior; interception does not establish server rollback.
-    await expect.poll(() => refreshes.length).toBe(1);
-    const [refresh] = refreshes;
-    expect(refresh).toBeDefined();
-    expect(new URL(refresh!.url()).searchParams.get('tabIndex')).toBe(tabIndex);
-    expect((await refreshPromise).status()).toBe(200);
+    // The intercepted rejection must leave the current selection available for retry.
+    await tracker.waitForQuiet(since, Date.now() + 15_000);
+    expect(refreshCount).toBe(0);
+    await expect(search).toHaveValue(name);
+    await expect(row).toHaveClass(/is-selected/);
     await expect(page.locator('.toast-error').filter({ hasText: envelope.description })).toBeVisible();
     await expect(page.locator('.toast-success')).toHaveCount(0);
-    const read = await page.request.get(`/index.php?r=customField/search&sk=${encodeURIComponent(security.sk)}&isAjax=1`);
+    const read = await page.request.get(`/index.php?r=customField/search&search=${encodeURIComponent(name)}&sk=${encodeURIComponent(security.sk)}&isAjax=1`);
     expect(read.status()).toBe(200);
     const body = await read.json();
     expect(body.status).toBe('OK');

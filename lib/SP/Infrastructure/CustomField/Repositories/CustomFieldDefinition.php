@@ -159,8 +159,7 @@ final class CustomFieldDefinition extends BaseRepository implements CustomFieldD
         $query = $this->queryFactory
             ->newDelete()
             ->from(CustomFieldDefinitionModel::TABLE)
-            ->where('id IN (:ids)')
-            ->bindValues(['ids' => $ids]);
+            ->where('id IN (:ids)', ['ids' => $ids]);
 
         $queryData = QueryData::build($query)->setOnErrorMessage(__u('Error while removing the custom fields'));
 

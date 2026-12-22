@@ -1016,6 +1016,9 @@ test("custom field Save refreshes its originating grid after dismissal and disca
     grid[0] = {
         contains: node => node === previousPager,
         querySelector: selector => {
+            if (selector === "[data-field-start]") {
+                return null;
+            }
             assert.equal(selector, "#btn-pager-next");
             return {focus() { restoredPagerFocus = true; }};
         }
@@ -1340,6 +1343,121 @@ test("appMgmt.delete dispatches single delete on confirm and refreshes the activ
         assert.equal(context.record.calls[1].opts.method, "get");
         assert.equal(context.record.calls[1].opts.type, "html");
         assert.equal(context.record.calls[1].opts.url, "/index.php?r=itemManager/index&tabIndex=7");
+    }
+});
+
+test("custom field Delete Selected keeps submitted criteria, skips duplicate submits and retains rows on failure", async function () {
+    const search = makeForm({target: "#data-table-tblCustomFields", "action-route": "customField/search"});
+    const panel = {isConnected: true, hidden: false};
+    search[0] = Object.assign(search, {
+        id: "frmSearchCustomField", isConnected: true, closest: () => panel
+    });
+    search.serialize = () => "search=Audit&start=10&count=10";
+    const table = makeElement();
+    const status = {};
+    let restoredScroll;
+    const previous = {scrollLeft: 120, scrollTop: 45};
+    const replacement = {scrollTo(left, top) { restoredScroll = [left, top]; }};
+    table[0] = {
+        contains: () => false,
+        querySelector(selector) {
+            if (selector === ".sp-table-scroll") {
+                return table.htmlValues.length ? replacement : previous;
+            }
+            return {dataset: {fieldStart: "0"}};
+        }
+    };
+    table.find = () => makeCollection([makeElement({"item-id": 11}), makeElement({"item-id": 22})]);
+    let focused = false;
+    const {actions, record} = setup({
+        activeTab: {"tab-index": 5, "tab-route": "itemManager/index"},
+        elements: {
+            "#custom-field-delete-status": [status],
+            "#frmSearchCustomField": search,
+            "#data-table-tblCustomFields": table,
+            "#menu-tblCustomFields-menu-lower-right": [{focus() { focused = true; }}]
+        }
+    });
+    const control = makeElement({"action-route": "customField/delete", selection: "#data-table-tblCustomFields"});
+    control.attr("aria-label", "Delete Selected");
+    actions.appMgmt.search(search);
+    search.serialize = () => "search=draft";
+    actions.appMgmt.delete(control);
+    const dialog = record.dialogs[0];
+    assert.equal(dialog.confirmation, true);
+    assert.equal(focused, true);
+    assert.equal(dialog.negative.onClick, undefined);
+    assert.equal(record.calls.length, 1);
+    dialog.positive.onClick();
+    dialog.positive.onClick();
+    assert.equal(record.calls.length, 2);
+    assert.equal(table.attr("aria-busy"), "true");
+    assert.equal(status.textContent, "Delete Selected…");
+    assert.equal(record.calls[1].opts.url, "/index.php?r=customField/delete");
+    assert.deepEqual(record.calls[1].opts.data, {items: [11, 22]});
+    record.calls[1].callback({status: 1, description: "Rejected"});
+    record.calls[1].resolve();
+    await Promise.resolve();
+    assert.equal(record.calls.length, 2);
+    assert.equal(table.attr("aria-busy"), undefined);
+    assert.equal(status.textContent, "");
+    assert.equal(record.out[0].status, 1);
+    actions.appMgmt.delete(control);
+    record.dialogs[1].positive.onClick();
+    record.calls[2].callback({status: 0, description: "Deleted"});
+    assert.equal(record.calls[3].opts.url, "/index.php?r=customField/search");
+    assert.equal(record.calls[3].opts.data, "search=Audit&start=10&count=10");
+    record.calls[2].resolve();
+    await Promise.resolve();
+    actions.appMgmt.delete(control);
+    assert.equal(record.dialogs.length, 2);
+    assert.equal(record.calls[3].opts.timeout, 30000);
+    assert.equal(table.attr("aria-busy"), "true");
+    assert.equal(status.textContent, "Delete Selected…");
+    search.elements = {start: {value: "10"}};
+    globalThis.sysPassApp.theme.ajax = {complete() {}};
+    record.calls[3].callback({status: 0, data: {html: "Last remaining page"}});
+    assert.equal(search.elements.start.value, "0");
+    assert.deepEqual(restoredScroll, [120, 45]);
+    record.calls[3].resolve();
+    await Promise.resolve();
+    actions.appMgmt.delete(control);
+    assert.equal(record.dialogs.length, 3);
+    assert.equal(table.attr("aria-busy"), undefined);
+    assert.equal(status.textContent, "");
+    record.dialogs[2].positive.onClick();
+    record.calls[4].callback({status: 0});
+    record.calls[4].resolve();
+    await Promise.resolve();
+    assert.equal(record.calls[5].opts.data, "search=Audit&start=0&count=10");
+    record.calls[5].reject();
+    await Promise.resolve();
+    assert.equal(table.attr("aria-busy"), undefined);
+    assert.equal(status.textContent, "");
+
+    actions.appMgmt.delete(control);
+    record.dialogs[3].positive.onClick();
+    record.calls[6].callback({status: 0});
+    panel.hidden = true;
+    const scroller = makeElement();
+    scroller.scrollTo = () => {};
+    scroller.siblings = () => ({remove() {}});
+    scroller.after = pager => assert.equal(pager, "new pager");
+    table[0].querySelector = selector => selector === ".sp-table-scroll" ? scroller : null;
+    const incoming = {innerHTML: "new rows"};
+    const markup = {
+        append() { return this; },
+        children: selector => selector ? [incoming] : {not: () => "new pager"}
+    };
+    const jquery = globalThis.$;
+    globalThis.$ = selector => selector === "<div>" ? markup : jquery(selector);
+    globalThis.$.parseHTML = html => html;
+    try {
+        record.calls[7].callback({status: 0, data: {html: "new page"}});
+        assert.deepEqual(scroller.htmlValues, ["new rows"]);
+        assert.deepEqual(table.htmlValues, ["Last remaining page"]);
+    } finally {
+        globalThis.$ = jquery;
     }
 });
 

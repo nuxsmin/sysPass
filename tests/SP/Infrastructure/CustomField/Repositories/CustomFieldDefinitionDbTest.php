@@ -55,6 +55,22 @@ final class CustomFieldDefinitionDbTest extends DatabaseRepositoryTestCase
     }
 
     #[Test]
+    public function batchDeleteRemovesOnlySelectedDefinitions(): void
+    {
+        $base = $this->customFieldDefinition->getById(2)->getData(CustomFieldDefinitionModel::class);
+        $ids = [];
+        foreach (['First', 'Keep', 'Last'] as $name) {
+            $ids[] = $this->customFieldDefinition->create($base->mutate(['name' => 'Batch ' . $name]))->getLastId();
+        }
+
+        $deleted = $this->customFieldDefinition->deleteByIdBatch([$ids[0], $ids[2]]);
+        self::assertSame(2, $deleted->getAffectedNumRows());
+        $remaining = $this->customFieldDefinition->search(new ItemSearchDto('Batch '));
+        self::assertSame(1, $remaining->getTotalNumRows());
+        self::assertSame($ids[1], $remaining->getDataAsArray(CustomFieldDefinitionModel::class)[0]->getId());
+    }
+
+    #[Test]
     public function searchFiltersByName(): void
     {
         $result = $this->customFieldDefinition->search(new ItemSearchDto('Prueba'));

@@ -223,6 +223,9 @@ if (($beforeTableTemplate = $data->getBeforeTableTemplate()) !== null) {
 }
 ?>
 
+<?php if ($data->getId() === 'tblCustomFields'): ?>
+    <div id="custom-field-delete-status" role="status"></div>
+<?php endif; ?>
 <div id="data-table-<?php
 echo $data->getId(); ?>">
     <?php

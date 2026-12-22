@@ -192,6 +192,7 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
                 ['post', 'tag/delete/1'],
                 ['post', 'customField/saveCreate'],
                 ['post', 'customField/delete/1'],
+                ['get', 'customField/delete'],
                 ['post', 'itemPreset/saveCreate'],
                 ['post', 'itemPreset/delete/1'],
             ] as [$method, $route]
