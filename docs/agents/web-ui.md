@@ -77,6 +77,10 @@ in its existing category. Effective access also depends on the action, the
 user's administrator flags and any account-level ACL. **Edit Profile**
 retains the permission switches.
 
+In **New Group** and **Edit Group**, use the shared labelled **Cancel** and
+primary **Save** buttons. Disable Save while a request is pending. A rejected
+save keeps the draft available for correction and retry.
+
 In **View Group**, Name and Description are read-only. **Users** lists explicit
 group members. **Used by** includes both primary-group references and explicit
 members. Show the asterisk legend when the usage list has a marked entry.

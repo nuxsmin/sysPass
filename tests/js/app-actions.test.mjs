@@ -942,6 +942,69 @@ test("authorization save submits encrypted proof once and clears it while keepin
     assert.equal(form.attr("aria-busy"), undefined);
 });
 
+test("Group Save dispatches once, restores a rejected draft, and permits retry", async function () {
+    const {actions, record} = setup({elements: {"#box-popup": makeCollection([])}});
+    const form = makeForm({"action-route": "userGroup/saveEdit/42"});
+    const save = {disabled: false, focus() { document.activeElement = this; }};
+    const dialog = {querySelector: () => save};
+    form[0] = {isConnected: true};
+    form.attr("id", "frmGroups");
+    form.closest = () => [dialog];
+    form.serialize = () => "name=Draft&description=Preserve";
+    document.body = {};
+    save.focus();
+
+    actions.appMgmt.save(form);
+    actions.appMgmt.save(form);
+    assert.equal(record.calls.length, 1);
+    assert.equal(form.attr("aria-busy"), "true");
+    assert.equal(save.disabled, true);
+    const rejected = record.calls[0];
+    assert.equal(rejected.opts.data, "name=Draft&description=Preserve&sk=sk");
+
+    document.activeElement = document.body;
+    const response = {status: 1, description: "A group name is needed"};
+    rejected.callback(response);
+    rejected.resolve();
+    await Promise.resolve();
+    assert.deepEqual(record.out, [response]);
+    assert.equal(record.magnificClosed, 0);
+    assert.equal(save.disabled, false);
+    assert.equal(form.attr("aria-busy"), undefined);
+    assert.equal(document.activeElement, save);
+
+    actions.appMgmt.save(form);
+    const confirmed = record.calls[1];
+    confirmed.callback({status: 0, description: "Group updated"});
+    confirmed.resolve();
+    await Promise.resolve();
+    assert.equal(record.magnificClosed, 1);
+});
+
+test("a late Group Save success leaves the current dialog and tab alone", async function () {
+    const {actions, record} = setup({
+        activeTab: {"tab-route": "accessManager/index", "tab-index": 1},
+        elements: {"#box-popup": makeCollection([{}])}
+    });
+    const form = makeForm({"action-route": "userGroup/saveCreate"});
+    const save = {disabled: false, focus() { assert.fail("A dismissed form must not regain focus"); }};
+    form[0] = {isConnected: true};
+    form.attr("id", "frmGroups");
+    form.closest = () => [{querySelector: () => save}];
+
+    actions.appMgmt.save(form);
+    form[0].isConnected = false;
+    const submitted = record.calls[0];
+    const response = {status: 0, description: "Group added"};
+    submitted.callback(response);
+    submitted.resolve();
+    await Promise.resolve();
+
+    assert.deepEqual(record.out, [response]);
+    assert.equal(record.magnificClosed, 0);
+    assert.equal(record.calls.length, 1);
+});
+
 test("custom field Save dispatches once, keeps a rejected draft, and reports an unconfirmed save", async function () {
     const {actions, record} = setup();
     const form = makeForm({"action-route": "customField/saveEdit/42"});

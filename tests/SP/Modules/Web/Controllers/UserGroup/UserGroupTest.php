@@ -44,13 +44,15 @@ use Symfony\Component\DomCrawler\Crawler;
 #[Group('integration')]
 class UserGroupTest extends IntegrationTestCase
 {
+    private string $editableFormResponse = '';
+
     /**
      * @throws ContainerExceptionInterface
      * @throws Exception
      * @throws NotFoundExceptionInterface
      */
     #[Test]
-    #[BodyChecker('outputCheckerForm')]
+    #[BodyChecker('captureEditableForm')]
     public function create()
     {
         $container = $this->buildContainer(
@@ -58,6 +60,7 @@ class UserGroupTest extends IntegrationTestCase
         );
 
         IntegrationTestCase::runApp($container);
+        $this->assertEditableForm();
     }
 
     /**
@@ -104,7 +107,7 @@ class UserGroupTest extends IntegrationTestCase
      * @throws NotFoundExceptionInterface
      */
     #[Test]
-    #[BodyChecker('outputCheckerForm')]
+    #[BodyChecker('captureEditableForm')]
     public function edit()
     {
         $this->addDatabaseMapperResolver(
@@ -117,6 +120,7 @@ class UserGroupTest extends IntegrationTestCase
         );
 
         IntegrationTestCase::runApp($container);
+        $this->assertEditableForm();
     }
 
     /**
@@ -228,6 +232,28 @@ class UserGroupTest extends IntegrationTestCase
         $filter = $crawler->filterXPath('//div[@id="box-popup"]//form[@name="frmGroups"]//input[@name="name"]');
 
         self::assertCount(1, $filter);
+        self::assertCount(0, $crawler->filterXPath('//button[@form="frmGroups"]'));
+    }
+
+    private function captureEditableForm(string $output): void
+    {
+        $this->editableFormResponse = $output;
+    }
+
+    private function assertEditableForm(): void
+    {
+        $json = $this->decodeSuccessfulResponse($this->editableFormResponse);
+        $crawler = new Crawler($json['data']['html']);
+        self::assertCount(1, $crawler->filterXPath('//form[@id="frmGroups" and @data-onsubmit="appMgmt/save"]//input[@name="name" and @required]'));
+
+        $save = $crawler->filterXPath('//button[@type="submit" and @form="frmGroups" and contains(@class, "sp-btn-primary")]');
+        self::assertCount(1, $save, 'The Group form should have a labelled primary submit button.');
+        self::assertSame('Save', $save->text());
+        self::assertStringNotContainsString('mdl-button--fab', $save->attr('class'));
+
+        $cancel = $crawler->filterXPath('//button[@type="button" and contains(@class, "btn-popup-close") and contains(@class, "sp-btn-secondary")]');
+        self::assertCount(1, $cancel);
+        self::assertSame('Cancel', $cancel->text());
     }
 
     private function outputCheckerDeleteMultiple(string $output): void

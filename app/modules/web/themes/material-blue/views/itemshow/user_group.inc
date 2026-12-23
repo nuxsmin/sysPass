@@ -203,15 +203,16 @@ $group = $_getvar('group');
     </form>
     <?php
     if (!$_getvar('isView')): ?>
-        <div class="action-in-box">
-            <button
-                    class="mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored <?php
-                    echo $icons->save()->getClassButton(); ?>"
+        <div class="action-in-box sp-dialog-footer">
+            <button type="button" class="btn-popup-close mdl-button mdl-js-button sp-btn-secondary">
+                <?php echo __('Cancel'); ?>
+            </button>
+            <button type="submit"
+                    class="mdl-button mdl-js-button sp-btn-primary"
                     form="frmGroups"
                     title="<?php
                     echo $icons->save()->getTitle(); ?>">
-                <i class="material-icons"><?php
-                    echo $icons->save()->getIcon(); ?></i>
+                <?php echo __('Save'); ?>
             </button>
         </div>
     <?php

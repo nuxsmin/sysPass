@@ -2718,6 +2718,41 @@ sysPass.Actions = function (log) {
                 }
             };
 
+            if ($obj.attr("id") === "frmGroups") {
+                if ($obj.attr("aria-busy") === "true") {
+                    return;
+                }
+
+                const form = $obj[0];
+                const dialog = $obj.closest("#box-popup")[0];
+                const save = dialog.querySelector('button[type="submit"][form="frmGroups"]');
+                const $content = $("#content");
+                const panel = $content.find(activeTabPanel)[0];
+                const restoreFocus = document.activeElement === save || document.activeElement === document.body;
+                $obj.attr("aria-busy", "true");
+                save.disabled = true;
+
+                let closedOrigin = false;
+                tabs.save($obj, () => {
+                    if (form.isConnected) {
+                        closedOrigin = true;
+                        closeFloatingBox();
+                    }
+                }, {
+                    canRefresh: () => {
+                        const popup = $("#box-popup")[0];
+                        return closedOrigin && (!popup || popup === dialog) && $content.find(activeTabPanel)[0] === panel;
+                    }
+                }).always(() => {
+                    $obj.removeAttr("aria-busy");
+                    save.disabled = false;
+                    if (form.isConnected && restoreFocus && document.activeElement === document.body) {
+                        save.focus();
+                    }
+                });
+                return;
+            }
+
             if ($obj.attr("id") === "frmCustomFields") {
                 if ($obj.attr("aria-busy") === "true") {
                     return;
