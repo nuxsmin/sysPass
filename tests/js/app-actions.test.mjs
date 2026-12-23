@@ -943,10 +943,26 @@ test("authorization save submits encrypted proof once and clears it while keepin
 });
 
 test("Group Save dispatches once, restores a rejected draft, and permits retry", async function () {
-    const {actions, record} = setup({elements: {"#box-popup": makeCollection([])}});
+    const search = makeForm({target: "#data-table-tblGroups", "action-route": "userGroup/search"});
+    Object.assign(search, {
+        id: "frmSearchGroup",
+        isConnected: true,
+        querySelectorAll: () => [{name: "search", defaultValue: ""}]
+    });
+    search[0] = search;
+    search.serialize = () => "search=Submitted&start=20&sk=previous";
+    const {actions, record, activeTab} = setup({
+        activeTab: {"tab-route": "accessManager/index", "tab-index": 1},
+        elements: {"#box-popup": makeCollection([]), "#data-table-tblGroups": makeElement()}
+    });
+    activeTab[0] = {querySelector: () => search};
+    actions.appMgmt.search(search);
+    search.serialize = () => "search=Unsaved";
+
     const form = makeForm({"action-route": "userGroup/saveEdit/42"});
     const save = {disabled: false, focus() { document.activeElement = this; }};
-    const dialog = {querySelector: () => save};
+    const status = {dataset: {pendingMessage: "Please wait"}, textContent: ""};
+    const dialog = {querySelector: selector => selector === "[data-group-save-status]" ? status : save};
     form[0] = {isConnected: true};
     form.attr("id", "frmGroups");
     form.closest = () => [dialog];
@@ -956,10 +972,11 @@ test("Group Save dispatches once, restores a rejected draft, and permits retry",
 
     actions.appMgmt.save(form);
     actions.appMgmt.save(form);
-    assert.equal(record.calls.length, 1);
+    assert.equal(record.calls.length, 2);
     assert.equal(form.attr("aria-busy"), "true");
     assert.equal(save.disabled, true);
-    const rejected = record.calls[0];
+    assert.equal(status.textContent, "Please wait");
+    const rejected = record.calls[1];
     assert.equal(rejected.opts.data, "name=Draft&description=Preserve&sk=sk");
 
     document.activeElement = document.body;
@@ -971,14 +988,17 @@ test("Group Save dispatches once, restores a rejected draft, and permits retry",
     assert.equal(record.magnificClosed, 0);
     assert.equal(save.disabled, false);
     assert.equal(form.attr("aria-busy"), undefined);
+    assert.equal(status.textContent, "");
     assert.equal(document.activeElement, save);
 
     actions.appMgmt.save(form);
-    const confirmed = record.calls[1];
+    const confirmed = record.calls[2];
     confirmed.callback({status: 0, description: "Group updated"});
     confirmed.resolve();
     await Promise.resolve();
     assert.equal(record.magnificClosed, 1);
+    assert.equal(record.calls[3].opts.url, "/index.php?r=userGroup/search");
+    assert.equal(record.calls[3].opts.data, "search=Submitted&start=20&sk=sk");
 });
 
 test("a late Group Save success leaves the current dialog and tab alone", async function () {
@@ -990,7 +1010,8 @@ test("a late Group Save success leaves the current dialog and tab alone", async 
     const save = {disabled: false, focus() { assert.fail("A dismissed form must not regain focus"); }};
     form[0] = {isConnected: true};
     form.attr("id", "frmGroups");
-    form.closest = () => [{querySelector: () => save}];
+    const status = {dataset: {pendingMessage: "Please wait"}, textContent: ""};
+    form.closest = () => [{querySelector: selector => selector === "[data-group-save-status]" ? status : save}];
 
     actions.appMgmt.save(form);
     form[0].isConnected = false;

@@ -2543,6 +2543,7 @@ sysPass.Actions = function (log) {
             opts.method = "get";
             const actionRoute = $obj.data("action-route");
             const isProfileDialog = actionRoute?.startsWith("userProfile/");
+            const isGroupEditor = actionRoute === "userGroup/create" || actionRoute === "userGroup/edit";
             const isNotificationView = actionRoute === "notification/view";
             if (isProfileDialog) {
                 opts.preserveFocus = true;
@@ -2569,7 +2570,7 @@ sysPass.Actions = function (log) {
                     const $itemDst = $obj.data("item-dst");
 
                     showFloatingBox(json.data.html, {
-                        trigger: isProfileDialog || actionRoute?.startsWith("customField/") ? $obj[0] : undefined,
+                        trigger: isProfileDialog || isGroupEditor || actionRoute?.startsWith("customField/") ? $obj[0] : undefined,
                         focus: isNotificationView ? "#box-popup-title" :
                             (isProfileDialog ? ".btn-popup-close" : undefined),
                         enableEscapeKey: !actionRoute?.startsWith("authToken/"),
@@ -2726,26 +2727,27 @@ sysPass.Actions = function (log) {
                 const form = $obj[0];
                 const dialog = $obj.closest("#box-popup")[0];
                 const save = dialog.querySelector('button[type="submit"][form="frmGroups"]');
+                const status = dialog.querySelector("[data-group-save-status]");
                 const $content = $("#content");
                 const panel = $content.find(activeTabPanel)[0];
+                const search = panel?.querySelector("#frmSearchGroup");
                 const restoreFocus = document.activeElement === save || document.activeElement === document.body;
                 $obj.attr("aria-busy", "true");
                 save.disabled = true;
+                status.textContent = status.dataset.pendingMessage;
 
-                let closedOrigin = false;
                 tabs.save($obj, () => {
                     if (form.isConnected) {
-                        closedOrigin = true;
                         closeFloatingBox();
-                    }
-                }, {
-                    canRefresh: () => {
                         const popup = $("#box-popup")[0];
-                        return closedOrigin && (!popup || popup === dialog) && $content.find(activeTabPanel)[0] === panel;
+                        if ((!popup || popup === dialog) && $content.find(activeTabPanel)[0] === panel) {
+                            grid.refreshSearch(search);
+                        }
                     }
-                }).always(() => {
+                }, {canRefresh: () => false}).always(() => {
                     $obj.removeAttr("aria-busy");
                     save.disabled = false;
+                    status.textContent = "";
                     if (form.isConnected && restoreFocus && document.activeElement === document.body) {
                         save.focus();
                     }
@@ -3422,7 +3424,7 @@ sysPass.Actions = function (log) {
             const form = $obj[0];
             const isHistorySearch = form?.id === "frmSearchAccountHistory";
             const isNotificationSearch = form?.id === "frmSearchNotification";
-            if (isHistorySearch || isNotificationSearch || form?.id === "frmSearchAccount") {
+            if (isHistorySearch || isNotificationSearch || form?.id === "frmSearchAccount" || form?.id === "frmSearchGroup") {
                 const criteria = new URLSearchParams(submittedData);
                 criteria.delete("sk");
                 const read = {data: criteria.toString()};

@@ -215,6 +215,8 @@ $group = $_getvar('group');
                 <?php echo __('Save'); ?>
             </button>
         </div>
+        <div role="status" data-group-save-status
+             data-pending-message="<?php echo htmlspecialchars(__('Please, wait while the process is running'), ENT_QUOTES); ?>"></div>
     <?php
     endif; ?>
 </div>
