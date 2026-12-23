@@ -90,7 +90,6 @@ $renderPermissionState = static function (string $name, bool $enabled) use ($isV
                 <ul class="profile-list-action mdl-list">
                     <li class="mdl-list__item mdl-list__item--two-line">
                         <span class="mdl-list__item-primary-content">
-                            <i class="material-icons  mdl-list__item-icon">vpn_key</i>
                             <span><?php
                                 echo __('Add'); ?></span>
                             <span class="mdl-list__item-sub-title"><?php
@@ -104,7 +103,6 @@ $renderPermissionState = static function (string $name, bool $enabled) use ($isV
 
                     <li class="mdl-list__item mdl-list__item--two-line">
                         <span class="mdl-list__item-primary-content">
-                            <i class="material-icons  mdl-list__item-icon">vpn_key</i>
                             <span><?php
                                 echo __('View'); ?></span>
                             <span class="mdl-list__item-sub-title"><?php
@@ -118,7 +116,6 @@ $renderPermissionState = static function (string $name, bool $enabled) use ($isV
 
                     <li class="mdl-list__item mdl-list__item--two-line">
                         <span class="mdl-list__item-primary-content">
-                            <i class="material-icons  mdl-list__item-icon">vpn_key</i>
                             <span><?php
                                 echo __('View password'); ?></span>
                             <span class="mdl-list__item-sub-title"><?php
@@ -132,7 +129,6 @@ $renderPermissionState = static function (string $name, bool $enabled) use ($isV
 
                     <li class="mdl-list__item mdl-list__item--two-line">
                         <span class="mdl-list__item-primary-content">
-                            <i class="material-icons  mdl-list__item-icon">vpn_key</i>
                             <span><?php
                                 echo __('View History'); ?></span>
                             <span class="mdl-list__item-sub-title"><?php
@@ -146,7 +142,6 @@ $renderPermissionState = static function (string $name, bool $enabled) use ($isV
 
                     <li class="mdl-list__item mdl-list__item--two-line">
                         <span class="mdl-list__item-primary-content">
-                            <i class="material-icons  mdl-list__item-icon">vpn_key</i>
                             <span><?php
                                 echo __('Edit'); ?></span>
                             <span class="mdl-list__item-sub-title"><?php
@@ -160,7 +155,6 @@ $renderPermissionState = static function (string $name, bool $enabled) use ($isV
 
                     <li class="mdl-list__item mdl-list__item--two-line">
                         <span class="mdl-list__item-primary-content">
-                            <i class="material-icons  mdl-list__item-icon">vpn_key</i>
                             <span><?php
                                 echo __('Edit Password'); ?></span>
                             <span class="mdl-list__item-sub-title"><?php
@@ -174,7 +168,6 @@ $renderPermissionState = static function (string $name, bool $enabled) use ($isV
 
                     <li class="mdl-list__item mdl-list__item--two-line">
                         <span class="mdl-list__item-primary-content">
-                            <i class="material-icons  mdl-list__item-icon">vpn_key</i>
                             <span><?php
                                 echo __('Delete'); ?></span>
                             <span class="mdl-list__item-sub-title"><?php
@@ -188,11 +181,10 @@ $renderPermissionState = static function (string $name, bool $enabled) use ($isV
 
                     <li class="mdl-list__item mdl-list__item--two-line">
                         <span class="mdl-list__item-primary-content">
-                            <i class="material-icons  mdl-list__item-icon">vpn_key</i>
                             <span><?php
                                 echo __('Files'); ?></span>
                             <span class="mdl-list__item-sub-title"><?php
-                                echo __('View account files'); ?></span>
+                                echo __('Manage account files'); ?></span>
                         </span>
 
                         <span class="mdl-list__item-secondary-action">
@@ -202,7 +194,6 @@ $renderPermissionState = static function (string $name, bool $enabled) use ($isV
 
                     <li class="mdl-list__item mdl-list__item--two-line">
                         <span class="mdl-list__item-primary-content">
-                            <i class="material-icons  mdl-list__item-icon">vpn_key</i>
                             <span><?php
                                 echo __('Share Link'); ?></span>
                             <span class="mdl-list__item-sub-title"><?php
@@ -216,7 +207,6 @@ $renderPermissionState = static function (string $name, bool $enabled) use ($isV
 
                     <li class="mdl-list__item mdl-list__item--two-line">
                         <span class="mdl-list__item-primary-content">
-                            <i class="material-icons  mdl-list__item-icon">vpn_key</i>
                             <span><?php
                                 echo __('Private'); ?></span>
                             <span class="mdl-list__item-sub-title"><?php
@@ -230,7 +220,6 @@ $renderPermissionState = static function (string $name, bool $enabled) use ($isV
 
                     <li class="mdl-list__item mdl-list__item--two-line">
                         <span class="mdl-list__item-primary-content">
-                            <i class="material-icons  mdl-list__item-icon">vpn_key</i>
                             <span><?php
                                 echo __('Private for Group'); ?></span>
                             <span class="mdl-list__item-sub-title"><?php
@@ -244,7 +233,6 @@ $renderPermissionState = static function (string $name, bool $enabled) use ($isV
 
                     <li class="mdl-list__item mdl-list__item--two-line">
                         <span class="mdl-list__item-primary-content">
-                            <i class="material-icons  mdl-list__item-icon">vpn_key</i>
                             <span><?php
                                 echo __('Permissions'); ?></span>
                             <span class="mdl-list__item-sub-title"><?php
@@ -258,7 +246,6 @@ $renderPermissionState = static function (string $name, bool $enabled) use ($isV
 
                     <li class="mdl-list__item mdl-list__item--two-line">
                         <span class="mdl-list__item-primary-content">
-                            <i class="material-icons  mdl-list__item-icon">vpn_key</i>
                             <span><?php
                                 echo __('Global search'); ?></span>
                             <span class="mdl-list__item-sub-title"><?php
@@ -276,7 +263,6 @@ $renderPermissionState = static function (string $name, bool $enabled) use ($isV
                 <ul class="profile-list-action mdl-list">
                     <li class="mdl-list__item mdl-list__item--two-line">
                         <span class="mdl-list__item-primary-content">
-                            <i class="material-icons  mdl-list__item-icon">vpn_key</i>
                             <span><?php
                                 echo __('Users'); ?></span>
                             <span class="mdl-list__item-sub-title"><?php
@@ -290,7 +276,6 @@ $renderPermissionState = static function (string $name, bool $enabled) use ($isV
 
                     <li class="mdl-list__item mdl-list__item--two-line">
                         <span class="mdl-list__item-primary-content">
-                            <i class="material-icons  mdl-list__item-icon">vpn_key</i>
                             <span><?php
                                 echo __('Groups'); ?></span>
                             <span class="mdl-list__item-sub-title"><?php
@@ -304,7 +289,6 @@ $renderPermissionState = static function (string $name, bool $enabled) use ($isV
 
                     <li class="mdl-list__item mdl-list__item--two-line">
                         <span class="mdl-list__item-primary-content">
-                            <i class="material-icons  mdl-list__item-icon">vpn_key</i>
                             <span><?php
                                 echo __('Profiles'); ?></span>
                             <span class="mdl-list__item-sub-title"><?php
@@ -318,7 +302,6 @@ $renderPermissionState = static function (string $name, bool $enabled) use ($isV
 
                     <li class="mdl-list__item mdl-list__item--two-line">
                         <span class="mdl-list__item-primary-content">
-                            <i class="material-icons  mdl-list__item-icon">vpn_key</i>
                             <span><?php
                                 echo __('Categories'); ?></span>
                             <span class="mdl-list__item-sub-title"><?php
@@ -332,7 +315,6 @@ $renderPermissionState = static function (string $name, bool $enabled) use ($isV
 
                     <li class="mdl-list__item mdl-list__item--two-line">
                         <span class="mdl-list__item-primary-content">
-                            <i class="material-icons  mdl-list__item-icon">vpn_key</i>
                             <span><?php
                                 echo __('Tags'); ?></span>
                             <span class="mdl-list__item-sub-title"><?php
@@ -346,11 +328,10 @@ $renderPermissionState = static function (string $name, bool $enabled) use ($isV
 
                     <li class="mdl-list__item mdl-list__item--two-line">
                         <span class="mdl-list__item-primary-content">
-                            <i class="material-icons  mdl-list__item-icon">vpn_key</i>
                             <span><?php
                                 echo __('Clients'); ?></span>
                             <span class="mdl-list__item-sub-title"><?php
-                                echo __('Customers management'); ?></span>
+                                echo __('Manage clients'); ?></span>
                         </span>
 
                         <span class="mdl-list__item-secondary-action">
@@ -360,7 +341,6 @@ $renderPermissionState = static function (string $name, bool $enabled) use ($isV
 
                     <li class="mdl-list__item mdl-list__item--two-line">
                         <span class="mdl-list__item-primary-content">
-                            <i class="material-icons  mdl-list__item-icon">vpn_key</i>
                             <span><?php
                                 echo __('Custom Fields'); ?></span>
                             <span class="mdl-list__item-sub-title"><?php
@@ -374,7 +354,6 @@ $renderPermissionState = static function (string $name, bool $enabled) use ($isV
 
                     <li class="mdl-list__item mdl-list__item--two-line">
                         <span class="mdl-list__item-primary-content">
-                            <i class="material-icons  mdl-list__item-icon">vpn_key</i>
                             <span><?php
                                 echo __('API Authorizations'); ?></span>
                             <span class="mdl-list__item-sub-title"><?php
@@ -388,7 +367,6 @@ $renderPermissionState = static function (string $name, bool $enabled) use ($isV
 
                     <li class="mdl-list__item mdl-list__item--two-line">
                         <span class="mdl-list__item-primary-content">
-                            <i class="material-icons  mdl-list__item-icon">vpn_key</i>
                             <span><?php
                                 echo __('Public Links'); ?></span>
                             <span class="mdl-list__item-sub-title"><?php
@@ -402,7 +380,6 @@ $renderPermissionState = static function (string $name, bool $enabled) use ($isV
 
                     <li class="mdl-list__item mdl-list__item--two-line">
                         <span class="mdl-list__item-primary-content">
-                            <i class="material-icons  mdl-list__item-icon">vpn_key</i>
                             <span><?php
                                 echo __('Accounts'); ?></span>
                             <span class="mdl-list__item-sub-title"><?php
@@ -416,7 +393,6 @@ $renderPermissionState = static function (string $name, bool $enabled) use ($isV
 
                     <li class="mdl-list__item mdl-list__item--two-line">
                         <span class="mdl-list__item-primary-content">
-                            <i class="material-icons  mdl-list__item-icon">vpn_key</i>
                             <span><?php
                                 echo __('Files'); ?></span>
                             <span class="mdl-list__item-sub-title"><?php
@@ -430,7 +406,6 @@ $renderPermissionState = static function (string $name, bool $enabled) use ($isV
 
                     <li class="mdl-list__item mdl-list__item--two-line">
                         <span class="mdl-list__item-primary-content">
-                            <i class="material-icons  mdl-list__item-icon">vpn_key</i>
                             <span><?php
                                 echo __('Default Values'); ?></span>
                             <span class="mdl-list__item-sub-title"><?php
@@ -448,7 +423,6 @@ $renderPermissionState = static function (string $name, bool $enabled) use ($isV
                 <ul class="profile-list-action mdl-list">
                     <li class="mdl-list__item mdl-list__item--two-line">
                         <span class="mdl-list__item-primary-content">
-                            <i class="material-icons  mdl-list__item-icon">vpn_key</i>
                             <span><?php
                                 echo __('General'); ?></span>
                             <span class="mdl-list__item-sub-title"><?php
@@ -462,7 +436,6 @@ $renderPermissionState = static function (string $name, bool $enabled) use ($isV
 
                     <li class="mdl-list__item mdl-list__item--two-line">
                         <span class="mdl-list__item-primary-content">
-                            <i class="material-icons  mdl-list__item-icon">vpn_key</i>
                             <span><?php
                                 echo __('Encryption'); ?></span>
                             <span class="mdl-list__item-sub-title"><?php
@@ -476,7 +449,6 @@ $renderPermissionState = static function (string $name, bool $enabled) use ($isV
 
                     <li class="mdl-list__item mdl-list__item--two-line">
                         <span class="mdl-list__item-primary-content">
-                            <i class="material-icons  mdl-list__item-icon">vpn_key</i>
                             <span><?php
                                 echo __('Backup'); ?></span>
                             <span class="mdl-list__item-sub-title"><?php
@@ -490,7 +462,6 @@ $renderPermissionState = static function (string $name, bool $enabled) use ($isV
 
                     <li class="mdl-list__item mdl-list__item--two-line">
                         <span class="mdl-list__item-primary-content">
-                            <i class="material-icons  mdl-list__item-icon">vpn_key</i>
                             <span><?php
                                 echo __('Import'); ?></span>
                             <span class="mdl-list__item-sub-title"><?php
@@ -508,7 +479,6 @@ $renderPermissionState = static function (string $name, bool $enabled) use ($isV
                 <ul class="profile-list-action mdl-list">
                     <li class="mdl-list__item mdl-list__item--two-line">
                         <span class="mdl-list__item-primary-content">
-                            <i class="material-icons  mdl-list__item-icon">vpn_key</i>
                             <span><?php
                                 echo __('Event Log'); ?></span>
                             <span class="mdl-list__item-sub-title"><?php

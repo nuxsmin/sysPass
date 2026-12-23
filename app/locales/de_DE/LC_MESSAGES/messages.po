@@ -6893,8 +6893,8 @@ msgid "Remove account"
 msgstr "Konto entfernen"
 
 #: app/modules/web/themes/material-blue/views/itemshow/user_profile.inc:151
-msgid "View account files"
-msgstr "Dateien des Kontos anzeigen"
+msgid "Manage account files"
+msgstr "Kontodateien verwalten"
 
 #: app/modules/web/themes/material-blue/views/itemshow/user_profile.inc:166
 msgid "Share Link"
@@ -6937,8 +6937,8 @@ msgid "Tags management"
 msgstr "Tag-Verwaltung"
 
 #: app/modules/web/themes/material-blue/views/itemshow/user_profile.inc:331
-msgid "Customers management"
-msgstr "Kundenverwaltung"
+msgid "Manage clients"
+msgstr "Kunden verwalten"
 
 #: app/modules/web/themes/material-blue/views/itemshow/user_profile.inc:347
 msgid "Custom fields management"

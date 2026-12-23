@@ -7033,8 +7033,8 @@ msgid "Remove account"
 msgstr "Fiók törlése"
 
 #: app/modules/web/themes/material-blue/views/itemshow/user_profile.inc:151
-msgid "View account files"
-msgstr "Fiók fáljok"
+msgid "Manage account files"
+msgstr "Fiókfájlok kezelése"
 
 #: app/modules/web/themes/material-blue/views/itemshow/user_profile.inc:166
 msgid "Share Link"
@@ -7077,9 +7077,8 @@ msgid "Tags management"
 msgstr "Tags management"
 
 #: app/modules/web/themes/material-blue/views/itemshow/user_profile.inc:331
-#, fuzzy
-msgid "Customers management"
-msgstr "Ügyfél Menedzsment"
+msgid "Manage clients"
+msgstr "Ügyfelek kezelése"
 
 #: app/modules/web/themes/material-blue/views/itemshow/user_profile.inc:347
 #, fuzzy

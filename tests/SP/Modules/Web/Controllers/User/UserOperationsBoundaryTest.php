@@ -27,6 +27,8 @@ declare(strict_types=1);
 namespace SP\Tests\Modules\Web\Controllers\User;
 
 use Klein\Response;
+use DOMDocument;
+use DOMXPath;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -353,6 +355,57 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
         self::assertSame('OK', $body['status']);
         self::assertStringContainsString('name="name"', $body['data']['html']);
         self::assertSame($currentAdmin, str_contains($body['data']['html'], 'name="adminapp_enabled"'));
+    }
+
+    #[Test]
+    #[TestWith(['create'])]
+    #[TestWith(['edit/30'])]
+    #[TestWith(['view/30'])]
+    public function profileDialogDescribesIndependentPermissionsWithoutDecorativeKeys(string $action): void
+    {
+        $profiles = $this->createStub(UserProfileService::class);
+        $profiles->method('getById')->willReturn(
+            (new UserProfile(['id' => 30, 'name' => 'Example']))
+                ->dehydrate((new ProfileData())->setAccFiles(true)->setMgmCustomers(true))
+        );
+        $response = $this->dispatchWeb('get', 'userProfile/' . $action, [], [
+            UserProfileService::class => $profiles,
+            CustomFieldDataService::class => $this->createStub(CustomFieldDataService::class),
+        ]);
+        $body = json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('OK', $body['status']);
+        $html = $body['data']['html'];
+
+        self::assertStringContainsString('Make a backup and export', $html);
+        self::assertStringNotContainsString('>vpn_key<', $html);
+
+        $document = new DOMDocument();
+        $document->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new DOMXPath($document);
+        $isView = $action === 'view/30';
+        $stateClass = $isView ? 'sp-readonly-value' : 'mdl-switch__input';
+        self::assertSame(30.0, $xpath->evaluate("count(//*[@class='$stateClass'])"));
+
+        foreach ([
+            ['account-panel', 'Files', 'Manage account files', 'profile_accfiles', true],
+            ['management-panel', 'Files', 'Files management', 'profile_files', false],
+            ['management-panel', 'Clients', 'Manage clients', 'profile_customers', true],
+        ] as [$panel, $label, $description, $field, $storedFlag]) {
+            $row = "//*[@id='$panel']//li[.//span[normalize-space(.)='$label']]";
+            self::assertSame($description, $xpath->evaluate(
+                "normalize-space($row//span[@class='mdl-list__item-sub-title'])"
+            ));
+
+            if ($isView) {
+                self::assertSame($storedFlag ? 'Yes' : 'No', $xpath->evaluate(
+                    "normalize-space($row//span[@class='$stateClass'])"
+                ));
+            } else {
+                $input = "$row//input[@id='$field' and @name='$field']";
+                self::assertSame(1.0, $xpath->evaluate("count($input)"));
+                self::assertSame($action !== 'create' && $storedFlag, $xpath->evaluate("boolean($input/@checked)"));
+            }
+        }
     }
 
     #[Test]

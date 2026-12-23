@@ -7005,8 +7005,8 @@ msgid "Remove account"
 msgstr "Удалить учетную запись"
 
 #: app/modules/web/themes/material-blue/views/itemshow/user_profile.inc:151
-msgid "View account files"
-msgstr "Просмотр файлов учетной записи"
+msgid "Manage account files"
+msgstr "Управление файлами учётной записи"
 
 #: app/modules/web/themes/material-blue/views/itemshow/user_profile.inc:166
 msgid "Share Link"
@@ -7049,9 +7049,8 @@ msgid "Tags management"
 msgstr "Управление тегами"
 
 #: app/modules/web/themes/material-blue/views/itemshow/user_profile.inc:331
-#, fuzzy
-msgid "Customers management"
-msgstr "Управление заказчиками"
+msgid "Manage clients"
+msgstr "Управление клиентами"
 
 #: app/modules/web/themes/material-blue/views/itemshow/user_profile.inc:347
 msgid "Custom fields management"

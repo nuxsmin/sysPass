@@ -6766,8 +6766,8 @@ msgid "Remove account"
 msgstr "Strika kontu"
 
 #: app/modules/web/themes/material-blue/views/itemshow/user_profile.inc:151
-msgid "View account files"
-msgstr "Vís kontufílur"
+msgid "Manage account files"
+msgstr "Umsit kontufílur"
 
 #: app/modules/web/themes/material-blue/views/itemshow/user_profile.inc:166
 msgid "Share Link"
@@ -6810,8 +6810,8 @@ msgid "Tags management"
 msgstr "Merkisleiðsla"
 
 #: app/modules/web/themes/material-blue/views/itemshow/user_profile.inc:331
-msgid "Customers management"
-msgstr "Viðskiftaleiðsla"
+msgid "Manage clients"
+msgstr "Umsit viðskiftafólk"
 
 #: app/modules/web/themes/material-blue/views/itemshow/user_profile.inc:347
 msgid "Custom fields management"

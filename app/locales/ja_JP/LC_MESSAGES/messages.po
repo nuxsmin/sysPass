@@ -6915,8 +6915,8 @@ msgid "Remove account"
 msgstr "アカウントを削除"
 
 #: app/modules/web/themes/material-blue/views/itemshow/user_profile.inc:151
-msgid "View account files"
-msgstr "アカウントのファイルを表示"
+msgid "Manage account files"
+msgstr "アカウントのファイルを管理"
 
 #: app/modules/web/themes/material-blue/views/itemshow/user_profile.inc:166
 msgid "Share Link"
@@ -6959,8 +6959,8 @@ msgid "Tags management"
 msgstr "タグ管理"
 
 #: app/modules/web/themes/material-blue/views/itemshow/user_profile.inc:331
-msgid "Customers management"
-msgstr "カスタマー管理"
+msgid "Manage clients"
+msgstr "クライアントを管理"
 
 #: app/modules/web/themes/material-blue/views/itemshow/user_profile.inc:347
 msgid "Custom fields management"
