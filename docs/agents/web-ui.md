@@ -49,7 +49,10 @@ Escape first closes the open list. Closing the dialog
 returns focus to its launcher. Submit token passwords using the existing request
 encryption and clear the Password field as soon as the request is prepared.
 A rejected save keeps the non-secret draft so the user can correct it and re-enter
-the password. Keep the token's one-time reveal on a confirmed save response.
+the password. Use the shared labelled Cancel and primary Save buttons. Announce
+progress locally and disable Save and dismissal until the request settles.
+Focus the local error summary when the server rejects the save.
+Keep the token's one-time reveal on a confirmed save response.
 
 In **Access Management → Profiles**, use the named header Close button and
 return focus to the launcher on dismissal, including **New Profile**. In

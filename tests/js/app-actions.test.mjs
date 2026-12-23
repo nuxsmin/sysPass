@@ -883,6 +883,9 @@ test("main.getUpdates displays a warning without update content on failure", fun
 test("appMgmt.save displays generated token once in a DOM-escaped modal on create or refresh", function () {
     const context = setup();
     const $form = makeForm({"action-route": "authToken/saveCreate"});
+    $form.attr("id", "frmTokens");
+    $form.find = () => makeElement();
+    globalThis.sysPassApp.encryptFormValue = () => {};
 
     context.actions.appMgmt.save($form);
     assert.equal(context.record.calls.length, 1);
@@ -916,6 +919,16 @@ test("authorization save submits encrypted proof once and clears it while keepin
     const {actions, record} = setup();
     const form = makeForm({"action-route": "authToken/saveEdit/42"});
     const password = makeElement();
+    const buttons = {disabled: false, prop(key, value) { this[key] = value; }};
+    const status = {dataset: {pendingMessage: "Please wait"}, textContent: ""};
+    const error = {isConnected: true, hidden: true, textContent: "", focus() { document.activeElement = this; }};
+    form.closest = () => ({
+        0: {querySelector: selector => ({
+            "[data-authorization-save-status]": status,
+            "[data-authorization-save-error]": error
+        }[selector])},
+        find: selector => selector.includes('button[type="submit"]') ? buttons : undefined
+    });
     form.attr("id", "frmTokens");
     password.val("synthetic-proof");
     form.find = () => password;
@@ -932,6 +945,8 @@ test("authorization save submits encrypted proof once and clears it while keepin
     assert.equal(call.opts.timeout, 30000);
     assert.equal(password.val(), "");
     assert.equal(form.attr("aria-busy"), "true");
+    assert.equal(buttons.disabled, true);
+    assert.equal(status.textContent, "Please wait");
 
     call.callbackError({description: "Invalid expiration date"});
     call.resolve();
@@ -940,6 +955,20 @@ test("authorization save submits encrypted proof once and clears it while keepin
     assert.deepEqual(record.errors, ["Invalid expiration date"]);
     assert.equal(record.magnificClosed, 0);
     assert.equal(form.attr("aria-busy"), undefined);
+    assert.equal(buttons.disabled, false);
+    assert.equal(status.textContent, "");
+    assert.equal(error.hidden, false);
+    assert.equal(error.textContent, "Invalid expiration date");
+    assert.equal(document.activeElement, error);
+
+    actions.appMgmt.save(form);
+    const rejected = record.calls[1];
+    assert.equal(error.hidden, true);
+    rejected.callback({status: 1, description: "Invalid expiration date"});
+    rejected.resolve();
+    await Promise.resolve();
+    assert.equal(document.activeElement, error);
+    assert.equal(error.hidden, false);
 });
 
 test("Group Save dispatches once, restores a rejected draft, and permits retry", async function () {
@@ -1224,6 +1253,9 @@ test("password preset Save allows one request, retains the draft on failure, and
 test("appMgmt.save closes the form without opening a token modal on metadata-only update", function () {
     const context = setup();
     const $form = makeForm({"action-route": "authToken/saveEdit/42"});
+    $form.attr("id", "frmTokens");
+    $form.find = () => makeElement();
+    globalThis.sysPassApp.encryptFormValue = () => {};
 
     context.actions.appMgmt.save($form);
     context.record.calls[0].callback({

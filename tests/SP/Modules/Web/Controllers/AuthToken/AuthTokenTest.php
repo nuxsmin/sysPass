@@ -49,6 +49,7 @@ class AuthTokenTest extends IntegrationTestCase
 {
     private const USER_ID       = 100;
     private const OTHER_USER_ID = 200;
+    private string $dialogResponse = '';
 
     /**
      * @throws ContainerExceptionInterface
@@ -56,7 +57,7 @@ class AuthTokenTest extends IntegrationTestCase
      * @throws NotFoundExceptionInterface
      */
     #[Test]
-    #[BodyChecker('outputCheckerCreate')]
+    #[BodyChecker('captureDialogResponse')]
     public function create()
     {
         $container = $this->buildContainer(
@@ -64,6 +65,7 @@ class AuthTokenTest extends IntegrationTestCase
         );
 
         IntegrationTestCase::runApp($container);
+        $this->outputCheckerCreate($this->dialogResponse);
     }
 
     /**
@@ -223,7 +225,7 @@ class AuthTokenTest extends IntegrationTestCase
      * @throws NotFoundExceptionInterface
      */
     #[Test]
-    #[BodyChecker('outputCheckerEdit')]
+    #[BodyChecker('captureDialogResponse')]
     public function edit()
     {
         $this->addDatabaseMapperResolver(
@@ -238,6 +240,7 @@ class AuthTokenTest extends IntegrationTestCase
         );
 
         IntegrationTestCase::runApp($container);
+        $this->outputCheckerEdit($this->dialogResponse);
     }
 
     /**
@@ -506,7 +509,7 @@ class AuthTokenTest extends IntegrationTestCase
      * @throws NotFoundExceptionInterface
      */
     #[Test]
-    #[BodyChecker('outputCheckerView')]
+    #[BodyChecker('captureDialogResponse')]
     public function view()
     {
         $this->addDatabaseMapperResolver(
@@ -525,6 +528,7 @@ class AuthTokenTest extends IntegrationTestCase
         );
 
         IntegrationTestCase::runApp($container);
+        $this->outputCheckerView($this->dialogResponse);
     }
 
     #[Test]
@@ -639,6 +643,11 @@ class AuthTokenTest extends IntegrationTestCase
      * @param string $output
      * @return void
      */
+    private function captureDialogResponse(string $output): void
+    {
+        $this->dialogResponse = $output;
+    }
+
     private function outputCheckerCreate(string $output): void
     {
         $json = json_decode($output);
@@ -649,6 +658,7 @@ class AuthTokenTest extends IntegrationTestCase
         )->extract(['_name']);
 
         self::assertCount(7, $filter);
+        $this->assertEditableFooter($crawler);
     }
 
     /**
@@ -666,6 +676,22 @@ class AuthTokenTest extends IntegrationTestCase
 
         self::assertCount(7, $filter);
         self::assertEquals('OK', $json->status);
+        $this->assertEditableFooter($crawler);
+    }
+
+    private function assertEditableFooter(Crawler $crawler): void
+    {
+        $save = $crawler->filterXPath(
+            '//button[@type="submit" and @form="frmTokens" and contains(@class, "sp-btn-primary")]'
+        );
+        self::assertCount(1, $save, 'Authorizations should have a labelled primary submit button.');
+        self::assertSame('Save', $save->text());
+        self::assertStringNotContainsString('mdl-button--fab', $save->attr('class'));
+        $cancel = $crawler->filterXPath(
+            '//button[@type="button" and contains(@class, "btn-popup-close") and contains(@class, "sp-btn-secondary")]'
+        );
+        self::assertCount(1, $cancel);
+        self::assertSame('Cancel', $cancel->text());
     }
 
     /**
@@ -709,7 +735,7 @@ class AuthTokenTest extends IntegrationTestCase
         self::assertStringContainsString('Expiration', $json->data->html);
         self::assertStringNotContainsString('secret-view-token-2026', $json->data->html);
 
-        $close = $crawler->filterXPath('//button[@type="button" and contains(@class, "btn-popup-close")]');
+        $close = $crawler->filterXPath('//div[contains(@class, "sp-dialog-footer")]//button[@type="button" and contains(@class, "btn-popup-close")]');
         self::assertCount(1, $close);
         self::assertSame('Close', $close->text());
         self::assertCount(0, $crawler->filterXPath('//button[@form="frmTokens"]'));

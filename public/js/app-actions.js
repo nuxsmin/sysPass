@@ -2544,6 +2544,7 @@ sysPass.Actions = function (log) {
             const actionRoute = $obj.data("action-route");
             const isProfileDialog = actionRoute?.startsWith("userProfile/");
             const isGroupEditor = actionRoute === "userGroup/create" || actionRoute === "userGroup/edit";
+            const isAuthorizationEditor = actionRoute === "authToken/create" || actionRoute === "authToken/edit";
             const isNotificationView = actionRoute === "notification/view";
             if (isProfileDialog) {
                 opts.preserveFocus = true;
@@ -2570,7 +2571,7 @@ sysPass.Actions = function (log) {
                     const $itemDst = $obj.data("item-dst");
 
                     showFloatingBox(json.data.html, {
-                        trigger: isProfileDialog || isGroupEditor || actionRoute?.startsWith("customField/") ? $obj[0] : undefined,
+                        trigger: isProfileDialog || isGroupEditor || isAuthorizationEditor || actionRoute?.startsWith("customField/") ? $obj[0] : undefined,
                         focus: isNotificationView ? "#box-popup-title" :
                             (isProfileDialog ? ".btn-popup-close" : undefined),
                         enableEscapeKey: !actionRoute?.startsWith("authToken/"),
@@ -2888,19 +2889,63 @@ sysPass.Actions = function (log) {
                 textfield?.checkValidity();
             }
 
-            const $close = $obj.closest?.(".sp-auth-token-dialog")?.find(".btn-popup-close");
-            $close?.prop("disabled", true);
+            const $dialog = $obj.closest?.(".sp-auth-token-dialog");
+            const $buttons = $dialog?.find('.btn-popup-close, button[type="submit"][form="frmTokens"]');
+            const save = $dialog?.[0]?.querySelector('button[type="submit"][form="frmTokens"]');
+            const status = $dialog?.[0]?.querySelector("[data-authorization-save-status]");
+            const error = $dialog?.[0]?.querySelector("[data-authorization-save-error]");
+            const errorMessage = response => typeof response?.description === "string" && response.description.trim()
+                ? response.description : $obj.attr("data-unconfirmed-message");
+            const showSaveError = message => {
+                if (error?.isConnected) {
+                    error.textContent = message;
+                    error.hidden = false;
+                    error.focus();
+                }
+            };
+            const restoreFocus = save && (document.activeElement === save || document.activeElement === document.body);
+            const $content = $("#content");
+            const panel = $content.find(activeTabPanel)[0];
+            const search = panel?.querySelector("#frmSearchToken");
+            $buttons?.prop("disabled", true);
+            if (status) {
+                status.textContent = status.dataset.pendingMessage;
+            }
+            if (error) {
+                error.hidden = true;
+                error.textContent = "";
+            }
             $obj.attr("aria-busy", "true");
-            tabs.save($obj, showResult, {
+            tabs.save($obj, json => {
+                if ($obj[0]?.isConnected !== false) {
+                    showResult(json);
+                    if ($content.find(activeTabPanel)[0] === panel) {
+                        grid.refreshSearch(search);
+                    }
+                }
+            }, {
                 data,
                 timeout: 30000,
+                canRefresh: () => false,
+                onResponse: response => {
+                    if (response?.status === 1 || response?.status === "ERROR") {
+                        showSaveError(errorMessage(response));
+                    }
+                },
                 onError: response => {
-                    const message = response?.description || $obj.attr("data-unconfirmed-message");
+                    const message = errorMessage(response);
                     sysPassApp.msg.error(message || sysPassApp.config.LANG[1], {escapeHtml: true});
+                    showSaveError(message);
                 }
             }).always(() => {
                 $obj.removeAttr("aria-busy");
-                $close?.prop("disabled", false);
+                $buttons?.prop("disabled", false);
+                if (status) {
+                    status.textContent = "";
+                }
+                if (save?.isConnected && restoreFocus && document.activeElement === document.body) {
+                    save.focus();
+                }
             });
         },
         search: function ($obj) {
@@ -3424,7 +3469,7 @@ sysPass.Actions = function (log) {
             const form = $obj[0];
             const isHistorySearch = form?.id === "frmSearchAccountHistory";
             const isNotificationSearch = form?.id === "frmSearchNotification";
-            if (isHistorySearch || isNotificationSearch || form?.id === "frmSearchAccount" || form?.id === "frmSearchGroup") {
+            if (isHistorySearch || isNotificationSearch || ["frmSearchAccount", "frmSearchGroup", "frmSearchToken"].includes(form?.id)) {
                 const criteria = new URLSearchParams(submittedData);
                 criteria.delete("sk");
                 const read = {data: criteria.toString()};
