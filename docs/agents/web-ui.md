@@ -94,6 +94,13 @@ members. Show the asterisk legend when the usage list has a marked entry.
 
 ## Reuse existing theme components
 
+In Category, Client and Tag Create and Edit, use the shared labelled
+**Cancel** and primary **Save** buttons. Announce pending progress locally,
+disable Save and dismissal until the request settles, and focus the error
+message while preserving the draft on rejection. A confirmed save refreshes the originating
+manager search. When opened from the account editor, the existing selector
+refresh keeps the account draft and its selections.
+
 In Client Create and Edit, place the visibility guidance next to the Global
 switch and associate it with the checkbox. Global and unassigned clients can
 appear in account selectors for all users. Other clients are visible to users

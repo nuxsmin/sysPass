@@ -295,7 +295,9 @@ sysPass.Actions = function (log) {
                                 if (e.key === "Escape") {
                                     e.preventDefault();
                                     e.stopPropagation();
-                                    closeFloatingBox();
+                                    if (callback?.canDismiss?.(this) !== false) {
+                                        closeFloatingBox();
+                                    }
                                     return;
                                 }
 
@@ -350,7 +352,7 @@ sysPass.Actions = function (log) {
                                 return;
                             }
                         }
-                        if (!isPopupDirty($popup)) {
+                        if (!isPopupDirty($popup) && callback?.canDismiss?.($popup[0]) !== false) {
                             closeFloatingBox();
                         }
                     };
@@ -2533,6 +2535,12 @@ sysPass.Actions = function (log) {
     /**
      * Objeto con acciones sobre elementos de la aplicación
      */
+    const metadataSearchForms = new Map([
+        ["frmCategories", "frmSearchCategory"],
+        ["frmClients", "frmSearchClient"],
+        ["frmTags", "frmSearchTag"]
+    ]);
+
     const appMgmt = {
         show: function ($obj) {
             log.info("appMgmt:show");
@@ -2546,7 +2554,8 @@ sysPass.Actions = function (log) {
             const isGroupEditor = actionRoute === "userGroup/create" || actionRoute === "userGroup/edit";
             const isAuthorizationEditor = actionRoute === "authToken/create" || actionRoute === "authToken/edit";
             const isNotificationView = actionRoute === "notification/view";
-            if (isProfileDialog) {
+            const isMetadataEditor = /^(category|client|tag)\/(create|edit)$/.test(actionRoute);
+            if (isProfileDialog || isMetadataEditor) {
                 opts.preserveFocus = true;
             }
 
@@ -2571,10 +2580,14 @@ sysPass.Actions = function (log) {
                     const $itemDst = $obj.data("item-dst");
 
                     showFloatingBox(json.data.html, {
-                        trigger: isProfileDialog || isGroupEditor || isAuthorizationEditor || actionRoute?.startsWith("customField/") ? $obj[0] : undefined,
+                        trigger: isProfileDialog || isGroupEditor || isAuthorizationEditor || isMetadataEditor
+                            || actionRoute?.startsWith("customField/") ? $obj[0] : undefined,
                         focus: isNotificationView ? "#box-popup-title" :
-                            (isProfileDialog ? ".btn-popup-close" : undefined),
-                        enableEscapeKey: !actionRoute?.startsWith("authToken/"),
+                            (isMetadataEditor ? ".sp-dialog-footer .btn-popup-close" :
+                                (isProfileDialog ? ".btn-popup-close" : undefined)),
+                        enableEscapeKey: !isMetadataEditor && !actionRoute?.startsWith("authToken/"),
+                        canDismiss: isMetadataEditor
+                            ? popup => !popup?.querySelector('form[aria-busy="true"]') : undefined,
                         open: function ($popup) {
                             if (actionRoute === "user/create") {
                                 initNewUserNameValidation($popup[0]);
@@ -2722,7 +2735,8 @@ sysPass.Actions = function (log) {
 
             const formId = $obj.attr("id");
             const isProfileSave = formId === "frmProfile";
-            if (formId === "frmGroups" || isProfileSave) {
+            const metadataSearchId = $obj.data("action-route") ? metadataSearchForms.get(formId) : undefined;
+            if (formId === "frmGroups" || isProfileSave || metadataSearchId) {
                 if ($obj.attr("aria-busy") === "true") {
                     return;
                 }
@@ -2730,14 +2744,18 @@ sysPass.Actions = function (log) {
                 const form = $obj[0];
                 const dialog = $obj.closest("#box-popup")[0];
                 const save = dialog.querySelector(`button[type="submit"][form="${formId}"]`);
-                const status = dialog.querySelector(isProfileSave ? "[data-profile-save-status]" : "[data-group-save-status]");
-                const error = isProfileSave ? dialog.querySelector("[data-profile-save-error]") : null;
+                const editor = metadataSearchId ? "metadata" : (isProfileSave ? "profile" : "group");
+                const status = dialog.querySelector(`[data-${editor}-save-status]`);
+                const error = editor === "group" ? null : dialog.querySelector(`[data-${editor}-save-error]`);
                 const $content = $("#content");
                 const panel = $content.find(activeTabPanel)[0];
-                const search = panel?.querySelector(isProfileSave ? "#frmSearchProfile" : "#frmSearchGroup");
+                const searchId = metadataSearchId ?? (isProfileSave ? "frmSearchProfile" : "frmSearchGroup");
+                const search = panel?.querySelector(`#${searchId}`);
+                const dismissButtons = metadataSearchId ? dialog.querySelectorAll("button.btn-popup-close") : [];
                 const restoreFocus = document.activeElement === save || document.activeElement === document.body;
                 $obj.attr("aria-busy", "true");
                 save.disabled = true;
+                dismissButtons.forEach(button => { button.disabled = true; });
                 status.textContent = status.dataset.pendingMessage;
                 const options = {canRefresh: () => false};
 
@@ -2783,6 +2801,7 @@ sysPass.Actions = function (log) {
                 }, options).always(() => {
                     $obj.removeAttr("aria-busy");
                     save.disabled = false;
+                    dismissButtons.forEach(button => { button.disabled = false; });
                     status.textContent = "";
                     if (form.isConnected && restoreFocus && document.activeElement === document.body) {
                         save.focus();
@@ -3505,7 +3524,9 @@ sysPass.Actions = function (log) {
             const isHistorySearch = form?.id === "frmSearchAccountHistory";
             const isNotificationSearch = form?.id === "frmSearchNotification";
             const isProfileSearch = form?.id === "frmSearchProfile";
-            if (isHistorySearch || isNotificationSearch || ["frmSearchAccount", "frmSearchGroup", "frmSearchProfile", "frmSearchToken"].includes(form?.id)) {
+            const isMetadataSearch = Array.from(metadataSearchForms.values()).includes(form?.id);
+            if (isHistorySearch || isNotificationSearch || isMetadataSearch
+                || ["frmSearchAccount", "frmSearchGroup", "frmSearchProfile", "frmSearchToken"].includes(form?.id)) {
                 const criteria = new URLSearchParams(submittedData);
                 criteria.delete("sk");
                 const read = {data: criteria.toString()};
@@ -3515,7 +3536,7 @@ sysPass.Actions = function (log) {
                 opts.beforeApply = () => form.isConnected && refreshableGridReads.get(form) === read;
                 opts.preserveFocus = preserveGridContext;
             }
-            if (isProfileSearch || isNotificationSearch) {
+            if (isProfileSearch || isNotificationSearch || isMetadataSearch) {
                 opts.guardErrors = true;
             }
             if (isNotificationSearch) {

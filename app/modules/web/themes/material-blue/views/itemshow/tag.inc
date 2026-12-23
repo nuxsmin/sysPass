@@ -38,16 +38,25 @@ use SP\Modules\Web\Mvc\View\TemplateInterface;
 use function SP\__;
 
 $tag = $_getvar('tag');
+$route = $_getvar('route', '');
 ?>
 <div id="box-popup">
-    <h2 class="center"><?php
-        echo $_getvar('header'); ?><i
-                class="btn-popup-close material-icons">close</i></h2>
+    <h2 class="center">
+        <?php echo $_getvar('header'); ?>
+        <?php if ($route): ?>
+            <button type="button" class="btn-popup-close mdl-button mdl-js-button mdl-button--icon"
+                    aria-label="<?php echo htmlspecialchars(__('Close'), ENT_QUOTES); ?>">
+                <i class="material-icons" aria-hidden="true">close</i>
+            </button>
+        <?php else: ?>
+            <i class="btn-popup-close material-icons">close</i>
+        <?php endif; ?>
+    </h2>
 
     <form method="post" name="frmTags" id="frmTags" class="form-action"
           data-onsubmit="appMgmt/save"
           data-action-route="<?php
-          echo $_getvar('route', ''); ?>"
+          echo $route; ?>"
           data-hash="">
         <table class="popup-data">
             <tbody>
@@ -72,15 +81,32 @@ $tag = $_getvar('tag');
 
         <input type="hidden" name="isAjax" value="1">
     </form>
-    <div class="action-in-box">
-        <button
-                class="mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored <?php
-                echo $icons->save()->getClassButton(); ?>"
-                form="frmTags"
-                title="<?php
-                echo $icons->save()->getTitle(); ?>">
-            <i class="material-icons"><?php
-                echo $icons->save()->getIcon(); ?></i>
-        </button>
-    </div>
+    <?php
+    if (!$route): ?>
+        <div class="action-in-box">
+            <button
+                    class="mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored <?php
+                    echo $icons->save()->getClassButton(); ?>"
+                    form="frmTags"
+                    title="<?php
+                    echo $icons->save()->getTitle(); ?>">
+                <i class="material-icons"><?php
+                    echo $icons->save()->getIcon(); ?></i>
+            </button>
+        </div>
+    <?php
+    else: ?>
+        <div class="action-in-box sp-dialog-footer">
+            <button type="button" class="btn-popup-close mdl-button mdl-js-button sp-btn-secondary">
+                <?php echo __('Cancel'); ?>
+            </button>
+            <button type="submit" form="frmTags" class="mdl-button mdl-js-button sp-btn-primary">
+                <?php echo __('Save'); ?>
+            </button>
+        </div>
+        <div role="status" data-metadata-save-status
+             data-pending-message="<?php echo htmlspecialchars(__('Please, wait while the process is running'), ENT_QUOTES); ?>"></div>
+        <div class="sp-field-error" role="alert" tabindex="-1" data-metadata-save-error hidden></div>
+    <?php
+    endif; ?>
 </div>

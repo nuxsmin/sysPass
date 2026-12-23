@@ -1107,6 +1107,22 @@ test("Profile Save prevents duplicate writes, retains rejected flags, and refres
     assert.equal(refresh.beforeApply(), false);
 });
 
+test("metadata searches ignore errors from a superseded read", function () {
+    const {actions, record} = setup({elements: {"#data-table-tblCategories": makeElement()}});
+    const search = makeForm({target: "#data-table-tblCategories", "action-route": "category/search"});
+    search[0] = {id: "frmSearchCategory", isConnected: true};
+    search.serialize = () => "search=Submitted&start=20";
+
+    actions.appMgmt.search(search);
+    const previous = record.calls[0].opts;
+    assert.equal(previous.guardErrors, true);
+    assert.equal(previous.beforeApply(), true);
+    search.serialize = () => "search=New&start=0";
+    actions.appMgmt.search(search);
+    assert.equal(previous.beforeApply(), false);
+    assert.equal(record.calls[1].opts.beforeApply(), true);
+});
+
 test("a late Group Save success leaves the current dialog and tab alone", async function () {
     const {actions, record} = setup({
         activeTab: {"tab-route": "accessManager/index", "tab-index": 1},
