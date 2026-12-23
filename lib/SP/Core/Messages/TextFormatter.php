@@ -58,11 +58,7 @@ final class TextFormatter implements FormatterInterface
                         $quotes = $key === 'File' ? ENT_QUOTES : ENT_NOQUOTES;
                         $value = htmlspecialchars_decode($value, $quotes | ENT_HTML401);
                     } elseif (in_array($key, $this->storedNameKeys, true)) {
-                        // Preserve mixed or raw legacy names that the Web filter could not produce.
-                        $decoded = htmlspecialchars_decode($value, ENT_NOQUOTES | ENT_HTML401);
-                        if (Filter::getString($decoded) === $value) {
-                            $value = $decoded;
-                        }
+                        $value = Filter::decodeStoredString($value);
                     } elseif ($translate) {
                         $value = __($value);
                     }

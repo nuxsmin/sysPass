@@ -50,6 +50,7 @@ $showPermissions = $accountAcl->isShowPermission()
                    || $_getvar('allowPrivateGroup', false);
 $showCustomFields = count($_getvar('customFields', 0)) > 0;
 $isCopy = $_getvar('copyAction', false);
+$accountEditName = $_getvar('accountEditName');
 $tabPrefix = $isCopy ? 'copy' : ($_getvar('formRoute') === 'account/saveEdit' ? 'edit' : null);
 $tabs = [
     'account' => [__('Account'), true],
@@ -93,6 +94,9 @@ $tabs = [
               data-hash="">
 
             <input type="hidden" name="isAjax" value="1">
+            <?php if ($accountEditName !== null): ?>
+                <input type="hidden" name="original_name" value="<?= htmlspecialchars($accountEditName, ENT_QUOTES) ?>">
+            <?php endif; ?>
 
             <div class="mdl-tabs__panel is-active" id="account-panel"
                  <?php if ($tabPrefix !== null): ?>role="tabpanel" aria-labelledby="<?= $tabPrefix ?>-account-tab" tabindex="0"<?php endif; ?>>
@@ -115,7 +119,7 @@ $tabs = [
                                        maxlength="100"
                                        value="<?php
                                        echo $gotData
-                                           ? htmlspecialchars($accountView->getName(), ENT_QUOTES)
+                                           ? htmlspecialchars($accountEditName ?? $accountView->getName(), ENT_QUOTES)
                                            : ''; ?>"
                                     <?php
                                     echo $_getvar('readonly'); ?>

@@ -146,6 +146,12 @@ final class AccountDbTest extends DatabaseRepositoryTestCase
         self::assertSame(4, $account->getUserId());
         self::assertSame(3, $account->getUserGroupId());
         self::assertSame(1, $account->getIsPrivate());
+
+        $stale = $updated->mutate(['name' => 'Previous name', 'login' => 'next_login']);
+        $this->account->update($id, $stale, false, false, changeName: false);
+        $account = $this->account->getById($id)->getData(AccountModel::class);
+        self::assertSame('Updated DB Account', $account->getName());
+        self::assertSame('next_login', $account->getLogin());
     }
 
     #[Test]

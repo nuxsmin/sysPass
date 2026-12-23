@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Modules\Web\Controllers\Account;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
@@ -212,6 +213,60 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertStringContainsString('Google', $result['body']);
         self::assertStringContainsString('account/saveEdit', $result['body']);
         self::assertStringContainsString('Prueba', $result['body']);
+    }
+
+    #[Test]
+    #[InjectCrypt]
+    #[DataProvider('storedAccountNames')]
+    public function loginOnlyEditPreservesStoredAccountName(string $storedName, string $editableName): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $statement = $pdo->prepare('UPDATE Account SET name = :name WHERE id = 1');
+        $statement->execute(['name' => $storedName]);
+
+        $edit = $this->dispatch('get', 'account/edit/1');
+        $this->assertResponseWasDispatched($edit);
+        $crawler = new \Symfony\Component\DomCrawler\Crawler($edit['body']);
+        $name = $crawler->filterXPath('//form[@id="frmAccount"]//input[@name="name"]')->attr('value');
+        $originalName = $crawler->filterXPath('//form[@id="frmAccount"]//input[@name="original_name"]')->attr('value');
+        self::assertSame($editableName, $name);
+        self::assertSame($editableName, $originalName);
+
+        $saved = $this->dispatch('post', 'account/saveEdit/1', [], [
+            'name' => $name,
+            'original_name' => $originalName,
+            'login' => 'changed-login',
+            'client_id' => '1',
+            'category_id' => '1',
+        ]);
+        $this->assertJsonOk($saved, 'Account updated');
+        self::assertSame($storedName, $this->fetchValue('SELECT name FROM Account WHERE id = 1'));
+        self::assertSame('changed-login', $this->fetchValue('SELECT login FROM Account WHERE id = 1'));
+    }
+
+    public static function storedAccountNames(): iterable
+    {
+        yield 'Web text' => ['A &amp; B &lt;Draft&gt;', 'A & B <Draft>'];
+        yield 'literal entity text' => ['Literal &amp;amp; text', 'Literal &amp; text'];
+        yield 'legacy mixed text' => [' Raw A & B and &lt;Draft&gt; ', ' Raw A & B and &lt;Draft&gt; '];
+        yield 'legacy multiline text' => ["First\r\nLast", 'FirstLast'];
+    }
+
+    #[Test]
+    #[InjectCrypt]
+    public function editCanExplicitlyRemoveLegacyNamePadding(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $pdo->exec("UPDATE Account SET name = ' Padded ' WHERE id = 1");
+
+        $saved = $this->dispatch('post', 'account/saveEdit/1', [], [
+            'name' => 'Padded',
+            'original_name' => ' Padded ',
+            'client_id' => '1',
+            'category_id' => '1',
+        ]);
+        $this->assertJsonOk($saved, 'Account updated');
+        self::assertSame('Padded', $this->fetchValue('SELECT name FROM Account WHERE id = 1'));
     }
 
     #[Test]

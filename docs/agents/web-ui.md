@@ -506,8 +506,13 @@ the database formatter reverses one layer only if applying
 mixed text such as `A & B &lt;`. The check runs after `EventMessage` strips
 raw tags. Imported and legacy names have no source marker, so a client
 detail identical to Web text such as `A &amp; B` follows the Web rule and
-appears as `A & B`. An unchanged Edit or Copy submission records the
-account spelling submitted by the form, including any earlier encoding.
+appears as `A & B`.
+
+Account Edit uses the same one-layer conversion to prefill Name. The form
+submits its original field value so an unchanged Name keeps its stored
+bytes when other fields are saved. An explicit rename still follows the
+normal name validation and encoding. Copy records the spelling submitted
+by its form.
 
 For new Web uploads (`upload.accountFile`), apply the same check separately
 to the stored Account and Client names. The upload controller escapes the
