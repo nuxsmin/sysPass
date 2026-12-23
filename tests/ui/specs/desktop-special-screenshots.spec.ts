@@ -133,11 +133,11 @@ test('capture the public link manager and an active public account link', async 
         if (profile !== 'narrow') {
           for (const action of [viewLink, renewLink, deleteLink]) {
             const name = await action.getAttribute('aria-label');
-            await expect.poll(() => action.evaluate(measureContrast, 'text'), {
+            await expect.poll(() => action.evaluate(measureContrast, 'text' as const), {
               message: `${name} icon contrast in ${appearance}, ${profile}`,
             }).toBeGreaterThanOrEqual(3);
           }
-          await expect.poll(() => renewLink.evaluate(measureContrast, 'outline'), {
+          await expect.poll(() => renewLink.evaluate(measureContrast, 'outline' as const), {
             message: `Renew focus contrast in ${appearance}, ${profile}`,
           }).toBeGreaterThanOrEqual(3);
         }
@@ -195,7 +195,7 @@ test('capture the public link manager and an active public account link', async 
         const accountOption = dialog.getByRole('option', { name: new RegExp(FIXTURE.names.parentAccount) });
         await expect(accountOption).toBeVisible();
         if (profile !== 'narrow') {
-          expect(await accountOption.evaluate(measureContrast, 'text'), `Account option contrast in ${appearance}`)
+          expect(await accountOption.evaluate(measureContrast, 'text' as const), `Account option contrast in ${appearance}`)
             .toBeGreaterThanOrEqual(4.5);
         }
         const notify = dialog.getByRole('checkbox', { name: 'Notify', exact: true });
@@ -204,7 +204,7 @@ test('capture the public link manager and an active public account link', async 
         await expect(notifyLabel).toBeVisible();
         await expect(notify).toBeEnabled();
         if (profile !== 'narrow') {
-          expect(await notifyTrack.evaluate(measureContrast, 'border'), `Unchecked Notify contrast in ${appearance}`)
+          expect(await notifyTrack.evaluate(measureContrast, 'border' as const), `Unchecked Notify contrast in ${appearance}`)
             .toBeGreaterThanOrEqual(3);
         }
         await notify.focus();
@@ -212,7 +212,7 @@ test('capture the public link manager and an active public account link', async 
         await page.keyboard.press('Space');
         await expect(notify).toBeChecked();
         if (profile !== 'narrow') {
-          expect(await notifyTrack.evaluate(measureContrast, 'border'), `Checked Notify contrast in ${appearance}`)
+          expect(await notifyTrack.evaluate(measureContrast, 'border' as const), `Checked Notify contrast in ${appearance}`)
             .toBeGreaterThanOrEqual(3);
         }
         await page.keyboard.press('Space');
@@ -221,12 +221,12 @@ test('capture the public link manager and an active public account link', async 
         await expect(saveLink).toBeVisible();
         const title = dialog.locator('#public-link-dialog-title');
         if (profile !== 'narrow') {
-          expect(await title.evaluate(measureContrast, 'text'), `Dialog title contrast in ${appearance}`)
+          expect(await title.evaluate(measureContrast, 'text' as const), `Dialog title contrast in ${appearance}`)
             .toBeGreaterThanOrEqual(4.5);
-          expect(await notifyLabel.evaluate(measureContrast, 'text'), `Notify label contrast in ${appearance}`)
+          expect(await notifyLabel.evaluate(measureContrast, 'text' as const), `Notify label contrast in ${appearance}`)
             .toBeGreaterThanOrEqual(4.5);
           for (const control of [saveLink, close]) {
-            expect(await control.locator('.material-icons').evaluate(measureContrast, 'text'))
+            expect(await control.locator('.material-icons').evaluate(measureContrast, 'text' as const))
               .toBeGreaterThanOrEqual(3);
           }
         }

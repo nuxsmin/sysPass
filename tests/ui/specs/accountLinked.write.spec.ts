@@ -54,22 +54,33 @@ for (const mode of ['light', 'dark'] as const) {
         expect.soft(await control.evaluate(node => (node as HTMLElement).tabIndex)).toBe(0);
         const ratio = await control.evaluate(node => {
           const icon = node.querySelector('.material-icons') ?? node;
-          const color = (value: string) => value.match(/[\d.]+/g)!.map(Number);
-          const mix = (front: number[], back: number[], alpha: number) =>
-            back.map((value, i) => value * (1 - alpha) + front[i] * alpha);
+          type Rgb = readonly [number, number, number];
+          const color = (value: string) => {
+            const [red, green, blue, alpha] = (value.match(/[\d.]+/g) ?? []).map(Number);
+            if (red === undefined || green === undefined || blue === undefined) {
+              throw new Error(`Expected an RGB color, got ${value}`);
+            }
+            return { rgb: [red, green, blue] as const, alpha: alpha ?? 1 };
+          };
+          const mix = (front: Rgb, back: Rgb, alpha: number): Rgb => [
+            back[0] * (1 - alpha) + front[0] * alpha,
+            back[1] * (1 - alpha) + front[1] * alpha,
+            back[2] * (1 - alpha) + front[2] * alpha,
+          ];
           const layers = [];
           for (let element: Element | null = icon; element; element = element.parentElement) {
             layers.unshift(color(getComputedStyle(element).backgroundColor));
           }
-          const background = layers.reduce((base, layer) => mix(layer, base, layer[3] ?? 1), [255, 255, 255]);
+          const background = layers.reduce<Rgb>((base, layer) => mix(layer.rgb, base, layer.alpha), [255, 255, 255]);
           const style = getComputedStyle(icon);
-          const rgb = color(style.color);
-          const foreground = mix(rgb, background, (rgb[3] ?? 1) * Number(style.opacity));
-          const luminance = (channels: number[]) => channels.reduce((total, channel, i) => {
+          const text = color(style.color);
+          const foreground = mix(text.rgb, background, text.alpha * Number(style.opacity));
+          const linearize = (channel: number) => {
             const value = channel / 255;
-            return total + [0.2126, 0.7152, 0.0722][i] *
-              (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
-          }, 0);
+            return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+          };
+          const luminance = ([red, green, blue]: Rgb) =>
+            0.2126 * linearize(red) + 0.7152 * linearize(green) + 0.0722 * linearize(blue);
           const a = luminance(foreground);
           const b = luminance(background);
           return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
