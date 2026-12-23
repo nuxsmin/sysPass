@@ -247,6 +247,7 @@ sysPass.Actions = function (log) {
             callbacks: {
                 open: function () {
                     const $boxPopup = $("#box-popup");
+                    const requestedFocus = callback?.focus ? $boxPopup[0]?.querySelector(callback.focus) : null;
 
                     if ($boxPopup && $boxPopup.length > 0 && typeof $boxPopup.attr === "function") {
                         if (!$boxPopup.attr("role")) {
@@ -314,7 +315,9 @@ sysPass.Actions = function (log) {
                                 const active = typeof document !== "undefined" ? document.activeElement : null;
 
                                 if (e.shiftKey) {
-                                    if (active === first || !$boxPopup[0].contains(active)) {
+                                    // A programmatically focused heading is outside the tab order.
+                                    const atInitialHeading = active === requestedFocus && requestedFocus?.tabIndex < 0;
+                                    if (active === first || atInitialHeading || !$boxPopup[0].contains(active)) {
                                         e.preventDefault();
                                         last.focus();
                                     }
@@ -333,9 +336,9 @@ sysPass.Actions = function (log) {
                     }
 
                     if ($boxPopup && $boxPopup.length > 0) {
-                        const focusables = getFocusablePopupElements($boxPopup);
-                        if (focusables.length > 0 && typeof focusables[0].focus === "function") {
-                            focusables[0].focus();
+                        const initialFocus = requestedFocus || getFocusablePopupElements($boxPopup)[0];
+                        if (typeof initialFocus?.focus === "function") {
+                            initialFocus.focus();
                         }
                     }
 
@@ -2540,6 +2543,7 @@ sysPass.Actions = function (log) {
             opts.method = "get";
             const actionRoute = $obj.data("action-route");
             const isProfileDialog = actionRoute?.startsWith("userProfile/");
+            const isNotificationView = actionRoute === "notification/view";
             if (isProfileDialog) {
                 opts.preserveFocus = true;
             }
@@ -2566,7 +2570,8 @@ sysPass.Actions = function (log) {
 
                     showFloatingBox(json.data.html, {
                         trigger: isProfileDialog || actionRoute?.startsWith("customField/") ? $obj[0] : undefined,
-                        focus: isProfileDialog ? ".btn-popup-close" : undefined,
+                        focus: isNotificationView ? "#box-popup-title" :
+                            (isProfileDialog ? ".btn-popup-close" : undefined),
                         enableEscapeKey: !actionRoute?.startsWith("authToken/"),
                         open: function ($popup) {
                             if (actionRoute === "user/create") {
