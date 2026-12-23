@@ -55,7 +55,11 @@ Focus the local error summary when the server rejects the save.
 Keep the token's one-time reveal on a confirmed save response.
 
 In **Access Management → Profiles**, use the named header Close button and
-return focus to the launcher on dismissal, including **New Profile**. In
+return focus to the launcher on dismissal, including **New Profile**. Use
+the shared labelled **Cancel** and primary **Save** buttons in Create and
+Edit. Announce pending progress locally and disable Save until the request
+settles. On rejection, focus the error summary and keep the draft. On confirmed
+success, refresh the Profiles results with the last submitted filter and page. In
 **New User**, show the required Name message after Save attempts validation.
 If Options is active, reveal User so the browser can focus Name. Preserve the
 rest of the draft, and clear the message when Name becomes valid.

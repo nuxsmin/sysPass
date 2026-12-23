@@ -1030,6 +1030,83 @@ test("Group Save dispatches once, restores a rejected draft, and permits retry",
     assert.equal(record.calls[3].opts.data, "search=Submitted&start=20&sk=sk");
 });
 
+test("Profile Save prevents duplicate writes, retains rejected flags, and refreshes the submitted profile search", async function () {
+    const search = makeForm({target: "#data-table-tblProfiles", "action-route": "userProfile/search"});
+    Object.assign(search, {
+        id: "frmSearchProfile",
+        isConnected: true,
+        querySelectorAll: () => [{name: "search", defaultValue: ""}]
+    });
+    search[0] = search;
+    search.serialize = () => "search=Submitted&start=20&sk=previous";
+    const {actions, record, activeTab} = setup({
+        activeTab: {"tab-route": "accessManager/index", "tab-index": 1},
+        elements: {"#box-popup": makeCollection([]), "#data-table-tblProfiles": makeElement()}
+    });
+    activeTab[0] = {querySelector: () => search};
+    actions.appMgmt.search(search);
+    search.serialize = () => "search=Unsaved";
+
+    const form = makeForm({"action-route": "userProfile/saveEdit/42"});
+    const save = {disabled: false, focus() { document.activeElement = this; }};
+    const status = {dataset: {pendingMessage: "Please wait"}, textContent: ""};
+    const error = {
+        isConnected: true, hidden: true, textContent: "",
+        focus() { document.activeElement = this; }
+    };
+    const dialog = {querySelector: selector => ({
+        "[data-profile-save-status]": status,
+        "[data-profile-save-error]": error
+    }[selector] ?? save)};
+    form[0] = {isConnected: true};
+    form.attr("id", "frmProfile");
+    form.closest = () => [dialog];
+    form.serialize = () => "profile_name=Draft&profile_accview=on&profile_eventlog=on";
+    document.body = {};
+    save.focus();
+
+    actions.appMgmt.save(form);
+    actions.appMgmt.save(form);
+    assert.equal(record.calls.length, 2);
+    assert.equal(save.disabled, true);
+    assert.equal(status.textContent, "Please wait");
+
+    const attempt = record.calls[1];
+    assert.equal(attempt.opts.data, "profile_name=Draft&profile_accview=on&profile_eventlog=on&sk=sk");
+    attempt.callback({status: 1, description: "A profile name is needed"});
+    attempt.resolve();
+    await Promise.resolve();
+    assert.equal(error.textContent, "A profile name is needed");
+    assert.equal(document.activeElement, error);
+    assert.equal(save.disabled, false);
+    assert.equal(status.textContent, "");
+    assert.equal(record.magnificClosed, 0);
+
+    actions.appMgmt.save(form);
+    const unconfirmed = record.calls[2];
+    unconfirmed.callback(null);
+    unconfirmed.resolve();
+    await Promise.resolve();
+    assert.equal(error.textContent, globalThis.sysPassApp.config.LANG[1]);
+    assert.equal(save.disabled, false);
+    assert.equal(record.magnificClosed, 0);
+
+    actions.appMgmt.save(form);
+    const retry = record.calls[3];
+    assert.equal(retry.opts.data, attempt.opts.data);
+    retry.callback({status: 0, description: "Profile updated"});
+    retry.resolve();
+    await Promise.resolve();
+    assert.equal(record.magnificClosed, 1);
+    const refresh = record.calls[4].opts;
+    assert.equal(refresh.url, "/index.php?r=userProfile/search");
+    assert.equal(refresh.data, "search=Submitted&start=20&sk=sk");
+    assert.equal(refresh.guardErrors, true);
+    assert.equal(refresh.beforeApply(), true);
+    actions.appMgmt.search(search);
+    assert.equal(refresh.beforeApply(), false);
+});
+
 test("a late Group Save success leaves the current dialog and tab alone", async function () {
     const {actions, record} = setup({
         activeTab: {"tab-route": "accessManager/index", "tab-index": 1},

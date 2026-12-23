@@ -383,6 +383,13 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
         $document->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING);
         $xpath = new DOMXPath($document);
         $isView = $action === 'view/30';
+        self::assertSame($isView ? 0.0 : 1.0, $xpath->evaluate(
+            'count(//button[@type="submit" and @form="frmProfile" and normalize-space(.)="Save" and contains(@class, "sp-btn-primary")])'
+        ));
+        self::assertSame($isView ? 0.0 : 1.0, $xpath->evaluate(
+            'count(//button[@type="button" and normalize-space(.)="Cancel" and contains(@class, "btn-popup-close")])'
+        ));
+        self::assertSame(1.0, $xpath->evaluate('count(//button[@aria-label="Close"])'));
         $stateClass = $isView ? 'sp-readonly-value' : 'mdl-switch__input';
         self::assertSame(30.0, $xpath->evaluate("count(//*[@class='$stateClass'])"));
 

@@ -551,16 +551,21 @@ $renderPermissionState = static function (string $name, bool $enabled) use ($isV
 
     <?php
     if (!$_getvar('isView')): ?>
-        <div class="action-in-box">
-            <button form="frmProfile"
-                    class="mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored <?php
-                    echo $icons->save()->getClassButton(); ?>"
+        <div class="action-in-box sp-dialog-footer">
+            <button type="button" class="btn-popup-close mdl-button mdl-js-button sp-btn-secondary">
+                <?php echo __('Cancel'); ?>
+            </button>
+            <button type="submit"
+                    form="frmProfile"
+                    class="mdl-button mdl-js-button sp-btn-primary"
                     title="<?php
                     echo $icons->save()->getTitle(); ?>">
-                <i class="material-icons"><?php
-                    echo $icons->save()->getIcon(); ?></i>
+                <?php echo __('Save'); ?>
             </button>
         </div>
+        <div role="status" data-profile-save-status
+             data-pending-message="<?php echo htmlspecialchars(__('Please, wait while the process is running'), ENT_QUOTES); ?>"></div>
+        <div class="sp-field-error" role="alert" tabindex="-1" data-profile-save-error hidden></div>
     <?php
     endif; ?>
 </div>

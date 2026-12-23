@@ -2720,22 +2720,57 @@ sysPass.Actions = function (log) {
                 }
             };
 
-            if ($obj.attr("id") === "frmGroups") {
+            const formId = $obj.attr("id");
+            const isProfileSave = formId === "frmProfile";
+            if (formId === "frmGroups" || isProfileSave) {
                 if ($obj.attr("aria-busy") === "true") {
                     return;
                 }
 
                 const form = $obj[0];
                 const dialog = $obj.closest("#box-popup")[0];
-                const save = dialog.querySelector('button[type="submit"][form="frmGroups"]');
-                const status = dialog.querySelector("[data-group-save-status]");
+                const save = dialog.querySelector(`button[type="submit"][form="${formId}"]`);
+                const status = dialog.querySelector(isProfileSave ? "[data-profile-save-status]" : "[data-group-save-status]");
+                const error = isProfileSave ? dialog.querySelector("[data-profile-save-error]") : null;
                 const $content = $("#content");
                 const panel = $content.find(activeTabPanel)[0];
-                const search = panel?.querySelector("#frmSearchGroup");
+                const search = panel?.querySelector(isProfileSave ? "#frmSearchProfile" : "#frmSearchGroup");
                 const restoreFocus = document.activeElement === save || document.activeElement === document.body;
                 $obj.attr("aria-busy", "true");
                 save.disabled = true;
                 status.textContent = status.dataset.pendingMessage;
+                const options = {canRefresh: () => false};
+
+                if (error) {
+                    error.hidden = true;
+                    error.textContent = "";
+                    const errorMessage = response => typeof response?.description === "string" && response.description.trim()
+                        ? response.description : sysPassApp.config.LANG[1];
+                    const showError = message => {
+                        if (error.isConnected) {
+                            error.textContent = message;
+                            error.hidden = false;
+                            error.focus();
+                        }
+                    };
+                    options.timeout = 30000;
+                    options.acceptResponse = response => [0, 1, "OK", "ERROR"].includes(response?.status)
+                        && (response.description === undefined || typeof response.description === "string")
+                        && (response.messages === undefined || (Array.isArray(response.messages)
+                            && response.messages.every(message => typeof message === "string")))
+                        && (![1, "ERROR"].includes(response.status) || Boolean(response.description?.trim())
+                            || response.messages?.some(message => message.trim()));
+                    options.onResponse = response => {
+                        if (response?.status === 1 || response?.status === "ERROR") {
+                            showError(errorMessage(response));
+                        }
+                    };
+                    options.onError = response => {
+                        const message = errorMessage(response);
+                        sysPassApp.msg.error(message, {escapeHtml: true});
+                        showError(message);
+                    };
+                }
 
                 tabs.save($obj, () => {
                     if (form.isConnected) {
@@ -2745,7 +2780,7 @@ sysPass.Actions = function (log) {
                             grid.refreshSearch(search);
                         }
                     }
-                }, {canRefresh: () => false}).always(() => {
+                }, options).always(() => {
                     $obj.removeAttr("aria-busy");
                     save.disabled = false;
                     status.textContent = "";
@@ -3469,7 +3504,8 @@ sysPass.Actions = function (log) {
             const form = $obj[0];
             const isHistorySearch = form?.id === "frmSearchAccountHistory";
             const isNotificationSearch = form?.id === "frmSearchNotification";
-            if (isHistorySearch || isNotificationSearch || ["frmSearchAccount", "frmSearchGroup", "frmSearchToken"].includes(form?.id)) {
+            const isProfileSearch = form?.id === "frmSearchProfile";
+            if (isHistorySearch || isNotificationSearch || ["frmSearchAccount", "frmSearchGroup", "frmSearchProfile", "frmSearchToken"].includes(form?.id)) {
                 const criteria = new URLSearchParams(submittedData);
                 criteria.delete("sk");
                 const read = {data: criteria.toString()};
@@ -3479,8 +3515,10 @@ sysPass.Actions = function (log) {
                 opts.beforeApply = () => form.isConnected && refreshableGridReads.get(form) === read;
                 opts.preserveFocus = preserveGridContext;
             }
-            if (isNotificationSearch) {
+            if (isProfileSearch || isNotificationSearch) {
                 opts.guardErrors = true;
+            }
+            if (isNotificationSearch) {
                 opts.updateTheme = false;
             }
 
