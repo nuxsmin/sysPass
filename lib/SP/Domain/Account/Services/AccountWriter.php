@@ -736,9 +736,9 @@ final class AccountWriter extends Service
 
                 $resolvedDto = $merged !== [] ? $accountUpdateDto->mutate($merged) : $accountUpdateDto;
 
-                if ($resolvedDto->name !== null) {
-                    $trimmedName = trim($resolvedDto->name);
-                    if ($trimmedName !== $resolvedDto->name) {
+                if ($accountUpdateDto->name !== null) {
+                    $trimmedName = trim($accountUpdateDto->name);
+                    if ($trimmedName !== $accountUpdateDto->name) {
                         $resolvedDto = $resolvedDto->mutate(['name' => $trimmedName]);
                     }
                 }
@@ -861,7 +861,8 @@ final class AccountWriter extends Service
                     $id,
                     AccountModel::update($resolvedDto),
                     $changeOwner,
-                    $changeUserGroup
+                    $changeUserGroup,
+                    $accountUpdateDto->name !== null
                 );
 
                 if ($unlinkingWithNewPass) {

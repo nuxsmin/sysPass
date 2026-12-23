@@ -78,6 +78,17 @@ final class Filter
         return htmlspecialchars(trim($value), ENT_NOQUOTES | ENT_SUBSTITUTE | ENT_HTML401);
     }
 
+    /**
+     * Reverse one layer of getString() while preserving mixed or unfiltered stored text.
+     * Escape the result for the output context before rendering it.
+     */
+    public static function decodeStoredString(string $value): string
+    {
+        $decoded = htmlspecialchars_decode($value, ENT_NOQUOTES | ENT_HTML401);
+
+        return self::getString($decoded) === $value ? $decoded : $value;
+    }
+
     public static function getRaw(string $value): string
     {
         return filter_var(trim($value), FILTER_UNSAFE_RAW);

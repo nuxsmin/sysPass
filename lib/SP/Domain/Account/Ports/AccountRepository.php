@@ -223,11 +223,18 @@ interface AccountRepository extends Repository
      * @param Account $account
      * @param bool $changeOwner
      * @param bool $changeUserGroup
+     * @param bool $changeName
      *
      * @return QueryResult
      * @throws SPException
      */
-    public function update(int $accountId, Account $account, bool $changeOwner, bool $changeUserGroup): QueryResult;
+    public function update(
+        int $accountId,
+        Account $account,
+        bool $changeOwner,
+        bool $changeUserGroup,
+        bool $changeName = true
+    ): QueryResult;
 
     /**
      * Returns the item for given id with referential data

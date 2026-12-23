@@ -320,13 +320,19 @@ final class Account extends BaseRepository implements AccountRepository
      * @param AccountModel $account
      * @param bool $changeOwner
      * @param bool $changeUserGroup
+     * @param bool $changeName
      *
      * @return QueryResult
      * @throws ConstraintException
      * @throws QueryException
      */
-    public function update(int $accountId, AccountModel $account, bool $changeOwner, bool $changeUserGroup): QueryResult
-    {
+    public function update(
+        int $accountId,
+        AccountModel $account,
+        bool $changeOwner,
+        bool $changeUserGroup,
+        bool $changeName = true
+    ): QueryResult {
         $query = $this->queryFactory
             ->newUpdate()
             ->table(AccountModel::TABLE)
@@ -345,6 +351,7 @@ final class Account extends BaseRepository implements AccountRepository
                         'userGroupId',
                         'userId',
                         'id',
+                        ...($changeName ? [] : ['name']),
                     ]
                 )
             )

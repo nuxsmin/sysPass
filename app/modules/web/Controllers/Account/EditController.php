@@ -29,6 +29,7 @@ use SP\Domain\Account\Dtos\AccountEnrichedDto;
 use SP\Domain\Common\Attributes\Action;
 use SP\Domain\Common\Dtos\ActionResponse;
 use SP\Domain\Common\Enums\ResponseType;
+use SP\Domain\Common\Providers\Filter;
 use SP\Domain\Common\Services\ServiceException;
 use SP\Domain\Core\Acl\AccountPermissionException;
 use SP\Domain\Core\Acl\AclActionsInterface;
@@ -73,6 +74,8 @@ final class EditController extends AccountViewBase
         $accountEnrichedDto = $this->accountService->withTags($accountEnrichedDto);
 
         $this->accountHelper->setViewForAccount($accountEnrichedDto);
+        $name = Filter::decodeStoredString((string)$accountEnrichedDto->getAccountView()->getName());
+        $this->view->assign('accountEditName', str_replace(["\r", "\n"], '', $name));
 
         $this->view->addTemplate('account');
         $this->view->assign(

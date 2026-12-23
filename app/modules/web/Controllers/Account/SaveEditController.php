@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -60,7 +60,15 @@ final class SaveEditController extends AccountSaveBase
 
         $this->accountForm->validateFor(AclActionsInterface::ACCOUNT_EDIT, $id);
 
-        $this->accountService->update($id, $this->accountForm->getItemData());
+        $account = $this->accountForm->getItemData();
+        $params = $this->request->getRequest()->paramsPost();
+        $originalName = $params->get('original_name');
+        if (is_string($originalName) && $params->get('name') === $originalName) {
+            // Omit unchanged names so the writer retains the current stored spelling.
+            $account = $account->mutate(['name' => null]);
+        }
+
+        $this->accountService->update($id, $account);
 
         $this->eventDispatcher->notify(
             'edit.account',
