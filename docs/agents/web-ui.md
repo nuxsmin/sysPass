@@ -519,6 +519,9 @@ Saving an event through this form stores its visible source as Web text,
 so those tags can appear literally in subsequent summaries. Escape all
 three full values in the dialog. The browser notification body uses plain text.
 
+Notification View starts at the heading so long descriptions can be read from
+the beginning. Scroll to the end of the dialog to reach **Close**.
+
 In **Notifications**, **Dismiss for me** hides a read or unread notice for
 the current recipient and removes it from their unread count. Sticky notices
 show **Cannot be dismissed** regardless of audience. **Remove for everyone** requires an application

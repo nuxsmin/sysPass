@@ -52,7 +52,7 @@ $isView = (bool)$_getvar('isView');
      role="dialog"
      aria-modal="true"
      aria-labelledby="box-popup-title">
-    <h2 class="center" id="box-popup-title"><?php
+    <h2 class="center" id="box-popup-title"<?php echo $isView ? ' tabindex="-1"' : ''; ?>><?php
         echo $_getvar('header'); ?></h2>
 
     <form method="post" name="frmNotices" id="frmNotices" class="form-action"
