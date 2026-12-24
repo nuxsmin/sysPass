@@ -35,6 +35,7 @@ use SP\Domain\Notification\Ports\NotificationService;
 use SP\Tests\BodyChecker;
 use SP\Tests\Generators\NotificationDataGenerator;
 use SP\Tests\IntegrationTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 
 /**
  * Integration tests for the notification area.
@@ -43,6 +44,7 @@ use SP\Tests\IntegrationTestCase;
 final class NotificationTest extends IntegrationTestCase
 {
     private string $gridResponse = '';
+    private string $editorResponse = '';
 
     #[Test]
     #[BodyChecker('checkIndex')]
@@ -117,17 +119,19 @@ final class NotificationTest extends IntegrationTestCase
     }
 
     #[Test]
-    #[BodyChecker('checkCreate')]
+    #[BodyChecker('captureEditorResponse')]
     public function create(): void
     {
         $this->runRoute('get', 'notification/create');
+        $this->assertPrimarySave('notification/saveCreate');
     }
 
     #[Test]
-    #[BodyChecker('checkEdit')]
+    #[BodyChecker('captureEditorResponse')]
     public function edit(): void
     {
         $this->runRoute('get', 'notification/edit/100', $this->serviceStub());
+        $this->assertPrimarySave('notification/saveEdit/100');
     }
 
     #[Test]
@@ -207,9 +211,26 @@ final class NotificationTest extends IntegrationTestCase
         self::assertNotEmpty($response['data']['html']);
     }
 
-    public function checkCreate(string $output): void
+    public function captureEditorResponse(string $output): void
     {
-        self::assertStringContainsString('notification_component', $output);
+        $this->editorResponse = $output;
+    }
+
+    private function assertPrimarySave(string $route): void
+    {
+        $response = $this->decode($this->editorResponse);
+        self::assertSame('OK', $response['status']);
+        $dialog = new Crawler($response['data']['html']);
+        $form = $dialog->filterXPath('//form[@id="frmNotices"]');
+        self::assertSame('notification/save', $form->attr('data-onsubmit'));
+        self::assertSame($route, $form->attr('data-route'));
+        self::assertCount(1, $form->filterXPath('.//input[@name="notification_component"]'));
+        $save = $dialog->filterXPath('//button[@type="submit" and @form="frmNotices"]');
+        self::assertCount(1, $save);
+        self::assertSame('Save', $save->text());
+        $classes = explode(' ', $save->attr('class'));
+        self::assertContains('sp-btn-primary', $classes);
+        self::assertNotContains('sp-color--success', $classes);
     }
 
     public function captureGridResponse(string $output): void
@@ -231,11 +252,6 @@ final class NotificationTest extends IntegrationTestCase
         foreach (['Read', 'Only Admins', 'Cannot be dismissed'] as $title) {
             self::assertMatchesRegularExpression('~<i class="material-icons [^"]*"\s+title="' . $title . '"~', $html);
         }
-    }
-
-    public function checkEdit(string $output): void
-    {
-        self::assertStringContainsString('notification_component', $output);
     }
 
     public function checkView(string $output): void

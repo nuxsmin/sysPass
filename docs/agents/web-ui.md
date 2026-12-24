@@ -526,6 +526,9 @@ downloaded file use the same name.
 Successful Web image and text previews (`show.accountFile`) apply the
 same conversion to the Event Log's File detail.
 
+**New Notification** and **Edit Notification** use the shared primary style
+for their labelled **Save** buttons.
+
 The Web notification form applies `Filter::getString()` to Type, Component
 and Description on each save. Undo exactly one layer for display and editing.
 A user who types `&lt;` must still see those four characters after each edit.
