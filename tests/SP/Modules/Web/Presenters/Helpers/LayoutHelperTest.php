@@ -133,6 +133,8 @@ final class LayoutHelperTest extends UnitaryTestCase
         );
         $themeVersion = sha1(Version::getVersionStringNormalized() . ':4.0.0-test');
         self::assertSame($themeVersion, $links['jsLinks'][0]['v']);
+        self::assertSame('1', $links['jsLinks'][1]['g']);
+        self::assertNotSame(sha1(Version::getVersionStringNormalized()), $links['jsLinks'][1]['v']);
         self::assertSame($themeVersion, $links['jsLinks'][2]['v']);
         self::assertSame($themeVersion, $links['cssLinks'][1]['v']);
         self::assertSame(

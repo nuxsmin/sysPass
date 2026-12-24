@@ -54,6 +54,8 @@ use function SP\processException;
  */
 final class LayoutHelper extends HelperBase
 {
+    private const APP_JS_BUNDLE_REVISION = 1;
+
     private ThemeInterface  $theme;
     private CryptPKIHandler $cryptPKI;
     private bool            $loggedIn;
@@ -181,15 +183,19 @@ final class LayoutHelper extends HelperBase
         $baseUrl = ($this->configData->getApplicationUrl() ?? $this->uriContext->getWebUri()) .
                    $this->uriContext->getSubUri();
 
-        $jsUriApp = new Uri($baseUrl);
-        $jsUriApp->addParams(['_r' => 'resource/js', '_v' => $themeVersion]);
-
-        $this->view->append('jsLinks', $jsUriApp->getUriSigned($this->configData->getPasswordSalt()));
-
         $jsUriVendor = new Uri($baseUrl);
-        $jsUriVendor->addParams(['_r' => 'resource/js', 'g' => 1, '_v' => sha1($version)]);
+        $jsUriVendor->addParams(['_r' => 'resource/js', '_v' => $themeVersion]);
 
         $this->view->append('jsLinks', $jsUriVendor->getUriSigned($this->configData->getPasswordSalt()));
+
+        $jsUriApp = new Uri($baseUrl);
+        $jsUriApp->addParams([
+            '_r' => 'resource/js',
+            'g' => 1,
+            '_v' => sha1($version . ':' . self::APP_JS_BUNDLE_REVISION),
+        ]);
+
+        $this->view->append('jsLinks', $jsUriApp->getUriSigned($this->configData->getPasswordSalt()));
 
         if (isset($themeInfo['js'])) {
             $jsUriTheme = new Uri($baseUrl);

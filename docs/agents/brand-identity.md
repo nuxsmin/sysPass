@@ -47,6 +47,8 @@ The identity combines a geometric outline padlock, a custom radial six-arm aster
 - **Subpath & caching:** Resolve all asset, favicon, `apple-touch-icon`, and `manifest.webmanifest` URLs through sysPass's base URL / `UriContextInterface` so reverse-proxy and subpath deployments work cleanly, and update cache-busting parameters when assets change.
   Bump the Material Blue theme version in [its manifest](../../app/modules/web/themes/material-blue/index.php)
   when changing its stylesheet bundle. The signed bundle URL includes the application and theme versions.
+  Bump `APP_JS_BUNDLE_REVISION` in [LayoutHelper](../../app/modules/web/Presenters/Helpers/LayoutHelper.php)
+  when changing the shared application JavaScript bundle served by `resource/js` group 1.
 
 ## Color Tokens
 
