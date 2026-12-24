@@ -109,6 +109,7 @@ class CustomFieldTest extends IntegrationTestCase
 
         IntegrationTestCase::runApp($container);
         $this->assertTypeOptions();
+        $this->assertEditorActions('customField/saveCreate');
     }
 
     /**
@@ -171,6 +172,7 @@ class CustomFieldTest extends IntegrationTestCase
         IntegrationTestCase::runApp($container);
         $this->assertTypeOptions();
         self::assertCount(1, $this->rendered->filterXPath('//select[@name="type"]/option[@value="42" and @selected]'));
+        $this->assertEditorActions('customField/saveEdit/100');
     }
 
     /**
@@ -348,6 +350,23 @@ class CustomFieldTest extends IntegrationTestCase
 
         self::assertCount(1, $filter);
         $this->rendered = $crawler;
+    }
+
+    private function assertEditorActions(string $route): void
+    {
+        $form = $this->rendered->filterXPath('//form[@id="frmCustomFields"]');
+        self::assertSame($route, $form->attr('data-action-route'));
+
+        $save = $form->filterXPath('.//button[@type="submit"]');
+        self::assertCount(1, $save);
+        self::assertSame('Save', $save->text());
+        self::assertContains('sp-btn-primary', explode(' ', $save->attr('class')));
+
+        $cancel = $form->filterXPath('.//button[@type="button" and normalize-space(.)="Cancel"]');
+        self::assertCount(1, $cancel);
+        $cancelClasses = explode(' ', $cancel->attr('class'));
+        self::assertContains('btn-popup-close', $cancelClasses);
+        self::assertContains('sp-btn-secondary', $cancelClasses);
     }
 
     private function assertTypeOptions(): void

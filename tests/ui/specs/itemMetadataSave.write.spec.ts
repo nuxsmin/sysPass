@@ -174,6 +174,119 @@ for (const { item, grid: gridName, search: searchName, hasDescription } of metad
   }
 }
 
+test('Custom Field Create and Edit Save dispatch, recover from rejection, and persist', async ({
+  sessionPage: { page, context, session },
+}) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  const prefix = `E2E Field ${Date.now()}`;
+
+  try {
+    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.itemManager);
+    const sk = await page.evaluate(() => (0, eval)('sysPassApp').sk.get() as string);
+    const grid = page.locator('#data-table-tblCustomFields');
+    const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
+    await page.locator(`[data-tab-list] a[href="#${await panel.getAttribute('id')}"]`).click();
+    const search = panel.locator('#frmSearchCustomField');
+    await search.locator('label.mdl-button').click();
+    await search.locator('input[name="search"]').fill(prefix);
+    const searched = page.waitForResponse(response => parseActionRoute(response.url()) === 'customField/search');
+    await search.locator('input[name="search"]').press('Enter');
+    expect((await searched).status()).toBe(200);
+
+    const row = grid.locator('tr[data-item-id]').filter({ hasText: prefix });
+    const dialog = page.locator('#box-popup');
+    const form = dialog.locator('#frmCustomFields');
+    const name = form.locator('input[name="name"]');
+    const help = form.locator('input[name="help"]');
+    const save = dialog.getByRole('button', { name: 'Save', exact: true });
+    const cancel = dialog.getByRole('button', { name: 'Cancel', exact: true });
+
+    async function readBack(id: string) {
+      const query = new URLSearchParams({ r: `customField/edit/${id}`, sk, isAjax: '1' });
+      const response = await page.request.get(`/index.php?${query}`);
+      expect(response.status()).toBe(200);
+      const body = await response.json();
+      expect(body.status).toBe('OK');
+      return page.evaluate((html: string) => {
+        const document = new DOMParser().parseFromString(html, 'text/html');
+        const form = document.querySelector<HTMLFormElement>('#frmCustomFields')!;
+        const fields: Record<string, FormDataEntryValue> = {};
+        new FormData(form).forEach((value, key) => { fields[key] = value; });
+        return fields;
+      }, body.data.html);
+    }
+
+    for (const mode of ['Create', 'Edit'] as const) {
+      const id = mode === 'Edit' ? await row.getAttribute('data-item-id') : null;
+      const opener = id
+        ? row.locator('[data-action-route="customField/edit"]')
+        : panel.locator('[data-action-route="customField/create"]');
+      await opener.click();
+      const previous = id ? await readBack(id) : null;
+      const action = `customField/save${mode}${id ? `/${id}` : ''}`;
+      const isSave = (url: string) => new URL(url).searchParams.get('r') === action;
+      function assertSaveRequest(request: Request, settings: Record<string, FormDataEntryValue>) {
+        expect(request.method()).toBe('POST');
+        const fields = new URLSearchParams(request.postData() ?? '');
+        for (const [field, value] of Object.entries(settings)) {
+          expect(fields.get(field), `Submitted ${field}`).toBe(value);
+        }
+      }
+
+      if (id) {
+        await name.fill(`${prefix} cancelled`);
+        await cancel.click();
+        await expect(dialog).toHaveCount(0);
+        expect(await readBack(id)).toEqual(previous);
+        await opener.click();
+      }
+
+      const draft = `Synthetic ${mode} field help`;
+      await name.fill(' ');
+      await help.fill(draft);
+      const flag = mode === 'Create' ? 'required' : 'encrypted';
+      await form.locator(`label[for="${flag}"]`).click();
+      await expect(form.locator(`input[name="${flag}"]`)).toBeChecked();
+      const rejected = page.waitForResponse(response => isSave(response.url()));
+      await save.click();
+      const rejection = await rejected;
+      assertSaveRequest(rejection.request(), { name: ' ', help: draft });
+      expect(rejection.status()).toBe(200);
+      const rejectedSave = await rejection.json();
+      expect(rejectedSave.status).toBe('ERROR');
+      await expect(page.locator('.toast-error').last()).toContainText(rejectedSave.description);
+      await expect(name).toHaveValue(' ');
+      await expect(help).toHaveValue(draft);
+      await expect(form.locator(`input[name="${flag}"]`)).toBeChecked();
+      await expect(save).toBeEnabled();
+      if (id) expect(await readBack(id)).toEqual(previous);
+
+      const value = `${prefix} ${mode}`;
+      await name.fill(value);
+      const settings = await form.evaluate(node => {
+        const fields: Record<string, FormDataEntryValue> = {};
+        new FormData(node as HTMLFormElement).forEach((value, key) => { fields[key] = value; });
+        return fields;
+      });
+      const saved = page.waitForResponse(response => isSave(response.url()));
+      const refreshed = page.waitForResponse(response => parseActionRoute(response.url()) === 'customField/search');
+      await save.click();
+      const confirmation = await saved;
+      assertSaveRequest(confirmation.request(), settings);
+      expect(confirmation.status()).toBe(200);
+      expect((await confirmation.json()).status).toBe('OK');
+      expect(new URL((await refreshed).url()).searchParams.get('search')).toBe(prefix);
+      await expect(dialog).toHaveCount(0);
+      await expect(row).toContainText(value);
+      const savedId = await row.getAttribute('data-item-id');
+      expect(savedId).toMatch(/^\d+$/);
+      expect(await readBack(savedId!)).toEqual(settings);
+    }
+  } finally {
+    tracker.dispose();
+  }
+});
+
 test('inline metadata Save refreshes account selectors and preserves the account draft', async ({
   sessionPage: { page, context, session },
 }) => {

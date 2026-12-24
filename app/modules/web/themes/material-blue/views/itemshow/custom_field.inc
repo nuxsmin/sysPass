@@ -40,6 +40,7 @@ use SP\Modules\Web\Presenters\Helpers\CustomFields;
 use function SP\__;
 
 $field = $_getvar('field');
+$route = $_getvar('route', '');
 ?>
 
 <div id="box-popup" class="sp-custom-field-dialog" aria-labelledby="custom-field-title">
@@ -54,8 +55,7 @@ $field = $_getvar('field');
     <form method="post" name="frmCustomFields" id="frmCustomFields"
           class="form-action"
           data-onsubmit="appMgmt/save"
-          data-action-route="<?php
-          echo $_getvar('route', ''); ?>"
+          data-action-route="<?php echo $route; ?>"
           data-unconfirmed-message="<?php
           echo htmlspecialchars(__('The save could not be confirmed. Reopen the field and check its saved settings before trying again.'), ENT_QUOTES); ?>"
           data-hash="">
@@ -178,13 +178,24 @@ $field = $_getvar('field');
         </table>
 
         <input type="hidden" name="isAjax" value="1">
-        <div class="action-in-box">
-            <button type="submit"
-                    class="mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored <?php
-                    echo $icons->save()->getClassButton(); ?>"
-                    title="<?php echo $icons->save()->getTitle(); ?>">
-                <i class="material-icons" aria-hidden="true"><?php echo $icons->save()->getIcon(); ?></i>
-            </button>
-        </div>
+        <?php if ($route !== ''): ?>
+            <div class="action-in-box sp-dialog-footer">
+                <button type="button" class="btn-popup-close mdl-button mdl-js-button sp-btn-secondary">
+                    <?php echo __('Cancel'); ?>
+                </button>
+                <button type="submit" class="mdl-button mdl-js-button sp-btn-primary">
+                    <?php echo __('Save'); ?>
+                </button>
+            </div>
+        <?php else: ?>
+            <div class="action-in-box">
+                <button type="submit"
+                        class="mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored <?php
+                        echo $icons->save()->getClassButton(); ?>"
+                        title="<?php echo $icons->save()->getTitle(); ?>">
+                    <i class="material-icons" aria-hidden="true"><?php echo $icons->save()->getIcon(); ?></i>
+                </button>
+            </div>
+        <?php endif; ?>
     </form>
 </div>

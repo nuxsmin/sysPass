@@ -284,7 +284,9 @@ For fields with an external or static label, use the shared
 theme accent and a system highlight in forced colors. Keep composite dropdown
 and native select focus indicators on the control users operate.
 
-The Custom Field definition dialog keeps Required and Encrypted independent.
+Custom Field Create and Edit use the shared labelled **Cancel** and primary
+**Save** footer. The Custom Field definition dialog keeps Required and
+Encrypted independent.
 Their descriptions explain supported input validation and encryption on the
 next value write. Saving a definition in the same module leaves existing
 values in their stored representation. The dialog allows one Save request
