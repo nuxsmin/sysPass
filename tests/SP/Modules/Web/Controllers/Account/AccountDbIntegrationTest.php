@@ -38,7 +38,9 @@ use SP\Core\Context\Session;
 use SP\Core\Context\SessionLifecycleHandler;
 use SP\Core\Crypt\Session as CryptSession;
 use SP\Domain\Account\Adapters\AccountPermission;
+use SP\Domain\Account\Models\Account as AccountModel;
 use SP\Domain\Account\Ports\AccountAclService;
+use SP\Domain\Account\Ports\AccountFilterBuilder;
 use SP\Domain\Auth\Dtos\UserLoginDto;
 use SP\Domain\Auth\Ports\LoginMasterPassService;
 use SP\Domain\Auth\Providers\AuthProviderService;
@@ -54,9 +56,11 @@ use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Core\Crypt\Crypt;
 use SP\Domain\Core\Crypt\Vault;
+use SP\Domain\Core\Events\EventDispatcherInterface;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\ProfileData;
 use SP\Domain\User\Models\UserPreferences;
+use SP\Infrastructure\Account\Repositories\Account as AccountRepository;
 use SP\Tests\DatabaseIntegrationTestCase;
 use SP\Tests\Generators\UserDataGenerator;
 use SP\Tests\InjectCrypt;
@@ -220,9 +224,7 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
     #[DataProvider('storedAccountNames')]
     public function loginOnlyEditPreservesStoredAccountName(string $storedName, string $editableName): void
     {
-        $pdo = getDbHandler()->getConnection();
-        $statement = $pdo->prepare('UPDATE Account SET name = :name WHERE id = 1');
-        $statement->execute(['name' => $storedName]);
+        $this->seedStoredAccountName($storedName);
 
         $edit = $this->dispatch('get', 'account/edit/1');
         $this->assertResponseWasDispatched($edit);
@@ -256,8 +258,7 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
     #[InjectCrypt]
     public function editCanExplicitlyRemoveLegacyNamePadding(): void
     {
-        $pdo = getDbHandler()->getConnection();
-        $pdo->exec("UPDATE Account SET name = ' Padded ' WHERE id = 1");
+        $this->seedStoredAccountName(' Padded ');
 
         $saved = $this->dispatch('post', 'account/saveEdit/1', [], [
             'name' => 'Padded',
@@ -267,6 +268,19 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
         ]);
         $this->assertJsonOk($saved, 'Account updated');
         self::assertSame('Padded', $this->fetchValue('SELECT name FROM Account WHERE id = 1'));
+    }
+
+    private function seedStoredAccountName(string $name): void
+    {
+        $repository = new AccountRepository(
+            $this->db,
+            $this->dbContext,
+            $this->queryFactory,
+            self::createStub(EventDispatcherInterface::class),
+            self::createStub(AccountFilterBuilder::class)
+        );
+        $account = $repository->getById(1)->getData(AccountModel::class);
+        $repository->update(1, $account->mutate(['name' => $name]), false, false);
     }
 
     #[Test]
