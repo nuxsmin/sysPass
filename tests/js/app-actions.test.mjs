@@ -2783,6 +2783,7 @@ function createDomStubEnvironment() {
         }
         matchesSelector(sel) {
             if (sel === "#box-popup") return this.attrs.id === "box-popup";
+            if (sel === "#box-popup-title") return this.attrs.id === "box-popup-title";
             if (sel === "img") return this.tagName === "IMG";
             if (sel === "pre") return this.tagName === "PRE";
             if (sel === "h2") return this.tagName === "H2";
@@ -2804,6 +2805,12 @@ function createDomStubEnvironment() {
             };
             visit(this);
             return result;
+        }
+        querySelector(sel) {
+            return this.findAll(sel)[0] ?? null;
+        }
+        get tabIndex() {
+            return Number(this.getAttribute("tabindex") ?? (this.tagName === "BUTTON" ? 0 : -1));
         }
         querySelectorAll(sel) {
             const parts = sel.split(",").map((s) => s.trim());
@@ -2973,6 +2980,44 @@ function createDomStubEnvironment() {
         resetBody: () => { bodyNode = new StubNode("body"); activeEl = bodyNode; }
     };
 }
+
+test("Notification View focuses the heading and Shift+Tab reaches Close", function () {
+    const dom = createDomStubEnvironment();
+    const popupHost = dom.wrap([new dom.StubNode("div")]);
+    const {actions, record} = setup();
+    const select = globalThis.$;
+    globalThis.$ = selector => selector === "#box-popup" ? popupHost.find(selector) : select(selector);
+
+    globalThis.$.magnificPopup = {
+        open(options) {
+            popupHost.html(options.items.src);
+            options.callbacks.open();
+        }
+    };
+    Object.defineProperty(globalThis.document, "activeElement", {get: dom.getActive});
+
+    actions.appMgmt.show(makeElement({"action-route": "notification/view", "item-id": 17}));
+    assert.equal(record.calls[0].opts.method, "get");
+    record.calls[0].callback({
+        status: 0,
+        data: {
+            html: '<div id="box-popup"><h2 id="box-popup-title" tabindex="-1">Notification View</h2>'
+                + '<p>Notification description</p><button class="btn-popup-close">Close</button></div>'
+        }
+    });
+
+    const popup = popupHost.find("#box-popup");
+    assert.equal(dom.getActive(), popup.find("h2")[0]);
+
+    let defaultPrevented = false;
+    popup.trigger("keydown", {
+        key: "Tab",
+        shiftKey: true,
+        preventDefault() { defaultPrevented = true; }
+    });
+    assert.equal(defaultPrevented, true);
+    assert.equal(dom.getActive(), popup.find(".btn-popup-close")[0]);
+});
 
 test("file.view opens stabilized preview dialog via Magnific Popup with Close preview button, zero resizeImage, focus containment, and focus restoration", async function () {
     const context = setup();
