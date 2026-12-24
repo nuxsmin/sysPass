@@ -229,6 +229,9 @@ forced colors. Long user and group names wrap inside grant chips with room
 for the remove control. Check placeholder and disabled chip text in both
 themes when changing these styles.
 
+Preset Create and Edit use the shared labelled **Cancel** and primary **Save**
+footer. Cancel closes the dialog and restores focus to its opener.
+
 The Account Password Preset Create and Edit dialogs use the shared keyboard tabs
 and a keyboard-accessible Close button. Close and confirmed Save return focus to
 the preset menu button in Create and the row's Edit action in Edit. Allow one

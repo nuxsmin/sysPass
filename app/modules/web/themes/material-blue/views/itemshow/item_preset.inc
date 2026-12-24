@@ -308,7 +308,16 @@ if ($isPasswordPreset) {
             <input type="hidden" name="isAjax" value="1">
         </form>
     </div>
-    <?php if (!$isReadOnlyPreset): ?>
+    <?php if ($usesPresetDialog && !$_getvar('isView')): ?>
+    <div class="action-in-box sp-dialog-footer">
+        <button type="button" class="btn-popup-close mdl-button mdl-js-button sp-btn-secondary">
+            <?= __('Cancel') ?>
+        </button>
+        <button type="submit" form="frmItemPreset" class="mdl-button mdl-js-button sp-btn-primary">
+            <?= __('Save') ?>
+        </button>
+    </div>
+    <?php elseif (!$isReadOnlyPreset): ?>
     <div class="action-in-box">
         <button
                 class="mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored <?php

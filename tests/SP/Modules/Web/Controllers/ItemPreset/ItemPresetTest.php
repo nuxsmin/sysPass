@@ -47,7 +47,7 @@ use Symfony\Component\DomCrawler\Crawler;
 #[Group('integration')]
 class ItemPresetTest extends IntegrationTestCase
 {
-    private string $passwordFormResponse;
+    private string $formResponse;
 
     /**
      * @throws ContainerExceptionInterface
@@ -55,24 +55,29 @@ class ItemPresetTest extends IntegrationTestCase
      * @throws NotFoundExceptionInterface
      */
     #[Test]
-    #[BodyChecker('outputCheckerForm')]
-    public function create()
+    #[BodyChecker('captureFormResponse')]
+    #[TestWith([ItemPresetInterface::ITEM_TYPE_ACCOUNT_PASSWORD])]
+    #[TestWith([ItemPresetInterface::ITEM_TYPE_ACCOUNT_PERMISSION])]
+    #[TestWith([ItemPresetInterface::ITEM_TYPE_ACCOUNT_PRIVATE])]
+    #[TestWith([ItemPresetInterface::ITEM_TYPE_SESSION_TIMEOUT])]
+    public function create(string $type)
     {
         $container = $this->buildContainer(
             IntegrationTestCase::buildRequest(
                 'get',
                 'index.php',
-                ['r' => 'itemPreset/create/'.ItemPresetInterface::ITEM_TYPE_SESSION_TIMEOUT]
+                ['r' => 'itemPreset/create/'.$type]
             )
         );
 
         IntegrationTestCase::runApp($container);
+        $this->assertEditableForm('itemPreset/saveCreate');
     }
 
     #[Test]
     #[TestWith(['itemPreset/create/'.ItemPresetInterface::ITEM_TYPE_ACCOUNT_PASSWORD])]
     #[TestWith(['itemPreset/edit/100'])]
-    #[BodyChecker('capturePasswordFormResponse')]
+    #[BodyChecker('captureFormResponse')]
     public function passwordDialogRendersAccessibleControls(string $route): void
     {
         $generator = ItemPresetDataGenerator::factory();
@@ -89,7 +94,7 @@ class ItemPresetTest extends IntegrationTestCase
 
         IntegrationTestCase::runApp($container);
 
-        $json = $this->decodeSuccessfulResponse($this->passwordFormResponse);
+        $json = $this->decodeSuccessfulResponse($this->formResponse);
         $crawler = new Crawler($json['data']['html']);
         $label = $crawler->filterXPath('//label[@for = //input[@name="length"]/@id]');
 
@@ -146,7 +151,7 @@ class ItemPresetTest extends IntegrationTestCase
      * @throws NotFoundExceptionInterface
      */
     #[Test]
-    #[BodyChecker('outputCheckerForm')]
+    #[BodyChecker('captureFormResponse')]
     public function edit()
     {
         $this->addDatabaseMapperResolver(
@@ -159,6 +164,7 @@ class ItemPresetTest extends IntegrationTestCase
         );
 
         IntegrationTestCase::runApp($container);
+        $this->assertEditableForm('itemPreset/saveEdit/100');
     }
 
     /**
@@ -278,6 +284,24 @@ class ItemPresetTest extends IntegrationTestCase
         ];
     }
 
+    private function assertEditableForm(string $route): void
+    {
+        $json = $this->decodeSuccessfulResponse($this->formResponse);
+        $dialog = (new Crawler($json['data']['html']))->filterXPath('//div[@id="box-popup"]');
+        $form = $dialog->filterXPath('.//form[@id="frmItemPreset"]');
+        self::assertCount(1, $form);
+        self::assertSame('appMgmt/save', $form->attr('data-onsubmit'));
+        self::assertSame($route, $form->attr('data-action-route'));
+
+        $save = $dialog->filterXPath('.//button[@form="frmItemPreset" and @type="submit"]');
+        self::assertCount(1, $save);
+        self::assertSame('Save', $save->text());
+        self::assertContains('sp-btn-primary', explode(' ', $save->attr('class')));
+        $cancel = $dialog->filterXPath('.//button[@type="button" and normalize-space(.)="Cancel"]');
+        self::assertCount(1, $cancel);
+        self::assertContains('btn-popup-close', explode(' ', $cancel->attr('class')));
+    }
+
     private function outputCheckerForm(string $output): void
     {
         $json = $this->decodeSuccessfulResponse($output);
@@ -288,9 +312,9 @@ class ItemPresetTest extends IntegrationTestCase
         self::assertCount(1, $filter);
     }
 
-    private function capturePasswordFormResponse(string $output): void
+    private function captureFormResponse(string $output): void
     {
-        $this->passwordFormResponse = $output;
+        $this->formResponse = $output;
     }
 
     private function outputCheckerDeleteMultiple(string $output): void
