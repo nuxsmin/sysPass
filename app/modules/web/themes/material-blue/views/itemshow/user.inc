@@ -538,8 +538,7 @@ $email = (string)$user->getEmail();
             </button>
             <button type="submit"
                     form="frmUsers"
-                    class="mdl-button mdl-js-button sp-btn-primary <?php
-                    echo $icons->save()->getClassButton(); ?>"
+                    class="mdl-button mdl-js-button sp-btn-primary"
                     title="<?php
                     echo $icons->save()->getTitle(); ?>">
                 <?php echo __('Save'); ?>

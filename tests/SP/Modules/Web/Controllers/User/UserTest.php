@@ -56,11 +56,15 @@ use Symfony\Component\DomCrawler\Crawler;
 #[Group('integration')]
 final class UserTest extends IntegrationTestCase
 {
+    private string $editorResponse;
+
     #[Test]
-    #[BodyChecker('outputCheckerCreateForm')]
+    #[BodyChecker('captureEditorResponse')]
     public function create(): void
     {
         $this->runRoute('get', 'user/create');
+        $this->outputCheckerCreateForm($this->editorResponse);
+        $this->assertPrimarySave('frmUsers');
     }
 
     #[Test]
@@ -80,19 +84,23 @@ final class UserTest extends IntegrationTestCase
     }
 
     #[Test]
-    #[BodyChecker('outputCheckerEditForm')]
+    #[BodyChecker('captureEditorResponse')]
     public function edit(): void
     {
         $this->runUserEditRoute('get', 'user/edit/100');
+        $this->outputCheckerEditForm($this->editorResponse);
+        $this->assertPrimarySave('frmUsers');
     }
 
     #[Test]
-    #[BodyChecker('outputCheckerPassForm')]
+    #[BodyChecker('captureEditorResponse')]
     public function editPass(): void
     {
         $this->addUserResolver();
 
         $this->runRoute('get', 'user/editPass/100');
+        $this->outputCheckerPassForm($this->editorResponse);
+        $this->assertPrimarySave('frmUpdUsrPass');
     }
 
     #[Test]
@@ -405,6 +413,23 @@ final class UserTest extends IntegrationTestCase
             'password' => 'new-password',
             'password_repeat' => 'new-password',
         ];
+    }
+
+    private function captureEditorResponse(string $output): void
+    {
+        $this->editorResponse = $output;
+    }
+
+    private function assertPrimarySave(string $formId): void
+    {
+        $response = $this->decodeSuccessfulResponse($this->editorResponse);
+        $dialog = new Crawler($response['data']['html']);
+        $save = $dialog->filterXPath(sprintf('//button[@type="submit" and @form="%s"]', $formId));
+        self::assertCount(1, $save);
+        self::assertSame('Save', $save->text());
+        $classes = explode(' ', $save->attr('class'));
+        self::assertContains('sp-btn-primary', $classes);
+        self::assertNotContains('sp-color--success', $classes);
     }
 
     private function outputCheckerForm(string $output): void

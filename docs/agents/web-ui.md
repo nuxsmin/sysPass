@@ -64,6 +64,9 @@ success, refresh the Profiles results with the last submitted filter and page. I
 If Options is active, reveal User so the browser can focus Name. Preserve the
 rest of the draft, and clear the message when Name becomes valid.
 
+**New User**, **Edit User** and **Password Change** use the shared primary style
+for their labelled **Save** buttons.
+
 In **View User**, show an em dash as a placeholder for an empty read-only
 Email. Leave its value empty. In **Details**, preserve zero **Logins** and
 show **Last login** as stored. **User master password updated (UTC)** refers
