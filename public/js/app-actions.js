@@ -2581,7 +2581,8 @@ sysPass.Actions = function (log) {
 
                     showFloatingBox(json.data.html, {
                         trigger: isProfileDialog || isGroupEditor || isAuthorizationEditor || isMetadataEditor
-                            || actionRoute?.startsWith("customField/") ? $obj[0] : undefined,
+                            || actionRoute === "publicLink/create" || actionRoute?.startsWith("customField/")
+                            ? $obj[0] : undefined,
                         focus: isNotificationView ? "#box-popup-title" :
                             (isMetadataEditor ? ".sp-dialog-footer .btn-popup-close" :
                                 (isProfileDialog ? ".btn-popup-close" : undefined)),

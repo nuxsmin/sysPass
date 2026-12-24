@@ -588,7 +588,8 @@ Renew rotates the URL and resets its current visit count. **New Link** remains
 available to users with create permission. Enabling **Notify** asks sysPass to
 send the link creator an in-app notification on a successful visit.
 **View Link** displays the stored **Notify** value as **Yes** or **No**.
-**New Link** provides the editable switch.
+**New Link** provides the editable switch and the shared labelled **Cancel**
+and primary **Save** footer. Cancel returns focus to the New Link button.
 The Public Links grid shows **Visits (current / limit / lifetime)** in
 that order. In **View Link**, **Visits** shows the current visit count
 and its limit. **Lifetime visits** shows the total across renewals.

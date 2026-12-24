@@ -24,7 +24,6 @@
 
 /**
  * @var PublicLinkList $publicLink
- * @var ThemeIconsInterface $icons
  * @var ConfigDataInterface $configData
  * @var callable $_getvar
  * @var TemplateInterface $this
@@ -32,7 +31,6 @@
 
 use SP\Domain\Account\Models\PublicLinkList;
 use SP\Domain\Config\Ports\ConfigDataInterface;
-use SP\Domain\Core\UI\ThemeIconsInterface;
 use SP\Modules\Web\Mvc\View\Components\SelectItem;
 use SP\Modules\Web\Mvc\View\TemplateInterface;
 
@@ -234,14 +232,12 @@ $publicLink = $_getvar('publicLink');
 
     <?php
     if (!$_getvar('isView')): ?>
-        <div class="action-in-box">
-            <button type="submit" form="frmPublickLink"
-                    class="mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored <?php
-                    echo $icons->save()->getClassButton(); ?>"
-                    title="<?php echo htmlspecialchars($icons->save()->getTitle(), ENT_QUOTES); ?>"
-                    aria-label="<?php echo htmlspecialchars($icons->save()->getTitle(), ENT_QUOTES); ?>">
-                <i class="material-icons" aria-hidden="true"><?php
-                    echo $icons->save()->getIcon(); ?></i>
+        <div class="action-in-box sp-dialog-footer">
+            <button type="button" class="btn-popup-close mdl-button mdl-js-button sp-btn-secondary">
+                <?php echo __('Cancel'); ?>
+            </button>
+            <button type="submit" form="frmPublickLink" class="mdl-button mdl-js-button sp-btn-primary">
+                <?php echo __('Save'); ?>
             </button>
         </div>
     <?php

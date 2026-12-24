@@ -159,10 +159,29 @@ final class PublicLinkTest extends IntegrationTestCase
     }
 
     #[Test]
-    #[BodyChecker('checkCreate')]
     public function create(): void
     {
-        $this->runRoute('get', 'publicLink/create');
+        ob_start();
+        try {
+            $this->runRoute('get', 'publicLink/create');
+        } finally {
+            $output = (string)ob_get_clean();
+        }
+
+        $response = $this->decode($output);
+        self::assertSame('OK', $response['status']);
+        $dialog = new Crawler($response['data']['html']);
+        $form = $dialog->filterXPath('//form[@id="frmPublickLink"]');
+        self::assertSame('publicLink/saveCreate', $form->attr('data-action-route'));
+        self::assertSame('appMgmt/save', $form->attr('data-onsubmit'));
+        self::assertCount(1, $form->filterXPath('.//input[@name="notify" and @type="checkbox"]'));
+        $save = $dialog->filterXPath('//button[@form="frmPublickLink" and @type="submit"]');
+        self::assertCount(1, $save);
+        self::assertSame('Save', $save->text());
+        self::assertContains('sp-btn-primary', explode(' ', $save->attr('class')));
+        $cancel = $dialog->filterXPath('//button[@type="button" and normalize-space(.)="Cancel"]');
+        self::assertCount(1, $cancel);
+        self::assertContains('btn-popup-close', explode(' ', $cancel->attr('class')));
     }
 
     #[Test]
@@ -202,6 +221,7 @@ final class PublicLinkTest extends IntegrationTestCase
         self::assertSame('OK', $response['status']);
         $crawler = new Crawler($response['data']['html']);
         self::assertCount(0, $crawler->filterXPath('//input[@name="notify"]'));
+        self::assertCount(0, $crawler->filterXPath('//button[@form="frmPublickLink" and @type="submit"]'));
         $state = $crawler->filterXPath('//tr[td[normalize-space(.)="Notify"]]//span[@class="sp-readonly-value"]');
         self::assertSame($notify ? 'Yes' : 'No', $state->text());
     }
@@ -275,14 +295,6 @@ final class PublicLinkTest extends IntegrationTestCase
 
         self::assertSame('OK', $response['status']);
         self::assertNotEmpty($response['data']['html']);
-    }
-
-    public function checkCreate(string $output): void
-    {
-        $response = $this->decode($output);
-
-        self::assertSame('OK', $response['status']);
-        self::assertStringContainsString('saveCreate', $response['data']['html']);
     }
 
     public function checkView(string $output): void
