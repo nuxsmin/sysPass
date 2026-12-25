@@ -1508,15 +1508,18 @@ test("file.delete passes ERROR and WARNING to msg.out without reloading #list-ac
     }
 });
 
-test("file.delete cancel reports cancellation without dispatching a request", function () {
+test("file.delete cancels silently without deleting or refreshing the file list", function () {
     const context = setup();
     const control = makeElement({"action-route": "accountFile/delete", "item-id": 77});
 
     context.actions.file.delete(control);
-    context.record.dialogs[0].negative.onClick({preventDefault: function () {}});
+    const cancel = context.record.dialogs[0].negative;
+    assert.equal(cancel.title, "Cancel");
+    cancel.onClick?.({preventDefault() {}});
 
     assert.equal(context.record.calls.length, 0);
-    assert.deepEqual(context.record.errors, ["Cancel"]);
+    assert.deepEqual(context.record.errors, []);
+    assert.deepEqual(context.record.out, []);
 });
 
 test("appMgmt.delete dispatches single delete on confirm and refreshes the active tab on OK, ERROR and WARNING", function () {

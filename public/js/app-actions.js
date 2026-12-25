@@ -2167,14 +2167,7 @@ sysPass.Actions = function (log) {
 
             mdlDialog().show({
                 text: atext,
-                negative: {
-                    title: sysPassApp.config.LANG[44],
-                    onClick: function (e) {
-                        e.preventDefault();
-
-                        sysPassApp.msg.error(sysPassApp.config.LANG[44]);
-                    }
-                },
+                negative: {title: sysPassApp.config.LANG[44]},
                 positive: {
                     title: sysPassApp.config.LANG[43],
                     onClick: function (e) {
