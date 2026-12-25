@@ -52,6 +52,22 @@ test("the default AJAX toast displays only the decoded error description as text
     assert.deepEqual(ctx.record.contentHtml, []);
 });
 
+test("a request-specific fallback is escaped, preserves server errors and stays local", function () {
+    const ctx = setupRequests();
+    const opts = ctx.requests.getRequestOpts();
+    opts.errorFallback = "Unconfirmed: <b> & report.txt";
+    ctx.sysPassApp.config.LANG[1] = "Generic error";
+    ctx.requests.getActionCall(opts, () => {});
+    const fail = ctx.record.ajaxCalls[0].config.error;
+    fail({status: 0}, "error");
+    fail({status: 403, responseJSON: {description: "Access denied"}}, "error");
+    fail({status: 0}, "abort");
+    ctx.requests.getActionCall(ctx.requests.getRequestOpts(), () => {});
+    ctx.record.ajaxCalls[1].config.error({status: 0}, "error");
+    assert.deepEqual(ctx.record.errorToasts, [opts.errorFallback, "Access denied", "Generic error"]);
+    assert.deepEqual(ctx.record.errorToastOptions, Array(3).fill({escapeHtml: true}));
+});
+
 test("unexpected responses use the localized fallback without echoing the response body", function () {
     const ctx = setupRequests();
     const fallback = "Ein Fehler ist aufgetreten";

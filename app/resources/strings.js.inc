@@ -106,5 +106,6 @@ return [
     79 => __('Downloading file'),
     80 => __('Download started'),
     81 => __('Restore this account from the selected revision?'),
-    82 => __('Restore')
+    82 => __('Restore'),
+    83 => __('Could not confirm the upload of ‘{0}’. It may already be saved.')
 ];

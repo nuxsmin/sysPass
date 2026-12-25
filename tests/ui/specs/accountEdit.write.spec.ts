@@ -309,7 +309,9 @@ for (const outcome of ['ERROR', 'WARNING', 'transport'] as const) {
         const toast = outcome === 'ERROR' ? '.toast-error' : '.toast-warning';
         await expect(page.locator(toast).filter({ hasText: message })).toBeVisible();
       } else {
-        await expect(page.locator('.toast-error')).toBeVisible();
+        await expect(page.locator('.toast-error .toast-message')).toHaveText(
+          `Could not confirm the upload of ‘${failedName}’. It may already be saved.`,
+        );
       }
 
       await expect(page.locator('.toast-success')).toHaveCount(0);

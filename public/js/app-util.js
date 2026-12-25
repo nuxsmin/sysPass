@@ -262,6 +262,8 @@ sysPass.Util = function (log) {
             if (staged) {
                 opts.useLoading = false;
                 opts.useStructuredErrors = typeof options.resultAction === "function";
+            } else {
+                opts.errorFallback = sysPassApp.config.LANG[83]?.replace("{0}", () => file.name);
             }
 
             activeUploads += 1;

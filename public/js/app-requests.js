@@ -62,6 +62,7 @@ sysPass.Requests = function (sysPassApp) {
         useLoading: true,
         useFullLoading: false,
         useStructuredErrors: false,
+        errorFallback: "",
         preserveFocus: false,
         updateTheme: true
     };
@@ -292,7 +293,7 @@ sysPass.Requests = function (sysPassApp) {
 
                 if (typeof callbackError !== "function") {
                     const description = getErrorDescription(jqXHR);
-                    const message = description || sysPassApp.config.LANG?.[1] || "An error occurred";
+                    const message = description || opts.errorFallback || sysPassApp.config.LANG?.[1] || "An error occurred";
 
                     log.error(`AJAX request failed (HTTP ${jqXHR?.status ?? 0})`);
 

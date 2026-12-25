@@ -287,7 +287,8 @@ function setupFileUploadTest(staged = false) {
                 1: "There was an error",
                 17: "Too many files",
                 18: "File too large",
-                19: "Invalid mime"
+                19: "Invalid mime",
+                83: "Could not confirm the upload of ‘{0}’. It may already be saved."
             }
         }
     };
@@ -323,6 +324,25 @@ function setupFileUploadTest(staged = false) {
         getDoneCalls: () => doneCalls
     };
 }
+
+test("immediate uploads keep unconfirmed feedback specific to each file while siblings finish", function () {
+    const ctx = setupFileUploadTest();
+    const name = "Café <b> & $&.txt";
+    ctx.handlers["input:change"].call({ files: [name, "other.txt"].map(name => ({
+        name, size: 12, type: "text/plain"
+    })) });
+    const [first, second] = ctx.calls;
+    assert.equal(first.opts.errorFallback, "Could not confirm the upload of ‘Café <b> & $&.txt’. It may already be saved.");
+    assert.equal(second.opts.errorFallback, "Could not confirm the upload of ‘other.txt’. It may already be saved.");
+    first.always();
+    assert.equal(ctx.dropAttrs["aria-busy"], "true");
+    assert.equal(ctx.getDoneCalls(), 0);
+    second.callback({status: 0, description: "File saved"});
+    second.always();
+    assert.equal(ctx.getDoneCalls(), 1);
+    assert.equal(ctx.dropAttrs["aria-busy"], undefined);
+    assert.equal(ctx.calls.length, 2);
+});
 
 test("staged fileUpload sends only on explicit execution and consumes the selection", function () {
     const ctx = setupFileUploadTest(true);
@@ -391,6 +411,7 @@ test("staged fileUpload forwards a structured rejection and keeps a missing resp
     ctx.triggerUpload();
     ctx.upload.start();
     assert.equal(ctx.calls[0].opts.useStructuredErrors, true);
+    assert.equal(ctx.calls[0].opts.errorFallback, undefined);
     ctx.calls[0].callbackError(rejection);
     ctx.calls[0].always();
     ctx.triggerUpload();
