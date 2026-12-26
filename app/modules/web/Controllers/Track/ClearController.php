@@ -25,10 +25,13 @@
 namespace SP\Modules\Web\Controllers\Track;
 
 use Exception;
+use Psr\Log\LoggerInterface;
 use SP\Domain\Common\Attributes\Action;
 use SP\Domain\Common\Dtos\ActionResponse;
 use SP\Domain\Common\Enums\ResponseType;
 use SP\Domain\Core\Acl\AclActionsInterface;
+use SP\Domain\Core\Exceptions\ConstraintException;
+use SP\Domain\Core\Exceptions\QueryException;
 use SP\Domain\Security\UseCases\ClearTracksUseCase;
 use SP\Domain\Security\UseCases\Dtos\ClearTracksCommand;
 use SP\Modules\Web\Mvc\Controller\WebControllerHelper;
@@ -42,7 +45,8 @@ final class ClearController extends TrackBase
 {
     public function __construct(
         WebControllerHelper $webControllerHelper,
-        private readonly ClearTracksUseCase $clearTracksUseCase
+        private readonly ClearTracksUseCase $clearTracksUseCase,
+        private readonly LoggerInterface $logger
     ) {
         parent::__construct($webControllerHelper);
     }
@@ -57,7 +61,12 @@ final class ClearController extends TrackBase
         try {
             $this->clearTracksUseCase->execute(new ClearTracksCommand());
         } catch (Exception $e) {
-            return ActionResponse::error($e->getMessage());
+            // The database adapter already logs query and constraint exceptions.
+            if (!$e instanceof QueryException && !$e instanceof ConstraintException) {
+                $this->logger->error('Tracks Clear failed', ['exception' => $e]);
+            }
+
+            return ActionResponse::error(__u('Internal error'));
         }
 
         return ActionResponse::ok(__u('Tracks cleared out'));

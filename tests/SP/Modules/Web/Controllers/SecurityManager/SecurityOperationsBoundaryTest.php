@@ -27,11 +27,14 @@ declare(strict_types=1);
 namespace SP\Tests\Modules\Web\Controllers\SecurityManager;
 
 use Error;
+use Exception;
 use Klein\Response;
+use PDOException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 use SP\Core\Acl\Acl;
 use SP\Core\Events\EventDispatcher;
 use SP\Domain\Core\Acl\AclInterface;
@@ -39,7 +42,9 @@ use SP\Domain\Core\Acl\ActionsInterface;
 use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Core\Events\EventDispatcherInterface;
+use SP\Domain\Core\Exceptions\ConstraintException;
 use SP\Domain\Core\Exceptions\NoSuchItemException;
+use SP\Domain\Core\Exceptions\QueryException;
 use SP\Domain\Database\Dtos\QueryResult;
 use SP\Domain\Security\Ports\EventlogService;
 use SP\Domain\Security\Ports\TrackService;
@@ -209,6 +214,55 @@ final class SecurityOperationsBoundaryTest extends IntegrationTestCase
         self::assertSame('OK', $json['status'] ?? null);
         self::assertSame('Tracks cleared out', $json['description'] ?? null);
         self::assertContains('clear.track', $emitted);
+    }
+
+    public static function trackClearFailures(): array
+    {
+        $diagnostic = 'Synthetic Tracks database rejection';
+
+        return [
+            'logged query failure' => [QueryException::critical($diagnostic), false],
+            'logged constraint failure' => [ConstraintException::error($diagnostic), false],
+            'unlogged transaction failure' => [new PDOException($diagnostic), true],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('trackClearFailures')]
+    public function trackClearFailureReturnsGenericErrorAndLogsOnlyUnloggedFailures(
+        Exception $failure,
+        bool $shouldLog
+    ): void
+    {
+        $this->sessionUser = $this->makeUserDto(21, false);
+        $this->sessionProfile = (new ProfileData())->setMgmUsers(true);
+
+        $track = $this->createMock(TrackService::class);
+        $track->expects(self::once())->method('clear')->willThrowException($failure);
+
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($shouldLog ? self::once() : self::never())
+            ->method('error')
+            ->with('Tracks Clear failed', ['exception' => $failure]);
+
+        $emitted = [];
+        $dispatcher = $this->createStub(EventDispatcherInterface::class);
+        $dispatcher->method('notify')->willReturnCallback(static function (string $eventName) use (&$emitted): void {
+            $emitted[] = $eventName;
+        });
+
+        $result = $this->dispatchWeb('post', 'track/clear', ['sk' => 'csrf-token-test'], [
+            TrackService::class => $track,
+            EventDispatcherInterface::class => $dispatcher,
+            LoggerInterface::class => $logger,
+        ]);
+
+        self::assertSame(200, $result['code']);
+        $json = json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame('ERROR', $json['status'] ?? null);
+        self::assertSame('Internal error', $json['description'] ?? null);
+        self::assertStringNotContainsString($failure->getMessage(), $result['body']);
+        self::assertNotContains('clear.track', $emitted);
     }
 
     #[Test]

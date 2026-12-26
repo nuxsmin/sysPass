@@ -487,6 +487,10 @@ reset receipts. **Cancel** and Escape close the dialog and return focus
 to the Clear button that opened it, without a request or error toast.
 **Unlock** still acts on a single track.
 
+A failed **Clear all tracks** shows the localized generic error. Database
+diagnostics stay in the server log. Confirming Clear when the Track table is
+empty still reports success and records a Clear event.
+
 Event Log descriptions display stored text literally on initial load and
 after a search. Preserve demo masking and line breaks for separators, SQL
 layout and long lines. Only the presenter supplies line-break markup.
