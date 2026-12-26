@@ -70,7 +70,7 @@ final class Track extends BaseRepository implements TrackRepository
     /**
      * @param $id int
      *
-     * @return int
+     * @return int 1 if the track is now unlocked or was already unlocked, 0 if it does not exist.
      * @throws QueryException
      * @throws ConstraintException
      */
@@ -80,12 +80,22 @@ final class Track extends BaseRepository implements TrackRepository
             ->newUpdate()
             ->table(self::TABLE)
             ->set('timeUnlock', 'UNIX_TIMESTAMP()')
-            ->where('id = :id', ['id' => $id])
+            ->where('id = :id AND timeUnlock IS NULL', ['id' => $id])
             ->limit(1);
 
         $queryData = QueryData::build($query)->setOnErrorMessage(__u('Error while updating the track'));
 
-        return $this->db->runQuery($queryData)->getAffectedNumRows();
+        if ($this->db->runQuery($queryData)->getAffectedNumRows() > 0) {
+            return 1;
+        }
+
+        $unlocked = $this->queryFactory
+            ->newSelect()
+            ->from(self::TABLE)
+            ->cols(['id'])
+            ->where('id = :id AND timeUnlock IS NOT NULL', ['id' => $id]);
+
+        return $this->db->runQuery(QueryData::build($unlocked))->getNumRows();
     }
 
     /**

@@ -50,7 +50,7 @@ interface TrackRepository
     /**
      * @param $id int
      *
-     * @return int
+     * @return int 1 if the track is now unlocked or was already unlocked, 0 if it does not exist.
      * @throws QueryException
      * @throws ConstraintException
      */

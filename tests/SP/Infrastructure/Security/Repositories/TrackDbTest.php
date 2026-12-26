@@ -112,6 +112,16 @@ final class TrackDbTest extends DatabaseRepositoryTestCase
     }
 
     #[Test]
+    public function repeatUnlockPreservesTheTimestampAndMissingTrackReturnsZero(): void
+    {
+        $this->executeSql('UPDATE Track SET timeUnlock = 1529200000 WHERE id = 1');
+
+        self::assertSame(1, $this->track->unlock(1));
+        self::assertSame(1529200000, (int)$this->fetchValue('SELECT timeUnlock FROM Track WHERE id = 1'));
+        self::assertSame(0, $this->track->unlock(999));
+    }
+
+    #[Test]
     public function countForUserAndSourceFromTimeScopesByUserSourceTimeWindowAndUnlock(): void
     {
         $now = time();

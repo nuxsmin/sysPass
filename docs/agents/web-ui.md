@@ -485,7 +485,8 @@ updates. **Clear event log** and **Clear all tracks** open a confirmation
 that includes rows hidden by filters. Event Log keeps valid offline TOTP
 reset receipts. **Cancel** and Escape close the dialog and return focus
 to the Clear button that opened it, without a request or error toast.
-**Unlock** still acts on a single track.
+**Unlock** acts on a single track. A repeat Unlock request preserves the
+stored unlock time and still emits an Unlock event.
 
 A failed **Clear all tracks** shows the localized generic error. Database
 diagnostics stay in the server log. Confirming Clear when the Track table is
