@@ -32,6 +32,7 @@ use SP\Domain\Common\Enums\ResponseType;
 use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Exceptions\ConstraintException;
 use SP\Domain\Core\Exceptions\QueryException;
+use SP\Domain\Http\Method;
 use SP\Domain\Security\UseCases\ClearTracksUseCase;
 use SP\Domain\Security\UseCases\Dtos\ClearTracksCommand;
 use SP\Modules\Web\Mvc\Controller\WebControllerHelper;
@@ -54,7 +55,9 @@ final class ClearController extends TrackBase
     #[Action(ResponseType::JSON)]
     public function clearAction(): ActionResponse
     {
-        if (!$this->acl->checkUserAccess(AclActionsInterface::TRACK_CLEAR)) {
+        if ($this->request->getMethod() !== Method::POST
+            || !$this->acl->checkUserAccess(AclActionsInterface::TRACK_CLEAR)
+        ) {
             return ActionResponse::error(__u('You don\'t have permission to do this operation'));
         }
 

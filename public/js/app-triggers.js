@@ -1466,7 +1466,7 @@ sysPass.Triggers = function (log) {
                 log.info("back");
 
                 const opts = Object.assign(requests.getRequestOpts(), previous, {
-                    data: {...previous.data, sk: sysPassApp.sk.get()},
+                    data: previous.omitActionToken ? previous.data : {...previous.data, sk: sysPassApp.sk.get()},
                     addHistory: false,
                     beforeApply: function () {
                         const latest = history.get();

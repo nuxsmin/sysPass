@@ -282,6 +282,32 @@ function makeForm(dataMap) {
     return element;
 }
 
+test("Security Manager reads keep the action token out of navigation and history URLs", function () {
+    const {actions, record} = setup();
+    actions.getContent({r: "securityManager/index"}, "datatabs");
+    assert.equal(record.calls[0].opts.method, "get");
+    assert.equal(record.calls[0].opts.addHistory, true);
+    assert.equal(record.calls[0].opts.omitActionToken, true);
+    assert.equal(Object.hasOwn(record.getUrlCalls[0].data, "sk"), false);
+    actions.getContent({r: ["securityManager/index"], sk: "old"});
+    assert.equal(Object.hasOwn(record.getUrlCalls[1].data, "sk"), false);
+    actions.getContent({r: "account/index"});
+    assert.equal(record.getUrlCalls[2].data.sk, "sk");
+});
+
+test("Tracks Unlock posts without the legacy token and refreshes the same tab", function () {
+    const {actions, record} = setup({activeTab: {"tab-route": "securityManager/index", "tab-index": 1}});
+    actions.track.unlock(makeElement({"action-route": "track/unlock", "item-id": 5}));
+    const unlock = record.calls[0];
+    assert.equal(unlock.opts.method, "post");
+    assert.equal(unlock.opts.url, "/index.php?r=track/unlock/5");
+    assert.equal(Object.hasOwn(record.getUrlCalls[0].data, "sk"), false);
+    assert.deepEqual(unlock.opts.data, {isAjax: 1});
+    unlock.callback({status: 0});
+    assert.equal(record.calls[1].opts.url, "/index.php?r=securityManager/index&tabIndex=1");
+    assert.equal(Object.hasOwn(record.getUrlCalls[1].data, "sk"), false);
+});
+
 for (const [area, key, label] of [["eventlog", 20, "Clear event log"], ["track", 71, "Clear all tracks"]]) {
     test(area + " Clear cancels silently and only posts after confirmation", function () {
         const {actions, record} = setup({activeTab: {"tab-route": "securityManager/index", "tab-index": 0}});
@@ -314,6 +340,9 @@ for (const [area, key, label] of [["eventlog", 20, "Clear event log"], ["track",
         assert.equal(record.calls.length, 1);
         assert.equal(record.calls[0].opts.method, "post");
         assert.ok(record.calls[0].opts.url.endsWith("?r=" + area + "/clear"));
+        assert.equal(new URLSearchParams(record.calls[0].opts.data).get("sk"), area === "track" ? null : "sk");
+        record.calls[0].callback({status: 0});
+        assert.equal(Object.hasOwn(record.getUrlCalls.at(-1).data, "sk"), false);
     });
 }
 

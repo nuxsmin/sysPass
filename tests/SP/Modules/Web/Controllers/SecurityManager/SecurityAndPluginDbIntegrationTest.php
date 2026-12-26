@@ -103,6 +103,20 @@ final class SecurityAndPluginDbIntegrationTest extends DatabaseIntegrationTestCa
     }
 
     #[Test]
+    public function trackMutationsRejectGetWithoutChangingRows(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $query = 'SELECT * FROM Track ORDER BY id';
+        $before = $pdo->query($query)->fetchAll(PDO::FETCH_ASSOC);
+        self::assertNotEmpty($before);
+
+        foreach (['track/unlock/1', 'track/clear'] as $route) {
+            $this->assertJsonDenied($this->dispatch('get', $route), "You don't have permission to do this operation");
+            self::assertSame($before, $pdo->query($query)->fetchAll(PDO::FETCH_ASSOC));
+        }
+    }
+
+    #[Test]
     public function trackUnlockUpdatesDbAndCheckTrackingCountsAllRows(): void
     {
         $pdo = getDbHandler()->getConnection();

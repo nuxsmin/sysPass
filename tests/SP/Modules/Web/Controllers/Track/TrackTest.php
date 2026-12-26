@@ -108,7 +108,7 @@ final class TrackTest extends IntegrationTestCase
     #[BodyChecker('checkClear')]
     public function clear(): void
     {
-        $this->runRoute('get', 'track/clear');
+        $this->runRoute('post', 'track/clear');
     }
 
     #[Test]
@@ -117,7 +117,7 @@ final class TrackTest extends IntegrationTestCase
     {
         $trackService = self::createStub(TrackService::class);
 
-        $this->runRoute('get', 'track/unlock/100', [TrackService::class => $trackService]);
+        $this->runRoute('post', 'track/unlock/100', [TrackService::class => $trackService]);
     }
 
     public function checkSearch(string $output): void

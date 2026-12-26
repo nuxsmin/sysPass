@@ -919,6 +919,18 @@ test("Back keeps history when a delayed response is declined and consumes it whe
     assert.deepEqual(applied, ["<main>Accounts</main>"]);
     assert.equal(previous.addHistory, true);
     assert.equal(previous.data, "");
+    assert.equal(requests[0].data.sk, "synthetic-current-token");
+
+    app.config.CSRF = "synthetic-header";
+    const manager = {...previous, data: "", url: "/index.php?r=securityManager/index", hash: "security", omitActionToken: true};
+    app.requests.history.add(manager);
+    app.requests.history.add(current);
+    back();
+    const replay = requests.at(-1);
+    assert.equal(replay.headers["X-CSRF"], "synthetic-header");
+    assert.equal(replay.url.includes("sk="), false);
+    assert.equal(new URLSearchParams(replay.data).has("sk"), false);
+    assert.equal(manager.data, "");
 });
 
 test("Back from a direct-loaded password editor restores focus to that account's Edit Password action", function (t) {

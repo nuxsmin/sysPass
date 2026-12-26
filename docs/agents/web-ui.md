@@ -488,6 +488,11 @@ updates. **Clear event log** and **Clear all tracks** open a confirmation
 that includes rows hidden by filters. Event Log keeps valid offline TOTP
 reset receipts. **Cancel** and Escape close the dialog and return focus
 to the Clear button that opened it, without a request or error toast.
+
+Security Manager navigation, Back and tab refreshes omit the legacy action
+token. **Unlock** and **Clear all tracks** require POST. Both omit the legacy
+token and use the same CSRF header as the grid reads.
+
 **Unlock** acts on a single track. A repeat Unlock request preserves the
 stored unlock time and still emits an Unlock event.
 

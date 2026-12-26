@@ -29,6 +29,7 @@ use SP\Domain\Common\Attributes\Action;
 use SP\Domain\Common\Dtos\ActionResponse;
 use SP\Domain\Common\Enums\ResponseType;
 use SP\Domain\Core\Acl\AclActionsInterface;
+use SP\Domain\Http\Method;
 use SP\Domain\Security\UseCases\Dtos\UnlockTrackCommand;
 use SP\Domain\Security\UseCases\UnlockTrackUseCase;
 use SP\Modules\Web\Mvc\Controller\WebControllerHelper;
@@ -50,7 +51,9 @@ final class UnlockController extends TrackBase
     #[Action(ResponseType::JSON)]
     public function unlockAction(int $id): ActionResponse
     {
-        if (!$this->acl->checkUserAccess(AclActionsInterface::TRACK_UNLOCK)) {
+        if ($this->request->getMethod() !== Method::POST
+            || !$this->acl->checkUserAccess(AclActionsInterface::TRACK_UNLOCK)
+        ) {
             return ActionResponse::error(__u('You don\'t have permission to do this operation'));
         }
 

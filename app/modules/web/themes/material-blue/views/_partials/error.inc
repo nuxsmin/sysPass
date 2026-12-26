@@ -35,8 +35,10 @@ use function SP\__;
                             const previousAction = history[history.length - 1];
                             if (previousAction) {
                                 event.preventDefault();
-                                previousAction.data = previousAction.data || {};
-                                previousAction.data.sk = sysPassApp.sk.get();
+                                if (!previousAction.omitActionToken) {
+                                    previousAction.data = previousAction.data || {};
+                                    previousAction.data.sk = sysPassApp.sk.get();
+                                }
                                 sysPassApp.requests.getActionCall(previousAction, previousAction.callback);
                                 return;
                             }

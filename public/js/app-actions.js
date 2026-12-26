@@ -44,10 +44,16 @@ sysPass.Actions = function (log) {
             return $.Deferred().promise();
         }
 
-        data.isAjax = 1;
-        data.sk = sysPassApp.sk.get();
-
         const opts = sysPassApp.requests.getRequestOpts();
+        // Keep Security Manager reads token-free on initial load, tab refresh and Back.
+        opts.omitActionToken = (Array.isArray(data.r) ? data.r[0] : data.r) === "securityManager/index";
+        data = {...data, isAjax: 1};
+        if (opts.omitActionToken) {
+            delete data.sk;
+        } else {
+            data.sk = sysPassApp.sk.get();
+        }
+
         opts.method = "get";
         opts.type = "html";
         opts.addHistory = refreshPanel === undefined;
@@ -2370,7 +2376,9 @@ sysPass.Actions = function (log) {
                 opts.timeout = timeout;
             }
             opts.data = data ?? $obj.serialize();
-            opts.data += "&sk=" + sysPassApp.sk.get();
+            if (route !== "track/clear") {
+                opts.data += "&sk=" + sysPassApp.sk.get();
+            }
 
             // Sets which "select" elements should be updated
             $("select.select-box-tags[data-hash][data-updated=true]").each(function (index, value) {
@@ -3808,13 +3816,11 @@ sysPass.Actions = function (log) {
             log.info("track:unlock");
 
             const opts = sysPassApp.requests.getRequestOpts();
-            opts.method = "get";
-            opts.url = sysPassApp.util.getUrl(ajaxUrl.entrypoint,
-                {
-                    r: [$obj.data("action-route"), $obj.data("item-id")],
-                    sk: sysPassApp.sk.get(),
-                    isAjax: 1
-                });
+            opts.method = "post";
+            opts.url = sysPassApp.util.getUrl(ajaxUrl.entrypoint, {
+                r: [$obj.data("action-route"), $obj.data("item-id")]
+            });
+            opts.data = {isAjax: 1};
 
             sysPassApp.requests.getActionCall(opts, function (json) {
                 sysPassApp.msg.out(json);
