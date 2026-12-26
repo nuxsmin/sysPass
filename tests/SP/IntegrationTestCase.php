@@ -74,6 +74,7 @@ use SP\Domain\Database\Ports\DatabaseInterface;
 use SP\Domain\Database\Ports\DatabaseUtilInterface;
 use SP\Domain\Database\Ports\DbStorageHandler;
 use SP\Domain\Notification\Ports\MailService;
+use SP\Domain\Totp\Dtos\WebSessionState;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\ProfileData;
 use SP\Infrastructure\Database\QueryData;
@@ -230,7 +231,7 @@ abstract class IntegrationTestCase extends TestCase
         return [
             \SP\Domain\Totp\Ports\WebTotpRecoveryRepository::class => self::createConfiguredStub(
                 \SP\Domain\Totp\Ports\WebTotpRecoveryRepository::class,
-                ['enabledSessionState' => new \SP\Domain\Totp\Dtos\WebSessionState(null, false, false)]
+                ['enabledSessionState' => $this->webSessionState(null, false, false)]
             ),
             \SP\Domain\Totp\Ports\TotpPolicyRepository::class => $totpPolicy,
             ConfigFileService::class => $configFileService,
@@ -336,9 +337,11 @@ abstract class IntegrationTestCase extends TestCase
                       ->mutate($properties);
     }
 
-    /**
-     * @return ProfileData
-     */
+    protected function webSessionState(?string $generation, bool $app, bool $accounts): WebSessionState
+    {
+        return new WebSessionState($generation, $app, $accounts, 1, new ProfileData());
+    }
+
     protected function getUserProfile(): ProfileData
     {
         return UserProfileDataGenerator::factory()->buildProfileData();

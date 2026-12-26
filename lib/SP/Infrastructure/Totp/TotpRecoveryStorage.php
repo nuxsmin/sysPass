@@ -30,6 +30,7 @@ use PDO;
 use PDOException;
 use PDOStatement;
 use SP\Domain\Core\Exceptions\NoSuchItemException;
+use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Crypt\Ports\HashService;
 use SP\Domain\Crypt\Ports\MasterPasswordRequestLock;
 use SP\Domain\Database\Ports\DbStorageHandler;
@@ -61,6 +62,8 @@ use SP\Domain\Totp\UseCases\Dtos\DisableTotpCommand;
 use SP\Domain\Totp\UseCases\Dtos\EnrollTotpCommand;
 use SP\Domain\Totp\UseCases\Dtos\UpdateTotpPolicyCommand;
 use SP\Domain\Totp\UseCases\Dtos\UpdateTotpPolicyResult;
+use SP\Domain\User\Models\ProfileData;
+use SP\Domain\User\Models\UserProfile;
 use SP\Infrastructure\Database\PreparedSql;
 
 final readonly class TotpRecoveryStorage implements
@@ -868,8 +871,10 @@ final readonly class TotpRecoveryStorage implements
         $row = $this->execute(
             $this->storage->getConnection(),
             'read_session_generation',
-            'SELECT g.generation, u.isAdminApp, u.isAdminAcc
-             FROM User u LEFT JOIN TotpWebSessionGeneration g ON g.userId = u.id
+            'SELECT g.generation, u.isAdminApp, u.isAdminAcc, u.userProfileId, p.profile
+             FROM User u
+             JOIN UserProfile p ON p.id = u.userProfileId
+             LEFT JOIN TotpWebSessionGeneration g ON g.userId = u.id
              WHERE u.id = ? AND COALESCE(u.isDisabled, 0) = 0',
             [$userId]
         )->fetch(PDO::FETCH_ASSOC);
@@ -878,10 +883,21 @@ final readonly class TotpRecoveryStorage implements
             throw new NoSuchItemException('Enabled User required for Web session');
         }
 
+        try {
+            $profile = (new UserProfile(['profile' => $row['profile']]))->hydrate(ProfileData::class);
+        } catch (SPException $e) {
+            throw new NoSuchItemException('Invalid profile for Web session', previous: $e);
+        }
+        if (!$profile instanceof ProfileData) {
+            throw new NoSuchItemException('Valid profile required for Web session');
+        }
+
         return new WebSessionState(
             $row['generation'],
             (int) $row['isAdminApp'] === 1,
             (int) $row['isAdminAcc'] === 1,
+            (int) $row['userProfileId'],
+            $profile,
         );
     }
 

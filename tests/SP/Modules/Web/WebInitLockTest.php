@@ -41,7 +41,6 @@ use SP\Domain\ItemPreset\Ports\ItemPresetService;
 use SP\Domain\Log\Providers\LogHandler;
 use SP\Domain\Totp\Ports\TotpPolicyRepository;
 use SP\Domain\Totp\Ports\WebTotpRecoveryRepository;
-use SP\Domain\User\Ports\UserProfileService;
 use SP\Modules\Web\Controllers\Bootstrap\GetEnvironmentController;
 use SP\Modules\Web\Init;
 use SP\Tests\UnitaryTestCase;
@@ -61,7 +60,7 @@ final class WebInitLockTest extends UnitaryTestCase
             $this->createStub(RequestService::class), new Klein(), $this->createStub(AppLockHandler::class),
             $this->createStub(CsrfHandler::class), $this->createStub(LanguageInterface::class),
             $this->createStub(ItemPresetService::class), $this->createStub(DatabaseUtilInterface::class),
-            $this->createStub(UserProfileService::class), $this->createStub(UriContextInterface::class), $lock,
+            $this->createStub(UriContextInterface::class), $lock,
             $this->createStub(WebTotpRecoveryRepository::class),
             $this->createStub(TotpPolicyRepository::class)
         );

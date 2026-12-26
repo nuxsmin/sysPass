@@ -15,10 +15,10 @@ interface WebTotpRecoveryRepository
 {
     public function resetMarker(int $userId): ?string;
 
-    /** @throws NoSuchItemException When an enabled User is required and none exists. */
+    /** @throws NoSuchItemException When an enabled User is required but the User or a valid assigned profile is unavailable. */
     public function sessionGeneration(int $userId, bool $requireEnabledUser = false): ?string;
 
-    /** @throws NoSuchItemException When the User is disabled or missing. */
+    /** @throws NoSuchItemException When the enabled User or a valid assigned profile is unavailable. */
     public function enabledSessionState(int $userId): WebSessionState;
 
     public function hasEnrollment(int $userId): bool;

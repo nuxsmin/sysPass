@@ -85,7 +85,10 @@ with zero inline margins so the labels fit without horizontal scrolling.
 In **View Profile**, show **Yes** or **No** for each stored profile permission
 in its existing category. Effective access also depends on the action, the
 user's administrator flags and any account-level ACL. **Edit Profile**
-retains the permission switches.
+retains the permission switches. After a profile change, the next ordinary
+authenticated Web request uses the currently assigned profile and its stored
+permissions. Withdrawing **View Password** takes effect without a browser
+reload or a new login. Existing administrator overrides still apply.
 
 In **New Group** and **Edit Group**, use the shared labelled **Cancel** and
 primary **Save** buttons. Disable Save while a request is pending. A rejected

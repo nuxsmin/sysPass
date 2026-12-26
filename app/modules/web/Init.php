@@ -62,10 +62,8 @@ use SP\Domain\Http\Providers\Uri;
 use SP\Domain\ItemPreset\Models\SessionTimeout;
 use SP\Domain\ItemPreset\Ports\ItemPresetInterface;
 use SP\Domain\ItemPreset\Ports\ItemPresetService;
-use SP\Domain\User\Models\ProfileData;
 use SP\Domain\Totp\Ports\TotpPolicyRepository;
 use SP\Domain\Totp\Ports\WebTotpRecoveryRepository;
-use SP\Domain\User\Ports\UserProfileService;
 use SP\Modules\Web\Controllers\Bootstrap\GetEnvironmentController;
 use SP\Modules\Web\Controllers\ConfigEncryption\SaveTempController;
 use SP\Modules\Web\Controllers\ConfigGeneral\SaveController as ConfigGeneralSaveController;
@@ -178,7 +176,6 @@ final class Init extends HttpModuleBase
         private readonly LanguageInterface   $language,
         private readonly ItemPresetService   $itemPresetService,
         private readonly DatabaseUtilInterface $databaseUtil,
-        private readonly UserProfileService  $userProfileService,
         private readonly UriContextInterface $uriContext,
         private readonly MasterPasswordRequestLock $masterPasswordRequestLock,
         private readonly WebTotpRecoveryRepository $totpState,
@@ -297,19 +294,6 @@ final class Init extends HttpModuleBase
 
             // Runtime plugin loading is intentionally disabled and deferred to a follow-up task
 
-            if ($this->context->isLoggedIn()
-                && $this->context->getAppStatus() === ContextBase::APP_STATUS_RELOADED
-            ) {
-                logger('Reload user profile');
-
-                // Recargar los permisos del perfil de usuario
-                $this->context->setUserProfile(
-                    $this->userProfileService
-                        ->getById($this->context->getUserData()->userProfileId)
-                        ->hydrate(ProfileData::class)
-                );
-            }
-
             // Recovery validates the locked session token for both native forms and JSON clients.
             if ($controller !== RecoveryController::class && !$this->csrf->check()) {
                 throw new InitializationException('Invalid request token');
@@ -379,10 +363,15 @@ final class Init extends HttpModuleBase
 
         if ($this->context->getAuthCompleted()) {
             $user = $this->context->getUserData();
-            if ($user->isAdminApp !== $state->isAdminApp || $user->isAdminAcc !== $state->isAdminAcc) {
+            // An edit to the assigned profile does not change the session generation.
+            $this->context->setUserProfile($state->profile);
+            if ($user->isAdminApp !== $state->isAdminApp || $user->isAdminAcc !== $state->isAdminAcc
+                || $user->userProfileId !== $state->profileId
+            ) {
                 $this->context->setUserData($user->mutate([
                     'isAdminApp' => $state->isAdminApp,
                     'isAdminAcc' => $state->isAdminAcc,
+                    'userProfileId' => $state->profileId,
                 ]));
             }
         }

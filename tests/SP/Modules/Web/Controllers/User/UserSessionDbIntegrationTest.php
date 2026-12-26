@@ -16,6 +16,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 use SessionHandlerInterface;
 use SP\Core\Acl\Acl;
 use SP\Core\Context\Session;
+use SP\Core\Crypt\Session as CryptSession;
 use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Config\Ports\ConfigFileService;
 use SP\Domain\Core\Acl\AclInterface;
@@ -36,6 +37,79 @@ use function SP\Tests\getDbHandler;
 final class UserSessionDbIntegrationTest extends DatabaseIntegrationTestCase
 {
     private const PARTIAL_ROUTE_CSRF = 'synthetic-csrf';
+
+    #[Test]
+    public function nextRequestEnforcesViewPasswordRevocationOnTheAssignedProfile(): void
+    {
+        $profile = ['profile_name' => 'Admin', 'profile_accview' => 'on'];
+        $this->assertJsonOk($this->dispatch('post', 'userProfile/saveEdit/1', [], $profile + [
+            'profile_accviewpass' => 'on',
+        ]));
+        $this->startSession(false, false);
+        $id = session_id();
+        $session = new Session();
+        $session->initialize();
+        CryptSession::saveSessionKey('12345678900', $session);
+        $session->setUserProfile($this->getUserProfile());
+        self::assertTrue($session->getUserProfile()->isAccViewPass());
+        Session::close();
+
+        $counter = 'SELECT countDecrypt FROM Account WHERE id = 3';
+        $before = (int) $this->fetchValue($counter);
+        session_id($id);
+        $allowed = $this->dispatch('get', 'account/viewPass/3', [], [], $this->sessionDefinitions());
+        Session::close();
+        self::assertSame(200, $allowed['code']);
+        self::assertSame('OK', json_decode($allowed['body'], true, flags: JSON_THROW_ON_ERROR)['status']);
+        self::assertSame($before + 1, (int) $this->fetchValue($counter));
+        $this->assertJsonOk($this->dispatch('post', 'userProfile/saveEdit/1', [], $profile));
+        self::assertFalse($this->getUserProfile()->isAccViewPass());
+        self::assertSame(1, (int) $this->fetchValue('SELECT userProfileId FROM User WHERE id = 3'));
+
+        session_id($id);
+        $response = $this->dispatch('get', 'account/viewPass/3', [], [], $this->sessionDefinitions());
+        Session::close();
+        self::assertSame(403, $response['code']);
+        $body = json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame($before + 1, (int) $this->fetchValue($counter));
+        self::assertCount(3, $body);
+        self::assertSame('ERROR', $body['status']);
+        self::assertSame("You don't have permission to access this account", $body['description']);
+        self::assertTrue($body['data'] === 'Please contact to the administrator');
+
+        $reopened = new Session();
+        $reopened->initialize();
+        self::assertTrue(session_id() === $id);
+        self::assertTrue($reopened->getAuthCompleted());
+        self::assertTrue($reopened->getUserProfile()->isAccView());
+        self::assertFalse($reopened->getUserProfile()->isAccViewPass());
+        Session::close();
+    }
+
+    #[Test]
+    public function nextRequestUsesTheNewlyAssignedProfile(): void
+    {
+        $this->startSession(false, false);
+        $id = session_id();
+        $connection = getDbHandler()->getConnection();
+        $connection->prepare('UPDATE UserProfile SET profile = ? WHERE id = 2')
+            ->execute([(new ProfileData())->setAccView(true)->toJson()]);
+        $connection->exec('UPDATE User SET userProfileId = 2 WHERE id = 3');
+
+        session_id($id);
+        $response = $this->dispatch('get', 'account/viewPass/3', [], [], $this->sessionDefinitions());
+        Session::close();
+        self::assertSame(403, $response['code']);
+
+        $reopened = new Session();
+        $reopened->initialize();
+        self::assertTrue(session_id() === $id);
+        self::assertTrue($reopened->getAuthCompleted());
+        self::assertSame(2, $reopened->getUserData()->userProfileId);
+        self::assertTrue($reopened->getUserProfile()->isAccView());
+        self::assertFalse($reopened->getUserProfile()->isAccViewPass());
+        Session::close();
+    }
 
     #[Test]
     #[TestWith([true, true], 'grant Application Admin')]
@@ -372,6 +446,7 @@ final class UserSessionDbIntegrationTest extends DatabaseIntegrationTestCase
             userGroupId: 2,
             userProfileId: 1,
             login: 'user_a',
+            lastUpdateMPass: time(),
             isAdminApp: $application,
             isAdminAcc: $accounts,
             preferences: new UserPreferences(),

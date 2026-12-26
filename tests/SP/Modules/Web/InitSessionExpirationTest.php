@@ -641,7 +641,7 @@ final class InitSessionExpirationTest extends IntegrationTestCase
                 Context::class => $adminSession,
                 \SP\Domain\Totp\Ports\WebTotpRecoveryRepository::class => self::createConfiguredStub(
                     \SP\Domain\Totp\Ports\WebTotpRecoveryRepository::class,
-                    ['enabledSessionState' => new \SP\Domain\Totp\Dtos\WebSessionState(null, true, false)]
+                    ['enabledSessionState' => $this->webSessionState(null, true, false)]
                 ),
                 \SP\Domain\Config\Ports\ConfigFileService::class => $configService,
                 \SP\Domain\Totp\Ports\TotpPolicyRepository::class => $policy,
